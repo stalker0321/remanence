@@ -16,7 +16,14 @@ from datetime import datetime, timedelta, timezone
 import pytest
 import tink
 from sqlalchemy import create_engine
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import sessionmaker
+
+
+@compiles(JSONB, "sqlite")
+def _compile_jsonb_sqlite(_type, _compiler, **_kw):
+    return "JSON"
 from tink import aead, cleartext_keyset_handle, hybrid, signature, tink_config
 
 from remanence.db.base import Base

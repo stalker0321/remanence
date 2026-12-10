@@ -1,0 +1,29 @@
+[Unit]
+Description=Remanence periodic maintenance (expired drafts and aborted blob cleanup)
+After=network.target docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+User=vodkolyan
+Group=vodkolyan
+EnvironmentFile=/home/vodkolyan/remanence/server.env
+WorkingDirectory=/home/vodkolyan/remanence/current/server
+ExecStart=/home/vodkolyan/remanence/current/venv/bin/python -m remanence.maintenance
+# Exit code 2 (EXIT_DEFERRED) indicates remaining backlog deferred to the next run.
+SuccessExitStatus=0 2
+TimeoutStartSec=150
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/remanence/blobs
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+LimitCORE=0
+TasksMax=64
+MemoryMax=512M

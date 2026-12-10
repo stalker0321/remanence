@@ -18,6 +18,9 @@ services:
 
   migrate:
     image: remanence-api:m0
+    build:
+      context: ./server
+      dockerfile: Dockerfile
     depends_on:
       postgres:
         condition: service_healthy
@@ -49,7 +52,7 @@ services:
           "CMD",
           "/app/.venv/bin/python",
           "-c",
-          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz')",
         ]
       interval: 2s
       timeout: 3s

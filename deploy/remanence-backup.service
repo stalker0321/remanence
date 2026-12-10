@@ -1,5 +1,5 @@
 [Unit]
-Description=Remanence production backup (database dump and blobs)
+Description=Remanence production backup (encrypted database dump and blobs)
 After=docker.service network-online.target
 Wants=network-online.target
 
@@ -8,4 +8,9 @@ Type=oneshot
 User=vodkolyan
 Group=vodkolyan
 SupplementaryGroups=docker
+EnvironmentFile=-/home/vodkolyan/remanence/backup.env
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+LimitCORE=0
 ExecStart=/home/vodkolyan/projects/Remanence-release/deploy/backup-prod.sh

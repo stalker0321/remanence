@@ -2,12 +2,17 @@ package dev.hryshyn.remanence.pending
 
 import android.content.Context
 import androidx.work.BackoffPolicy
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import dev.hryshyn.remanence.core.model.UserId
+import dev.hryshyn.remanence.sync.AccountWorkIdentity
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * T186 M14a: receiver-owned feed sync scheduler. Sync never blocks
@@ -28,16 +33,25 @@ object PendingFeedSyncScheduler {
     /** Bounded pages per background run (unbounded drain stays a foreground loop). */
     const val MAX_PAGES_PER_RUN = 5
 
-    fun schedule(context: Context) {
+    fun schedule(context: Context, ownerUserId: String? = null) {
         if (!PendingFeatureGate.isEnabled()) return
-        val request = OneTimeWorkRequestBuilder<PendingFeedSyncWorker>()
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+        val builder = OneTimeWorkRequestBuilder<PendingFeedSyncWorker>()
+            .setConstraints(constraints)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .addTag(UNIQUE_WORK)
-            .build()
+        ownerUserId?.let { raw ->
+            runCatching { UserId.parseRest(raw) }.getOrNull()?.let { parsed ->
+                builder.addTag(AccountWorkIdentity.accountTag(parsed))
+            }
+        }
+        val request = builder.build()
         try {
             WorkManager.getInstance(context).enqueueUniqueWork(
                 UNIQUE_WORK,
-                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                ExistingWorkPolicy.KEEP,
                 request,
             )
         } catch (_: Exception) {
@@ -55,6 +69,9 @@ interface PendingFeedSyncHost {
     val pendingFeedFetch: PendingFeedSync.FetchPort?
     /** Real claim-ingest caller (ingest-then-cursor, same owner fence). */
     val pendingFeedIngest: PendingFeedSync.IngestPort?
+
+    /** Cold-start recovery seam: ensures a live session lease when possible. */
+    suspend fun ensurePendingFeedSessionForWorker(): Boolean = true
 }
 
 /** Background owned-feed sync: bounded pages, then reschedule or stop. */
@@ -63,9 +80,12 @@ class PendingFeedSyncWorker(
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
 
+    internal var testHostOverride: PendingFeedSyncHost? = null
+    internal var testFeatureEnabledOverride: Boolean? = null
+
     override suspend fun doWork(): Result {
-        if (!PendingFeatureGate.isEnabled()) return Result.success()
-        val host = try {
+        if (!(testFeatureEnabledOverride ?: PendingFeatureGate.isEnabled())) return Result.success()
+        val host = testHostOverride ?: try {
             (applicationContext as? dev.hryshyn.remanence.RemanenceApplication)?.container
                 as? PendingFeedSyncHost
         } catch (_: Exception) {
@@ -75,6 +95,14 @@ class PendingFeedSyncWorker(
         val store = host.pendingFeedCursorStore ?: return Result.success()
         val fetch = host.pendingFeedFetch ?: return Result.success()
         val ingest = host.pendingFeedIngest ?: return Result.success()
+        val hasSession = try {
+            host.ensurePendingFeedSessionForWorker()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
+        }
+        if (!hasSession) return Result.success()
         val sync = PendingFeedSync(
             fetchPort = fetch,
             ingestPort = ingest,
@@ -98,9 +126,12 @@ class PendingFeedSyncWorker(
             if (exhausted) {
                 Result.success()
             } else {
-                PendingFeedSyncScheduler.schedule(applicationContext)
-                Result.success()
+                // Retry the same unique work with backoff + CONNECTED constraint
+                // rather than chaining duplicate work via APPEND_OR_REPLACE.
+                Result.retry()
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             Result.retry()
         }

@@ -122,7 +122,7 @@ class CreateViewModel(
      * drive the same delivery callbacks without camera hardware; production
      * wiring keeps the real OpenCV pipeline.
      */
-    frontProcessor: dev.hryshyn.remanence.capture.StillProcessor =
+    private val frontProcessor: dev.hryshyn.remanence.capture.StillProcessor =
         RealStillFingerprintProcessor(profile, FingerprintSide.FRONT),
     private val cpuDispatcher: CoroutineDispatcher = Dispatchers.Default,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -3450,6 +3450,7 @@ class CreateViewModel(
         // Cancellation cleanup: transient session state never outlives the VM.
         pickerVm.close()
         endSession()
+        runCatching { (frontProcessor as? AutoCloseable)?.close() }
         telemetrySession?.close()
         super.onCleared()
     }

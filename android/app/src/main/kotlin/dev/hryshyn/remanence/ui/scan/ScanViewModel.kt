@@ -1647,6 +1647,7 @@ class ScanViewModel internal constructor(
         clearQueuedStill()
         clearDisplayStill()
         captureSession.consume()
+        runCatching { (frontProcessor as? AutoCloseable)?.close() }
         super.onCleared()
     }
 

@@ -75,7 +75,7 @@ class VoiceRecorder(private val context: Context) {
     private var startedAt = 0L
 
     fun start(onLimit: () -> Unit) {
-        val target = File(context.cacheDir, "voice-${UUID.randomUUID()}.m4a")
+        val target = MediaTempFiles.create(context, "voice", ".m4a")
         file = target
         levels.clear()
         val created = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(context) else @Suppress("DEPRECATION") MediaRecorder()

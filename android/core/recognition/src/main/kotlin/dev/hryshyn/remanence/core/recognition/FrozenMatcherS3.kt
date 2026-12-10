@@ -105,6 +105,8 @@ object FrozenMatcherS3 {
 
     // ------------------------------------------------------------------ features
 
+    private val rngLock = Any()
+
     private fun sift(): SIFT = SIFT.create(0, 3, 0.018, 12.0, 1.6)
 
     /** `vision.features` / `adapter.features_masked`: grid-selected SIFT, optionally centre-filtered. */
@@ -113,11 +115,15 @@ object FrozenMatcherS3 {
         try {
             Imgproc.cvtColor(bgr, gray, Imgproc.COLOR_BGR2GRAY)
             val detector = sift()
+            val all: Array<KeyPoint>
             val detected = MatOfKeyPoint()
-            detector.detect(gray, detected)
-            java.lang.ref.Reference.reachabilityFence(detector)
-            val all = detected.toArray()
-            detected.release()
+            try {
+                detector.detect(gray, detected)
+                java.lang.ref.Reference.reachabilityFence(detector)
+                all = detected.toArray()
+            } finally {
+                detected.release()
+            }
             // Stable sort by response, strongest first, then at most 45 per 6x6 cell.
             val sorted = all.indices.sortedWith(compareByDescending<Int> { all[it].response })
             val buckets = LinkedHashMap<Int, MutableList<KeyPoint>>()
@@ -144,23 +150,26 @@ object FrozenMatcherS3 {
             if (selected.isEmpty()) return Features(FloatArray(0), ByteArray(0), w, h)
             val keypoints = MatOfKeyPoint(*selected.toTypedArray())
             val descriptors = Mat()
-            detector.compute(gray, keypoints, descriptors)
-            // The Java wrapper frees the native detector when collected; keep it alive across the call.
-            java.lang.ref.Reference.reachabilityFence(detector)
-            val kept = keypoints.toArray()
-            keypoints.release()
-            if (descriptors.empty()) return Features(FloatArray(0), ByteArray(0), w, h)
-            val n = descriptors.rows()
-            val raw = FloatArray(n * 128)
-            descriptors.get(0, 0, raw)
-            descriptors.release()
-            val bytes = ByteArray(n * 128) { i -> Math.rint(raw[i].toDouble()).coerceIn(0.0, 255.0).toInt().toByte() }
-            val xy = FloatArray(n * 2)
-            for (i in 0 until n) {
-                xy[2 * i] = kept[i].pt.x.toFloat()
-                xy[2 * i + 1] = kept[i].pt.y.toFloat()
+            try {
+                detector.compute(gray, keypoints, descriptors)
+                // The Java wrapper frees the native detector when collected; keep it alive across the call.
+                java.lang.ref.Reference.reachabilityFence(detector)
+                val kept = keypoints.toArray()
+                if (descriptors.empty()) return Features(FloatArray(0), ByteArray(0), w, h)
+                val n = descriptors.rows()
+                val raw = FloatArray(n * 128)
+                descriptors.get(0, 0, raw)
+                val bytes = ByteArray(n * 128) { i -> Math.rint(raw[i].toDouble()).coerceIn(0.0, 255.0).toInt().toByte() }
+                val xy = FloatArray(n * 2)
+                for (i in 0 until n) {
+                    xy[2 * i] = kept[i].pt.x.toFloat()
+                    xy[2 * i + 1] = kept[i].pt.y.toFloat()
+                }
+                return Features(xy, bytes, w, h)
+            } finally {
+                keypoints.release()
+                descriptors.release()
             }
-            return Features(xy, bytes, w, h)
         } finally {
             gray.release()
         }
@@ -191,11 +200,20 @@ object FrozenMatcherS3 {
         val dst = MatOfPoint2f(
             Point(0.0, 0.0), Point(outW - 1.0, 0.0), Point(outW - 1.0, outH - 1.0), Point(0.0, outH - 1.0),
         )
-        val transform = Imgproc.getPerspectiveTransform(src, dst)
+        var transform: Mat? = null
         val crop = Mat()
-        Imgproc.warpPerspective(bgr, crop, transform, Size(outW.toDouble(), outH.toDouble()))
-        src.release(); dst.release(); transform.release()
-        return crop
+        try {
+            transform = Imgproc.getPerspectiveTransform(src, dst)
+            Imgproc.warpPerspective(bgr, crop, transform, Size(outW.toDouble(), outH.toDouble()))
+            return crop
+        } catch (t: Throwable) {
+            crop.release()
+            throw t
+        } finally {
+            src.release()
+            dst.release()
+            transform?.release()
+        }
     }
 
     private fun grabCutQuad(image: Mat): List<Point>? {
@@ -204,42 +222,68 @@ object FrozenMatcherS3 {
         val smallW = min(240, width)
         val smallH = max(32, pyRound(height.toDouble() * smallW / width))
         val small = Mat()
-        Imgproc.resize(image, small, Size(smallW.toDouble(), smallH.toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
         val mask = Mat.zeros(smallH, smallW, CvType.CV_8UC1)
         val bg = Mat.zeros(1, 65, CvType.CV_64F)
         val fg = Mat.zeros(1, 65, CvType.CV_64F)
-        Core.setRNGSeed(42)
-        val insetX = max(2, pyRound(smallW * .04))
-        val insetY = max(2, pyRound(smallH * .04))
-        Imgproc.grabCut(small, mask, Rect(insetX, insetY, smallW - 2 * insetX, smallH - 2 * insetY), bg, fg, 1, Imgproc.GC_INIT_WITH_RECT)
         val fgMask = Mat()
-        val bytes = ByteArray(smallW * smallH)
-        mask.get(0, 0, bytes)
-        for (i in bytes.indices) bytes[i] = if (bytes[i].toInt() == Imgproc.GC_FGD || bytes[i].toInt() == Imgproc.GC_PR_FGD) 255.toByte() else 0
-        fgMask.create(smallH, smallW, CvType.CV_8UC1)
-        fgMask.put(0, 0, bytes)
-        Imgproc.morphologyEx(fgMask, fgMask, Imgproc.MORPH_OPEN, Mat.ones(5, 5, CvType.CV_8U))
-        Imgproc.morphologyEx(fgMask, fgMask, Imgproc.MORPH_CLOSE, Mat.ones(9, 9, CvType.CV_8U))
+        val openKernel = Mat.ones(5, 5, CvType.CV_8U)
+        val closeKernel = Mat.ones(9, 9, CvType.CV_8U)
+        val hierarchy = Mat()
         val contours = ArrayList<MatOfPoint>()
-        Imgproc.findContours(fgMask, contours, Mat(), Imgproc.RETR_EXTERNAL, Imgproc.CHAIN_APPROX_SIMPLE)
-        small.release(); mask.release(); bg.release(); fg.release(); fgMask.release()
-        val contour = contours.maxByOrNull { Imgproc.contourArea(it) } ?: return null
-        val contourArea = Imgproc.contourArea(contour)
-        val areaFraction = contourArea / max(1, smallW * smallH)
-        if (areaFraction !in .06..0.88) return null
-        val rect = Imgproc.minAreaRect(MatOfPoint2f(*contour.toArray()))
-        val box = Array(4) { Point() }
-        rect.points(box)
-        val boxArea = Imgproc.contourArea(MatOfPoint2f(*box))
-        if (boxArea <= 0 || contourArea / boxArea < .60) return null
-        val sides = (0 until 4).map { i -> dist(box[i], box[(i + 3) % 4]) }
-        if (sides.max() / max(sides.min(), 1.0) > 5.0) return null
-        val cx = box.sumOf { it.x } / 4 / smallW
-        val cy = box.sumOf { it.y } / 4 / smallH
-        if (hypot(cx - .5, cy - .5) > .35) return null
-        val sx = width.toDouble() / smallW
-        val sy = height.toDouble() / smallH
-        return ordered(box.toList()).map { Point(it.x * sx, it.y * sy) }
+        try {
+            Imgproc.resize(image, small, Size(smallW.toDouble(), smallH.toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
+            val insetX = max(2, pyRound(smallW * .04))
+            val insetY = max(2, pyRound(smallH * .04))
+            synchronized(rngLock) {
+                Core.setRNGSeed(42)
+                Imgproc.grabCut(small, mask, Rect(insetX, insetY, smallW - 2 * insetX, smallH - 2 * insetY), bg, fg, 1, Imgproc.GC_INIT_WITH_RECT)
+            }
+            val bytes = ByteArray(smallW * smallH)
+            mask.get(0, 0, bytes)
+            for (i in bytes.indices) bytes[i] = if (bytes[i].toInt() == Imgproc.GC_FGD || bytes[i].toInt() == Imgproc.GC_PR_FGD) 255.toByte() else 0
+            fgMask.create(smallH, smallW, CvType.CV_8UC1)
+            fgMask.put(0, 0, bytes)
+            Imgproc.morphologyEx(fgMask, fgMask, Imgproc.MORPH_OPEN, openKernel)
+            Imgproc.morphologyEx(fgMask, fgMask, Imgproc.MORPH_CLOSE, closeKernel)
+            Imgproc.findContours(fgMask, contours, hierarchy, Imgproc.RETR_EXTERNAL, Imgproc.CHAIN_APPROX_SIMPLE)
+            val contour = contours.maxByOrNull { Imgproc.contourArea(it) } ?: return null
+            val contourArea = Imgproc.contourArea(contour)
+            val areaFraction = contourArea / max(1, smallW * smallH)
+            if (areaFraction !in .06..0.88) return null
+            val contour2f = MatOfPoint2f(*contour.toArray())
+            val rect = try {
+                Imgproc.minAreaRect(contour2f)
+            } finally {
+                contour2f.release()
+            }
+            val box = Array(4) { Point() }
+            rect.points(box)
+            val box2f = MatOfPoint2f(*box)
+            val boxArea = try {
+                Imgproc.contourArea(box2f)
+            } finally {
+                box2f.release()
+            }
+            if (boxArea <= 0 || contourArea / boxArea < .60) return null
+            val sides = (0 until 4).map { i -> dist(box[i], box[(i + 3) % 4]) }
+            if (sides.max() / max(sides.min(), 1.0) > 5.0) return null
+            val cx = box.sumOf { it.x } / 4 / smallW
+            val cy = box.sumOf { it.y } / 4 / smallH
+            if (hypot(cx - .5, cy - .5) > .35) return null
+            val sx = width.toDouble() / smallW
+            val sy = height.toDouble() / smallH
+            return ordered(box.toList()).map { Point(it.x * sx, it.y * sy) }
+        } finally {
+            contours.forEach { it.release() }
+            hierarchy.release()
+            openKernel.release()
+            closeKernel.release()
+            fgMask.release()
+            fg.release()
+            bg.release()
+            mask.release()
+            small.release()
+        }
     }
 
     /** `vision._ordered`: angular order around the centre, top-left (min x+y) first. */
@@ -267,53 +311,70 @@ object FrozenMatcherS3 {
             if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y
         }
         val maskMat = Mat(h, w, CvType.CV_8UC1).apply { put(0, 0, mask) }
-        val quality = MaskQuality(components(maskMat))
-        if (x1 < 0 || x1 + 1 - x0 < 2 || y1 + 1 - y0 < 2) {
+        try {
+            val quality = MaskQuality(components(maskMat))
+            if (x1 < 0 || x1 + 1 - x0 < 2 || y1 + 1 - y0 < 2) {
+                return gridFeatures(frame) to quality
+            }
+            val roiRect = Rect(x0, y0, x1 + 1 - x0, y1 + 1 - y0)
+            val roi = Mat(frame, roiRect)
+            val localMask = Mat(maskMat, roiRect)
+            try {
+                val roiFeatures = gridFeatures(roi, localMask)
+                val features = FrozenMatcherS3.Features(roiFeatures.xy, roiFeatures.descriptors, roiFeatures.width, roiFeatures.height, x0, y0, w, h)
+                return features to quality
+            } finally {
+                localMask.release()
+                roi.release()
+            }
+        } finally {
             maskMat.release()
-            return gridFeatures(frame) to quality
         }
-        val roiRect = Rect(x0, y0, x1 + 1 - x0, y1 + 1 - y0)
-        val roi = Mat(frame, roiRect)
-        val localMask = Mat(maskMat, roiRect)
-        val roiFeatures = gridFeatures(roi, localMask)
-        val features = FrozenMatcherS3.Features(roiFeatures.xy, roiFeatures.descriptors, roiFeatures.width, roiFeatures.height, x0, y0, w, h)
-        maskMat.release()
-        return features to quality
     }
 
     private fun components(mask: Mat): Int {
         val labels = Mat()
         val stats = Mat()
         val centroids = Mat()
-        val count = Imgproc.connectedComponentsWithStats(mask, labels, stats, centroids, 8)
-        labels.release(); stats.release(); centroids.release()
-        return max(0, count - 1)
+        try {
+            val count = Imgproc.connectedComponentsWithStats(mask, labels, stats, centroids, 8)
+            return max(0, count - 1)
+        } finally {
+            labels.release(); stats.release(); centroids.release()
+        }
     }
 
     // ------------------------------------------------------------------ retrieval
 
     /** Frozen visual vocabulary with IDF; histograms are sqrt(counts) x idf, L2-normalised. */
-    class Vocabulary(centers: FloatArray, private val idf: FloatArray) {
+    class Vocabulary(centers: FloatArray, private val idf: FloatArray) : AutoCloseable {
         val words: Int = idf.size
         private val centerMat = Mat(words, 128, CvType.CV_32F).apply { put(0, 0, centers) }
+
+        override fun close() {
+            centerMat.release()
+        }
 
         fun histogram(features: Features, query: Boolean): FloatArray {
             val counts = DoubleArray(words)
             if (features.count > 0) {
                 val rooted = root(features.descriptors, features.count)
-                val matcher = BFMatcher.create(Core.NORM_L2, false)
                 val pairs = ArrayList<MatOfDMatch>()
-                matcher.knnMatch(rooted, centerMat, pairs, 2)
-                java.lang.ref.Reference.reachabilityFence(matcher)
-                for (pair in pairs) {
-                    for (m in pair.toArray()) {
-                        // FLANN reports squared L2; the soft weight is defined on that.
-                        val squared = m.distance.toDouble() * m.distance
-                        counts[m.trainIdx] += if (query) exp(-squared / .05) else 1.0
+                try {
+                    val matcher = BFMatcher.create(Core.NORM_L2, false)
+                    matcher.knnMatch(rooted, centerMat, pairs, 2)
+                    java.lang.ref.Reference.reachabilityFence(matcher)
+                    for (pair in pairs) {
+                        for (m in pair.toArray()) {
+                            // FLANN reports squared L2; the soft weight is defined on that.
+                            val squared = m.distance.toDouble() * m.distance
+                            counts[m.trainIdx] += if (query) exp(-squared / .05) else 1.0
+                        }
                     }
-                    pair.release()
+                } finally {
+                    pairs.forEach { it.release() }
+                    rooted.release()
                 }
-                rooted.release()
             }
             val out = FloatArray(words) { (sqrt(counts[it]) * idf[it]).toFloat() }
             var norm = 0.0
@@ -366,8 +427,11 @@ object FrozenMatcherS3 {
         val scores = references.map { r -> r.histogram.indices.sumOf { r.histogram[it].toDouble() * qh[it] } }
         val shortlist = references.indices.sortedWith(compareByDescending<Int> { scores[it] }).take(min(TOP_K, references.size))
         val qRooted = if (query.count >= 4) root(query.descriptors, query.count) else null
-        val results = shortlist.map { i -> verify(query, qRooted, references[i], scores[i]) }
-        qRooted?.release()
+        val results = try {
+            shortlist.map { i -> verify(query, qRooted, references[i], scores[i]) }
+        } finally {
+            qRooted?.release()
+        }
         val ranked = results.withIndex().sortedWith(compareByDescending<IndexedValue<Candidate>> { it.value.finalScore }.thenBy { it.index }).map { it.value }
         val best = ranked.first()
         val runner = ranked.firstOrNull { it.id != best.id }?.finalScore ?: 0.0
@@ -436,13 +500,16 @@ object FrozenMatcherS3 {
         if (qRooted == null || min(query.count, ref.features.count) < 4) return empty("insufficient_features")
         val matcher = BFMatcher.create(Core.NORM_L2, false)
         val pairs = ArrayList<MatOfDMatch>()
-        matcher.knnMatch(ref.rooted, qRooted, pairs, 2)
-        java.lang.ref.Reference.reachabilityFence(matcher)
         val good = ArrayList<DMatch>()
-        for (pair in pairs) {
-            val two = pair.toArray()
-            pair.release()
-            if (two.size == 2 && two[0].distance < RATIO * two[1].distance) good.add(two[0])
+        try {
+            matcher.knnMatch(ref.rooted, qRooted, pairs, 2)
+            java.lang.ref.Reference.reachabilityFence(matcher)
+            for (pair in pairs) {
+                val two = pair.toArray()
+                if (two.size == 2 && two[0].distance < RATIO * two[1].distance) good.add(two[0])
+            }
+        } finally {
+            pairs.forEach { it.release() }
         }
         // Unique query points: repeated patterns must not inflate evidence.
         val used = HashSet<Long>()
@@ -458,46 +525,67 @@ object FrozenMatcherS3 {
         val src = MatOfPoint2f(*a.toTypedArray())
         val dst = MatOfPoint2f(*b.toTypedArray())
         val inlierMask = Mat()
-        Core.setRNGSeed(42)
-        val homography = Calib3d.findHomography(src, dst, Calib3d.USAC_MAGSAC, 4.0, inlierMask, 3000, .999)
-        src.release(); dst.release()
-        if (homography.empty() || inlierMask.empty()) return empty("homography_failed", unique.size)
-        val flags = ByteArray(inlierMask.rows() * inlierMask.cols())
-        inlierMask.get(0, 0, flags)
-        inlierMask.release()
-        val kept = a.filterIndexed { i, _ -> flags[i].toInt() != 0 }
-        val n = kept.size
-        if (n < 4) return empty("too_few_homography_inliers", unique.size)
-        val coverage = abs(shoelace(convexHull(kept))) / (ref.features.width.toDouble() * ref.features.height)
-        val left = kept.minOf { it.x }; val top = kept.minOf { it.y }
-        val right = kept.maxOf { it.x }; val bottom = kept.maxOf { it.y }
-        val corners = MatOfPoint2f(Point(left, top), Point(right, top), Point(right, bottom), Point(left, bottom))
-        val projected = MatOfPoint2f()
-        Core.perspectiveTransform(corners, projected, homography)
-        val card = MatOfPoint2f(
-            Point(0.0, 0.0), Point(ref.features.width.toDouble(), 0.0),
-            Point(ref.features.width.toDouble(), ref.features.height.toDouble()), Point(0.0, ref.features.height.toDouble()),
-        )
-        val cardProjected = MatOfPoint2f()
-        Core.perspectiveTransform(card, cardProjected, homography)
-        val cardInFrame = cardProjected.toArray().map { Point(it.x + query.originX, it.y + query.originY) }
-        card.release(); cardProjected.release()
-        val frameCentre = Point(query.frameWidth / 2.0, query.frameHeight / 2.0)
-        val cardValid = cardInFrame.all { it.x.isFinite() && it.y.isFinite() } && convex(cardInFrame)
-        val centred = cardValid && contains(cardInFrame, frameCentre)
-        val centreDistance = when {
-            !cardValid -> Double.POSITIVE_INFINITY
-            centred -> 0.0
-            else -> cardInFrame.indices.minOf { i -> segmentDistance(frameCentre, cardInFrame[i], cardInFrame[(i + 1) % 4]) } /
-                hypot(query.frameWidth.toDouble(), query.frameHeight.toDouble())
+        var homography: Mat? = null
+        val poly: Array<Point>
+        val centred: Boolean
+        val centreDistance: Double
+        val kept: List<Point>
+        try {
+            homography = synchronized(rngLock) {
+                Core.setRNGSeed(42)
+                Calib3d.findHomography(src, dst, Calib3d.USAC_MAGSAC, 4.0, inlierMask, 3000, .999)
+            }
+            if (homography.empty() || inlierMask.empty()) return empty("homography_failed", unique.size)
+            val flags = ByteArray(inlierMask.rows() * inlierMask.cols())
+            inlierMask.get(0, 0, flags)
+            kept = a.filterIndexed { i, _ -> flags[i].toInt() != 0 }
+            if (kept.size < 4) return empty("too_few_homography_inliers", unique.size)
+            val left = kept.minOf { it.x }; val top = kept.minOf { it.y }
+            val right = kept.maxOf { it.x }; val bottom = kept.maxOf { it.y }
+            val corners = MatOfPoint2f(Point(left, top), Point(right, top), Point(right, bottom), Point(left, bottom))
+            val projected = MatOfPoint2f()
+            val card = MatOfPoint2f(
+                Point(0.0, 0.0), Point(ref.features.width.toDouble(), 0.0),
+                Point(ref.features.width.toDouble(), ref.features.height.toDouble()), Point(0.0, ref.features.height.toDouble()),
+            )
+            val cardProjected = MatOfPoint2f()
+            try {
+                Core.perspectiveTransform(corners, projected, homography)
+                Core.perspectiveTransform(card, cardProjected, homography)
+                val cardInFrame = cardProjected.toArray().map { Point(it.x + query.originX, it.y + query.originY) }
+                val frameCentre = Point(query.frameWidth / 2.0, query.frameHeight / 2.0)
+                val cardValid = cardInFrame.all { it.x.isFinite() && it.y.isFinite() } && convex(cardInFrame)
+                centred = cardValid && contains(cardInFrame, frameCentre)
+                centreDistance = when {
+                    !cardValid -> Double.POSITIVE_INFINITY
+                    centred -> 0.0
+                    else -> cardInFrame.indices.minOf { i -> segmentDistance(frameCentre, cardInFrame[i], cardInFrame[(i + 1) % 4]) } /
+                        hypot(query.frameWidth.toDouble(), query.frameHeight.toDouble())
+                }
+                poly = projected.toArray()
+            } finally {
+                cardProjected.release()
+                card.release()
+                projected.release()
+                corners.release()
+            }
+        } finally {
+            homography?.release()
+            inlierMask.release()
+            dst.release()
+            src.release()
         }
-        homography.release(); corners.release()
-        val poly = projected.toArray()
-        projected.release()
+        val n = kept.size
+        val coverage = abs(shoelace(convexHull(kept))) / (ref.features.width.toDouble() * ref.features.height)
         if (poly.any { !it.x.isFinite() || !it.y.isFinite() } || !convex(poly.toList())) {
             return empty("invalid_projected_bbox", unique.size)
         }
-        val area = Imgproc.contourArea(MatOfPoint2f(*poly), true)
+        val polyMat = MatOfPoint2f(*poly)
+        val area = try {
+            Imgproc.contourArea(polyMat, true)
+        } finally {
+            polyMat.release()
+        }
 
         val lengths = (0 until 4).map { i -> dist(poly[i], poly[(i + 3) % 4]) }
         if (area < 300 || lengths.max() / max(lengths.min(), 1.0) > 8) return empty("degenerate_projected_bbox", unique.size)

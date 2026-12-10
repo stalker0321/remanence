@@ -298,11 +298,8 @@ class OrtLocalizerRuntime private constructor(
     }
 
     override fun close() {
-        try {
-            session.close()
-        } finally {
-            env.close()
-        }
+        // Never close the process-global OrtEnvironment singleton; only release this session.
+        session.close()
     }
 
     companion object {
@@ -310,18 +307,16 @@ class OrtLocalizerRuntime private constructor(
         fun open(modelBytes: ByteArray): OrtLocalizerRuntime {
             require(modelBytes.isNotEmpty()) { FrozenLocalizer.Reasons.RUNTIME }
             val env = OrtEnvironment.getEnvironment()
-            try {
-                val options = OrtSession.SessionOptions()
-                val session = env.createSession(modelBytes, options)
-                val inputName = session.inputNames.first()
-                return OrtLocalizerRuntime(env, session, inputName)
+            val session = OrtSession.SessionOptions().use { options ->
+                env.createSession(modelBytes, options)
+            }
+            val inputName = try {
+                session.inputNames.first()
             } catch (e: Throwable) {
-                try {
-                    env.close()
-                } catch (_: Throwable) {
-                }
+                runCatching { session.close() }
                 throw e
             }
+            return OrtLocalizerRuntime(env, session, inputName)
         }
     }
 }
@@ -339,18 +334,20 @@ class FrozenLocalizerSession(
     private val isCancelled: () -> Boolean = { false },
 ) : AutoCloseable {
 
+    private val lock = Any()
+
     @Volatile
     private var closed = false
 
-    fun localize(frameBgr: ByteArray, width: Int, height: Int): FrozenLocalizer.LocalizerResult {
+    fun localize(frameBgr: ByteArray, width: Int, height: Int): FrozenLocalizer.LocalizerResult = synchronized(lock) {
         try {
-            if (closed) return FrozenLocalizer.LocalizerResult.Unknown(FrozenLocalizer.Reasons.CLOSED)
+            if (closed) return@synchronized FrozenLocalizer.LocalizerResult.Unknown(FrozenLocalizer.Reasons.CLOSED)
             if (isCancelled()) throw CancellationException("cancelled before inference")
             if (width <= 0 || height <= 0) {
-                return FrozenLocalizer.LocalizerResult.Unknown(FrozenLocalizer.Reasons.BAD_DIMS)
+                return@synchronized FrozenLocalizer.LocalizerResult.Unknown(FrozenLocalizer.Reasons.BAD_DIMS)
             }
             if (frameBgr.size != 3 * width * height) {
-                return FrozenLocalizer.LocalizerResult.Unknown(FrozenLocalizer.Reasons.BAD_BYTES)
+                return@synchronized FrozenLocalizer.LocalizerResult.Unknown(FrozenLocalizer.Reasons.BAD_BYTES)
             }
             val plan = FrozenLocalizer.planLetterbox(width, height)
             val owner = NativeMatOwner()
@@ -395,22 +392,23 @@ class FrozenLocalizerSession(
                 probFull.get(0, 0, probResized)
                 val mask = FrozenLocalizer.thresholdMask(probResized)
                 val window = FrozenLocalizer.foregroundWindow(mask, width, height)
-                    ?: return FrozenLocalizer.LocalizerResult.Unknown(FrozenLocalizer.Reasons.EMPTY_MASK)
-                return FrozenLocalizer.LocalizerResult.Proposal(window, mask, width, height)
+                    ?: return@synchronized FrozenLocalizer.LocalizerResult.Unknown(FrozenLocalizer.Reasons.EMPTY_MASK)
+                return@synchronized FrozenLocalizer.LocalizerResult.Proposal(window, mask, width, height)
             } finally {
                 owner.releaseAll()
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (t: Throwable) {
-            val reason = (t as? IllegalArgumentException)?.message
+        } catch (e: Exception) {
+            val reason = (e as? IllegalArgumentException)?.message
                 ?.takeIf { it == FrozenLocalizer.Reasons.BAD_LOGITS }
                 ?: FrozenLocalizer.Reasons.RUNTIME
-            return FrozenLocalizer.LocalizerResult.Unknown(reason)
+            return@synchronized FrozenLocalizer.LocalizerResult.Unknown(reason)
         }
     }
 
-    override fun close() {
+    override fun close() = synchronized(lock) {
+        if (closed) return@synchronized
         closed = true
         runtime.close()
     }

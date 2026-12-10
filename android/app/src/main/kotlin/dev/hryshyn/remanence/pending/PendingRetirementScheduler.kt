@@ -2,12 +2,17 @@ package dev.hryshyn.remanence.pending
 
 import android.content.Context
 import androidx.work.BackoffPolicy
+import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import dev.hryshyn.remanence.core.model.UserId
+import dev.hryshyn.remanence.sync.AccountWorkIdentity
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -46,24 +51,35 @@ object PendingRetirementScheduler {
         host.pendingAppScope.launch {
             try {
                 host.pendingOutbox.enqueue(ownerUserId, capsuleId, publicationHash)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
                 // Durability failure must never break presentation.
             } finally {
-                scheduleDrain(host.pendingContext)
+                scheduleDrain(host.pendingContext, ownerUserId = ownerUserId)
             }
         }
     }
 
-    fun scheduleDrain(context: Context) {
+    fun scheduleDrain(context: Context, ownerUserId: String? = null) {
         if (!PendingFeatureGate.isEnabled()) return
-        val request = OneTimeWorkRequestBuilder<PendingRetirementWorker>()
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+        val builder = OneTimeWorkRequestBuilder<PendingRetirementWorker>()
+            .setConstraints(constraints)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .addTag(UNIQUE_WORK)
-            .build()
+        ownerUserId?.let { raw ->
+            runCatching { UserId.parseRest(raw) }.getOrNull()?.let { parsed ->
+                builder.addTag(AccountWorkIdentity.accountTag(parsed))
+            }
+        }
+        val request = builder.build()
         try {
             WorkManager.getInstance(context).enqueueUniqueWork(
                 UNIQUE_WORK,
-                ExistingWorkPolicy.APPEND_OR_REPLACE,
+                ExistingWorkPolicy.KEEP,
                 request,
             )
         } catch (_: Exception) {
@@ -90,22 +106,33 @@ interface PendingRetirementHost {
      * verifies the real endpoint before any byte is sent.
      */
     val pendingApiBaseUrl: String
+
+    /**
+     * Cold-start recovery seam for [PendingRetirementWorker]: if the process
+     * died and restarted for WorkManager before the UI restored the session,
+     * attempts a single bounded bootstrap refresh and returns the live owner id.
+     */
+    suspend fun resolvePendingOwnerForWorker(): String? = pendingOwnerId
 }
 
 /**
- * Durable drain worker. Reads the CURRENT authenticated owner from the host;
- * with no owner it exits (items stay queued for next login). Items of a
- * previous owner are never executed after account switch. Returns success
- * only when the queue is empty; any remaining item retries with backoff.
+ * Durable drain worker. Reads (or restores on cold start) the CURRENT
+ * authenticated owner from the host; with no owner it exits (items stay queued
+ * for next login). Items of a previous owner are never executed after account
+ * switch. Returns success only when the queue is empty; any remaining item
+ * retries with backoff.
  */
 class PendingRetirementWorker(
     context: Context,
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
 
+    internal var testHostOverride: PendingRetirementHost? = null
+    internal var testFeatureEnabledOverride: Boolean? = null
+
     override suspend fun doWork(): Result {
-        if (!PendingFeatureGate.isEnabled()) return Result.success()
-        val host = try {
+        if (!(testFeatureEnabledOverride ?: PendingFeatureGate.isEnabled())) return Result.success()
+        val host = testHostOverride ?: try {
             (applicationContext as? dev.hryshyn.remanence.RemanenceApplication)?.container
                 as? PendingRetirementHost
         } catch (_: Exception) {
@@ -122,7 +149,9 @@ class PendingRetirementWorker(
             return Result.success()
         }
         val owner = try {
-            host.pendingOwnerId?.takeIf { it.isNotBlank() }
+            host.resolvePendingOwnerForWorker()?.takeIf { it.isNotBlank() }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             null
         } ?: return Result.success()
@@ -133,6 +162,8 @@ class PendingRetirementWorker(
             val outcome = host.pendingOutbox.drainDetailed(owner, host.pendingSessionGate)
             if (!outcome.fault && outcome.remaining == 0) Result.success()
             else Result.retry()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             Result.retry()
         }

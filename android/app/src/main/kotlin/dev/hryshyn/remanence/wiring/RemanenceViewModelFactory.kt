@@ -59,6 +59,7 @@ class RemanenceViewModelFactory(
                 container.sessionBoundary.invalidate()
                 // Storage failures must not strand the root's logout fence.
                 runCatching { dev.hryshyn.remanence.ui.capsule.CapsuleExportFiles.sweep(container.appContext, clearAll = true) }
+                runCatching { dev.hryshyn.remanence.ui.create.MediaTempFiles.sweep(container.appContext) }
             },
             // FIX-REVIEW-03: THE one authoritative grant lifecycle.
             presentationGrants = container.presentationGrants,
@@ -131,7 +132,7 @@ class RemanenceViewModelFactory(
                     capsuleIds = container.database.sentPostcardDao().capsuleIdsForRecipient(owner, recipient).toSet(),
                     rows = container.database.recognitionFingerprintDao().getAllForOwner(owner),
                     decrypt = container.fingerprintPersistence::decrypt,
-                    vocabulary = { dev.hryshyn.remanence.create.FrozenMatcherS3Assets.vocabulary(container.appContext) },
+                    vocabulary = { container.s3Vocabulary },
                     front = front,
                 )
             },
@@ -296,7 +297,7 @@ class RemanenceViewModelFactory(
                 modelBytes = { dev.hryshyn.remanence.create.FrozenMatcherS3Assets.model(container.appContext) },
                 captureOpeningPostcard = true,
             ),
-            s3Vocabulary = { dev.hryshyn.remanence.create.FrozenMatcherS3Assets.vocabulary(container.appContext) },
+            s3Vocabulary = { container.s3Vocabulary },
             persistence = container.fingerprintPersistence,
             database = container.database,
             profile = dev.hryshyn.remanence.core.recognition.RecognitionProfile.postcardSiftRootSiftV1(),

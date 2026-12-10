@@ -38,16 +38,25 @@ class FrozenMatcherS3StillProcessor(
     private val modelBytes: () -> ByteArray? = { null },
     /** Recipient only: also return the photographed card for the opening animation. */
     private val captureOpeningPostcard: Boolean = false,
-) : StillProcessor {
+) : StillProcessor, AutoCloseable {
     enum class Role { SENDER, RECIPIENT }
 
     private val pipeline = StillCapturePipeline()
     private var session: FrozenLocalizerSession? = null
+    private var closed = false
+
+    /** Releases the native ONNX localizer session when the owning ViewModel clears. */
+    @Synchronized
+    override fun close() {
+        closed = true
+        session?.close()
+        session = null
+    }
 
     /** Loads the localizer ahead of the first capture (model read + ONNX session). */
     @Synchronized
     fun warmUp() {
-        if (role != Role.RECIPIENT || session != null) return
+        if (closed || role != Role.RECIPIENT || session != null) return
         val started = System.nanoTime()
         session = modelBytes()?.let { bytes -> runCatching { FrozenLocalizerSession(OrtLocalizerRuntime.open(bytes)) }.getOrNull() }
         log("warm-up ${(System.nanoTime() - started) / 1_000_000} ms, ready=${session != null}")
@@ -99,7 +108,12 @@ class FrozenMatcherS3StillProcessor(
 
     private fun recipient(image: Mat, pixels: IntArray, width: Int, height: Int): ProcessedStill {
         val bounds = FrameGeometry.bounds(image.cols(), image.rows())
-        val frame = Mat(image, Rect(bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0)).clone()
+        val roi = Mat(image, Rect(bounds.x0, bounds.y0, bounds.x1 - bounds.x0, bounds.y1 - bounds.y0))
+        val frame = try {
+            roi.clone()
+        } finally {
+            roi.release()
+        }
         try {
             val mask = localize(frame)
             val (features, quality) = FrozenMatcherS3.recipientFeatures(frame, mask)
@@ -132,6 +146,7 @@ class FrozenMatcherS3StillProcessor(
     }
 
     private fun localize(frame: Mat): ByteArray? {
+        if (closed) return null
         val active = session ?: modelBytes()?.let { bytes ->
             runCatching { FrozenLocalizerSession(OrtLocalizerRuntime.open(bytes)) }.getOrNull()
         }?.also { session = it } ?: return null
@@ -192,9 +207,15 @@ class FrozenMatcherS3StillProcessor(
         val scale = FrozenMatcherS3.DECODE_MAX_SIDE.toDouble() / max(width, height)
         if (scale >= 1.0) return full
         val out = Mat()
-        Imgproc.resize(full, out, Size((width * scale).roundToInt().toDouble(), (height * scale).roundToInt().toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
-        full.release()
-        return out
+        try {
+            Imgproc.resize(full, out, Size((width * scale).roundToInt().toDouble(), (height * scale).roundToInt().toDouble()), 0.0, 0.0, Imgproc.INTER_AREA)
+            return out
+        } catch (t: Throwable) {
+            out.release()
+            throw t
+        } finally {
+            full.release()
+        }
     }
 
     private fun log(message: String) {

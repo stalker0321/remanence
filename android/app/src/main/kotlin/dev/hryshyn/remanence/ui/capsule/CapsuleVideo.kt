@@ -100,6 +100,8 @@ interface VideoPlayer {
     /** Plays from the start with sound, or back to the silent loop while it sounds. */
     fun press()
 
+    fun pauseForBackground() {}
+
     fun release()
 }
 
@@ -202,6 +204,14 @@ internal class MediaVideoPlayer(
         }
     }
 
+    override fun pauseForBackground() {
+        val current = player ?: return
+        card.release(this)
+        sounding = false
+        current.setVolume(0f, 0f)
+        if (current.isPlaying) runCatching { current.pause() }
+    }
+
     override fun release() {
         card.release(this)
         player?.release()
@@ -219,12 +229,24 @@ internal fun preferStill(context: Context): Boolean {
     return scale == 0f || power?.isPowerSaveMode == true
 }
 
-/** One player per open film, released when the card leaves the screen. */
+/** One player per open film, paused when backgrounded and released when the card leaves the screen. */
 @Composable
 internal fun rememberVideoPlayer(film: VoiceSound, card: CardSound): VideoPlayer {
     val context = LocalContext.current
     val player = remember(film, card) { MediaVideoPlayer(film, card, preferStill(context)) }
-    DisposableEffect(player) { onDispose { player.release() } }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(player, lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE || event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                player.pauseForBackground()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            player.release()
+        }
+    }
     LaunchedEffect(player, player.sounding) {
         while (player.sounding) {
             player.tick()

@@ -54,7 +54,15 @@ internal class PresentationGrantBinding internal constructor(
  */
 internal class PresentationGrantAuthority(
     private val grants: ScanGrantManager = ScanGrantManager(
-        clockMillis = System::currentTimeMillis,
+        // Monotonic elapsedRealtime prevents wall-clock shifts from extending or expiring grants;
+        // falls back to monotonic nanoTime under pure JVM unit tests without Robolectric.
+        clockMillis = {
+            try {
+                android.os.SystemClock.elapsedRealtime()
+            } catch (_: RuntimeException) {
+                System.nanoTime() / 1_000_000L
+            }
+        },
     ),
 ) {
     private val lock = Any()

@@ -57,12 +57,44 @@ class ProductionApiStack private constructor(
     fun isSessionRequestLeaseLive(lease: SessionRequestLease): Boolean =
         requestLeaseProvider.isLive(lease)
 
+    /** Single process-wide base client sharing one ConnectionPool and Dispatcher. */
+    private val sharedBaseClient: OkHttpClient = HttpClientFactory.create()
+
     /** Fully wired client for every authenticated API surface. */
     private val authenticatedClient: OkHttpClient =
         RefreshingAuthenticator.attach(
-            HttpClientFactory.create().newBuilder(),
+            sharedBaseClient.newBuilder(),
             sessionRefreshCoordinator,
         ).build()
+
+    /**
+     * Shared authenticated client for v2 pending repositories that supply an
+     * explicit `Authorization: Bearer ...` header without pre-tagging a
+     * [SessionRequestLease]. Reuses [sharedBaseClient]'s connection pool and
+     * dispatcher, binds each authenticated call to the live lease, and attaches
+     * [RefreshingAuthenticator] so expired access tokens refresh once on 401.
+     */
+    private val pendingAuthenticatedClient: OkHttpClient =
+        sharedBaseClient.newBuilder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                if (request.header("Authorization") == null) {
+                    chain.proceed(request)
+                } else {
+                    val lease = request.tag(SessionRequestLease::class.java)
+                        ?: requestLeaseProvider.capture()
+                        ?: throw RequestLeaseRejectedException()
+                    val liveToken = requestLeaseProvider.admit(lease)
+                        ?: throw RequestLeaseRejectedException()
+                    val bound = request.newBuilder()
+                        .tag(SessionRequestLease::class.java, lease)
+                        .header("Authorization", RefreshingAuthenticator.BEARER_PREFIX + liveToken)
+                        .build()
+                    chain.proceed(bound)
+                }
+            }
+            .authenticator(RefreshingAuthenticator.create(sessionRefreshCoordinator, requestLeaseProvider))
+            .build()
 
     val safetyRepository: SafetyRepository = SafetyRepository(authenticatedClient, baseUrl, requestLeaseProvider)
 
@@ -151,7 +183,53 @@ class ProductionApiStack private constructor(
      * bytes, URLs or digests (V5 invariant I1).
      */
     val musicArtworkResolver: MusicArtworkResolver =
-        MusicBrainzCoverArtResolver(HttpClientFactory.create()).asMusicArtworkResolver()
+        MusicBrainzCoverArtResolver(sharedBaseClient).asMusicArtworkResolver()
+
+    /** Shared v2 pending repositories (reuse [pendingAuthenticatedClient] / [sharedBaseClient]). */
+    val pendingIncomingRepository: PendingIncomingRepository by lazy {
+        PendingIncomingRepository(pendingAuthenticatedClient, baseUrl)
+    }
+
+    val pendingOwnedMaterialRepository: PendingOwnedMaterialRepository by lazy {
+        PendingOwnedMaterialRepository(pendingAuthenticatedClient, baseUrl)
+    }
+
+    val pendingLocatorRetireRepository: PendingLocatorRetireRepository by lazy {
+        PendingLocatorRetireRepository(pendingAuthenticatedClient, baseUrl)
+    }
+
+    val pendingSendRouteRepository: PendingSendRouteRepository by lazy {
+        PendingSendRouteRepository(pendingAuthenticatedClient, baseUrl)
+    }
+
+    val pendingDeliveryPublishRepository: PendingDeliveryPublishRepository by lazy {
+        PendingDeliveryPublishRepository(pendingAuthenticatedClient, baseUrl)
+    }
+
+    val pendingHandleCommitRepository: PendingHandleCommitRepository by lazy {
+        PendingHandleCommitRepository(pendingAuthenticatedClient, baseUrl)
+    }
+
+    /** Anonymous budgeted R6 lookup — bare shared client, never carries a bearer. */
+    val pendingGiftLookupRepository: PendingGiftLookupRepository by lazy {
+        PendingGiftLookupRepository(sharedBaseClient, baseUrl)
+    }
+
+    val pendingContinueRepository: PendingContinueRepository by lazy {
+        PendingContinueRepository(pendingAuthenticatedClient, baseUrl)
+    }
+
+    val pendingVerificationRepository: PendingVerificationRepository by lazy {
+        PendingVerificationRepository(pendingAuthenticatedClient, baseUrl)
+    }
+
+    val pendingClaimRepository: PendingClaimRepository by lazy {
+        PendingClaimRepository(pendingAuthenticatedClient, baseUrl)
+    }
+
+    val pendingPhoneProofRepository: PendingPhoneProofRepository by lazy {
+        PendingPhoneProofRepository(pendingAuthenticatedClient, baseUrl)
+    }
 
     companion object {
         fun create(

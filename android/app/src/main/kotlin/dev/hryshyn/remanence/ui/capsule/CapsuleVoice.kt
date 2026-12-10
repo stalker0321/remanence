@@ -41,21 +41,29 @@ import kotlin.math.min
  * disk, and [wipe] zeroes it when the card closes.
  */
 class VoiceSound(bytes: ByteArray) {
+    private val lock = Any()
     private val held = bytes
+    private var wiped = false
 
-    internal val size: Int get() = held.size
+    internal val size: Int
+        get() = synchronized(lock) { if (wiped) 0 else held.size }
 
-    internal fun read(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
-        if (position >= held.size) return -1
+    internal fun read(position: Long, buffer: ByteArray, offset: Int, size: Int): Int = synchronized(lock) {
+        if (wiped || position < 0L || position >= held.size || size < 0) return@synchronized -1
         val count = min(size.toLong(), held.size - position).toInt()
         System.arraycopy(held, position.toInt(), buffer, offset, count)
-        return count
+        count
     }
 
     /** An owned copy, for the whole-postcard archive. */
-    internal fun copy(): ByteArray = held.copyOf()
+    internal fun copy(): ByteArray = synchronized(lock) {
+        if (wiped) ByteArray(0) else held.copyOf()
+    }
 
-    fun wipe() = held.fill(0)
+    fun wipe() = synchronized(lock) {
+        wiped = true
+        held.fill(0)
+    }
 
     override fun toString(): String = "VoiceSound(<redacted>)"
 }
@@ -65,6 +73,8 @@ interface VoicePlayer {
     val playing: Boolean
 
     fun toggle()
+
+    fun pause() {}
 
     fun release()
 }
@@ -119,7 +129,7 @@ internal class MediaVoicePlayer(private val sound: VoiceSound, private val card:
         }
     }
 
-    private fun pause() {
+    override fun pause() {
         player?.takeIf { it.isPlaying }?.pause()
         card.release(this)
         playing = false
@@ -133,7 +143,7 @@ internal class MediaVoicePlayer(private val sound: VoiceSound, private val card:
     }
 }
 
-/** One player per open sound, released when the card leaves the screen. */
+/** One player per open sound, paused when backgrounded and released when the card leaves the screen. */
 @Composable
 internal fun rememberVoicePlayer(
     sound: VoiceSound,
@@ -141,7 +151,19 @@ internal fun rememberVoicePlayer(
     create: (VoiceSound) -> VoicePlayer = { MediaVoicePlayer(it, card) },
 ): VoicePlayer {
     val player = remember(sound) { create(sound) }
-    DisposableEffect(player) { onDispose { player.release() } }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(player, lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE || event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                player.pause()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            player.release()
+        }
+    }
     return player
 }
 

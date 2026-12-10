@@ -31,10 +31,9 @@ import dev.hryshyn.remanence.create.CapsuleVideoSquare
 import java.io.File
 import java.io.FileOutputStream
 import java.security.MessageDigest
-import java.util.UUID
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-import kotlin.coroutines.suspendCoroutine
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
  * A recorded video square (ADR-021) held in memory for the draft: the H.264 +
@@ -92,9 +91,11 @@ class VideoSquareRecorder(private val context: Context) {
 
     /** Opens the front camera into [surface] through [preview]. */
     suspend fun open(owner: LifecycleOwner, preview: Preview.SurfaceProvider, rotation: Int) {
-        val cameraProvider = suspendCoroutine { continuation ->
+        val cameraProvider = suspendCancellableCoroutine { continuation ->
             val future = ProcessCameraProvider.getInstance(context)
+            continuation.invokeOnCancellation { future.cancel(false) }
             future.addListener({
+                if (!continuation.isActive) return@addListener
                 try {
                     continuation.resume(future.get())
                 } catch (failure: Exception) {
@@ -132,7 +133,7 @@ class VideoSquareRecorder(private val context: Context) {
     @SuppressLint("MissingPermission")
     fun record(onLimit: () -> Unit) {
         val video = capture ?: throw IllegalStateException("camera is not open")
-        val target = File(context.cacheDir, "video-${UUID.randomUUID()}.mp4")
+        val target = MediaTempFiles.create(context, "video-", ".mp4")
         file = target
         outcome = null
         val options = FileOutputOptions.Builder(target)
@@ -165,11 +166,25 @@ class VideoSquareRecorder(private val context: Context) {
     /** Stops the take and measures it; the MP4 file is deleted either way. */
     suspend fun finish(): RecordedVideo {
         val target = file ?: throw IllegalStateException("not recording")
-        val done = outcome ?: suspendCoroutine { continuation ->
-            finished = { continuation.resume(it) }
-            recording?.stop() ?: continuation.resume(Result.failure(IllegalStateException("not recording")))
+        val done = outcome ?: suspendCancellableCoroutine { continuation ->
+            finished = { result ->
+                if (continuation.isActive) continuation.resume(result)
+            }
+            continuation.invokeOnCancellation {
+                finished = null
+                recording?.stop()
+            }
+            val active = recording
+            if (active != null) {
+                active.stop()
+            } else {
+                finished = null
+                continuation.resume(Result.failure(IllegalStateException("not recording")))
+            }
         }
         file = null
+        var poster: File? = null
+        var committed = false
         try {
             done.getOrThrow()
             if (!target.exists() || target.length() < 8) throw IllegalStateException("empty recording")
@@ -189,13 +204,19 @@ class VideoSquareRecorder(private val context: Context) {
             } finally {
                 retriever.release()
             }
-            if (durationMs < MIN_MS) throw VideoTooShort()
-            val poster = File(context.cacheDir, "video-first-frame-${UUID.randomUUID()}.jpg")
-            squareJpeg(frame, poster)
+            if (durationMs < MIN_MS) {
+                frame.recycle()
+                throw VideoTooShort()
+            }
+            val posterFile = MediaTempFiles.create(context, "video-first-frame-", ".jpg")
+            poster = posterFile
+            squareJpeg(frame, posterFile)
             val bytes = target.readBytes()
-            return RecordedVideo(bytes, durationMs.coerceIn(1, ManifestVideo.MAX_MS), side, poster)
+            committed = true
+            return RecordedVideo(bytes, durationMs.coerceIn(1, ManifestVideo.MAX_MS), side, posterFile)
         } finally {
             target.delete()
+            if (!committed) poster?.delete()
         }
     }
 
@@ -212,17 +233,21 @@ class VideoSquareRecorder(private val context: Context) {
 
     /** The middle square of [frame] at [RecordedVideo.SIDE], as the card's photo. */
     private fun squareJpeg(frame: Bitmap, target: File) {
-        val side = minOf(frame.width, frame.height)
-        val square = Bitmap.createBitmap(RecordedVideo.SIDE, RecordedVideo.SIDE, Bitmap.Config.ARGB_8888)
-        Canvas(square).drawBitmap(
-            frame,
-            Rect((frame.width - side) / 2, (frame.height - side) / 2, (frame.width + side) / 2, (frame.height + side) / 2),
-            Rect(0, 0, RecordedVideo.SIDE, RecordedVideo.SIDE),
-            null,
-        )
-        FileOutputStream(target).use { square.compress(Bitmap.CompressFormat.JPEG, 92, it) }
-        square.recycle()
-        frame.recycle()
+        var square: Bitmap? = null
+        try {
+            val side = minOf(frame.width, frame.height)
+            square = Bitmap.createBitmap(RecordedVideo.SIDE, RecordedVideo.SIDE, Bitmap.Config.ARGB_8888)
+            Canvas(square).drawBitmap(
+                frame,
+                Rect((frame.width - side) / 2, (frame.height - side) / 2, (frame.width + side) / 2, (frame.height + side) / 2),
+                Rect(0, 0, RecordedVideo.SIDE, RecordedVideo.SIDE),
+                null,
+            )
+            FileOutputStream(target).use { square.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+        } finally {
+            square?.recycle()
+            frame.recycle()
+        }
     }
 
     class VideoTooLarge : Exception("video is too large")

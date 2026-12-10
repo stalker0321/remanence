@@ -18,17 +18,27 @@ class FrozenMatcherS3VisualEngine(private val vocabulary: FrozenMatcherS3.Vocabu
             ?: return VisualScanResult.RecaptureRequired(MatchDiagnosticOutcome.RECAPTURE)
         val usable = candidates.filter { FrozenMatcherS3Fingerprint.isS3(it.front) }
         if (usable.isEmpty()) return VisualScanResult.RecaptureRequired(MatchDiagnosticOutcome.RECAPTURE)
-        val references = usable.map { candidate ->
-            FrozenMatcherS3.reference(candidate.capsuleId.toString(), FrozenMatcherS3Fingerprint.features(candidate.front), vocabulary)
+        val references = ArrayList<FrozenMatcherS3.Reference>(usable.size)
+        val decision = try {
+            for (candidate in usable) {
+                references.add(
+                    FrozenMatcherS3.reference(
+                        candidate.capsuleId.toString(),
+                        FrozenMatcherS3Fingerprint.features(candidate.front),
+                        vocabulary,
+                    )
+                )
+            }
+            FrozenMatcherS3.match(
+                FrozenMatcherS3Fingerprint.features(query),
+                references,
+                vocabulary,
+                frame.components,
+                requireCentred = true,
+            )
+        } finally {
+            references.forEach { it.release() }
         }
-        val decision = FrozenMatcherS3.match(
-            FrozenMatcherS3Fingerprint.features(query),
-            references,
-            vocabulary,
-            frame.components,
-            requireCentred = true,
-        )
-        references.forEach { it.release() }
         if (decision.ambiguousIds.size >= 2) {
             // The same postcard from several senders: the recipient chooses.
             val scores = decision.candidates.groupBy { it.id }.mapValues { (_, c) -> c.maxOf { it.finalScore } }

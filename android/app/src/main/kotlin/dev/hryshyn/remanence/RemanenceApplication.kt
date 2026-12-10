@@ -97,8 +97,11 @@ class RemanenceApplication : Application() {
         // component runs (docs/recognition.md section 4).
         org.opencv.android.OpenCVLoader.initLocal()
         container = AppContainer(this)
-        // A prior process may have died without disposing its share route.
+        // A prior process may have died without disposing its share route or media temp files.
         runCatching { dev.hryshyn.remanence.ui.capsule.CapsuleExportFiles.sweep(this) }
+        container.pendingAppScope.launch {
+            runCatching { dev.hryshyn.remanence.ui.create.MediaTempFiles.sweep(this@RemanenceApplication) }
+        }
         // T186: a prior process may have died with a queued retirement outbox;
         // re-arm its background drain on every startup (deduped, nonblocking).
         runCatching { container.rearmPendingRetirement() }
@@ -186,6 +189,11 @@ class AppContainer private constructor(
     val healthRepository: HealthRepository by lazy { HealthRepository.create(apiBaseUrl) }
 
     val appContext: Context = context.applicationContext
+
+    /** Process-scoped S3 visual vocabulary loaded once and reused across scans/sends. */
+    val s3Vocabulary: dev.hryshyn.remanence.core.recognition.FrozenMatcherS3.Vocabulary? by lazy {
+        dev.hryshyn.remanence.create.FrozenMatcherS3Assets.vocabulary(appContext)
+    }
 
     internal val telemetry by lazy {
         dev.hryshyn.remanence.telemetry.TelemetryCoordinator(
@@ -821,11 +829,11 @@ class AppContainer private constructor(
      * fake success. v1 incoming is never touched by these routes.
      */
     val pendingIncomingRepository: dev.hryshyn.remanence.core.data.network.PendingIncomingRepository by lazy {
-        dev.hryshyn.remanence.core.data.network.PendingIncomingRepository.create(apiBaseUrl)
+        apiStack.pendingIncomingRepository
     }
 
     val pendingOwnedMaterialRepository: dev.hryshyn.remanence.core.data.network.PendingOwnedMaterialRepository by lazy {
-        dev.hryshyn.remanence.core.data.network.PendingOwnedMaterialRepository.create(apiBaseUrl)
+        apiStack.pendingOwnedMaterialRepository
     }
 
     /**
@@ -1130,10 +1138,32 @@ class AppContainer private constructor(
      */
     fun rearmPendingFeedSync() {
         try {
-            dev.hryshyn.remanence.pending.PendingFeedSyncScheduler.schedule(appContext)
+            dev.hryshyn.remanence.pending.PendingFeedSyncScheduler.schedule(appContext, ownerUserId = pendingOwnerId)
         } catch (_: Exception) {
             // Best effort only.
         }
+    }
+
+    override suspend fun ensurePendingFeedSessionForWorker(): Boolean {
+        return resolvePendingOwnerForWorker() != null
+    }
+
+    override suspend fun resolvePendingOwnerForWorker(): String? {
+        pendingOwnerId?.let { return it }
+        val stored = try {
+            currentAccountStore.load()?.userId?.takeIf { it.isNotBlank() }
+        } catch (_: Exception) {
+            null
+        } ?: return null
+        val owner = runCatching { UserId.parseRest(stored) }.getOrNull() ?: return null
+        try {
+            sessionRefreshCoordinator.refreshForBootstrap(owner)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            return null
+        }
+        return pendingOwnerId
     }
 
     /**
@@ -1174,7 +1204,7 @@ class AppContainer private constructor(
      * pending flag + isolated API (worker + global container fail-closed).
      */
     val pendingRetirementPort: dev.hryshyn.remanence.pending.PendingRetirementPort by lazy {
-        val retire = dev.hryshyn.remanence.core.data.network.PendingLocatorRetireRepository.create(apiBaseUrl)
+        val retire = apiStack.pendingLocatorRetireRepository
         dev.hryshyn.remanence.pending.PendingRetirementPort { _, capsule, op, pub, token ->
             if (token.isBlank()) {
                 dev.hryshyn.remanence.pending.PendingRetireOutcome.RetryableFailure("no-token")
@@ -1222,7 +1252,7 @@ class AppContainer private constructor(
      */
     fun rearmPendingRetirement() {
         try {
-            dev.hryshyn.remanence.pending.PendingRetirementScheduler.scheduleDrain(appContext)
+            dev.hryshyn.remanence.pending.PendingRetirementScheduler.scheduleDrain(appContext, ownerUserId = pendingOwnerId)
         } catch (_: Exception) {
             // Best effort only.
         }
@@ -1324,7 +1354,7 @@ class AppContainer private constructor(
      * failures stay typed). Sender UI mount follows on navigation handoff.
      */
     val pendingSendRoutePort: dev.hryshyn.remanence.core.data.network.PendingSendRouteRepository by lazy {
-        dev.hryshyn.remanence.core.data.network.PendingSendRouteRepository.create(apiBaseUrl)
+        apiStack.pendingSendRouteRepository
     }
 
     /**
@@ -1332,7 +1362,7 @@ class AppContainer private constructor(
      * failures stay typed, never fake success).
      */
     val pendingDeliveryPublishPort: dev.hryshyn.remanence.core.data.network.PendingDeliveryPublishRepository by lazy {
-        dev.hryshyn.remanence.core.data.network.PendingDeliveryPublishRepository.create(apiBaseUrl)
+        apiStack.pendingDeliveryPublishRepository
     }
 
     /**
@@ -1360,7 +1390,7 @@ class AppContainer private constructor(
      * calls fail generic-retryable until mounted — never fake success).
      */
     val pendingHandleCommitPort: dev.hryshyn.remanence.core.data.network.HandleCommitPort by lazy {
-        dev.hryshyn.remanence.core.data.network.PendingHandleCommitRepository.create(apiBaseUrl)
+        apiStack.pendingHandleCommitRepository
     }
 
     /**
@@ -1368,7 +1398,7 @@ class AppContainer private constructor(
      * scaffold server-side; failures stay generic (no existence oracle).
      */
     val pendingGiftLookupPort: dev.hryshyn.remanence.core.data.network.PendingGiftLookupRepository by lazy {
-        dev.hryshyn.remanence.core.data.network.PendingGiftLookupRepository.create(apiBaseUrl)
+        apiStack.pendingGiftLookupRepository
     }
 
     /**
@@ -1379,9 +1409,9 @@ class AppContainer private constructor(
     fun newPendingProofViewModel(
         scope: kotlinx.coroutines.CoroutineScope,
     ): dev.hryshyn.remanence.pending.PendingProofViewModel {
-        val continueRepo = dev.hryshyn.remanence.core.data.network.PendingContinueRepository.create(apiBaseUrl)
-        val verifyRepo = dev.hryshyn.remanence.core.data.network.PendingVerificationRepository.create(apiBaseUrl)
-        val claimRepo = dev.hryshyn.remanence.core.data.network.PendingClaimRepository.create(apiBaseUrl)
+        val continueRepo = apiStack.pendingContinueRepository
+        val verifyRepo = apiStack.pendingVerificationRepository
+        val claimRepo = apiStack.pendingClaimRepository
         return dev.hryshyn.remanence.pending.PendingProofViewModel(
             continuePort = dev.hryshyn.remanence.pending.ProofContinuePort { ref, token ->
                 continueRepo.continueFrom(ref, token)
@@ -1489,11 +1519,10 @@ class AppContainer private constructor(
                 }
             },
             claimPort = dev.hryshyn.remanence.pending.ProofClaimPort { deliveryId, intentB64, sigB64, opId, token, envelope, cardProof ->
-                val claimRepo = dev.hryshyn.remanence.core.data.network.PendingClaimRepository.create(apiBaseUrl)
                 claimRepo.submit(deliveryId, intentB64, sigB64, opId, token, envelope, cardProof)
             },
             phoneProofPort = object : dev.hryshyn.remanence.pending.PhoneProofPort {
-                private val repository = dev.hryshyn.remanence.core.data.network.PendingPhoneProofRepository.create(apiBaseUrl)
+                private val repository = apiStack.pendingPhoneProofRepository
                 override suspend fun start(phoneE164: String, token: String) = repository.start(phoneE164, token)
                 override suspend fun check(proofId: String, code: String, token: String) =
                     repository.check(proofId, code, token)
@@ -2039,6 +2068,7 @@ class AppContainer private constructor(
                 dev.hryshyn.remanence.core.model.UserId.parseRest(row.userId)
             },
             tempStorageCleanup = { owner ->
+                runCatching { dev.hryshyn.remanence.ui.create.MediaTempFiles.sweep(appContext) }
                 accountStorageRetention.onLogout(owner)
             },
             // M2-P05: the SAME immutable snapshot is the only cancellation

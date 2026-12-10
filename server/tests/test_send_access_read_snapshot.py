@@ -2,12 +2,17 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
+import uuid
 
 import pytest
 from sqlalchemy import event, func, select, text
 from tink import tink_config
 
-from remanence.api.dependencies import get_db_session
+from remanence.api.dependencies import (
+    AuthenticatedPrincipal,
+    get_authenticated_principal,
+    get_db_session,
+)
 from remanence.send_access.models import AccountSendAccess, SendPublication
 from remanence.send_access.policy import SendAccessMode as Mode
 from remanence.send_access.query import read_access
@@ -45,15 +50,16 @@ def test_actual_http_single_select_ignores_dirty_identity_map_without_autoflush(
 
         def sessions():
             calls.append(1)
-            if len(calls) == 1:  # Real auth has its own clean session, just like the default wiring.
-                with session_factory() as authentication:
-                    yield authentication
-            else:
-                yield dirty
+            yield dirty
 
+        # Single shared DB session per request (H-Server-6): isolate auth so
+        # its post-lookup rollback does not clear the caller-owned dirty state.
+        client.app.dependency_overrides[get_authenticated_principal] = (
+            lambda: AuthenticatedPrincipal(user_id=sender.user.id, session_id=uuid.uuid4())
+        )
         client.app.dependency_overrides[get_db_session] = sessions
         exact(private(client.get(PATH, headers=headers)))
-        assert len(calls) == 2
+        assert len(calls) == 1
         assert len(sql) == 1 and sql[0].startswith("select ") and "for update" not in sql[0]
         assert sql[0].count("count(*)") == 2 and "account_send_access" in sql[0]
         assert row.policy_version == 2 and dirty.is_modified(row)  # GET neither repaired nor expired it.

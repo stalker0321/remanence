@@ -11,8 +11,14 @@ import { DIAL_CODES, defaultCountry, toE164 } from './phone'
 
 type Step = 'code' | 'phone' | 'sms' | 'opening' | 'wrong-code' | 'done' | 'failed' | 'none'
 
-// Survives the trip to sign in and back, and nothing else: never a URL or storage.
-let heldCode: ParsedCode | null = null
+// Survives the trip from signed-out to sign-in and back for one flow only;
+// bound to the account (or null when entered while signed-out) and cleared on
+// sign-out, account switch, completion, or failure. Never written to URL/storage.
+let heldCode: { parsed: ParsedCode; ownerAccountId: string | null } | null = null
+
+export function clearHeldGiftCode(): void {
+  heldCode = null
+}
 
 /** ADR-020: one enters the code from the postcard, then proves the number. */
 export function GiftPage({ t, store, keys, transport, pin, language }: {
@@ -24,9 +30,12 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
   language: string
 }) {
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot)
+  const initialCode = heldCode !== null && (heldCode.ownerAccountId === null || heldCode.ownerAccountId === view.accountId)
+    ? heldCode.parsed
+    : null
   const [typed, setTyped] = useState('')
-  const [code, setCode] = useState<ParsedCode | null>(heldCode)
-  const [step, setStep] = useState<Step>(heldCode ? 'phone' : 'code')
+  const [code, setCode] = useState<ParsedCode | null>(initialCode)
+  const [step, setStep] = useState<Step>(initialCode ? 'phone' : 'code')
   const [phone, setPhone] = useState('')
   const [country, setCountry] = useState(() => defaultCountry(navigator.language))
   const [sms, setSms] = useState('')
@@ -35,7 +44,25 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
   const [invalid, setInvalid] = useState<MessageKey | null>(null)
   const [busy, setBusy] = useState(false)
   const abort = useRef<AbortController | null>(null)
+  const prevAccountRef = useRef<string | null>(view.accountId)
   useEffect(() => () => abort.current?.abort(), [])
+  useEffect(() => {
+    const prev = prevAccountRef.current
+    prevAccountRef.current = view.accountId
+    // Clear any held code when signing out from an account or switching accounts.
+    if (prev !== null && prev !== view.accountId) {
+      heldCode = null
+      setCode(null)
+      setPhone('')
+      setSms('')
+      setProofId(null)
+      setGifts([])
+      setStep('code')
+    } else if (heldCode !== null && heldCode.ownerAccountId === null && view.accountId !== null) {
+      // Bind pre-sign-in code to the newly signed-in account so another user cannot inherit it.
+      heldCode = { parsed: heldCode.parsed, ownerAccountId: view.accountId }
+    }
+  }, [view.accountId])
   const countries = useMemo(() => {
     const names = new Intl.DisplayNames([language], { type: 'region' })
     return Object.keys(DIAL_CODES).map((id) => ({ id, name: names.of(id) ?? id })).sort((a, b) => a.name.localeCompare(b.name, language))
@@ -47,7 +74,7 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
   function takeCode() {
     const parsed = parseCode(typed)
     if (!parsed) { setInvalid('giftCodeInvalid'); return }
-    heldCode = parsed
+    heldCode = { parsed, ownerAccountId: view.accountId }
     setCode(parsed)
     setInvalid(null)
     return parsed
@@ -61,9 +88,9 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
       const outcome = await claimCardGift({ session: store, keys, transport, pin, secret, gifts: found, signal: controller.signal })
       if (outcome === 'claimed') { heldCode = null; setStep('done') }
       else if (outcome === 'wrong-code') setStep('wrong-code')
-      else setStep('failed')
+      else { heldCode = null; setStep('failed') }
     } catch {
-      if (!controller.signal.aborted) setStep('failed')
+      if (!controller.signal.aborted) { heldCode = null; setStep('failed') }
     }
   }
 

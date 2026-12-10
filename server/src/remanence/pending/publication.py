@@ -140,7 +140,7 @@ def _validate_artifact_layout(items: list[tuple[str, int, int, int]]) -> None:
         or counts[5] > LIMITS_V1.video_count_max
     ):
         raise PublicationError("PROTOCOL_UNSUPPORTED")
-    if sorted(photo_ordinals) != list(range(len(photo_ordinals))):
+    if len(set(photo_ordinals)) != len(photo_ordinals):
         raise PublicationError("PROTOCOL_UNSUPPORTED")
 
 

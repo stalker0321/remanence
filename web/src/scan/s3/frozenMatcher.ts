@@ -244,35 +244,43 @@ function grabCutQuad(cv: Cv, image: Cv): Pt[] | null {
     cv.findContours(fgMask, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)
     let contour: Cv = null
     let contourArea = -1
-    for (let i = 0; i < contours.size(); i++) {
-      const c = contours.get(i)
-      const area = cv.contourArea(c)
-      if (area > contourArea) {
-        contour?.delete()
-        contour = c
-        contourArea = area
-      } else {
-        c.delete()
+    let boxMat: Cv = null
+    try {
+      for (let i = 0; i < contours.size(); i++) {
+        const c = contours.get(i)
+        const area = cv.contourArea(c)
+        if (area > contourArea) {
+          contour?.delete()
+          contour = c
+          contourArea = area
+        } else {
+          c.delete()
+        }
       }
+      if (!contour) return null
+      const rect = cv.minAreaRect(contour)
+      contour.delete()
+      contour = null
+      const areaFraction = contourArea / Math.max(1, smallW * smallH)
+      if (areaFraction < 0.06 || areaFraction > 0.88) return null
+      const box = rotatedRectPoints(rect)
+      boxMat = pointsMat(cv, box)
+      const boxArea = cv.contourArea(boxMat)
+      boxMat.delete()
+      boxMat = null
+      if (boxArea <= 0 || contourArea / boxArea < 0.6) return null
+      const sides = box.map((p, i) => dist(p, box[(i + 3) % 4]!))
+      if (Math.max(...sides) / Math.max(Math.min(...sides), 1) > 5) return null
+      const cx = box.reduce((s, p) => s + p.x, 0) / 4 / smallW
+      const cy = box.reduce((s, p) => s + p.y, 0) / 4 / smallH
+      if (Math.hypot(cx - 0.5, cy - 0.5) > 0.35) return null
+      const sx = width / smallW
+      const sy = height / smallH
+      return ordered(box).map((p) => ({ x: p.x * sx, y: p.y * sy }))
+    } finally {
+      contour?.delete()
+      boxMat?.delete()
     }
-    if (!contour) return null
-    const rect = cv.minAreaRect(contour)
-    contour.delete()
-    const areaFraction = contourArea / Math.max(1, smallW * smallH)
-    if (areaFraction < 0.06 || areaFraction > 0.88) return null
-    const box = rotatedRectPoints(rect)
-    const boxMat = pointsMat(cv, box)
-    const boxArea = cv.contourArea(boxMat)
-    boxMat.delete()
-    if (boxArea <= 0 || contourArea / boxArea < 0.6) return null
-    const sides = box.map((p, i) => dist(p, box[(i + 3) % 4]!))
-    if (Math.max(...sides) / Math.max(Math.min(...sides), 1) > 5) return null
-    const cx = box.reduce((s, p) => s + p.x, 0) / 4 / smallW
-    const cy = box.reduce((s, p) => s + p.y, 0) / 4 / smallH
-    if (Math.hypot(cx - 0.5, cy - 0.5) > 0.35) return null
-    const sx = width / smallW
-    const sy = height / smallH
-    return ordered(box).map((p) => ({ x: p.x * sx, y: p.y * sy }))
   } finally {
     small.delete(); mask.delete(); bg.delete(); fg.delete(); fgMask.delete(); contours.delete(); hierarchy.delete(); open.delete(); close.delete()
   }
@@ -288,11 +296,18 @@ export function autoCrop(cv: Cv, bgr: Cv): Cv {
   if (Math.min(outW, outH) < 40) return bgr.clone()
   const src = pointsMat(cv, corners)
   const dst = pointsMat(cv, [{ x: 0, y: 0 }, { x: outW - 1, y: 0 }, { x: outW - 1, y: outH - 1 }, { x: 0, y: outH - 1 }])
-  const transform = cv.getPerspectiveTransform(src, dst)
+  let transform: Cv = null
   const crop = new cv.Mat()
-  cv.warpPerspective(bgr, crop, transform, new cv.Size(outW, outH))
-  src.delete(); dst.delete(); transform.delete()
-  return crop
+  try {
+    transform = cv.getPerspectiveTransform(src, dst)
+    cv.warpPerspective(bgr, crop, transform, new cv.Size(outW, outH))
+    return crop
+  } catch (error) {
+    crop.delete()
+    throw error
+  } finally {
+    src.delete(); dst.delete(); transform?.delete()
+  }
 }
 
 export function senderFeatures(cv: Cv, bgr: Cv): Features {
@@ -310,12 +325,19 @@ export function senderFeatures(cv: Cv, bgr: Cv): Features {
 export interface Localizer {
   /** Visible-card mask (1 = card) for a BGR image, or null when empty. */
   mask(bgr: Cv): Uint8Array | null
+  delete?(): void
 }
 
 export function createLocalizer(cv: Cv, modelBytes: Uint8Array): Localizer {
-  const path = `frozen-localizer-${Date.now()}.onnx`
+  const path = `frozen-localizer-${Date.now()}-${Math.random().toString(36).slice(2)}.onnx`
   cv.FS_createDataFile('/', path, modelBytes, true, false, false)
-  const net = cv.readNetFromONNX(path)
+  let net: Cv
+  try {
+    net = cv.readNetFromONNX(path)
+  } finally {
+    // Always unlink the 13 MB ONNX file from Emscripten MEMFS after loading into Net.
+    try { cv.FS_unlink('/' + path) } catch { /* ignore if runtime lacks FS_unlink */ }
+  }
   return {
     mask(bgr: Cv): Uint8Array | null {
       const width = bgr.cols
@@ -325,59 +347,73 @@ export function createLocalizer(cv: Cv, modelBytes: Uint8Array): Localizer {
       const newH = Math.max(1, pyRound(height * scale))
       const padX = Math.floor((LOCALIZER_SIZE - newW) / 2)
       const padY = Math.floor((LOCALIZER_SIZE - newH) / 2)
-      const small = new cv.Mat()
-      cv.resize(bgr, small, new cv.Size(newW, newH), 0, 0, cv.INTER_AREA)
-      const canvas = new cv.Mat(LOCALIZER_SIZE, LOCALIZER_SIZE, cv.CV_32FC3)
-      const c = canvas.data32F as Float32Array
-      for (let i = 0; i < LOCALIZER_SIZE * LOCALIZER_SIZE; i++) {
-        for (let ch = 0; ch < 3; ch++) c[i * 3 + ch] = (0 - MEAN[ch]!) / STD[ch]!
-      }
-      const s = small.data as Uint8Array
-      for (let y = 0; y < newH; y++) {
-        for (let x = 0; x < newW; x++) {
-          const from = (y * newW + x) * 3
-          const to = ((y + padY) * LOCALIZER_SIZE + x + padX) * 3
-          for (let ch = 0; ch < 3; ch++) c[to + ch] = (s[from + ch]! / 255 - MEAN[ch]!) / STD[ch]!
+      let small: Cv = null
+      let canvas: Cv = null
+      let blob: Cv = null
+      let out: Cv = null
+      let crop: Cv = null
+      let full: Cv = null
+      try {
+        small = new cv.Mat()
+        cv.resize(bgr, small, new cv.Size(newW, newH), 0, 0, cv.INTER_AREA)
+        canvas = new cv.Mat(LOCALIZER_SIZE, LOCALIZER_SIZE, cv.CV_32FC3)
+        const c = canvas.data32F as Float32Array
+        for (let i = 0; i < LOCALIZER_SIZE * LOCALIZER_SIZE; i++) {
+          for (let ch = 0; ch < 3; ch++) c[i * 3 + ch] = (0 - MEAN[ch]!) / STD[ch]!
         }
-      }
-      small.delete()
-      const blob = cv.blobFromImage(canvas, 1, new cv.Size(LOCALIZER_SIZE, LOCALIZER_SIZE), new cv.Scalar(0, 0, 0, 0), false, false)
-      canvas.delete()
-      net.setInput(blob)
-      const out = net.forward()
-      blob.delete()
-      const logits = out.data32F as Float32Array
-      const crop = new cv.Mat(newH, newW, cv.CV_32F)
-      const p = crop.data32F as Float32Array
-      for (let y = 0; y < newH; y++) {
-        for (let x = 0; x < newW; x++) {
-          p[y * newW + x] = 1 / (1 + Math.exp(-logits[(y + padY) * LOCALIZER_SIZE + x + padX]!))
+        const s = small.data as Uint8Array
+        for (let y = 0; y < newH; y++) {
+          for (let x = 0; x < newW; x++) {
+            const from = (y * newW + x) * 3
+            const to = ((y + padY) * LOCALIZER_SIZE + x + padX) * 3
+            for (let ch = 0; ch < 3; ch++) c[to + ch] = (s[from + ch]! / 255 - MEAN[ch]!) / STD[ch]!
+          }
         }
+        small.delete(); small = null
+        blob = cv.blobFromImage(canvas, 1, new cv.Size(LOCALIZER_SIZE, LOCALIZER_SIZE), new cv.Scalar(0, 0, 0, 0), false, false)
+        canvas.delete(); canvas = null
+        net.setInput(blob)
+        out = net.forward()
+        blob.delete(); blob = null
+        const logits = out.data32F as Float32Array
+        crop = new cv.Mat(newH, newW, cv.CV_32F)
+        const p = crop.data32F as Float32Array
+        for (let y = 0; y < newH; y++) {
+          for (let x = 0; x < newW; x++) {
+            p[y * newW + x] = 1 / (1 + Math.exp(-logits[(y + padY) * LOCALIZER_SIZE + x + padX]!))
+          }
+        }
+        out.delete(); out = null
+        full = new cv.Mat()
+        cv.resize(crop, full, new cv.Size(width, height), 0, 0, cv.INTER_LINEAR)
+        crop.delete(); crop = null
+        const prob = full.data32F as Float32Array
+        const mask = new Uint8Array(width * height)
+        let any = false
+        for (let i = 0; i < mask.length; i++) if (prob[i]! > 0.5) { mask[i] = 1; any = true }
+        full.delete(); full = null
+        return any ? mask : null
+      } finally {
+        small?.delete(); canvas?.delete(); blob?.delete(); out?.delete(); crop?.delete(); full?.delete()
       }
-      out.delete()
-      const full = new cv.Mat()
-      cv.resize(crop, full, new cv.Size(width, height), 0, 0, cv.INTER_LINEAR)
-      crop.delete()
-      const prob = full.data32F as Float32Array
-      const mask = new Uint8Array(width * height)
-      let any = false
-      for (let i = 0; i < mask.length; i++) if (prob[i]! > 0.5) { mask[i] = 1; any = true }
-      full.delete()
-      return any ? mask : null
     },
+    delete() { net.delete() },
   }
 }
 
 /** Mask component count (8-connectivity) for the safety gate. */
 function components(cv: Cv, mask: Uint8Array, width: number, height: number): number {
   const m = new cv.Mat(height, width, cv.CV_8UC1)
-  ;(m.data as Uint8Array).set(mask)
   const labels = new cv.Mat()
   const stats = new cv.Mat()
   const centroids = new cv.Mat()
-  const count = cv.connectedComponentsWithStats(m, labels, stats, centroids, 8)
-  m.delete(); labels.delete(); stats.delete(); centroids.delete()
-  return Math.max(0, count - 1)
+  try {
+    ;(m.data as Uint8Array).set(mask)
+    const count = cv.connectedComponentsWithStats(m, labels, stats, centroids, 8)
+    return Math.max(0, count - 1)
+  } finally {
+    m.delete(); labels.delete(); stats.delete(); centroids.delete()
+  }
 }
 
 /** Foreground ROI of the frame mask, features centre-filtered by it. */
@@ -433,17 +469,23 @@ export function createVocabulary(cv: Cv, blob: Float32Array): Vocabulary {
         const rootedMat = rooted(cv, features.descriptors, n)
         const matcher = new cv.BFMatcher(cv.NORM_L2, false)
         const pairs = new cv.DMatchVectorVector()
-        matcher.knnMatch(rootedMat, centers, pairs, 2)
-        for (let i = 0; i < pairs.size(); i++) {
-          const pair = pairs.get(i)
-          for (let k = 0; k < pair.size(); k++) {
-            const m = pair.get(k)
-            const squared = m.distance * m.distance
-            counts[m.trainIdx] += query ? Math.exp(-squared / 0.05) : 1
+        try {
+          matcher.knnMatch(rootedMat, centers, pairs, 2)
+          for (let i = 0; i < pairs.size(); i++) {
+            const pair = pairs.get(i)
+            try {
+              for (let k = 0; k < pair.size(); k++) {
+                const m = pair.get(k)
+                const squared = m.distance * m.distance
+                counts[m.trainIdx] += query ? Math.exp(-squared / 0.05) : 1
+              }
+            } finally {
+              pair.delete()
+            }
           }
-          pair.delete()
+        } finally {
+          pairs.delete(); matcher.delete(); rootedMat.delete()
         }
-        pairs.delete(); matcher.delete(); rootedMat.delete()
       }
       const out = new Float32Array(words)
       let norm = 0
@@ -541,17 +583,23 @@ function verify(cv: Cv, query: Features, queryRooted: Cv | null, ref: Reference)
   const refRooted = rooted(cv, ref.features.descriptors, refCount)
   const matcher = new cv.BFMatcher(cv.NORM_L2, false)
   const pairs = new cv.DMatchVectorVector()
-  matcher.knnMatch(refRooted, queryRooted, pairs, 2)
   const good: { q: number; t: number; d: number }[] = []
-  for (let i = 0; i < pairs.size(); i++) {
-    const pair = pairs.get(i)
-    if (pair.size() === 2 && pair.get(0).distance < RATIO * pair.get(1).distance) {
-      const m = pair.get(0)
-      good.push({ q: m.queryIdx, t: m.trainIdx, d: m.distance })
+  try {
+    matcher.knnMatch(refRooted, queryRooted, pairs, 2)
+    for (let i = 0; i < pairs.size(); i++) {
+      const pair = pairs.get(i)
+      try {
+        if (pair.size() === 2 && pair.get(0).distance < RATIO * pair.get(1).distance) {
+          const m = pair.get(0)
+          good.push({ q: m.queryIdx, t: m.trainIdx, d: m.distance })
+        }
+      } finally {
+        pair.delete()
+      }
     }
-    pair.delete()
+  } finally {
+    pairs.delete(); matcher.delete(); refRooted.delete()
   }
-  pairs.delete(); matcher.delete(); refRooted.delete()
   good.sort((a, b) => a.d - b.d)
   const used = new Set<string>()
   const unique = good.filter((m) => {
@@ -566,17 +614,21 @@ function verify(cv: Cv, query: Features, queryRooted: Cv | null, ref: Reference)
   const src = pointsMat(cv, a)
   const dst = pointsMat(cv, b)
   const inlierMask = new cv.Mat()
-  cv.setRNGSeed(42)
-  const homography = cv.findHomography(src, dst, USAC_MAGSAC, 4, inlierMask, 3000, 0.999)
-  src.delete(); dst.delete()
-  if (homography.empty() || inlierMask.rows === 0) {
-    homography.delete(); inlierMask.delete()
-    return { ...empty(), matches: unique.length }
+  let homography: Cv = null
+  let h: Float64Array
+  let kept: Pt[]
+  try {
+    cv.setRNGSeed(42)
+    homography = cv.findHomography(src, dst, USAC_MAGSAC, 4, inlierMask, 3000, 0.999)
+    if (homography.empty() || inlierMask.rows === 0) {
+      return { ...empty(), matches: unique.length }
+    }
+    h = Float64Array.from(homography.data64F as Float64Array)
+    const flags = inlierMask.data as Uint8Array
+    kept = a.filter((_, i) => flags[i] !== 0)
+  } finally {
+    src.delete(); dst.delete(); homography?.delete(); inlierMask.delete()
   }
-  const h = Float64Array.from(homography.data64F as Float64Array)
-  const flags = inlierMask.data as Uint8Array
-  const kept = a.filter((_, i) => flags[i] !== 0)
-  homography.delete(); inlierMask.delete()
   const n = kept.length
   if (n < 4) return { ...empty(), matches: unique.length }
   const coverage = Math.abs(shoelace(hull(kept))) / (ref.features.width * ref.features.height)
@@ -629,8 +681,12 @@ export function match(
   const shortlist = references.map((_, i) => i).sort((x, y) => scores[y]! - scores[x]! || x - y).slice(0, Math.min(TOP_K, references.length))
   const n = featureCount(query)
   const queryRooted = n >= 4 ? rooted(cv, query.descriptors, n) : null
-  const results = shortlist.map((i) => verify(cv, query, queryRooted, references[i]!))
-  queryRooted?.delete()
+  let results: Candidate[]
+  try {
+    results = shortlist.map((i) => verify(cv, query, queryRooted, references[i]!))
+  } finally {
+    queryRooted?.delete()
+  }
   const ranked = results.map((c, i) => ({ c, i })).sort((x, y) => y.c.finalScore - x.c.finalScore || x.i - y.i).map((x) => x.c)
   const best = ranked[0]!
   const runner = ranked.find((c) => c.id !== best.id)?.finalScore ?? 0

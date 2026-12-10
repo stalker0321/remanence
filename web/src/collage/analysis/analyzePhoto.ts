@@ -250,16 +250,30 @@ async function detectObjects(cv: Cv, own: Own, nets: AnalysisNets, rgba: Cv, wid
   cv.divide(normalized, std, normalized)
   const blob = own(cv.blobFromImage(normalized, 1, new cv.Size(NANODET_INPUT, NANODET_INPUT), new cv.Scalar(0, 0, 0, 0), false, false))
   const outputs = await run(nets, nets.nanodet, blob, [1, 3, NANODET_INPUT, NANODET_INPUT])
-  const heads: NanoDetHead[] = Object.entries(outputs).map(([name, tensor]) => ({ name, shape: tensor.dims.slice(), values: tensor.data as Float32Array }))
-  const objects = decodeNanoDet(heads, box)
-  if (objects === null) throw new Error('malformed NanoDet heads')
-  return objects
+  try {
+    const heads: NanoDetHead[] = Object.entries(outputs).map(([name, tensor]) => ({
+      name,
+      shape: tensor.dims.slice(),
+      values: Float32Array.from(tensor.data as Float32Array),
+    }))
+    const objects = decodeNanoDet(heads, box)
+    if (objects === null) throw new Error('malformed NanoDet heads')
+    return objects
+  } finally {
+    for (const tensor of Object.values(outputs)) {
+      (tensor as Tensor & { dispose?: () => void }).dispose?.()
+    }
+  }
 }
 
 /** One model run on an OpenCV NCHW blob. */
 async function run(nets: AnalysisNets, session: InferenceSession, blob: Cv, dims: number[]): Promise<Record<string, Tensor>> {
   const input = nets.tensor(Float32Array.from(blob.data32F as Float32Array), dims)
-  return session.run({ [session.inputNames[0]!]: input })
+  try {
+    return await session.run({ [session.inputNames[0]!]: input })
+  } finally {
+    (input as Tensor & { dispose?: () => void }).dispose?.()
+  }
 }
 
 /** Android `OpenCvYuNetRuntime` at both long edges, decoded like `FaceDetectorYN`, then merged. */
@@ -276,13 +290,19 @@ async function detectFaces(cv: Cv, own: Own, nets: AnalysisNets, rgba: Cv, width
     cv.copyMakeBorder(resized, padded, 0, padH - rh, 0, padW - rw, cv.BORDER_CONSTANT, new cv.Scalar(0, 0, 0, 0))
     const blob = own(cv.blobFromImage(padded, 1, new cv.Size(padW, padH), new cv.Scalar(0, 0, 0, 0), false, false))
     const outputs = await run(nets, nets.yunet, blob, [1, 3, padH, padW])
-    const pick = (prefix: string) => [8, 16, 32].map((stride) => {
-      const tensor = outputs[`${prefix}_${stride}`]
-      if (!tensor) throw new Error(`YuNet output ${prefix}_${stride} missing`)
-      return tensor.data as Float32Array
-    })
-    const rows = decodeYuNet({ cls: pick('cls'), obj: pick('obj'), bbox: pick('bbox'), kps: pick('kps') }, padW, padH)
-    passes.push(normalizeYuNetPass(rows, rw, rh))
+    try {
+      const pick = (prefix: string) => [8, 16, 32].map((stride) => {
+        const tensor = outputs[`${prefix}_${stride}`]
+        if (!tensor) throw new Error(`YuNet output ${prefix}_${stride} missing`)
+        return Float32Array.from(tensor.data as Float32Array)
+      })
+      const rows = decodeYuNet({ cls: pick('cls'), obj: pick('obj'), bbox: pick('bbox'), kps: pick('kps') }, padW, padH)
+      passes.push(normalizeYuNetPass(rows, rw, rh))
+    } finally {
+      for (const tensor of Object.values(outputs)) {
+        (tensor as Tensor & { dispose?: () => void }).dispose?.()
+      }
+    }
   }
   return mergeYuNetPasses(passes)
 }

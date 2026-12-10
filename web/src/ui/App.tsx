@@ -26,8 +26,9 @@ import { ScanError } from '../scan/errors'
 import { type RecognitionEngine } from '../scan/grant'
 import { explainScan } from '../scan/notice'
 import { receivePostcard } from '../scan/receive'
-import { GiftPage } from '../gift/GiftPage'
+import { GiftPage, clearHeldGiftCode } from '../gift/GiftPage'
 import type { ServicePin } from '../gift/claim'
+import { clearPhotoAnalysisCache } from '../collage/analysis/photoAnalyzer'
 import { senderHandles } from '../scan/senders'
 import { createRecognitionEngine } from '../scan/recognitionEngine'
 import { downloadCiphertext } from '../sync/incoming'
@@ -148,7 +149,11 @@ export function App({
     const stop = store.subscribe(() => {
       const next = store.getSnapshot()
       if (next.generation !== previous.generation &&
-        (next.phase === 'signed-out' || (next.bundleId !== null && current.bundleId() !== next.bundleId))) current.wipe()
+        (next.phase === 'signed-out' || (next.bundleId !== null && current.bundleId() !== next.bundleId))) {
+        current.wipe()
+        clearHeldGiftCode()
+        clearPhotoAnalysisCache()
+      }
       previous = next
     })
     return () => { stop(); current.wipe() }
@@ -158,8 +163,11 @@ export function App({
     const sync = () => {
       const owner = memory.getSnapshot()
       navigation.present(store.getSnapshot().phase === 'presentation-admitted' ? owner : null, () => {
-        // An old history callback cannot lock a replacement session or sheet.
-        if (owner !== null && memory.getSnapshot() === owner && store.getSnapshot().phase === 'presentation-admitted') store.lock()
+        // An old history callback cannot close a replacement session or sheet.
+        // Closing an opened postcard returns to keys-unlocked (never locks the account).
+        if (owner !== null && memory.getSnapshot() === owner && store.getSnapshot().phase === 'presentation-admitted') {
+          store.closePresentation()
+        }
       })
     }
     window.addEventListener('popstate', navigation.navigated)
@@ -469,12 +477,26 @@ export function Scan({
       if (pendingServicePin) {
         // ADR-020: claimed first gifts join the same catalog and the same scan.
         const current = store.getSnapshot()
-        const secrets = store.secretsFor(current.generation)
-        if (current.accountId && current.bundleId && secrets) {
-          incoming.items.push(...await fetchPendingIncoming(
-            transport, () => secrets.accessToken, { accountId: current.accountId, bundleId: current.bundleId },
-            pendingServicePin, controller.signal,
-          ))
+        const currentCaps = keys.capabilities(current)
+        if (current.accountId && current.bundleId && store.secretsFor(current.generation)) {
+          const pendingItems = await fetchPendingIncoming(
+            transport,
+            () => store.secretsFor(store.getSnapshot().generation)?.accessToken ?? '',
+            {
+              accountId: current.accountId,
+              bundleId: current.bundleId,
+              encryptionPublicKeyset: currentCaps?.encryptionPublicKeyset,
+            },
+            pendingServicePin,
+            controller.signal,
+          )
+          const existingIds = new Set(incoming.items.map((item) => item.capsuleId))
+          for (const item of pendingItems) {
+            if (!existingIds.has(item.capsuleId)) {
+              existingIds.add(item.capsuleId)
+              incoming.items.push(item)
+            }
+          }
         }
       }
       if (controller.signal.aborted) return
@@ -496,14 +518,19 @@ export function Scan({
         })
         if (controller.signal.aborted) return
         unreadable = index.skipped
-        senders = new Map(incoming.items.map((item) => [item.capsuleId, item.senderUserId]))
+        const indexedIds = new Set(index.entries().map((entry) => entry.capsuleId))
+        if (indexedIds.size === 0) throw new ScanError('NO_MATCH')
+        const scannableIncoming = unreadable > 0
+          ? { ...incoming, items: incoming.items.filter((item) => indexedIds.has(item.capsuleId)) }
+          : incoming
+        senders = new Map(scannableIncoming.items.map((item) => [item.capsuleId, item.senderUserId]))
         await receivePostcard(
           store,
           keys,
           memory,
           engineForAttempt,
           picture,
-          incoming,
+          scannableIncoming,
           { read: (item, blobId, signal) => downloadCiphertext(store, transport, item, blobId, signal) },
           canvasTextMeasurer(document),
           controller.signal,
@@ -695,7 +722,10 @@ export function Create({
   const coverTrackId = selectedMusic !== null && selectedMusic.artworkAvailable && selectedMusic.recordingMbid !== null ? selectedMusic.id : null
   const coverMbid = coverTrackId === null ? null : selectedMusic?.recordingMbid ?? null
   useEffect(() => {
-    if (coverTrackId === null || coverMbid === null) return
+    if (coverTrackId === null || coverMbid === null) {
+      setCover((prev) => { prev?.image.close(); return null })
+      return
+    }
     const abort = new AbortController()
     void (async () => {
       const held = await resolveCover(coverMbid, abort.signal)
@@ -703,13 +733,33 @@ export function Create({
       try {
         const image = await createImageBitmap(new Blob([arrayBuffer(held.bytes)], { type: held.ref.mimeType }))
         if (abort.signal.aborted) image.close()
-        else setCover({ trackId: coverTrackId, ref: held.ref, image })
+        else setCover((prev) => { prev?.image.close(); return { trackId: coverTrackId, ref: held.ref, image } })
       } catch {
         /* an undecodable cover leaves the song as text */
       }
     })()
     return () => abort.abort()
   }, [coverTrackId, coverMbid])
+  useEffect(() => () => {
+    setCover((prev) => { prev?.image.close(); return null })
+    voiceRef.current?.bytes.fill(0)
+    videoRef.current?.bytes.fill(0)
+  }, [])
+  // Clear local Create media/preview state on account sign-out, lock, or recipient switch.
+  const boundAccount = `${view.phase === 'keys-unlocked' ? view.accountId ?? '' : ''}:${confirmed?.userId ?? ''}`
+  const prevBoundRef = useRef(boundAccount)
+  useEffect(() => {
+    if (prevBoundRef.current === boundAccount) return
+    prevBoundRef.current = boundAccount
+    voiceRef.current?.bytes.fill(0)
+    voiceRef.current = null
+    setVoiceState(null)
+    videoRef.current?.bytes.fill(0)
+    videoRef.current = null
+    setVideoState(null)
+    setDesignUrl(null)
+    setCover((prev) => { prev?.image.close(); return null })
+  }, [boundAccount])
   const selectedCover = cover !== null && cover.trackId === selectedTrack?.trackId ? cover : null
   // The recorded voice note takes the song's place in the band (ADR-021); one sound per card.
   const [voice, setVoiceState] = useState<VoiceRecording | null>(null)
@@ -758,10 +808,13 @@ export function Create({
     setStamp((value) => value + 1)
   }
   // Removing the first frame from the photos removes the video with it.
-  if (video !== null && !photos.photos().some((photo) => photo.id === video.posterId)) {
-    videoRef.current = null
-    setVideoState(null)
-  }
+  useEffect(() => {
+    if (video !== null && !photos.photos().some((photo) => photo.id === video.posterId)) {
+      videoRef.current?.bytes.fill(0)
+      videoRef.current = null
+      setVideoState(null)
+    }
+  }, [video, stamp, photos])
   const bound = confirmed ? `${confirmed.userId}:${confirmed.keyBundleId}:${confirmed.directoryVersion}` : ''
   useEffect(() => {
     if (pending !== null && confirmed === null) recipientHeading.current?.focus()
@@ -1042,6 +1095,14 @@ export function Create({
   function changeRecipient() {
     closeCamera()
     stopMusicSearch()
+    voiceRef.current?.bytes.fill(0)
+    voiceRef.current = null
+    setVoiceState(null)
+    videoRef.current?.bytes.fill(0)
+    videoRef.current = null
+    setVideoState(null)
+    setDesignUrl(null)
+    setCover((prev) => { prev?.image.close(); return null })
     recipient.restart()
     setCreateStep('content')
     setStamp((value) => value + 1)
@@ -1088,11 +1149,8 @@ export function Create({
     if (pendingPhotoIntakes() > 0) return
     const controller = sendControllerRef.current
     if (!controller || !sendReady || sendPhase !== 'idle') return
-    // Match the existing send preflight before consuming this visit's attempt,
-    // including an edit that has not committed a new React render yet.
     const acceptedSides = sides(note.accepted())
     const acceptedNote = acceptedSides.front
-    if (!acceptedNote.trim()) return
     const freeze = frozenRef.current
     const still = front.current.still()
     const fingerprint = frontFp.current.current()
@@ -1800,7 +1858,19 @@ function Account({
             type="button"
             onClick={() => {
               cancel()
+              const snap = store.getSnapshot()
+              const activeSecrets = store.secretsFor(snap.generation)
+              if (activeSecrets) {
+                void transport.request({
+                  path: '/v1/auth/logout',
+                  method: 'POST',
+                  token: activeSecrets.accessToken,
+                  body: { refresh_token: activeSecrets.refreshToken },
+                }).catch(() => undefined)
+              }
               draft.wipe()
+              clearHeldGiftCode()
+              clearPhotoAnalysisCache()
               store.signOut()
               setChoosing(false)
               setRecoveryCode('')

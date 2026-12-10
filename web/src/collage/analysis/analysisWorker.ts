@@ -61,8 +61,11 @@ function load(base: string): Promise<{ cv: Cv; nets: AnalysisNets }> {
   return ready
 }
 
-self.onmessage = async (event: MessageEvent<AnalysisRequest>) => {
-  const request = event.data
+// onnxruntime-web's WASM InferenceSession is non-reentrant per session; serialize
+// incoming bitmap analysis requests so concurrent Promise.all() batches never race.
+let queue: Promise<void> = Promise.resolve()
+
+async function handleRequest(request: AnalysisRequest): Promise<void> {
   try {
     const { cv, nets } = await load(request.base)
     const canvas = new OffscreenCanvas(request.bitmap.width, request.bitmap.height)
@@ -71,17 +74,25 @@ self.onmessage = async (event: MessageEvent<AnalysisRequest>) => {
     context.drawImage(request.bitmap, 0, 0)
     request.bitmap.close()
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height)
-    const analysis = await analyzePhoto(cv, nets, {
-      rgba: pixels.data,
-      width: pixels.width,
-      height: pixels.height,
-      sourceWidth: request.sourceWidth,
-      sourceHeight: request.sourceHeight,
-    })
-    pixels.data.fill(0)
-    self.postMessage({ id: request.id, analysis })
+    try {
+      const analysis = await analyzePhoto(cv, nets, {
+        rgba: pixels.data,
+        width: pixels.width,
+        height: pixels.height,
+        sourceWidth: request.sourceWidth,
+        sourceHeight: request.sourceHeight,
+      })
+      self.postMessage({ id: request.id, analysis })
+    } finally {
+      pixels.data.fill(0)
+    }
   } catch (error) {
     request.bitmap.close?.()
     self.postMessage({ id: request.id, error: error instanceof Error ? error.message : String(error) })
   }
+}
+
+self.onmessage = (event: MessageEvent<AnalysisRequest>) => {
+  const request = event.data
+  queue = queue.then(() => handleRequest(request))
 }

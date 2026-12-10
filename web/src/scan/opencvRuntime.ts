@@ -122,16 +122,35 @@ function loadScript(url: string): Promise<void> {
     }
     const existing = document.querySelector<HTMLScriptElement>(`script[data-opencv="${url}"]`)
     if (existing) {
-      existing.addEventListener('load', () => resolve())
-      existing.addEventListener('error', () => reject(unavailable('script failed')))
-      return
+      if (existing.dataset.opencvState === 'loaded') {
+        resolve()
+        return
+      }
+      if (existing.dataset.opencvState === 'error') {
+        existing.remove()
+      } else {
+        existing.addEventListener('load', () => resolve(), { once: true })
+        existing.addEventListener('error', () => {
+          existing.remove()
+          reject(unavailable('script failed'))
+        }, { once: true })
+        return
+      }
     }
     const script = document.createElement('script')
     script.src = url
     script.async = true
     script.dataset.opencv = url
-    script.addEventListener('load', () => resolve())
-    script.addEventListener('error', () => reject(unavailable('script failed')))
+    script.dataset.opencvState = 'loading'
+    script.addEventListener('load', () => {
+      script.dataset.opencvState = 'loaded'
+      resolve()
+    }, { once: true })
+    script.addEventListener('error', () => {
+      script.dataset.opencvState = 'error'
+      script.remove()
+      reject(unavailable('script failed'))
+    }, { once: true })
     document.head.appendChild(script)
   })
 }

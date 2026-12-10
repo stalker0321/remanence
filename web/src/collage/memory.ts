@@ -139,5 +139,6 @@ export function showGrantedPostcard(session: SessionStore, memory: PresentationM
     for (const bytes of opened.photos.values()) bytes.fill(0)
     opened.artwork?.fill(0)
     opened.sound?.fill(0)
+    opened.film?.fill(0)
   }
 }

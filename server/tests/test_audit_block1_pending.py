@@ -241,7 +241,7 @@ def test_h_crypto_1_parse_statement_and_declarations_enforce_all_caps() -> None:
         [entry(3, 0, size=8_388_642)],  # photo > 8 MiB + 33
         [entry(3, 0, size=0)],  # zero-byte blob
         [entry(1, blob_id=dup_id), entry(2, blob_id=dup_id)],  # duplicate blob_id
-        [entry(3, 0), entry(3, 2)],  # gapped photo ordinals
+        [entry(3, 0), entry(3, 0)],  # duplicate photo ordinal
         [
             entry(3, 0, size=8_388_641),
             entry(3, 1, size=8_388_641),

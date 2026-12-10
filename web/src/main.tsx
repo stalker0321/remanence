@@ -1,4 +1,4 @@
-import { StrictMode, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryKeys } from './auth/memoryKeys'
 import { PresentationMemory } from './collage/memory'
@@ -48,6 +48,16 @@ if (import.meta.env.PROD) startShell(import.meta.env.BASE_URL)
 const reactRoot = createRoot(root)
 function ConfiguredApplication({ config, controller }: { config: DeploymentConfig | null; controller: ServiceWorker | null }) {
   const [unavailable, setUnavailable] = useState(config === null)
+  useEffect(() => {
+    if (config === null) return
+    const recover = () => {
+      if (navigator.onLine !== false && (navigator.serviceWorker?.controller ?? null) === controller) {
+        setUnavailable(false)
+      }
+    }
+    window.addEventListener('online', recover)
+    return () => window.removeEventListener('online', recover)
+  }, [config, controller])
   const [ports] = useState(() => deploymentPorts(config,
     () => navigator.onLine !== false && (navigator.serviceWorker?.controller ?? null) === controller,
     () => setUnavailable(true), document))

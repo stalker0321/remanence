@@ -178,4 +178,31 @@ describe('incoming ciphertext', () => {
       code: 'HASH_MISMATCH',
     })
   })
+
+  it('M-3: accepts RETIRED sender signing bundles on historical capsules and rejects REVOKED bundles', async () => {
+    const session = new SessionStore()
+    signIn(session)
+    const page = await signedPage()
+    const signing = b64(keysetFromJson(publishVector.fixed_public_keyset_json as JsonKeyset))
+    const makeTransport = (status: string) => scripted((input) => {
+      if (input.path === '/v1/capsules/incoming') return { status: 200, body: page }
+      return {
+        status: 200,
+        body: {
+          key_bundle_id: SENDER_BUNDLE,
+          user_id: SENDER,
+          suite: 'tink',
+          protocol_version: 1,
+          encryption_public_keyset: signing,
+          signing_public_keyset: signing,
+          status,
+          created_at: '2023-11-14T22:13:20Z',
+        },
+      }
+    }).transport
+
+    const retiredCatalog = await fetchIncoming(session, makeTransport('RETIRED'))
+    expect(retiredCatalog.items).toHaveLength(1)
+    await expect(fetchIncoming(session, makeTransport('REVOKED'))).rejects.toMatchObject({ code: 'SYNC_REJECTED' })
+  })
 })

@@ -181,7 +181,7 @@ async function loadSigningKey(
     || root.key_bundle_id !== bundleId
     || root.user_id !== senderUserId
     || root.protocol_version !== 1
-    || root.status !== 'ACTIVE'
+    || (root.status !== 'ACTIVE' && root.status !== 'RETIRED')
     || typeof root.signing_public_keyset !== 'string'
   ) {
     throw new SyncError('SYNC_REJECTED')

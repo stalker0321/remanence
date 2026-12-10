@@ -195,8 +195,7 @@ export function parseStatement(raw: Uint8Array): PendingStatement {
   if (recognitionCount > 1 || contentCount > 1 || mediaCount > 1 || videoCount > 1 || photoOrdinals.length > 5) {
     throw new Error('PROTO_REJECTED')
   }
-  const sortedPhotos = [...photoOrdinals].sort((a, b) => a - b)
-  if (sortedPhotos.some((ord, idx) => ord !== idx)) throw new Error('PROTO_REJECTED')
+  if (new Set(photoOrdinals).size !== photoOrdinals.length) throw new Error('PROTO_REJECTED')
   return {
     capsuleId: uuidText(bytesOf(fields, 2, 16)),
     senderUserId: uuidText(bytesOf(fields, 3, 16)),

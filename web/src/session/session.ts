@@ -131,6 +131,12 @@ export class SessionStore {
     this.#replace({ phase: 'keys-unlocked' })
   }
 
+  /** Close an admitted presentation without dropping unlocked account keys. */
+  closePresentation(): void {
+    if (this.#view.phase !== 'presentation-admitted') return
+    this.#replace({ phase: 'keys-unlocked' })
+  }
+
   lock(): void {
     if (this.#view.phase === 'signed-out') throw new SessionError('ILLEGAL_PHASE')
     if (this.#view.phase === 'authenticated') return

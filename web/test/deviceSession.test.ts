@@ -77,12 +77,51 @@ describe('device session', () => {
     stop()
   })
 
-  it('keeps the keys held when an opened postcard locks the visit', async () => {
+  it('keeps the keys held when an opened postcard closes via closePresentation', async () => {
+    const store = new SessionStore(); const keys = new MemoryKeys(); keys.attach(store)
+    const stop = await keepDeviceSession(store, keys, transport({ status: 500 }).api, memoryPort(saved(10 * 60_000)), () => NOW)
+    store.matchPostcard()
+    store.admitPresentation()
+    store.closePresentation()
+    expect(store.getSnapshot().phase).toBe('keys-unlocked')
+    expect(keys.capabilities(store.getSnapshot())).not.toBeNull()
+    stop()
+  })
+
+  it('C-11: explicit store.lock() stays authenticated and does not auto-reopen', async () => {
     const store = new SessionStore(); const keys = new MemoryKeys(); keys.attach(store)
     const stop = await keepDeviceSession(store, keys, transport({ status: 500 }).api, memoryPort(saved(10 * 60_000)), () => NOW)
     store.lock()
-    await vi.waitFor(() => expect(store.getSnapshot().phase).toBe('keys-unlocked'))
-    expect(keys.capabilities(store.getSnapshot())).not.toBeNull()
+    await new Promise((r) => setTimeout(r, 20))
+    expect(store.getSnapshot().phase).toBe('authenticated')
+    expect(keys.capabilities(store.getSnapshot())).toBeNull()
+    stop()
+  })
+
+  it('H-Web-5: handles malformed accessExpiresAt without tight-loop refresh and serializes clear after save', async () => {
+    const store = new SessionStore(); const keys = new MemoryKeys(); keys.attach(store)
+    const ops: string[] = []
+    let value: unknown = saved(10 * 60_000)
+    const port: DeviceSessionPort = {
+      load: async () => value as never,
+      save: async (next) => { ops.push('save'); await new Promise((r) => setTimeout(r, 15)); value = next },
+      clear: async () => { ops.push('clear'); value = null },
+    }
+    const { api, calls } = transport({ status: 500 })
+    const stop = await keepDeviceSession(store, keys, api, port, () => NOW)
+    // Rotate to malformed accessExpiresAt: must not tight-loop refresh
+    store.rotate(store.getSnapshot().generation, {
+      accessToken: 'at2',
+      refreshToken: 'rt2',
+      accessExpiresAt: 'not-a-date',
+      refreshExpiresAt: iso(30 * 86_400_000),
+    })
+    await new Promise((r) => setTimeout(r, 30))
+    expect(calls).toHaveLength(0)
+    // Rapid signOut right after save must serialize clear AFTER save
+    store.signOut()
+    await vi.waitFor(() => expect(value).toBeNull())
+    expect(ops[ops.length - 1]).toBe('clear')
     stop()
   })
 })

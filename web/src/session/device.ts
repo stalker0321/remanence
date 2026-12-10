@@ -68,6 +68,16 @@ function readRefresh(body: unknown): SecretSession | null {
     accessExpiresAt: reply.access_expires_at, refreshExpiresAt: reply.refresh_expires_at }
 }
 
+const REFRESH_LOCK = 'remanence-auth-refresh'
+
+async function withRefreshLock<T>(work: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined
+  if (locks && typeof locks.request === 'function') {
+    return locks.request(REFRESH_LOCK, work)
+  }
+  return work()
+}
+
 /**
  * Restores a saved visit, keeps its access token fresh and mirrors every
  * change to the device store. Returns a stop function.
@@ -76,6 +86,11 @@ export async function keepDeviceSession(store: SessionStore, keys: MemoryKeys, t
   port: DeviceSessionPort = indexedDbSession(), now: () => number = Date.now): Promise<() => void> {
   let timer: ReturnType<typeof setTimeout> | null = null
   let stopped = false
+  let ioChain: Promise<void> = Promise.resolve()
+
+  function enqueueIo(op: () => Promise<void>): void {
+    ioChain = ioChain.then(op).catch(() => undefined)
+  }
 
   async function refresh(refreshToken: string): Promise<SecretSession | 'rejected' | null> {
     try {
@@ -91,16 +106,32 @@ export async function keepDeviceSession(store: SessionStore, keys: MemoryKeys, t
     const view = store.getSnapshot()
     const secrets = store.secretsFor(view.generation)
     if (stopped || !secrets) return
-    const wait = Math.max(5_000, Date.parse(secrets.accessExpiresAt) - now() - AHEAD_MS)
+    const exp = Date.parse(secrets.accessExpiresAt)
+    const wait = Number.isFinite(exp) ? Math.max(5_000, exp - now() - AHEAD_MS) : AHEAD_MS
     timer = setTimeout(() => { void renew(view.generation, secrets.refreshToken) }, wait)
   }
 
   async function renew(generation: number, refreshToken: string) {
-    const next = await refresh(refreshToken)
+    const result = await withRefreshLock(async (): Promise<SecretSession | 'rejected' | null> => {
+      if (stopped || store.getSnapshot().generation !== generation) return null
+      // Another tab may already have rotated this refresh token while we waited for the lock.
+      try {
+        const latest = await port.load()
+        if (
+          latest
+          && latest.accountId === store.getSnapshot().accountId
+          && latest.secrets.refreshToken !== refreshToken
+          && Date.parse(latest.secrets.accessExpiresAt) - now() > AHEAD_MS
+        ) {
+          return latest.secrets
+        }
+      } catch { /* fall through to server refresh */ }
+      return refresh(refreshToken)
+    })
     if (stopped || store.getSnapshot().generation !== generation) return
-    if (next === 'rejected') { store.signOut(); return }
-    if (next === null) { timer = setTimeout(() => { void renew(generation, refreshToken) }, 30_000); return }
-    store.rotate(generation, next)
+    if (result === 'rejected') { store.signOut(); return }
+    if (result === null) { timer = setTimeout(() => { void renew(generation, refreshToken) }, 30_000); return }
+    store.rotate(generation, result)
   }
 
   // The keys this device holds for its signed-in account, if any.
@@ -116,7 +147,16 @@ export async function keepDeviceSession(store: SessionStore, keys: MemoryKeys, t
   try {
     const saved = await port.load()
     if (saved && Date.parse(saved.secrets.refreshExpiresAt) > now()) {
-      const fresh = Date.parse(saved.secrets.accessExpiresAt) - now() > AHEAD_MS ? saved.secrets : await refresh(saved.secrets.refreshToken)
+      const fresh = Date.parse(saved.secrets.accessExpiresAt) - now() > AHEAD_MS
+        ? saved.secrets
+        : await withRefreshLock(async () => {
+          const recheck = await port.load().catch(() => null)
+          if (recheck && recheck.secrets.refreshToken !== saved.secrets.refreshToken
+            && Date.parse(recheck.secrets.accessExpiresAt) - now() > AHEAD_MS) {
+            return recheck.secrets
+          }
+          return refresh(saved.secrets.refreshToken)
+        })
       if (fresh && fresh !== 'rejected' && store.getSnapshot().phase === 'signed-out') {
         held = saved.keys
         store.signIn({ accountId: saved.accountId, bundleId: saved.bundleId, handle: saved.handle, ...fresh })
@@ -126,31 +166,65 @@ export async function keepDeviceSession(store: SessionStore, keys: MemoryKeys, t
   } catch { /* A blocked or broken store only means signing in again. */ }
 
   let last: string | null = null
+  let initialized = false
   const mirror = () => {
     const view = store.getSnapshot()
     const secrets = store.secretsFor(view.generation)
     const caps: KeyCapabilities | null = keys.capabilities(view)
     if (view.phase === 'signed-out' || !secrets) {
       held = null
-      if (last !== null) { last = null; void port.clear().catch(() => undefined) }
+      // Do not wipe a saved session during initial startup if restore deferred on offline,
+      // but always clear on any subsequent transition to signed-out (explicit sign-out or rejection).
+      if (initialized || last !== null) {
+        last = null
+        enqueueIo(() => port.clear())
+      }
       if (timer) clearTimeout(timer)
       timer = null
       return
     }
-    // Closing an opened postcard locks the visit; on this device the keys stay held.
-    if (view.phase === 'authenticated') queueMicrotask(reopen)
+    // Explicit lock drops held keys and does NOT auto-reopen; closing a postcard
+    // uses store.closePresentation() which stays in keys-unlocked directly.
+    if (view.phase === 'authenticated') {
+      held = null
+      schedule()
+      return
+    }
     if (!caps?.deviceKeys || view.accountId === null || view.bundleId === null) { schedule(); return }
     const stamp = `${view.accountId}:${view.bundleId}:${view.handle}:${secrets.refreshToken}`
     if (stamp !== last) {
       last = stamp
       held = caps.deviceKeys()
       const value: Saved = { accountId: view.accountId, bundleId: view.bundleId, handle: view.handle, secrets: { ...secrets }, keys: held }
-      void port.save(value).catch(() => undefined)
+      enqueueIo(() => port.save(value))
     }
     schedule()
   }
+  const onWake = () => {
+    if (stopped) return
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+    const view = store.getSnapshot()
+    const secrets = store.secretsFor(view.generation)
+    if (!secrets) return
+    const exp = Date.parse(secrets.accessExpiresAt)
+    if (Number.isFinite(exp) && exp - now() <= AHEAD_MS) {
+      void renew(view.generation, secrets.refreshToken)
+    } else {
+      schedule()
+    }
+  }
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onWake)
+  if (typeof window !== 'undefined') window.addEventListener('online', onWake)
   const unsubscribe = store.subscribe(mirror)
   const unsubscribeKeys = keys.subscribe(mirror)
   mirror()
-  return () => { stopped = true; unsubscribe(); unsubscribeKeys(); if (timer) clearTimeout(timer) }
+  initialized = true
+  return () => {
+    stopped = true
+    unsubscribe()
+    unsubscribeKeys()
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onWake)
+    if (typeof window !== 'undefined') window.removeEventListener('online', onWake)
+    if (timer) clearTimeout(timer)
+  }
 }

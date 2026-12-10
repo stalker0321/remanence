@@ -44,6 +44,16 @@ function shared(): Worker {
   return created
 }
 
+export function clearPhotoAnalysisCache(): void {
+  for (const entry of pending.values()) entry.reject(new Error('analysis cleared'))
+  pending.clear()
+  cache.clear()
+  if (worker !== null) {
+    worker.terminate()
+    worker = null
+  }
+}
+
 export function analyzePhotoInWorker(photo: AnalysisPhoto): Promise<CollageAnalysis> {
   const key = `${photo.contentHash}|${photo.width}|${photo.height}`
   const cached = cache.get(key)
@@ -56,7 +66,13 @@ export function analyzePhotoInWorker(photo: AnalysisPhoto): Promise<CollageAnaly
     const id = nextId++
     const result = new Promise<CollageAnalysis>((resolve, reject) => pending.set(id, { resolve, reject }))
     const request: AnalysisRequest = { id, base: import.meta.env.BASE_URL, bitmap, sourceWidth: photo.width, sourceHeight: photo.height }
-    shared().postMessage(request, [bitmap])
+    try {
+      shared().postMessage(request, [bitmap])
+    } catch (error) {
+      pending.delete(id)
+      bitmap.close()
+      throw error
+    }
     return result
   })()
   job.catch(() => cache.delete(key))

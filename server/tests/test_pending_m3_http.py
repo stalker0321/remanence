@@ -1705,7 +1705,7 @@ def test_pending_declarations_take_one_voice_note_and_one_video_within_their_cap
         [entry(3, 0, size=0)],
         [entry(1), entry(1)],
         [entry(2), entry(2)],
-        [entry(3, 0), entry(3, 2)],
+        [entry(3, 0), entry(3, 0)],
         [
             entry(3, 0, size=8_388_641),
             entry(3, 1, size=8_388_641),

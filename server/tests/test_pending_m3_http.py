@@ -1698,6 +1698,30 @@ def test_pending_declarations_take_one_voice_note_and_one_video_within_their_cap
         [*base, entry(4), entry(4)],
         [*base, entry(5, ordinal=0)],
         [*base, entry(6)],
+        # H-Crypto-1: per-kind caps on kinds 1..3, zero size, duplicate blob_id, total cap, gapped photo ordinals
+        [entry(1, size=1_048_577)],
+        [entry(2, size=65_537)],
+        [entry(3, 0, size=8_388_642)],
+        [entry(3, 0, size=0)],
+        [entry(1), entry(1)],
+        [entry(2), entry(2)],
+        [entry(3, 0), entry(3, 2)],
+        [
+            entry(3, 0, size=8_388_641),
+            entry(3, 1, size=8_388_641),
+            entry(3, 2, size=8_388_641),
+            entry(3, 3, size=8_388_641),
+            entry(3, 4, size=8_388_641),
+            entry(5, size=6_291_489),
+        ],
     ):
         with pytest.raises(PublicationError):
             validate_declarations(ordered(bad))
+    dup_id = str(uuid.uuid4())
+    with pytest.raises(PublicationError):
+        validate_declarations(
+            [
+                {"blob_id": dup_id, "kind": 1, "ordinal": -1, "ciphertext_size": 10, "ciphertext_sha256_hex": "ab" * 32},
+                {"blob_id": dup_id, "kind": 2, "ordinal": -1, "ciphertext_size": 10, "ciphertext_sha256_hex": "cd" * 32},
+            ]
+        )

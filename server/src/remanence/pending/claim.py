@@ -393,21 +393,24 @@ def execute_claim(
         )
     except Exception as exc:
         raise ClaimError("ADDRESS_PROOF_REQUIRED") from exc
-    # Sender key still valid for new claims (revoked sender bundle ends issuance).
-    sender_bundle = session.scalar(
-        select(UserKeyBundle).where(
-            UserKeyBundle.user_id == delivery.sender_user_id,
-            UserKeyBundle.status == KeyBundleStatus.ACTIVE,
-        )
-    )
-    if sender_bundle is None:
-        raise ClaimError("ADDRESS_UNAVAILABLE")
-    # Time recheck after bounded vault work happens below (proof/challenge/
-    # gift expiry re-validated right before insert).
+    # Parse the signed publish statement first so we inspect the exact bundle
+    # that signed this delivery (not merely any active bundle on the account).
     try:
         statement = dv2.PendingPublishStatementV2.FromString(bytes(delivery.publish_statement))
     except Exception as exc:
         raise ClaimError("PROTOCOL_UNSUPPORTED") from exc
+    if len(bytes(statement.sender_key_bundle_id)) != 16:
+        raise ClaimError("PROTOCOL_UNSUPPORTED")
+    sender_bundle_id = uuid.UUID(bytes=bytes(statement.sender_key_bundle_id))
+    sender_bundle = session.get(UserKeyBundle, sender_bundle_id)
+    if (
+        sender_bundle is None
+        or sender_bundle.user_id != delivery.sender_user_id
+        or sender_bundle.status == KeyBundleStatus.REVOKED
+    ):
+        raise ClaimError("ADDRESS_UNAVAILABLE")
+    # Time recheck after bounded vault work happens below (proof/challenge/
+    # gift expiry re-validated right before insert).
     aad = build_escrow_aad(
         capsule_id=delivery.capsule_id.bytes,
         delivery_target_id=delivery.delivery_target_id.bytes,

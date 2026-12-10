@@ -35,6 +35,7 @@ from remanence.api.dependencies import (
     get_db_session,
     get_upload_reservations,
 )
+from remanence.capsules.limits import LIMITS_V1
 from remanence.pending import card_seal
 from remanence.pending import claim as claim_service
 from remanence.pending import phone_proof
@@ -1155,7 +1156,7 @@ def lookup_continue(
     return _problem("GIFT_UNAVAILABLE", 404)
 
 
-PENDING_BLOB_MAX_BYTES = 16 * 1024 * 1024
+PENDING_BLOB_MAX_BYTES = LIMITS_V1.encrypted_photo_max_ciphertext_bytes
 
 
 def _blob_key(delivery_id: uuid.UUID, blob_id: uuid.UUID) -> str:

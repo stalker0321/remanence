@@ -32,6 +32,8 @@ export interface RecoveryReply {
 export interface KeyCapabilities {
   readonly accountId: string
   readonly bundleId: string
+  /** Local verified Tink HPKE public keyset bound to this device's recipientKey. */
+  readonly encryptionPublicKeyset?: Uint8Array
   openEnvelope(info: Uint8Array, ciphertext: Uint8Array): Promise<Uint8Array>
   decryptArtifact(keyset: Uint8Array, aad: Uint8Array, ciphertext: Uint8Array, kind: ArtifactKind): Promise<Uint8Array>
   sign(statement: Uint8Array): Promise<Uint8Array>
@@ -53,6 +55,8 @@ export interface DeviceKeys {
   signing: CryptoKey
   signingKeyId: number
   encryptionKeyId: number
+  /** Verified Tink HPKE public keyset paired with recipientKey (ADR-020 C-1). */
+  encryptionPublicKeyset?: Uint8Array
 }
 
 const kem = new DhkemX25519HkdfSha256()
@@ -69,7 +73,8 @@ export async function unlockAccount(
   const opened = await openIdentity(reply, secret, useCode).catch((error: unknown) => {
     throw asProtocol(error)
   })
-  const bound = nameUuidFromBytes(unb64(reply.encryption_public_keyset)) === opened.bundleId
+  const encryptionPublicKeyset = unb64(reply.encryption_public_keyset)
+  const bound = nameUuidFromBytes(encryptionPublicKeyset) === opened.bundleId
   if (!bound) {
     opened.signingSeed.fill(0)
     opened.encryptionSeed.fill(0)
@@ -84,6 +89,7 @@ export async function unlockAccount(
   return deviceCapabilities({
     accountId: opened.accountId, bundleId: opened.bundleId, recipientKey,
     signing: opened.signing, signingKeyId: opened.signingKeyId, encryptionKeyId: opened.encryptionKeyId,
+    encryptionPublicKeyset: encryptionPublicKeyset.slice(),
   })
 }
 
@@ -101,6 +107,7 @@ export function deviceCapabilities(held: DeviceKeys): KeyCapabilities {
   return {
     accountId: held.accountId,
     bundleId: held.bundleId,
+    encryptionPublicKeyset: held.encryptionPublicKeyset ? held.encryptionPublicKeyset.slice() : undefined,
     async openEnvelope(info, ciphertext) {
       if (!alive) throw new ProtocolError('LOCKED')
       return finish(await openHpke(recipientKey, encryptionKeyId, info, ciphertext))
@@ -121,7 +128,10 @@ export function deviceCapabilities(held: DeviceKeys): KeyCapabilities {
     },
     deviceKeys() {
       if (!alive) throw new ProtocolError('LOCKED')
-      return { ...held }
+      return {
+        ...held,
+        ...(held.encryptionPublicKeyset ? { encryptionPublicKeyset: held.encryptionPublicKeyset.slice() } : {}),
+      }
     },
     lock() {
       alive = false

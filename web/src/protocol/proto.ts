@@ -27,6 +27,7 @@ export function readMessage(bytes: Uint8Array, allowed: readonly number[]): Map<
     for (let i = 0; i < 5; i++) {
       if (pos >= bytes.length) throw new ProtocolError('INVALID_PROTO')
       const piece = bytes[pos++]
+      if (i > 0 && piece === 0) throw new ProtocolError('INVALID_PROTO')
       value += (piece & 127) * factor
       if ((piece & 128) === 0) {
         if (!Number.isSafeInteger(value) || value > 0xffffffff) throw new ProtocolError('INVALID_PROTO')

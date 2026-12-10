@@ -1,6 +1,7 @@
 import { argon2id } from 'hash-wasm'
 import { arrayBuffer, concat, utf8 } from '../protocol/bytes'
 import { fieldBytes, fieldNumber, readMessage } from '../protocol/proto'
+import { uuidText } from './wire'
 
 /**
  * ADR-020: the first gift is keyed by the card. The code from the card plus a
@@ -33,9 +34,20 @@ export function parseCode(typed: string): ParsedCode | null {
   return { secret: mapped.slice(0, SECRET_LENGTH), hintDigits }
 }
 
+export interface CardSealAad {
+  capsuleId: string
+  deliveryTargetId: string
+  senderUserId: string
+  statementSha256: Uint8Array
+  addressCommitment: Uint8Array
+  keyCommitment: Uint8Array
+  claimExpiresAt: number
+}
+
 export interface CardSeal {
   /** Canonical CardSealAadV1 bytes, exactly as the sender built them. */
   binding: Uint8Array
+  aad: CardSealAad
   statementSha256: Uint8Array
   salt: Uint8Array
   serverHalf: Uint8Array
@@ -58,11 +70,29 @@ export function parseSeal(raw: Uint8Array): CardSeal {
   const salt = fieldBytes(kdf, 5)
   const serverHalf = fieldBytes(seal, 4)
   const verifier = fieldBytes(seal, 6)
-  const statementSha256 = fieldBytes(readMessage(binding, [1, 2, 3, 4, 5, 6, 7, 8]), 5)
-  if (salt.length !== 32 || serverHalf.length !== 32 || verifier.length !== 32 || statementSha256.length !== 32) {
+  const aadFields = readMessage(binding, [1, 2, 3, 4, 5, 6, 7, 8])
+  if (fieldNumber(aadFields, 1) !== 1) throw new Error('SEAL_REJECTED')
+  const capsuleId = uuidText(fieldBytes(aadFields, 2))
+  const deliveryTargetId = uuidText(fieldBytes(aadFields, 3))
+  const senderUserId = uuidText(fieldBytes(aadFields, 4))
+  const statementSha256 = fieldBytes(aadFields, 5)
+  const addressCommitment = fieldBytes(aadFields, 6)
+  const keyCommitment = fieldBytes(aadFields, 7)
+  const claimExpiresAt = fieldNumber(aadFields, 8)
+  if (salt.length !== 32 || serverHalf.length !== 32 || verifier.length !== 32
+    || statementSha256.length !== 32 || addressCommitment.length !== 32 || keyCommitment.length !== 32
+    || claimExpiresAt <= 0) {
     throw new Error('SEAL_REJECTED')
   }
-  return { binding, statementSha256, salt, serverHalf, sealedKey: fieldBytes(seal, 5), verifier }
+  return {
+    binding,
+    aad: { capsuleId, deliveryTargetId, senderUserId, statementSha256, addressCommitment, keyCommitment, claimExpiresAt },
+    statementSha256,
+    salt,
+    serverHalf,
+    sealedKey: fieldBytes(seal, 5),
+    verifier,
+  }
 }
 
 async function hmac(key: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
@@ -117,10 +147,16 @@ export async function openSeal(secret: string, seal: CardSeal): Promise<OpenedSe
       proof.fill(0)
       return null
     }
-    const parsed = readMessage(plain, [1, 2, 3])
-    const opened = { keyset: fieldBytes(parsed, 2).slice(), opening: fieldBytes(parsed, 3).slice(), proof }
-    plain.fill(0)
-    return opened
+    try {
+      const parsed = readMessage(plain, [1, 2, 3])
+      if (fieldNumber(parsed, 1) !== 1) {
+        proof.fill(0)
+        throw new Error('SEAL_REJECTED')
+      }
+      return { keyset: fieldBytes(parsed, 2).slice(), opening: fieldBytes(parsed, 3).slice(), proof }
+    } finally {
+      plain.fill(0)
+    }
   } finally {
     kek.fill(0)
   }

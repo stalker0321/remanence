@@ -29,39 +29,75 @@ async function sha256(bytes: Uint8Array): Promise<Uint8Array> {
 
 export const statementHash = sha256
 
+const MAX_PROTO_BYTES = 65536
+const KIND_MAX_BYTES: Record<keyof typeof KIND_VALUE, number> = {
+  RECOGNITION_MANIFEST: 1_048_576,
+  CONTENT_MANIFEST: 65_536,
+  PHOTO: 8_388_641,
+  MEDIA: 1_048_609,
+  VIDEO: 6_291_489,
+}
+const TOTAL_CAPSULE_MAX_BYTES = 44_040_192
+
 export function uuidText(bytes: Uint8Array): string {
+  if (bytes.length !== 16) throw new Error('PROTO_REJECTED')
   const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('')
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
 interface RawField { field: number; value: number | Uint8Array }
 
-/** Tolerates repeated fields, which `readMessage` refuses on purpose. */
-function fieldsOf(bytes: Uint8Array): RawField[] {
+/**
+ * Strict canonical delivery_v2 wire parser:
+ * - bounded size (<= 64 KiB)
+ * - rejects unknown fields
+ * - rejects duplicate singular fields (only `repeated` fields may appear more than once)
+ * - rejects non-minimal (overlong) varints
+ * - supports 10-byte int64 varints while keeping safe JS integer range
+ */
+function parseProto(
+  bytes: Uint8Array,
+  allowed: readonly number[],
+  repeated: readonly number[] = [],
+): RawField[] {
+  if (bytes.length > MAX_PROTO_BYTES) throw new Error('PROTO_REJECTED')
   const fields: RawField[] = []
+  const seen = new Set<number>()
   let pos = 0
   const varint = (): number => {
-    let value = 0
-    let factor = 1
-    for (let i = 0; i < 9; i++) {
+    let value = 0n
+    let shift = 0n
+    for (let i = 0; i < 10; i++) {
       if (pos >= bytes.length) throw new Error('PROTO_REJECTED')
       const piece = bytes[pos++] as number
-      value += (piece & 127) * factor
+      if (i > 0 && piece === 0) throw new Error('PROTO_REJECTED')
+      if (i === 9 && piece > 1) throw new Error('PROTO_REJECTED')
+      value |= BigInt(piece & 127) << shift
       if ((piece & 128) === 0) {
-        if (!Number.isSafeInteger(value)) throw new Error('PROTO_REJECTED')
-        return value
+        // Convert two's complement 64-bit if sign bit is set.
+        const signed = value >= (1n << 63n) ? value - (1n << 64n) : value
+        const asNumber = Number(signed)
+        if (!Number.isSafeInteger(asNumber)) throw new Error('PROTO_REJECTED')
+        return asNumber
       }
-      factor *= 128
+      shift += 7n
     }
     throw new Error('PROTO_REJECTED')
   }
   while (pos < bytes.length) {
     const tag = varint()
+    if (tag <= 0) throw new Error('PROTO_REJECTED')
     const field = Math.floor(tag / 8)
-    if (tag % 8 === 0) fields.push({ field, value: varint() })
-    else if (tag % 8 === 2) {
+    const wire = tag % 8
+    if (!allowed.includes(field)) throw new Error('PROTO_REJECTED')
+    if (!repeated.includes(field)) {
+      if (seen.has(field)) throw new Error('PROTO_REJECTED')
+      seen.add(field)
+    }
+    if (wire === 0) fields.push({ field, value: varint() })
+    else if (wire === 2) {
       const length = varint()
-      if (length > bytes.length - pos) throw new Error('PROTO_REJECTED')
+      if (length < 0 || length > bytes.length - pos) throw new Error('PROTO_REJECTED')
       fields.push({ field, value: bytes.slice(pos, pos + length) })
       pos += length
     } else throw new Error('PROTO_REJECTED')
@@ -69,9 +105,10 @@ function fieldsOf(bytes: Uint8Array): RawField[] {
   return fields
 }
 
-function bytesOf(fields: RawField[], field: number): Uint8Array {
+function bytesOf(fields: RawField[], field: number, expectedLength?: number): Uint8Array {
   const found = fields.find((item) => item.field === field)?.value
   if (!(found instanceof Uint8Array)) throw new Error('PROTO_REJECTED')
+  if (expectedLength !== undefined && found.length !== expectedLength) throw new Error('PROTO_REJECTED')
   return found
 }
 
@@ -90,38 +127,86 @@ export interface PendingStatement {
   addressCommitment: Uint8Array
   keyCommitment: Uint8Array
   serviceKeyId: string
+  createdAt: number
   claimExpiresAt: number
   blobs: IncomingBlob[]
 }
 
 export function parseStatement(raw: Uint8Array): PendingStatement {
-  const fields = fieldsOf(raw)
+  const fields = parseProto(raw, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [12])
   if (numberOf(fields, 1) !== 2 || numberOf(fields, 10) !== 1) throw new Error('PROTO_REJECTED')
-  const blobs: IncomingBlob[] = fields.filter((item) => item.field === 12).map((item) => {
+  const createdAt = numberOf(fields, 8)
+  const claimExpiresAt = numberOf(fields, 9)
+  if (createdAt < 0 || claimExpiresAt <= 0 || claimExpiresAt <= createdAt) throw new Error('PROTO_REJECTED')
+  const blobFields = fields.filter((item) => item.field === 12)
+  if (blobFields.length === 0 || blobFields.length > 9) throw new Error('PROTO_REJECTED')
+  const seenBlobIds = new Set<string>()
+  const photoOrdinals: number[] = []
+  let recognitionCount = 0
+  let contentCount = 0
+  let mediaCount = 0
+  let videoCount = 0
+  let totalSize = 0
+  let prevSortKey: [number, number, string] | null = null
+  const blobs: IncomingBlob[] = blobFields.map((item) => {
     if (!(item.value instanceof Uint8Array)) throw new Error('PROTO_REJECTED')
-    const artifact = fieldsOf(item.value)
-    const kind = KIND[numberOf(artifact, 2) as keyof typeof KIND]
+    const artifact = parseProto(item.value, [1, 2, 3, 4, 5])
+    const kindNum = numberOf(artifact, 2)
+    const kind = KIND[kindNum as keyof typeof KIND]
     if (!kind) throw new Error('PROTO_REJECTED')
     const zig = numberOf(artifact, 3)
+    if (zig < 0 || zig > 0xffffffff) throw new Error('PROTO_REJECTED')
     const ordinal = (zig >>> 1) ^ -(zig & 1)
+    if (kind === 'PHOTO') {
+      if (ordinal < 0 || ordinal > 4) throw new Error('PROTO_REJECTED')
+      photoOrdinals.push(ordinal)
+    } else {
+      if (ordinal !== -1) throw new Error('PROTO_REJECTED')
+      if (kind === 'RECOGNITION_MANIFEST') recognitionCount += 1
+      else if (kind === 'CONTENT_MANIFEST') contentCount += 1
+      else if (kind === 'MEDIA') mediaCount += 1
+      else if (kind === 'VIDEO') videoCount += 1
+    }
+    const blobIdBytes = bytesOf(artifact, 1, 16)
+    const blobId = uuidText(blobIdBytes)
+    if (seenBlobIds.has(blobId)) throw new Error('PROTO_REJECTED')
+    seenBlobIds.add(blobId)
+    const ciphertextSize = numberOf(artifact, 4)
+    if (ciphertextSize <= 0 || ciphertextSize > KIND_MAX_BYTES[kind]) throw new Error('PROTO_REJECTED')
+    totalSize += ciphertextSize
+    if (totalSize > TOTAL_CAPSULE_MAX_BYTES) throw new Error('PROTO_REJECTED')
+    const sortKey: [number, number, string] = [kindNum, ordinal, blobId]
+    if (prevSortKey !== null) {
+      const [pk, po, pb] = prevSortKey
+      if (sortKey[0] < pk || (sortKey[0] === pk && (sortKey[1] < po || (sortKey[1] === po && sortKey[2] <= pb)))) {
+        throw new Error('PROTO_REJECTED')
+      }
+    }
+    prevSortKey = sortKey
     return {
-      blobId: uuidText(bytesOf(artifact, 1)),
+      blobId,
       kind,
       ordinal: kind === 'PHOTO' ? ordinal : null,
-      ciphertextSize: numberOf(artifact, 4),
-      // Standard base64, as the incoming listing carries it: downloads check against it.
-      ciphertextSha256: b64(bytesOf(artifact, 5)),
+      ciphertextSize,
+      // Base64url without padding, matching incoming.ts decode().
+      ciphertextSha256: b64(bytesOf(artifact, 5, 32)),
     }
   })
+  if (recognitionCount > 1 || contentCount > 1 || mediaCount > 1 || videoCount > 1 || photoOrdinals.length > 5) {
+    throw new Error('PROTO_REJECTED')
+  }
+  const sortedPhotos = [...photoOrdinals].sort((a, b) => a - b)
+  if (sortedPhotos.some((ord, idx) => ord !== idx)) throw new Error('PROTO_REJECTED')
   return {
-    capsuleId: uuidText(bytesOf(fields, 2)),
-    senderUserId: uuidText(bytesOf(fields, 3)),
-    senderKeyBundleId: uuidText(bytesOf(fields, 4)),
-    deliveryTargetId: uuidText(bytesOf(fields, 5)),
-    addressCommitment: bytesOf(fields, 6),
-    keyCommitment: bytesOf(fields, 7),
-    claimExpiresAt: numberOf(fields, 9),
-    serviceKeyId: uuidText(bytesOf(fields, 11)),
+    capsuleId: uuidText(bytesOf(fields, 2, 16)),
+    senderUserId: uuidText(bytesOf(fields, 3, 16)),
+    senderKeyBundleId: uuidText(bytesOf(fields, 4, 16)),
+    deliveryTargetId: uuidText(bytesOf(fields, 5, 16)),
+    addressCommitment: bytesOf(fields, 6, 32),
+    keyCommitment: bytesOf(fields, 7, 32),
+    createdAt,
+    claimExpiresAt,
+    serviceKeyId: uuidText(bytesOf(fields, 11, 16)),
     blobs,
   }
 }
@@ -135,37 +220,55 @@ export interface ClaimBinding {
   recipientKeyBundleId: string
   recipientKeysetSha256: Uint8Array
   claimId: string
+  claimedAt: number
   serviceKeyId: string
 }
 
 export function parseBinding(raw: Uint8Array): ClaimBinding {
-  const fields = fieldsOf(raw)
-  if (numberOf(fields, 1) !== 1 || numberOf(fields, 2) !== 2) throw new Error('PROTO_REJECTED')
+  const fields = parseProto(raw, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
+  if (numberOf(fields, 1) !== 1 || numberOf(fields, 2) !== 2 || numberOf(fields, 12) !== 1) {
+    throw new Error('PROTO_REJECTED')
+  }
+  const claimedAt = numberOf(fields, 11)
+  if (claimedAt <= 0) throw new Error('PROTO_REJECTED')
   return {
-    capsuleId: uuidText(bytesOf(fields, 3)),
-    deliveryTargetId: uuidText(bytesOf(fields, 4)),
-    statementSha256: bytesOf(fields, 5),
-    addressCommitment: bytesOf(fields, 6),
-    recipientUserId: uuidText(bytesOf(fields, 7)),
-    recipientKeyBundleId: uuidText(bytesOf(fields, 8)),
-    recipientKeysetSha256: bytesOf(fields, 9),
-    claimId: uuidText(bytesOf(fields, 10)),
-    serviceKeyId: uuidText(bytesOf(fields, 13)),
+    capsuleId: uuidText(bytesOf(fields, 3, 16)),
+    deliveryTargetId: uuidText(bytesOf(fields, 4, 16)),
+    statementSha256: bytesOf(fields, 5, 32),
+    addressCommitment: bytesOf(fields, 6, 32),
+    recipientUserId: uuidText(bytesOf(fields, 7, 16)),
+    recipientKeyBundleId: uuidText(bytesOf(fields, 8, 16)),
+    recipientKeysetSha256: bytesOf(fields, 9, 32),
+    claimId: uuidText(bytesOf(fields, 10, 16)),
+    claimedAt,
+    serviceKeyId: uuidText(bytesOf(fields, 13, 16)),
   }
 }
 
-export interface ChallengeContext { challengeId: Uint8Array; capsuleId: string; deliveryTargetId: string; recipientUserId: string; recipientKeyBundleId: string; sessionId: Uint8Array; nonceSha256: Uint8Array }
+export interface ChallengeContext {
+  challengeId: Uint8Array
+  capsuleId: string
+  deliveryTargetId: string
+  recipientUserId: string
+  recipientKeyBundleId: string
+  sessionId: Uint8Array
+  nonceSha256: Uint8Array
+  expiresAt: number
+}
 
 export function parseChallenge(raw: Uint8Array): ChallengeContext {
-  const fields = fieldsOf(raw)
+  const fields = parseProto(raw, [1, 2, 3, 4, 5, 6, 7, 8])
+  const expiresAt = numberOf(fields, 8)
+  if (expiresAt <= 0) throw new Error('PROTO_REJECTED')
   return {
-    challengeId: bytesOf(fields, 1),
-    capsuleId: uuidText(bytesOf(fields, 2)),
-    deliveryTargetId: uuidText(bytesOf(fields, 3)),
-    recipientUserId: uuidText(bytesOf(fields, 4)),
-    recipientKeyBundleId: uuidText(bytesOf(fields, 5)),
-    sessionId: bytesOf(fields, 6),
-    nonceSha256: bytesOf(fields, 7),
+    challengeId: bytesOf(fields, 1, 16),
+    capsuleId: uuidText(bytesOf(fields, 2, 16)),
+    deliveryTargetId: uuidText(bytesOf(fields, 3, 16)),
+    recipientUserId: uuidText(bytesOf(fields, 4, 16)),
+    recipientKeyBundleId: uuidText(bytesOf(fields, 5, 16)),
+    sessionId: bytesOf(fields, 6, 16),
+    nonceSha256: bytesOf(fields, 7, 32),
+    expiresAt,
   }
 }
 
@@ -212,7 +315,7 @@ export function envelopePlaintext(context: Uint8Array, keyset: Uint8Array, openi
 }
 
 export function parseEnvelopePlaintext(raw: Uint8Array): { context: Uint8Array; keyset: Uint8Array; opening: Uint8Array } {
-  const fields = fieldsOf(raw)
+  const fields = parseProto(raw, [1, 2, 3])
   return { context: bytesOf(fields, 1), keyset: bytesOf(fields, 2), opening: bytesOf(fields, 3) }
 }
 

@@ -98,6 +98,52 @@ def verify_signature_69(public_keyset: bytes, domain_input: bytes, sig: bytes) -
         raise PublicationError("PROTOCOL_UNSUPPORTED") from exc
 
 
+_KIND_CAPS = {
+    1: LIMITS_V1.recognition_manifest_max_ciphertext_bytes,
+    2: LIMITS_V1.content_manifest_max_ciphertext_bytes,
+    3: LIMITS_V1.encrypted_photo_max_ciphertext_bytes,
+    4: LIMITS_V1.encrypted_media_max_ciphertext_bytes,
+    5: LIMITS_V1.encrypted_video_max_ciphertext_bytes,
+}
+
+
+def _validate_artifact_layout(items: list[tuple[str, int, int, int]]) -> None:
+    """Enforce per-kind caps, positive sizes, total capsule budget, unique
+    blob IDs, canonical ordering, per-kind counts, and contiguous photo ordinals."""
+    if not items or len(items) > 9:
+        raise PublicationError("PROTOCOL_UNSUPPORTED")
+    seen_ids: set[str] = set()
+    photo_ordinals: list[int] = []
+    counts = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+    total_size = 0
+    for blob_id_str, kind, ordinal, size in items:
+        if kind not in _KIND_CAPS or size <= 0 or size > _KIND_CAPS[kind]:
+            raise PublicationError("PROTOCOL_UNSUPPORTED")
+        if kind != 3 and ordinal != -1:
+            raise PublicationError("PROTOCOL_UNSUPPORTED")
+        if kind == 3 and not (0 <= ordinal <= 4):
+            raise PublicationError("PROTOCOL_UNSUPPORTED")
+        if blob_id_str in seen_ids:
+            raise PublicationError("PROTOCOL_UNSUPPORTED")
+        seen_ids.add(blob_id_str)
+        counts[kind] += 1
+        if kind == 3:
+            photo_ordinals.append(ordinal)
+        total_size += size
+        if total_size > LIMITS_V1.total_capsule_max_ciphertext_bytes:
+            raise PublicationError("PROTOCOL_UNSUPPORTED")
+    if (
+        counts[1] > LIMITS_V1.recognition_manifest_count
+        or counts[2] > LIMITS_V1.content_manifest_count
+        or counts[3] > LIMITS_V1.photo_count_max
+        or counts[4] > LIMITS_V1.media_count_max
+        or counts[5] > LIMITS_V1.video_count_max
+    ):
+        raise PublicationError("PROTOCOL_UNSUPPORTED")
+    if sorted(photo_ordinals) != list(range(len(photo_ordinals))):
+        raise PublicationError("PROTOCOL_UNSUPPORTED")
+
+
 def parse_statement(raw: bytes) -> dv2.PendingPublishStatementV2:
     from remanence.pending.canonical import CanonicalError, parse_strict
 
@@ -128,26 +174,30 @@ def parse_statement(raw: bytes) -> dv2.PendingPublishStatementV2:
     order = [(a.kind, a.ordinal, bytes(a.blob_id)) for a in statement.artifacts]
     if order != sorted(order):
         raise PublicationError("PROTOCOL_UNSUPPORTED")
+    layout_items: list[tuple[str, int, int, int]] = []
     for artifact in statement.artifacts:
         if len(bytes(artifact.blob_id)) != 16 or len(bytes(artifact.ciphertext_sha256)) != 32:
             raise PublicationError("PROTOCOL_UNSUPPORTED")
+        layout_items.append(
+            (
+                str(uuid.UUID(bytes=bytes(artifact.blob_id))),
+                int(artifact.kind),
+                int(artifact.ordinal),
+                int(artifact.ciphertext_size),
+            )
+        )
+    _validate_artifact_layout(layout_items)
     return statement
 
 
-_MEDIA_CAPS = {
-    4: LIMITS_V1.encrypted_media_max_ciphertext_bytes,
-    5: LIMITS_V1.encrypted_video_max_ciphertext_bytes,
-}
-
-
 def validate_declarations(declarations: list) -> list[dict]:
-    """R3 shape validation: each entry needs blob_id UUID, kind 1..5,
-    ordinal (-1 except PHOTO 0..4), non-negative size, 32-byte sha. ADR-021:
-    at most one MEDIA (4, a voice note) and one VIDEO (5, the video square),
-    each within its v1 ciphertext cap."""
-    if not isinstance(declarations, list) or len(declarations) > 9:
+    """R3 shape validation: each entry needs unique blob_id UUID, kind 1..5,
+    ordinal (-1 except PHOTO 0..4), positive size within LIMITS_V1 kind/total
+    caps, and 32-byte sha. ADR-021: at most one MEDIA (4) and one VIDEO (5)."""
+    if not isinstance(declarations, list) or not declarations or len(declarations) > 9:
         raise PublicationError("PROTOCOL_UNSUPPORTED")
     cleaned: list[dict] = []
+    layout_items: list[tuple[str, int, int, int]] = []
     for entry in declarations:
         if not isinstance(entry, dict):
             raise PublicationError("PROTOCOL_UNSUPPORTED")
@@ -159,13 +209,7 @@ def validate_declarations(declarations: list) -> list[dict]:
             sha = bytes.fromhex(str(entry["ciphertext_sha256_hex"]))
         except Exception as exc:
             raise PublicationError("PROTOCOL_UNSUPPORTED") from exc
-        if kind not in (1, 2, 3, 4, 5) or len(sha) != 32 or size < 0:
-            raise PublicationError("PROTOCOL_UNSUPPORTED")
-        if size > _MEDIA_CAPS.get(kind, size):
-            raise PublicationError("PROTOCOL_UNSUPPORTED")
-        if kind != 3 and ordinal != -1:
-            raise PublicationError("PROTOCOL_UNSUPPORTED")
-        if kind == 3 and not (0 <= ordinal <= 4):
+        if len(sha) != 32:
             raise PublicationError("PROTOCOL_UNSUPPORTED")
         cleaned.append(
             {
@@ -176,12 +220,11 @@ def validate_declarations(declarations: list) -> list[dict]:
                 "ciphertext_sha256_hex": sha.hex(),
             }
         )
+        layout_items.append((str(blob_id), kind, ordinal, size))
     order = [(e["kind"], e["ordinal"], e["blob_id"]) for e in cleaned]
     if order != sorted(order):
         raise PublicationError("PROTOCOL_UNSUPPORTED")
-    kinds = [e["kind"] for e in cleaned]
-    if kinds.count(4) > LIMITS_V1.media_count_max or kinds.count(5) > LIMITS_V1.video_count_max:
-        raise PublicationError("PROTOCOL_UNSUPPORTED")
+    _validate_artifact_layout(layout_items)
     return cleaned
 
 

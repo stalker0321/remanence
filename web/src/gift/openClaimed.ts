@@ -8,7 +8,10 @@ import {
 } from './wire'
 
 function same(left: Uint8Array, right: Uint8Array): boolean {
-  return left.length === right.length && left.every((value, index) => value === right[index])
+  if (left.length !== right.length) return false
+  let diff = 0
+  for (let i = 0; i < left.length; i++) diff |= (left[i] as number) ^ (right[i] as number)
+  return diff === 0
 }
 
 /**

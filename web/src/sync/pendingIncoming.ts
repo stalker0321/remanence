@@ -6,7 +6,10 @@ import type { IncomingCapsule } from './incoming'
 const MAX_ITEMS = 50
 
 function same(left: Uint8Array, right: Uint8Array): boolean {
-  return left.length === right.length && left.every((value, index) => value === right[index])
+  if (left.length !== right.length) return false
+  let diff = 0
+  for (let i = 0; i < left.length; i++) diff |= (left[i] as number) ^ (right[i] as number)
+  return diff === 0
 }
 
 /**
@@ -17,7 +20,7 @@ function same(left: Uint8Array, right: Uint8Array): boolean {
 export async function fetchPendingIncoming(
   transport: ApiTransport,
   token: () => string,
-  account: { accountId: string; bundleId: string },
+  account: { accountId: string; bundleId: string; encryptionPublicKeyset?: Uint8Array },
   pin: ServicePin,
   signal?: AbortSignal,
 ): Promise<IncomingCapsule[]> {
@@ -55,8 +58,15 @@ export async function fetchPendingIncoming(
     const bindingRaw = fromBase64(claimBody.claim_binding_b64 as string)
     if (!await verifyDomainSignature(fromBase64(pin.publicKeysetB64), CLAIM_BINDING_DOMAIN, bindingRaw, fromBase64(claimBody.claim_signature_69_b64 as string))) return null
     const binding = parseBinding(bindingRaw)
-    if (binding.capsuleId !== capsuleId || !same(binding.statementSha256, h)
-      || binding.recipientUserId !== account.accountId || binding.serviceKeyId !== pin.keyId) return null
+    if (binding.capsuleId !== capsuleId
+      || binding.deliveryTargetId !== statement.deliveryTargetId
+      || !same(binding.statementSha256, h)
+      || !same(binding.addressCommitment, statement.addressCommitment)
+      || binding.recipientUserId !== account.accountId
+      || binding.recipientKeyBundleId !== account.bundleId
+      || binding.serviceKeyId !== pin.keyId) return null
+    if (account.encryptionPublicKeyset
+      && !same(binding.recipientKeysetSha256, await statementHash(account.encryptionPublicKeyset))) return null
     return {
       capsuleId,
       senderUserId: statement.senderUserId,

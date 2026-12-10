@@ -41,12 +41,18 @@ def lock_subject(db, subject):
 
 def required_policy(db, settings):
     # The one-row latch is never cleared by process config/admission rollback.
-    row = db.scalar(select(RegistrationPolicy).where(RegistrationPolicy.id == 1).with_for_update())
+    # Read without FOR UPDATE on the steady-state path so Google sign-ins do not
+    # serialize behind a global singleton row lock.
+    row = db.scalar(select(RegistrationPolicy).where(RegistrationPolicy.id == 1))
     if row is None:
         raise RuntimeError("atomic registration migration required")
-    if settings.registration_atomic_required:
-        row.required = True
+    if settings.registration_atomic_required and not row.required:
+        locked = db.scalar(select(RegistrationPolicy).where(RegistrationPolicy.id == 1).with_for_update())
+        if locked is None:
+            raise RuntimeError("atomic registration migration required")
+        locked.required = True
         db.flush()
+        return True
     return row.required
 
 

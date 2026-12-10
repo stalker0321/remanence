@@ -1,10 +1,16 @@
 """Google's signature/cert/issuer/expiry verifier plus our audience/nonce policy."""
 import hmac
+import requests
 from google.auth.transport.requests import Request
 from google.oauth2 import id_token
 
+_SHARED_SESSION = requests.Session()
+
 
 class BoundedRequest(Request):
+    def __init__(self, session=None):
+        super().__init__(session=session or _SHARED_SESSION)
+
     def __call__(self, url, method="GET", body=None, headers=None, timeout=10, **kwargs):
         return super().__call__(url, method, body, headers, timeout=min(timeout, 10), **kwargs)
 

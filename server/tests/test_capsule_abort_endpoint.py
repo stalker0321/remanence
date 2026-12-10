@@ -82,7 +82,7 @@ def test_abort_route_has_no_storage_dependency() -> None:
     params = inspect.signature(abort_capsule).parameters
     assert "blob_store" not in params
     assert "ciphertext_stager" not in params
-    assert "use_cache" in inspect.getsource(abort_capsule)
+    assert "use_cache=False" not in source
 
 
 def test_malformed_noncanonical_and_unauthenticated_abort_do_not_need_database() -> None:

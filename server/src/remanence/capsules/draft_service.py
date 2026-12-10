@@ -312,6 +312,19 @@ class CapsuleDraftService:
             sender = self._session.get(User, authenticated_sender_user_id)
             if sender is None or sender.disabled_at is not None:
                 raise _error("AUTH_INVALID")
+            if sender.handle_normalized is None:
+                raise _error("HANDLE_REQUIRED_FOR_SEND")
+            active_drafts = self._session.scalar(
+                select(func.count())
+                .select_from(Capsule)
+                .where(
+                    Capsule.sender_user_id == sender.id,
+                    Capsule.state == CapsuleState.DRAFT,
+                    Capsule.draft_expires_at > canonical_now,
+                )
+            )
+            if (active_drafts or 0) >= 50:
+                raise _error("DRAFT_LIMIT_EXCEEDED")
 
             recipient = self._session.get(User, request.recipient_user_id)
             owner_lock(self._session, request.recipient_user_id)

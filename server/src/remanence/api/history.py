@@ -108,11 +108,11 @@ def _read(request: Request, session: Session, principal: AuthenticatedPrincipal,
 
 @router.get("/v1/capsules/outgoing")
 def outgoing(request: Request, principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-             session: Session = Depends(get_db_session, use_cache=False)):
+             session: Session = Depends(get_db_session)):
     return _read(request, session, principal, recent=False)
 
 
 @router.get("/v1/recipients/recent")
 def recent(request: Request, principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-           session: Session = Depends(get_db_session, use_cache=False)):
+           session: Session = Depends(get_db_session)):
     return _read(request, session, principal, recent=True)

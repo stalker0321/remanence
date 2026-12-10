@@ -120,5 +120,10 @@ def get_authenticated_principal(
         raise AuthenticationRequiredError()
     user = session.get(User, auth_session.user_id)
     if user is None or user.disabled_at is not None:
+        session.rollback()
         raise AuthenticationRequiredError()
-    return AuthenticatedPrincipal(user_id=user.id, session_id=auth_session.id)
+    principal = AuthenticatedPrincipal(user_id=user.id, session_id=auth_session.id)
+    # Close the read-only auth transaction so downstream endpoints can reuse the
+    # same pooled session (including `with session.begin():`) without opening a second connection.
+    session.rollback()
+    return principal

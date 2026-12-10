@@ -16,15 +16,17 @@ prefix NEVER receives pending traffic.
 from __future__ import annotations
 
 import base64
+import threading
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+import anyio
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from remanence.api.dependencies import (
@@ -35,6 +37,7 @@ from remanence.api.dependencies import (
     get_db_session,
     get_upload_reservations,
 )
+from remanence.api.rate_limit import auth_limit
 from remanence.capsules.limits import LIMITS_V1
 from remanence.pending import card_seal
 from remanence.pending import claim as claim_service
@@ -193,16 +196,16 @@ def _evidence_key(ctx: dict) -> bytes:
 
 class LookupRateLimiter:
     """Anonymous lookup budgets: 10/minute + 100/day per client bucket +
-    a global per-minute ceiling. Bucket keys are SHA-256 digests of the
-    client address — raw IPs (or any PII) are never stored or logged.
-    In-process and per-instance: sufficient for the isolated experimental
-    surface; production needs shared state (documented, not claimed)."""
+    a global per-minute ceiling. Thread-safe with bounded key eviction so
+    sustained anonymous traffic cannot exhaust process memory."""
 
     MINUTE_CAP = 10
     DAY_CAP = 100
     GLOBAL_PER_MINUTE = 1000
+    MAX_KEYS = 10_000
 
     def __init__(self) -> None:
+        self._lock = threading.Lock()
         self._minute: dict[str, list[float]] = {}
         self._day: dict[str, list[float]] = {}
         self._global_minute: list[float] = []
@@ -213,45 +216,94 @@ class LookupRateLimiter:
 
         return _hashlib.sha256(f"v1|gift-lookup|{client_host}".encode()).hexdigest()
 
-    def check(self, client_host: str, *, now_ts: float) -> bool:
-        import time as _time
+    def _evict_if_needed(self, now_ts: float) -> None:
+        if len(self._day) < self.MAX_KEYS:
+            return
+        day_ago = now_ts - 86400.0
+        minute_ago = now_ts - 60.0
+        for k in list(self._day.keys()):
+            kept = [t for t in self._day[k] if t > day_ago]
+            if kept:
+                self._day[k] = kept
+            else:
+                self._day.pop(k, None)
+                self._minute.pop(k, None)
+        for k in list(self._minute.keys()):
+            kept = [t for t in self._minute[k] if t > minute_ago]
+            if kept:
+                self._minute[k] = kept
+            else:
+                self._minute.pop(k, None)
+        if len(self._day) >= self.MAX_KEYS:
+            # Drop oldest-seen entries to keep memory strictly bounded.
+            oldest = sorted(self._day.items(), key=lambda item: item[1][-1] if item[1] else 0.0)
+            for k, _ in oldest[: max(1, len(oldest) // 4)]:
+                self._day.pop(k, None)
+                self._minute.pop(k, None)
 
+    def check(self, client_host: str, *, now_ts: float) -> bool:
         key = self.bucket_key(client_host)
         minute_ago = now_ts - 60.0
         day_ago = now_ts - 86400.0
-        self._global_minute = [t for t in self._global_minute if t > minute_ago]
-        if len(self._global_minute) >= self.GLOBAL_PER_MINUTE:
-            return False
-        minutes = [t for t in self._minute.get(key, []) if t > minute_ago]
-        days = [t for t in self._day.get(key, []) if t > day_ago]
-        if len(minutes) >= self.MINUTE_CAP or len(days) >= self.DAY_CAP:
-            return False
-        minutes.append(now_ts)
-        days.append(now_ts)
-        self._minute[key] = minutes
-        self._day[key] = days
-        self._global_minute.append(now_ts)
-        return True
+        with self._lock:
+            self._evict_if_needed(now_ts)
+            self._global_minute = [t for t in self._global_minute if t > minute_ago]
+            if len(self._global_minute) >= self.GLOBAL_PER_MINUTE:
+                return False
+            minutes = [t for t in self._minute.get(key, []) if t > minute_ago]
+            days = [t for t in self._day.get(key, []) if t > day_ago]
+            if len(minutes) >= self.MINUTE_CAP or len(days) >= self.DAY_CAP:
+                return False
+            minutes.append(now_ts)
+            days.append(now_ts)
+            self._minute[key] = minutes
+            self._day[key] = days
+            self._global_minute.append(now_ts)
+            return True
 
 
 class PhoneProofLimiter:
     """Per-account request budget, counted before any lookup so hitting it
-    says nothing about a number. In-process: one backend instance today."""
+    says nothing about a number. Thread-safe with bounded key eviction."""
 
     MINUTE_CAP = 5
     DAY_CAP = 20
+    MAX_KEYS = 10_000
 
     def __init__(self) -> None:
+        self._lock = threading.Lock()
         self._seen: dict[uuid.UUID, list[float]] = {}
 
+    def _evict_if_needed(self, now_ts: float) -> None:
+        if len(self._seen) < self.MAX_KEYS:
+            return
+        day_ago = now_ts - 86400.0
+        for k in list(self._seen.keys()):
+            kept = [t for t in self._seen[k] if t > day_ago]
+            if kept:
+                self._seen[k] = kept
+            else:
+                self._seen.pop(k, None)
+        if len(self._seen) >= self.MAX_KEYS:
+            oldest = sorted(self._seen.items(), key=lambda item: item[1][-1] if item[1] else 0.0)
+            for k, _ in oldest[: max(1, len(oldest) // 4)]:
+                self._seen.pop(k, None)
+
     def check(self, account: uuid.UUID, *, now_ts: float) -> bool:
-        seen = [t for t in self._seen.get(account, []) if t > now_ts - 86400.0]
-        if len(seen) >= self.DAY_CAP or sum(t > now_ts - 60.0 for t in seen) >= self.MINUTE_CAP:
+        day_ago = now_ts - 86400.0
+        minute_ago = now_ts - 60.0
+        with self._lock:
+            self._evict_if_needed(now_ts)
+            seen = [t for t in self._seen.get(account, []) if t > day_ago]
+            if len(seen) >= self.DAY_CAP or sum(t > minute_ago for t in seen) >= self.MINUTE_CAP:
+                if seen:
+                    self._seen[account] = seen
+                else:
+                    self._seen.pop(account, None)
+                return False
+            seen.append(now_ts)
             self._seen[account] = seen
-            return False
-        seen.append(now_ts)
-        self._seen[account] = seen
-        return True
+            return True
 
 
 def _phone_limiter(request: Request) -> PhoneProofLimiter:
@@ -328,7 +380,7 @@ class GoogleReceiveRegistration(Strict):
     signing_public_keyset_b64: str
 
 
-@router.post("/v2/auth/google/receive-register")
+@router.post("/v2/auth/google/receive-register", dependencies=[Depends(auth_limit)])
 def google_receive_register(
     payload: GoogleReceiveRegistration, request: Request,
     db: Session = Depends(get_db_session),
@@ -344,12 +396,19 @@ def google_receive_register(
 
     from remanence.api.google_auth import fail as _google_fail
     from remanence.api.google_auth import pending as _ticket
+    from remanence.registration_setup.service import lock_subject as _lock_subject
+    from remanence.registration_setup.service import required_policy as _required_policy
 
     ctx = _gate(request, "pending_protocol_enabled")
     if isinstance(ctx, JSONResponse):
         return ctx
     try:
+        if _required_policy(db, request.app.state.settings):
+            db.commit()
+            return _google_fail("CLIENT_UPGRADE_REQUIRED", 426)
         row = _ticket(db, payload.flow, "REGISTER", payload.registration_token)
+        if db.bind is not None and db.bind.dialect.name == "postgresql":
+            _lock_subject(db, row.subject)
         result = profile_service.register_receive(
             db,
             ticket=row,
@@ -375,27 +434,30 @@ def google_receive_register(
     except Exception:
         db.rollback()
         return _google_fail()
-    return {
-        "status": "SIGNED_IN",
-        "user": {
-            "user_id": str(result.user_id),
-            "email": result.email,
-            "handle": None,
-            "profile_version": 2,
-            "created_at": result.created_at.isoformat(),
+    return JSONResponse(
+        content={
+            "status": "SIGNED_IN",
+            "user": {
+                "user_id": str(result.user_id),
+                "email": result.email,
+                "handle": None,
+                "profile_version": 2,
+                "created_at": result.created_at.isoformat(),
+            },
+            "active_key_bundle": {
+                "key_bundle_id": str(result.active_key_bundle_id),
+                "suite": payload.suite,
+                "protocol_version": payload.protocol_version,
+                "status": "ACTIVE",
+            },
+            "session_id": str(result.session_id),
+            "access_token": result.access_token,
+            "refresh_token": result.refresh_token,
+            "access_expires_at": result.access_expires_at.isoformat(),
+            "refresh_expires_at": result.refresh_expires_at.isoformat(),
         },
-        "active_key_bundle": {
-            "key_bundle_id": str(result.active_key_bundle_id),
-            "suite": payload.suite,
-            "protocol_version": payload.protocol_version,
-            "status": "ACTIVE",
-        },
-        "session_id": str(result.session_id),
-        "access_token": result.access_token,
-        "refresh_token": result.refresh_token,
-        "access_expires_at": result.access_expires_at.isoformat(),
-        "refresh_expires_at": result.refresh_expires_at.isoformat(),
-    }
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @router.post("/v2/send-routes")
@@ -867,11 +929,16 @@ def google_shortcut(
         from remanence.api.google_auth import pending as _consume_flow
 
         flow_row = _consume_flow(db, payload.flow, "AUTH", payload.nonce)
-        claims = verify_google_token(payload.id_token, payload.nonce, settings)
         flow_row.consumed_at = datetime.now(timezone.utc)
-        db.flush()
+        # Commit burned flow BEFORE external Google token verification so no DB
+        # lock is held over HTTPS and rejected checks cannot roll back replay protection.
+        db.commit()
     except Exception:
         db.rollback()
+        return _problem("ADDRESS_PROOF_REQUIRED", 400)
+    try:
+        claims = verify_google_token(payload.id_token, payload.nonce, settings)
+    except Exception:
         return _problem("ADDRESS_PROOF_REQUIRED", 400)
     authority = _google_authority(claims)
     if authority is None:
@@ -1208,19 +1275,27 @@ async def upload_pending_blob(
     reservation = None
     staged = None
     try:
-        delivery = db.get(_DeliveryBlob, delivery_id)
-        if (
-            delivery is None
-            or delivery.state != "DRAFT"
-            or delivery.sender_user_id != principal.user_id
-        ):
-            return _problem("GIFT_UNAVAILABLE", 404)
-        entry = next(
-            (e for e in (delivery.blob_declarations or []) if e["blob_id"] == str(blob_id)),
-            None,
-        )
-        if entry is None or entry["ciphertext_size"] <= 0:
-            return _problem("PROTOCOL_UNSUPPORTED", 404)
+        def _load_declared_entry() -> tuple[dict | None, JSONResponse | None]:
+            delivery = db.get(_DeliveryBlob, delivery_id)
+            if (
+                delivery is None
+                or delivery.state != "DRAFT"
+                or delivery.sender_user_id != principal.user_id
+            ):
+                db.rollback()
+                return None, _problem("GIFT_UNAVAILABLE", 404)
+            found = next(
+                (e for e in (delivery.blob_declarations or []) if e["blob_id"] == str(blob_id)),
+                None,
+            )
+            db.rollback()
+            if found is None or found["ciphertext_size"] <= 0:
+                return None, _problem("PROTOCOL_UNSUPPORTED", 404)
+            return dict(found), None
+
+        entry, err = await anyio.to_thread.run_sync(_load_declared_entry)
+        if err is not None or entry is None:
+            return err
         try:
             reservation = upload_reservations.reserve(
                 owner_user_id=principal.user_id,
@@ -1242,40 +1317,50 @@ async def upload_pending_blob(
             return _problem("PROTOCOL_UNSUPPORTED", 404)
         except (_BadExpectation, _StagingIO):
             return _problem("PROVIDER_UNAVAILABLE", 503)
-        # Post-await recheck under a fresh row lock: cancellation or a
-        # declaration swap mid-stream must not publish orphan bytes.
-        fresh = db.scalar(
-            _select(_DeliveryBlob)
-            .where(_DeliveryBlob.id == delivery_id)
-            .with_for_update()
-            .execution_options(populate_existing=True),
-        )
-        if (
-            fresh is None
-            or fresh.state != "DRAFT"
-            or fresh.sender_user_id != principal.user_id
-        ):
-            return _problem("GIFT_UNAVAILABLE", 404)
-        still_declared = next(
-            (e for e in (fresh.blob_declarations or []) if e["blob_id"] == str(blob_id)),
-            None,
-        )
-        if (
-            still_declared is None
-            or still_declared["ciphertext_size"] != entry["ciphertext_size"]
-            or still_declared["ciphertext_sha256_hex"] != entry["ciphertext_sha256_hex"]
-        ):
-            return _problem("IDEMPOTENCY_CONFLICT", 409)
-        try:
-            with staged.open_reader() as reader:
-                blob_store.put(
-                    _blob_key(delivery_id, blob_id),
-                    reader,
-                    expected_size=entry["ciphertext_size"],
-                    expected_sha256=entry["ciphertext_sha256_hex"],
+
+        def _recheck_and_store() -> JSONResponse | None:
+            # Post-await recheck under a fresh row lock; commit/rollback releases lock cleanly.
+            try:
+                fresh = db.scalar(
+                    _select(_DeliveryBlob)
+                    .where(_DeliveryBlob.id == delivery_id)
+                    .with_for_update()
+                    .execution_options(populate_existing=True),
                 )
-        except Exception:
-            return _problem("PROVIDER_UNAVAILABLE", 503)
+                if (
+                    fresh is None
+                    or fresh.state != "DRAFT"
+                    or fresh.sender_user_id != principal.user_id
+                ):
+                    return _problem("GIFT_UNAVAILABLE", 404)
+                still_declared = next(
+                    (e for e in (fresh.blob_declarations or []) if e["blob_id"] == str(blob_id)),
+                    None,
+                )
+                if (
+                    still_declared is None
+                    or still_declared["ciphertext_size"] != entry["ciphertext_size"]
+                    or still_declared["ciphertext_sha256_hex"] != entry["ciphertext_sha256_hex"]
+                ):
+                    return _problem("IDEMPOTENCY_CONFLICT", 409)
+            finally:
+                db.rollback()
+            try:
+                assert staged is not None
+                with staged.open_reader() as reader:
+                    blob_store.put(
+                        _blob_key(delivery_id, blob_id),
+                        reader,
+                        expected_size=entry["ciphertext_size"],
+                        expected_sha256=entry["ciphertext_sha256_hex"],
+                    )
+            except Exception:
+                return _problem("PROVIDER_UNAVAILABLE", 503)
+            return None
+
+        store_err = await anyio.to_thread.run_sync(_recheck_and_store)
+        if store_err is not None:
+            return store_err
         return {"blob_id": str(blob_id), "size": entry["ciphertext_size"]}
     except Exception as exc:
         return _map_error(exc)
@@ -1448,17 +1533,49 @@ def list_pending_incoming(
         )
     rows = db.scalars(query).all()
     page, has_more = rows[:limit], len(rows) > limit
+    # Batch-load deliveries, claims, and completions to avoid an N+1 query storm (up to 601 queries).
+    delivery_ids = [row.delivery_id for row in page]
+    capsule_ids = [row.capsule_id for row in page]
+    deliveries_by_id = (
+        {
+            d.id: d
+            for d in db.scalars(_select(_FeedDelivery).where(_FeedDelivery.id.in_(delivery_ids))).all()
+        }
+        if delivery_ids
+        else {}
+    )
+    target_ids = [d.delivery_target_id for d in deliveries_by_id.values()]
+    claims_by_target = (
+        {
+            c.delivery_target_id: c
+            for c in db.scalars(
+                _select(_FeedClaim).where(_FeedClaim.delivery_target_id.in_(target_ids))
+            ).all()
+        }
+        if target_ids
+        else {}
+    )
+    completions_by_capsule = (
+        {
+            comp.capsule_id: comp
+            for comp in db.scalars(
+                _select(_Completion).where(_Completion.capsule_id.in_(capsule_ids))
+            ).all()
+        }
+        if capsule_ids
+        else {}
+    )
     items: list[dict] = []
     for row in page:
-        delivery = db.get(_FeedDelivery, row.delivery_id)
+        delivery = deliveries_by_id.get(row.delivery_id)
         if delivery is None:
             continue
-        claim = db.get(_FeedClaim, delivery.delivery_target_id)
+        claim = claims_by_target.get(delivery.delivery_target_id)
         if claim is None or claim.account_user_id != principal.user_id:
             continue
         if not publication_service.declared_media(delivery.blob_declarations) <= readable:
             continue
-        completion = db.get(_Completion, row.capsule_id)
+        completion = completions_by_capsule.get(row.capsule_id)
         blobs = delivery.blob_declarations or []
         items.append(
             {
@@ -1664,6 +1781,9 @@ def set_handle(
             db, user_id=principal.user_id, handle=payload.handle
         )
         db.commit()
+    except IntegrityError:
+        db.rollback()
+        return _problem("HANDLE_UNAVAILABLE", 409)
     except Exception as exc:
         db.rollback()
         return _map_error(exc)

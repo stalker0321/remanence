@@ -192,7 +192,7 @@ class RegistrationUserResponse(BaseModel):
 
     user_id: uuid.UUID
     email: str
-    handle: str
+    handle: str | None
     created_at: datetime
 
     @field_validator("created_at")
@@ -222,7 +222,7 @@ class MeResponse(BaseModel):
 
     user_id: uuid.UUID
     email: str
-    handle: str
+    handle: str | None
     created_at: datetime
     updated_at: datetime
     active_key_bundle: ActiveKeyBundleResponse

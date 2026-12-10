@@ -12,7 +12,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from remanence.capsules.blob_models import CapsuleBlob, CapsuleBlobState
-from remanence.capsules.locking import blob_promotion_lock_key
+from remanence.capsules.locking import blob_promotion_lock_key, capsule_lock_key
 from remanence.capsules.models import Capsule, CapsuleState
 from remanence.storage import (
     BlobConflictError,
@@ -172,6 +172,10 @@ class CapsuleBlobPromotionService:
     ) -> tuple[Capsule, CapsuleBlob]:
         try:
             with self._session.no_autoflush:
+                # Acquire capsule lock before blob lock to match abort/expiry/finalize lock ordering.
+                self._session.execute(
+                    select(func.pg_advisory_xact_lock(capsule_lock_key(capsule_id)))
+                )
                 self._session.execute(
                     select(func.pg_advisory_xact_lock(blob_promotion_lock_key(blob_id)))
                 )

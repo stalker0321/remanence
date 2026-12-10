@@ -1,9 +1,13 @@
 """Login domain service."""
 
 import enum
+import threading
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
+
+# Bound concurrent Argon2id (64 MiB each) verifications to prevent OOM under MemoryMax=1G.
+_ARGON2_SEMAPHORE = threading.BoundedSemaphore(8)
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -50,31 +54,50 @@ class LoginService:
         self._password_service = password_service
 
     def login(self, email_normalized: str, password: str, now: datetime) -> LoginResult:
+        # Read user & credential WITHOUT FOR UPDATE before Argon2id so an
+        # unauthenticated caller cannot hold a victim's users row lock across hashing.
         user = self._session.scalar(
-            select(User)
-            .where(User.email_normalized == email_normalized)
-            .with_for_update()
-            .execution_options(populate_existing=True)
+            select(User).where(User.email_normalized == email_normalized)
         )
-        if user is None:
-            return self._invalid_with_dummy_verification(password)
-        if user.disabled_at is not None:
+        if user is None or user.disabled_at is not None:
             return self._invalid_with_dummy_verification(password)
         credential = self._session.scalar(
             select(AuthCredential).where(AuthCredential.user_id == user.id)
         )
         if credential is None:
             return self._invalid_with_dummy_verification(password)
+        user_id = user.id
+        stored_hash = credential.password_hash
 
-        result = self._password_service.verify_password(credential.password_hash, password)
+        with _ARGON2_SEMAPHORE:
+            result = self._password_service.verify_password(stored_hash, password)
         if not result.verified:
             return LoginResult.invalid()
 
-        rehashed = False
+        new_hash: str | None = None
         if result.needs_rehash:
-            credential.password_hash = self._password_service.hash_password(password)
-            credential.password_changed_at = now
-            rehashed = True
+            with _ARGON2_SEMAPHORE:
+                new_hash = self._password_service.hash_password(password)
+
+        # Acquire row lock only after credentials are verified to serialize session minting / disablement.
+        user = self._session.scalar(
+            select(User)
+            .where(User.id == user_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        if user is None or user.disabled_at is not None:
+            return LoginResult.invalid()
+
+        rehashed = False
+        if new_hash is not None:
+            cred = self._session.scalar(
+                select(AuthCredential).where(AuthCredential.user_id == user.id)
+            )
+            if cred is not None:
+                cred.password_hash = new_hash
+                cred.password_changed_at = now
+                rehashed = True
 
         key_bundle = self._session.scalar(
             select(UserKeyBundle).where(
@@ -114,5 +137,6 @@ class LoginService:
         )
 
     def _invalid_with_dummy_verification(self, password: str) -> LoginResult:
-        self._password_service.verify_dummy_password(password)
+        with _ARGON2_SEMAPHORE:
+            self._password_service.verify_dummy_password(password)
         return LoginResult.invalid()

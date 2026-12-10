@@ -151,12 +151,42 @@ def manifest(r: EncryptedRecord):
     return (context(r) + "\nmanifest").encode() + b"".join(hashlib.sha256(unb64(v)).digest() for v in (r.package_sealed, r.prf_ark, r.code_ark))
 
 
+_MAX_ANON_LOGIN_CHALLENGES = 8192
+_MAX_AUTH_CHALLENGES = 2048
+
+
 def issue(db, purpose, principal=None, credential=None, challenge=None):
     now = datetime.now(timezone.utc)
-    db.execute(delete(RecoveryChallenge).where(RecoveryChallenge.expires_at < now - timedelta(days=1)))
-    query = select(func.count()).select_from(RecoveryChallenge).where(RecoveryChallenge.expires_at > now)
-    if db.scalar(query) >= 512: raise ValueError()
-    if principal and db.scalar(query.where(RecoveryChallenge.user_id == principal.user_id)) >= 8: raise ValueError()
+    # Prune expired and already-consumed challenges so completed ceremonies do not consume quota.
+    db.execute(
+        delete(RecoveryChallenge).where(
+            (RecoveryChallenge.expires_at <= now) | (RecoveryChallenge.consumed_at.is_not(None))
+        )
+    )
+    active_filter = (RecoveryChallenge.expires_at > now) & (RecoveryChallenge.consumed_at.is_(None))
+    if principal is None:
+        anon_count = db.scalar(
+            select(func.count())
+            .select_from(RecoveryChallenge)
+            .where(active_filter, RecoveryChallenge.user_id.is_(None))
+        )
+        if (anon_count or 0) >= _MAX_ANON_LOGIN_CHALLENGES:
+            raise ValueError()
+    else:
+        auth_count = db.scalar(
+            select(func.count())
+            .select_from(RecoveryChallenge)
+            .where(active_filter, RecoveryChallenge.user_id.is_not(None))
+        )
+        if (auth_count or 0) >= _MAX_AUTH_CHALLENGES:
+            raise ValueError()
+        user_count = db.scalar(
+            select(func.count())
+            .select_from(RecoveryChallenge)
+            .where(active_filter, RecoveryChallenge.user_id == principal.user_id)
+        )
+        if (user_count or 0) >= 8:
+            raise ValueError()
     row = RecoveryChallenge(purpose=purpose, user_id=principal.user_id if principal else None,
         session_id=principal.session_id if principal else None, credential_id=credential,
         challenge=challenge or __import__("secrets").token_bytes(32), expires_at=now + timedelta(minutes=5))

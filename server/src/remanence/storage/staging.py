@@ -12,6 +12,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import BinaryIO, ClassVar
 
+import anyio
+
 
 _SHA256_HEX = re.compile(r"[0-9a-f]{64}")
 _GENERIC_ERROR = "ciphertext staging failed"
@@ -163,7 +165,7 @@ class CiphertextStager:
                     if actual_size > expected_size or actual_size > max_bytes:
                         raise StagingSizeExceededError
                     digest.update(chunk)
-                    _write_all(fd, chunk)
+                    await anyio.to_thread.run_sync(_write_all, fd, chunk)
             except CiphertextStagingError:
                 raise
             except Exception:
@@ -176,9 +178,14 @@ class CiphertextStager:
                 raise StagingHashMismatchError
 
             try:
-                os.fsync(fd)
-                os.close(fd)
+                fd_to_close = fd
                 fd = None
+
+                def _flush_and_close(file_fd: int) -> None:
+                    os.fsync(file_fd)
+                    os.close(file_fd)
+
+                await anyio.to_thread.run_sync(_flush_and_close, fd_to_close)
             except OSError:
                 raise StagingIOError from None
 

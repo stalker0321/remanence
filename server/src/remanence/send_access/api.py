@@ -1,5 +1,6 @@
 """T376-send-access-read-v1. No public grant or accounting mutation surface."""
 
+import anyio
 from fastapi import APIRouter, Depends, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
@@ -66,7 +67,7 @@ router = APIRouter(route_class=SendAccessRoute)
 async def get_send_access(
     request: Request,
     principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-    session: Session = Depends(get_db_session, use_cache=False),
+    session: Session = Depends(get_db_session),
 ):
     # Capture once; neither parameters nor headers can override configured mode.
     mode = request.app.state.settings.send_access_mode
@@ -78,4 +79,6 @@ async def get_send_access(
             return problem_response(request, "VALIDATION_FAILED")
     if mode is SendAccessMode.OFF:
         return problem_response(request, "ROUTE_NOT_FOUND")
-    return read_access(session, account_id=principal.user_id, mode=mode)
+    return await anyio.to_thread.run_sync(
+        lambda: read_access(session, account_id=principal.user_id, mode=mode)
+    )

@@ -17,7 +17,7 @@ class DirectoryUserSummary(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
 
     user_id: uuid.UUID
-    handle: str
+    handle: str | None
 
 
 class DirectoryKeyBundleResponse(BaseModel):

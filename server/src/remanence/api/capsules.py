@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import BinaryIO, Literal
 
+import anyio
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict
@@ -613,20 +614,27 @@ async def mark_capsule_material_synced(
     capsule_id: str,
     request: Request,
     principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-    session: Session = Depends(get_db_session, use_cache=False),
+    session: Session = Depends(get_db_session),
 ) -> Response | JSONResponse:
     try:
         parsed_capsule_id = _canonical_path_uuid(capsule_id)
         await _require_empty_material_synced_body(request)
-        with session.begin():
-            if _locator_upgrade_gate(request, session, parsed_capsule_id):
-                return _problem_response(request, "CLIENT_UPGRADE_REQUIRED")
-            result = RecipientMaterialSyncedService(session).mark_material_synced(
-                authenticated_recipient_user_id=principal.user_id,
-                capsule_id=parsed_capsule_id,
-                now=datetime.now(timezone.utc),
-            )
-            _require_material_synced_result(result, capsule_id=parsed_capsule_id)
+
+        def _sync_work() -> JSONResponse | None:
+            with session.begin():
+                if _locator_upgrade_gate(request, session, parsed_capsule_id):
+                    return _problem_response(request, "CLIENT_UPGRADE_REQUIRED")
+                result = RecipientMaterialSyncedService(session).mark_material_synced(
+                    authenticated_recipient_user_id=principal.user_id,
+                    capsule_id=parsed_capsule_id,
+                    now=datetime.now(timezone.utc),
+                )
+                _require_material_synced_result(result, capsule_id=parsed_capsule_id)
+            return None
+
+        gated = await anyio.to_thread.run_sync(_sync_work)
+        if gated is not None:
+            return gated
         return Response(status_code=204)
     except CapsuleDraftValidationError as exc:
         return _problem_response(request, exc.code)
@@ -655,7 +663,7 @@ async def upload_capsule_blob(
     blob_id: str,
     request: Request,
     principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-    session: Session = Depends(get_db_session, use_cache=False),
+    session: Session = Depends(get_db_session),
     blob_store: BlobStore = Depends(get_blob_store),
     ciphertext_stager: CiphertextStager = Depends(get_ciphertext_stager),
     upload_reservations: UploadReservationManager = Depends(get_upload_reservations),
@@ -667,15 +675,19 @@ async def upload_capsule_blob(
         parsed_capsule_id = _canonical_path_uuid(capsule_id)
         parsed_blob_id = _canonical_path_uuid(blob_id)
         upload_headers = _parse_upload_headers(request.scope.get("headers", []))
-        with session.begin():
-            preflight = CapsuleUploadPreflightService(session).preflight(
-                authenticated_sender_user_id=principal.user_id,
-                capsule_id=parsed_capsule_id,
-                blob_id=parsed_blob_id,
-                declared_size=upload_headers.expected_size,
-                declared_sha256_hex=upload_headers.expected_sha256_hex,
-                now=datetime.now(timezone.utc),
-            )
+
+        def _run_preflight():
+            with session.begin():
+                return CapsuleUploadPreflightService(session).preflight(
+                    authenticated_sender_user_id=principal.user_id,
+                    capsule_id=parsed_capsule_id,
+                    blob_id=parsed_blob_id,
+                    declared_size=upload_headers.expected_size,
+                    declared_sha256_hex=upload_headers.expected_sha256_hex,
+                    now=datetime.now(timezone.utc),
+                )
+
+        preflight = await anyio.to_thread.run_sync(_run_preflight)
         reservation = upload_reservations.reserve(
             owner_user_id=principal.user_id,
             token=(parsed_capsule_id, parsed_blob_id, upload_headers.idempotency_key),
@@ -687,16 +699,20 @@ async def upload_capsule_blob(
             expected_sha256=preflight.expected_sha256_hex,
             max_bytes=preflight.artifact_max_bytes,
         )
-        with session.begin():
-            service = CapsuleBlobPromotionService(session, blob_store)
-            service_owns_staged = True
-            service.promote_blob(
-                authenticated_sender_user_id=principal.user_id,
-                capsule_id=preflight.capsule_id,
-                blob_id=preflight.blob_id,
-                staged_blob=staged,
-                now=datetime.now(timezone.utc),
-            )
+
+        def _run_promote() -> None:
+            with session.begin():
+                service = CapsuleBlobPromotionService(session, blob_store)
+                service.promote_blob(
+                    authenticated_sender_user_id=principal.user_id,
+                    capsule_id=preflight.capsule_id,
+                    blob_id=preflight.blob_id,
+                    staged_blob=staged,
+                    now=datetime.now(timezone.utc),
+                )
+
+        service_owns_staged = True
+        await anyio.to_thread.run_sync(_run_promote)
         return Response(status_code=204)
     except CapsuleDraftValidationError as exc:
         return _problem_response(request, exc.code)
@@ -736,7 +752,7 @@ def download_capsule_blob(
     blob_id: str,
     request: Request,
     principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-    session: Session = Depends(get_db_session, use_cache=False),
+    session: Session = Depends(get_db_session),
     blob_store: BlobStore = Depends(get_blob_store),
 ) -> Response | JSONResponse:
     reader_cm: object | None = None
@@ -831,7 +847,7 @@ async def create_capsule_draft(
     request: Request,
     response: Response,
     principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-    session: Session = Depends(get_db_session, use_cache=False),
+    session: Session = Depends(get_db_session),
 ) -> CapsuleDraftResponse | JSONResponse:
     try:
         idempotency_key = _single_idempotency_key(request)
@@ -846,18 +862,24 @@ async def create_capsule_draft(
         ):
             raise CapsuleDraftValidationError()
         request_sha256 = hashlib.sha256(raw_body).digest()
-        with session.begin():
-            if request.app.state.settings.mode is AppMode.BETA:
-                consent = session.get(TermsAcceptance, principal.user_id)
-                if consent is None or consent.version != TERMS_VERSION:
-                    return problem_response(request, "TERMS_REQUIRED")
-            result = CapsuleDraftService(session).create_draft(
-                authenticated_sender_user_id=principal.user_id,
-                request=parsed,
-                idempotency_key=idempotency_key,
-                request_sha256=request_sha256,
-                now=datetime.now(timezone.utc),
-            )
+
+        def _create_draft_work():
+            with session.begin():
+                if request.app.state.settings.mode is AppMode.BETA:
+                    consent = session.get(TermsAcceptance, principal.user_id)
+                    if consent is None or consent.version != TERMS_VERSION:
+                        return problem_response(request, "TERMS_REQUIRED")
+                return CapsuleDraftService(session).create_draft(
+                    authenticated_sender_user_id=principal.user_id,
+                    request=parsed,
+                    idempotency_key=idempotency_key,
+                    request_sha256=request_sha256,
+                    now=datetime.now(timezone.utc),
+                )
+
+        result = await anyio.to_thread.run_sync(_create_draft_work)
+        if isinstance(result, JSONResponse):
+            return result
     except CapsuleDraftValidationError as exc:
         return _problem_response(request, exc.code)
     except CapsuleDraftServiceError as exc:
@@ -969,7 +991,7 @@ async def finalize_capsule(
     request: Request,
     response: Response,
     principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-    session: Session = Depends(get_db_session, use_cache=False),
+    session: Session = Depends(get_db_session),
     blob_store: BlobStore = Depends(get_blob_store),
 ) -> CapsuleFinalizeResponse | JSONResponse:
     try:
@@ -978,24 +1000,31 @@ async def finalize_capsule(
             request, max_bytes=MAX_FINALIZE_REQUEST_BYTES
         )
         parsed = parse_finalize_capsule_request(raw_body)
-        with session.begin():
-            result = CapsuleFinalizeService(session, blob_store).finalize(
-                authenticated_sender_user_id=principal.user_id,
-                capsule_id=parsed_capsule_id,
-                statement=parsed.signed_publish_statement.statement,
-                signature=parsed.signed_publish_statement.signature,
-                sender_key_bundle_id=parsed.signed_publish_statement.sender_key_bundle_id,
-                envelope=CapsuleFinalizeEnvelope(
-                    recipient_key_bundle_id=parsed.recipient_envelope.recipient_key_bundle_id,
-                    ciphertext=parsed.recipient_envelope.ciphertext,
-                    ciphertext_size=parsed.recipient_envelope.ciphertext_size,
-                    ciphertext_sha256=parsed.recipient_envelope.ciphertext_sha256,
-                ),
-                now=datetime.now(timezone.utc),
-                locator_issuance=_v1_locator_issuance(request),
-                send_access_mode=request.app.state.settings.send_access_mode,
-            )
-            dto, is_replay = _accepted_finalize_response(result)
+        locator_issuance = _v1_locator_issuance(request)
+        send_access_mode = request.app.state.settings.send_access_mode
+
+        def _finalize_work():
+            with session.begin():
+                res = CapsuleFinalizeService(session, blob_store).finalize(
+                    authenticated_sender_user_id=principal.user_id,
+                    capsule_id=parsed_capsule_id,
+                    statement=parsed.signed_publish_statement.statement,
+                    signature=parsed.signed_publish_statement.signature,
+                    sender_key_bundle_id=parsed.signed_publish_statement.sender_key_bundle_id,
+                    envelope=CapsuleFinalizeEnvelope(
+                        recipient_key_bundle_id=parsed.recipient_envelope.recipient_key_bundle_id,
+                        ciphertext=parsed.recipient_envelope.ciphertext,
+                        ciphertext_size=parsed.recipient_envelope.ciphertext_size,
+                        ciphertext_sha256=parsed.recipient_envelope.ciphertext_sha256,
+                    ),
+                    now=datetime.now(timezone.utc),
+                    locator_issuance=locator_issuance,
+                    send_access_mode=send_access_mode,
+                )
+                dto_out, is_replay_out = _accepted_finalize_response(res)
+                return res, dto_out, is_replay_out
+
+        result, dto, is_replay = await anyio.to_thread.run_sync(_finalize_work)
         status = 200 if is_replay else 201
         if getattr(result, "locator_code", None) is None:
             response.status_code = status
@@ -1068,7 +1097,7 @@ def revoke_capsule(
     capsule_id: str,
     request: Request,
     principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-    session: Session = Depends(get_db_session, use_cache=False),
+    session: Session = Depends(get_db_session),
 ) -> CapsuleRevokeResponse | JSONResponse:
     try:
         parsed_capsule_id = _canonical_path_uuid(capsule_id)
@@ -1102,7 +1131,7 @@ def first_open_capsule(
     capsule_id: str,
     request: Request,
     principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-    session: Session = Depends(get_db_session, use_cache=False),
+    session: Session = Depends(get_db_session),
 ) -> CapsuleFirstOpenResponse | JSONResponse:
     try:
         parsed_capsule_id = _canonical_path_uuid(capsule_id)
@@ -1138,7 +1167,7 @@ def abort_capsule(
     capsule_id: str,
     request: Request,
     principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-    session: Session = Depends(get_db_session, use_cache=False),
+    session: Session = Depends(get_db_session),
 ) -> Response | JSONResponse:
     try:
         parsed_capsule_id = _canonical_path_uuid(capsule_id)
@@ -1528,7 +1557,7 @@ def _tombstone_page_response(
 def list_incoming_capsules(
     request: Request,
     principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-    session: Session = Depends(get_db_session, use_cache=False),
+    session: Session = Depends(get_db_session),
 ) -> IncomingCapsulesResponse | JSONResponse:
     try:
         cursor, limit, media, video = _parse_incoming_query(request)
@@ -1566,7 +1595,7 @@ def list_incoming_capsules(
 def list_tombstones(
     request: Request,
     principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-    session: Session = Depends(get_db_session, use_cache=False),
+    session: Session = Depends(get_db_session),
 ) -> TombstonesResponse | JSONResponse:
     try:
         cursor, limit = _parse_tombstone_query(request)

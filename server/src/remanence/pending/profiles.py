@@ -192,10 +192,16 @@ def set_first_handle(session: Session, *, user_id: uuid.UUID, handle: str) -> Us
     the lock, then sees the winner's handle and gets HANDLE_IMMUTABLE
     (or success on identical replay). Legacy v1 mutation stays disabled
     in recovery-enabled mode."""
+    from remanence.users.handles import HandleReserved, ensure_claimable
+
     try:
         normalized = normalize_handle(handle)
     except ValueError as exc:
         raise ProfileError("VALIDATION_FAILED") from exc
+    try:
+        ensure_claimable(normalized)
+    except HandleReserved as exc:
+        raise ProfileError("HANDLE_UNAVAILABLE") from exc
     user = session.scalar(select(User).where(User.id == user_id).with_for_update())
     if user is None:
         raise ProfileError("AUTH_INVALID")
@@ -204,6 +210,6 @@ def set_first_handle(session: Session, *, user_id: uuid.UUID, handle: str) -> Us
             return user
         raise ProfileError("HANDLE_IMMUTABLE")
     user.handle_normalized = normalized
-    user.handle_display = handle.strip()
+    user.handle_display = normalized
     session.flush()
     return user

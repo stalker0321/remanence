@@ -191,7 +191,7 @@ def test_incoming_route_has_no_storage_dependency() -> None:
     params = inspect.signature(list_incoming_capsules).parameters
     assert "blob_store" not in params
     assert "ciphertext_stager" not in params
-    assert "use_cache" in source
+    assert "use_cache=False" not in source
     assert set(IncomingCapsulesResponse.model_fields) == {"items", "has_more", "next_cursor"}
 
 

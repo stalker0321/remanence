@@ -6,6 +6,8 @@ import time
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from remanence.telemetry.ingress import reserved_path
+
 _LOGGER = logging.getLogger("remanence.slow_requests")
 _IDS = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[A-Za-z0-9_-]{32,}")
 
@@ -16,7 +18,7 @@ class SlowRequestLogMiddleware:
         self.threshold = threshold_seconds
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http":
+        if scope["type"] != "http" or reserved_path(scope.get("path", "")):
             await self.app(scope, receive, send)
             return
         started = time.monotonic()

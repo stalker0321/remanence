@@ -192,6 +192,10 @@ def create_app(
             engine.dispose()
 
     app = FastAPI(title="Remanence API", version="0.1.0", lifespan=lifespan)
+    # FastAPI applies middlewares LIFO: adding SlowRequestLogMiddleware BEFORE
+    # RequestIdMiddleware keeps it INSIDE TelemetryIngress so anonymous telemetry
+    # requests are never observed or logged by SlowRequestLogMiddleware.
+    app.add_middleware(SlowRequestLogMiddleware)
     app.add_middleware(SendAccessNoStoreMiddleware)
     install_access_filter()
     telemetry = TelemetryIngress(TelemetryStore(lambda: getattr(app.state, "session_factory", None)))
@@ -199,7 +203,6 @@ def create_app(
     app.add_middleware(RequestIdMiddleware, telemetry_app=telemetry)
     app.add_middleware(HistoryPrivacyMiddleware)
     app.add_middleware(RegistrationNoStoreMiddleware)
-    app.add_middleware(SlowRequestLogMiddleware)
     app.state.settings = resolved
     app.state.upload_reservations = (
         upload_reservations if upload_reservations is not None else build_upload_reservation_manager()

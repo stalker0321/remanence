@@ -130,6 +130,19 @@ PROBLEM_CATALOG: Final[dict[str, ProblemSpec]] = {
         "HANDLE_IMMUTABLE", 409, "Handle immutable",
         "The account handle is permanent and cannot be changed.",
     ),
+    "HANDLE_REQUIRED_FOR_SEND": _spec(
+        "HANDLE_REQUIRED_FOR_SEND",
+        403,
+        "Handle required",
+        "Set a handle before sending a postcard.",
+    ),
+    "DRAFT_LIMIT_EXCEEDED": _spec(
+        "DRAFT_LIMIT_EXCEEDED",
+        429,
+        "Too many drafts",
+        "Too many unpublished drafts are active for this account.",
+        retryable=True,
+    ),
     "CLIENT_UPGRADE_REQUIRED": _spec(
         "CLIENT_UPGRADE_REQUIRED", 426, "Client upgrade required",
         "This account needs a client that supports nullable profiles.",

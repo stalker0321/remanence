@@ -97,12 +97,25 @@ class ProfileUpgradeRequired(Exception):
     """Handleless account met an old client: 426 BEFORE token issuance."""
 
 
+_MAX_ACTIVE_GOOGLE_FLOWS = 8192
+
+
 def fresh(db, purpose, secret, subject=None, email=None):
     now = datetime.now(timezone.utc)
     # Serialize admission to keep the anonymous ceremony budget bounded.
-    db.execute(text("SELECT pg_advisory_xact_lock(162010)"))
-    db.execute(delete(GoogleFlow).where(GoogleFlow.expires_at < now - timedelta(days=1)))
-    if db.scalar(select(func.count()).select_from(GoogleFlow).where(GoogleFlow.expires_at > now)) >= 512:
+    if db.bind is not None and db.bind.dialect.name == "postgresql":
+        db.execute(text("SELECT pg_advisory_xact_lock(162010)"))
+    db.execute(
+        delete(GoogleFlow).where(
+            (GoogleFlow.expires_at <= now) | (GoogleFlow.consumed_at.is_not(None))
+        )
+    )
+    active = db.scalar(
+        select(func.count())
+        .select_from(GoogleFlow)
+        .where(GoogleFlow.expires_at > now, GoogleFlow.consumed_at.is_(None))
+    )
+    if (active or 0) >= _MAX_ACTIVE_GOOGLE_FLOWS:
         raise ValueError("flow budget exceeded")
     row = GoogleFlow(purpose=purpose, secret_hash=hashlib.sha256(secret.encode()).digest(),
                      subject=subject, email=email, expires_at=now + timedelta(minutes=10))
@@ -160,48 +173,50 @@ def options(payload: Empty, request: Request, db: Session = Depends(get_db_sessi
 
 @router.post("/v1/auth/google/verify", dependencies=[Depends(auth_limit)])
 def verify(payload: GoogleProof, request: Request, db: Session = Depends(get_db_session)):
-    burned = False
-    policy = False
     try:
         from remanence.pending.profiles import client_profile_version
 
         capability = client_profile_version(request.headers)
         policy = required_policy(db, request.app.state.settings)
         row = pending(db, payload.flow, "AUTH", payload.nonce)
-        row.consumed_at = datetime.now(timezone.utc); db.flush(); burned = True
-        with db.begin_nested():
-            proof = verify_google_token(payload.id_token.get_secret_value(), payload.nonce, request.app.state.settings)
-            lock_subject(db, proof["subject"])
-            identity = db.get(GoogleIdentity, proof["subject"])
-            if identity:
-                user = db.scalar(select(User).where(User.id == identity.user_id).with_for_update())
-                result = {"status": "SIGNED_IN", "login": login_response(db, user, capability)}
-            elif db.scalar(select(User.id).where(User.email_normalized == proof["email"])):
-                # No implicit linking, including non-Gmail addresses controlled elsewhere.
-                result = fail("EXISTING_ACCOUNT_REQUIRES_LINK", 409)
-            elif payload.onboarding_version == 1:
-                engine = AtomicRegistration(db, request.app.state.settings,
-                    getattr(request.app.state, "registration_clock", lambda: datetime.now(timezone.utc)))
-                result = engine.reserve_verified(proof["subject"], proof["email"])
-            elif policy:
-                result = fail("CLIENT_UPGRADE_REQUIRED", 426)
-            else:
-                token = b64(secrets.token_bytes(32))
-                registration = fresh(db, "REGISTER", token, proof["subject"], proof["email"])
-                result = {"status": "NEEDS_HANDLE", "flow": str(registration.id), "registration_token": token}
+        row.consumed_at = datetime.now(timezone.utc)
+        # Commit the burned flow + policy latch BEFORE external network I/O so no
+        # DB row lock is held across the upstream Google HTTPS verification call.
+        db.commit()
+    except Exception:
+        db.rollback()
+        return fail()
+
+    try:
+        proof = verify_google_token(payload.id_token.get_secret_value(), payload.nonce, request.app.state.settings)
+        lock_subject(db, proof["subject"])
+        identity = db.get(GoogleIdentity, proof["subject"])
+        if identity:
+            user = db.scalar(select(User).where(User.id == identity.user_id).with_for_update())
+            result = {"status": "SIGNED_IN", "login": login_response(db, user, capability)}
+        elif db.scalar(select(User.id).where(User.email_normalized == proof["email"])):
+            # No implicit linking, including non-Gmail addresses controlled elsewhere.
+            result = fail("EXISTING_ACCOUNT_REQUIRES_LINK", 409)
+        elif payload.onboarding_version == 1:
+            engine = AtomicRegistration(db, request.app.state.settings,
+                getattr(request.app.state, "registration_clock", lambda: datetime.now(timezone.utc)))
+            result = engine.reserve_verified(proof["subject"], proof["email"])
+        elif policy:
+            result = fail("CLIENT_UPGRADE_REQUIRED", 426)
+        else:
+            token = b64(secrets.token_bytes(32))
+            registration = fresh(db, "REGISTER", token, proof["subject"], proof["email"])
+            result = {"status": "NEEDS_HANDLE", "flow": str(registration.id), "registration_token": token}
         db.commit(); return result
     except ProfileUpgradeRequired:
-        if burned or policy: db.commit()
-        else: db.rollback()
+        db.rollback()
         return JSONResponse({"reason": "CLIENT_UPGRADE_REQUIRED"}, status_code=426,
                             headers={"Cache-Control": "no-store"})
     except SetupFailure as error:
-        if burned or policy: db.commit()
-        else: db.rollback()
+        db.rollback()
         return fail(error.reason, error.status)
     except Exception:
-        if burned or policy: db.commit()
-        else: db.rollback()
+        db.rollback()
         return fail()
 
 

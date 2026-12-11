@@ -1744,7 +1744,9 @@ def gift_lookup(payload: GiftLookupRequest, request: Request, db: Session = Depe
     if isinstance(ctx.get("vault"), card_seal.CardSealVault):
         # ADR-020: no public lookup in the card flow, gifts are found by proven phone.
         return _problem("PROTOCOL_UNSUPPORTED", 404)
-    client_host = request.client.host if request.client is not None else "unknown"
+    from remanence.api.rate_limit import normalize_client_key as _norm_client_key
+
+    client_host = _norm_client_key(request.client.host if request.client is not None else None)
     if not _lookup_limiter(request).check(client_host, now_ts=_time.time()):
         return _problem("RATE_LIMITED", 429)
     try:

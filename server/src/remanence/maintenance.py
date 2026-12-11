@@ -18,10 +18,11 @@ import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Final, Literal
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, delete, func, select, text
 
 from remanence.capsules.aborted_object_cleanup_service import (
     ABORTED_OBJECT_CLEANUP_BATCH_MAX,
@@ -40,6 +41,10 @@ from remanence.storage import BlobStore, LocalFileBlobStore
 
 MAINTENANCE_BATCH_LIMIT: Final = 100
 MAINTENANCE_TIME_BUDGET_SECONDS: Final = 100.0
+STALE_STAGING_AGE_SECONDS: Final = 24 * 60 * 60
+EXPIRED_CEREMONY_GRACE_SECONDS: Final = 24 * 60 * 60
+TELEMETRY_HEADROOM_TARGET: Final = 40_000
+TELEMETRY_PRUNE_BATCH: Final = 500
 EXIT_OK: Final = 0
 EXIT_FAILURE: Final = 1
 EXIT_DEFERRED: Final = 2
@@ -246,6 +251,199 @@ def run_maintenance(
     return MaintenanceReport(stages=tuple(stages), exit_code=exit_code)
 
 
+def _clean_stale_staging(
+    staging_root: Path,
+    *,
+    now: datetime,
+    max_age_seconds: int = STALE_STAGING_AGE_SECONDS,
+    limit: int = MAINTENANCE_BATCH_LIMIT,
+) -> MaintenanceStageReport:
+    """Remove orphaned .remanence-staging-* regular files older than max_age_seconds."""
+    if not staging_root.exists() or not staging_root.is_dir() or staging_root.is_symlink():
+        return MaintenanceStageReport(
+            stage="stale_staging",
+            status="ok",
+            examined_count=0,
+            deleted_or_missing_count=0,
+            failed_count=0,
+            has_more=False,
+        )
+    cutoff_ts = now.timestamp() - max_age_seconds
+    examined = 0
+    deleted = 0
+    failed = 0
+    has_more = False
+    for entry in sorted(staging_root.iterdir(), key=lambda p: p.name):
+        if not entry.name.startswith(".remanence-staging-"):
+            continue
+        if examined >= limit:
+            has_more = True
+            break
+        try:
+            st = entry.lstat()
+        except FileNotFoundError:
+            continue
+        except OSError:
+            failed += 1
+            examined += 1
+            continue
+        # Only touch regular files (never follow or remove symlinks/directories).
+        if not (st.st_mode & 0o170000 == 0o100000):
+            continue
+        examined += 1
+        if st.st_mtime <= cutoff_ts:
+            try:
+                entry.unlink(missing_ok=True)
+                deleted += 1
+            except OSError:
+                failed += 1
+    status: _StageStatus = "backlog" if has_more else ("partial" if failed else "ok")
+    reason = "page_limit" if has_more else ("per_object_outcome" if failed else None)
+    return MaintenanceStageReport(
+        stage="stale_staging",
+        status=status,
+        examined_count=examined,
+        deleted_or_missing_count=deleted,
+        failed_count=failed,
+        has_more=has_more,
+        reason=reason,
+    )
+
+
+def _prune_expired_ceremonies(
+    session_factory: Callable[[], object],
+    *,
+    now: datetime,
+    limit: int = MAINTENANCE_BATCH_LIMIT,
+) -> MaintenanceStageReport:
+    """Prune expired GoogleFlow and RecoveryChallenge rows past the grace window."""
+    from remanence.auth.google_models import GoogleFlow
+    from remanence.recovery.models import RecoveryChallenge
+
+    cutoff = now - timedelta(seconds=EXPIRED_CEREMONY_GRACE_SECONDS)
+    deleted = 0
+    has_more = False
+    session = session_factory()
+    try:
+        with session.begin():  # type: ignore[attr-defined]
+            for model in (GoogleFlow, RecoveryChallenge):
+                pk = model.id
+                ids = list(
+                    session.scalars(  # type: ignore[attr-defined]
+                        select(pk).where(model.expires_at < cutoff).limit(limit + 1)
+                    )
+                )
+                if len(ids) > limit:
+                    has_more = True
+                    ids = ids[:limit]
+                if ids:
+                    res = session.execute(delete(model).where(pk.in_(ids)))  # type: ignore[attr-defined]
+                    deleted += int(res.rowcount or 0)
+    finally:
+        _safe_close(session)
+    return MaintenanceStageReport(
+        stage="expired_ceremonies",
+        status="backlog" if has_more else "ok",
+        changed_count=deleted,
+        has_more=has_more,
+        reason="page_limit" if has_more else None,
+    )
+
+
+def _trim_telemetry_headroom(
+    session_factory: Callable[[], object],
+    *,
+    target_rows: int = TELEMETRY_HEADROOM_TARGET,
+    limit: int = TELEMETRY_PRUNE_BATCH,
+) -> MaintenanceStageReport:
+    """Keep anonymous_telemetry_reports below ROW_CAP so intake never locks permanently at 503.
+
+    Preserves telemetry privacy invariants (no timestamp/IP columns are added or inspected).
+    """
+    from remanence.telemetry.models import AnonymousTelemetryReport
+    from remanence.telemetry.store import _LOCAL_WRITE_LOCK, _PG_LOCK
+
+    deleted = 0
+    has_more = False
+    session = session_factory()
+    try:
+        with _LOCAL_WRITE_LOCK, session.begin():  # type: ignore[attr-defined]
+            if session.get_bind().dialect.name == "postgresql":  # type: ignore[attr-defined]
+                session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _PG_LOCK})  # type: ignore[attr-defined]
+            total = int(
+                session.scalar(  # type: ignore[attr-defined]
+                    select(func.count()).select_from(AnonymousTelemetryReport)
+                )
+                or 0
+            )
+            overflow = total - target_rows
+            if overflow > 0:
+                to_drop = min(overflow, limit)
+                has_more = overflow > limit
+                ids = list(
+                    session.scalars(  # type: ignore[attr-defined]
+                        select(AnonymousTelemetryReport.id).limit(to_drop)
+                    )
+                )
+                if ids:
+                    res = session.execute(  # type: ignore[attr-defined]
+                        delete(AnonymousTelemetryReport).where(
+                            AnonymousTelemetryReport.id.in_(ids)
+                        )
+                    )
+                    deleted = int(res.rowcount or 0)
+    finally:
+        _safe_close(session)
+    return MaintenanceStageReport(
+        stage="telemetry_headroom",
+        status="backlog" if has_more else "ok",
+        changed_count=deleted,
+        has_more=has_more,
+        reason="page_limit" if has_more else None,
+    )
+
+
+def run_housekeeping(
+    session_factory: Callable[[], object],
+    staging_root: Path | None,
+    *,
+    now: datetime | None = None,
+    emit: Callable[[str], None] = _default_emit,
+    telemetry_target_rows: int = TELEMETRY_HEADROOM_TARGET,
+) -> MaintenanceReport:
+    """Bounded housekeeping run alongside core capsule maintenance in production."""
+    captured_now = datetime.now(timezone.utc) if now is None else now
+    stages: list[MaintenanceStageReport] = []
+
+    if staging_root is not None:
+        try:
+            stages.append(_clean_stale_staging(staging_root, now=captured_now))
+        except Exception as error:
+            stages.append(_failed_report("stale_staging", error))
+
+    try:
+        stages.append(_prune_expired_ceremonies(session_factory, now=captured_now))
+    except Exception as error:
+        stages.append(_failed_report("expired_ceremonies", error))
+
+    try:
+        stages.append(
+            _trim_telemetry_headroom(session_factory, target_rows=telemetry_target_rows)
+        )
+    except Exception as error:
+        stages.append(_failed_report("telemetry_headroom", error))
+
+    for report in stages:
+        _emit_stage(report, emit)
+    if any(report.status == "failed" for report in stages):
+        exit_code = EXIT_FAILURE
+    elif any(report.status in {"partial", "backlog", "deferred"} for report in stages):
+        exit_code = EXIT_DEFERRED
+    else:
+        exit_code = EXIT_OK
+    return MaintenanceReport(stages=tuple(stages), exit_code=exit_code)
+
+
 def main() -> int:
     """Build owned production resources, run once, and dispose the engine."""
 
@@ -259,6 +457,14 @@ def main() -> int:
             raise RuntimeError("blob root is required")
         blob_store = LocalFileBlobStore(settings.blob_root)
         exit_code = run_maintenance(session_factory, blob_store).exit_code
+        if callable(session_factory):
+            hk_code = run_housekeeping(
+                session_factory, settings.blob_root / ".staging"
+            ).exit_code
+            if hk_code == EXIT_FAILURE or exit_code == EXIT_FAILURE:
+                exit_code = EXIT_FAILURE
+            elif hk_code == EXIT_DEFERRED or exit_code == EXIT_DEFERRED:
+                exit_code = EXIT_DEFERRED
     except Exception as error:
         _emit_stage(_failed_report("bootstrap", error), _default_emit)
     finally:

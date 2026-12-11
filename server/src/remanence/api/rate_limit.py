@@ -8,12 +8,35 @@ Running several workers would split the buckets per process.
 
 from __future__ import annotations
 
+import ipaddress
 import math
 import threading
 import time
 from collections.abc import Callable, Hashable
 
 from fastapi import Request
+
+
+def normalize_client_key(host: str | None) -> str:
+    """Normalize client IP for rate-limit bucketing.
+
+    Groups IPv6 addresses by their /64 prefix so a single IPv6 /64 allocation
+    cannot bypass per-IP rate limits by rotating interface identifiers, and
+    unwraps IPv4-mapped IPv6 addresses to their IPv4 form. Non-IP labels (such
+    as testclient/unknown) pass through unchanged.
+    """
+    if not host:
+        return "unknown"
+    try:
+        addr = ipaddress.ip_address(host.strip())
+    except ValueError:
+        return host
+    if isinstance(addr, ipaddress.IPv6Address):
+        if addr.ipv4_mapped is not None:
+            return str(addr.ipv4_mapped)
+        net = ipaddress.IPv6Network((addr, 64), strict=False)
+        return f"{net.network_address}/64"
+    return str(addr)
 
 
 class RateLimitedError(Exception):
@@ -96,7 +119,7 @@ def limit_by_client(name: str, *, per_minute: float, burst: int) -> Callable[[Re
     def dependency(request: Request) -> None:
         if getattr(request.app.state, "rate_limits_disabled", False):
             return
-        client = request.client.host if request.client is not None else "unknown"
+        client = normalize_client_key(request.client.host if request.client is not None else None)
         allowed, retry_after = limiter.check((name, client))
         if not allowed:
             raise RateLimitedError(retry_after)

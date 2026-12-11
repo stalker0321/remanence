@@ -104,8 +104,13 @@ class VerifyRequest(Strict):
                     raise ValueError()
             elif not (key == "userHandle" and value is None):
                 unb64(value, high=16384)
-        data = json.loads(unb64(r["clientDataJSON"]))
-        if data.get("crossOrigin", False) is not False or "topOrigin" in data:
+        if "clientDataJSON" not in r:
+            raise ValueError("missing clientDataJSON")
+        try:
+            data = json.loads(unb64(r["clientDataJSON"]))
+        except (ValueError, UnicodeDecodeError) as exc:
+            raise ValueError("invalid clientDataJSON") from exc
+        if not isinstance(data, dict) or data.get("crossOrigin", False) is not False or "topOrigin" in data:
             raise ValueError("cross-origin credentials refused")
         return self
 

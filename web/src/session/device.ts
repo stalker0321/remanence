@@ -88,8 +88,9 @@ export async function keepDeviceSession(store: SessionStore, keys: MemoryKeys, t
   let stopped = false
   let ioChain: Promise<void> = Promise.resolve()
 
-  function enqueueIo(op: () => Promise<void>): void {
+  function enqueueIo(op: () => Promise<void>): Promise<void> {
     ioChain = ioChain.then(op).catch(() => undefined)
+    return ioChain
   }
 
   async function refresh(refreshToken: string): Promise<SecretSession | 'rejected' | null> {
@@ -115,18 +116,45 @@ export async function keepDeviceSession(store: SessionStore, keys: MemoryKeys, t
     const result = await withRefreshLock(async (): Promise<SecretSession | 'rejected' | null> => {
       if (stopped || store.getSnapshot().generation !== generation) return null
       // Another tab may already have rotated this refresh token while we waited for the lock.
+      let latest: Saved | null = null
+      let tokenToUse = refreshToken
       try {
-        const latest = await port.load()
+        latest = await port.load()
         if (
           latest
           && latest.accountId === store.getSnapshot().accountId
           && latest.secrets.refreshToken !== refreshToken
-          && Date.parse(latest.secrets.accessExpiresAt) - now() > AHEAD_MS
         ) {
-          return latest.secrets
+          if (Date.parse(latest.secrets.accessExpiresAt) - now() > AHEAD_MS) {
+            return latest.secrets
+          }
+          tokenToUse = latest.secrets.refreshToken
         }
       } catch { /* fall through to server refresh */ }
-      return refresh(refreshToken)
+      const next = await refresh(tokenToUse)
+      // Persist rotated tokens BEFORE releasing the cross-tab lock so a waiting tab
+      // immediately observes the new refreshToken and never triggers reuse revocation.
+      if (next && next !== 'rejected') {
+        const view = store.getSnapshot()
+        const caps = keys.capabilities(view)
+        const deviceKeys = caps?.deviceKeys?.() ?? latest?.keys ?? held
+        if (deviceKeys && view.accountId !== null && view.bundleId !== null) {
+          const value: Saved = {
+            accountId: view.accountId,
+            bundleId: view.bundleId,
+            handle: view.handle,
+            secrets: { ...next },
+            keys: deviceKeys,
+          }
+          await enqueueIo(() => port.save(value))
+          last = `${view.accountId}:${view.bundleId}:${view.handle}:${next.refreshToken}`
+        } else if (latest) {
+          await enqueueIo(() => port.save({ ...latest, secrets: { ...next } }))
+        }
+      } else if (next === 'rejected') {
+        await enqueueIo(() => port.clear())
+      }
+      return next
     })
     if (stopped || store.getSnapshot().generation !== generation) return
     if (result === 'rejected') { store.signOut(); return }
@@ -151,11 +179,20 @@ export async function keepDeviceSession(store: SessionStore, keys: MemoryKeys, t
         ? saved.secrets
         : await withRefreshLock(async () => {
           const recheck = await port.load().catch(() => null)
-          if (recheck && recheck.secrets.refreshToken !== saved.secrets.refreshToken
-            && Date.parse(recheck.secrets.accessExpiresAt) - now() > AHEAD_MS) {
-            return recheck.secrets
+          let tokenToUse = saved.secrets.refreshToken
+          if (recheck && recheck.secrets.refreshToken !== saved.secrets.refreshToken) {
+            if (Date.parse(recheck.secrets.accessExpiresAt) - now() > AHEAD_MS) {
+              return recheck.secrets
+            }
+            tokenToUse = recheck.secrets.refreshToken
           }
-          return refresh(saved.secrets.refreshToken)
+          const next = await refresh(tokenToUse)
+          if (next && next !== 'rejected') {
+            await enqueueIo(() => port.save({ ...(recheck ?? saved), secrets: { ...next } }))
+          } else if (next === 'rejected') {
+            await enqueueIo(() => port.clear())
+          }
+          return next
         })
       if (fresh && fresh !== 'rejected' && store.getSnapshot().phase === 'signed-out') {
         held = saved.keys

@@ -124,4 +124,56 @@ describe('device session', () => {
     expect(ops[ops.length - 1]).toBe('clear')
     stop()
   })
+
+  it('persists rotated refresh token inside navigator.locks before releasing so a waiting tab never replays the old token', async () => {
+    let lockTail: Promise<unknown> = Promise.resolve()
+    const origNav = globalThis.navigator
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        locks: {
+          request: (_name: string, fn: () => Promise<unknown>) => {
+            const next = lockTail.then(() => fn())
+            lockTail = next.catch(() => undefined)
+            return next
+          },
+        },
+      },
+    })
+    try {
+      let stored: unknown = saved(-1_000) // expired access token -> both tabs refresh on restore
+      const port: DeviceSessionPort = {
+        load: async () => stored as never,
+        save: async (next) => {
+          // Simulate slow IndexedDB write that would race if executed after lock release
+          await new Promise((r) => setTimeout(r, 25))
+          stored = next
+        },
+        clear: async () => { stored = null },
+      }
+      const { api, calls } = transport({
+        status: 200,
+        body: {
+          session_id: 's1',
+          access_token: 'at-rotated',
+          access_expires_at: iso(15 * 60_000),
+          refresh_token: 'rt-rotated',
+          refresh_expires_at: iso(30 * 86_400_000),
+        },
+      })
+      const storeA = new SessionStore(); const keysA = new MemoryKeys(); keysA.attach(storeA)
+      const storeB = new SessionStore(); const keysB = new MemoryKeys(); keysB.attach(storeB)
+      const [stopA, stopB] = await Promise.all([
+        keepDeviceSession(storeA, keysA, api, port, () => NOW),
+        keepDeviceSession(storeB, keysB, api, port, () => NOW),
+      ])
+      expect(calls).toHaveLength(1)
+      expect(storeA.secretsFor(storeA.getSnapshot().generation)?.refreshToken).toBe('rt-rotated')
+      expect(storeB.secretsFor(storeB.getSnapshot().generation)?.refreshToken).toBe('rt-rotated')
+      stopA()
+      stopB()
+    } finally {
+      Object.defineProperty(globalThis, 'navigator', { configurable: true, value: origNav })
+    }
+  })
 })

@@ -1000,6 +1000,7 @@ class AppContainer private constructor(
                 val result = keyBundleByIdRepository.fetch(bundleId)
             ) {
                 is dev.hryshyn.remanence.core.data.network.KeyBundleByIdResult.Found -> {
+                    if (result.bundle.status == "REVOKED") return@DirectoryPort null
                     val bytes = try {
                         com.google.crypto.tink.subtle.Base64.urlSafeDecode(
                             result.bundle.signingPublicKeysetB64Url,
@@ -1031,19 +1032,12 @@ class AppContainer private constructor(
             val encryption = loaded as?
                 dev.hryshyn.remanence.core.crypto.IdentityBundleRepository.LoadResult.Available
                 ?: return@RecipientKeysPort null
-            val bundle = try {
-                when (
-                    val result = keyBundleByIdRepository.fetch(summary.activeKeyBundleId)
-                ) {
-                    is dev.hryshyn.remanence.core.data.network.KeyBundleByIdResult.Found ->
-                        result.bundle.encryptionPublicKeysetB64Url
-                    else -> return@RecipientKeysPort null
-                }
-            } catch (_: Exception) {
-                return@RecipientKeysPort null
-            }
+            // Derive our own public HPKE keyset strictly from the local private handle
+            // (zero server trust, works offline).
             val publicBytes = try {
-                com.google.crypto.tink.subtle.Base64.urlSafeDecode(bundle)
+                com.google.crypto.tink.TinkProtoKeysetFormat.serializeKeysetWithoutSecret(
+                    encryption.encryptionHandle.publicKeysetHandle,
+                )
             } catch (_: Exception) {
                 return@RecipientKeysPort null
             }
@@ -1480,11 +1474,12 @@ class AppContainer private constructor(
             senderKeyProvider = { senderUserId, bundleId ->
                 when (val result = keyBundleByIdRepository.fetch(bundleId)) {
                     is dev.hryshyn.remanence.core.data.network.KeyBundleByIdResult.Found -> {
-                        // Immutable pair (sender_user_id, bundle_id): the
-                        // directory owner must equal the statement sender,
-                        // otherwise OWNER_MISMATCH fails closed (never proof
-                        // readiness/admission on a substituted bundle).
-                        if (result.bundle.ownerUserId.toRestString() != senderUserId) {
+                        // Immutable pair (sender_user_id, bundle_id) plus
+                        // non-REVOKED lifecycle status (parity with v1
+                        // DirectorySenderKeyStore and server claim check).
+                        if (result.bundle.status == "REVOKED" ||
+                            result.bundle.ownerUserId.toRestString() != senderUserId
+                        ) {
                             null
                         } else try {
                             com.google.crypto.tink.subtle.Base64.urlSafeDecode(
@@ -1505,17 +1500,15 @@ class AppContainer private constructor(
                 }
                 if (summary == null) {
                     null
-                } else {
-                    when (val result = keyBundleByIdRepository.fetch(summary.activeKeyBundleId)) {
-                        is dev.hryshyn.remanence.core.data.network.KeyBundleByIdResult.Found -> try {
-                            com.google.crypto.tink.subtle.Base64.urlSafeDecode(
-                                result.bundle.encryptionPublicKeysetB64Url,
-                            )
-                        } catch (_: Exception) {
-                            null
-                        }
-                        else -> null
+                } else when (val loaded = ownerIdentityStores.resolve(summary.userId, summary.activeKeyBundleId)) {
+                    is dev.hryshyn.remanence.core.crypto.IdentityBundleRepository.LoadResult.Available -> try {
+                        com.google.crypto.tink.TinkProtoKeysetFormat.serializeKeysetWithoutSecret(
+                            loaded.encryptionHandle.publicKeysetHandle,
+                        )
+                    } catch (_: Exception) {
+                        null
                     }
+                    dev.hryshyn.remanence.core.crypto.IdentityBundleRepository.LoadResult.RecoveryRequired -> null
                 }
             },
             claimPort = dev.hryshyn.remanence.pending.ProofClaimPort { deliveryId, intentB64, sigB64, opId, token, envelope, cardProof ->

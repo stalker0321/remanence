@@ -34,6 +34,14 @@ object PendingFeedSyncScheduler {
     const val MAX_PAGES_PER_RUN = 5
 
     fun schedule(context: Context, ownerUserId: String? = null) {
+        enqueue(context, ownerUserId, ExistingWorkPolicy.KEEP)
+    }
+
+    internal fun scheduleContinuation(context: Context, ownerUserId: String? = null) {
+        enqueue(context, ownerUserId, ExistingWorkPolicy.APPEND_OR_REPLACE)
+    }
+
+    private fun enqueue(context: Context, ownerUserId: String?, policy: ExistingWorkPolicy) {
         if (!PendingFeatureGate.isEnabled()) return
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -51,7 +59,7 @@ object PendingFeedSyncScheduler {
         try {
             WorkManager.getInstance(context).enqueueUniqueWork(
                 UNIQUE_WORK,
-                ExistingWorkPolicy.KEEP,
+                policy,
                 request,
             )
         } catch (_: Exception) {
@@ -126,9 +134,11 @@ class PendingFeedSyncWorker(
             if (exhausted) {
                 Result.success()
             } else {
-                // Retry the same unique work with backoff + CONNECTED constraint
-                // rather than chaining duplicate work via APPEND_OR_REPLACE.
-                Result.retry()
+                // Normal pagination: schedule one follow-up run without incurring
+                // exponential error backoff, while external callers stay on KEEP.
+                val owner = runCatching { host.pendingFeedAccount()?.userId }.getOrNull()
+                PendingFeedSyncScheduler.scheduleContinuation(applicationContext, ownerUserId = owner)
+                Result.success()
             }
         } catch (cancelled: CancellationException) {
             throw cancelled

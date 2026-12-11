@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -91,54 +92,77 @@ internal class MediaVoicePlayer(private val sound: VoiceSound, private val card:
     private var prepared = false
 
     override fun toggle() {
-        val current = player ?: MediaPlayer().also { created ->
-            player = created
-            created.setDataSource(object : MediaDataSource() {
-                override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int =
-                    sound.read(position, buffer, offset, size)
+        val current = player ?: run {
+            if (sound.size <= 0) return
+            val created = MediaPlayer()
+            try {
+                created.setDataSource(object : MediaDataSource() {
+                    override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int =
+                        sound.read(position, buffer, offset, size)
 
-                override fun getSize(): Long = sound.size.toLong()
+                    override fun getSize(): Long = sound.size.toLong()
 
-                override fun close() = Unit
-            })
-            created.setOnPreparedListener {
-                prepared = true
-                card.claim(this) { pause() }
-                it.start()
-                playing = true
-            }
-            created.setOnCompletionListener {
-                it.seekTo(0)
+                    override fun close() = Unit
+                })
+                created.setOnPreparedListener {
+                    prepared = true
+                    card.claim(this) { pause() }
+                    runCatching {
+                        it.start()
+                        playing = true
+                    }.onFailure {
+                        playing = false
+                        card.release(this)
+                    }
+                }
+                created.setOnCompletionListener {
+                    runCatching { it.seekTo(0) }
+                    card.release(this)
+                    playing = false
+                }
+                created.setOnErrorListener { _, _, _ ->
+                    prepared = false
+                    playing = false
+                    card.release(this)
+                    true
+                }
+                player = created
+                created.prepareAsync()
+            } catch (_: Exception) {
+                runCatching { created.release() }
+                player = null
+                prepared = false
+                playing = false
                 card.release(this)
-                playing = false
             }
-            created.setOnErrorListener { _, _, _ ->
-                playing = false
-                true
-            }
-            created.prepareAsync()
             return
         }
         if (!prepared) return
-        if (current.isPlaying) {
+        if (runCatching { current.isPlaying }.getOrDefault(false)) {
             pause()
         } else {
             card.claim(this) { pause() }
-            current.start()
-            playing = true
+            runCatching {
+                current.start()
+                playing = true
+            }.onFailure {
+                playing = false
+                card.release(this)
+            }
         }
     }
 
     override fun pause() {
-        player?.takeIf { it.isPlaying }?.pause()
+        runCatching { player?.takeIf { it.isPlaying }?.pause() }
         card.release(this)
         playing = false
     }
 
     override fun release() {
         card.release(this)
-        player?.release()
+        runCatching { player?.release() }
         player = null
+        prepared = false
         playing = false
     }
 }
@@ -186,6 +210,7 @@ internal fun VoiceBand(scene: CollageRenderer.Scene, player: VoicePlayer) {
             Modifier
                 .absoluteOffset((r.x * scale).dp, (r.y * scale).dp)
                 .size((r.width * scale).dp, (r.height * scale).dp)
+                .clipToBounds()
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

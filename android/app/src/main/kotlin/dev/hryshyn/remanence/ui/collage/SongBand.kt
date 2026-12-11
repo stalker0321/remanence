@@ -189,11 +189,23 @@ object SongBand {
     /** Bars across [span] (horizontal: along x, vertical: along y), each centred on the band's axis. */
     private fun waveBars(peaks: IntArray, along: Int, span: Int, across: Double, depth: Int, vertical: Boolean): List<CollageRenderer.RectI> {
         val count = peaks.size
-        if (count == 0 || span < count * 2) return emptyList()
-        val step = span.toDouble() / count
+        if (count == 0 || span < 12) return emptyList()
+        val barsCount = if (span >= count * 2) count else maxOf(4, span / 3)
+        val sampled = if (barsCount == count) {
+            peaks
+        } else {
+            IntArray(barsCount) { i ->
+                val a = i * count / barsCount
+                val b = maxOf(a + 1, (i + 1) * count / barsCount).coerceAtMost(count)
+                var top = 0
+                for (k in a until b) if (peaks[k] > top) top = peaks[k]
+                top
+            }
+        }
+        val step = span.toDouble() / barsCount
         val thick = maxOf(2, minOf(4, Math.floor(step * 0.6).toInt()))
         val least = 3
-        return peaks.mapIndexed { index, peak ->
+        return sampled.mapIndexed { index, peak ->
             val size = maxOf(least, Math.round(least + (depth - least) * peak / 255.0).toInt())
             val start = Math.round(along + index * step + (step - thick) / 2).toInt()
             val side = Math.round(across - size / 2.0).toInt()
@@ -203,7 +215,8 @@ object SongBand {
 
     fun voiceLayout(region: CollageRenderer.RectI, mode: String, type: Face, peaks: IntArray, durationMs: Int, measure: RunWidth): Layout {
         val length = voiceLength(durationMs)
-        if (mode == "card") {
+        val effectiveMode = if (mode == "plate" && region.height > region.width) "card" else mode
+        if (effectiveMode == "card") {
             val button = 34
             val play = CollageRenderer.RectI(region.x + (region.width - button) / 2, region.y + region.height - 14 - button, button, button)
             val mic = CollageRenderer.RectI(region.x + (region.width - MIC) / 2, play.y - 12 - MIC, MIC, MIC)
@@ -214,7 +227,7 @@ object SongBand {
             val bars = waveBars(peaks, top, bottom - top, region.x + region.width / 2.0, minOf(34, region.width - 16), vertical = true)
             return Layout("card", null, play, PlayStyle.RING, null, true, listOf(run), bars, mic)
         }
-        if (mode == "caption") {
+        if (effectiveMode == "caption") {
             val bodyY = region.y + 8
             val bodyHeight = region.height - 8
             val lead = 36

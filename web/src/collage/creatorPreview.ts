@@ -452,9 +452,9 @@ export interface CreatorSceneInput {
   cover?: ArtworkRef | null
 }
 
-/** The voice form of a planned band: the spine stays a spine, every other band is a plate. */
-function voiceMode(planned: string): string {
-  return planned === 'card' ? 'voice-card' : 'voice-plate'
+/** The voice form of a planned band: any vertical slot uses voice-card; horizontal slots use voice-plate. */
+function voiceMode(planned: string, region: Rect): string {
+  return planned === 'card' || region.height > region.width ? 'voice-card' : 'voice-plate'
 }
 
 /**
@@ -504,7 +504,7 @@ export function creatorScene(input: CreatorSceneInput): Scene {
   let artwork: Scene['artwork'] = null
   if (voice !== null && input.view.music !== null) {
     if (!input.measurer) fail('creator voice needs a measurer')
-    const region = { ...input.view.music.region, mode: voiceMode(input.view.music.mode), type: roleTextType(style!.music), artwork: null }
+    const region = { ...input.view.music.region, mode: voiceMode(input.view.music.mode, input.view.music.region), type: roleTextType(style!.music), artwork: null }
     // The band is drawn in its song form; the scene keeps the voice mode the sheet seals.
     music = { ...voiceBandScene(region, style!, voice, input.measurer!), mode: region.mode }
   }

@@ -211,11 +211,21 @@ const MIC = 12
 /** Bars across `span` (horizontal: along x, vertical: along y), each centred on the band's axis. */
 function waveBars(peaks: Uint8Array, along: number, span: number, across: number, depth: number, vertical: boolean): Rect[] {
   const count = peaks.length
-  if (count === 0 || span < count * 2) return []
-  const step = span / count
+  if (count === 0 || span < 12) return []
+  const barsCount = span >= count * 2 ? count : Math.max(4, Math.floor(span / 3))
+  const sampled = barsCount === count
+    ? [...peaks]
+    : Array.from({ length: barsCount }, (_, i) => {
+        const a = Math.floor((i * count) / barsCount)
+        const b = Math.max(a + 1, Math.floor(((i + 1) * count) / barsCount))
+        let top = 0
+        for (let k = a; k < Math.min(b, count); k++) top = Math.max(top, peaks[k]!)
+        return top
+      })
+  const step = span / barsCount
   const thick = Math.max(2, Math.min(4, Math.floor(step * 0.6)))
   const least = 3
-  return [...peaks].map((peak, index) => {
+  return sampled.map((peak, index) => {
     const size = Math.max(least, Math.round(least + (depth - least) * peak / 255))
     const start = Math.round(along + index * step + (step - thick) / 2)
     const side = Math.round(across - size / 2)
@@ -227,7 +237,8 @@ function waveBars(peaks: Uint8Array, along: number, span: number, across: number
 
 export function voiceBandLayout(region: Rect, mode: SongBandMode, type: SongFace, voice: VoiceWords, measure: RunWidth): SongBandLayout {
   const length = voiceLength(voice.durationMs)
-  if (mode === 'card') {
+  const effectiveMode: SongBandMode = mode === 'plate' && region.height > region.width ? 'card' : mode
+  if (effectiveMode === 'card') {
     const button = 34
     const play = { x: region.x + Math.floor((region.width - button) / 2), y: region.y + region.height - 14 - button, width: button, height: button }
     const mic = { x: region.x + Math.floor((region.width - MIC) / 2), y: play.y - 12 - MIC, width: MIC, height: MIC }
@@ -238,7 +249,7 @@ export function voiceBandLayout(region: Rect, mode: SongBandMode, type: SongFace
     const bars = waveBars(voice.peaks, top, bottom - top, region.x + region.width / 2, Math.min(34, region.width - 16), true)
     return { mode: 'card', cover: null, play, playStyle: 'ring', divider: null, filled: true, runs: [run], bars, mic }
   }
-  if (mode === 'caption') {
+  if (effectiveMode === 'caption') {
     const body = { x: region.x, y: region.y + 8, width: region.width, height: region.height - 8 }
     const lead = 36
     const play = { x: body.x, y: body.y + Math.floor((body.height - lead) / 2), width: lead, height: lead }

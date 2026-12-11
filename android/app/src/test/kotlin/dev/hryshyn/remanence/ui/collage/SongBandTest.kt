@@ -87,4 +87,17 @@ class SongBandTest {
         assertEquals("caption", SongBand.voiceBandShape("voice-caption"))
         assertEquals("card", SongBand.voiceBandShape("voice-card"))
     }
+
+    @Test
+    fun verticalMusicTileWithPlateModeFallsBackToVerticalCardLayout() {
+        val tallTile = CollageRenderer.RectI(250, 340, 92, 228)
+        val band = SongBand.voiceLayout(tallTile, "plate", type, peaks, 4_000, width)
+        assertEquals("card", band.mode)
+        assertTrue(band.bars.size >= 12)
+        assertTrue(band.play.x >= tallTile.x && band.play.x + band.play.width <= tallTile.x + tallTile.width)
+        assertTrue(band.play.y >= tallTile.y && band.play.y + band.play.height <= tallTile.y + tallTile.height)
+        val mic = requireNotNull(band.mic)
+        assertTrue(mic.x >= tallTile.x && mic.x + mic.width <= tallTile.x + tallTile.width)
+        assertTrue(band.bars.all { it.x >= tallTile.x && it.x + it.width <= tallTile.x + tallTile.width })
+    }
 }

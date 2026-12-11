@@ -139,8 +139,10 @@ internal object AllFamilyV4Adapter {
                 val type = textType(style.music)
                 val holdsCover = !voice && artwork != null && music.mode in GeneratorExpression.MUSIC_COVER_MODES_V4
                 // Owner, 9 November 2026: a plate is sealed as a one-line caption when the whole line fits.
+                // Any vertical music slot (card, spine, tall tile) must seal as vertical
+                // voice-card; horizontal slots seal as voice-plate.
                 val mode = if (voice) {
-                    if (music.mode == "card") "voice-card" else "voice-plate"
+                    if (music.mode == "card" || rect.height > rect.width) "voice-card" else "voice-plate"
                 } else if (music.mode == "plate" && songWords != null && runWidth != null &&
                     SongBand.layout(
                         rect, "caption",

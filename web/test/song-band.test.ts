@@ -74,4 +74,15 @@ describe('song band', () => {
     expect(Math.max(...spine.bars!.map((bar) => bar.y + bar.height))).toBeLessThan(spine.runs[0]!.y - width('0:42', spine.runs[0]!.face))
     expect(spine.play.y + spine.play.height).toBe(591 - 14)
   })
+
+  it('falls back to vertical card layout when a tall music tile receives plate mode', () => {
+    const tallTile = { x: 250, y: 340, width: 92, height: 228 }
+    const band = voiceBandLayout(tallTile, 'plate', TYPE, voice, width)
+    expect(band.mode).toBe('card')
+    expect(band.bars!.length).toBeGreaterThanOrEqual(12)
+    expect(band.bars!.every(inside(tallTile))).toBe(true)
+    expect(inside(tallTile)(band.play)).toBe(true)
+    expect(band.mic).not.toBeNull()
+    expect(inside(tallTile)(band.mic!)).toBe(true)
+  })
 })

@@ -3,10 +3,14 @@
     <!-- ADR-021: the video square on the card and recording it in the photo step. -->
     <string name="capsule_video_watch">watch the video with sound</string>
     <string name="capsule_video_mute">turn the video sound off</string>
+    <string name="capsule_video_pause">pause the video</string>
+    <string name="capsule_video_resume">resume the video</string>
     <string name="video_record">record a video</string>
     <string name="video_start">start</string>
     <string name="video_stop">stop</string>
     <string name="video_cancel">cancel</string>
+    <string name="video_preview">watch</string>
+    <string name="video_close">close</string>
     <string name="video_rerecord">record again</string>
     <string name="video_delete">delete</string>
     <string name="video_hint">up to 30 seconds from the front camera. it takes one photo\'s place, and its first frame shows until it plays</string>

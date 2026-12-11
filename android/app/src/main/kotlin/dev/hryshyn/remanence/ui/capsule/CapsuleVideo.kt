@@ -87,9 +87,10 @@ class CardSound {
     }
 }
 
-/** Plays the video square; [sounding] and [elapsedMs] drive its overlay. */
+/** Plays the video square; [sounding], [paused] and [elapsedMs] drive its overlay. */
 interface VideoPlayer {
     val sounding: Boolean
+    val paused: Boolean get() = false
     val elapsedMs: Int
 
     /** True once a frame is on the surface; until then the card's poster shows. */
@@ -97,7 +98,7 @@ interface VideoPlayer {
 
     fun attach(surface: Surface?)
 
-    /** Plays from the start with sound, or back to the silent loop while it sounds. */
+    /** Plays from the start with sound, pauses while sounding, and resumes while paused. */
     fun press()
 
     fun pauseForBackground() {}
@@ -108,8 +109,9 @@ interface VideoPlayer {
 /**
  * The platform player over the in-memory film. It loops without sound while
  * the card is open (or rests on the poster when [still]); a press plays it
- * from the start with sound and claims the card's sound; a second press, the
- * end of the film, or the voice note starting puts it back to the silent loop.
+ * from the start with sound and claims the card's sound; pressing while
+ * sounding pauses in place and pressing again resumes; the end of the film or
+ * the voice note starting puts it back to the silent loop.
  */
 internal class MediaVideoPlayer(
     private val film: VoiceSound,
@@ -117,6 +119,8 @@ internal class MediaVideoPlayer(
     private val still: Boolean,
 ) : VideoPlayer {
     override var sounding by mutableStateOf(false)
+        private set
+    override var paused by mutableStateOf(false)
         private set
     override var elapsedMs by mutableIntStateOf(0)
         private set
@@ -160,6 +164,7 @@ internal class MediaVideoPlayer(
         created.setOnCompletionListener { quiet() }
         created.setOnErrorListener { _, _, _ ->
             sounding = false
+            paused = false
             showing = false
             card.release(this)
             true
@@ -171,36 +176,67 @@ internal class MediaVideoPlayer(
         val current = player ?: return
         if (!prepared) return
         if (sounding) {
-            quiet()
+            runCatching {
+                if (current.isPlaying) current.pause()
+                elapsedMs = current.currentPosition
+            }
+            card.release(this)
+            sounding = false
+            paused = true
+            return
+        }
+        if (paused) {
+            card.claim(this) { quiet() }
+            runCatching {
+                current.isLooping = false
+                current.setVolume(1f, 1f)
+                current.start()
+                sounding = true
+                paused = false
+            }.onFailure {
+                sounding = false
+                paused = false
+                card.release(this)
+            }
             return
         }
         card.claim(this) { quiet() }
-        current.isLooping = false
-        current.setVolume(1f, 1f)
-        current.seekTo(0)
-        current.start()
-        elapsedMs = 0
-        sounding = true
+        runCatching {
+            current.isLooping = false
+            current.setVolume(1f, 1f)
+            current.seekTo(0)
+            current.start()
+            elapsedMs = 0
+            sounding = true
+            paused = false
+        }.onFailure {
+            sounding = false
+            paused = false
+            card.release(this)
+        }
     }
 
     /** Polled while it sounds, for the length and the progress line. */
     fun tick() {
         val current = player ?: return
-        if (sounding && prepared) elapsedMs = current.currentPosition
+        if (sounding && prepared) elapsedMs = runCatching { current.currentPosition }.getOrDefault(elapsedMs)
     }
 
     private fun quiet() {
         val current = player ?: return
         card.release(this)
         sounding = false
-        current.setVolume(0f, 0f)
-        current.isLooping = true
-        if (still) {
-            if (current.isPlaying) current.pause()
-            current.seekTo(0)
-        } else if (!current.isPlaying) {
-            current.seekTo(0)
-            current.start()
+        paused = false
+        runCatching {
+            current.setVolume(0f, 0f)
+            current.isLooping = true
+            if (still) {
+                if (current.isPlaying) current.pause()
+                current.seekTo(0)
+            } else if (!current.isPlaying) {
+                current.seekTo(0)
+                current.start()
+            }
         }
     }
 
@@ -208,16 +244,20 @@ internal class MediaVideoPlayer(
         val current = player ?: return
         card.release(this)
         sounding = false
-        current.setVolume(0f, 0f)
-        if (current.isPlaying) runCatching { current.pause() }
+        paused = false
+        runCatching {
+            current.setVolume(0f, 0f)
+            if (current.isPlaying) current.pause()
+        }
     }
 
     override fun release() {
         card.release(this)
-        player?.release()
+        runCatching { player?.release() }
         player = null
         prepared = false
         sounding = false
+        paused = false
         showing = false
     }
 }
@@ -265,7 +305,13 @@ internal fun rememberVideoPlayer(film: VoiceSound, card: CardSound): VideoPlayer
 @Composable
 internal fun VideoSquare(scene: CollageRenderer.Scene, video: ManifestVideo, posterSide: Int, player: VideoPlayer) {
     val photo = scene.photos.firstOrNull { it.contentId == video.posterContentId } ?: return
-    val label = stringResource(if (player.sounding) R.string.capsule_video_mute else R.string.capsule_video_watch)
+    val label = stringResource(
+        when {
+            player.sounding -> R.string.capsule_video_pause
+            player.paused -> R.string.capsule_video_resume
+            else -> R.string.capsule_video_watch
+        },
+    )
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val scale = maxWidth.value / scene.canvasWidth
         val tile = photo.destination
@@ -320,13 +366,62 @@ internal fun VideoSquare(scene: CollageRenderer.Scene, video: ManifestVideo, pos
                     // Until a frame is on the surface the card's own poster shows through.
                     .alpha(if (player.showing) 1f else 0f),
             )
-            ViewfinderMarks(tile.width * scale, tile.height * scale, player, video.durationMs)
+            ViewfinderMarks(
+                widthDp = tile.width * scale,
+                heightDp = tile.height * scale,
+                sounding = player.sounding,
+                paused = player.paused,
+                elapsedMs = player.elapsedMs,
+                durationMs = video.durationMs,
+            )
+        }
+    }
+}
+
+/**
+ * Static viewfinder overlay for the Design Choice preview so the video square
+ * shows the exact same corner brackets, red dot, and duration as the opened card.
+ */
+@Composable
+internal fun VideoSquarePreviewOverlay(
+    scene: CollageRenderer.Scene,
+    posterContentId: String,
+    durationMs: Int,
+) {
+    val photo = scene.photos.firstOrNull { it.contentId == posterContentId } ?: return
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val scale = minOf(maxWidth.value / scene.canvasWidth, maxHeight.value / scene.canvasHeight)
+        val dx = (maxWidth.value - scene.canvasWidth * scale) / 2f
+        val dy = (maxHeight.value - scene.canvasHeight * scale) / 2f
+        val tile = photo.destination
+        Box(
+            Modifier
+                .absoluteOffset((dx + tile.x * scale).dp, (dy + tile.y * scale).dp)
+                .size((tile.width * scale).dp, (tile.height * scale).dp)
+                .clip(tileShape(scene, photo))
+                .testTag("design_video_viewfinder"),
+        ) {
+            ViewfinderMarks(
+                widthDp = tile.width * scale,
+                heightDp = tile.height * scale,
+                sounding = false,
+                paused = false,
+                elapsedMs = 0,
+                durationMs = durationMs,
+            )
         }
     }
 }
 
 @Composable
-private fun ViewfinderMarks(widthDp: Float, heightDp: Float, player: VideoPlayer, durationMs: Int) {
+private fun ViewfinderMarks(
+    widthDp: Float,
+    heightDp: Float,
+    sounding: Boolean,
+    paused: Boolean,
+    elapsedMs: Int,
+    durationMs: Int,
+) {
     val shade = Shadow(Color(0x73000000), Offset(0f, 1f), 3f)
     Canvas(Modifier.size(widthDp.dp, heightDp.dp)) {
         val stroke = 2.2.dp.toPx()
@@ -348,12 +443,25 @@ private fun ViewfinderMarks(widthDp: Float, heightDp: Float, player: VideoPlayer
             drawPath(path, Color.White, style = Stroke(stroke, cap = StrokeCap.Square))
         }
         drawCircle(Color(0xFFFF3B30), radius = size.width * .026f, center = Offset(size.width * .215f, size.height * .14f))
-        if (player.sounding) {
-            val done = (player.elapsedMs.toFloat() / durationMs).coerceIn(0f, 1f)
+        if (sounding || paused) {
+            val done = (elapsedMs.toFloat() / durationMs).coerceIn(0f, 1f)
             drawRect(Color(0xFFFF3B30), Offset(0f, size.height * .975f), Size(size.width * done, size.height * .025f))
         }
+        if (paused) {
+            val cx = size.width / 2f
+            val cy = size.height / 2f
+            val r = (minOf(size.width, size.height) * .14f).coerceIn(14.dp.toPx(), 28.dp.toPx())
+            drawCircle(Color(0x99000000), radius = r, center = Offset(cx, cy))
+            val tri = Path().apply {
+                moveTo(cx - r * .28f, cy - r * .42f)
+                lineTo(cx + r * .46f, cy)
+                lineTo(cx - r * .28f, cy + r * .42f)
+                close()
+            }
+            drawPath(tri, Color.White)
+        }
     }
-    val seconds = (if (player.sounding) player.elapsedMs else durationMs) / 1000
+    val seconds = (if (sounding || paused) elapsedMs else durationMs) / 1000
     Text(
         text = "%d:%02d".format(seconds / 60, seconds % 60),
         color = Color.White,

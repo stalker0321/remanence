@@ -2,10 +2,14 @@
 <resources>
     <string name="capsule_video_watch">подивитися відео зі звуком</string>
     <string name="capsule_video_mute">вимкнути звук відео</string>
+    <string name="capsule_video_pause">поставити відео на паузу</string>
+    <string name="capsule_video_resume">продовжити відео</string>
     <string name="video_record">зняти відео</string>
     <string name="video_start">почати</string>
     <string name="video_stop">стоп</string>
     <string name="video_cancel">скасувати</string>
+    <string name="video_preview">дивитися</string>
+    <string name="video_close">закрити</string>
     <string name="video_rerecord">перезняти</string>
     <string name="video_delete">видалити</string>
     <string name="video_hint">до 30 секунд з фронтальної камери. відео займе місце однієї фотографії, а поки не грає, видно його перший кадр</string>

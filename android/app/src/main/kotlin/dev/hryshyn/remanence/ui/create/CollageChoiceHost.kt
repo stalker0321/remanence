@@ -102,6 +102,9 @@ internal fun CollageChoiceHost(
     letter: String? = null,
     /** The recorded voice note the `voice-` bands draw (ADR-021). */
     voice: dev.hryshyn.remanence.ui.collage.SongBand.VoiceWords? = null,
+    /** Video square poster content id + length so preview draws the same viewfinder marks as the opened card. */
+    videoPosterContentId: String? = null,
+    videoDurationMs: Int? = null,
     contentWrapper: @Composable (CanvasParcel, NavParcel) -> Unit = { canvas, nav ->
         nav()
         canvas()
@@ -224,13 +227,20 @@ internal fun CollageChoiceHost(
                             }
                         }
                         val front: @Composable () -> Unit = {
-                            if (onSlotTap == null) {
-                                CollageCanvas(result.scene, images, stringResource(R.string.media_collage_description), canvas, measurer, artworkBitmap,
-                                    onMusicClick = onMusicClick, musicActionLabel = musicActionLabel)
-                            } else {
-                                CollageHotspotCanvas(result.scene, images, displayed.expression.placements,
-                                    onSlotTap, canvas, measurer, artworkBitmap,
-                                    onMusicClick = onMusicClick, musicActionLabel = musicActionLabel)
+                            Box(Modifier.size(width, width / ratio)) {
+                                if (onSlotTap == null) {
+                                    CollageCanvas(result.scene, images, stringResource(R.string.media_collage_description), canvas, measurer, artworkBitmap,
+                                        onMusicClick = onMusicClick, musicActionLabel = musicActionLabel)
+                                } else {
+                                    CollageHotspotCanvas(result.scene, images, displayed.expression.placements,
+                                        onSlotTap, canvas, measurer, artworkBitmap,
+                                        onMusicClick = onMusicClick, musicActionLabel = musicActionLabel)
+                                }
+                                if (videoPosterContentId != null && videoDurationMs != null) {
+                                    dev.hryshyn.remanence.ui.capsule.VideoSquarePreviewOverlay(
+                                        result.scene, videoPosterContentId, videoDurationMs,
+                                    )
+                                }
                             }
                         }
                         val back = letter?.takeIf { it.isNotBlank() && result.scene.note != null }

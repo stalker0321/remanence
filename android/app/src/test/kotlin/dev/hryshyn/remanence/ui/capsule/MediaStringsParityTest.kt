@@ -11,7 +11,7 @@ class MediaStringsParityTest {
         val root = generateSequence(File("").absoluteFile) { it.parentFile }.flatMap { base ->
             sequenceOf(File(base, "src/main/res"), File(base, "app/src/main/res"), File(base, "android/app/src/main/res"))
         }.first { File(it, "values/capsule_media_strings.xml").exists() }
-        for (name in listOf("capsule_media_strings.xml", "receiver_scan_strings.xml")) {
+        for (name in listOf("capsule_media_strings.xml", "receiver_scan_strings.xml", "video_strings.xml")) {
             val catalogs = listOf("values", "values-ru", "values-uk").map { locale ->
                 val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(root, "$locale/$name"))
                     .getElementsByTagName("string")

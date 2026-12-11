@@ -2,14 +2,21 @@ package dev.hryshyn.remanence.ui.create
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.SurfaceTexture
+import android.media.MediaDataSource
+import android.media.MediaPlayer
+import android.view.Surface
+import android.view.TextureView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -24,12 +31,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface as ComposeSurface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -51,9 +61,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.core.crypto.ManifestVideo
+import dev.hryshyn.remanence.ui.capsule.VoiceSound
 import dev.hryshyn.remanence.ui.collage.SongBand
 import dev.hryshyn.remanence.ui.hold.HoldColors
 import kotlinx.coroutines.delay
@@ -71,21 +83,42 @@ internal fun VideoDraft(
     onVideo: (RecordedVideo?) -> Unit,
     photosFull: Boolean,
     enabled: Boolean,
+    previewRequested: Boolean = false,
+    onPreviewDismissed: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var shooting by remember { mutableStateOf(false) }
+    var previewing by remember { mutableStateOf(false) }
     var failure by rememberSaveable { mutableStateOf<Int?>(null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted.values.all { it }) shooting = true else failure = R.string.video_denied
     }
     val open = {
         failure = null
+        previewing = false
+        onPreviewDismissed()
         val needed = arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
         if (needed.all { ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED }) {
             shooting = true
         } else {
             permission.launch(needed)
         }
+    }
+
+    if (video != null && (previewing || previewRequested)) {
+        VideoPreviewDialog(
+            video = video,
+            onDismiss = {
+                previewing = false
+                onPreviewDismissed()
+            },
+            onRerecord = open,
+            onDelete = {
+                previewing = false
+                onPreviewDismissed()
+                onVideo(null)
+            },
+        )
     }
 
     Column(Modifier.fillMaxWidth().padding(top = 12.dp).testTag("video_draft")) {
@@ -101,9 +134,19 @@ internal fun VideoDraft(
                 },
                 onCancel = { shooting = false },
             )
-            video != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(SongBand.voiceLength(video.durationMs), style = MaterialTheme.typography.bodyMedium,
-                    color = HoldColors.Ink, modifier = Modifier.testTag("video_length"))
+            video != null -> FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+            ) {
+                Text(
+                    SongBand.voiceLength(video.durationMs),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = HoldColors.Ink,
+                    modifier = Modifier.align(Alignment.CenterVertically).testTag("video_length"),
+                )
+                OutlinedButton(onClick = { previewing = true }, enabled = enabled, modifier = Modifier.testTag("video_preview")) {
+                    Text(stringResource(R.string.video_preview))
+                }
                 OutlinedButton(onClick = open, enabled = enabled, modifier = Modifier.testTag("video_rerecord")) {
                     Text(stringResource(R.string.video_rerecord))
                 }
@@ -249,5 +292,209 @@ internal fun DrawScope.viewfinder(color: Color) {
         }
         drawPath(path, Color(0x55000000), style = Stroke(stroke + 1.5f, cap = StrokeCap.Square))
         drawPath(path, color, style = Stroke(stroke, cap = StrokeCap.Square))
+    }
+}
+
+/**
+ * In-memory preview of the recorded video square before sealing. Plays with
+ * sound inside a 1:1 viewfinder frame; tapping pauses or resumes playback;
+ * the owned [VoiceSound] copy is wiped as soon as the dialog closes.
+ */
+@Composable
+private fun VideoPreviewDialog(
+    video: RecordedVideo,
+    onDismiss: () -> Unit,
+    onRerecord: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val sound = remember(video.sha256Hex) { VoiceSound(video.film()) }
+    var player by remember(sound) { mutableStateOf<MediaPlayer?>(null) }
+    var activeSurface by remember(sound) { mutableStateOf<Surface?>(null) }
+    var prepared by remember(sound) { mutableStateOf(false) }
+    var playing by remember(sound) { mutableStateOf(false) }
+    var elapsedMs by remember(sound) { mutableIntStateOf(0) }
+    var failed by remember(sound) { mutableStateOf(false) }
+
+    fun attachSurface(surface: Surface) {
+        activeSurface?.release()
+        activeSurface = surface
+        val existing = player
+        if (existing != null) {
+            runCatching { existing.setSurface(surface) }
+            return
+        }
+        val created = MediaPlayer()
+        player = created
+        runCatching {
+            created.setDataSource(object : MediaDataSource() {
+                override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int =
+                    sound.read(position, buffer, offset, size)
+
+                override fun getSize(): Long = sound.size.toLong()
+
+                override fun close() = Unit
+            })
+            created.setSurface(surface)
+            created.setVolume(1f, 1f)
+            created.isLooping = true
+            created.setOnPreparedListener {
+                prepared = true
+                runCatching {
+                    it.start()
+                    playing = true
+                }.onFailure { failed = true }
+            }
+            created.setOnErrorListener { _, _, _ ->
+                playing = false
+                failed = true
+                true
+            }
+            created.prepareAsync()
+        }.onFailure {
+            failed = true
+            runCatching { created.release() }
+            if (player === created) player = null
+        }
+    }
+
+    fun togglePlayback() {
+        val current = player ?: return
+        if (!prepared) return
+        runCatching {
+            if (playing) {
+                if (current.isPlaying) current.pause()
+                elapsedMs = current.currentPosition
+                playing = false
+            } else {
+                current.start()
+                playing = true
+            }
+        }
+    }
+
+    LaunchedEffect(player, playing) {
+        while (playing) {
+            val current = player ?: break
+            elapsedMs = runCatching { current.currentPosition }.getOrDefault(elapsedMs)
+            delay(100)
+        }
+    }
+
+    DisposableEffect(sound) {
+        onDispose {
+            runCatching { player?.release() }
+            player = null
+            runCatching { activeSurface?.release() }
+            activeSurface = null
+            sound.wipe()
+        }
+    }
+
+    Dialog(onDismissRequest = onDismiss) {
+        ComposeSurface(
+            shape = RoundedCornerShape(16.dp),
+            color = HoldColors.Paper,
+            modifier = Modifier.fillMaxWidth().testTag("video_preview_dialog"),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1f)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xFF1E2130))
+                        .clickable { togglePlayback() }
+                        .testTag("video_preview_surface"),
+                ) {
+                    AndroidView(
+                        factory = { context ->
+                            TextureView(context).apply {
+                                isOpaque = false
+                                surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+                                    override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
+                                        attachSurface(Surface(texture))
+                                    }
+
+                                    override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) = Unit
+
+                                    override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
+                                        runCatching { player?.setSurface(null) }
+                                        activeSurface?.release()
+                                        activeSurface = null
+                                        return true
+                                    }
+
+                                    override fun onSurfaceTextureUpdated(texture: SurfaceTexture) = Unit
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    Canvas(Modifier.fillMaxSize()) {
+                        viewfinder(Color.White)
+                        if (prepared && !playing) {
+                            val center = Offset(size.width / 2f, size.height / 2f)
+                            val radius = (size.minDimension * 0.14f).coerceIn(22.dp.toPx(), 34.dp.toPx())
+                            drawCircle(Color(0x88000000), radius = radius, center = center)
+                            val tri = radius * 0.45f
+                            val playPath = Path().apply {
+                                moveTo(center.x - tri * 0.55f, center.y - tri)
+                                lineTo(center.x - tri * 0.55f, center.y + tri)
+                                lineTo(center.x + tri, center.y)
+                                close()
+                            }
+                            drawPath(playPath, Color.White)
+                        }
+                        if (video.durationMs > 0) {
+                            val progress = (elapsedMs.toFloat() / video.durationMs.toFloat()).coerceIn(0f, 1f)
+                            val barHeight = 3.dp.toPx()
+                            drawRect(Color(0x44FFFFFF), Offset(0f, size.height - barHeight), Size(size.width, barHeight))
+                            drawRect(Color.White, Offset(0f, size.height - barHeight), Size(size.width * progress, barHeight))
+                        }
+                    }
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(Modifier.size(8.dp).clip(CircleShape).background(RecordRed))
+                        Text(
+                            text = if (elapsedMs > 0) clock(elapsedMs.toLong()) else SongBand.voiceLength(video.durationMs),
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+                if (failed) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.video_failed),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                ) {
+                    OutlinedButton(onClick = onRerecord, modifier = Modifier.testTag("video_preview_rerecord")) {
+                        Text(stringResource(R.string.video_rerecord))
+                    }
+                    TextButton(onClick = onDelete, modifier = Modifier.testTag("video_preview_delete")) {
+                        Text(stringResource(R.string.video_delete))
+                    }
+                    Button(onClick = onDismiss, modifier = Modifier.testTag("video_preview_close")) {
+                        Text(stringResource(R.string.video_close))
+                    }
+                }
+            }
+        }
     }
 }

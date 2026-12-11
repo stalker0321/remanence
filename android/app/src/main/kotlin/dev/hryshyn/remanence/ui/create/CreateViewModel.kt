@@ -521,7 +521,7 @@ class CreateViewModel(
     }
 
     /** The sealed content id of the video's first frame in [photos] (authored order), or null. */
-    private fun posterContentId(photos: List<dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoRef>): String? {
+    internal fun posterContentId(photos: List<dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoRef>): String? {
         val video = _videoSquare.value ?: return null
         val index = photoSelection.selectedIds.indexOf(video.posterPickerId)
         return photos.firstOrNull { it.ordinal == index }?.contentId
@@ -1979,9 +1979,9 @@ class CreateViewModel(
     fun togglePickedPhoto(id: String) {
         if (!requireStep(Step.CONTENT, "photo selection")) return
         if (id !in _pickedPhotoIds.value) return
-        // Unselecting the video's first frame removes the video with it.
+        // The video square's tile opens preview instead of deleting the recording;
+        // deletion happens only through the explicit delete action.
         if (id == _videoSquare.value?.posterPickerId) {
-            setVideoSquare(null)
             return
         }
         // PhotoSelection's edit callback invalidates the frozen choice and

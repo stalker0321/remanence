@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.border
@@ -577,28 +578,37 @@ private fun ContentStepContent(
             Text(stringResource(R.string.create_choose_photographs), color = HoldColors.Muted,
                 style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(14.dp))
+            val hasPhotos = pickedIds.any { it != video?.posterPickerId }
+            var previewVideo by remember { mutableStateOf(false) }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.create_photographs_count, selectedIds.size),
                     style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
                     modifier = Modifier.weight(1f).testTag("create_selection_count"))
-                if (pickedIds.isNotEmpty()) {
+                if (hasPhotos) {
                     TextButton(onClick = pickPhotos, enabled = !preparing, modifier = Modifier.testTag("create_pick_photos")) {
                         Text(stringResource(R.string.create_change_photographs),
                             style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
-            if (pickedIds.isEmpty()) {
-                Button(onClick = pickPhotos, modifier = Modifier.fillMaxWidth().testTag("create_pick_photos")) {
+            if (pickedIds.isNotEmpty()) {
+                PickedPhotoTiles(pickedIds, thumbnails, selectedIds.toSet(),
+                    onToggle = viewModel::togglePickedPhoto, enabled = !preparing,
+                    videoId = video?.posterPickerId,
+                    onVideoClick = if (video != null) { { previewVideo = true } } else null)
+            }
+            if (!hasPhotos) {
+                if (pickedIds.isNotEmpty()) Spacer(Modifier.height(10.dp))
+                Button(onClick = pickPhotos, enabled = !preparing, modifier = Modifier.fillMaxWidth().testTag("create_pick_photos")) {
                     Text(stringResource(R.string.hold_choose_photos))
                 }
-            } else PickedPhotoTiles(pickedIds, thumbnails, selectedIds.toSet(),
-                onToggle = viewModel::togglePickedPhoto, enabled = !preparing,
-                videoId = video?.posterPickerId)
+            }
             // ADR-021: the video square takes one photo's place; its first frame joins the photos.
             VideoDraft(video, onVideo = viewModel::setVideoSquare,
                 photosFull = selectedIds.size >= PhotoSelectionState.MAX_PHOTOS,
-                enabled = !preparing)
+                enabled = !preparing,
+                previewRequested = previewVideo,
+                onPreviewDismissed = { previewVideo = false })
             Spacer(Modifier.height(18.dp))
             OutlinedTextField(
                 value = viewModel.noteEditor.text,
@@ -662,6 +672,8 @@ internal fun PickedPhotoTiles(
     enabled: Boolean = true,
     /** The video's first frame: marked with the viewfinder corners. */
     videoId: String? = null,
+    /** Tapping the video tile opens preview rather than toggling/deleting it. */
+    onVideoClick: (() -> Unit)? = null,
 ) {
     if (selectedIds.isEmpty()) return
     Column(Modifier.fillMaxWidth().testTag("create_photo_tiles"),
@@ -672,13 +684,19 @@ internal fun PickedPhotoTiles(
                     val uri = ids.getOrNull(column)
                     if (uri == null) Spacer(Modifier.weight(1f)) else {
                         val index = row * 3 + column
+                        val isVideoTile = uri == videoId
                         val included = uri in includedIds
                         val label = stringResource(R.string.create_photo_selection_label, index + 1, selectedIds.size)
+                        val interactionModifier = when {
+                            isVideoTile && onVideoClick != null ->
+                                Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onVideoClick)
+                            !isVideoTile && onToggle != null ->
+                                Modifier.toggleable(value = included, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle(uri) })
+                            else -> Modifier
+                        }
                         Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(8.dp))
                             .background(HoldColors.Field).testTag("create_photo_tile_$index")
-                            .then(if (onToggle != null) Modifier.toggleable(value = included,
-                                enabled = enabled, role = Role.Checkbox,
-                                onValueChange = { onToggle(uri) }) else Modifier)
+                            .then(interactionModifier)
                             .semantics {
                                 selected = included
                                 contentDescription = label
@@ -942,6 +960,7 @@ private fun CollageStepChooser(
     val artwork by viewModel.musicArtwork.collectAsStateWithLifecycle()
     val artworkBitmap by viewModel.musicArtworkBitmap.collectAsStateWithLifecycle()
     val voice by viewModel.voiceNote.collectAsStateWithLifecycle()
+    val video by viewModel.videoSquare.collectAsStateWithLifecycle()
     val input = viewModel.collageChooserInputFor(musicSelection)
     val track = viewModel.collageChooserTrackFor(musicSelection)
     val musicAction = rememberTrackServiceAction(track)
@@ -953,6 +972,7 @@ private fun CollageStepChooser(
         is GeneratorPreviewState.NotePending -> current.sources
         else -> emptyList()
     }
+    val videoPosterId = input?.let { viewModel.posterContentId(it.photos) }
     if (input != null && sources.isNotEmpty()) {
         val sides = viewModel.noteSides()
         CollageChoiceHost(
@@ -962,6 +982,8 @@ private fun CollageStepChooser(
             track = track,
             cropSource = viewModel.collageCropSource ?: remember { dev.hryshyn.remanence.ui.collage.CollageCropSource { null } },
             artwork = artwork, artworkBitmap = artworkBitmap, voice = voice?.words,
+            videoPosterContentId = videoPosterId,
+            videoDurationMs = video?.durationMs,
             frozenCandidateId = { viewModel.frozenCollageSelection?.candidateId },
             onNavigate = viewModel::clearFrozenCollageSelection, onMeasured = viewModel::onPreviewMeasured,
             onPrepared = viewModel::onCandidatePrepared, prepareInputs = viewModel.prepareInputs(),

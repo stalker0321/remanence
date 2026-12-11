@@ -46,15 +46,8 @@ import { parseSiftFingerprint, type SiftFingerprint } from './siftFingerprint'
  * global-uniqueness claim.
  */
 
-export type RecognitionIndexErrorCode = 'unavailable' | 'invalid' | 'stale'
-
-/** Bounded, redacted refusal. Never carries ids/keys/plaintext/hints. */
-export class RecognitionIndexError extends Error {
-  constructor(readonly code: RecognitionIndexErrorCode) {
-    super(code)
-    this.name = 'RecognitionIndexError'
-  }
-}
+import { RecognitionIndexError, type RecognitionIndexErrorCode } from './recognitionErrors'
+export { RecognitionIndexError, type RecognitionIndexErrorCode }
 
 function refuse(code: RecognitionIndexErrorCode): never {
   throw new RecognitionIndexError(code)

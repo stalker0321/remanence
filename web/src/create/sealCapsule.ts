@@ -44,30 +44,8 @@ import type { RecipientSnapshot } from './recipient'
  * impossible without an actual publisher.
  */
 
-export type SealCapsuleErrorCode =
-  | 'phase'
-  | 'owner'
-  | 'bundle'
-  | 'stale'
-  | 'recipient'
-  | 'photo'
-  | 'expression'
-  | 'recognition'
-  | 'content'
-  | 'statement'
-  | 'sign'
-  | 'envelope'
-  | 'contract'
-  | 'voice'
-  | 'video'
-
-/** Typed, secret-free operational refusal. `message` is always the code. */
-export class SealCapsuleError extends Error {
-  constructor(readonly code: SealCapsuleErrorCode) {
-    super(code)
-    this.name = 'SealCapsuleError'
-  }
-}
+import { SealCapsuleError, type SealCapsuleErrorCode } from './sealErrors'
+export { SealCapsuleError, type SealCapsuleErrorCode }
 
 export interface SealCapsuleInput {
   session: SessionStore

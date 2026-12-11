@@ -29,9 +29,14 @@ import type { DraftPhoto } from './photos'
 import type { CreatorFreeze } from './creatorFreeze'
 import type { FrontStill } from './front'
 import type { FrontFingerprintValue } from './frontFingerprint'
-import { sealCapsule, SealCapsuleError } from './sealCapsule'
-import { publishCapsule, PublishCapsuleError } from '../sync/publishCapsule'
-import { buildFrozenExpression } from '../collage/frozenExpression'
+import { SealCapsuleError } from './sealErrors'
+import { PublishCapsuleError } from '../sync/publishErrors'
+import type { sealCapsule } from './sealCapsule'
+import type { publishCapsule } from '../sync/publishCapsule'
+
+// Sealing, publishing and expression building load on first Send, not at startup.
+const sealCapsuleLazy: typeof sealCapsule = async (...args) => (await import('./sealCapsule')).sealCapsule(...args)
+const publishCapsuleLazy: typeof publishCapsule = async (...args) => (await import('../sync/publishCapsule')).publishCapsule(...args)
 
 /** Create-visit epoch: module-local, resets only on app restart (native-like). */
 let visitEpochCounter = 0n
@@ -185,6 +190,7 @@ async function sha256(bytes: Uint8Array): Promise<Uint8Array> {
  * the canonical owned bytes; those and the digest are wiped on every path.
  */
 export async function deriveCandidateId(freeze: CreatorFreeze, epoch: bigint): Promise<string> {
+  const { buildFrozenExpression } = await import('../collage/frozenExpression')
   const built = await buildFrozenExpression(freeze, epoch)
   if (!built.ok) throw new Error('expression-build-failed')
   let bytes: Uint8Array | null = built.bytes
@@ -208,8 +214,8 @@ export async function runSendAttempt(
   ports: SendPortsFull,
   signal: AbortSignal,
 ): Promise<SendOutcome> {
-  const seal = ports.seal ?? sealCapsule
-  const publish = ports.publish ?? publishCapsule
+  const seal = ports.seal ?? sealCapsuleLazy
+  const publish = ports.publish ?? publishCapsuleLazy
 
   // ---- boundary 0: synchronous visit re-check ----
   if (!visitCurrent(visit, ports)) return { kind: 'stale' }

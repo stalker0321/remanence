@@ -47,28 +47,8 @@ import {
   type UniverseScanResult,
 } from './frontPolicy'
 
-export type RecognitionEngineErrorCode =
-  | 'unavailable'
-  | 'invalid'
-  | 'incomplete'
-  | 'cancelled'
-  | 'stale'
-  | 'contract'
-  | 'internal'
-  | 'dimensions'
-  | 'pixels'
-  | 'decode'
-  | 'crop'
-  | 'warp'
-  | 'features'
-
-/** Redacted bounded engine refusal; never carries feature data. */
-export class RecognitionEngineError extends Error {
-  constructor(readonly code: RecognitionEngineErrorCode) {
-    super(code)
-    this.name = 'RecognitionEngineError'
-  }
-}
+import { RecognitionEngineError, type RecognitionEngineErrorCode } from './recognitionErrors'
+export { RecognitionEngineError, type RecognitionEngineErrorCode }
 
 function refuse(code: RecognitionEngineErrorCode): RecognitionEngineError {
   return new RecognitionEngineError(code)

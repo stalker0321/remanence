@@ -13,11 +13,8 @@
 import type { FrontHold, FrontStill } from './front'
 import type { RecipientDraft, RecipientSnapshot } from './recipient'
 import type { SessionStore } from '../session/session'
-import {
-  produceFrontStillFingerprint,
-  FrontStillError,
-  type CropProvenance,
-} from '../scan/frontStillProducer'
+import { FrontStillError } from '../scan/frontStillError'
+import type { CropProvenance } from '../scan/frontStillProducer'
 import type { CvContourRuntime } from '../scan/opencvContour'
 import type { OwnedRgbaFrame } from '../scan/frontStillProducer'
 
@@ -112,6 +109,8 @@ export class FrontFingerprintHold {
     if (!fence()) throw refuseStale()
     let produced
     try {
+      // The OpenCV/SIFT producer loads when a front still is first fingerprinted.
+      const { produceFrontStillFingerprint } = await import('../scan/frontStillProducer')
       produced = await produceFrontStillFingerprint(still, {
         fence,
         signal: controller.signal,

@@ -38,6 +38,15 @@ export default defineConfig({
   },
   build: {
     sourcemap: false,
+    rolldownOptions: {
+      output: {
+        // React + ReactDOM change far less often than app code: a stable, separately
+        // cached chunk. The static shell precaches every emitted chunk, so offline is unaffected.
+        codeSplitting: {
+          groups: [{ name: 'react-vendor', test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/ }],
+        },
+      },
+    },
   },
   test: {
     environment: 'node',

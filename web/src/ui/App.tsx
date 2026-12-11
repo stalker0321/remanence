@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { explainFailure, explainGoogle, explainRestore } from '../auth/notice'
 import { browserGoogleIdentity } from '../auth/googleBrowser'
 import { continueWithGoogle, type GoogleIdentityPort } from '../auth/google'
 import { RegistrationDraft } from '../auth/register'
-import { AtomicAccount } from '../auth/AtomicAccount'
 import type { AtomicPort } from '../auth/atomicWire'
 import { enrollHeldIdentity } from '../auth/enroll'
 import { b64 } from '../../../server/src/remanence/recovery/web/crypto.mjs'
@@ -17,26 +16,22 @@ import { writeLanguage, type PreferencePort } from '../preferences/language'
 import { ROUTE_CHANGE, currentLocation, currentRoute, href, interceptLinks, onRouteChange, type LinkedRecipient, type RouteName } from '../router/route'
 import { PresentationHistory } from '../router/presentationHistory'
 import { LanguageMenu } from './LanguageMenu'
-import { Settings } from './Settings'
 import { ShellStatus } from '../pwa/ShellStatus'
-import { CollageStage } from '../collage/stage'
 import type { PresentationMemory } from '../collage/memory'
 import { browserCamera, type CameraPort, type CameraSession, type StillCapture } from '../scan/camera'
 import { ScanError } from '../scan/errors'
 import { type RecognitionEngine } from '../scan/grant'
 import { explainScan } from '../scan/notice'
-import { receivePostcard } from '../scan/receive'
-import { GiftPage, clearHeldGiftCode } from '../gift/GiftPage'
+import { clearHeldGiftCode } from '../gift/heldCode'
 import type { ServicePin } from '../gift/claim'
 import { clearPhotoAnalysisCache } from '../collage/analysis/photoAnalyzer'
 import { senderHandles } from '../scan/senders'
-import { createRecognitionEngine } from '../scan/recognitionEngine'
 import { downloadCiphertext } from '../sync/incoming'
 import { fetchCompleteIncoming, wipeIncomingCatalog } from '../sync/incomingAll'
 import { fetchPendingIncoming } from '../sync/pendingIncoming'
-import { buildRecognitionIndex, type RecognitionIndex } from '../scan/recognitionIndex'
+import type { RecognitionIndex } from '../scan/recognitionIndex'
 import { canvasTextMeasurer } from '../collage/measure'
-import { CreatorComposer, type CreatorComposerPhoto } from '../collage/CreatorComposer'
+import type { CreatorComposerPhoto } from '../collage/CreatorComposer'
 import { resolveCover } from '../collage/cover'
 import type { ArtworkRef } from '../collage/model'
 import type { CreatorFreeze } from '../create/creatorFreeze'
@@ -53,7 +48,7 @@ import {
   type SendPhase,
   type SendVisit,
 } from '../create/sendAttempt'
-import { FrontStillError } from '../scan/frontStillProducer'
+import { FrontStillError } from '../scan/frontStillError'
 import { browserPhotoCodec } from '../create/browserPhoto'
 import { PhotoIntake, PhotoNormalizer, type PhotoCodec, type IntakeFence, type IntakeOutcome } from '../create/normalize'
 import { PhotoIntakeActivity } from '../create/intakeActivity'
@@ -64,15 +59,22 @@ import { PHOTO_COUNT_MAX, type PhotoDraft } from '../create/photos'
 import { arrayBuffer } from '../protocol/bytes'
 import { RecipientDraft, lookupRecipient, type RecipientSnapshot } from '../create/recipient'
 import { SessionStore } from '../session/session'
-import { HistoryPage } from '../history/HistoryPage'
 import { RecentRecipients } from '../history/RecentRecipients'
-import { SendAccessSection } from '../access/SendAccessSection'
 import { GoogleButton, Icon, StepTrail } from './Primitives'
 import { CameraFeedback, type CameraFailure } from './CameraFeedback'
 import { VoiceDraft } from './VoiceDraft'
 import type { VoiceRecording } from '../create/voice'
 import { VideoDraft } from './VideoDraft'
 import type { VideoRecording } from '../create/videoSquare'
+
+// Secondary routes and heavy features load on demand; the shell precaches every chunk.
+const AtomicAccount = lazy(() => import('../auth/AtomicAccount').then((m) => ({ default: m.AtomicAccount })))
+const Settings = lazy(() => import('./Settings').then((m) => ({ default: m.Settings })))
+const SendAccessSection = lazy(() => import('../access/SendAccessSection').then((m) => ({ default: m.SendAccessSection })))
+const GiftPage = lazy(() => import('../gift/GiftPage').then((m) => ({ default: m.GiftPage })))
+const HistoryPage = lazy(() => import('../history/HistoryPage').then((m) => ({ default: m.HistoryPage })))
+const CollageStage = lazy(() => import('../collage/stage').then((m) => ({ default: m.CollageStage })))
+const CreatorComposer = lazy(() => import('../collage/CreatorComposer').then((m) => ({ default: m.CreatorComposer })))
 
 export function App({
   store,
@@ -228,8 +230,8 @@ export function App({
       <ShellStatus t={t} details={false} />
       <main className={`route-content route-${route}`} id="route-content" ref={content} tabIndex={-1}>
       {route === 'home' ? <Home t={t} signedIn={view.phase !== 'signed-out'} /> : null}
-      {route === 'gift' && pendingServicePin ? <GiftPage t={t} store={store} keys={keys} transport={transport} pin={pendingServicePin} language={view.language} /> : null}
-      {route === 'history' ? <HistoryPage key={`${view.accountId}:${view.generation}`} store={store} transport={transport} t={t} language={view.language} /> : null}
+      {route === 'gift' && pendingServicePin ? <Suspense fallback={null}><GiftPage t={t} store={store} keys={keys} transport={transport} pin={pendingServicePin} language={view.language} /></Suspense> : null}
+      {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
       {route === 'scan' ? (
         <Scan
           t={t}
@@ -247,6 +249,7 @@ export function App({
         <Create t={t} store={store} transport={transport} recipient={recipient} camera={camera} note={note} photos={photos} music={music} onNotice={setNotice} keys={keys} linked={linkedRecipient} onLinkedUsed={() => setLinkedRecipient(null)} />
       ) : null}
       {route === 'settings' ? (
+        <Suspense fallback={null}>
         <Settings
           t={t}
           language={view.language}
@@ -257,8 +260,9 @@ export function App({
           sendAccess={view.accountId !== null && view.phase !== 'signed-out'
             ? <SendAccessSection key={`${view.accountId}:${view.generation}`} store={store} transport={transport} t={t} /> : null}
         />
+        </Suspense>
       ) : null}
-      {route === 'account' && atomicRegistration ? <AtomicAccount store={store} keys={keys} transport={transport} setup={atomicRegistration} google={google} passkeys={passkeys} t={t} returnTo={accountReturn} /> : null}
+      {route === 'account' && atomicRegistration ? <Suspense fallback={null}><AtomicAccount store={store} keys={keys} transport={transport} setup={atomicRegistration} google={google} passkeys={passkeys} t={t} returnTo={accountReturn} /></Suspense> : null}
       {route === 'account' && !atomicRegistration ? (
         <Account
           store={store}
@@ -277,12 +281,14 @@ export function App({
       <footer className="site-footer"><span>remanence</span><p>{t('homePrivate')}</p></footer>
     </div>
     {presenting && held ? (
-      <CollageStage held={held} t={t} onClose={() => navigation.closeSheet()} navigation={{
-        index: layers?.owner === held ? layers.index : null,
-        open: (index) => navigation.openPhoto(index),
-        select: (index) => navigation.selectPhoto(index),
-        close: () => navigation.closePhoto(),
-      }} />
+      <Suspense fallback={null}>
+        <CollageStage held={held} t={t} onClose={() => navigation.closeSheet()} navigation={{
+          index: layers?.owner === held ? layers.index : null,
+          open: (index) => navigation.openPhoto(index),
+          select: (index) => navigation.selectPhoto(index),
+          close: () => navigation.closePhoto(),
+        }} />
+      </Suspense>
     ) : null}
     </>
   )
@@ -467,8 +473,13 @@ export function Scan({
     const controller = new AbortController()
     openAbort.current?.abort()
     openAbort.current = controller
-    const engineForAttempt = engine ?? createRecognitionEngine({ signal: controller.signal })
     try {
+      // The recognition stack (matcher, SIFT, OpenCV ports) loads on first scan only.
+      const engineForAttempt = engine ?? (await import('../scan/recognitionEngine')).createRecognitionEngine({ signal: controller.signal })
+      if (controller.signal.aborted) return
+      const { buildRecognitionIndex } = await import('../scan/recognitionIndex')
+      const { receivePostcard } = await import('../scan/receive')
+      if (controller.signal.aborted) return
       // T353: exhaust the ordered server pages, then present ONE complete
       // catalog to the unchanged index/engine/grant flow. Terminal non-null
       // server cursors are normalized only after exhaustion.
@@ -1548,6 +1559,7 @@ export function Create({
               <p role="alert">{t('createComposeFailed')}</p>
             ) : creatorImages !== null ? (
               <div className="creator-connected">
+                <Suspense fallback={<p>{t('photoLoading')}</p>}>
                 <CreatorComposer
                   photos={creatorImages}
                   note={sides(note.accepted()).front || null}
@@ -1577,6 +1589,7 @@ export function Create({
                     if (frozen !== null) showCreateStep('postcard')
                   }}
                 />
+                </Suspense>
               </div>
             ) : null
           ) : null}

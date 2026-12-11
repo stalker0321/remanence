@@ -6,7 +6,7 @@ import { bytesToHex, utf8 } from '../protocol/bytes'
 import { limits } from '../protocol/limits'
 import { isCanonicalUuid, nameUuidFromBytes } from '../protocol/uuid'
 import type { SessionStore } from '../session/session'
-import { sendAccessProblem, type SendAccessFailure } from '../access/problems'
+import { sendAccessProblem } from '../access/problems'
 
 /**
  * T304 — existing-user one-attempt three-step ciphertext publisher.
@@ -36,21 +36,8 @@ import { sendAccessProblem, type SendAccessFailure } from '../access/problems'
  * work.
  */
 
-export type PublishStage = 'preflight' | 'draft' | 'upload' | 'finalize'
-
-/** Bounded, redacted publisher failure. Never carries a response body or token. */
-export class PublishCapsuleError extends Error {
-  constructor(
-    readonly stage: PublishStage,
-    readonly category: string,
-    readonly status?: number,
-    readonly code?: string,
-    readonly accessFailure?: SendAccessFailure,
-  ) {
-    super(code ?? category)
-    this.name = 'PublishCapsuleError'
-  }
-}
+import { PublishCapsuleError, type PublishStage } from './publishErrors'
+export { PublishCapsuleError, type PublishStage }
 
 export interface PublishCapsuleInput {
   capsule: SealedCapsule

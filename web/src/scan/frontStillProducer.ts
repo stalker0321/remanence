@@ -39,25 +39,8 @@ import type { CvContourRuntime, CvDetectedQuad } from './opencvContour'
 
 export const FRONT_PRODUCER_WORKING_LONG_EDGE_PX = 1600
 
-export type FrontStillErrorCode =
-  | 'dimensions'
-  | 'pixels'
-  | 'stale'
-  | 'cancelled'
-  | 'decode'
-  | 'crop'
-  | 'warp'
-  | 'features'
-  | 'unavailable'
-  | 'internal'
-
-/** Bounded, redacted producer refusal. Never pixel/JPEG/descriptor data. */
-export class FrontStillError extends Error {
-  constructor(readonly code: FrontStillErrorCode) {
-    super(code)
-    this.name = 'FrontStillError'
-  }
-}
+import { FrontStillError, type FrontStillErrorCode } from './frontStillError'
+export { FrontStillError, type FrontStillErrorCode }
 
 function refuse(code: FrontStillErrorCode): FrontStillError {
   return new FrontStillError(code)

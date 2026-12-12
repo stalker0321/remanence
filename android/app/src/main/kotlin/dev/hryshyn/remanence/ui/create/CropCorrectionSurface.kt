@@ -1,6 +1,8 @@
 package dev.hryshyn.remanence.ui.create
 
 import android.graphics.BitmapFactory
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -19,18 +21,25 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -78,7 +87,7 @@ fun CropSlotPicker(
     }
 }
 
-/** Full upright source with a movable, slot-aspect crop frame. No source pixels are hidden. */
+/** Static slot-aspect frame; the full upright photo pans and zooms beneath it (dimmed outside the frame). */
 @Composable
 fun CropStageContent(
     source: GeneratorPreviewSource,
@@ -154,48 +163,51 @@ fun CropStageContent(
                 color = HoldColors.Muted, modifier = Modifier.testTag("crop_stage_hint"),
             )
             BoxWithConstraints(
-                Modifier.fillMaxWidth().weight(1f).background(HoldColors.Field).testTag("crop_workspace"),
-                contentAlignment = Alignment.Center,
+                Modifier.fillMaxWidth().weight(1f).clipToBounds().background(HoldColors.Field).testTag("crop_workspace"),
             ) {
-                val imageWidthPx = min(constraints.maxWidth.toDouble(), constraints.maxHeight * sourceAspect).toFloat()
-                val imageHeightPx = (imageWidthPx / sourceAspect).toFloat()
-                val fittedWidth = with(density) { imageWidthPx.toDp() }
-                val fittedHeight = with(density) { imageHeightPx.toDp() }
+                val workspaceW = constraints.maxWidth.toDouble()
+                val workspaceH = constraints.maxHeight.toDouble()
+                val slotPixelAspect = (base.width * sourceAspect) / base.height
+                val frame = CropEditorGeometry.frameRect(workspaceW, workspaceH, slotPixelAspect,
+                    with(density) { 20.dp.toPx() }.toDouble())
+                val photo = CropEditorGeometry.photoRect(frame, retained)
+                var isInteracting by remember { mutableStateOf(false) }
+                val gridAlpha by animateFloatAsState(if (isInteracting) 1f else 0f, tween(150), label = "crop_grid")
                 Box(
-                    Modifier.size(fittedWidth, fittedHeight)
-                        .pointerInput(source.contentId, base, imageWidthPx, imageHeightPx) {
+                    Modifier.fillMaxSize()
+                        .pointerInput(source.contentId, base, frame) {
                             awaitEachGesture {
-                                val down = awaitFirstDown(requireUnconsumed = false)
+                                awaitFirstDown(requireUnconsumed = false)
                                 var gestureTransform = currentTransform
-                                val initial = CropEditorGeometry.window(base, gestureTransform) ?: base
-                                val x = down.position.x / imageWidthPx
-                                val y = down.position.y / imageHeightPx
-                                val startedOnFrame = x >= initial.x && x <= initial.x + initial.width &&
-                                    y >= initial.y && y <= initial.y + initial.height
-                                do {
-                                    val event = awaitPointerEvent()
-                                    if (event.changes.any { it.isConsumed }) break
-                                    val pinch = event.changes.count { it.pressed } > 1
-                                    if (startedOnFrame || pinch) {
+                                isInteracting = true
+                                try {
+                                    do {
+                                        val event = awaitPointerEvent()
+                                        if (event.changes.any { it.isConsumed }) break
                                         val pan = event.calculatePan()
                                         val zoom = event.calculateZoom()
                                         val centroid = event.calculateCentroid(useCurrent = false)
                                         if (pan != Offset.Zero || zoom != 1f) {
-                                            CropEditorGeometry.gesture(
-                                                base, gestureTransform,
-                                                pan.x.toDouble() / imageWidthPx,
-                                                pan.y.toDouble() / imageHeightPx,
-                                                zoom.toDouble(),
-                                                centroid.x.toDouble() / imageWidthPx,
-                                                centroid.y.toDouble() / imageHeightPx,
-                                            )?.let { next ->
-                                                gestureTransform = next
-                                                currentUpdate(next.z.toFloat(), next.xPercent.toFloat(), next.yPercent.toFloat())
+                                            var next: CropTransform? = gestureTransform
+                                            if (zoom != 1f && centroid.isSpecified) {
+                                                next = CropEditorGeometry.pinch(base, gestureTransform,
+                                                    zoom.toDouble(), Offset2(centroid.x.toDouble(), centroid.y.toDouble()), frame)
+                                                    ?: next
+                                            }
+                                            if (pan != Offset.Zero) {
+                                                next = CropEditorGeometry.panPhoto(base, next ?: gestureTransform,
+                                                    pan.x.toDouble(), pan.y.toDouble(), frame) ?: next
+                                            }
+                                            next?.let {
+                                                gestureTransform = it
+                                                currentUpdate(it.z.toFloat(), it.xPercent.toFloat(), it.yPercent.toFloat())
                                             }
                                             event.changes.forEach { it.consume() }
                                         }
-                                    }
-                                } while (event.changes.any { it.pressed })
+                                    } while (event.changes.any { it.pressed })
+                                } finally {
+                                    isInteracting = false
+                                }
                             }
                         }.testTag("crop_source_surface"),
                 ) {
@@ -203,27 +215,29 @@ fun CropStageContent(
                         Image(
                             bitmap = bitmap,
                             contentDescription = stringResource(R.string.crop_original_photo),
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.matchParentSize().testTag("crop_image"),
+                            contentScale = ContentScale.FillBounds,
+                            modifier = Modifier.layout { measurable, _ ->
+                                val placeable = measurable.measure(Constraints.fixed(
+                                    photo.width.roundToInt().coerceAtLeast(1), photo.height.roundToInt().coerceAtLeast(1)))
+                                layout(0, 0) { placeable.place(photo.left.roundToInt(), photo.top.roundToInt()) }
+                            }.testTag("crop_image"),
                         )
                     }
                     Canvas(Modifier.matchParentSize()) {
-                        val left = (retained.x * size.width).toFloat()
-                        val top = (retained.y * size.height).toFloat()
-                        val right = ((retained.x + retained.width) * size.width).toFloat()
-                        val bottom = ((retained.y + retained.height) * size.height).toFloat()
-                        val shade = Color.Black.copy(alpha = .42f)
+                        val left = frame.left.toFloat()
+                        val top = frame.top.toFloat()
+                        val right = (frame.left + frame.width).toFloat()
+                        val bottom = (frame.top + frame.height).toFloat()
+                        val shade = Color.Black.copy(alpha = .50f)
                         drawRect(shade, Offset.Zero, Size(size.width, top))
                         drawRect(shade, Offset(0f, bottom), Size(size.width, (size.height - bottom).coerceAtLeast(0f)))
                         drawRect(shade, Offset(0f, top), Size(left, bottom - top))
                         drawRect(shade, Offset(right, top), Size((size.width - right).coerceAtLeast(0f), bottom - top))
                     }
                     Canvas(
-                        Modifier.offset {
-                            IntOffset((retained.x * imageWidthPx).roundToInt(), (retained.y * imageHeightPx).roundToInt())
-                        }.size(
-                            with(density) { (retained.width * imageWidthPx).toFloat().toDp() },
-                            with(density) { (retained.height * imageHeightPx).toFloat().toDp() },
+                        Modifier.offset { IntOffset(frame.left.roundToInt(), frame.top.roundToInt()) }.size(
+                            with(density) { frame.width.toFloat().toDp() },
+                            with(density) { frame.height.toFloat().toDp() },
                         ).semantics {
                             contentDescription = cropGridDescription
                             stateDescription = cropPosition
@@ -240,15 +254,30 @@ fun CropStageContent(
                             }
                         }.focusable().testTag("crop_frame"),
                     ) {
-                        val stroke = 2.dp.toPx()
-                        for (third in 1..2) {
-                            drawLine(Color.White.copy(alpha = .4f), Offset(size.width * third / 3, 0f),
-                                Offset(size.width * third / 3, size.height), 1.dp.toPx())
-                            drawLine(Color.White.copy(alpha = .4f), Offset(0f, size.height * third / 3),
-                                Offset(size.width, size.height * third / 3), 1.dp.toPx())
+                        if (gridAlpha > 0f) {
+                            val grid = Color.White.copy(alpha = .35f * gridAlpha)
+                            for (third in 1..2) {
+                                drawLine(grid, Offset(size.width * third / 3, 0f),
+                                    Offset(size.width * third / 3, size.height), 1.dp.toPx())
+                                drawLine(grid, Offset(0f, size.height * third / 3),
+                                    Offset(size.width, size.height * third / 3), 1.dp.toPx())
+                            }
                         }
+                        val stroke = 1.5.dp.toPx()
                         drawRect(Color.White, Offset(stroke / 2, stroke / 2),
-                            Size((size.width - stroke).coerceAtLeast(0f), (size.height - stroke).coerceAtLeast(0f)), style = Stroke(stroke))
+                            Size((size.width - stroke).coerceAtLeast(0f), (size.height - stroke).coerceAtLeast(0f)),
+                            style = Stroke(stroke))
+                        val tick = 14.dp.toPx()
+                        val tickStroke = 2.5.dp.toPx()
+                        val w = size.width
+                        val h = size.height
+                        val inset = tickStroke / 2
+                        for ((cx, dx) in listOf(inset to 1f, (w - inset) to -1f)) {
+                            for ((cy, dy) in listOf(inset to 1f, (h - inset) to -1f)) {
+                                drawLine(Color.White, Offset(cx - dx * inset, cy), Offset(cx + dx * tick, cy), tickStroke)
+                                drawLine(Color.White, Offset(cx, cy - dy * inset), Offset(cx, cy + dy * tick), tickStroke)
+                            }
+                        }
                     }
                 }
             }

@@ -82,70 +82,75 @@ class CropCorrectionSurfaceTest {
     }
 
     @Test
-    fun wholeOriginalIsVisibleAndFrameKeepsDestinationAspect() {
+    fun frameIsStaticCenteredWithSlotAspectAndPhotoExtendsBeyondIt() {
         stage()
+        val workspace = composeRule.onNodeWithTag("crop_workspace").getBoundsInRoot()
+        val frame = composeRule.onNodeWithTag("crop_frame").getBoundsInRoot()
         val image = composeRule.onNodeWithTag("crop_image").getUnclippedBoundsInRoot()
-        val visible = composeRule.onNodeWithTag("crop_image").getBoundsInRoot()
-        val frame = composeRule.onNodeWithTag("crop_frame").getUnclippedBoundsInRoot()
-        assertEquals(1.5f, image.width.value / image.height.value, .01f)
-        assertEquals(image, visible)
         assertEquals(1f, frame.width.value / frame.height.value, .01f)
-        assertTrue(frame.left > image.left && frame.right < image.right)
-        assertTrue(frame.top > image.top && frame.bottom < image.bottom)
+        assertEquals((workspace.left.value + workspace.right.value) / 2, (frame.left.value + frame.right.value) / 2, 1f)
+        assertEquals((workspace.top.value + workspace.bottom.value) / 2, (frame.top.value + frame.bottom.value) / 2, 1f)
+        assertTrue(frame.left > workspace.left + 8.dp && frame.top > workspace.top + 8.dp)
+        // Photo covers the whole frame and is larger than it (dimmed context).
+        assertTrue(image.left <= frame.left + .5.dp && image.right >= frame.right - .5.dp)
+        assertTrue(image.top <= frame.top + .5.dp && image.bottom >= frame.bottom - .5.dp)
+        assertEquals(1.5f, image.width.value / image.height.value, .01f)
+        assertTrue(image.width > frame.width)
         composeRule.onNodeWithTag("crop_done").assertIsDisplayed()
         composeRule.onNodeWithTag("crop_zoom").assertDoesNotExist()
-        composeRule.onNodeWithTag("crop_pan_left").assertDoesNotExist()
     }
 
     @Test
-    fun draggingFrameAtIdentityMovesItRightWithoutMovingTheOriginal() {
-        stage()
-        val imageBefore = composeRule.onNodeWithTag("crop_image").getBoundsInRoot()
+    fun draggingRightMovesPhotoRightWhileFrameStaysStill() {
+        // Start zoomed so the photo has room to move both ways.
+        stage(initial = CreateViewModel.CropCorrection("photo", 1.2f, 0f, 0f))
+        val imageBefore = composeRule.onNodeWithTag("crop_image").getUnclippedBoundsInRoot()
         val frameBefore = composeRule.onNodeWithTag("crop_frame").getBoundsInRoot()
         composeRule.onNodeWithTag("crop_source_surface").performTouchInput {
-            down(Offset(width * .4f, height * .4f))
-            moveBy(Offset(width * .1f, 0f))
+            down(Offset(width * .5f, height * .5f))
+            moveBy(Offset(width * .05f, 0f))
             up()
         }
-        val frameAfter = composeRule.onNodeWithTag("crop_frame").getBoundsInRoot()
-        assertTrue(frameAfter.left > frameBefore.left + 10.dp)
-        assertEquals(frameBefore.width.value, frameAfter.width.value, .5f)
-        assertEquals(imageBefore, composeRule.onNodeWithTag("crop_image").getBoundsInRoot())
+        val imageAfter = composeRule.onNodeWithTag("crop_image").getUnclippedBoundsInRoot()
+        assertTrue(imageAfter.left > imageBefore.left + 5.dp)
+        assertEquals(imageBefore.width.value, imageAfter.width.value, .5f)
+        assertEquals(frameBefore, composeRule.onNodeWithTag("crop_frame").getBoundsInRoot())
     }
 
     @Test
-    fun pinchingResizesFrameAndAccumulatesMultipleTouchEvents() {
+    fun pinchingZoomsPhotoAndAccumulatesWhileFrameStaysStill() {
         var latest: CreateViewModel.CropCorrection? = null
         stage(onUpdate = { latest = it })
-        val before = composeRule.onNodeWithTag("crop_frame").getBoundsInRoot()
+        val frameBefore = composeRule.onNodeWithTag("crop_frame").getBoundsInRoot()
+        val before = composeRule.onNodeWithTag("crop_image").getUnclippedBoundsInRoot()
         composeRule.onNodeWithTag("crop_source_surface").performTouchInput {
-            down(0, Offset(width * .30f, height * .4f))
-            down(1, Offset(width * .50f, height * .4f))
-            updatePointerTo(0, Offset(width * .29f, height * .4f))
-            updatePointerTo(1, Offset(width * .51f, height * .4f))
+            down(0, Offset(width * .40f, height * .5f))
+            down(1, Offset(width * .60f, height * .5f))
+            updatePointerTo(0, Offset(width * .39f, height * .5f))
+            updatePointerTo(1, Offset(width * .61f, height * .5f))
             move()
-            updatePointerTo(0, Offset(width * .28f, height * .4f))
-            updatePointerTo(1, Offset(width * .52f, height * .4f))
+            updatePointerTo(0, Offset(width * .38f, height * .5f))
+            updatePointerTo(1, Offset(width * .62f, height * .5f))
             move()
             up(0)
             up(1)
         }
         assertEquals(1.2f, requireNotNull(latest).zoom, .01f)
-        val after = composeRule.onNodeWithTag("crop_frame").getBoundsInRoot()
-        assertTrue(after.width < before.width && after.height < before.height)
-        assertEquals(before.width.value / 1.2f, after.width.value, 1f)
+        val after = composeRule.onNodeWithTag("crop_image").getUnclippedBoundsInRoot()
+        assertEquals(before.width.value * 1.2f, after.width.value, 2f)
+        assertEquals(frameBefore, composeRule.onNodeWithTag("crop_frame").getBoundsInRoot())
     }
 
     @Test
-    fun draggingOutsideTheFrameDoesNotMoveIt() {
-        stage()
-        val before = composeRule.onNodeWithTag("crop_frame").getBoundsInRoot()
+    fun draggingOutsideTheFrameStillPansThePhoto() {
+        stage(initial = CreateViewModel.CropCorrection("photo", 1.2f, 0f, 0f))
+        val before = composeRule.onNodeWithTag("crop_image").getUnclippedBoundsInRoot()
         composeRule.onNodeWithTag("crop_source_surface").performTouchInput {
-            down(Offset(width * .05f, height * .5f))
-            moveBy(Offset(width * .1f, 0f))
+            down(Offset(width * .02f, height * .5f))
+            moveBy(Offset(width * .05f, 0f))
             up()
         }
-        assertEquals(before, composeRule.onNodeWithTag("crop_frame").getBoundsInRoot())
+        assertTrue(composeRule.onNodeWithTag("crop_image").getUnclippedBoundsInRoot().left > before.left + 5.dp)
     }
 
     @Test
@@ -162,21 +167,23 @@ class CropCorrectionSurfaceTest {
         assertEquals(1, dones)
     }
 
-    @Test fun semanticCropActionsMoveAndZoomTheRealFrame() {
+    @Test fun semanticCropActionsMoveAndZoomThePhotoUnderTheStaticFrame() {
         stage()
-        val before = composeRule.onNodeWithTag("crop_frame").getBoundsInRoot()
+        val frameBefore = composeRule.onNodeWithTag("crop_frame").getBoundsInRoot()
+        val before = composeRule.onNodeWithTag("crop_image").getUnclippedBoundsInRoot()
         val actions = composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode().config[SemanticsActions.CustomActions]
         composeRule.runOnIdle {
             assertEquals(6, actions.size)
             assertTrue(actions.single { it.label == "move crop right" }.action())
         }
-        val moved = composeRule.onNodeWithTag("crop_frame").getBoundsInRoot()
-        assertTrue(moved.left > before.left)
+        val moved = composeRule.onNodeWithTag("crop_image").getUnclippedBoundsInRoot()
+        assertTrue(moved.left < before.left)
         val zoomActions = composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode().config[SemanticsActions.CustomActions]
         composeRule.runOnIdle {
             assertTrue(zoomActions.single { it.label == "zoom in" }.action())
         }
-        assertTrue(composeRule.onNodeWithTag("crop_frame").getBoundsInRoot().width < moved.width)
+        assertTrue(composeRule.onNodeWithTag("crop_image").getUnclippedBoundsInRoot().width > moved.width)
+        assertEquals(frameBefore, composeRule.onNodeWithTag("crop_frame").getBoundsInRoot())
     }
 
     @Test

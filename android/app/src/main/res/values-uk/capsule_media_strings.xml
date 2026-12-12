@@ -8,7 +8,7 @@
     <string name="media_crop_down">посунути рамку вниз</string>
     <string name="media_crop_zoom_in">наблизити</string>
     <string name="media_crop_zoom_out">віддалити</string>
-    <string name="media_crop_hint">перетягніть рамку або змініть розмір двома пальцями</string>
+    <string name="media_crop_hint">перетягніть і збільшіть фото</string>
     <string name="media_photo_previous">попереднє фото</string>
     <string name="media_photo_next">наступне фото</string>
     <string name="media_photo_position">фото %1$d з %2$d</string>

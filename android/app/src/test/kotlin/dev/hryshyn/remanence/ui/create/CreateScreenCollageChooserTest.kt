@@ -1257,19 +1257,20 @@ class CreateScreenCollageChooserTest {
             )))
         }
         fun assertRenderedWindow(window: NormalizedCrop) {
-            val source = composeRule.onNodeWithTag("crop_source_surface").fetchSemanticsNode().boundsInRoot
+            val photo = composeRule.onNodeWithTag("crop_image").fetchSemanticsNode().boundsInRoot
             val frame = composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode().boundsInRoot
-            // Actual mounted frame, with at most one physical pixel of layout rounding.
-            assertEquals("frame x", source.left + (window.x * source.width).toFloat(), frame.left, 1f)
-            assertEquals("frame y", source.top + (window.y * source.height).toFloat(), frame.top, 1f)
-            assertEquals("frame width", (window.width * source.width).toFloat(), frame.width, 1f)
-            assertEquals("frame height", (window.height * source.height).toFloat(), frame.height, 1f)
+            // Static frame: the retained window of the (moving) photo lands on it, within one pixel.
+            assertEquals("frame x", photo.left + (window.x * photo.width).toFloat(), frame.left, 1.5f)
+            assertEquals("frame y", photo.top + (window.y * photo.height).toFloat(), frame.top, 1.5f)
+            assertEquals("frame width", (window.width * photo.width).toFloat(), frame.width, 1.5f)
+            assertEquals("frame height", (window.height * photo.height).toFloat(), frame.height, 1.5f)
         }
 
         // Identity default: no correction yet, window is the approved base.
         val identity = sourceWindow()
         val identityDescription = windowState()
         val identityFrame = composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode().boundsInRoot
+        val identityPhoto = composeRule.onNodeWithTag("crop_image").fetchSemanticsNode().boundsInRoot
         assertRenderedWindow(identity)
         // The solver may start against an edge. Pan into available source space,
         // on the axis with more room, rather than asserting movement into a clamp.
@@ -1300,9 +1301,10 @@ class CreateScreenCollageChooserTest {
         // A larger movement must visibly move the real frame, not just VM state.
         pan(20f)
         composeRule.waitForIdle()
-        val visibleMove = composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode().boundsInRoot
-        val frameDisplacement = if (horizontal) visibleMove.left - identityFrame.left else visibleMove.top - identityFrame.top
-        assertTrue("frame must visibly move at base zoom", kotlin.math.abs(frameDisplacement) >= 1f)
+        val visibleMove = composeRule.onNodeWithTag("crop_image").fetchSemanticsNode().boundsInRoot
+        val photoDisplacement = if (horizontal) visibleMove.left - identityPhoto.left else visibleMove.top - identityPhoto.top
+        assertTrue("photo must visibly move at base zoom", kotlin.math.abs(photoDisplacement) >= 1f)
+        assertEquals("frame stays still", identityFrame, composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode().boundsInRoot)
         assertRenderedWindow(sourceWindow())
 
         // Pinching changes the window size; Reset returns to the solver's

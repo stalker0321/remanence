@@ -93,10 +93,12 @@ class CapsuleVoiceTest {
 
     private class FakePlayer : VoicePlayer {
         override var playing by mutableStateOf(false)
+        override var progress by mutableStateOf(0f)
         var released = false
 
         override fun toggle() {
             playing = !playing
+            if (playing) progress = 0.45f
         }
 
         override fun release() {
@@ -139,13 +141,17 @@ class CapsuleVoiceTest {
         val player = FakePlayer()
         composeRule.setContent { Box(Modifier.size(360.dp, 640.dp)) { VoiceBand(scene, player) } }
         val band = composeRule.onNodeWithTag("capsule_voice_band")
+        composeRule.onNodeWithTag("capsule_voice_progress", useUnmergedTree = true).assertDoesNotExist()
         band.performClick()
         assertTrue(player.playing)
         band.assertContentDescriptionEquals("pause the voice note")
         composeRule.onNodeWithTag("capsule_voice_pause", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithTag("capsule_voice_progress", useUnmergedTree = true).assertExists()
         band.performClick()
         assertEquals(false, player.playing)
         composeRule.onNodeWithTag("capsule_voice_pause", useUnmergedTree = true).assertDoesNotExist()
+        // Played progress stays visible while paused.
+        composeRule.onNodeWithTag("capsule_voice_progress", useUnmergedTree = true).assertExists()
         band.assertContentDescriptionEquals("listen to the voice note")
     }
 }

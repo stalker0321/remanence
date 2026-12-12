@@ -41,9 +41,14 @@ import dev.hryshyn.remanence.core.model.KeyBundleId
 import dev.hryshyn.remanence.core.model.NormalizedHandle
 import dev.hryshyn.remanence.core.model.UserId
 import dev.hryshyn.remanence.core.recognition.RecognitionProfile
+import dev.hryshyn.remanence.ui.capsule.CapsulePhotoDialog
+import dev.hryshyn.remanence.ui.capsule.CapsulePresentationSource
+import dev.hryshyn.remanence.ui.capsule.CardSound
+import dev.hryshyn.remanence.ui.capsule.PresentationGrantAuthority
 import dev.hryshyn.remanence.ui.capsule.VideoPlayer
 import dev.hryshyn.remanence.ui.capsule.VideoSquare
 import dev.hryshyn.remanence.ui.capsule.VideoSquarePreviewOverlay
+import dev.hryshyn.remanence.ui.capsule.VoiceSound
 import dev.hryshyn.remanence.ui.collage.BranchProvenance
 import dev.hryshyn.remanence.ui.collage.CollageRenderer
 import dev.hryshyn.remanence.ui.collage.FontRegistry
@@ -322,9 +327,53 @@ class VideoSquareUxFixesTest {
         assertTrue(player.paused)
         assertEquals(false, player.sounding)
         tile.assertContentDescriptionEquals("resume the video")
+        // Countdown timer shows remaining seconds (4200 - 1500 = 2700ms -> 0:02).
+        tile.assertTextEquals("0:02")
         tile.performClick()
         assertTrue(player.sounding)
         assertEquals(false, player.paused)
         tile.assertContentDescriptionEquals("pause the video")
+    }
+
+    @Test
+    fun carouselRendersVideoPlayerWithScrubSliderForVideoPosterPage() {
+        val poster = ImageBitmap(16, 16)
+        val photo = ImageBitmap(16, 16)
+        val film = VoiceSound(byteArrayOf(0, 0, 0, 16, 1, 2, 3, 4))
+        composeRule.setContent {
+            MaterialTheme {
+                CapsulePhotoDialog(
+                    photoIds = listOf("p0", "p1"),
+                    images = mapOf("p0" to poster, "p1" to photo),
+                    initialPhotoId = "p0",
+                    validateAccess = {},
+                    onAccessLost = {},
+                    onDismiss = {},
+                    videoPosterId = "p0",
+                    videoDurationMs = 4_200,
+                    videoFilm = film,
+                    cardSound = CardSound(),
+                )
+            }
+        }
+        composeRule.onNodeWithTag("capsule_original_video_0").assertIsDisplayed()
+        composeRule.onNodeWithTag("capsule_carousel_video_slider").assertIsDisplayed()
+        // Closing carousel must NOT wipe the capsule's shared video buffer.
+        assertTrue(film.size > 0)
+    }
+
+    @Test
+    fun presentationGrantRemainingMillisUsesMonotonicClock() {
+        val authority = PresentationGrantAuthority()
+        val owner = UserId(ownerUuid)
+        val grant = authority.issue(
+            ownerUserId = owner,
+            capsuleId = UUID.randomUUID(),
+            source = CapsulePresentationSource.OUTBOX,
+            scanGeneration = 1,
+        )
+        val remaining = authority.remainingMillis(grant.grantId, owner)
+        assertNotNull(remaining)
+        assertTrue("expected positive monotonic remaining lifetime, got $remaining", remaining!! in 1L..600_000L)
     }
 }

@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.ui.collage.CollageRenderer
 import dev.hryshyn.remanence.ui.collage.SongBand
+import kotlinx.coroutines.delay
 import kotlin.math.min
 
 /**
@@ -69,9 +72,10 @@ class VoiceSound(bytes: ByteArray) {
     override fun toString(): String = "VoiceSound(<redacted>)"
 }
 
-/** Plays and pauses one voice note; [playing] drives the band. */
+/** Plays and pauses one voice note; [playing] and [progress] drive the band. */
 interface VoicePlayer {
     val playing: Boolean
+    val progress: Float get() = 0f
 
     fun toggle()
 
@@ -84,12 +88,27 @@ interface VoicePlayer {
  * The platform player over the in-memory sound; prepared on the first press.
  * Starting it claims the card's sound, so the video square goes quiet.
  */
-internal class MediaVoicePlayer(private val sound: VoiceSound, private val card: CardSound = CardSound()) : VoicePlayer {
+internal class MediaVoicePlayer(
+    private val sound: VoiceSound,
+    private val card: CardSound = CardSound(),
+    private val fallbackDurationMs: Int = 0,
+) : VoicePlayer {
     override var playing by mutableStateOf(false)
+        private set
+    override var progress by mutableFloatStateOf(0f)
         private set
 
     private var player: MediaPlayer? = null
     private var prepared = false
+
+    fun tick() {
+        val current = player ?: return
+        if (!prepared || !playing) return
+        val total = runCatching { current.duration }.getOrDefault(0).takeIf { it > 0 } ?: fallbackDurationMs
+        if (total <= 0) return
+        val pos = runCatching { current.currentPosition }.getOrDefault(0).coerceAtLeast(0)
+        progress = (pos.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+    }
 
     override fun toggle() {
         val current = player ?: run {
@@ -119,6 +138,7 @@ internal class MediaVoicePlayer(private val sound: VoiceSound, private val card:
                     runCatching { it.seekTo(0) }
                     card.release(this)
                     playing = false
+                    progress = 0f
                 }
                 created.setOnErrorListener { _, _, _ ->
                     prepared = false
@@ -164,6 +184,7 @@ internal class MediaVoicePlayer(private val sound: VoiceSound, private val card:
         player = null
         prepared = false
         playing = false
+        progress = 0f
     }
 }
 
@@ -172,7 +193,8 @@ internal class MediaVoicePlayer(private val sound: VoiceSound, private val card:
 internal fun rememberVoicePlayer(
     sound: VoiceSound,
     card: CardSound = remember { CardSound() },
-    create: (VoiceSound) -> VoicePlayer = { MediaVoicePlayer(it, card) },
+    durationMs: Int = 0,
+    create: (VoiceSound) -> VoicePlayer = { MediaVoicePlayer(it, card, durationMs) },
 ): VoicePlayer {
     val player = remember(sound) { create(sound) }
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
@@ -186,6 +208,12 @@ internal fun rememberVoicePlayer(
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             player.release()
+        }
+    }
+    LaunchedEffect(player, player.playing) {
+        while (player.playing) {
+            (player as? MediaVoicePlayer)?.tick()
+            delay(60)
         }
     }
     return player
@@ -224,6 +252,44 @@ internal fun VoiceBand(scene: CollageRenderer.Scene, player: VoicePlayer) {
                 }
                 .testTag("capsule_voice_band"),
         ) {
+            if ((player.playing || player.progress > 0f) && band.bars.isNotEmpty()) {
+                val fillGround = if (ground.alpha < 0.99f) Color(scene.paper) else ground
+                val progress = player.progress.coerceIn(0f, 1f)
+                Canvas(
+                    Modifier
+                        .fillMaxSize()
+                        .testTag("capsule_voice_progress"),
+                ) {
+                    val sx = size.width / r.width
+                    val sy = size.height / r.height
+                    val padX = 1.5f * sx
+                    val padY = 1.5f * sy
+                    val minX = band.bars.minOf { it.x - r.x } * sx - padX
+                    val minY = band.bars.minOf { it.y - r.y } * sy - padY
+                    val maxX = band.bars.maxOf { it.x + it.width - r.x } * sx + padX
+                    val maxY = band.bars.maxOf { it.y + it.height - r.y } * sy + padY
+                    drawRect(
+                        color = fillGround,
+                        topLeft = Offset(minX, minY),
+                        size = Size((maxX - minX).coerceAtLeast(0f), (maxY - minY).coerceAtLeast(0f)),
+                    )
+                    val total = band.bars.size
+                    band.bars.forEachIndexed { index, bar ->
+                        val bx = (bar.x - r.x) * sx
+                        val by = (bar.y - r.y) * sy
+                        val bw = bar.width * sx
+                        val bh = bar.height * sy
+                        val filled = (progress * total - index).coerceIn(0f, 1f)
+                        val barColor = ink.copy(alpha = 0.28f + 0.72f * filled)
+                        drawRoundRect(
+                            color = barColor,
+                            topLeft = Offset(bx, by),
+                            size = Size(bw, bh),
+                            cornerRadius = CornerRadius(min(bw, bh) / 2f),
+                        )
+                    }
+                }
+            }
             if (player.playing) {
                 val play = band.play
                 Canvas(

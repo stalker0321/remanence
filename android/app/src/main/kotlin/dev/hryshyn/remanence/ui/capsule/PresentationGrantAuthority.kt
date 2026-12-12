@@ -144,6 +144,20 @@ internal class PresentationGrantAuthority(
             expiresAt
         }
 
+    /** Remaining lifetime measured on the grant manager's own monotonic clock. */
+    fun remainingMillis(grantId: UUID, ownerUserId: UserId): Long? =
+        synchronized(lock) {
+            val binding = active
+            if (binding == null || binding.grantId != grantId) return@synchronized null
+            if (binding.ownerUserId != ownerUserId) {
+                clearActiveLocked()
+                return@synchronized null
+            }
+            val remaining = grants.remainingMillis(grantId)
+            if (remaining == null) clearActiveLocked()
+            remaining
+        }
+
     /** Revokes one grant and closes its incoming material, regardless of why. */
     fun revoke(grantId: UUID): Boolean = synchronized(lock) {
         val binding = active

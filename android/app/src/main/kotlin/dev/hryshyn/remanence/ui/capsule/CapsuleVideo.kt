@@ -373,6 +373,7 @@ internal fun VideoSquare(scene: CollageRenderer.Scene, video: ManifestVideo, pos
                 paused = player.paused,
                 elapsedMs = player.elapsedMs,
                 durationMs = video.durationMs,
+                showMuteHint = !player.sounding && !player.paused,
             )
         }
     }
@@ -408,6 +409,7 @@ internal fun VideoSquarePreviewOverlay(
                 paused = false,
                 elapsedMs = 0,
                 durationMs = durationMs,
+                showMuteHint = false,
             )
         }
     }
@@ -421,8 +423,10 @@ private fun ViewfinderMarks(
     paused: Boolean,
     elapsedMs: Int,
     durationMs: Int,
+    showMuteHint: Boolean = false,
 ) {
     val shade = Shadow(Color(0x73000000), Offset(0f, 1f), 3f)
+    val fontSizeSp = (widthDp * .075f).coerceIn(8f, 14f)
     Canvas(Modifier.size(widthDp.dp, heightDp.dp)) {
         val stroke = 2.2.dp.toPx()
         val inset = size.width * .07f
@@ -443,9 +447,31 @@ private fun ViewfinderMarks(
             drawPath(path, Color.White, style = Stroke(stroke, cap = StrokeCap.Square))
         }
         drawCircle(Color(0xFFFF3B30), radius = size.width * .026f, center = Offset(size.width * .215f, size.height * .14f))
-        if (sounding || paused) {
-            val done = (elapsedMs.toFloat() / durationMs).coerceIn(0f, 1f)
-            drawRect(Color(0xFFFF3B30), Offset(0f, size.height * .975f), Size(size.width * done, size.height * .025f))
+        if (showMuteHint) {
+            // Subtle muted-speaker glyph beside the countdown so the silent loop clearly invites tap-for-sound.
+            val iconSize = (size.width * .075f).coerceIn(9.dp.toPx(), 13.dp.toPx())
+            val mx = size.width * .27f + (fontSizeSp * 2.75f).dp.toPx()
+            val my = size.height * .14f
+            val body = Path().apply {
+                moveTo(mx, my - iconSize * .22f)
+                lineTo(mx + iconSize * .24f, my - iconSize * .22f)
+                lineTo(mx + iconSize * .52f, my - iconSize * .48f)
+                lineTo(mx + iconSize * .52f, my + iconSize * .48f)
+                lineTo(mx + iconSize * .24f, my + iconSize * .22f)
+                lineTo(mx, my + iconSize * .22f)
+                close()
+            }
+            val slashStroke = (iconSize * .13f).coerceAtLeast(1.2.dp.toPx())
+            drawPath(body, Color(0x66000000), style = Stroke(slashStroke + 1.2f))
+            drawPath(body, Color.White)
+            val xStart = Offset(mx + iconSize * .66f, my - iconSize * .28f)
+            val xEnd = Offset(mx + iconSize * 1.08f, my + iconSize * .28f)
+            val xStart2 = Offset(mx + iconSize * 1.08f, my - iconSize * .28f)
+            val xEnd2 = Offset(mx + iconSize * .66f, my + iconSize * .28f)
+            drawLine(Color(0x66000000), xStart, xEnd, strokeWidth = slashStroke + 1.2f, cap = StrokeCap.Round)
+            drawLine(Color(0x66000000), xStart2, xEnd2, strokeWidth = slashStroke + 1.2f, cap = StrokeCap.Round)
+            drawLine(Color.White, xStart, xEnd, strokeWidth = slashStroke, cap = StrokeCap.Round)
+            drawLine(Color.White, xStart2, xEnd2, strokeWidth = slashStroke, cap = StrokeCap.Round)
         }
         if (paused) {
             val cx = size.width / 2f
@@ -461,11 +487,12 @@ private fun ViewfinderMarks(
             drawPath(tri, Color.White)
         }
     }
-    val seconds = (if (sounding || paused) elapsedMs else durationMs) / 1000
+    val shownMs = if (sounding || paused) (durationMs - elapsedMs).coerceAtLeast(0) else durationMs
+    val seconds = shownMs / 1000
     Text(
         text = "%d:%02d".format(seconds / 60, seconds % 60),
         color = Color.White,
-        style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = (widthDp * .075f).coerceIn(8f, 14f).sp, shadow = shade),
+        style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = fontSizeSp.sp, shadow = shade),
         modifier = Modifier.absoluteOffset((widthDp * .27f).dp, (heightDp * .14f - (widthDp * .05f).coerceIn(5f, 9f)).dp),
     )
 }

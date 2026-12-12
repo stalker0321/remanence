@@ -43,14 +43,13 @@ internal class CapsuleExpiryWatch(
             watchedGrantId = grantId
         }
         val newJob = scope.launch {
-            val expiresAt = grants.expiresAtMillis(uuid, owner)
-            if (expiresAt == null) {
+            val remaining = grants.remainingMillis(uuid, owner)
+            if (remaining == null) {
                 // Dead before we even started: nothing may stay presented.
                 if (claimForRevocation(grantId)) onRevoked(grantId)
                 return@launch
             }
-            val remaining = expiresAt - clockMillis()
-            if (remaining > 0) delay(remaining)
+            if (remaining > 0L) delay(remaining)
             // Authoritative re-check after the wake-up: close/consume may have
             // happened meanwhile; only an actually-dead grant revokes.
             val liveOwner = currentOwner()

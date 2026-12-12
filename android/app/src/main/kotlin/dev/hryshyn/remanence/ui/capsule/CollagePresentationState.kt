@@ -305,7 +305,7 @@ internal fun CollagePresentationHost(
                     val musicLabel = state.track?.let { stringResource(R.string.track_open_action, it.title, it.artistDisplay) }
                     // The voice note plays on while the card is turned; it stops when the card closes.
                     val cardSound = remember(state) { CardSound() }
-                    val voicePlayer = status.sound?.let { rememberVoicePlayer(it, cardSound) }
+                    val voicePlayer = status.sound?.let { rememberVoicePlayer(it, cardSound, durationMs = state.voice?.durationMs ?: 0) }
                     val video = state.video
                     val posterSide = video?.let { held -> state.expression.input.photos.firstOrNull { it.contentId == held.posterContentId }?.widthPx }
                     // The player cue is viewer furniture, not authored media.
@@ -367,6 +367,10 @@ internal fun CollagePresentationHost(
                             validateAccess = { check(state.status is CollagePresentationState.Status.Ready); validateExport() },
                             onAccessLost = { originalPhoto = null; state.close(); onClose() },
                             onDismiss = { originalPhoto = null },
+                            videoPosterId = video?.posterContentId,
+                            videoDurationMs = video?.durationMs ?: 0,
+                            videoFilm = status.film,
+                            cardSound = cardSound,
                         )
                     }
                 }

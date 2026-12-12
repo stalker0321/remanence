@@ -69,6 +69,18 @@ class ScanGrantManager(
         return current.grant.expiresAtEpochMillis
     }
 
+    /** Remaining lifetime of [grantId] measured on this manager's own clock, or null if dead/expired. */
+    fun remainingMillis(grantId: UUID): Long? {
+        val current = active ?: return null
+        if (current.grant.grantId != grantId) return null
+        val remaining = current.grant.expiresAtEpochMillis - clockMillis()
+        if (remaining <= 0L) {
+            active = null
+            return null
+        }
+        return remaining
+    }
+
     /** Consumes the grant when its screen is left; later resolves fail. */
     fun consume(grantId: UUID): Boolean {
         val current = active ?: return false

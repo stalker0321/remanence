@@ -6,7 +6,8 @@ import { paintScene, type PaintImage } from './paint'
 import type { HeldSheet } from './memory'
 import type { Scene } from './prepare'
 import { PhotoViewer } from './PhotoViewer'
-import { CardBack, LetterMark } from './CardBack'
+import { CardBack, LetterMark, type BackCopy } from './CardBack'
+import type { Lang } from './postcardStamps'
 import { VoiceBand } from './VoiceBand'
 import { VideoSquare } from './VideoSquare'
 import { Icon } from '../ui/Primitives'
@@ -36,10 +37,13 @@ export function CollageStage({
   onClose,
   ports,
   navigation,
+  lang = 'en',
 }: {
   held: HeldSheet
   t: (key: MessageKey) => string
   onClose: () => void
+  /** The reader's language, for the city names on the back. */
+  lang?: Lang
   ports?: Partial<StagePorts>
   navigation?: {
     index: number | null
@@ -61,8 +65,14 @@ export function CollageStage({
   const restoreFocus = useRef<{ trigger: HTMLButtonElement; owner: HeldSheet } | null>(null)
   const [viewer, setViewer] = useState<{ index: number; owner: HeldSheet } | null>(null)
   // The card turned over to its back; tied to the sheet so another sheet opens on its front.
+  // Every card has a back, with or without a letter.
   const [turnedOwner, setTurnedOwner] = useState<HeldSheet | null>(null)
-  const turned = turnedOwner === held && held.letter !== null
+  const turned = turnedOwner === held
+  const backCopy: BackCopy = {
+    title: t('letterTitle'),
+    from: t('backFrom'),
+    stamp: (name, index, count) => t('backStamp').replace('{name}', name).replace('{index}', String(index)).replace('{count}', String(count)),
+  }
   const [paintState, setPaintState] = useState<PaintState>('loading')
   const [exporting, setExporting] = useState(false)
   const [exportFailed, setExportFailed] = useState(false)
@@ -164,7 +174,9 @@ export function CollageStage({
       if (viewerOpen || event.defaultPrevented) return
       if (event.key === 'Escape') {
         event.preventDefault()
-        onClose()
+        // Like Back on Android: the back turns to the front before the card closes.
+        if (turned) setTurnedOwner(null)
+        else onClose()
         return
       }
       if (event.key !== 'Tab') return
@@ -181,7 +193,7 @@ export function CollageStage({
     }
     document.addEventListener('keydown', onKey, true)
     return () => document.removeEventListener('keydown', onKey, true)
-  }, [viewerOpen, onClose])
+  }, [viewerOpen, onClose, turned])
 
   function openPhoto(index: number, trigger: HTMLButtonElement): void {
     restoreFocus.current = { trigger, owner: held }
@@ -250,16 +262,16 @@ export function CollageStage({
               <VideoSquare scene={held.scene} video={held.video} film={held.film} watch={t('videoWatch')} mute={t('videoMute')} />
             ) : null}
             </div>
-            {held.letter !== null ? (
-              <div className="sheet-back" inert={!turned}>
-                <CardBack scene={held.scene} letter={held.letter} title={t('letterTitle')} frontLabel={t('letterFront')} onTurn={() => setTurnedOwner(null)} />
-              </div>
-            ) : null}
+            <div className="sheet-back" inert={!turned}>
+              <CardBack scene={held.scene} letter={held.letter} stamp={held.backStamp ?? null} lang={lang} copy={backCopy} />
+            </div>
           </div>
         </div>
         <div className="stage-chrome">
           <p className="status" role="status" aria-live="polite">{status}</p>
           <div className="actions">
+            <button type="button" className="quiet card-flip" aria-pressed={turned} data-testid="card-flip"
+              onClick={() => setTurnedOwner(turned ? null : held)}><Icon name="flip" /><span>{t('backFlip')}</span></button>
             <button type="button" className="icon-action" aria-label={t('exportComposition')} title={t('exportComposition')}
               disabled={paintState !== 'ready' || exporting} onClick={() => { void exportSheet() }}><Icon name="download" /></button>
             {held.letter !== null || held.sound !== null || held.film !== null ? (

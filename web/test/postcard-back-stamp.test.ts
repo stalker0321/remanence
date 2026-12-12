@@ -1,0 +1,282 @@
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { layoutCreatorNote } from '../src/collage/creatorNote'
+import { creatorScene, plannerFromTextMeasurer, previewCandidates } from '../src/collage/creatorPreview'
+import { captureFrozenRenderedPlan } from '../src/collage/frozenRenderedPlan'
+import { buildFrozenExpression } from '../src/collage/frozenExpression'
+import { encodeContentManifest } from '../src/collage/manifest'
+import { parseContentManifest } from '../src/collage/wire'
+import { styleById } from '../src/collage/styles'
+import { freezeSelection } from '../src/create/creatorFreeze'
+import { protoBytes } from '../src/protocol/proto'
+import type { ResolvedExpression } from '../src/collage/model'
+import type { TextMeasurer } from '../src/collage/prepare'
+import {
+  BACK_STAMP_FIELD,
+  EMPTY_BACK_STAMP,
+  backStampField,
+  dateIsoValid,
+  encodeBackStamp,
+  parseBackStamp,
+  postmarkDate,
+  todayIso,
+  type PostcardBackStamp,
+} from '../src/collage/postcardBackStamp'
+import {
+  BACK_TEXT,
+  CITIES,
+  NEUTRAL_STAMPS,
+  STAMP_ART,
+  STOCK,
+  backFace,
+  matchCity,
+  nextVariant,
+  paletteFor,
+  placeLine,
+  searchCities,
+  senderHandle,
+  stampsFor,
+  type PaletteId,
+} from '../src/collage/postcardStamps'
+
+const CAPSULE = Uint8Array.from({ length: 16 }, (_value, index) => 0xa0 + index)
+const CANDIDATE = 'cand-1'
+const measurer: TextMeasurer = {
+  measure(request) {
+    return { width: request.text.length * 10, height: request.line, hasVisualOverflow: false }
+  },
+}
+const hexHash = (index: number) => `${(index + 1).toString(16).padStart(2, '0')}`.repeat(32)
+
+/** The manifest suite's fixture: a 3-photo `press` card with a short note. */
+async function expressionFor(note: string | null): Promise<ResolvedExpression> {
+  const source = Array.from({ length: 3 }, (_, index) => ({ contentId: `p${index}`, width: 1000, height: 1000, contentHash: hexHash(index) }))
+  const style = styleById('press')!
+  const view = previewCandidates(
+    { id: 'creator', sender: 'sergio', photos: source, note, music: null },
+    undefined,
+    plannerFromTextMeasurer(measurer, 640, 640, style.note),
+  )[0]!
+  const scene = creatorScene({
+    view, styleId: 'press', senderHandle: 'sergio', noteText: note,
+    photos: new Map(source.map((photo) => [photo.contentId, { width: photo.width, height: photo.height }])),
+    track: null, measurer,
+  })
+  const noteLayout = scene.note
+    ? layoutCreatorNote(scene.note.text,
+      { font: scene.note.family, weight: scene.note.weight, italic: scene.note.italic, size: scene.note.size, line: scene.note.line },
+      scene.note.region,
+      (line) => measurer.measure({ text: line, family: scene.note!.family, size: scene.note!.size, weight: scene.note!.weight,
+        italic: scene.note!.italic, line: scene.note!.line, maxWidth: Number.POSITIVE_INFINITY, maxHeight: Number.POSITIVE_INFINITY, softWrap: false }).width)
+    : null
+  const renderedPlan = captureFrozenRenderedPlan({ scene, noteLayout, branchId: view.branch, styleId: 'press', styleVersion: style.version })
+  const result = freezeSelection({
+    branchId: view.branch, styleId: 'press', styleVersion: style.version, senderHandle: 'sergio',
+    slots: view.slots.map((slot, index) => ({ contentId: slot.photoId, ordinal: index, contentHash: hexHash(index),
+      widthPx: source[index]!.width, heightPx: source[index]!.height, crop: { ...slot.crop } })),
+    note, noteRegion: scene.note ? { ...scene.note.region } : null, noteFits: true, track: null,
+    ownerId: 'owner-1', sessionGeneration: 7, recipient: { userId: 'u-1', keyBundleId: 'b-1', directoryVersion: 'd-1' },
+    renderedKey: 'rk-1', renderedPlan, createdAtMs: 1,
+  })
+  if (!result.ok) throw new Error('freeze failed')
+  const built = await buildFrozenExpression(result.frozen, 17n)
+  if (!built.ok) throw new Error(built.reason)
+  return built.expression
+}
+
+const blobsFor = (expression: ResolvedExpression) =>
+  new Map(expression.input.photos.map((photo, index) => [photo.contentId, Uint8Array.from({ length: 16 }, () => index + 1)]))
+
+async function manifest(backStamp?: PostcardBackStamp | null, letter: string | null = null): Promise<Uint8Array> {
+  const expression = await expressionFor('Probe note text.')
+  const encoded = await encodeContentManifest({ expression, capsuleId: CAPSULE, candidateId: CANDIDATE, blobIdByContentId: blobsFor(expression), letter, backStamp })
+  if (!encoded.ok) throw new Error(`encode failed: ${encoded.reason}`)
+  return encoded.bytes
+}
+
+const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
+const hex = (bytes: Uint8Array) => Buffer.from(bytes).toString('hex')
+
+/**
+ * Golden: this fixture's manifest as the released encoder (before field 11)
+ * wrote it. Absent, null and empty stamps must keep these exact bytes.
+ */
+const GOLDEN_PLAIN_SHA256 = 'cbc84bf0b0030e04c3204892a38561bc3b280b3f8832bd70579b24f798d998b3'
+
+describe('PostcardBackStamp on the wire (ContentManifest field 11)', () => {
+  it('writes zero bytes when nothing was chosen, so the released manifest stays byte-identical', async () => {
+    const plain = await manifest()
+    expect(sha(plain)).toBe(GOLDEN_PLAIN_SHA256)
+    for (const empty of [null, undefined, EMPTY_BACK_STAMP, { ...EMPTY_BACK_STAMP }]) {
+      expect(hex(await manifest(empty))).toBe(hex(plain))
+    }
+    expect(encodeBackStamp(EMPTY_BACK_STAMP)).toBeNull()
+    expect(backStampField(null).length).toBe(0)
+    expect((await parseContentManifest(plain)).backStamp).toBeNull()
+  })
+
+  it('appends exactly one field-11 record after field 10 and reads it back', async () => {
+    const plain = await manifest()
+    const stamp: PostcardBackStamp = { cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 2 }
+    const stamped = await manifest(stamp)
+    const record = backStampField(stamp)
+    expect(BACK_STAMP_FIELD).toBe(11)
+    expect(record[0]).toBe((11 << 3) | 2)
+    // city_id = 1, date_iso = 3, variant = 4; place absent.
+    expect(hex(record)).toBe('5a14' + '0a04' + hex(new TextEncoder().encode('rome')) + '1a0a' + hex(new TextEncoder().encode('2026-06-13')) + '2002')
+    expect(hex(stamped)).toBe(hex(plain) + hex(record))
+    expect((await parseContentManifest(stamped)).backStamp).toEqual(stamp)
+  })
+
+  it('round-trips a custom place, a letter beside it, and omits variant 0', async () => {
+    const stamp: PostcardBackStamp = { cityId: null, place: 'Дача у озера', dateIso: '2026-08-18', variant: 0 }
+    const payload = encodeBackStamp(stamp)!
+    const place = new TextEncoder().encode('Дача у озера')
+    // place = 2 and date_iso = 3 only: no city, no variant record for 0.
+    expect(hex(payload)).toBe('12' + place.length.toString(16).padStart(2, '0') + hex(place) + '1a0a' + hex(new TextEncoder().encode('2026-08-18')))
+    expect(parseBackStamp(payload)).toEqual(stamp)
+    const parsed = await parseContentManifest(await manifest(stamp, 'Long letter text.'))
+    expect(parsed.backStamp).toEqual(stamp)
+    expect(parsed.letter).toBe('Long letter text.')
+    // Only a stamp tap, no place or date: still a record.
+    expect(parseBackStamp(encodeBackStamp({ ...EMPTY_BACK_STAMP, variant: 3 })!)).toEqual({ ...EMPTY_BACK_STAMP, variant: 3 })
+  })
+
+  it('refuses out-of-bounds stamps on encode and fails closed on forged bytes', async () => {
+    const expression = await expressionFor('Probe note text.')
+    const base = { expression, capsuleId: CAPSULE, candidateId: CANDIDATE, blobIdByContentId: blobsFor(expression) }
+    for (const bad of [
+      { cityId: 'Rome', place: null, dateIso: null, variant: 0 },
+      { cityId: null, place: ' padded', dateIso: null, variant: 0 },
+      { cityId: null, place: 'x'.repeat(49), dateIso: null, variant: 0 },
+      { cityId: null, place: 'two\nlines', dateIso: null, variant: 0 },
+      { cityId: null, place: null, dateIso: '2026-02-30', variant: 0 },
+      { cityId: null, place: null, dateIso: '13.06.2026', variant: 0 },
+      { cityId: 'rome', place: null, dateIso: null, variant: 4 },
+    ]) {
+      expect(await encodeContentManifest({ ...base, backStamp: bad })).toMatchObject({ ok: false, reason: 'back-stamp' })
+    }
+    const plain = await manifest()
+    const forge = async (payload: Uint8Array) => parseContentManifest(new Uint8Array([...plain, ...protoBytes(11, payload)]))
+    await expect(forge(new Uint8Array(0))).rejects.toThrow() // an empty record nobody wrote
+    await expect(forge(new Uint8Array([0x20, 0x07]))).rejects.toThrow() // variant 7
+    await expect(forge(new Uint8Array([0x2a, 0x01, 0x41]))).rejects.toThrow() // unknown field 5
+    await expect(forge(new Uint8Array([0x12, 0x02, 0xc3, 0x28]))).rejects.toThrow() // bad UTF-8
+    const twice = new Uint8Array([...plain, ...backStampField({ ...EMPTY_BACK_STAMP, variant: 1 }), ...backStampField({ ...EMPTY_BACK_STAMP, variant: 2 })])
+    await expect(parseContentManifest(twice)).rejects.toThrow()
+  })
+
+  it('validates calendar dates and prints them as the postmark does', () => {
+    expect(dateIsoValid('2028-02-29')).toBe(true)
+    expect(dateIsoValid('2026-02-29')).toBe(false)
+    expect(postmarkDate('2026-06-13')).toBe('13.06.2026')
+    expect(postmarkDate(null)).toBe('')
+    expect(todayIso(new Date(2026, 11, 12, 23, 59))).toBe('2026-12-12')
+  })
+})
+
+describe('bundled city stamps and the V4 fallback', () => {
+  it('ships eight curated cities with three colour stamps each and four neutral prints', () => {
+    expect(CITIES.map((city) => city.id)).toEqual(['rome', 'nijmegen', 'kyoto', 'paris', 'amsterdam', 'kyiv', 'tokyo', 'lisbon'])
+    for (const city of CITIES) {
+      expect(city.stamps.length, city.id).toBeGreaterThanOrEqual(3)
+      expect(city.stamps.length, city.id).toBeLessThanOrEqual(4)
+      for (const stamp of city.stamps) {
+        expect(stamp.layers.length, `${city.id}/${stamp.motif}`).toBeGreaterThan(3)
+        expect(Object.keys(stamp.names).sort()).toEqual(['en', 'ru', 'uk'])
+      }
+    }
+    expect(CITIES.filter((city) => city.engraving).map((city) => city.id)).toEqual(['rome', 'nijmegen', 'kyoto'])
+    expect(NEUTRAL_STAMPS.map((stamp) => stamp.motif)).toEqual(['LAKE', 'COTTAGE', 'SAIL', 'RIVER'])
+  })
+
+  it('is the same file Android reads', () => {
+    const here = readFileSync(resolve(__dirname, '../src/collage/postcardStampArt.json'))
+    const android = readFileSync(resolve(__dirname, '../../android/app/src/main/assets/postcard/stamp_art.json'))
+    expect(sha(android)).toBe(sha(here))
+  })
+
+  it('draws the exact Remanence mark (favicon paths) for the V4 watermark', () => {
+    const favicon = readFileSync(resolve(__dirname, '../public/favicon.svg'), 'utf8')
+    for (const layer of STAMP_ART.mark.layers) expect(favicon).toContain(`d="${layer.d}"`)
+  })
+
+  it('gives Arnhem, custom places and old cards the neutral stamps and the V4 mark, with no city text on it', () => {
+    const arnhem = backFace({ cityId: null, place: 'Arnhem', dateIso: '2026-08-18', variant: 1 }, 'ru')
+    expect(arnhem.city).toBeNull()
+    expect(arnhem.engraving).toBeNull()
+    expect(arnhem.art.motif).toBe('COTTAGE')
+    expect(arnhem.inscription).toBe('ARNHEM')
+    expect(placeLine(arnhem)).toBe('Arnhem · 18.08.2026')
+    expect(matchCity('Arnhem')).toBeNull()
+    const old = backFace(null, 'en')
+    expect(old.engraving).toBeNull()
+    expect(old.art.motif).toBe('LAKE')
+    expect(old.inscription).toBe('REMANENCE')
+    expect(placeLine(old)).toBeNull()
+    // A slug from a newer registry is still a place.
+    expect(backFace({ ...EMPTY_BACK_STAMP, cityId: 'porto' }, 'en').place).toBe('Porto')
+  })
+
+  it('finds curated cities in every language and spelling, and keeps the city name localized', () => {
+    expect(matchCity('Рим')?.id).toBe('rome')
+    expect(matchCity('roma')?.id).toBe('rome')
+    expect(matchCity('Kiev')?.id).toBe('kyiv')
+    expect(matchCity('Київ')?.id).toBe('kyiv')
+    expect(matchCity('lisboa')?.id).toBe('lisbon')
+    expect(searchCities('ky').map((city) => city.id).slice(0, 2)).toEqual(['kyoto', 'kyiv'])
+    expect(searchCities('').length).toBe(CITIES.length)
+    const rome = backFace({ cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 1 }, 'uk')
+    expect(rome.engraving).not.toBeNull()
+    expect(rome.art.motif).toBe('PANTHEON')
+    expect(placeLine(rome)).toBe('Рим · 13.06.2026')
+    expect(rome.inscription).toBe('ROMA')
+    expect(rome.stampLine).toBe('ITALIA · PANTHEON')
+  })
+
+  it('cycles a tapped stamp through its set and wraps', () => {
+    let stamp: PostcardBackStamp = { cityId: 'kyoto', place: null, dateIso: null, variant: 0 }
+    const seen: string[] = []
+    for (let tap = 0; tap < 4; tap++) {
+      seen.push(backFace(stamp, 'en').art.motif)
+      stamp = { ...stamp, variant: nextVariant(stamp) }
+    }
+    expect(seen).toEqual(['INARI', 'YASAKA', 'KINKAKU-JI', 'INARI'])
+    expect(stampsFor(null)).toBe(NEUTRAL_STAMPS)
+    expect(nextVariant(null)).toBe(1)
+    expect(nextVariant({ ...EMPTY_BACK_STAMP, variant: 3 })).toBe(0)
+  })
+
+  it('echoes the front style in a palette whose inks stay legible on white', () => {
+    const argb = (rgb: number) => (0xff000000 | rgb) >>> 0
+    expect(paletteFor([argb(0xfafaf8), argb(0x2e5c9a)])).toBe('blue')
+    expect(paletteFor([argb(0x7b263f), argb(0xffffff)])).toBe('wine')
+    expect(paletteFor([argb(0xc78a31)])).toBe('ochre')
+    expect(paletteFor([argb(0x5f8a6a)])).toBe('sage')
+    expect(paletteFor([argb(0x111111), argb(0xf4f2ec)])).toBe('coal')
+    // Transparent paints never vote.
+    expect(paletteFor([0x002e5c9a, argb(0x222222)])).toBe('coal')
+    const contrast = (a: string, b: string) => {
+      const lum = (value: string) => {
+        const [r, g, b2] = [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b2!
+      }
+      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
+      return (hi! + 0.05) / (lo! + 0.05)
+    }
+    expect(STOCK).toBe('#FAFAF8')
+    expect(contrast(BACK_TEXT, STOCK)).toBeGreaterThan(12)
+    for (const id of Object.keys(STAMP_ART.palettes) as PaletteId[]) {
+      const palette = STAMP_ART.palettes[id]
+      expect(contrast(palette.ink, STOCK), `${id} ink`).toBeGreaterThanOrEqual(7)
+      expect(contrast(palette.accent, STOCK), `${id} accent`).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('reads the handle from the front sender line', () => {
+    expect(senderHandle([{ kind: 'brand', text: 'remanence' }, { kind: 'sender', text: 'From @anna.k' }])).toBe('@anna.k')
+    expect(senderHandle([{ kind: 'brand', text: 'remanence' }])).toBeNull()
+  })
+})

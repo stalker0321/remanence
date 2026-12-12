@@ -292,8 +292,8 @@ async function main(): Promise<void> {
     assert('turned: the saved picture is the 360x640 front', view.getUint32(16) === scene.canvasWidth && view.getUint32(20) === scene.canvasHeight, `${view.getUint32(16)}x${view.getUint32(20)}`)
 
     step = 'turn-back'
-    const turnBack = document.querySelector('.stage button.card-back-turn') as HTMLButtonElement
-    assert('turned: "the front" is offered', turnBack !== null && (turnBack.textContent ?? '').includes(t('letterFront')))
+    const turnBack = document.querySelector('.stage button.card-flip') as HTMLButtonElement
+    assert('turned: "turn over" is offered beside the card', turnBack !== null && (turnBack.textContent ?? '').includes(t('backFlip')))
     turnBack.click()
     await waitFor(() => sides().dataset.turned === undefined, 'card on its front again')
     assert('front again: the front takes input', !front().inert && back()!.inert)

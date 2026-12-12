@@ -102,7 +102,7 @@ try {
       if ((await page.textContent('#stage-letter-status')) !== 'pose:' + side) break
       await page.locator('.stage .card-sides').screenshot({ path: join(outDir, 'stage-letter-' + side + '.png') })
       // Under a real pointer the control keeps the card's own look: the site's button hover must not reach it.
-      const control = '.stage .card-sides ' + (side === 'front' ? 'button.letter-mark' : 'button.card-back-turn')
+      const control = (side === 'front' ? '.stage .card-sides button.letter-mark' : '.stage button.card-flip')
       await page.hover(control)
       await page.waitForTimeout(250)
       report.hover[side] = await page.evaluate((selector) => {

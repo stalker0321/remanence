@@ -466,38 +466,73 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 
 /* The site's button hover paints a panel; over the card it would cover the note. */
 .card-sides button.letter-mark:hover,
-.card-sides button.voice-band:hover,
-.card-sides button.card-back-turn:hover { background: transparent; }
+.card-sides button.voice-band:hover { background: transparent; }
 
+/*
+ * The back: white cardstock (card width = 100cqw, height 177.78cqw). The
+ * stamp and the postmark sit top right; Composition A floats the sender and
+ * the place over a quiet plate, the letter layout scrolls the text under them.
+ */
 .card-back {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   box-sizing: border-box;
-  padding: 8cqw 7cqw 4cqw;
+  isolation: isolate;
 }
-
-.card-back-text {
-  overflow: auto;
-  font-size: 5cqw;
-  line-height: 1.45;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.card-back-frame { position: absolute; inset: 4.65cqw; border: 1px solid; border-radius: .35cqw; pointer-events: none; }
+.card-back-frame span { position: absolute; inset: .72cqw; border: 1px solid; opacity: .5; }
+.card-back-plate { position: absolute; height: auto; pointer-events: none; overflow: visible; }
+.card-back-engraving { width: 65cqw; left: 17.5cqw; top: 68cqw; }
+.card-back-mark { width: 70cqw; left: 15cqw; top: 62cqw; }
+.card-back-stamp,
+.card-sides button.card-back-stamp {
+  position: absolute; right: 9.45cqw; top: 9.45cqw; width: 24.5cqw; z-index: 2;
+  display: block; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  min-width: 0; min-height: 0; filter: drop-shadow(0 .38cqw .48cqw #14203033);
+  transition: filter .2s, transform .15s;
 }
-
-.card-sides button.card-back-turn {
-  justify-self: end;
-  margin-top: 3cqw;
-  padding: 1cqw 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  font: italic 400 3.6cqw/1.2 StudySerif, serif;
-  gap: 1cqw;
-  min-height: 0;
-  cursor: pointer;
+.card-sides button.card-back-stamp { cursor: pointer; }
+.card-sides button.card-back-stamp:hover { background: transparent; filter: drop-shadow(0 .55cqw .8cqw #141f3244); transform: translateY(-.55cqw); }
+.card-sides button.card-back-stamp:active { transform: scale(.965); }
+.card-back-stamp svg, .card-back-post svg { display: block; width: 100%; height: auto; pointer-events: none; }
+.card-back-post,
+.card-sides button.card-back-post {
+  position: absolute; left: 10.2cqw; width: 64cqw; top: 11.2cqw; z-index: 3;
+  display: block; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  min-width: 0; min-height: 0; mix-blend-mode: multiply; opacity: .87; pointer-events: none;
 }
+/* Only the round cancel is the button: the waves print over the stamp, which stays tappable. */
+.card-sides button.card-back-post { width: 23.2cqw; height: 23.2cqw; border-radius: 50%; overflow: visible; pointer-events: auto; cursor: pointer; }
+.card-sides button.card-back-post svg { width: 64cqw; }
+.card-sides button.card-back-post:hover { background: transparent; }
+.card-back-form { position: absolute; left: 11cqw; right: 11cqw; top: 84cqw; z-index: 1; }
+.card-back-field {
+  display: flex; align-items: baseline; gap: 3cqw; height: 15cqw; position: relative; margin: 0;
+  font: italic 400 7.25cqw/1 StudySerif, serif; padding-top: 4.45cqw; white-space: nowrap; box-sizing: border-box;
+}
+.card-back-field span { overflow: hidden; text-overflow: ellipsis; }
+.card-back-field::after { content: ""; height: .22cqw; position: absolute; bottom: 0; left: 0; right: 0; background: var(--rule); }
+.card-back-field small, .card-back-sender small {
+  flex: 0 0 8.25cqw; font: 400 2.85cqw/1 StudySans, sans-serif; letter-spacing: .15em; text-transform: uppercase;
+}
+.card-back-where { font: 400 5.15cqw/1 StudySerif, serif; letter-spacing: .017em; align-items: center; padding-top: 1.2cqw; }
+.card-back-where::before { content: ""; width: 8.25cqw; flex: none; }
+.card-back[data-layout="letter"] .card-back-text {
+  position: absolute; left: 11cqw; right: 11cqw; top: 44cqw; bottom: 34cqw;
+  overflow: auto; font-size: 5cqw; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.card-back-sender {
+  position: absolute; left: 11cqw; right: 11cqw; bottom: 19cqw; margin: 0;
+  display: flex; align-items: baseline; gap: 3cqw; font: italic 400 5.4cqw/1 StudySerif, serif; white-space: nowrap; overflow: hidden;
+}
+.card-back-imprint {
+  position: absolute; bottom: 9.7cqw; left: 0; right: 0; text-align: center;
+  text-indent: .49em; letter-spacing: .49em; font: 400 2.86cqw/1 StudySerif, serif; text-shadow: 0 .2cqw 0 white;
+}
+/* Quiet chrome outside the card: turn it over. */
+.card-flip { display: inline-flex; align-items: center; gap: .4rem; }
 
 .viewer {
   position: fixed;

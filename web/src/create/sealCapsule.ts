@@ -1,4 +1,5 @@
 import { unb64 } from '../../../server/src/remanence/recovery/web/crypto.mjs'
+import type { PostcardBackStamp } from '../collage/postcardBackStamp'
 import type { MemoryKeys } from '../auth/memoryKeys'
 import { jpegSize } from '../collage/jpeg'
 import { buildFrozenExpression } from '../collage/frozenExpression'
@@ -61,6 +62,8 @@ export interface SealCapsuleInput {
   placeLabel: string | null
   /** Long note read beside the sheet, or null. */
   letter?: string | null
+  /** Place, date and stamp for the white back (manifest field 11); null writes nothing. */
+  backStamp?: PostcardBackStamp | null
   /** The recorded voice note's MP4, required exactly when the freeze carries a voice note. */
   voice?: Uint8Array | null
   /** The video square's MP4, required exactly when the freeze carries a video. */
@@ -334,7 +337,7 @@ export async function sealCapsule(input: SealCapsuleInput): Promise<SealedCapsul
       : { blobId: uuidToBytes(videoBlobId), durationMs: frozenVideo.durationMs, size: frozenVideo.size, posterContentId: frozenVideo.posterContentId }
     const content = await encodeContentManifest({
       expression: built.expression, capsuleId: capsuleBytes, candidateId, blobIdByContentId,
-      track: ownedFreeze.track, letter: input.letter ?? null, voice: manifestVoice, video: manifestVideo,
+      track: ownedFreeze.track, letter: input.letter ?? null, backStamp: input.backStamp ?? null, voice: manifestVoice, video: manifestVideo,
     })
     if (content.ok) owned.push(content.bytes) // own before the post-await fence/validation
     fresh()

@@ -296,9 +296,9 @@ async function main(): Promise<void> {
     await waitFor(() => painted() && mark() !== null, 'repainted after the crop')
     mark()!.click()
     await waitFor(turned, 'preview turned a third time')
-    ;(document.querySelector('.creator-sides button.card-back-turn') as HTMLButtonElement).click()
-    await waitFor(() => !turned(), '"the front" turns it back')
-    assert('"the front" turns the preview back', !turned() && mark() !== null)
+    ;(document.querySelector('button.card-flip') as HTMLButtonElement).click()
+    await waitFor(() => !turned(), '"turn over" turns it back')
+    assert('"turn over" turns the preview back', !turned() && mark() !== null)
 
     step = 'text-changes'
     mark()!.click()

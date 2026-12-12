@@ -16,6 +16,9 @@ import type { ArtworkRef } from './model'
 import { bytesToHex } from '../protocol/bytes'
 import { paintScene, type PaintImage } from './paint'
 import { CardBack, LetterMark } from './CardBack'
+import { PlaceDateEditor, type PlaceDateCopy } from './PlaceDateEditor'
+import { nextVariant } from './postcardStamps'
+import { EMPTY_BACK_STAMP, type PostcardBackStamp } from './postcardBackStamp'
 import type { Scene, TextMeasurer } from './prepare'
 import { styleById } from './styles'
 import type { SessionStore } from '../session/session'
@@ -67,6 +70,10 @@ export interface CreatorComposerProps {
   onFrozenChange?: (frozen: CreatorFreeze | null) => void
   /** Optional journey label; choosing still captures the exact rendered plan. */
   chooseLabel?: string
+  /** Place, date and stamp on the white back; never part of the sealed front or its freeze. */
+  backStamp?: PostcardBackStamp | null
+  /** The sender tapped the stamp or set the place and date; null clears them. */
+  onBackStampChange?: (stamp: PostcardBackStamp | null) => void
 }
 
 interface Copy {
@@ -92,7 +99,12 @@ interface Copy {
   noFit: string
   letterMark: string
   letterTitle: string
-  letterFront: string
+  flip: string
+  backPlace: string
+  backFrom: string
+  stamp: (name: string, index: number, count: number) => string
+  postmark: string
+  placeDate: PlaceDateCopy
   notReady: string
   locked: string
   empty: string
@@ -126,7 +138,24 @@ const copy: Record<CreatorLang, Copy> = {
     noFit: 'No layout fits these words and photos. Shorten the note or change the photos.',
     letterMark: 'continued on the back',
     letterTitle: 'the back of the postcard',
-    letterFront: 'the front',
+    flip: 'turn over',
+    backPlace: 'back: place & date',
+    backFrom: 'from',
+    stamp: (name, index, count) => `Stamp “${name}”, ${index} of ${count}. Tap to change`,
+    postmark: 'Change place and date',
+    placeDate: {
+      title: 'place and date',
+      place: 'city or your own place',
+      placeHint: 'for example, Rome',
+      suggestions: 'cities with their own stamps',
+      ownPlace: (place) => `“${place}” goes on the postmark as your own place`,
+      date: 'date',
+      today: 'today',
+      pickDate: 'choose a date',
+      reset: 'reset',
+      done: 'done',
+      cancel: 'cancel',
+    },
     notReady: 'Wait for the preview before choosing this layout.',
     locked: 'Locked — preview cleared.',
     empty: 'Add 3–5 photos to compose.',
@@ -157,7 +186,24 @@ const copy: Record<CreatorLang, Copy> = {
     noFit: 'Ни один вариант не вмещает этот текст и фото. Сократите заметку или поменяйте фото.',
     letterMark: 'продолжение на обороте',
     letterTitle: 'оборот открытки',
-    letterFront: 'лицевая сторона',
+    flip: 'перевернуть',
+    backPlace: 'оборот: дата и место',
+    backFrom: 'от',
+    stamp: (name, index, count) => `Марка «${name}», ${index} из ${count}. Нажмите, чтобы сменить`,
+    postmark: 'Изменить место и дату',
+    placeDate: {
+      title: 'место и дата',
+      place: 'город или своё место',
+      placeHint: 'например, Рим',
+      suggestions: 'города со своими марками',
+      ownPlace: (place) => `«${place}» попадёт на штемпель как ваше место`,
+      date: 'дата',
+      today: 'сегодня',
+      pickDate: 'выбрать дату',
+      reset: 'сбросить',
+      done: 'готово',
+      cancel: 'отмена',
+    },
     notReady: 'Дождитесь предпросмотра, прежде чем выбирать композицию.',
     locked: 'Заблокировано — предпросмотр очищен.',
     empty: 'Добавьте 3–5 фото для композиции.',
@@ -188,7 +234,24 @@ const copy: Record<CreatorLang, Copy> = {
     noFit: 'Жоден варіант не вміщує цей текст і фото. Скоротіть нотатку або змініть фото.',
     letterMark: 'продовження на звороті',
     letterTitle: 'зворот листівки',
-    letterFront: 'лицьовий бік',
+    flip: 'перевернути',
+    backPlace: 'зворот: дата й місце',
+    backFrom: 'від',
+    stamp: (name, index, count) => `Марка «${name}», ${index} з ${count}. Натисніть, щоб змінити`,
+    postmark: 'Змінити місце й дату',
+    placeDate: {
+      title: 'місце й дата',
+      place: 'місто або своє місце',
+      placeHint: 'наприклад, Рим',
+      suggestions: 'міста з власними марками',
+      ownPlace: (place) => `«${place}» потрапить на штемпель як ваше місце`,
+      date: 'дата',
+      today: 'сьогодні',
+      pickDate: 'вибрати дату',
+      reset: 'скинути',
+      done: 'готово',
+      cancel: 'скасувати',
+    },
     notReady: 'Дочекайтеся попереднього перегляду, перш ніж вибирати композицію.',
     locked: 'Заблоковано — попередній перегляд очищено.',
     empty: 'Додайте 3–5 фото для композиції.',
@@ -485,6 +548,9 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
   useEffect(() => {
     setTurned(false)
   }, [planIndex, activeSlot, transforms, hasLetter])
+  const [editing, setEditing] = useState(false)
+  const showBack = turned && paintedScene !== null
+  const changeStamp = (stamp: PostcardBackStamp | null): void => { props.onBackStampChange?.(stamp) }
 
   // Preview paint: real scene → real paint, fully synchronous after
   // the fonts gate. A painted `ready` for the current inputs arms the
@@ -766,17 +832,33 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       <p className="creator-branch visually-hidden" aria-hidden="true" data-testid="creator-branch">
         {t.branch(view.branch)}
       </p>
-      <div className="card-sides creator-sides" data-turned={turned && props.letter ? 'true' : undefined}>
-        <div className="sheet-front" inert={turned && !!props.letter}>
+      <div className="card-sides creator-sides" data-turned={showBack ? 'true' : undefined}>
+        <div className="sheet-front" inert={showBack}>
           <canvas ref={canvasRef} data-testid="creator-canvas" role="img" aria-label={t.preview} width={360} height={640} />
           {props.letter && paintedScene !== null ? <LetterMark scene={paintedScene} label={t.letterMark} onTurn={() => setTurned(true)} /> : null}
         </div>
-        {props.letter && paintedScene !== null ? (
-          <div className="sheet-back" inert={!turned}>
-            <CardBack scene={paintedScene} letter={props.letter} title={t.letterTitle} frontLabel={t.letterFront} onTurn={() => setTurned(false)} />
+        {paintedScene !== null ? (
+          <div className="sheet-back" inert={!showBack}>
+            <CardBack scene={paintedScene} letter={props.letter ?? null} stamp={props.backStamp ?? null} lang={props.lang}
+              copy={{ title: t.letterTitle, from: t.backFrom, stamp: t.stamp, postmark: t.postmark }}
+              onStampTap={() => changeStamp({ ...(props.backStamp ?? EMPTY_BACK_STAMP), variant: nextVariant(props.backStamp) })}
+              onPostmarkTap={() => setEditing(true)} />
           </div>
         ) : null}
       </div>
+      {paintedScene !== null ? (
+        <div className="creator-back-row">
+          <button type="button" className="quiet card-flip" aria-pressed={showBack} data-testid="creator-flip"
+            onClick={() => setTurned((value) => !value)}>{t.flip}</button>
+          <button type="button" className="quiet creator-back-place" data-testid="creator-back-place" aria-haspopup="dialog"
+            onClick={() => setEditing(true)}>{t.backPlace}</button>
+        </div>
+      ) : null}
+      {editing ? (
+        <PlaceDateEditor stamp={props.backStamp ?? null} lang={props.lang} copy={t.placeDate}
+          onCancel={() => setEditing(false)}
+          onDone={(stamp) => { changeStamp(stamp); setEditing(false); setTurned(true) }} />
+      ) : null}
       </div>
       <div className="creator-controls">
       <details className="creator-adjust">

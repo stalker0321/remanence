@@ -16,6 +16,7 @@ import {
 import type { TrackWords } from './prepare'
 import { VOICE_PEAKS } from './songBand'
 import { equalBytes } from './styles'
+import { BACK_STAMP_FIELD, parseBackStamp, type PostcardBackStamp } from './postcardBackStamp'
 
 const MAX_BYTES = 65536
 /** Inclusive UTF-8 bound of the long note, shared with Android `CapsuleLetter`. */
@@ -49,6 +50,8 @@ export interface ParsedManifest {
   voice: ManifestVoice | null
   /** The video square over one photo's tile (field 10, ADR-021), or null. */
   video: ManifestVideo | null
+  /** Place, date and stamp on the white back (field 11), or null when the sender chose none. */
+  backStamp: PostcardBackStamp | null
 }
 
 /** A voice note: its MEDIA blob, length and the bars the sender measured. */
@@ -91,7 +94,7 @@ interface Part {
  * and 3 (GENEX04) are refused before a scene exists.
  */
 export async function parseContentManifest(bytes: Uint8Array): Promise<ParsedManifest> {
-  const root = readParts(bytes, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [3])
+  const root = readParts(bytes, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, BACK_STAMP_FIELD], [3])
   if (root.some((part) => part.field === 5)) throw new ProtocolError('INVALID_PROTO')
   const version = requiredNumber(root, 1)
   if (version === 1) throw new CollageError('UNSUPPORTED')
@@ -121,6 +124,8 @@ export async function parseContentManifest(bytes: Uint8Array): Promise<ParsedMan
   const videoPart = optional(root, 10)
   const video = videoPart ? parseVideo(asBytes(videoPart)) : null
   if (video !== null && voice !== null && equalBytes(video.blobId, voice.blobId)) throw new ProtocolError('INVALID_ENCODING')
+  const stampPart = optional(root, BACK_STAMP_FIELD)
+  const backStamp = stampPart ? parseBackStamp(asBytes(stampPart)) : null
   const expressionPart = optional(root, 6)
   if (!expressionPart) throw new ProtocolError('INVALID_ENCODING')
   const parsed = parseExpression(asBytes(expressionPart), photos, note)
@@ -143,6 +148,7 @@ export async function parseContentManifest(bytes: Uint8Array): Promise<ParsedMan
     letter,
     voice,
     video,
+    backStamp,
   }
 }
 

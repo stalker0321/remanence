@@ -20,6 +20,7 @@
  * exact frozen selection + supplied epoch.
  */
 import { bytesToHex } from '../protocol/bytes'
+import { backStampEmpty, type PostcardBackStamp } from '../collage/postcardBackStamp'
 import type { ApiTransport, ByteTransport, UploadTransport } from '../auth/http'
 import { AuthError } from '../auth/errors'
 import type { MemoryKeys } from '../auth/memoryKeys'
@@ -60,6 +61,8 @@ export interface SendVisit {
   noteText: string
   /** The long note as typed; empty when there is none. */
   letterText?: string
+  /** Place, date and stamp chosen for the white back; null when none was chosen. */
+  backStamp?: PostcardBackStamp | null
   /** Id of the chosen song, or null; must be the song the freeze sealed. */
   trackId: string | null
   /** The recorded voice note's MP4, or null; must be the one the freeze sealed. */
@@ -122,6 +125,7 @@ function visitCurrent(visit: SendVisit, ports: SendPortsFull): boolean {
   if (photoSignature(ports.photosCurrent()) !== photoSignature(visit.photos)) return false
   if (ports.noteTextCurrent() !== visit.noteText) return false
   if ((ports.letterTextCurrent?.() ?? '') !== (visit.letterText ?? '')) return false
+  if (ports.backStampCurrent && !sameBackStamp(ports.backStampCurrent(), visit.backStamp ?? null)) return false
   if (ports.trackIdCurrent() !== visit.trackId) return false
   if ((ports.voiceCurrent?.() ?? null) !== (visit.voice ?? null)) return false
   if ((ports.videoCurrent?.() ?? null) !== (visit.video ?? null)) return false
@@ -142,6 +146,8 @@ export interface SendCurrentAccessors {
   photosCurrent(): readonly DraftPhoto[]
   noteTextCurrent(): string
   letterTextCurrent?(): string
+  /** The place, date and stamp on the back as the sender left them. */
+  backStampCurrent?(): PostcardBackStamp | null
   trackIdCurrent(): string | null
   /** The recorded voice note's bytes (the same array while it is unchanged), or null. */
   voiceCurrent?(): Uint8Array | null
@@ -251,6 +257,7 @@ export async function runSendAttempt(
       frontFingerprint: visit.fingerprint.wire,
       placeLabel: null,
       letter: visit.letterText && visit.letterText.trim() !== '' ? visit.letterText : null,
+      backStamp: visit.backStamp ?? null,
       voice: visit.voice ?? null,
       video: visit.video ?? null,
     })
@@ -362,4 +369,9 @@ export class SendAttemptController {
     this.onPhase('terminal')
     return outcome
   }
+}
+
+function sameBackStamp(a: PostcardBackStamp | null, b: PostcardBackStamp | null): boolean {
+  if (backStampEmpty(a) && backStampEmpty(b)) return true
+  return a !== null && b !== null && a.cityId === b.cityId && a.place === b.place && a.dateIso === b.dateIso && a.variant === b.variant
 }

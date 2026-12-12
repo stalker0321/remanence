@@ -5,6 +5,7 @@ import { projectionHash } from './codec'
 import { CollageError } from './errors'
 import type { TrackSnapshot } from '../create/music'
 import { VOICE_PEAKS } from './songBand'
+import { backStampEmpty, backStampField, backStampValid, type PostcardBackStamp } from './postcardBackStamp'
 import { letterValid, VIDEO_MAX_MS, VIDEO_MAX_SIZE, VIDEO_MIN_SIZE, VOICE_MAX_MS } from './wire'
 import {
   EXPRESSION_CONTRACT_V4,
@@ -52,6 +53,8 @@ export interface ContentManifestInput {
   voice?: ManifestVoiceInput | null
   /** The video square (root field 10); its poster is one of the expression's photos. */
   video?: ManifestVideoInput | null
+  /** Place, date and stamp on the white back (root field 11); nothing is written when empty. */
+  backStamp?: PostcardBackStamp | null
 }
 
 /** The video square's VIDEO blob, length, square size and the photo holding its first frame. */
@@ -75,6 +78,7 @@ export type ContentManifestRefusal =
   | 'music'
   | 'letter'
   | 'video'
+  | 'back-stamp'
   | 'expression-invalid'
   | 'capsule-id'
   | 'candidate-id'
@@ -343,6 +347,8 @@ export async function encodeContentManifest(input: ContentManifestInput): Promis
   }
   const video = input.video ?? null
   if (video !== null && !videoValid(video, expression)) return refuse('video', 'video square is invalid')
+  const backStamp = backStampEmpty(input.backStamp) ? null : { ...input.backStamp! }
+  if (backStamp !== null && !backStampValid(backStamp)) return refuse('back-stamp', 'place, date or stamp is invalid')
   // Manifest contract limits first (existing Android bounds), so a bad
   // dimension/note reports its own typed reason rather than a generic one.
   if (!(capsuleId instanceof Uint8Array) || capsuleId.length !== BLOB_ID_BYTES) return refuse('capsule-id', 'capsuleId must be a 16-byte array')
@@ -434,6 +440,8 @@ export async function encodeContentManifest(input: ContentManifestInput): Promis
     if (letter !== null) chunks.push(protoBytes(8, utf8(letter)))
     if (snapshotVoice !== null) chunks.push(protoBytes(9, voiceMessage(snapshotVoice)))
     if (snapshotVideo !== null) chunks.push(protoBytes(10, videoMessage(snapshotVideo)))
+    // Field 11 only when the sender chose a place, a date or a stamp: zero bytes otherwise.
+    if (backStamp !== null) chunks.push(backStampField(backStamp))
     const bytes = concat(chunks)
     // Explicit plaintext-output bound: the existing parser's `MAX_BYTES` (and
     // the manifest contract) cap the FINAL manifest at 65536. The projection

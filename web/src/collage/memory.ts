@@ -4,6 +4,7 @@ import type { PublicSession } from '../session/session'
 import { CollageError } from './errors'
 import type { OpenedPostcard } from './open'
 import type { Scene } from './prepare'
+import type { PostcardBackStamp } from './postcardBackStamp'
 import type { ManifestVideo, ManifestVoice } from './wire'
 
 export interface UrlPort {
@@ -16,6 +17,8 @@ export interface HeldSheet {
   photos: ReadonlyMap<string, string>
   artwork: string | null
   letter: string | null
+  /** Place, date and stamp on the white back; null draws the plain back. */
+  backStamp?: PostcardBackStamp | null
   /** The voice note's length and peaks (drawn in the band). */
   voice: ManifestVoice | null
   /** The voice note's sound as an object URL, revoked with the sheet. */
@@ -90,7 +93,7 @@ export class PresentationMemory {
         film = this.urls.create(copy, 'video/mp4')
         this.#urls.push(film)
       }
-      const held = { scene: opened.scene, photos, artwork, letter: opened.letter, voice: opened.voice, sound, video: opened.video, film }
+      const held = { scene: opened.scene, photos, artwork, letter: opened.letter, backStamp: opened.backStamp ?? null, voice: opened.voice, sound, video: opened.video, film }
       this.#sheet = held
       this.#emit()
       return held

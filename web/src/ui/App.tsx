@@ -56,6 +56,7 @@ import { browserPhotoCodec } from '../create/browserPhoto'
 import { PhotoIntake, PhotoNormalizer, type PhotoCodec, type IntakeFence, type IntakeOutcome } from '../create/normalize'
 import { PhotoIntakeActivity } from '../create/intakeActivity'
 import { splitLetter, type LetterSplit } from '../create/letter'
+import type { PostcardBackStamp } from '../collage/postcardBackStamp'
 import { MUSIC_QUERY_MAX_CODE_POINTS, MUSIC_SEARCH_DEBOUNCE_MS, musicLine, MusicDraft, searchMusic, trackSnapshotOf } from '../create/music'
 import type { NoteDraft } from '../create/note'
 import { CREATOR_MEDIA_MAX, type PhotoDraft } from '../create/photos'
@@ -290,7 +291,7 @@ export function App({
     </div>
     {presenting && held ? (
       <Suspense fallback={null}>
-        <CollageStage held={held} t={t} onClose={() => navigation.closeSheet()} navigation={{
+        <CollageStage held={held} t={t} lang={view.language} onClose={() => navigation.closeSheet()} navigation={{
           index: layers?.owner === held ? layers.index : null,
           open: (index) => navigation.openPhoto(index),
           select: (index) => navigation.selectPhoto(index),
@@ -738,6 +739,10 @@ export function Create({
   const intakeActivity = useRef(new PhotoIntakeActivity())
   const imageBridge = useRef<CreatorImageBridge | null>(null)
   const frozenRef = useRef<CreatorFreeze | null>(null)
+  // Place, date and stamp for the white back; outside the freeze, read at Send.
+  const [backStamp, setBackStamp] = useState<PostcardBackStamp | null>(null)
+  const backStampRef = useRef<PostcardBackStamp | null>(null)
+  backStampRef.current = backStamp
   const [creatorImages, setCreatorImages] = useState<CreatorComposerPhoto[] | null>(null)
   const [creatorImageState, setCreatorImageState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const measurer = useMemo(() => canvasTextMeasurer(document), [])
@@ -894,6 +899,7 @@ export function Create({
     photosCurrent: () => photos.photos(),
     noteTextCurrent: () => sides(note.accepted()).front,
     letterTextCurrent: () => sides(note.accepted()).letter ?? '',
+    backStampCurrent: () => backStampRef.current,
     trackIdCurrent: () => (soundKindRef.current === 'song' ? music.selected()?.id ?? null : null),
     voiceCurrent: () => (soundKindRef.current === 'voice' ? voiceRef.current?.bytes ?? null : null),
     videoCurrent: () => videoRef.current?.bytes ?? null,
@@ -1179,6 +1185,7 @@ export function Create({
     setSoundTab('song')
     forgetPhotos()
     frozenRef.current = null
+    setBackStamp(null)
     // A new visit: the terminal controller, capsule id and epoch belong to the sent postcard.
     sendControllerRef.current = null
     capsuleIdRef.current = crypto.randomUUID()
@@ -1252,6 +1259,7 @@ export function Create({
       photos: photos.photos().slice(),
       noteText: acceptedNote,
       letterText: acceptedSides.letter ?? '',
+      backStamp: backStampRef.current,
       trackId: selectedMusic?.id ?? null,
       voice: soundKind === 'voice' ? voiceRef.current?.bytes ?? null : null,
       video: videoRef.current?.bytes ?? null,
@@ -1648,6 +1656,8 @@ export function Create({
                   measurer={measurer}
                   analyze
                   chooseLabel={t('createContinuePostcard')}
+                  backStamp={backStamp}
+                  onBackStampChange={(next) => { invalidateSend(); setBackStamp(next) }}
                   onFrozenChange={(frozen) => {
                     frozenRef.current = frozen
                     // Freeze readiness is owned by the child composer; make it

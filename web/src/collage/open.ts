@@ -1,4 +1,5 @@
 import type { MemoryKeys } from '../auth/memoryKeys'
+import type { PostcardBackStamp } from './postcardBackStamp'
 import type { KeyCapabilities } from '../crypto/keyOwner'
 import { fieldBytes, fieldNumber, readMessage } from '../protocol/proto'
 import { arrayBuffer, bytesToHex } from '../protocol/bytes'
@@ -40,6 +41,8 @@ export interface OpenedPostcard {
   artwork: Uint8Array | null
   /** Long note read beside the sheet, or null. */
   letter: string | null
+  /** Place, date and stamp on the white back, or null for the plain back. */
+  backStamp?: PostcardBackStamp | null
   /** The voice note in the band. */
   voice: ManifestVoice | null
   /** The voice note's decrypted MP4, played when the receiver presses the band. */
@@ -199,6 +202,7 @@ export async function openGrantedPostcard(
       photos: kept,
       artwork: cover && held ? held.bytes.slice() : null,
       letter: manifest.letter,
+      backStamp: manifest.backStamp,
       voice: manifest.voice,
       sound: sound ? sound.slice() : null,
       video: manifest.video,

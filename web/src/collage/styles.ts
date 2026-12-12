@@ -46,15 +46,17 @@ export interface Wordmark {
 
 export const CHARACTER_VERSION = 'character-1'
 
-/** The postcard packs' styles (grammars 28–37), Android `PACK1_VERSION` / `PACK2_VERSION`. */
+/** The postcard packs' styles (grammars 28–42), Android `PACK1_VERSION` / `PACK2_VERSION` / `PACK3_VERSION`. */
 export const PACK1_VERSION = 'postcards-1-v1'
 export const PACK2_VERSION = 'postcards-2-v1'
+export const PACK3_VERSION = 'postcards-3-v1'
+const PACK_VERSIONS = new Set([PACK1_VERSION, PACK2_VERSION, PACK3_VERSION])
 
 /**
- * Android `PostcardPacks.enabled` (debug builds): receivers open the pack
- * styles now; senders get them once they are offered.
+ * Android `PostcardPacks.enabled`: the three packs are live, so senders get
+ * their styles alongside the frozen families.
  */
-export const POSTCARD_PACKS_OFFERED = false
+export const POSTCARD_PACKS_OFFERED = true
 
 /**
  * Android `StyleRegistry.CHARACTER_STYLES_OFFERED`: receivers open character
@@ -85,7 +87,7 @@ export function styleIds(): string[] {
 
 /** Old receivers cannot open a style they lack, so new styles stay hidden from senders until offered. */
 export function offeredToSenders(style: CollageStyle, characterOffered = CHARACTER_STYLES_OFFERED, packsOffered = POSTCARD_PACKS_OFFERED): boolean {
-  if (style.version === PACK1_VERSION || style.version === PACK2_VERSION) return packsOffered
+  if (PACK_VERSIONS.has(style.version)) return packsOffered
   if (style.version === CHARACTER_VERSION) return characterOffered
   if (REPLACED_BY_CHARACTER.has(style.id)) return !characterOffered
   return true

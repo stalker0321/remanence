@@ -31,7 +31,7 @@ import { markLine, MUSIC_COVER_MODES_V4, type ArtworkRef } from './model'
 import { packEligible, packPlans } from './postcardPacks'
 import { mountRect } from './mount'
 import { layoutCreatorNote, wrapNoteLines, type CreatorNoteFace, type CreatorNoteLayout } from './creatorNote'
-import { brandDisplay, markFitTracking, offeredToSenders, opaqueColor, roleTextType, styleById, styleIds, type CollageStyle, type Wordmark } from './styles'
+import { brandDisplay, markFitTracking, offeredToSenders, opaqueColor, POSTCARD_PACKS_OFFERED, roleTextType, styleById, styleIds, type CollageStyle, type Wordmark } from './styles'
 import type { Scene } from './prepare'
 import { solveCropDetailed, type CollageAnalysis } from './analysis/cropSolver'
 import { assign, assignmentOk, hasProminentFace, isObjectPhoto, matrixCell } from './analysis/resolve'
@@ -600,7 +600,7 @@ export interface ChoicesInput {
   styleIds?: readonly string[]
   /** Offers the character styles (tests, review); `CHARACTER_STYLES_OFFERED` otherwise. */
   characterOffered?: boolean
-  /** Offers the postcard packs, grammars 28–37 (tests, review); `POSTCARD_PACKS_OFFERED` otherwise. */
+  /** Offers the postcard packs, grammars 28–42 (tests, review); `POSTCARD_PACKS_OFFERED` otherwise. */
   packsOffered?: boolean
   /**
    * The photos' analyses (faces, objects, fields), keyed by content id. With
@@ -666,7 +666,7 @@ export function creatorChoices(input: ChoicesInput): CreatorCandidateView[] {
   const buckets: Array<[number, string[]]> = []
   // Applicable postcard-pack layouts come first (Android's producer order); each
   // has one layout, so the cap grows by their number and the rest is unchanged.
-  const packs = input.packsOffered === true ? packEligible(d, poster) : []
+  const packs = (input.packsOffered ?? POSTCARD_PACKS_OFFERED) ? packEligible(d, poster) : []
   for (const gid of [...packs, ...ACTIVE_GRAMMAR_IDS]) {
     const g = packs.includes(gid) ? null : grammarDef(gid)
     if (g !== null && !applicability(d, g).ok) continue

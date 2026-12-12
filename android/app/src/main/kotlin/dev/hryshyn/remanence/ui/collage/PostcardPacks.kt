@@ -1,6 +1,5 @@
 package dev.hryshyn.remanence.ui.collage
 
-import dev.hryshyn.remanence.BuildConfig
 import dev.hryshyn.remanence.ui.collage.FrozenGrammarPlans.Decor
 import dev.hryshyn.remanence.ui.collage.FrozenGrammarPlans.GrammarDef
 import dev.hryshyn.remanence.ui.collage.FrozenGrammarPlans.Input
@@ -14,7 +13,7 @@ import kotlin.math.floor
 import kotlin.math.min
 
 /**
- * The two founder-approved postcard packs (12 December 2026), each layout at
+ * The three founder-approved postcard packs (12 December 2026), each layout at
  * fixed print coordinates on the 360 × 640 canvas. The site's
  * `postcardPacks.ts` is this file line for line; both are checked against
  * `postcard_packs_reference.json`, generated from the founder's own specs.
@@ -33,17 +32,27 @@ import kotlin.math.min
  * (top right of three, bottom left of four) in its own `-video` branches, and
  * otherwise keeps the pack's verified geometry.
  *
- * Old receivers cannot open these styles, so senders see them only where
- * [enabled] (debug builds, for review). Grammar ids stay free strings on the
- * wire, so no codec, schema or frozen family changes.
+ * Pack 3 (g38–g42) — monolith, pillars, steps, disc cover, contact proof.
+ * Bold specialists at the spec's fixed coordinates: a note is required, each
+ * grammar asks for its own photo shapes, and only the spec's production
+ * layouts of three or four media are offered (its one- and two-photo studies
+ * of g38 and g41 are not). g38 and g41 need the video square and sound; g39
+ * is silent or scored and never seats video; g40 and g42 are silent and can
+ * seat the video square (g42 only among four).
+ *
+ * Old receivers cannot open these styles; senders see them where [enabled]
+ * (every build since the packs went live). Grammar ids stay free strings on
+ * the wire, so no codec, schema or frozen family changes.
  */
 internal object PostcardPacks {
 
-    val enabled: Boolean get() = BuildConfig.DEBUG
+    /** On in every build (debug, beta, release): the packs are live for senders. */
+    val enabled: Boolean get() = true
 
     val PACK1_GRAMMAR_IDS: List<Int> = listOf(28, 29, 30, 31, 32)
     val PACK2_GRAMMAR_IDS: List<Int> = listOf(33, 34, 35, 36, 37)
-    val GRAMMAR_IDS: List<Int> = PACK2_GRAMMAR_IDS + PACK1_GRAMMAR_IDS
+    val PACK3_GRAMMAR_IDS: List<Int> = listOf(38, 39, 40, 41, 42)
+    val GRAMMAR_IDS: List<Int> = PACK3_GRAMMAR_IDS + PACK2_GRAMMAR_IDS + PACK1_GRAMMAR_IDS
 
     val DEFS: List<GrammarDef> = listOf(
         GrammarDef(28, "optional", "optional", "optional", listOf(3, 4)),
@@ -56,6 +65,11 @@ internal object PostcardPacks {
         GrammarDef(35, "required", "optional", "required", listOf(3)),
         GrammarDef(36, "unsupported", "ignored", "required", listOf(3, 4)),
         GrammarDef(37, "unsupported", "ignored", "required", listOf(3, 4)),
+        GrammarDef(38, "required", "optional", "required", listOf(3)),
+        GrammarDef(39, "optional", "optional", "required", listOf(3)),
+        GrammarDef(40, "unsupported", "ignored", "required", listOf(3)),
+        GrammarDef(41, "required", "optional", "required", listOf(3)),
+        GrammarDef(42, "unsupported", "ignored", "required", listOf(3, 4)),
     )
 
     fun def(id: Int): GrammarDef = DEFS.first { it.id == id }
@@ -65,8 +79,8 @@ internal object PostcardPacks {
 
     /**
      * Grammars that apply to [d] with [posterId] as the video square's frame:
-     * specialists (g33–g37) first, then the pack-1 grammars. Called with the
-     * producer's normalised note and combined song/voice flag.
+     * pack 3 (g38–g42), then the pack-2 specialists (g33–g37), then pack 1.
+     * Called with the producer's normalised note and combined song/voice flag.
      */
     fun eligible(d: Input, posterId: String?): List<Int> {
         if (!enabled) return emptyList()
@@ -74,6 +88,10 @@ internal object PostcardPacks {
         // The video square's frame: g34 and g36 seat it only when it is exactly square.
         val video = posterId != null && d.photos.any { it.id == posterId && it.width == it.height }
         val a = d.photos.filter { it.id != posterId }.map { it.width / it.height }
+        // Pack 3 sorts the ratios for admission only; the solver still matches photos to tiles.
+        val s = a.sorted()
+        // Pack 3 seats a poster only when it is the exactly square video frame.
+        val seat = posterId == null || video
         return GRAMMAR_IDS.filter { gid ->
             val g = def(gid)
             FrozenGrammarPlans.applicability(d, g).ok &&
@@ -85,6 +103,12 @@ internal object PostcardPacks {
                     35 -> posterId == null && a.count { it in 0.45..1.05 } >= 2
                     36 -> if (posterId == null) a.any { it < 0.95 } && a.any { it > 1.05 } else video && a.any { it < 0.95 }
                     37 -> posterId == null && (a.size == 4 || a.any { it > 1.05 })
+                    38 -> video && s[0] in 0.55..0.88 && s[1] in 0.9..1.5
+                    39 -> posterId == null && a.all { it in 0.24..0.56 }
+                    40 -> seat && a.all { it in 0.9..1.65 } && a.count { it >= 1.08 } >= 2
+                    41 -> video && s[0] in 0.6..0.92 && s[1] in 0.94..1.25
+                    42 -> seat && s[0] in 0.33..0.68 &&
+                        s.drop(1).all { if (d.photos.size == 3) it in 0.4..0.88 else it in 0.58..1.3 }
                     else -> false
                 } &&
                 (gid in PACK1_GRAMMAR_IDS || (!d.note.isNullOrBlank() && d.sender.isNotBlank()))
@@ -109,11 +133,13 @@ internal object PostcardPacks {
         if (count !in def.counts) return null
         if (def.music == "required" && !hasSound || def.music == "unsupported" && hasSound) return null
         if (def.note == "required" && !hasNote) return null
-        val plan = if (gid in PACK1_GRAMMAR_IDS) {
-            pack1(gid, count, hasNote, hasSound)
-        } else {
-            if ((gid == 34) && !video || gid != 34 && gid != 36 && video) return null
-            pack2(gid, count, hasSound, video)
+        val plan = when (gid) {
+            in PACK1_GRAMMAR_IDS -> pack1(gid, count, hasNote, hasSound)
+            in PACK3_GRAMMAR_IDS -> pack3(gid, count, hasSound, video)
+            else -> {
+                if ((gid == 34) && !video || gid != 34 && gid != 36 && video) return null
+                pack2(gid, count, hasSound, video)
+            }
         } ?: return null
         return plan.takeIf { FrozenResolve.validate(it, minPhotoShare(gid)) }
     }
@@ -367,6 +393,82 @@ internal object PostcardPacks {
             )
             else -> null
         }
+    }
+
+    // ------------------------------------------------------------------ pack 3
+
+    /**
+     * The spec's production layouts (`Pack3Plans.geometry`), branch names
+     * unsuffixed. A video layout holds exactly one video-square tile.
+     */
+    private fun pack3(gid: Int, n: Int, hasSound: Boolean, video: Boolean): Plan? {
+        fun layout(
+            branch: String, cells: List<Rect>, brand: Rect, sender: Rect, note: Rect, band: Rect?,
+            signature: String, brandAxis: String, senderAxis: String, planes: List<Decor>, ellipse: Int = -1,
+        ) = Plan(
+            branch = branch,
+            tiles = cells.mapIndexed { i, rect -> Tile("$i", rect, if (i == ellipse) ELLIPSE else "rect", listOf(1.0)) },
+            note = Note(note, "short"),
+            music = band?.let { Music(it, "plate") },
+            provenance = listOf(
+                Mark("Remanence", brand, 26.0, brandAxis, "left", false, 700, "StudySans"),
+                Mark("sender", sender, 14.0, senderAxis, signature, false, 400, "StudySans"),
+            ),
+            decor = planes,
+        )
+        val pillars = { y: Int -> listOf(Decor(ACID, r(306, y, 39, 7)), Decor(ACID, r(297, y, 4, 7))) }
+        val steps = listOf(Decor(ACID, r(232, 0, 54, 10)), Decor(ACID, r(318, 193, 42, 188)), Decor(ACID, r(0, 371, 37, 10)))
+        val proof = listOf(
+            Decor(CARRIER, r(8, 8, 344, 456)), Decor(CARRIER, r(14, 15, 332, 438)),
+            Decor(ACID, r(23, 472, 48, 5)), Decor(ACID, r(76, 472, 12, 5)), Decor(ACID, r(93, 472, 7, 5)), Decor(ACID, r(328, 470, 9, 9)),
+        )
+        val plan = when {
+            gid == 38 && n == 3 && video -> layout(
+                "monolith-cut", listOf(r(0, 0, 278, 388), r(0, 400, 112, 100), r(124, 400, 156, 156)),
+                r(282, 9, 77, 432), r(314, 452, 25, 109), r(12, 512, 108, 58), r(0, 576, 360, 64),
+                "left", "vertical-down", "vertical-down", emptyList(),
+            )
+            gid == 39 && n == 3 && !video && hasSound -> layout(
+                "pillars-score", listOf(r(0, 0, 112, 389), r(119, 0, 122, 389), r(248, 0, 112, 389)),
+                r(11, 406, 338, 69), r(205, 490, 141, 31), r(15, 488, 186, 68), r(15, 559, 330, 64),
+                "right", "horizontal", "horizontal", pillars(532),
+            )
+            gid == 39 && n == 3 && !video -> layout(
+                "pillars-silent", listOf(r(0, 0, 112, 451), r(119, 0, 122, 451), r(248, 0, 112, 451)),
+                r(11, 468, 338, 69), r(205, 552, 141, 31), r(15, 550, 186, 68), null,
+                "right", "horizontal", "horizontal", pillars(594),
+            )
+            gid == 40 && n == 3 -> layout(
+                if (video) "steps-motion" else "steps-still",
+                listOf(r(0, 0, 222, 180), if (video) r(86, 193, 188, 188) else r(62, 193, 236, 188), r(138, 394, 222, 177)),
+                r(13, 581, 334, 55), r(232, 27, 118, 27), r(15, 426, 112, 105), null,
+                "left", "horizontal", "horizontal", steps,
+            )
+            gid == 41 && n == 3 && video -> layout(
+                "disc-live", listOf(r(48, 10, 264, 244), r(0, 409, 186, 231), r(200, 409, 160, 160)),
+                r(10, 262, 340, 66), r(13, 19, 23, 222), r(201, 581, 153, 57), r(0, 333, 360, 64),
+                "left", "horizontal", "vertical-up",
+                listOf(Decor(ACID, r(329, 18, 14, 147)), Decor(ACID, r(329, 169, 14, 13)), Decor(ACID, r(329, 186, 14, 6))),
+                ellipse = 0,
+            )
+            gid == 42 && n == 3 && !video -> layout(
+                "proof-pair", listOf(r(22, 24, 202, 419), r(234, 24, 104, 205), r(234, 238, 104, 205)),
+                r(23, 490, 314, 65), r(195, 588, 139, 25), r(26, 563, 163, 60), null,
+                "right", "horizontal", "horizontal", proof,
+            )
+            gid == 42 && n == 4 && !video -> layout(
+                "proof-trio", listOf(r(22, 24, 202, 419), r(234, 24, 104, 133), r(234, 167, 104, 133), r(234, 310, 104, 133)),
+                r(23, 490, 314, 65), r(195, 588, 139, 25), r(26, 563, 163, 60), null,
+                "right", "horizontal", "horizontal", proof,
+            )
+            gid == 42 && n == 4 -> layout(
+                "proof-motion", listOf(r(22, 24, 174, 419), r(204, 24, 140, 140), r(204, 173, 140, 132), r(204, 314, 140, 129)),
+                r(23, 490, 314, 65), r(195, 588, 139, 25), r(26, 563, 163, 60), null,
+                "right", "horizontal", "horizontal", proof,
+            )
+            else -> return null
+        }
+        return plan.takeIf { !video || it.tiles.count { tile -> videoTile(tile.rect.w, tile.rect.h) } == 1 }
     }
 
     private const val ACID = "acid-ribbon"

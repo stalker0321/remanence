@@ -3716,5 +3716,557 @@
       "orientation": null,
       "swapWithSender": false
     }
+  },
+  {
+    "id": "lacquer-cut",
+    "version": "postcards-3-v1",
+    "grammar": 38,
+    "palette": {
+      "paper": "#bb1027",
+      "ink": "#fff7ed",
+      "sound": "#ffe6ac",
+      "soundInk": "#331424",
+      "surface": "#960c25",
+      "edge": "#f4dac0"
+    },
+    "brand": {
+      "font": "Narrow",
+      "size": 73,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudyMono",
+      "size": 15,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySerif",
+      "size": 21,
+      "weight": 400,
+      "italic": true
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 26,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": -0.032,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "UPPER",
+      "ink": "#fff7ed",
+      "align": "LEFT",
+      "orientation": "VERTICAL_DOWN",
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "polar-cut",
+    "version": "postcards-3-v1",
+    "grammar": 38,
+    "palette": {
+      "paper": "#a6f1ee",
+      "ink": "#131c2d",
+      "sound": "#18254b",
+      "soundInk": "#bdeaff",
+      "surface": "#80dbda",
+      "edge": "#17275a"
+    },
+    "brand": {
+      "font": "Gothic",
+      "size": 71,
+      "weight": 400,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudySans",
+      "size": 17,
+      "weight": 700,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySans",
+      "size": 18,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySerif",
+      "size": 26,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": -0.062,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "LOWER",
+      "ink": "#131c2d",
+      "align": "RIGHT",
+      "orientation": "VERTICAL_DOWN",
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "sumi-cut",
+    "version": "postcards-3-v1",
+    "grammar": 38,
+    "palette": {
+      "paper": "#111112",
+      "ink": "#fcf4d6",
+      "sound": "#ebebf0",
+      "soundInk": "#1b1622",
+      "surface": "#313236",
+      "edge": "#f9edbe"
+    },
+    "brand": {
+      "font": "StudySerif",
+      "size": 76,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudySerif",
+      "size": 19,
+      "weight": 400,
+      "italic": true
+    },
+    "note": {
+      "font": "StudySerif",
+      "size": 21,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "Narrow",
+      "size": 31,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": -0.044,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "TITLE",
+      "ink": "#fcf4d6",
+      "align": "CENTER",
+      "orientation": "VERTICAL_DOWN",
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "celluloid-ink",
+    "version": "postcards-3-v1",
+    "grammar": 39,
+    "palette": {
+      "paper": "#06204c",
+      "ink": "#e3efff",
+      "sound": "#a0ddff",
+      "soundInk": "#001e43",
+      "surface": "#17396c",
+      "edge": "#a2ddff"
+    },
+    "brand": {
+      "font": "StudySans",
+      "size": 61,
+      "weight": 400,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudyMono",
+      "size": 15,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySerif",
+      "size": 20,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "Gothic",
+      "size": 23,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": -0.061,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "LOWER",
+      "ink": "#e3efff",
+      "align": "LEFT",
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "neon-reel",
+    "version": "postcards-3-v1",
+    "grammar": 39,
+    "palette": {
+      "paper": "#f3ff70",
+      "ink": "#222605",
+      "sound": "#282732",
+      "soundInk": "#fff686",
+      "surface": "#e5f981",
+      "edge": "#292e06"
+    },
+    "brand": {
+      "font": "Narrow",
+      "size": 62,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "Gothic",
+      "size": 16,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySans",
+      "size": 18,
+      "weight": 700,
+      "italic": false
+    },
+    "music": {
+      "font": "Narrow",
+      "size": 27,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": -0.012,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "UPPER",
+      "ink": "#222605",
+      "align": "RIGHT",
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "pool-step",
+    "version": "postcards-3-v1",
+    "grammar": 40,
+    "palette": {
+      "paper": "#1d55e4",
+      "ink": "#fffad7",
+      "sound": "#fdaaa6",
+      "soundInk": "#2c1426",
+      "surface": "#143bc3",
+      "edge": "#ead5c2"
+    },
+    "brand": {
+      "font": "Gothic",
+      "size": 49,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudySerif",
+      "size": 18,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySans",
+      "size": 21,
+      "weight": 700,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySerif",
+      "size": 26,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": -0.055,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "LOWER",
+      "ink": "#fffad7",
+      "align": "RIGHT",
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "pistachio-step",
+    "version": "postcards-3-v1",
+    "grammar": 40,
+    "palette": {
+      "paper": "#c6ee8f",
+      "ink": "#382119",
+      "sound": "#813521",
+      "soundInk": "#fcf4e6",
+      "surface": "#b1dd73",
+      "edge": "#742c21"
+    },
+    "brand": {
+      "font": "StudySerif",
+      "size": 51,
+      "weight": 400,
+      "italic": true
+    },
+    "sender": {
+      "font": "StudyMono",
+      "size": 15,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySerif",
+      "size": 22,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 24,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": -0.022,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "TITLE",
+      "ink": "#813521",
+      "align": "LEFT",
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "radio-iris",
+    "version": "postcards-3-v1",
+    "grammar": 41,
+    "palette": {
+      "paper": "#341595",
+      "ink": "#f3bdff",
+      "sound": "#ffb8e5",
+      "soundInk": "#2b0d45",
+      "surface": "#280d64",
+      "edge": "#efdcff"
+    },
+    "brand": {
+      "font": "Gothic",
+      "size": 61,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudyMono",
+      "size": 15,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySerif",
+      "size": 22,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 29,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": -0.063,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "LOWER",
+      "ink": "#f3bdff",
+      "align": "CENTER",
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "mint-vinyl",
+    "version": "postcards-3-v1",
+    "grammar": 41,
+    "palette": {
+      "paper": "#005040",
+      "ink": "#f6ffd3",
+      "sound": "#e4ffa3",
+      "soundInk": "#133226",
+      "surface": "#013f33",
+      "edge": "#dcffa0"
+    },
+    "brand": {
+      "font": "StudySerif",
+      "size": 62,
+      "weight": 400,
+      "italic": true
+    },
+    "sender": {
+      "font": "StudySans",
+      "size": 16,
+      "weight": 700,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySerif",
+      "size": 23,
+      "weight": 400,
+      "italic": true
+    },
+    "music": {
+      "font": "StudySerif",
+      "size": 30,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": -0.044,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "TITLE",
+      "ink": "#f6ffd3",
+      "align": "CENTER",
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "rose-vinyl",
+    "version": "postcards-3-v1",
+    "grammar": 41,
+    "palette": {
+      "paper": "#feacd9",
+      "ink": "#38104e",
+      "sound": "#6a104e",
+      "soundInk": "#fffce3",
+      "surface": "#f699c8",
+      "edge": "#321838"
+    },
+    "brand": {
+      "font": "Narrow",
+      "size": 61,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "Gothic",
+      "size": 16,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudyMono",
+      "size": 17,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "Narrow",
+      "size": 32,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": -0.006,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "UPPER",
+      "ink": "#38104e",
+      "align": "CENTER",
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "volcanic-proof",
+    "version": "postcards-3-v1",
+    "grammar": 42,
+    "palette": {
+      "paper": "#231e31",
+      "ink": "#ffd4b5",
+      "sound": "#ffa362",
+      "soundInk": "#2b1d2b",
+      "surface": "#513342",
+      "edge": "#eeac7b"
+    },
+    "brand": {
+      "font": "StudySerif",
+      "size": 59,
+      "weight": 400,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudyMono",
+      "size": 15,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySerif",
+      "size": 22,
+      "weight": 400,
+      "italic": true
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 25,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": -0.052,
+    "surfaceMode": "edge",
+    "wordmark": {
+      "case": "TITLE",
+      "ink": "#ffd4b5",
+      "align": "LEFT",
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "iris-proof",
+    "version": "postcards-3-v1",
+    "grammar": 42,
+    "palette": {
+      "paper": "#cfcaff",
+      "ink": "#2e145e",
+      "sound": "#821746",
+      "soundInk": "#ffe7fc",
+      "surface": "#a9a3df",
+      "edge": "#3d256d"
+    },
+    "brand": {
+      "font": "StudySans",
+      "size": 51,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "Gothic",
+      "size": 16,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySans",
+      "size": 19,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySerif",
+      "size": 24,
+      "weight": 400,
+      "italic": true
+    },
+    "tracking": -0.06,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "UPPER",
+      "ink": "#821746",
+      "align": "CENTER",
+      "orientation": null,
+      "swapWithSender": false
+    }
   }
 ]

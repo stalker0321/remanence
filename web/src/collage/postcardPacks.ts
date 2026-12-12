@@ -1,7 +1,7 @@
 import { CANVAS_HEIGHT, CANVAS_WIDTH, applicability, type GrammarDef, type Plan, type PlanDecor, type PlanInput, type PlanMark, type PlanRect } from './planGrammars'
 
 /**
- * The two founder-approved postcard packs (12 December 2026): Android
+ * The three founder-approved postcard packs (12 December 2026): Android
  * `PostcardPacks` line for line, each layout at fixed print coordinates on
  * the 360 × 640 canvas. Both are checked against
  * `test/postcard-packs-reference.json`, generated from the founder's specs.
@@ -17,14 +17,22 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH, applicability, type GrammarDef, type Plan,
  * photo shapes, sound and video. g34 needs the video square; g36 can seat it
  * in its own `-video` branches.
  *
+ * Pack 3 (g38–g42): monolith, pillars, steps, disc cover, contact proof.
+ * Bold specialists at the spec's fixed coordinates: a note is required and
+ * only the production layouts of three or four media are offered (the spec's
+ * one- and two-photo studies of g38 and g41 are not). g38 and g41 need the
+ * video square and sound; g39 never seats video; g40 and g42 are silent and
+ * can seat the video square (g42 only among four).
+ *
  * Old receivers cannot open these styles, so senders see them only when
- * offered (`POSTCARD_PACKS_OFFERED` in `styles.ts`, Android debug builds).
+ * offered (`POSTCARD_PACKS_OFFERED` in `styles.ts`, Android `PostcardPacks.enabled`).
  */
 
 export const PACK1_GRAMMAR_IDS = [28, 29, 30, 31, 32] as const
 export const PACK2_GRAMMAR_IDS = [33, 34, 35, 36, 37] as const
-/** Specialists first, as Android enumerates them. */
-export const PACK_GRAMMAR_IDS: number[] = [...PACK2_GRAMMAR_IDS, ...PACK1_GRAMMAR_IDS]
+export const PACK3_GRAMMAR_IDS = [38, 39, 40, 41, 42] as const
+/** Pack 3, then the pack-2 specialists, then pack 1, as Android enumerates them. */
+export const PACK_GRAMMAR_IDS: number[] = [...PACK3_GRAMMAR_IDS, ...PACK2_GRAMMAR_IDS, ...PACK1_GRAMMAR_IDS]
 
 export const PACK_DEFS: GrammarDef[] = [
   { id: 28, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
@@ -37,6 +45,11 @@ export const PACK_DEFS: GrammarDef[] = [
   { id: 35, music: 'required', artwork: 'optional', note: 'required', counts: [3] },
   { id: 36, music: 'unsupported', artwork: 'ignored', note: 'required', counts: [3, 4] },
   { id: 37, music: 'unsupported', artwork: 'ignored', note: 'required', counts: [3, 4] },
+  { id: 38, music: 'required', artwork: 'optional', note: 'required', counts: [3] },
+  { id: 39, music: 'optional', artwork: 'optional', note: 'required', counts: [3] },
+  { id: 40, music: 'unsupported', artwork: 'ignored', note: 'required', counts: [3] },
+  { id: 41, music: 'required', artwork: 'optional', note: 'required', counts: [3] },
+  { id: 42, music: 'unsupported', artwork: 'ignored', note: 'required', counts: [3, 4] },
 ]
 
 /** Android `FrozenResolve.MIN_PHOTO_SHARE`. */
@@ -61,7 +74,7 @@ function hasText(value: string | null | undefined): boolean {
 
 /**
  * Grammars that apply to `d` with `posterId` as the video square's frame:
- * specialists first, then pack 1.
+ * pack 3, then the pack-2 specialists, then pack 1.
  */
 export function packEligible(d: PlanInput, posterId: string | null): number[] {
   const photos = d.photos
@@ -69,6 +82,11 @@ export function packEligible(d: PlanInput, posterId: string | null): number[] {
   // The video square's frame: g34 and g36 seat it only when it is exactly square.
   const video = posterId !== null && photos.some((photo) => photo.id === posterId && photo.width === photo.height)
   const a = photos.filter((photo) => photo.id !== posterId).map((photo) => photo.width / photo.height)
+  // Pack 3 sorts the ratios for admission only; the solver still matches photos to tiles.
+  const s = [...a].sort((x, y) => x - y)
+  // Pack 3 seats a poster only when it is the exactly square video frame.
+  const seat = posterId === null || video
+  const within = (x: number, lo: number, hi: number) => x >= lo && x <= hi
   const note = hasText(d.note) ? d.note : null
   const music = d.music ?? null
   const normal: PlanInput = { ...d, note, music }
@@ -83,6 +101,12 @@ export function packEligible(d: PlanInput, posterId: string | null): number[] {
       case 35: return posterId === null && a.filter((x) => x >= 0.45 && x <= 1.05).length >= 2
       case 36: return posterId === null ? a.some((x) => x < 0.95) && a.some((x) => x > 1.05) : video && a.some((x) => x < 0.95)
       case 37: return posterId === null && (a.length === 4 || a.some((x) => x > 1.05))
+      case 38: return video && within(s[0]!, 0.55, 0.88) && within(s[1]!, 0.9, 1.5)
+      case 39: return posterId === null && a.every((x) => within(x, 0.24, 0.56))
+      case 40: return seat && a.every((x) => within(x, 0.9, 1.65)) && a.filter((x) => x >= 1.08).length >= 2
+      case 41: return video && within(s[0]!, 0.6, 0.92) && within(s[1]!, 0.94, 1.25)
+      case 42: return seat && within(s[0]!, 0.33, 0.68) &&
+        s.slice(1).every((x) => photos.length === 3 ? within(x, 0.4, 0.88) : within(x, 0.58, 1.3))
       default: return false
     }
   })
@@ -141,6 +165,8 @@ export function packGeometry(gid: number, count: number, hasNote: boolean, hasSo
   let plan: Plan | null
   if (gid <= 32) {
     plan = pack1(gid, count, hasNote, hasSound)
+  } else if (gid >= 38) {
+    plan = pack3(gid, count, hasSound, video)
   } else {
     if ((gid === 34 && !video) || (gid !== 34 && gid !== 36 && video)) return null
     plan = pack2(gid, count, hasSound, video)
@@ -384,4 +410,74 @@ function pack2(gid: number, n: number, hasSound: boolean, video: boolean): Plan 
       [12, 246, 336, 69], [166, 593, 177, 28], [18, 557, 324, 30], null, 'center', 'right', rain)
   }
   return null
+}
+
+// ------------------------------------------------------------------ pack 3
+
+/** Android `videoTile`: square within 5% and at least 140 units on its short side. */
+function videoTile(width: number, height: number): boolean {
+  return Math.min(width, height) >= 140 && Math.abs(width - height) <= 0.05 * Math.max(width, height)
+}
+
+/** The spec's production layouts, branch names unsuffixed; a video layout holds exactly one video-square tile. */
+function pack3(gid: number, n: number, hasSound: boolean, video: boolean): Plan | null {
+  const layout = (
+    branch: string, cells: Cell[], brand: Cell, sender: Cell, note: Cell, band: Cell | null,
+    signature: string, brandAxis: string, senderAxis: string, planes: Array<[PlanDecor['kind'], ...Cell]>, ellipse = -1,
+  ): Plan => ({
+    grammarId: gid,
+    branch,
+    tiles: cells.map((cell, index) => ({ photoId: String(index), rect: rr(cell), shape: index === ellipse ? 'ellipse' : 'rect', zooms: [1] })),
+    note: { rect: rr(note), state: 'short', size: 0, line: 0 },
+    music: band === null ? null : { rect: rr(band), mode: 'plate' },
+    provenance: [
+      { role: 'Remanence', rect: rr(brand), size: 26, orientation: brandAxis, align: 'left', italic: false, weight: 700, font: 'StudySans' },
+      { role: 'sender', rect: rr(sender), size: 14, orientation: senderAxis, align: signature, italic: false, weight: 400, font: 'StudySans' },
+    ],
+    decor: planes.map(([kind, x, y, w, h]) => ({ kind, rect: r(x, y, w, h) })),
+  })
+  const pillars = (y: number): Array<[PlanDecor['kind'], ...Cell]> => [[ACID, 306, y, 39, 7], [ACID, 297, y, 4, 7]]
+  const steps: Array<[PlanDecor['kind'], ...Cell]> = [[ACID, 232, 0, 54, 10], [ACID, 318, 193, 42, 188], [ACID, 0, 371, 37, 10]]
+  const proof: Array<[PlanDecor['kind'], ...Cell]> = [
+    [CARRIER, 8, 8, 344, 456], [CARRIER, 14, 15, 332, 438],
+    [ACID, 23, 472, 48, 5], [ACID, 76, 472, 12, 5], [ACID, 93, 472, 7, 5], [ACID, 328, 470, 9, 9],
+  ]
+  let plan: Plan | null = null
+  if (gid === 38 && n === 3 && video) {
+    plan = layout('monolith-cut', [[0, 0, 278, 388], [0, 400, 112, 100], [124, 400, 156, 156]],
+      [282, 9, 77, 432], [314, 452, 25, 109], [12, 512, 108, 58], [0, 576, 360, 64],
+      'left', 'vertical-down', 'vertical-down', [])
+  } else if (gid === 39 && n === 3 && !video && hasSound) {
+    plan = layout('pillars-score', [[0, 0, 112, 389], [119, 0, 122, 389], [248, 0, 112, 389]],
+      [11, 406, 338, 69], [205, 490, 141, 31], [15, 488, 186, 68], [15, 559, 330, 64],
+      'right', 'horizontal', 'horizontal', pillars(532))
+  } else if (gid === 39 && n === 3 && !video) {
+    plan = layout('pillars-silent', [[0, 0, 112, 451], [119, 0, 122, 451], [248, 0, 112, 451]],
+      [11, 468, 338, 69], [205, 552, 141, 31], [15, 550, 186, 68], null,
+      'right', 'horizontal', 'horizontal', pillars(594))
+  } else if (gid === 40 && n === 3) {
+    plan = layout(video ? 'steps-motion' : 'steps-still',
+      [[0, 0, 222, 180], video ? [86, 193, 188, 188] : [62, 193, 236, 188], [138, 394, 222, 177]],
+      [13, 581, 334, 55], [232, 27, 118, 27], [15, 426, 112, 105], null,
+      'left', 'horizontal', 'horizontal', steps)
+  } else if (gid === 41 && n === 3 && video) {
+    plan = layout('disc-live', [[48, 10, 264, 244], [0, 409, 186, 231], [200, 409, 160, 160]],
+      [10, 262, 340, 66], [13, 19, 23, 222], [201, 581, 153, 57], [0, 333, 360, 64],
+      'left', 'horizontal', 'vertical-up',
+      [[ACID, 329, 18, 14, 147], [ACID, 329, 169, 14, 13], [ACID, 329, 186, 14, 6]], 0)
+  } else if (gid === 42 && n === 3 && !video) {
+    plan = layout('proof-pair', [[22, 24, 202, 419], [234, 24, 104, 205], [234, 238, 104, 205]],
+      [23, 490, 314, 65], [195, 588, 139, 25], [26, 563, 163, 60], null,
+      'right', 'horizontal', 'horizontal', proof)
+  } else if (gid === 42 && n === 4) {
+    plan = video
+      ? layout('proof-motion', [[22, 24, 174, 419], [204, 24, 140, 140], [204, 173, 140, 132], [204, 314, 140, 129]],
+        [23, 490, 314, 65], [195, 588, 139, 25], [26, 563, 163, 60], null,
+        'right', 'horizontal', 'horizontal', proof)
+      : layout('proof-trio', [[22, 24, 202, 419], [234, 24, 104, 133], [234, 167, 104, 133], [234, 310, 104, 133]],
+        [23, 490, 314, 65], [195, 588, 139, 25], [26, 563, 163, 60], null,
+        'right', 'horizontal', 'horizontal', proof)
+  }
+  if (plan === null) return null
+  return !video || plan.tiles.filter((tile) => videoTile(tile.rect.width, tile.rect.height)).length === 1 ? plan : null
 }

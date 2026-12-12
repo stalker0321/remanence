@@ -69,11 +69,11 @@ class PhotoStagingPipelineTest {
     }
 
     @Test
-    fun fivePhotosStageSuccessfully() {
+    fun fourPhotosStageSuccessfully() {
         val (pipeline, dir) = newPipeline()
-        val staged = kotlinx.coroutines.runBlocking { pipeline.stageAll(sources(5)) }
-        assertEquals(5, staged.size)
-        assertEquals(5, dir.toFile().listFiles()?.size)
+        val staged = kotlinx.coroutines.runBlocking { pipeline.stageAll(sources(4)) }
+        assertEquals(4, staged.size)
+        assertEquals(4, dir.toFile().listFiles()?.size)
     }
 
     @Test
@@ -104,7 +104,7 @@ class PhotoStagingPipelineTest {
                 NormalizedPhotoDto(input.copyOf(), 800, 600)
             },
         )
-        val counting = CountingSources(5)
+        val counting = CountingSources(4)
         try {
             kotlinx.coroutines.runBlocking { pipeline.stageAll(counting.list()) }
             throw AssertionError("expected failure")

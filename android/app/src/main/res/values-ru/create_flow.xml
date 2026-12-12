@@ -13,7 +13,7 @@
     <string name="create_selected_expression">выбрано</string>
     <string name="create_for_one_person">для того, о ком думаете</string>
     <string name="create_choose_photographs">выберите фото, которые хотите отправить</string>
-    <string name="create_photographs_count">от 3 до 5 фото · %1$d</string>
+    <string name="create_photographs_count">от 3 до 4 фото · %1$d</string>
     <string name="create_change_photographs">изменить фото</string>
     <string name="create_review_title">всё готово</string>
     <string name="create_review_body">прикрепите и отправьте бумажную открытку. получатель сфотографирует лицевую сторону и увидит то, что вы выбрали</string>

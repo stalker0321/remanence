@@ -13,7 +13,7 @@
     <string name="create_selected_expression">selected</string>
     <string name="create_for_one_person">just for them</string>
     <string name="create_choose_photographs">choose the photos you want to send</string>
-    <string name="create_photographs_count">3 to 5 photos · %1$d</string>
+    <string name="create_photographs_count">3 to 4 photos · %1$d</string>
     <string name="create_change_photographs">change photos</string>
     <string name="create_review_title">ready when you are</string>
     <string name="create_review_body">attach it, then post the paper postcard. they’ll take a photo of the front to open what you chose</string>

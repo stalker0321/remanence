@@ -3,9 +3,9 @@
     <!-- Content screen v2: the card builder. -->
     <string name="content_add_photo">+ photo</string>
     <string name="content_add_video">+ video</string>
-    <string name="content_media_empty">up to 5 photos and video</string>
+    <string name="content_media_empty">up to 4 photos and video</string>
     <string name="content_media_video">video</string>
-    <string name="content_media_of">%1$d of 5</string>
+    <string name="content_media_of">%1$d of 4</string>
     <string name="content_photo_remove">remove photo %1$d</string>
     <string name="content_video_remove">remove video</string>
     <string name="content_sound_add">add sound</string>

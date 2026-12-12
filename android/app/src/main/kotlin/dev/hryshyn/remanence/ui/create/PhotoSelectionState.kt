@@ -6,11 +6,11 @@ import androidx.compose.runtime.setValue
 
 /**
  * Selection state for the Android Photo Picker flow. Enforces the protocol's
- * exactly-3-to-5 rule locally: additions beyond five are rejected, and the
- * create flow may only proceed inside the [3, 5] window.
+ * exactly-3-to-4 rule locally: additions beyond four are rejected, and the
+ * create flow may only proceed inside the [3, 4] window.
  *
  * FIX-STATE-06: the selection snapshot is Compose-observable so the count
- * label and the 3..5 publish gate recompose immediately.
+ * label and the 3..4 publish gate recompose immediately.
  */
 class PhotoSelectionState {
 
@@ -67,6 +67,6 @@ class PhotoSelectionState {
 
     companion object {
         const val MIN_PHOTOS: Int = 3
-        const val MAX_PHOTOS: Int = 5
+        const val MAX_PHOTOS: Int = 4
     }
 }

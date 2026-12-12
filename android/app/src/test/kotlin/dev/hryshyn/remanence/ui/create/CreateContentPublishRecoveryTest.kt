@@ -68,7 +68,7 @@ import dev.hryshyn.remanence.core.data.storage.SenderRetryMaterialStore
 /**
  * FIX-STATE-06 regression: content input is observable (typed note echoes,
  * the byte-limit error is visible), the photo picker result flows through THE
- * production sink so the 3..5 gate recomposes, and publishing shows visible
+ * production sink so the 3..4 gate recomposes, and publishing shows visible
  * progress whose failure returns to CONTENT with every input preserved and a
  * visible retry path.
  */
@@ -366,7 +366,7 @@ class CreateContentPublishRecoveryTest {
         composeRule.runOnIdle { vm.noteEditor.onChange("A draft that must survive retry") }
         val titleBefore = composeRule.onNodeWithTag("create_step_label").fetchSemanticsNode().boundsInRoot
         capture("content$localeSuffix-before-error")
-        // Excite the production readiness guard; no bypass of the 3..5 photo gate.
+        // Excite the production readiness guard; no bypass of the 3..4 photo gate.
         composeRule.runOnIdle { assertFalse(vm.goToCompose()) }
         composeRule.onNodeWithTag("create_error").assertIsDisplayed()
         capture("content$localeSuffix-after-error")
@@ -419,7 +419,7 @@ class CreateContentPublishRecoveryTest {
     }
 
     // ------------------------------------------------------------------
-    // Photo picker sink + 3..5 gate recomposition.
+    // Photo picker sink + 3..4 gate recomposition.
     // ------------------------------------------------------------------
 
     @Test
@@ -432,7 +432,7 @@ class CreateContentPublishRecoveryTest {
         composeRule.runOnIdle { vm.onPhotosPicked(listOf("a", "b")) }
         composeRule.onNodeWithTag("create_selection_count").assertIsDisplayed()
         composeRule.runOnIdle {
-            assertEquals("2 photos · 2 of 5", countText())
+            assertEquals("2 photos · 2 of 4", countText())
             assertFalse(vm.photoSelection.canProceed)
         }
         composeRule.scrollToTag("create_next")
@@ -440,16 +440,16 @@ class CreateContentPublishRecoveryTest {
 
         composeRule.runOnIdle { vm.onPhotosPicked(listOf("a", "b", "c")) }
         composeRule.runOnIdle {
-            assertEquals("3 photos · 3 of 5", countText())
+            assertEquals("3 photos · 3 of 4", countText())
             assertTrue(vm.photoSelection.canProceed)
         }
         composeRule.onNodeWithTag("create_next").assertIsEnabled()
 
-        // Six picked ids cannot exceed five; the gate stays inside 3..5.
+        // Six picked ids cannot exceed four; the gate stays inside 3..4.
         composeRule.runOnIdle { vm.onPhotosPicked(listOf("1", "2", "3", "4", "5", "6")) }
         composeRule.runOnIdle {
-            assertEquals(5, vm.photoSelection.selectedIds.size)
-            assertEquals("5 photos · 5 of 5", countText())
+            assertEquals(4, vm.photoSelection.selectedIds.size)
+            assertEquals("4 photos · 4 of 4", countText())
         }
     }
 

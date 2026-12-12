@@ -81,7 +81,7 @@ import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
  * FIX-M1-007-11: the production Create surface. Every control is bound to the
  * real [CreateViewModel] - directory resolve and explicit confirmation,
  * CameraX stills through the SIFT processor into sealed persistence, the
- * Photo Picker (exactly 3-5), the bounded note, and the single sealing path
+ * Photo Picker (exactly 3-4), the bounded note, and the single sealing path
  * into the ciphertext outbox. No step advances without its real gate.
  *
  * FIX-STATE-01/04: capture attempts render exclusively from the authoritative
@@ -576,7 +576,7 @@ private fun ContentStepContent(
     val selectedIds = viewModel.photoSelection.selectedIds
     val pickedIds by viewModel.pickedPhotoIds.collectAsStateWithLifecycle()
     val video by viewModel.videoSquare.collectAsStateWithLifecycle()
-    // The card holds five media slots, the video's frame included: the picker may only fill what is left.
+    // The card holds four media slots, the video's frame included: the picker may only fill what is left.
     val remaining = (PhotoSelectionState.MAX_PHOTOS - pickedIds.size).coerceAtLeast(0)
     val multiPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(maxOf(2, remaining)),
@@ -736,7 +736,7 @@ private fun CardDivider() {
     Spacer(Modifier.height(12.dp))
 }
 
-/** "2 photos + video · 3 of 5": a quiet count of the card's media slots. */
+/** "2 photos + video · 3 of 4": a quiet count of the card's media slots. */
 @Composable
 internal fun mediaCounterText(photos: Int, hasVideo: Boolean, slots: Int): String {
     if (slots == 0) return stringResource(R.string.content_media_empty)
@@ -1162,7 +1162,7 @@ private fun CollageStepChooser(
 @StringRes
 internal fun createPreviewNotice(preview: GeneratorPreviewState): Int? = when (preview) {
     is GeneratorPreviewState.Rejected -> when {
-        "select 3..5 photos" in preview.reasons -> R.string.create_audit_photos_count
+        "select 3..4 photos" in preview.reasons -> R.string.create_audit_photos_count
         "photos must be unique" in preview.reasons -> R.string.create_audit_photos_duplicate
         "the note exceeds its byte limit" in preview.reasons -> R.string.create_note_too_long
         else -> R.string.create_no_fitting_expression

@@ -24,12 +24,12 @@ class PhotoSelectionStateTest {
     }
 
     @Test
-    fun sixthPhotoIsRejectedAtLimit() {
+    fun fifthPhotoIsRejectedAtLimit() {
         val state = PhotoSelectionState()
-        ids(5).forEach { state.toggle(it) }
-        val result = state.toggle("picker-item-6")
+        ids(4).forEach { state.toggle(it) }
+        val result = state.toggle("picker-item-5")
         assertEquals(PhotoSelectionState.ToggleResult.RejectedAtLimit, result)
-        assertEquals(5, state.selectedIds.size)
+        assertEquals(4, state.selectedIds.size)
         assertTrue(state.isAtLimit)
     }
 

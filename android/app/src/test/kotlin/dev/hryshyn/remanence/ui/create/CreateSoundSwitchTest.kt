@@ -255,12 +255,12 @@ class CreateSoundSwitchTest {
         val vm = viewModel()
         content(vm)
         vm.addPickedPhotos(listOf("a", "b"))
-        assertEquals(3, vm.remainingMediaSlots)
+        assertEquals(2, vm.remainingMediaSlots)
         vm.addPickedPhotos(listOf("b", "c", "d", "e", "f", "g"))
-        assertEquals(listOf("a", "b", "c", "d", "e"), vm.pickedPhotoIds.value)
+        assertEquals(listOf("a", "b", "c", "d"), vm.pickedPhotoIds.value)
         assertEquals(0, vm.remainingMediaSlots)
         vm.addPickedPhotos(listOf("z"))
-        assertEquals(5, vm.mediaCount)
+        assertEquals(4, vm.mediaCount)
     }
 
     @Test
@@ -271,19 +271,43 @@ class CreateSoundSwitchTest {
         val recorded = video()
         vm.setVideoSquare(recorded)
         assertEquals(3, vm.mediaCount)
-        assertEquals(2, vm.remainingMediaSlots)
-        vm.addPickedPhotos(listOf("c", "d", "e"))
-        assertEquals(5, vm.mediaCount)
+        assertEquals(1, vm.remainingMediaSlots)
+        vm.addPickedPhotos(listOf("c", "d"))
+        assertEquals(4, vm.mediaCount)
         assertEquals(recorded.posterPickerId, vm.pickedPhotoIds.value.last())
         assertNotNull(vm.videoSquare.value)
         // A photo's remove never touches the video; the video frame is not removable as a photo.
         vm.removePickedPhoto(recorded.posterPickerId)
         assertNotNull(vm.videoSquare.value)
         vm.removePickedPhoto("a")
-        assertEquals(listOf("b", "c", "d", recorded.posterPickerId), vm.pickedPhotoIds.value)
-        assertEquals(listOf("b", "c", "d", recorded.posterPickerId), vm.photoSelection.selectedIds)
+        assertEquals(listOf("b", "c", recorded.posterPickerId), vm.pickedPhotoIds.value)
+        assertEquals(listOf("b", "c", recorded.posterPickerId), vm.photoSelection.selectedIds)
         vm.setVideoSquare(null)
         assertNull(vm.videoSquare.value)
-        assertEquals(listOf("b", "c", "d"), vm.pickedPhotoIds.value)
+        assertEquals(listOf("b", "c"), vm.pickedPhotoIds.value)
+    }
+
+    @Test
+    fun creatorCeilingIsFourMediaItemsWhileTheWireAndReceiverStayAtFive() = runTest {
+        // Creator intake: 4 photos, or 3 photos + the video square's frame.
+        assertEquals(4, PhotoSelectionState.MAX_PHOTOS)
+        assertEquals(3, PhotoSelectionState.MIN_PHOTOS)
+        val photosOnly = viewModel()
+        content(photosOnly)
+        photosOnly.addPickedPhotos(listOf("a", "b", "c", "d", "e"))
+        assertEquals(4, photosOnly.mediaCount)
+
+        val withVideo = viewModel()
+        content(withVideo)
+        withVideo.addPickedPhotos(listOf("a", "b", "c"))
+        withVideo.setVideoSquare(video())
+        assertEquals(4, withVideo.mediaCount)
+        assertEquals(0, withVideo.remainingMediaSlots)
+        withVideo.addPickedPhotos(listOf("x"))
+        assertEquals(4, withVideo.mediaCount)
+
+        // Receiver / wire / codec limits are untouched: legacy 5-photo capsules still open.
+        assertEquals(5, dev.hryshyn.remanence.core.model.ProtocolV1Limits.PHOTO_COUNT_MAX)
+        assertEquals(5, dev.hryshyn.remanence.core.crypto.PendingCapsulePublisher.MAX_PHOTOS)
     }
 }

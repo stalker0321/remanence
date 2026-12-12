@@ -102,7 +102,7 @@ class GeneratorPreviewCoordinator(private val loader: GeneratorPreviewLoader?) {
         val owner = ownerId?.takeIf { it.isNotBlank() }
             ?: return GeneratorPreviewState.Unavailable("owner is unavailable")
         if (pickerIds.size !in MIN_PHOTOS..MAX_PHOTOS) {
-            return GeneratorPreviewState.Rejected(listOf("select 3..5 photos"))
+            return GeneratorPreviewState.Rejected(listOf("select 3..4 photos"))
         }
         if (pickerIds.distinct().size != pickerIds.size) {
             return GeneratorPreviewState.Rejected(listOf("photos must be unique"))
@@ -167,7 +167,7 @@ class GeneratorPreviewCoordinator(private val loader: GeneratorPreviewLoader?) {
 
     private companion object {
         const val MIN_PHOTOS = 3
-        const val MAX_PHOTOS = 5
+        const val MAX_PHOTOS = 4
         const val MAX_NOTE_BYTES = 1000
     }
 }

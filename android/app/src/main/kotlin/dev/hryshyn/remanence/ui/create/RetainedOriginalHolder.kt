@@ -135,7 +135,7 @@ class RetainedOriginalHolder : AutoCloseable {
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     companion object {
-        /** Max retained originals (photos are 3..5; no restage margin here). */
+        /** Max retained originals (photos are 3..4; one spare slot of restage margin; receiver limit stays 5). */
         const val MAX_ITEMS = 5
 
         /** Max aggregate retained bytes (64 MiB). */

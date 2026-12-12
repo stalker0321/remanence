@@ -26,7 +26,7 @@
     <string name="create_audit_lookup_signin">увійдіть ще раз, щоб знайти людину</string>
     <string name="create_audit_lookup_failed">зараз не вдалося знайти людину. спробуйте ще раз</string>
     <string name="create_audit_lookup_server">щось пішло не так. спробуйте ще раз</string>
-    <string name="create_audit_photos_count">оберіть від 3 до 5 фото, щоб продовжити</string>
+    <string name="create_audit_photos_count">оберіть від 3 до 4 фото, щоб продовжити</string>
     <string name="create_audit_photos_unreadable">одне фото не відкрилося. оберіть його знову або інше</string>
     <string name="create_audit_photos_duplicate">оберіть різні фото</string>
     <string name="create_audit_preview_unavailable">попередній перегляд недоступний. поверніться й спробуйте знову</string>

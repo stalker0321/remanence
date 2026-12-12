@@ -58,7 +58,7 @@ import { PhotoIntakeActivity } from '../create/intakeActivity'
 import { splitLetter, type LetterSplit } from '../create/letter'
 import { MUSIC_QUERY_MAX_CODE_POINTS, MUSIC_SEARCH_DEBOUNCE_MS, musicLine, MusicDraft, searchMusic, trackSnapshotOf } from '../create/music'
 import type { NoteDraft } from '../create/note'
-import { PHOTO_COUNT_MAX, type PhotoDraft } from '../create/photos'
+import { CREATOR_MEDIA_MAX, type PhotoDraft } from '../create/photos'
 import { arrayBuffer } from '../protocol/bytes'
 import { RecipientDraft, lookupRecipient, type RecipientSnapshot } from '../create/recipient'
 import { SessionStore } from '../session/session'
@@ -928,7 +928,7 @@ export function Create({
     if (front.current.still() === null) return false
     if (frontFp.current.current() === null) return false
     if ((selectedMusic?.id ?? null) !== (frozenRef.current.track?.trackId ?? null)) return false
-    if (photos.photos().length < 3 || photos.photos().length > PHOTO_COUNT_MAX) return false
+    if (photos.photos().length < 3 || photos.photos().length > CREATOR_MEDIA_MAX) return false
     return true
   })()
   /** One synchronous owner: any in-visit draft/attempt invalidation aborts
@@ -1568,7 +1568,7 @@ export function Create({
           {/* Photos come first, as in the app: they are the postcard; words are optional. */}
           <section className="draft-section photo-draft" aria-busy={photoIntakePending}>
             <h2>{t('createPhotosTitle')}</h2>
-            <p className="field-hint">{photoCountLabel(t, photos.photos().length, video !== null, PHOTO_COUNT_MAX)}</p>
+            <p className="field-hint">{photoCountLabel(t, photos.photos().length, video !== null, CREATOR_MEDIA_MAX)}</p>
             {photos.photos().length > 0 ? <ul className="photo-grid">
               {photos.photos().map((photo) => (
                 <li key={photo.id} className={photo.id === video?.posterId ? 'is-video' : undefined}>
@@ -1580,7 +1580,7 @@ export function Create({
                 </li>
               ))}
             </ul> : null}
-            {photos.photos().length < PHOTO_COUNT_MAX ? <label className={`button photo-pick${photos.photos().length < 3 ? ' primary' : ''}`}>
+            {photos.photos().length < CREATOR_MEDIA_MAX ? <label className={`button photo-pick${photos.photos().length < 3 ? ' primary' : ''}`}>
               {t(photos.photos().length === 0 ? 'addPhotos' : 'addMorePhotos')}
               <input
                 type="file"
@@ -1600,7 +1600,7 @@ export function Create({
             <VideoDraft
               video={video}
               onVideo={(next) => { void setVideo(next) }}
-              photosFull={photos.photos().length >= PHOTO_COUNT_MAX}
+              photosFull={photos.photos().length >= CREATOR_MEDIA_MAX}
               disabled={sendPhase !== 'idle' || photoIntakePending}
               onActive={setVideoActive}
               t={t}

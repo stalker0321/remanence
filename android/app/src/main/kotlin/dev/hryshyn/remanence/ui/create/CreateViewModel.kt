@@ -85,7 +85,7 @@ data class SelfRecipientAccount(val userId: String, val handle: String)
 /**
  * FIX-M1-007-11: the production Create flow over real components only -
  * directory resolve + explicit confirmation, front capture through the SIFT
- * processor into sealed persistence, Photo Picker 3-5 plus bounded note,
+ * processor into sealed persistence, Photo Picker 3-4 plus bounded note,
  * and ONE sealing path: the ciphertext-only
  * publisher feeding the durable outbox and account-scoped upload work. There is no second, all-plaintext
  * route. Plaintext staging lives only inside [publish] and is cleared in a
@@ -280,7 +280,7 @@ class CreateViewModel(
         // confirmation does, so capture can begin. Frozen V1 stays
         // for the resolve+confirm path (no step change here). No fake
         // account, handle or recipient keys are fabricated; the later
-        // composition/publish guards still enforce owner, 3..5 photos,
+        // composition/publish guards still enforce owner, 3..4 photos,
         // note, drawable, handle-readiness and the frozen route itself.
         if (identity is dev.hryshyn.remanence.pending.PendingSendRouteFlow.FrozenIdentity.Pending) {
             _step.value = Step.CONTENT
@@ -2012,7 +2012,7 @@ class CreateViewModel(
 
     /**
      * FIX-STATE-06: THE production sink for Photo Picker results. The UI
-     * hands the picked ids here; tests call the same method, so the 3..5 gate
+     * hands the picked ids here; tests call the same method, so the 3..4 gate
      * behaves identically in both worlds. A fresh picker result replaces the
      * previous selection (the system picker is authoritative per attempt).
      */
@@ -2053,7 +2053,7 @@ class CreateViewModel(
         refreshGeneratorPreview()
     }
 
-    /** Photos plus the video square's frame: what fills the card's five media slots. */
+    /** Photos plus the video square's frame: what fills the card's four media slots. */
     val mediaCount: Int
         get() = _pickedPhotoIds.value.size
 
@@ -2158,14 +2158,14 @@ class CreateViewModel(
 
     /**
      * T150 explicit Next: CONTENT form → COMPOSE browsing surface. Same
-     * readiness guards as publishing (front, 3..5 photos, note, confirmed
+     * readiness guards as publishing (front, 3..4 photos, note, confirmed
      * recipient, owner); all inputs are VM state and survive the transition.
      * Off-step calls are refused with a visible error.
      */
     fun goToCompose(): Boolean {
         if (!requireStep(Step.CONTENT, "composition")) return false
         if (!photoSelection.canProceed) {
-            failGuard("3..5 photos required")
+            failGuard("3..4 photos required")
             return false
         }
         if (!noteEditor.canIncludeInCapsule) {
@@ -2292,7 +2292,7 @@ class CreateViewModel(
             return
         }
         if (!photoSelection.canProceed) {
-            failGuard("3..5 photos required")
+            failGuard("3..4 photos required")
             return
         }
         if (!noteEditor.canIncludeInCapsule) {
@@ -2634,8 +2634,8 @@ class CreateViewModel(
             generatorPreviewCoordinator.zeroize()
             return
         }
-        if (ids.size !in 3..5) {
-            _generatorPreview.value = GeneratorPreviewState.Rejected(listOf("select 3..5 photos"))
+        if (ids.size !in 3..4) {
+            _generatorPreview.value = GeneratorPreviewState.Rejected(listOf("select 3..4 photos"))
             return
         }
         _generatorPreview.value = GeneratorPreviewState.Loading

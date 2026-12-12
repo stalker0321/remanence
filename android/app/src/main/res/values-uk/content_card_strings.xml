@@ -3,9 +3,9 @@
     <!-- Content screen v2: the card builder. -->
     <string name="content_add_photo">+ фото</string>
     <string name="content_add_video">+ відео</string>
-    <string name="content_media_empty">до 5 фото та відео</string>
+    <string name="content_media_empty">до 4 фото та відео</string>
     <string name="content_media_video">відео</string>
-    <string name="content_media_of">%1$d з 5</string>
+    <string name="content_media_of">%1$d з 4</string>
     <string name="content_photo_remove">прибрати фото %1$d</string>
     <string name="content_video_remove">прибрати відео</string>
     <string name="content_sound_add">додати звук</string>

@@ -6,7 +6,7 @@ import {
   NORMALIZED_PHOTO_MAX_PLAINTEXT_BYTES,
   NORMALIZED_PHOTO_MEDIA_TYPE,
 } from '../src/create/normalize'
-import { PHOTO_COUNT_MAX, PHOTO_COUNT_MIN, PHOTO_MAX_PLAINTEXT_BYTES, PhotoDraft } from '../src/create/photos'
+import { CREATOR_MEDIA_MAX, PHOTO_COUNT_MAX, PHOTO_COUNT_MIN, PHOTO_MAX_PLAINTEXT_BYTES, PhotoDraft } from '../src/create/photos'
 import { protocolLimitsMatchFixture } from '../src/protocol/limits'
 import { SessionStore } from '../src/session/session'
 
@@ -23,9 +23,12 @@ function photo(size = 8, width = 4, height = 3, contentHash = 'ab'.repeat(32)): 
 }
 
 describe('create photos', () => {
-  it('keeps three to five normalized photos and refuses the rest', () => {
+  it('keeps three to four normalized photos and refuses the rest', () => {
     expect(PHOTO_COUNT_MIN).toBe(limits.photo_count_min)
     expect(PHOTO_COUNT_MAX).toBe(limits.photo_count_max)
+    // The wire max stays 5 so earlier five-photo cards still open; only creator intake narrowed.
+    expect(PHOTO_COUNT_MAX).toBe(5)
+    expect(CREATOR_MEDIA_MAX).toBe(4)
     expect(PHOTO_MAX_PLAINTEXT_BYTES).toBe(limits.normalized_photo_max_plaintext_bytes)
     expect(NORMALIZED_PHOTO_MEDIA_TYPE).toBe(limits.normalized_photo_media_type)
     expect(NORMALIZED_PHOTO_MAX_LONG_EDGE_PX).toBe(limits.normalized_photo_max_long_edge_px)
@@ -40,20 +43,20 @@ describe('create photos', () => {
     const huge = photo(PHOTO_MAX_PLAINTEXT_BYTES + 1)
     expect(draft.add(huge)).toBe('size')
     expect(huge.bytes[0]).toBe(0xff)
-    for (let index = 0; index < 5; index += 1) {
+    for (let index = 0; index < 4; index += 1) {
       expect(draft.add(photo(8 + index, 4 + index, 3, `${index}`.repeat(64).slice(0, 64)))).toBeNull()
     }
     expect(draft.add(photo())).toBe('full')
-    expect(draft.accepted()?.map((item) => item.id)).toEqual(['1', '2', '3', '4', '5'])
+    expect(draft.accepted()?.map((item) => item.id)).toEqual(['1', '2', '3', '4'])
     const removed = draft.photos()[1]
     if (!removed) throw new Error('missing photo')
     draft.remove(removed.id)
     expect(Array.from(removed.bytes)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0])
-    expect(draft.accepted()).toHaveLength(4)
+    expect(draft.accepted()).toHaveLength(3)
     draft.add(photo())
     draft.move('1', -1)
     draft.move('1', 1)
-    expect(draft.photos().map((item) => item.id)).toEqual(['3', '1', '4', '5', '6'])
+    expect(draft.photos().map((item) => item.id)).toEqual(['3', '1', '4', '5'])
     expect(draft.accepted()).not.toBeNull()
   })
 

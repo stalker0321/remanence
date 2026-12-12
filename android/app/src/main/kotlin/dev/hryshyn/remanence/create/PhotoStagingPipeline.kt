@@ -120,7 +120,7 @@ class PhotoStagingPipeline(
 
     companion object {
         const val MIN_PHOTOS: Int = 3
-        const val MAX_PHOTOS: Int = 5
+        const val MAX_PHOTOS: Int = 4
         const val MAX_SOURCE_BYTES: Int = 32 * 1024 * 1024
     }
 }

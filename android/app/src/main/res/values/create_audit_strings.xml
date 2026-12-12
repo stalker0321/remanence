@@ -27,7 +27,7 @@
     <string name="create_audit_lookup_failed">couldn’t find this person right now. try again</string>
     <string name="create_audit_lookup_server">something went wrong. try again</string>
     <string name="create_audit_recent_identity">couldn’t confirm this person. check the username and search again</string>
-    <string name="create_audit_photos_count">choose 3 to 5 photos to continue</string>
+    <string name="create_audit_photos_count">choose 3 to 4 photos to continue</string>
     <string name="create_audit_photos_unreadable">a photo couldn’t be read. choose it again or pick another</string>
     <string name="create_audit_photos_duplicate">choose different photos</string>
     <string name="create_audit_preview_unavailable">the preview isn’t available. go back and try again</string>

@@ -423,7 +423,7 @@ describe('photo intake fencing and order', () => {
     const mid = midFlightCodec()
     const normalizer = new PhotoNormalizer(mid.codec)
     const draft = new PhotoDraft()
-    for (let index = 0; index < 5; index += 1) {
+    for (let index = 0; index < 4; index += 1) {
       expect(
         draft.add({ bytes: jpegSof(8, 8), width: 8, height: 8, contentHash: `${index}b`.repeat(32) }),
       ).toBeNull()
@@ -446,11 +446,11 @@ describe('photo intake fencing and order', () => {
     expect(mid.produced).toHaveLength(1)
     expect(Array.from(mid.produced[0] as Uint8Array).every((byte) => byte === 0)).toBe(true)
     // The draft's own copies are untouched by the working-copy wipe.
-    expect(draft.photos()).toHaveLength(5)
+    expect(draft.photos()).toHaveLength(4)
     expect(draft.photos().every((photo) => photo.bytes.some((byte) => byte !== 0))).toBe(true)
   })
 
-  it('serializes concurrent picks, preserving order and the 3..5 bound', async () => {
+  it('serializes concurrent picks, preserving order and the 3..4 creator bound', async () => {
     const order: string[] = []
     const codec: PhotoCodec = {
       async decode(): Promise<DecodedUpright> {
@@ -480,12 +480,12 @@ describe('photo intake fencing and order', () => {
     const second = intake.addFiles([file('d'), file('e'), file('f')], fence)
     const [one, two] = await Promise.all([first, second])
     expect(one).toEqual({ added: 3, refused: false, completed: true })
-    expect(two.added).toBe(2)
+    expect(two.added).toBe(1)
     expect(two.refused).toBe(true)
     expect(two.completed).toBe(true)
     expect(order).toEqual(['a', 'b', 'c', 'd', 'e', 'f'])
-    expect(draft.photos()).toHaveLength(5)
-    expect(draft.accepted()).toHaveLength(5)
+    expect(draft.photos()).toHaveLength(4)
+    expect(draft.accepted()).toHaveLength(4)
   })
 
   it('counts refusals without stopping the pick', async () => {

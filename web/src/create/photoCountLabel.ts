@@ -1,4 +1,4 @@
-/** The Create photo counter. With a video square the first-frame tile counts toward the five but is not a photo. */
+/** The Create photo counter. With a video square the first-frame tile counts toward the creator ceiling (4) but is not a photo. */
 export function photoCountLabel(
   t: (key: 'photoCount' | 'photoVideoOne' | 'photoVideoMany' | 'photoOf') => string,
   tiles: number,

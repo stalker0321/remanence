@@ -8,6 +8,8 @@ import {
 /** Counts and the plaintext cap from protocol/fixtures/limits-v1.json. Tests lock these numbers to that file. */
 export const PHOTO_COUNT_MIN = 3
 export const PHOTO_COUNT_MAX = 5
+/** Creator intake ceiling: photos plus the optional video square's frame. Narrower than the wire max above, which stays 5 so earlier 5-photo cards still open. */
+export const CREATOR_MEDIA_MAX = 4
 export const PHOTO_MAX_PLAINTEXT_BYTES = NORMALIZED_PHOTO_MAX_PLAINTEXT_BYTES
 
 export interface DraftPhoto {
@@ -55,7 +57,7 @@ export class PhotoDraft {
   }
 
   add(photo: NormalizedPhotoInput): PhotoRefusal | null {
-    if (this.#photos.length >= PHOTO_COUNT_MAX) return 'full'
+    if (this.#photos.length >= CREATOR_MEDIA_MAX) return 'full'
     if (photo.bytes.byteLength < 3 || photo.bytes.byteLength > PHOTO_MAX_PLAINTEXT_BYTES) return 'size'
     if (photo.bytes[0] !== 0xff || photo.bytes[1] !== 0xd8) return 'type'
     if (!validDimensions(photo.width, photo.height)) return 'decode'
@@ -88,9 +90,9 @@ export class PhotoDraft {
     this.#photos = next
   }
 
-  /** Null until there are 3 to 5 photos. Dimensions and hashes ride along. */
+  /** Null until there are 3 to 4 photos. Dimensions and hashes ride along. */
   accepted(): readonly DraftPhoto[] | null {
-    if (this.#photos.length < PHOTO_COUNT_MIN || this.#photos.length > PHOTO_COUNT_MAX) return null
+    if (this.#photos.length < PHOTO_COUNT_MIN || this.#photos.length > CREATOR_MEDIA_MAX) return null
     return this.#photos
   }
 

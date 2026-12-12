@@ -286,7 +286,7 @@ class ContentPhotoTilesTest {
         composeRule.onNodeWithTag("create_photo_tile_0").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("create_selection_count")
             .assertIsDisplayed()
-            .assertTextContains("4 photos · 4 of 5")
+            .assertTextContains("4 photos · 4 of 4")
     }
 
     @Test
@@ -308,7 +308,7 @@ class ContentPhotoTilesTest {
             composeRule.onNodeWithTag("create_photo_tile_failed_$index", useUnmergedTree = true).assertIsDisplayed()
         }
         composeRule.onNodeWithTag("create_selection_count")
-            .assertTextContains("3 photos · 3 of 5")
+            .assertTextContains("3 photos · 3 of 4")
     }
 
     @Test

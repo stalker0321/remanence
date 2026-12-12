@@ -55,7 +55,7 @@ class CreateUploadStatusCopyTest {
 
     @Test
     fun previewReasonsSelectUsefulFixedCopyRatherThanInternalText() {
-        assertEquals(R.string.create_audit_photos_count, createPreviewNotice(GeneratorPreviewState.Rejected(listOf("select 3..5 photos"))))
+        assertEquals(R.string.create_audit_photos_count, createPreviewNotice(GeneratorPreviewState.Rejected(listOf("select 3..4 photos"))))
         assertEquals(R.string.create_audit_photos_unreadable, createPreviewNotice(GeneratorPreviewState.Unavailable("could not read a selected photo")))
         assertEquals(R.string.create_note_too_long, createPreviewNotice(GeneratorPreviewState.Rejected(listOf("the note exceeds its byte limit"))))
         assertEquals(R.string.create_audit_preview_unavailable, createPreviewNotice(GeneratorPreviewState.Unavailable("private-hostname")))

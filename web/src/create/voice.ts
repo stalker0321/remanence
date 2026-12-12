@@ -83,6 +83,7 @@ export class VoiceRecorder {
   private chunks: Blob[] = []
   private limit: ReturnType<typeof setTimeout> | null = null
   private finished: Promise<Uint8Array> | null = null
+  private cancelled = false
 
   async start(onLimit: () => void): Promise<void> {
     if (!voiceRecordingSupported()) throw new VoiceError('unsupported')
@@ -90,6 +91,11 @@ export class VoiceRecorder {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch (error) {
       throw new VoiceError(error instanceof DOMException && error.name === 'NotAllowedError' ? 'denied' : 'failed')
+    }
+    // Cancelled while the permission prompt was open: free the microphone at once.
+    if (this.cancelled) {
+      this.release()
+      throw new VoiceError('failed')
     }
     const recorder = new MediaRecorder(this.stream, { mimeType: VOICE_MIME, audioBitsPerSecond: BITS_PER_SECOND })
     this.recorder = recorder
@@ -120,6 +126,7 @@ export class VoiceRecorder {
   }
 
   cancel(): void {
+    this.cancelled = true
     if (this.recorder !== null) {
       this.recorder.ondataavailable = null
       this.recorder.onstop = null

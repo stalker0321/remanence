@@ -99,6 +99,7 @@ export class VideoRecorder {
     preview.muted = true
     preview.playsInline = true
     await preview.play().catch(() => undefined)
+    if (this.closed) throw new VideoError('failed')
     this.canvas.width = VIDEO_SIDE
     this.canvas.height = VIDEO_SIDE
     const context = this.canvas.getContext('2d')

@@ -23,6 +23,8 @@ export function VideoDraft(props: {
   onVideo: (video: VideoRecording | null) => void
   photosFull: boolean
   disabled: boolean
+  /** True while the camera is open or a take is going (permission prompt included). */
+  onActive?: (active: boolean) => void
   t: (key: MessageKey) => string
 }) {
   const { video, onVideo, t } = props
@@ -53,7 +55,16 @@ export function VideoDraft(props: {
   }, [phase])
 
   // Leaving the page drops a take in progress and frees the camera.
-  useEffect(() => () => recorder.current?.close(), [])
+  useEffect(() => () => {
+    recorder.current?.close()
+    recorder.current = null
+  }, [])
+
+  const { onActive } = props
+  useEffect(() => {
+    onActive?.(phase !== 'idle')
+    return () => onActive?.(false)
+  }, [phase, onActive])
 
   useEffect(() => {
     if (phase !== 'camera' || recorder.current !== null) return

@@ -1,10 +1,12 @@
 import type { MessageKey } from '../i18n/catalog'
 import { CollageError } from '../collage/errors'
 import { SyncError } from '../sync/errors'
+import { PendingIncomingError } from '../sync/pendingIncomingError'
 import { ScanError } from './errors'
 import { RecognitionIndexError, RecognitionEngineError } from './recognitionErrors'
 
 export function explainScan(error: unknown): MessageKey {
+  if (error instanceof PendingIncomingError) return 'scanLoadIncomplete'
   if (error instanceof RecognitionEngineError) {
     switch (error.code) {
       case 'cancelled':

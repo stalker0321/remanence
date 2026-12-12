@@ -22,7 +22,8 @@ import { browserCamera, type CameraPort, type CameraSession, type StillCapture }
 import { ScanError } from '../scan/errors'
 import { type RecognitionEngine } from '../scan/grant'
 import { explainScan } from '../scan/notice'
-import { clearHeldGiftCode } from '../gift/heldCode'
+import { GiftUnavailable } from '../gift/GiftUnavailable'
+import { clearHeldGiftCode, shouldClearHeldGiftCode } from '../gift/heldCode'
 import type { ServicePin } from '../gift/claim'
 import { clearPhotoAnalysisCache } from '../collage/analysis/photoAnalyzer'
 import { senderHandles } from '../scan/senders'
@@ -38,7 +39,9 @@ import type { CreatorFreeze } from '../create/creatorFreeze'
 import { CreatorImageBridge, browserImageDecode, type CreatorImageDecode } from '../create/creatorImages'
 import { FrontHold, type FrontStill } from '../create/front'
 import { FrontFingerprintHold } from '../create/frontFingerprint'
-import { sendFeedback } from '../create/sendFeedback'
+import { sendFeedback, sendExit } from '../create/sendFeedback'
+import { recordingBlocksStep } from '../create/stepGuard'
+import { resetCreateDraft } from '../create/finishDraft'
 import {
   SendAttemptController,
   nextCreateVisitEpoch,
@@ -153,7 +156,9 @@ export function App({
       if (next.generation !== previous.generation &&
         (next.phase === 'signed-out' || (next.bundleId !== null && current.bundleId() !== next.bundleId))) {
         current.wipe()
-        clearHeldGiftCode()
+        // Logging in to an existing account (empty registration draft) must not
+        // eat the gift code typed from the postcard: only sign-out or another account does.
+        if (shouldClearHeldGiftCode(previous, next)) clearHeldGiftCode()
         clearPhotoAnalysisCache()
       }
       previous = next
@@ -231,6 +236,7 @@ export function App({
       <main className={`route-content route-${route}`} id="route-content" ref={content} tabIndex={-1}>
       {route === 'home' ? <Home t={t} signedIn={view.phase !== 'signed-out'} /> : null}
       {route === 'gift' && pendingServicePin ? <Suspense fallback={null}><GiftPage t={t} store={store} keys={keys} transport={transport} pin={pendingServicePin} language={view.language} /></Suspense> : null}
+      {route === 'gift' && !pendingServicePin ? <GiftUnavailable t={t} onRetry={() => window.location.reload()} /> : null}
       {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
       {route === 'scan' ? (
         <Scan
@@ -699,6 +705,10 @@ export function Create({
   const [pictured, setPictured] = useState(false)
   const [cameraFailure, setCameraFailure] = useState<CameraFailure | null>(null)
   const [createStep, setCreateStep] = useState<'content' | 'composition' | 'postcard'>('content')
+  // A voice or video take (or its permission prompt) is open: the step must not move on behind it.
+  const [voiceActive, setVoiceActive] = useState(false)
+  const [videoActive, setVideoActive] = useState(false)
+  const recordingActive = voiceActive || videoActive
   const abort = useRef<AbortController | null>(null)
   const musicAbort = useRef<AbortController | null>(null)
   const musicTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -1120,8 +1130,36 @@ export function Create({
     onNotice('errorRegion')
   }
 
+  /** "Done" after a sent postcard: a clean draft and a fresh send attempt for the next one. */
+  function finishSend() {
+    closeCamera()
+    stopMusicSearch()
+    voiceRef.current?.bytes.fill(0)
+    voiceRef.current = null
+    setVoiceState(null)
+    videoRef.current?.bytes.fill(0)
+    videoRef.current = null
+    setVideoState(null)
+    setDesignUrl(null)
+    setCover((prev) => { prev?.image.close(); return null })
+    resetCreateDraft({ recipient, note, photos, music })
+    forgetPhotos()
+    frozenRef.current = null
+    // A new visit: the terminal controller, capsule id and epoch belong to the sent postcard.
+    sendControllerRef.current = null
+    capsuleIdRef.current = crypto.randomUUID()
+    visitEpochRef.current = nextCreateVisitEpoch()
+    setSendOutcome(null)
+    setSendPhase('idle')
+    setNoteAtLimit(false)
+    setCreateStep('content')
+    setStamp((value) => value + 1)
+    onNotice('errorRegion')
+  }
+
   function showCreateStep(step: 'content' | 'composition' | 'postcard') {
     if (sendPhase !== 'idle' || busy) return
+    if (recordingBlocksStep(recordingActive, createStep, step)) { onNotice('createFinishRecording'); return }
     // A hidden camera must not keep recording. Returning to preparation asks
     // for a fresh photograph; the identity/content/crop ownership stays intact.
     if (createStep === 'postcard' && step !== 'postcard') closeCamera()
@@ -1421,7 +1459,7 @@ export function Create({
     <section className={`card create-page${confirmed ? '' : ' recipient-picker'}`} data-workspace={confirmed ? createStep : undefined}>
       {!confirmed ? <StepTrail labels={['stepRecipient', 'stepCompose', 'stepPostcard']} current={0} t={t} /> : <nav className="workspace-nav" aria-label={t('createSteps')}><div className="workspace-steps">
         {(['content', 'composition', 'postcard'] as const).map((step, index) => <button key={step} type="button" aria-current={createStep === step ? 'step' : undefined}
-          disabled={sendPhase !== 'idle' || busy || (step === 'composition' && (accepted === null || !noteFits || photoIntakePending || creatorImages === null)) || (step === 'postcard' && frozenRef.current === null)}
+          disabled={sendPhase !== 'idle' || busy || recordingBlocksStep(recordingActive, createStep, step) || (step === 'composition' && (accepted === null || !noteFits || photoIntakePending || creatorImages === null)) || (step === 'postcard' && frozenRef.current === null)}
           onClick={() => showCreateStep(step)}><span aria-hidden="true">{index + 1}</span>{t(step === 'content' ? 'createContent' : step === 'composition' ? 'createComposition' : 'stepPostcard')}</button>)}
       </div></nav>}
       <div className="create-context">
@@ -1530,6 +1568,7 @@ export function Create({
               onVideo={(next) => { void setVideo(next) }}
               photosFull={photos.photos().length >= PHOTO_COUNT_MAX}
               disabled={sendPhase !== 'idle' || photoIntakePending}
+              onActive={setVideoActive}
               t={t}
             />
           </section>
@@ -1604,7 +1643,7 @@ export function Create({
               ))}
             </div>
             <div role="tabpanel" id="sound-panel-voice" aria-labelledby="sound-tab-voice" hidden={soundTab !== 'voice'}>
-              <VoiceDraft voice={voice} onVoice={setVoice} songChosen={selectedMusic !== null} disabled={sendPhase !== 'idle'} t={t} />
+              <VoiceDraft voice={voice} onVoice={setVoice} songChosen={selectedMusic !== null} disabled={sendPhase !== 'idle'} onActive={setVoiceActive} t={t} />
             </div>
             <div role="tabpanel" id="sound-panel-song" aria-labelledby="sound-tab-song" hidden={soundTab !== 'song'}>
             <label className="handle-form">
@@ -1645,7 +1684,7 @@ export function Create({
             </ul>
             </div>
             </details>
-          <div hidden={createStep !== 'content'} className="workspace-next"><p className="field-hint">{t('createContentHint')}</p><button type="button" className="primary" disabled={accepted === null || !noteFits || photoIntakePending || creatorImages === null || sendPhase !== 'idle'} onClick={() => showCreateStep('composition')}>{t('createChooseComposition')}<Icon name="arrow" /></button></div>
+          <div hidden={createStep !== 'content'} className="workspace-next"><p className="field-hint">{t('createContentHint')}</p><button type="button" className="primary" disabled={accepted === null || !noteFits || photoIntakePending || creatorImages === null || sendPhase !== 'idle' || recordingActive} onClick={() => showCreateStep('composition')}>{t('createChooseComposition')}<Icon name="arrow" /></button></div>
           <div hidden={createStep !== 'postcard'} className="postcard-workspace">
           <figure className={`chosen-design${designUrl ? ' is-ready' : ''}`}>
             {designUrl ? <img src={designUrl} alt="" /> : null}
@@ -1688,8 +1727,10 @@ export function Create({
                   {feedback.help ? (
                     <>
                       <p data-testid="send_help">{t(feedback.help)}</p>
-                      <a className="button" data-testid="send_exit" href={href('home')}>{t('sendExit')}</a>
+                      <a className="button" data-testid="send_exit" href={href(sendExit(feedback).target)}>{t(sendExit(feedback).label)}</a>
                     </>
+                  ) : sendOutcome?.kind === 'sent' ? (
+                    <button type="button" className="primary" data-testid="send_done" onClick={finishSend}>{t('sendDone')}</button>
                   ) : null}
                 </>
               ) : null}

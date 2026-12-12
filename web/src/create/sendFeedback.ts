@@ -16,3 +16,14 @@ export function sendFeedback(outcome: SendOutcome | null): {
     ? { notice: 'sendDraftFailed', help: 'sendUncertainHelp' }
     : { notice: 'sendNotSent', help: 'sendLocalHelp' }
 }
+
+/**
+ * Where the exit button after a failed or unconfirmed send goes. When the copy
+ * says "check history first", the button must take the person to History, not
+ * to Home, so they do not resend a postcard that may already be on its way.
+ */
+export function sendExit(feedback: { help: MessageKey | null } | null): { target: 'history' | 'home'; label: MessageKey } {
+  return feedback?.help === 'sendUncertainHelp'
+    ? { target: 'history', label: 'sendCheckDelivery' }
+    : { target: 'home', label: 'sendExit' }
+}

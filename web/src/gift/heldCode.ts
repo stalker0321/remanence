@@ -10,3 +10,17 @@ export const heldGift: { code: HeldGiftCode | null } = { code: null }
 export function clearHeldGiftCode(): void {
   heldGift.code = null
 }
+
+/**
+ * A session change drops the held code only on sign-out or when a different
+ * account takes over. Signing in to an existing account (null -> account, or
+ * a keys-only step on the same account) keeps the nine symbols the person has
+ * already typed from the postcard.
+ */
+export function shouldClearHeldGiftCode(
+  previous: { phase: string; accountId: string | null },
+  next: { phase: string; accountId: string | null },
+): boolean {
+  if (next.phase === 'signed-out') return true
+  return previous.accountId !== null && next.accountId !== null && previous.accountId !== next.accountId
+}

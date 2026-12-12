@@ -2,8 +2,11 @@ import type { ApiTransport } from '../auth/http'
 import { directoryBundle, verifyDomainSignature, type ServicePin } from '../gift/claim'
 import { CLAIM_BINDING_DOMAIN, PENDING_PUBLISH_DOMAIN, fromBase64, parseBinding, parseStatement, statementHash } from '../gift/wire'
 import type { IncomingCapsule } from './incoming'
+import { PendingIncomingError } from './pendingIncomingError'
 
 const MAX_ITEMS = 50
+
+export { PendingIncomingError }
 
 function same(left: Uint8Array, right: Uint8Array): boolean {
   if (left.length !== right.length) return false
@@ -25,11 +28,21 @@ export async function fetchPendingIncoming(
   signal?: AbortSignal,
 ): Promise<IncomingCapsule[]> {
   // ADR-021: first gifts with a voice note or a video square are listed only to a client that reads them.
-  const feed = await transport.request({ path: '/v2/pending-incoming', method: 'GET', query: { media: 'video' }, token: token(), signal })
+  let feed
+  try {
+    feed = await transport.request({ path: '/v2/pending-incoming', method: 'GET', query: { media: 'video' }, token: token(), signal })
+  } catch (error) {
+    if (signal?.aborted) throw error
+    throw new PendingIncomingError()
+  }
   // A server without the feature answers 404: there is simply nothing here.
-  if (feed.status !== 200) return []
+  // Any other non-200 (5xx, 401, 429...) is a failure to load, not an empty list.
+  if (feed.status === 404) return []
+  if (feed.status !== 200) throw new PendingIncomingError(feed.status)
   const rows = (feed.body as { items?: unknown } | null)?.items
-  if (!Array.isArray(rows)) return []
+  // An explicit empty 200 (no `items` yet, or an empty array) is an empty list.
+  if (rows === undefined || rows === null) return []
+  if (!Array.isArray(rows)) throw new PendingIncomingError(feed.status)
   const items: IncomingCapsule[] = []
   for (const row of rows.slice(0, MAX_ITEMS) as { capsule_id?: unknown; delivery_id?: unknown }[]) {
     if (typeof row.delivery_id !== 'string' || typeof row.capsule_id !== 'string') continue

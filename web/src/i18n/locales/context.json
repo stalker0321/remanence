@@ -383,5 +383,11 @@
   "videoFailed": "Create page, video camera: recording failed.",
   "videoTooLarge": "Create page, video camera: the recording is over the size a card can carry.",
   "videoTooShort": "Create page, video camera: the recording is shorter than a second.",
-  "exportPostcard": "Postcard viewer button, shown when the card has a letter, a voice note or a video: saves one .zip with the picture, the letter as text and the recordings, so nothing the image cannot hold is lost."
+  "exportPostcard": "Postcard viewer button, shown when the card has a letter, a voice note or a video: saves one .zip with the picture, the letter as text and the recordings, so nothing the image cannot hold is lost.",
+  "scanLoadIncomplete": "Scan page notice: the list of incoming postcards could not be loaded (server or network error); the captured photo is kept and the person can retry. Not the same as nobody having sent one.",
+  "giftPageTitle": "First gift by postcard code page: heading shown even when the app config has not loaded.",
+  "giftOfflineRetry": "First gift by postcard code page: retry button shown when the app config could not be loaded (offline or service worker error).",
+  "createFinishRecording": "Create page notice: shown when the person tries to go to the next step while a voice or video recording is still going or the microphone/camera permission is pending.",
+  "sendDone": "Create page, after a successful send: button that clears the draft so a new postcard can be started.",
+  "sendCheckDelivery": "Create page, after an unconfirmed send: button that opens History to see whether the postcard went through."
 }

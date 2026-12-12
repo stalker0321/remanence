@@ -21,10 +21,12 @@ export function VoiceDraft(props: {
   onVoice: (voice: VoiceRecording | null) => void
   songChosen: boolean
   disabled: boolean
+  /** True from the tap on record (permission prompt included) until the take is finished. */
+  onActive?: (active: boolean) => void
   t: (key: MessageKey) => string
 }) {
   const { voice, onVoice, t } = props
-  const [phase, setPhase] = useState<'idle' | 'recording' | 'measuring'>('idle')
+  const [phase, setPhase] = useState<'idle' | 'requesting' | 'recording' | 'measuring'>('idle')
   const [failure, setFailure] = useState<VoiceFailure | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -53,7 +55,16 @@ export function VoiceDraft(props: {
   }, [phase])
 
   // Leaving the page drops a recording in progress and frees the microphone.
-  useEffect(() => () => recorder.current?.cancel(), [])
+  useEffect(() => () => {
+    recorder.current?.cancel()
+    recorder.current = null
+  }, [])
+
+  const { onActive } = props
+  useEffect(() => {
+    onActive?.(phase !== 'idle')
+    return () => onActive?.(false)
+  }, [phase, onActive])
 
   async function record(): Promise<void> {
     setFailure(null)
@@ -61,11 +72,16 @@ export function VoiceDraft(props: {
     const next = new VoiceRecorder()
     recorder.current = next
     setElapsed(0)
+    setPhase('requesting')
     try {
       await next.start(() => { void stop() })
+      // Left the step (or cancelled) while the permission prompt was open: free the microphone.
+      if (recorder.current !== next) { next.cancel(); return }
       setPhase('recording')
     } catch (error) {
+      if (recorder.current !== next) return
       recorder.current = null
+      setPhase('idle')
       setFailure(error instanceof VoiceError ? error.code : 'failed')
     }
   }

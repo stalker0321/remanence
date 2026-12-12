@@ -383,5 +383,11 @@
   "videoFailed": "the video did not record. try again",
   "videoTooLarge": "the video came out too large. record a shorter one",
   "videoTooShort": "the video is too short. record at least a second",
-  "exportPostcard": "save the whole postcard: picture, letter, voice and video"
+  "exportPostcard": "save the whole postcard: picture, letter, voice and video",
+  "scanLoadIncomplete": "couldn’t load everything · try again",
+  "giftPageTitle": "postcard with a code",
+  "giftOfflineRetry": "internet needed · try again",
+  "createFinishRecording": "finish the recording first",
+  "sendDone": "done",
+  "sendCheckDelivery": "check delivery"
 }

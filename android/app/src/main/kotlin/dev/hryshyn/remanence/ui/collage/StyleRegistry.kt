@@ -98,7 +98,7 @@ object StyleRegistry {
         /** Old receivers cannot open a style they lack, so new styles stay hidden from senders until enabled. */
         val offeredToSenders: Boolean
             get() = when {
-                version == PACK1_VERSION || version == PACK2_VERSION || version == PACK3_VERSION -> PostcardPacks.enabled
+                version == PACK1_VERSION || version == PACK2_VERSION || version == PACK3_VERSION || version == PACK4_VERSION -> PostcardPacks.enabled
                 version == CHARACTER_VERSION -> CHARACTER_STYLES_OFFERED
                 id in REPLACED_BY_CHARACTER -> !CHARACTER_STYLES_OFFERED
                 else -> true
@@ -1346,11 +1346,11 @@ object StyleRegistry {
             surfaceMode = "flat",
             wordmark = Wordmark(BrandCase.TITLE, ink = "#ff8a3d", align = GeneratorExpression.MarkAlign.LEFT, swapWithSender = true),
         ),
-    ) + pack1Styles() + pack2Styles() + pack3Styles()).associateBy { it.id }
+    ) + pack1Styles() + pack2Styles() + pack3Styles() + pack4Styles()).associateBy { it.id }
 
     /**
      * Bundled style ids: the 33 frozen treatments and the character styles across the 14 active groups,
-     * plus the 36 postcard-pack styles of grammars 28–42 ([PostcardPacks]).
+     * plus the 44 postcard-pack styles of grammars 28–45 ([PostcardPacks]).
      */
     val ids: Set<String> get() = stylesById.keys
 

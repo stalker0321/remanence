@@ -1,7 +1,7 @@
 import { CANVAS_HEIGHT, CANVAS_WIDTH, applicability, type GrammarDef, type Plan, type PlanDecor, type PlanInput, type PlanMark, type PlanRect } from './planGrammars'
 
 /**
- * The three founder-approved postcard packs (12 December 2026): Android
+ * The four founder-approved postcard packs (12 December 2026): Android
  * `PostcardPacks` line for line, each layout at fixed print coordinates on
  * the 360 × 640 canvas. Both are checked against
  * `test/postcard-packs-reference.json`, generated from the founder's specs.
@@ -24,6 +24,11 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH, applicability, type GrammarDef, type Plan,
  * video square and sound; g39 never seats video; g40 and g42 are silent and
  * can seat the video square (g42 only among four).
  *
+ * Pack 4 (g43–g45): headland, corner light, twin lens. Only three or four
+ * media; note and sound optional (a band, or the photos take its 64 px). g44
+ * needs the video square in its 258 × 258 top-right tile; g43 and g45 never
+ * seat video. g45's two upper frames are ellipses.
+ *
  * Old receivers cannot open these styles, so senders see them only when
  * offered (`POSTCARD_PACKS_OFFERED` in `styles.ts`, Android `PostcardPacks.enabled`).
  */
@@ -31,8 +36,9 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH, applicability, type GrammarDef, type Plan,
 export const PACK1_GRAMMAR_IDS = [28, 29, 30, 31, 32] as const
 export const PACK2_GRAMMAR_IDS = [33, 34, 35, 36, 37] as const
 export const PACK3_GRAMMAR_IDS = [38, 39, 40, 41, 42] as const
-/** Pack 3, then the pack-2 specialists, then pack 1, as Android enumerates them. */
-export const PACK_GRAMMAR_IDS: number[] = [...PACK3_GRAMMAR_IDS, ...PACK2_GRAMMAR_IDS, ...PACK1_GRAMMAR_IDS]
+export const PACK4_GRAMMAR_IDS = [43, 44, 45] as const
+/** Pack 4, pack 3, the pack-2 specialists, then pack 1, as Android enumerates them. */
+export const PACK_GRAMMAR_IDS: number[] = [...PACK4_GRAMMAR_IDS, ...PACK3_GRAMMAR_IDS, ...PACK2_GRAMMAR_IDS, ...PACK1_GRAMMAR_IDS]
 
 export const PACK_DEFS: GrammarDef[] = [
   { id: 28, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
@@ -50,6 +56,9 @@ export const PACK_DEFS: GrammarDef[] = [
   { id: 40, music: 'unsupported', artwork: 'ignored', note: 'required', counts: [3] },
   { id: 41, music: 'required', artwork: 'optional', note: 'required', counts: [3] },
   { id: 42, music: 'unsupported', artwork: 'ignored', note: 'required', counts: [3, 4] },
+  { id: 43, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
+  { id: 44, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
+  { id: 45, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
 ]
 
 /** Android `FrozenResolve.MIN_PHOTO_SHARE`. */
@@ -74,7 +83,7 @@ function hasText(value: string | null | undefined): boolean {
 
 /**
  * Grammars that apply to `d` with `posterId` as the video square's frame:
- * pack 3, then the pack-2 specialists, then pack 1.
+ * pack 4, pack 3, the pack-2 specialists, then pack 1.
  */
 export function packEligible(d: PlanInput, posterId: string | null): number[] {
   const photos = d.photos
@@ -94,6 +103,9 @@ export function packEligible(d: PlanInput, posterId: string | null): number[] {
     if (!applicability(normal, packDef(gid)!).ok) return false
     if (packGeometry(gid, photos.length, note !== null, music !== null, posterId !== null) === null) return false
     if (gid <= 32) return true
+    // Pack 4 keeps the note and the sender optional, as pack 1 does.
+    if (gid === 43 || gid === 45) return posterId === null
+    if (gid === 44) return video
     if (note === null || d.sender.trim() === '') return false
     switch (gid) {
       case 33: return posterId === null && a.every((x) => x >= 1.5 && x <= 2.8)
@@ -165,6 +177,8 @@ export function packGeometry(gid: number, count: number, hasNote: boolean, hasSo
   let plan: Plan | null
   if (gid <= 32) {
     plan = pack1(gid, count, hasNote, hasSound)
+  } else if (gid >= 43) {
+    plan = pack4(gid, count, hasNote, hasSound, video)
   } else if (gid >= 38) {
     plan = pack3(gid, count, hasSound, video)
   } else {
@@ -480,4 +494,54 @@ function pack3(gid: number, n: number, hasSound: boolean, video: boolean): Plan 
   }
   if (plan === null) return null
   return !video || plan.tiles.filter((tile) => videoTile(tile.rect.width, tile.rect.height)).length === 1 ? plan : null
+}
+
+// ------------------------------------------------------------------ pack 4
+
+/**
+ * The spec's twelve layouts (`Pack4Plans.geometry`): three grammars, three or
+ * four media, with a band or quiet. Quiet layouts give the band's 64 px to the
+ * photos. The video square is tile 0 of g44.
+ */
+function pack4(gid: number, n: number, hasNote: boolean, hasSound: boolean, video: boolean): Plan | null {
+  if ((n !== 3 && n !== 4) || video !== (gid === 44)) return null
+  const four = n === 4
+  const extra = hasSound ? 0 : 64
+  const layout = (
+    slug: string, cells: Cell[], brand: Cell, sender: Cell, note: Cell, band: Cell,
+    axis: string, signature: string, planes: Cell[],
+  ): Plan => ({
+    grammarId: gid,
+    branch: `${slug}-${n}-${hasSound ? 'band' : 'quiet'}`,
+    tiles: cells.map((cell, index) => ({ photoId: String(index), rect: rr(cell), shape: gid === 45 && index < 2 ? 'ellipse' : 'rect', zooms: [1] })),
+    note: hasNote ? { rect: rr(note), state: 'short', size: 0, line: 0 } : null,
+    music: hasSound ? { rect: rr(band), mode: 'plate' } : null,
+    provenance: [
+      { role: 'Remanence', rect: rr(brand), size: 26, orientation: axis, align: 'center', italic: false, weight: 700, font: 'StudySans' },
+      { role: 'sender', rect: rr(sender), size: 14, orientation: 'horizontal', align: signature, italic: false, weight: 400, font: 'StudySans' },
+    ],
+    decor: planes.map((cell) => ({ kind: ACID, rect: rr(cell) })),
+  })
+  let plan: Plan | null = null
+  if (gid === 43) {
+    const y = 338 + extra
+    plan = layout('headland',
+      [[88, 0, 272, 332 + extra], ...(four ? [[0, y, 139, 142], [145, y, 105, 142], [256, y, 104, 142]] as Cell[] : [[0, y, 204, 142], [210, y, 150, 142]] as Cell[])],
+      [6, 10, 74, 312 + extra], [20, 532 + extra, 318, 24], [19, 490 + extra, 324, 38], [0, 576, 360, 64],
+      'vertical-up', 'left', [[303, 543 + extra, 36, 3]])
+  } else if (gid === 44) {
+    const h = 144 + extra
+    plan = layout('corner-light',
+      [[102, 0, 258, 258], [0, 104, 96, 226], ...(four ? [[0, 336, 202, h], [208, 336, 152, h]] as Cell[] : [[0, 336, 360, h]] as Cell[])],
+      [10, 482 + extra, 340, 78], [116, 301, 228, 22], [115, 267, 238, 32], [16, 562, 328, 64],
+      'horizontal', 'left', Array.from({ length: 6 }, (_, i): Cell => [20 + i * 11, 21 + 4 * i, 6, 56 - 4 * i]))
+  } else if (gid === 45) {
+    plan = layout('twin-lens',
+      [[12, 88, 164, 230], [184, 88, 164, 230], ...(four ? [[12, 406 - extra, 206, 156 + extra], [226, 406 - extra, 122, 156 + extra]] as Cell[] : [[12, 406 - extra, 336, 156 + extra]] as Cell[])],
+      [12, 4, 336, 76], [12, 604, 336, 24], [12, 569, 336, 34], [0, 330, 360, 64],
+      'horizontal', 'center', hasSound ? [] : [[12, 329, 336, 2]])
+  }
+  if (plan === null) return null
+  // Slot 0 is the video square; the quiet four's 202 × 208 lower tile also qualifies, and `seatPoster` takes the largest.
+  return !video || videoTile(plan.tiles[0]!.rect.width, plan.tiles[0]!.rect.height) ? plan : null
 }

@@ -13,7 +13,7 @@ import kotlin.math.floor
 import kotlin.math.min
 
 /**
- * The three founder-approved postcard packs (12 December 2026), each layout at
+ * The four founder-approved postcard packs (12 December 2026), each layout at
  * fixed print coordinates on the 360 × 640 canvas. The site's
  * `postcardPacks.ts` is this file line for line; both are checked against
  * `postcard_packs_reference.json`, generated from the founder's own specs.
@@ -40,6 +40,11 @@ import kotlin.math.min
  * is silent or scored and never seats video; g40 and g42 are silent and can
  * seat the video square (g42 only among four).
  *
+ * Pack 4 (g43–g45) — headland, corner light, twin lens. Only three or four
+ * media; note and sound optional (a band, or the photos take its 64 px). g44
+ * needs the video square in its 258 × 258 top-right tile; g43 and g45 never
+ * seat video. g45's two upper frames are ellipses.
+ *
  * Old receivers cannot open these styles; senders see them where [enabled]
  * (every build since the packs went live). Grammar ids stay free strings on
  * the wire, so no codec, schema or frozen family changes.
@@ -52,7 +57,8 @@ internal object PostcardPacks {
     val PACK1_GRAMMAR_IDS: List<Int> = listOf(28, 29, 30, 31, 32)
     val PACK2_GRAMMAR_IDS: List<Int> = listOf(33, 34, 35, 36, 37)
     val PACK3_GRAMMAR_IDS: List<Int> = listOf(38, 39, 40, 41, 42)
-    val GRAMMAR_IDS: List<Int> = PACK3_GRAMMAR_IDS + PACK2_GRAMMAR_IDS + PACK1_GRAMMAR_IDS
+    val PACK4_GRAMMAR_IDS: List<Int> = listOf(43, 44, 45)
+    val GRAMMAR_IDS: List<Int> = PACK4_GRAMMAR_IDS + PACK3_GRAMMAR_IDS + PACK2_GRAMMAR_IDS + PACK1_GRAMMAR_IDS
 
     val DEFS: List<GrammarDef> = listOf(
         GrammarDef(28, "optional", "optional", "optional", listOf(3, 4)),
@@ -70,6 +76,9 @@ internal object PostcardPacks {
         GrammarDef(40, "unsupported", "ignored", "required", listOf(3)),
         GrammarDef(41, "required", "optional", "required", listOf(3)),
         GrammarDef(42, "unsupported", "ignored", "required", listOf(3, 4)),
+        GrammarDef(43, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(44, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(45, "optional", "optional", "optional", listOf(3, 4)),
     )
 
     fun def(id: Int): GrammarDef = DEFS.first { it.id == id }
@@ -79,7 +88,7 @@ internal object PostcardPacks {
 
     /**
      * Grammars that apply to [d] with [posterId] as the video square's frame:
-     * pack 3 (g38–g42), then the pack-2 specialists (g33–g37), then pack 1.
+     * pack 4 (g43–g45), pack 3 (g38–g42), the pack-2 specialists (g33–g37), then pack 1.
      * Called with the producer's normalised note and combined song/voice flag.
      */
     fun eligible(d: Input, posterId: String?): List<Int> {
@@ -98,6 +107,9 @@ internal object PostcardPacks {
                 geometry(gid, d.photos.size, !d.note.isNullOrBlank(), d.music != null, posterId != null) != null &&
                 when (gid) {
                     in PACK1_GRAMMAR_IDS -> true
+                    // Pack 4: g44 seats the exactly square video frame, g43 and g45 never seat a poster.
+                    44 -> video
+                    43, 45 -> posterId == null
                     33 -> posterId == null && a.all { it in 1.5..2.8 }
                     34 -> video && a.count { it >= 1.5 } >= (if (a.size == 2) 2 else 1)
                     35 -> posterId == null && a.count { it in 0.45..1.05 } >= 2
@@ -111,7 +123,7 @@ internal object PostcardPacks {
                         s.drop(1).all { if (d.photos.size == 3) it in 0.4..0.88 else it in 0.58..1.3 }
                     else -> false
                 } &&
-                (gid in PACK1_GRAMMAR_IDS || (!d.note.isNullOrBlank() && d.sender.isNotBlank()))
+                (gid in PACK1_GRAMMAR_IDS || gid in PACK4_GRAMMAR_IDS || (!d.note.isNullOrBlank() && d.sender.isNotBlank()))
         }
     }
 
@@ -136,6 +148,7 @@ internal object PostcardPacks {
         val plan = when (gid) {
             in PACK1_GRAMMAR_IDS -> pack1(gid, count, hasNote, hasSound)
             in PACK3_GRAMMAR_IDS -> pack3(gid, count, hasSound, video)
+            in PACK4_GRAMMAR_IDS -> pack4(gid, count, hasNote, hasSound, video)
             else -> {
                 if ((gid == 34) && !video || gid != 34 && gid != 36 && video) return null
                 pack2(gid, count, hasSound, video)
@@ -469,6 +482,65 @@ internal object PostcardPacks {
             else -> return null
         }
         return plan.takeIf { !video || it.tiles.count { tile -> videoTile(tile.rect.w, tile.rect.h) } == 1 }
+    }
+
+    // ------------------------------------------------------------------ pack 4
+
+    /**
+     * The spec's twelve layouts (`Pack4Plans.geometry`): three grammars, three or
+     * four media, with a band or quiet. Quiet layouts give the band's 64 px to
+     * the photos. The video square is tile 0 of g44.
+     */
+    private fun pack4(gid: Int, n: Int, hasNote: Boolean, hasSound: Boolean, video: Boolean): Plan? {
+        if (n !in 3..4 || video != (gid == 44)) return null
+        val four = n == 4
+        val extra = if (hasSound) 0 else 64
+        fun layout(
+            slug: String, cells: List<Rect>, brand: Rect, sender: Rect, note: Rect, band: Rect,
+            axis: String, signature: String, planes: List<Decor>,
+        ) = Plan(
+            branch = "$slug-$n-" + (if (hasSound) "band" else "quiet"),
+            tiles = cells.mapIndexed { i, rect -> Tile("$i", rect, if (gid == 45 && i < 2) ELLIPSE else "rect", listOf(1.0)) },
+            note = if (hasNote) Note(note, "short") else null,
+            music = if (hasSound) Music(band, "plate") else null,
+            provenance = listOf(
+                Mark("Remanence", brand, 26.0, axis, "center", false, 700, "StudySans"),
+                Mark("sender", sender, 14.0, "horizontal", signature, false, 400, "StudySans"),
+            ),
+            decor = planes,
+        )
+        val plan = when (gid) {
+            43 -> {
+                val y = 338 + extra
+                layout(
+                    "headland",
+                    listOf(r(88, 0, 272, 332 + extra)) +
+                        if (four) listOf(r(0, y, 139, 142), r(145, y, 105, 142), r(256, y, 104, 142)) else listOf(r(0, y, 204, 142), r(210, y, 150, 142)),
+                    r(6, 10, 74, 312 + extra), r(20, 532 + extra, 318, 24), r(19, 490 + extra, 324, 38), r(0, 576, 360, 64),
+                    "vertical-up", "left", listOf(Decor(ACID, r(303, 543 + extra, 36, 3))),
+                )
+            }
+            44 -> {
+                val h = 144 + extra
+                layout(
+                    "corner-light",
+                    listOf(r(102, 0, 258, 258), r(0, 104, 96, 226)) +
+                        if (four) listOf(r(0, 336, 202, h), r(208, 336, 152, h)) else listOf(r(0, 336, 360, h)),
+                    r(10, 482 + extra, 340, 78), r(116, 301, 228, 22), r(115, 267, 238, 32), r(16, 562, 328, 64),
+                    "horizontal", "left", (0 until 6).map { i -> Decor(ACID, r(20 + i * 11, 21 + 4 * i, 6, 56 - 4 * i)) },
+                )
+            }
+            45 -> layout(
+                "twin-lens",
+                listOf(r(12, 88, 164, 230), r(184, 88, 164, 230)) +
+                    if (four) listOf(r(12, 406 - extra, 206, 156 + extra), r(226, 406 - extra, 122, 156 + extra)) else listOf(r(12, 406 - extra, 336, 156 + extra)),
+                r(12, 4, 336, 76), r(12, 604, 336, 24), r(12, 569, 336, 34), r(0, 330, 360, 64),
+                "horizontal", "center", if (hasSound) emptyList() else listOf(Decor(ACID, r(12, 329, 336, 2))),
+            )
+            else -> return null
+        }
+        // Slot 0 is the video square; the quiet four's 202 × 208 lower tile also qualifies, and the site seats the largest.
+        return plan.takeIf { !video || videoTile(it.tiles[0].rect.w, it.tiles[0].rect.h) }
     }
 
     private const val ACID = "acid-ribbon"

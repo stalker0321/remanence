@@ -600,7 +600,7 @@ export interface ChoicesInput {
   styleIds?: readonly string[]
   /** Offers the character styles (tests, review); `CHARACTER_STYLES_OFFERED` otherwise. */
   characterOffered?: boolean
-  /** Offers the postcard packs, grammars 28–42 (tests, review); `POSTCARD_PACKS_OFFERED` otherwise. */
+  /** Offers the postcard packs, grammars 28–45 (tests, review); `POSTCARD_PACKS_OFFERED` otherwise. */
   packsOffered?: boolean
   /**
    * The photos' analyses (faces, objects, fields), keyed by content id. With

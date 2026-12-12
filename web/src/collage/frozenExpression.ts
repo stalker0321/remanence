@@ -72,6 +72,7 @@ export interface FrozenExpressionRefused {
 export type FrozenExpressionResult = FrozenExpressionOk | FrozenExpressionRefused
 
 const INT64_MAX = (2n ** 63n) - 1n
+/** The frozen families and every postcard-pack grammar (g28–g45). */
 const SEALABLE_GRAMMARS = new Set([...ACTIVE_GRAMMAR_IDS, ...PACK_GRAMMAR_IDS].map((id) => `g${id}`))
 /** Bands that cannot be drawn without a cover. */
 const COVER_ONLY_MODES = new Set(['thumbnail', 'tile-art', 'sleeve'])

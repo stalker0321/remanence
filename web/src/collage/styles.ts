@@ -46,14 +46,15 @@ export interface Wordmark {
 
 export const CHARACTER_VERSION = 'character-1'
 
-/** The postcard packs' styles (grammars 28–42), Android `PACK1_VERSION` / `PACK2_VERSION` / `PACK3_VERSION`. */
+/** The postcard packs' styles (grammars 28–45), Android `PACK1_VERSION` … `PACK4_VERSION`. */
 export const PACK1_VERSION = 'postcards-1-v1'
 export const PACK2_VERSION = 'postcards-2-v1'
 export const PACK3_VERSION = 'postcards-3-v1'
-const PACK_VERSIONS = new Set([PACK1_VERSION, PACK2_VERSION, PACK3_VERSION])
+export const PACK4_VERSION = 'postcards-4-v1'
+const PACK_VERSIONS = new Set([PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION])
 
 /**
- * Android `PostcardPacks.enabled`: the three packs are live, so senders get
+ * Android `PostcardPacks.enabled`: the four packs are live, so senders get
  * their styles alongside the frozen families.
  */
 export const POSTCARD_PACKS_OFFERED = true

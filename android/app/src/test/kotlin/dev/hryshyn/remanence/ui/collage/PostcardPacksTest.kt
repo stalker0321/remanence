@@ -20,7 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The postcard packs (g28–g42, 36 styles): geometry equals the reference
+ * The postcard packs (g28–g45, 44 styles): geometry equals the reference
  * generated from the founder's specs (the site checks the same file), every
  * style is bundled with bundled faces, each grammar activates only for the
  * content it was drawn for, and the producer mounts, seals and prepares them
@@ -43,7 +43,7 @@ class PostcardPacksTest {
 
     @Test
     fun geometryMatchesTheFounderReference() {
-        assertEquals(360, cases.size)
+        assertEquals(432, cases.size)
         var offered = 0
         for (case in cases) {
             val c = case.jsonObject
@@ -93,8 +93,8 @@ class PostcardPacksTest {
             assertEquals(label, decor.map { it.s(0) to listOf(it.d(1), it.d(2), it.d(3), it.d(4)) },
                 actual.decor.map { it.kind to listOf(it.rect.x, it.rect.y, it.rect.w, it.rect.h) })
         }
-        // Pack 3 offers only its nine production layouts of three or four media.
-        assertEquals(124, offered)
+        // Pack 3 offers only its nine production layouts of three or four media; pack 4 its twelve, with or without a note.
+        assertEquals(148, offered)
     }
 
     @Test
@@ -151,13 +151,18 @@ class PostcardPacksTest {
         40 to listOf("pistachio-step", "pool-step"),
         41 to listOf("mint-vinyl", "radio-iris", "rose-vinyl"),
         42 to listOf("iris-proof", "volcanic-proof"),
+        43 to listOf("amalfi-spritz", "fondente", "marina-signal"),
+        44 to listOf("camellia-screen", "dusk-orchid", "station-sodium"),
+        45 to listOf("arnica-lens", "glacier-rust"),
     )
 
     @Test
-    fun registersThirtySixStylesWithBundledFaces() {
+    fun registersFortyFourStylesWithBundledFaces() {
         val packs = StyleRegistry.ids.mapNotNull { StyleRegistry.style(it) }
-            .filter { it.version in setOf(PACK1_VERSION, PACK2_VERSION, PACK3_VERSION) }
-        assertEquals(36, packs.size)
+            .filter { it.version in setOf(PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION) }
+        assertEquals(44, packs.size)
+        assertEquals(8, packs.count { it.version == PACK4_VERSION })
+        assertEquals(106, StyleRegistry.ids.size)
         assertEquals(12, packs.count { it.version == PACK1_VERSION })
         assertEquals(12, packs.count { it.version == PACK3_VERSION })
         // Live for senders in every build, not only debug.
@@ -166,6 +171,7 @@ class PostcardPacksTest {
         for (style in packs) {
             assertTrue(style.id, (style.version == PACK1_VERSION) == (style.grammar in 28..32))
             assertTrue(style.id, (style.version == PACK3_VERSION) == (style.grammar in 38..42))
+            assertTrue(style.id, (style.version == PACK4_VERSION) == (style.grammar in 43..45))
             for (role in style.rolesInCanonicalOrder) {
                 assertNotNull("${style.id} ${role.font}/${role.weight}/${role.italic}",
                     FontRegistry.resourceFor(role.font, role.weight, role.italic))
@@ -178,7 +184,7 @@ class PostcardPacksTest {
             assertTrue(style.id, Regex("#[0-9a-f]{6}").matches(mark.ink!!))
             assertEquals(style.id, PostcardPacks.enabled, style.offeredToSenders)
             val axis = when (style.grammar) {
-                30 -> GeneratorExpression.MarkOrientation.VERTICAL_UP
+                30, 43 -> GeneratorExpression.MarkOrientation.VERTICAL_UP
                 38 -> GeneratorExpression.MarkOrientation.VERTICAL_DOWN
                 else -> null
             }
@@ -186,6 +192,23 @@ class PostcardPacksTest {
         }
         for ((gid, ids) in perGrammar) {
             assertEquals(ids, AllFamilyV4Adapter.stylesForGrammar(gid).map { it.id })
+        }
+    }
+
+    @Test
+    fun pack4DigestsAreThePublishedOnes() {
+        val published = mapOf(
+            "amalfi-spritz" to "f410c15820a9e7b1d73fcb24a6ff6aa62e47fc410e4f1fc6e2e8c437c344b11c",
+            "marina-signal" to "a52a434cac11d051da0177fb2643c34335d895737551d385cbf52564deccd4f3",
+            "fondente" to "87b4d5aa7fe61e8aa6cfd155a5bc996d3beec562fb750b6e2a267f6c4c3e3689",
+            "dusk-orchid" to "3a7d93c016b99aa442cb55d6ea416e115b7d4b1c4a2d2af474dbabec8b01b6fc",
+            "camellia-screen" to "6d17042402c7afe599d123f3614e99fabf73599079cf42b9505787e898584f61",
+            "station-sodium" to "347d66f1a30b149867086e09debb548dfe1682047f12b694abcf81fe3dcfb715",
+            "arnica-lens" to "131657fc78202d7daf024aaf636b7a0be900bd6dd2af8f6d123609d764642b16",
+            "glacier-rust" to "ca8250f0dc7829191ca4bce79158eda17aeabfaee7d74c9176a4579fe1a92b02",
+        )
+        for ((id, hex) in published) {
+            assertEquals(id, hex, requireNotNull(StyleRegistry.digest(id)).joinToString("") { "%02x".format(it) })
         }
     }
 
@@ -258,7 +281,7 @@ class PostcardPacksTest {
         assertFalse(34 in PostcardPacks.eligible(d(listOf(poster) + wide.take(2)), null))
         assertFalse(34 in PostcardPacks.eligible(d(listOf(photo("v", 1080, 1000)) + wide.take(2)), "v"))
         assertFalse(34 in PostcardPacks.eligible(d(listOf(poster) + wide.take(2), music = true), "v"))
-        assertEquals(listOf(34, 28, 29, 30, 31, 32), PostcardPacks.eligible(d(listOf(poster) + wide.take(2)), "v"))
+        assertEquals(listOf(44, 34, 28, 29, 30, 31, 32), PostcardPacks.eligible(d(listOf(poster) + wide.take(2)), "v"))
         // g35: two portraits or squares, sound required.
         val duet = listOf(photo("a", 1000, 1400), photo("b", 1000, 1300), photo("c", 1500, 1000))
         assertTrue(35 in PostcardPacks.eligible(d(duet, music = true), null))
@@ -278,7 +301,7 @@ class PostcardPacksTest {
         assertFalse(37 in PostcardPacks.eligible(d(listOf(photo("a", 1000, 1500), photo("b", 1000, 1400), photo("c", 1000, 1300))), null))
         assertFalse(37 in PostcardPacks.eligible(d(mixed, music = true), null))
         // Specialists need a sender and a note.
-        assertTrue(PostcardPacks.eligible(d(mixed).copy(sender = " "), null).none { it >= 33 })
+        assertTrue(PostcardPacks.eligible(d(mixed).copy(sender = " "), null).none { it in 33..42 })
         // Plans carry the authored ids in tile order.
         assertEquals(listOf("a", "b", "c"), PostcardPacks.plans(33, d(wide), null).single().tiles.map { it.photoId })
     }
@@ -317,11 +340,38 @@ class PostcardPacksTest {
         assertFalse(42 in PostcardPacks.eligible(d(listOf(poster) + proof.take(2)), "v"))
         assertFalse(42 in PostcardPacks.eligible(d(proof, music = true), null))
         // A note and a sender are required; five photos never apply.
-        assertTrue(PostcardPacks.eligible(d(slim, note = null), null).none { it >= 38 })
-        assertTrue(PostcardPacks.eligible(d(slim).copy(sender = " "), null).none { it >= 38 })
+        assertTrue(PostcardPacks.eligible(d(slim, note = null), null).none { it in 38..42 })
+        assertTrue(PostcardPacks.eligible(d(slim).copy(sender = " "), null).none { it in 38..42 })
         assertTrue(PostcardPacks.eligible(d(proof + photo("d", 1200, 1000) + photo("e", 1000, 1000)), null).none { it >= 38 })
-        // Pack 3 comes first in enumeration order.
-        assertEquals(38, PostcardPacks.eligible(live, "v").first())
+        // Pack 3 comes right after pack 4 in enumeration order.
+        assertEquals(38, PostcardPacks.eligible(live, "v").first { it < 43 })
+    }
+
+    @Test
+    fun pack4ActivatesForThreeOrFourMediaAndG44OnlyWithTheVideoSquare() {
+        val poster = photo("v", 1080, 1080)
+        val three = listOf(photo("a", 1000, 1400), photo("b", 1500, 1000), photo("c", 1200, 1000))
+        // g43 and g45: any three or four photos, note and sound optional; never a poster.
+        for (content in listOf(d(three), d(three, note = null), d(three, music = true), d(three + photo("d", 1000, 1000), note = null, music = true))) {
+            assertEquals(listOf(43, 45), PostcardPacks.eligible(content, null).take(2))
+        }
+        assertEquals("headland-3-quiet", PostcardPacks.plans(43, d(three), null).single().branch)
+        assertEquals("headland-4-band", PostcardPacks.plans(43, d(three + photo("d", 1000, 1000), music = true), null).single().branch)
+        assertEquals("twin-lens-3-band", PostcardPacks.plans(45, d(three, note = null, music = true), null).single().branch)
+        assertEquals(null, PostcardPacks.plans(45, d(three, note = null), null).single().note)
+        assertEquals(listOf("ellipse", "ellipse", "rect"), PostcardPacks.plans(45, d(three), null).single().tiles.map { it.shape })
+        // g44: the exactly square video frame in its 258 × 258 tile; g43 and g45 step aside.
+        val corner = d(listOf(poster) + three.take(2), music = true)
+        assertEquals(44, PostcardPacks.eligible(corner, "v").first())
+        assertFalse(43 in PostcardPacks.eligible(corner, "v"))
+        assertFalse(45 in PostcardPacks.eligible(corner, "v"))
+        assertEquals("corner-light-3-band", PostcardPacks.plans(44, corner, "v").single().branch)
+        assertEquals("corner-light-4-quiet", PostcardPacks.plans(44, d(listOf(poster) + three, note = null), "v").single().branch)
+        assertFalse(44 in PostcardPacks.eligible(d(three), null))
+        assertFalse(44 in PostcardPacks.eligible(d(listOf(photo("v", 1080, 1000)) + three.take(2)), "v"))
+        // Five media never apply; the sender may be blank.
+        assertTrue(PostcardPacks.eligible(d(three + photo("d", 1, 1) + photo("e", 1, 1)), null).none { it >= 43 })
+        assertTrue(43 in PostcardPacks.eligible(d(three).copy(sender = " "), null))
     }
 
     // --------------------------------------------------------- producer e2e
@@ -402,15 +452,16 @@ class PostcardPacksTest {
         var sealed = 0
         // Pack 1 with note and song (g32 has no three-photo layout with both; two portrait/square photos bring g35),
         // then four photos with a note and no sound (g30 has no such four-photo layout).
-        sealed += produceSealAndPrepare(Content(listOf(1000 to 1500, 1500 to 1000, 1000 to 1000), music = true), setOf(28, 29, 30, 31, 35))
-        sealed += produceSealAndPrepare(Content(listOf(1000 to 1500, 1500 to 1000, 1000 to 1000, 1200 to 1000), music = false), setOf(28, 29, 31, 32, 36, 37))
+        sealed += produceSealAndPrepare(Content(listOf(1000 to 1500, 1500 to 1000, 1000 to 1000), music = true), setOf(28, 29, 30, 31, 35, 43, 45))
+        sealed += produceSealAndPrepare(Content(listOf(1000 to 1500, 1500 to 1000, 1000 to 1000, 1200 to 1000), music = false), setOf(28, 29, 31, 32, 36, 37, 43, 45))
         // Specialists.
-        sealed += produceSealAndPrepare(Content(listOf(2000 to 1000, 2100 to 1000, 1800 to 1000), music = true), setOf(28, 29, 30, 31, 33))
+        sealed += produceSealAndPrepare(Content(listOf(2000 to 1000, 2100 to 1000, 1800 to 1000), music = true), setOf(28, 29, 30, 31, 33, 43, 45))
+        // g44 is eligible here but its 96 × 226 portrait cannot crop a panorama: the solver drops it (the site's matcher keeps it).
         sealed += produceSealAndPrepare(Content(listOf(1080 to 1080, 2000 to 1000, 2100 to 1000), music = false, poster = true), setOf(28, 29, 30, 31, 32, 34))
-        sealed += produceSealAndPrepare(Content(listOf(1000 to 1400, 1000 to 1300, 1500 to 1000), music = true), setOf(28, 29, 30, 31, 35))
-        sealed += produceSealAndPrepare(Content(listOf(1000 to 1500, 1500 to 1000, 1000 to 1400), music = false), setOf(28, 29, 30, 31, 32, 36, 37))
+        sealed += produceSealAndPrepare(Content(listOf(1000 to 1400, 1000 to 1300, 1500 to 1000), music = true), setOf(28, 29, 30, 31, 35, 43, 45))
+        sealed += produceSealAndPrepare(Content(listOf(1000 to 1500, 1500 to 1000, 1000 to 1400), music = false), setOf(28, 29, 30, 31, 32, 36, 37, 43, 45))
         // g34 is eligible here (one wide photo) but its wide lower strips cannot crop the portraits: the solver drops it.
-        sealed += produceSealAndPrepare(Content(listOf(1080 to 1080, 1000 to 1500, 1500 to 1000, 1000 to 1400), music = false, poster = true), setOf(28, 29, 31, 32, 36))
+        sealed += produceSealAndPrepare(Content(listOf(1080 to 1080, 1000 to 1500, 1500 to 1000, 1000 to 1400), music = false, poster = true), setOf(28, 29, 31, 32, 36, 44))
         assertTrue("every pack 1/2 style sealed and prepared at least once", sealed >= 24)
     }
 
@@ -418,17 +469,18 @@ class PostcardPacksTest {
     fun producerMountsSealsAndPreparesEveryPack3Style() {
         var sealed = 0
         // g38 + g41: the video square, a portrait and a landscape, with sound.
-        sealed += produceSealAndPrepare(Content(listOf(1080 to 1080, 1000 to 1400, 1200 to 1000), music = true, poster = true), setOf(28, 29, 30, 31, 38, 41))
+        sealed += produceSealAndPrepare(Content(listOf(1080 to 1080, 1000 to 1400, 1200 to 1000), music = true, poster = true), setOf(28, 29, 30, 31, 38, 41, 44))
         // g39 silent and scored.
-        sealed += produceSealAndPrepare(Content(listOf(400 to 1000, 500 to 1000, 300 to 1000), music = false), setOf(30, 39))
-        sealed += produceSealAndPrepare(Content(listOf(400 to 1000, 500 to 1000, 300 to 1000), music = true), setOf(30, 39))
+        // Slim verticals cannot fill g45's wide lower frame, so the solver drops it here (the site's matcher keeps it).
+        sealed += produceSealAndPrepare(Content(listOf(400 to 1000, 500 to 1000, 300 to 1000), music = false), setOf(30, 39, 43))
+        sealed += produceSealAndPrepare(Content(listOf(400 to 1000, 500 to 1000, 300 to 1000), music = true), setOf(30, 39, 43))
         // g40 still and with the video square.
-        sealed += produceSealAndPrepare(Content(listOf(1500 to 1000, 1300 to 1000, 1000 to 1000), music = false), setOf(28, 29, 30, 31, 32, 37, 40))
-        sealed += produceSealAndPrepare(Content(listOf(1080 to 1080, 1500 to 1000, 1300 to 1000), music = false, poster = true), setOf(28, 29, 30, 31, 32, 40))
+        sealed += produceSealAndPrepare(Content(listOf(1500 to 1000, 1300 to 1000, 1000 to 1000), music = false), setOf(28, 29, 30, 31, 32, 37, 40, 43, 45))
+        sealed += produceSealAndPrepare(Content(listOf(1080 to 1080, 1500 to 1000, 1300 to 1000), music = false, poster = true), setOf(28, 29, 30, 31, 32, 40, 44))
         // g42 of three, of four, and of four with the video square.
-        sealed += produceSealAndPrepare(Content(listOf(500 to 1000, 700 to 1000, 800 to 1000), music = false), setOf(28, 29, 30, 31, 32, 42))
-        sealed += produceSealAndPrepare(Content(listOf(500 to 1000, 700 to 1000, 800 to 1000, 1200 to 1000), music = false), setOf(28, 29, 31, 32, 36, 37, 42))
-        sealed += produceSealAndPrepare(Content(listOf(1080 to 1080, 500 to 1000, 700 to 1000, 800 to 1000), music = false, poster = true), setOf(28, 29, 31, 32, 36, 42))
+        sealed += produceSealAndPrepare(Content(listOf(500 to 1000, 700 to 1000, 800 to 1000), music = false), setOf(28, 29, 30, 31, 32, 42, 43, 45))
+        sealed += produceSealAndPrepare(Content(listOf(500 to 1000, 700 to 1000, 800 to 1000, 1200 to 1000), music = false), setOf(28, 29, 31, 32, 36, 37, 42, 43, 45))
+        sealed += produceSealAndPrepare(Content(listOf(1080 to 1080, 500 to 1000, 700 to 1000, 800 to 1000), music = false, poster = true), setOf(28, 29, 31, 32, 36, 42, 44))
         assertTrue("every pack 3 style sealed and prepared", sealed >= 12)
     }
 

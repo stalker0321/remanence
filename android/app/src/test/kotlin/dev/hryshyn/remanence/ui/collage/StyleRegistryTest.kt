@@ -42,7 +42,7 @@ class StyleRegistryTest {
                 "saffron", "blue-hour",
             ),
             StyleRegistry.ids.filterTo(HashSet()) {
-                style(it).version !in setOf(StyleRegistry.CHARACTER_VERSION, PACK1_VERSION, PACK2_VERSION, PACK3_VERSION)
+                style(it).version !in setOf(StyleRegistry.CHARACTER_VERSION, PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION)
             },
         )
         for (id in listOf("press", "blue-letter", "poster")) {

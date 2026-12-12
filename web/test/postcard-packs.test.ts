@@ -18,12 +18,12 @@ import {
   packPlans,
   validatePackPlan,
 } from '../src/collage/postcardPacks'
-import { PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, POSTCARD_PACKS_OFFERED, offeredToSenders, styleById, styleDigestHex, styleIds, type CollageStyle } from '../src/collage/styles'
+import { PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, POSTCARD_PACKS_OFFERED, offeredToSenders, styleById, styleDigestHex, styleIds, type CollageStyle } from '../src/collage/styles'
 import { videoTile } from '../src/collage/creatorPreview'
 import { freezeSelection } from '../src/create/creatorFreeze'
 
 /**
- * The postcard packs (g28–g42, 36 styles) on the site, against the same
+ * The postcard packs (g28–g45, 44 styles) on the site, against the same
  * reference Android's `PostcardPacksTest` reads: identical geometry, the
  * same styles and digests, the same activation rules, and every offered
  * layout seals to an expression the recipient's own `prepare` opens.
@@ -33,7 +33,7 @@ type Case = (typeof reference.cases)[number]
 
 describe('postcard pack geometry', () => {
   it('matches the reference generated from the founder specs', () => {
-    expect(reference.cases).toHaveLength(360)
+    expect(reference.cases).toHaveLength(432)
     let offered = 0
     for (const entry of reference.cases as Case[]) {
       const at = `g${entry.grammar}/${entry.count}/note=${entry.note}/sound=${entry.sound}/video=${entry.video}`
@@ -58,8 +58,8 @@ describe('postcard pack geometry', () => {
       expect(plan!.provenance[1]!.role).toBe('sender')
       expect(plan!.decor.map((d) => [d.kind, d.rect.x, d.rect.y, d.rect.width, d.rect.height]), at).toEqual(e.decor)
     }
-    // Pack 3 offers only its nine production layouts of three or four media.
-    expect(offered).toBe(124)
+    // Pack 3 offers only its nine production layouts of three or four media; pack 4 its twelve, with or without a note.
+    expect(offered).toBe(148)
   })
 
   it('offers readable, non-overlapping layouts that hold the video square', () => {
@@ -108,12 +108,17 @@ describe('postcard pack styles', () => {
     40: ['pistachio-step', 'pool-step'],
     41: ['mint-vinyl', 'radio-iris', 'rose-vinyl'],
     42: ['iris-proof', 'volcanic-proof'],
+    43: ['amalfi-spritz', 'fondente', 'marina-signal'],
+    44: ['camellia-screen', 'dusk-orchid', 'station-sodium'],
+    45: ['arnica-lens', 'glacier-rust'],
   }
-  const packStyles = (): CollageStyle[] => styleIds().map((id) => styleById(id)!).filter((style) => [PACK1_VERSION, PACK2_VERSION, PACK3_VERSION].includes(style.version))
+  const packStyles = (): CollageStyle[] => styleIds().map((id) => styleById(id)!).filter((style) => [PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION].includes(style.version))
 
-  it('registers thirty-six styles, two or three per grammar, in bundled faces', () => {
+  it('registers forty-four styles, two or three per grammar, in bundled faces', () => {
     const styles = packStyles()
-    expect(styles).toHaveLength(36)
+    expect(styles).toHaveLength(44)
+    expect(styles.filter((style) => style.version === PACK4_VERSION)).toHaveLength(8)
+    expect(styleIds()).toHaveLength(106)
     expect(styles.filter((style) => style.version === PACK1_VERSION)).toHaveLength(12)
     expect(styles.filter((style) => style.version === PACK3_VERSION)).toHaveLength(12)
     const grouped: Record<number, string[]> = {}
@@ -122,7 +127,8 @@ describe('postcard pack styles', () => {
     expect(grouped).toEqual(perGrammar)
     for (const style of styles) {
       expect(style.version === PACK1_VERSION, style.id).toBe(style.grammar <= 32)
-      expect(style.version === PACK3_VERSION, style.id).toBe(style.grammar >= 38)
+      expect(style.version === PACK3_VERSION, style.id).toBe(style.grammar >= 38 && style.grammar <= 42)
+      expect(style.version === PACK4_VERSION, style.id).toBe(style.grammar >= 43)
       for (const role of [style.brand, style.sender, style.note, style.music]) {
         expect(fontFile(role.font, role.weight, role.italic), `${style.id} ${role.font}/${role.weight}/${role.italic}`).not.toBeNull()
         expect(Number.isInteger(role.size)).toBe(true)
@@ -132,7 +138,7 @@ describe('postcard pack styles', () => {
       expect(style.tracking).toBeLessThanOrEqual(0.1)
       expect(['flat', 'soft', 'edge', 'raised']).toContain(style.surfaceMode)
       expect(style.wordmark!.ink).toMatch(/^#[0-9a-f]{6}$/)
-      expect(style.wordmark!.orientation).toBe(style.grammar === 30 ? 'VERTICAL_UP' : style.grammar === 38 ? 'VERTICAL_DOWN' : null)
+      expect(style.wordmark!.orientation).toBe(style.grammar === 30 || style.grammar === 43 ? 'VERTICAL_UP' : style.grammar === 38 ? 'VERTICAL_DOWN' : null)
       // Live for senders, like every Android build; still switchable off.
       expect(POSTCARD_PACKS_OFFERED).toBe(true)
       expect(offeredToSenders(style)).toBe(true)
@@ -198,7 +204,7 @@ describe('postcard pack activation', () => {
     expect(packEligible(d([poster, ...wide.slice(0, 2)]), null)).not.toContain(34)
     expect(packEligible(d([photo('v', 1080, 1000), ...wide.slice(0, 2)]), 'v')).not.toContain(34)
     expect(packEligible(d([poster, ...wide.slice(0, 2)], 'n', true), 'v')).not.toContain(34)
-    expect(packEligible(d([poster, ...wide.slice(0, 2)]), 'v')).toEqual([34, 28, 29, 30, 31, 32])
+    expect(packEligible(d([poster, ...wide.slice(0, 2)]), 'v')).toEqual([44, 34, 28, 29, 30, 31, 32])
     const duet = [photo('a', 1000, 1400), photo('b', 1000, 1300), photo('c', 1500, 1000)]
     expect(packEligible(d(duet, 'n', true), null)).toContain(35)
     expect(packEligible(d(duet), null)).not.toContain(35)
@@ -214,7 +220,7 @@ describe('postcard pack activation', () => {
     expect(packEligible(d([...mixed, photo('d', 1000, 1500)]), null)).toContain(37)
     expect(packEligible(d([photo('a', 1000, 1500), photo('b', 1000, 1400), photo('c', 1000, 1300)]), null)).not.toContain(37)
     expect(packEligible(d(mixed, 'n', true), null)).not.toContain(37)
-    expect(packEligible({ ...d(mixed), sender: ' ' }, null).some((gid) => gid >= 33)).toBe(false)
+    expect(packEligible({ ...d(mixed), sender: ' ' }, null).some((gid) => gid >= 33 && gid <= 42)).toBe(false)
     expect(packPlans(33, d(wide), null)[0]!.tiles.map((tile) => tile.photoId)).toEqual(['a', 'b', 'c'])
   })
 
@@ -245,10 +251,35 @@ describe('postcard pack activation', () => {
     expect(packPlans(42, d([poster, ...proof]), 'v')[0]!.branch).toBe('proof-motion')
     expect(packEligible(d([poster, ...proof.slice(0, 2)]), 'v')).not.toContain(42)
     expect(packEligible(d(proof, 'n', true), null)).not.toContain(42)
-    expect(packEligible(d(slim, null), null).some((gid) => gid >= 38)).toBe(false)
-    expect(packEligible({ ...d(slim), sender: ' ' }, null).some((gid) => gid >= 38)).toBe(false)
+    expect(packEligible(d(slim, null), null).some((gid) => gid >= 38 && gid <= 42)).toBe(false)
+    expect(packEligible({ ...d(slim), sender: ' ' }, null).some((gid) => gid >= 38 && gid <= 42)).toBe(false)
     expect(packEligible(d([...proof, photo('d', 1200, 1000), photo('e', 1000, 1000)]), null).some((gid) => gid >= 38)).toBe(false)
-    expect(packEligible(live, 'v')[0]).toBe(38)
+    expect(packEligible(live, 'v').filter((gid) => gid < 43)[0]).toBe(38)
+  })
+
+  it('activates pack 4 only for three or four media, g44 only with the video square (Android parity)', () => {
+    const three = [photo('a', 1000, 1400), photo('b', 1500, 1000), photo('c', 1200, 1000)]
+    // g43 and g45: any three or four photos, note and sound optional; never a poster.
+    for (const content of [d(three), d(three, null), d(three, 'n', true), d([...three, photo('d', 1000, 1000)], null, true)]) {
+      expect(packEligible(content, null).slice(0, 2)).toEqual([43, 45])
+    }
+    expect(packPlans(43, d(three), null)[0]!.branch).toBe('headland-3-quiet')
+    expect(packPlans(43, d([...three, photo('d', 1000, 1000)], 'n', true), null)[0]!.branch).toBe('headland-4-band')
+    expect(packPlans(45, d(three, null, true), null)[0]!.branch).toBe('twin-lens-3-band')
+    expect(packPlans(45, d(three, null), null)[0]!.note).toBeNull()
+    expect(packPlans(45, d(three), null)[0]!.tiles.map((tile) => tile.shape)).toEqual(['ellipse', 'ellipse', 'rect'])
+    // g44: the exactly square video frame in its 258 × 258 tile; g43 and g45 step aside.
+    const corner = d([poster, ...three.slice(0, 2)], 'n', true)
+    expect(packEligible(corner, 'v')[0]).toBe(44)
+    expect(packEligible(corner, 'v')).not.toContain(43)
+    expect(packEligible(corner, 'v')).not.toContain(45)
+    expect(packPlans(44, corner, 'v')[0]!.branch).toBe('corner-light-3-band')
+    expect(packPlans(44, d([poster, ...three], null), 'v')[0]!.branch).toBe('corner-light-4-quiet')
+    expect(packEligible(d(three), null)).not.toContain(44)
+    expect(packEligible(d([photo('v', 1080, 1000), ...three.slice(0, 2)]), 'v')).not.toContain(44)
+    // Five media never apply; the sender may be blank.
+    expect(packEligible(d([...three, photo('d', 1, 1), photo('e', 1, 1)]), null).some((gid) => gid >= 43)).toBe(false)
+    expect(packEligible({ ...d(three), sender: ' ' }, null)).toContain(43)
   })
 })
 
@@ -348,23 +379,23 @@ async function sealAndOpen(view: CreatorCandidateView, source: ReturnType<typeof
 
 describe('postcard packs in the sender pool', () => {
   const contents: Array<[string, Array<[number, number]>, boolean, boolean, number[]]> = [
-    ['pack 1 with note and song', [[1000, 1500], [1500, 1000], [1000, 1000]], true, false, [28, 29, 30, 31, 35]],
-    ['four photos, note, no sound', [[1000, 1500], [1500, 1000], [1000, 1000], [1200, 1000]], false, false, [28, 29, 31, 32, 36, 37]],
-    ['three panoramas and a song', [[2000, 1000], [2100, 1000], [1800, 1000]], true, false, [28, 29, 30, 31, 33]],
-    ['the video stage', [[1080, 1080], [2000, 1000], [2100, 1000]], false, true, [28, 29, 30, 31, 32, 34]],
-    ['a portrait duet and a song', [[1000, 1400], [1000, 1300], [1500, 1000]], true, false, [28, 29, 30, 31, 35]],
-    ['a silent salon', [[1000, 1500], [1500, 1000], [1000, 1400]], false, false, [28, 29, 30, 31, 32, 36, 37]],
-    ['the salon with its video square', [[1080, 1080], [1000, 1500], [1500, 1000], [1000, 1400]], false, true, [28, 29, 31, 32, 34, 36]],
-    ['pack 3: monolith and disc with the video square and a song', [[1080, 1080], [1000, 1400], [1200, 1000]], true, true, [28, 29, 30, 31, 38, 41]],
+    ['pack 1 with note and song', [[1000, 1500], [1500, 1000], [1000, 1000]], true, false, [28, 29, 30, 31, 35, 43, 45]],
+    ['four photos, note, no sound', [[1000, 1500], [1500, 1000], [1000, 1000], [1200, 1000]], false, false, [28, 29, 31, 32, 36, 37, 43, 45]],
+    ['three panoramas and a song', [[2000, 1000], [2100, 1000], [1800, 1000]], true, false, [28, 29, 30, 31, 33, 43, 45]],
+    ['the video stage', [[1080, 1080], [2000, 1000], [2100, 1000]], false, true, [28, 29, 30, 31, 32, 34, 44]],
+    ['a portrait duet and a song', [[1000, 1400], [1000, 1300], [1500, 1000]], true, false, [28, 29, 30, 31, 35, 43, 45]],
+    ['a silent salon', [[1000, 1500], [1500, 1000], [1000, 1400]], false, false, [28, 29, 30, 31, 32, 36, 37, 43, 45]],
+    ['the salon with its video square', [[1080, 1080], [1000, 1500], [1500, 1000], [1000, 1400]], false, true, [28, 29, 31, 32, 34, 36, 44]],
+    ['pack 3: monolith and disc with the video square and a song', [[1080, 1080], [1000, 1400], [1200, 1000]], true, true, [28, 29, 30, 31, 38, 41, 44]],
     // Slim verticals: Android's envelope-50 solver drops g28, g29, g31 and g32 here (it offers 30 and 39); the
     // site's matcher crops them, as with g34 above. The pack-3 grammar is the same on both.
-    ['pack 3: silent pillars', [[400, 1000], [500, 1000], [300, 1000]], false, false, [28, 29, 30, 31, 32, 39]],
-    ['pack 3: scored pillars', [[400, 1000], [500, 1000], [300, 1000]], true, false, [28, 29, 30, 31, 39]],
-    ['pack 3: still steps', [[1500, 1000], [1300, 1000], [1000, 1000]], false, false, [28, 29, 30, 31, 32, 37, 40]],
-    ['pack 3: steps with the video square', [[1080, 1080], [1500, 1000], [1300, 1000]], false, true, [28, 29, 30, 31, 32, 40]],
-    ['pack 3: proof of three', [[500, 1000], [700, 1000], [800, 1000]], false, false, [28, 29, 30, 31, 32, 42]],
-    ['pack 3: proof of four', [[500, 1000], [700, 1000], [800, 1000], [1200, 1000]], false, false, [28, 29, 31, 32, 36, 37, 42]],
-    ['pack 3: proof with the video square', [[1080, 1080], [500, 1000], [700, 1000], [800, 1000]], false, true, [28, 29, 31, 32, 36, 42]],
+    ['pack 3: silent pillars', [[400, 1000], [500, 1000], [300, 1000]], false, false, [28, 29, 30, 31, 32, 39, 43, 45]],
+    ['pack 3: scored pillars', [[400, 1000], [500, 1000], [300, 1000]], true, false, [28, 29, 30, 31, 39, 43, 45]],
+    ['pack 3: still steps', [[1500, 1000], [1300, 1000], [1000, 1000]], false, false, [28, 29, 30, 31, 32, 37, 40, 43, 45]],
+    ['pack 3: steps with the video square', [[1080, 1080], [1500, 1000], [1300, 1000]], false, true, [28, 29, 30, 31, 32, 40, 44]],
+    ['pack 3: proof of three', [[500, 1000], [700, 1000], [800, 1000]], false, false, [28, 29, 30, 31, 32, 42, 43, 45]],
+    ['pack 3: proof of four', [[500, 1000], [700, 1000], [800, 1000], [1200, 1000]], false, false, [28, 29, 31, 32, 36, 37, 42, 43, 45]],
+    ['pack 3: proof with the video square', [[1080, 1080], [500, 1000], [700, 1000], [800, 1000]], false, true, [28, 29, 31, 32, 36, 42, 44]],
   ]
 
   it('is offered by default and can still be hidden', () => {

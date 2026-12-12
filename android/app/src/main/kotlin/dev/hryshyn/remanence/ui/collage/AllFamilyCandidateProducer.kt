@@ -128,7 +128,7 @@ internal class AllFamilyCandidateProducer(
     private val cropMatrix: CollageCropMatrixSource,
     private val measure: FrozenGrammarPlans.TextMeasurer = FrozenGrammarPlans.LINE_HEIGHT_STUB,
     private val cropPolicy: CropAdmissionPolicy = CropAdmissionPolicy.STRICT,
-    /** Also offer the postcard-pack grammars 28–42 ([PostcardPacks]); the host passes [PostcardPacks.enabled]. */
+    /** Also offer the postcard-pack grammars 28–45 ([PostcardPacks]); the host passes [PostcardPacks.enabled]. */
     private val postcardPacks: Boolean = false,
 ) {
 

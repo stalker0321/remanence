@@ -243,10 +243,13 @@ fun RecentRecipients(state: RecentUiState, enabled: Boolean, onRetry: () -> Unit
 }
 @Composable private fun historyDate(raw: String): String {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: Locale.getDefault()
-    return runCatching { OffsetDateTime.parse(raw).atZoneSameInstant(java.time.ZoneId.systemDefault())
-        .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withLocale(locale)) }
-        .getOrDefault(raw)
+    return formatHistoryDate(raw, locale, java.time.ZoneId.systemDefault())
 }
+/** Date and hour:minute only; seconds are noise in a postcard history. */
+internal fun formatHistoryDate(raw: String, locale: Locale, zone: java.time.ZoneId): String =
+    runCatching { OffsetDateTime.parse(raw).atZoneSameInstant(zone)
+        .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale)) }
+        .getOrDefault(raw)
 internal fun historyFailureCopy(reason: HistoryFailure): Int = when (reason) {
     HistoryFailure.SIGN_IN -> R.string.history_sign_in
     HistoryFailure.UNAVAILABLE -> R.string.history_unavailable

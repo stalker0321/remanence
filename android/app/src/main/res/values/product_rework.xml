@@ -25,7 +25,6 @@
     <string name="rework_history_empty_title">your first postcard starts here</string>
     <string name="rework_history_empty_detail">once you send a postcard, you’ll see here when it arrives and gets opened</string>
     <string name="rework_history_make">make a postcard</string>
-    <string name="rework_settings_detail">your account and preferences</string>
     <string name="rework_preferences">preferences</string>
     <string name="rework_optional_feedback">help improve remanence</string>
     <string name="rework_optional_feedback_detail">choose what you share, if anything</string>

@@ -237,6 +237,15 @@ fun CreateScreen(
                     CreateViewModel.Step.RECIPIENT_LOOKUP -> RecipientLookupContent(viewModel, recentRecipientsContent)
                     CreateViewModel.Step.RECIPIENT_CONFIRM -> RecipientConfirmContent(viewModel)
                     CreateViewModel.Step.FRONT -> Column(Modifier.weight(1f).fillMaxWidth()) {
+                        val frontRecipient by viewModel.confirmedRecipient.collectAsStateWithLifecycle()
+                        val frontRoute by viewModel.pendingRoute.collectAsStateWithLifecycle()
+                        frontRecipientLabel(frontRecipient?.handle?.toDisplayString(),
+                            (frontRoute as? dev.hryshyn.remanence.pending.PendingSendRouteFlow.FrozenIdentity.Pending)?.normalizedDestination)
+                            ?.let { label ->
+                                Text(stringResource(R.string.create_front_for, label),
+                                    style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
+                                    modifier = Modifier.padding(bottom = 10.dp).testTag("create_front_recipient"))
+                            }
                         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                             CaptureAttemptSurface(
                             controller = viewModel.frontAttempt,
@@ -302,6 +311,25 @@ fun CreateScreen(
                     }
                     }
                     CreateViewModel.Step.PUBLISHED -> Column {
+                      if (revokeStatus is CreateViewModel.CapsuleRevokeStatus.Succeeded) {
+                        // A cancelled send is its own calm outcome: nothing
+                        // about mailing the paper card may remain above it.
+                        Text(
+                            stringResource(R.string.create_cancelled_title),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = HoldColors.Ink,
+                            modifier = Modifier.testTag("create_cancelled"),
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            stringResource(R.string.create_audit_revoke_success),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = HoldColors.Muted,
+                            modifier = Modifier.testTag("create_revoke_success"),
+                        )
+                        Spacer(Modifier.height(28.dp))
+                        ForwardAction(stringResource(R.string.create_audit_return_home), "create_published_home", onExit)
+                      } else {
                         Text(
                             stringResource(R.string.create_published_title),
                             style = MaterialTheme.typography.headlineMedium,
@@ -332,10 +360,7 @@ fun CreateScreen(
                                 stringResource(R.string.create_audit_revoke_inflight),
                                 modifier = Modifier.testTag("create_revoke_in_flight"),
                             )
-                            is CreateViewModel.CapsuleRevokeStatus.Succeeded -> Text(
-                                stringResource(R.string.create_audit_revoke_success),
-                                modifier = Modifier.testTag("create_revoke_success"),
-                            )
+                            is CreateViewModel.CapsuleRevokeStatus.Succeeded -> Unit
                             is CreateViewModel.CapsuleRevokeStatus.Failed -> Text(
                                 stringResource(createRevokeCopy(status)),
                                 color = MaterialTheme.colorScheme.error,
@@ -353,6 +378,7 @@ fun CreateScreen(
                         ) {
                             Text(stringResource(R.string.create_published_cancel), color = HoldColors.Muted)
                         }
+                      }
                     }
                 }
             }
@@ -1065,3 +1091,7 @@ internal fun createRevokeCopy(status: CreateViewModel.CapsuleRevokeStatus.Failed
             R.string.create_audit_session_expired
         else -> R.string.create_audit_revoke_failed
     }
+
+/** Calm recipient line above the viewfinder: a handle wins, else the frozen phone/email target. */
+internal fun frontRecipientLabel(handle: String?, destination: String?): String? =
+    handle?.takeIf { it.isNotBlank() } ?: destination?.takeIf { it.isNotBlank() }

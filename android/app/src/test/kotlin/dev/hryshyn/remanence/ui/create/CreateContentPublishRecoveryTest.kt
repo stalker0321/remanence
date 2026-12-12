@@ -617,7 +617,11 @@ class CreateContentPublishRecoveryTest {
         composeRule.onNodeWithTag("create_revoke_success").assertIsDisplayed()
         composeRule.onNodeWithTag("create_revoke_success")
             .assertTextContains("their copy stays with them", substring = true)
-        composeRule.onNodeWithTag("create_revoke_button").assertIsNotEnabled()
+        // The cancelled outcome replaces the "now mail the paper" block entirely.
+        composeRule.onNodeWithTag("create_cancelled").assertIsDisplayed().assertTextContains("sending cancelled")
+        composeRule.onNodeWithTag("create_published").assertDoesNotExist()
+        composeRule.onNodeWithTag("create_revoke_button").assertDoesNotExist()
+        composeRule.onNodeWithTag("create_published_home").assertIsDisplayed()
         assertEquals(CreateViewModel.Step.PUBLISHED, vm.step.value)
         assertEquals(OutboxCapsuleState.PUBLISHED, database.outboxCapsuleDao().getByCapsuleIdAndOwner(vm.capsuleId, userUuid.toString())!!.state)
     }

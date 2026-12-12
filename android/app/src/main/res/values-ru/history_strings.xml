@@ -18,7 +18,7 @@
     <string name="history_copy_failed">не получилось скопировать код</string>
     <string name="history_code_retired">этот код больше не действует</string>
     <string name="history_code_unavailable">кода нет</string>
-    <string name="history_cancel_warning">отменить эту открытку? если её уже открыли или сохранили, отмена этого не вернёт</string>
+    <string name="history_cancel_warning">если её уже открыли или сохранили, отмена этого не вернёт</string>
     <string name="history_cancelling">отменяем…</string>
     <string name="history_cancel_success">отменено</string>
     <string name="history_cancel_conflict">эту уже поздно отменять</string>

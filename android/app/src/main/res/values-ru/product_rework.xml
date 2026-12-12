@@ -25,7 +25,6 @@
     <string name="rework_history_empty_title">здесь начнётся ваша первая открытка</string>
     <string name="rework_history_empty_detail">после отправки здесь будет видно, когда открытку получили и открыли</string>
     <string name="rework_history_make">собрать открытку</string>
-    <string name="rework_settings_detail">ваш аккаунт и настройки</string>
     <string name="rework_preferences">настройки</string>
     <string name="rework_optional_feedback">помочь улучшить remanence</string>
     <string name="rework_optional_feedback_detail">выберите, чем делиться, если хотите</string>

@@ -118,4 +118,5 @@
     <string name="pending_card_copy">copy the code</string>
     <string name="pending_card_copied">copied</string>
     <string name="pending_recipient_body">by username, or by phone number if they’re not here yet</string>
+    <string name="pending_sender_unverified">couldn’t verify the recipient. check the number and try again.</string>
 </resources>

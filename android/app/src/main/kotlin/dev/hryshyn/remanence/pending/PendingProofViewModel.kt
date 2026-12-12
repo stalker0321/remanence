@@ -292,9 +292,18 @@ class PendingProofViewModel(
     fun retry() {
         if (_state.value !is ProofState.Failed) return
         if (cardSecret != null && proof == null) {
+            if ((_state.value as ProofState.Failed).message == PendingProofMessage.NOT_FOUND) {
+                // "No gift for this number": the number may carry a typo. Back to
+                // the number step with the card code kept; the old SMS attempt is void.
+                attempt = null
+                cardGifts = emptyList()
+                _code.value = ""
+                _state.value = ProofState.PhoneRequired(cardHintDigits)
+                return
+            }
             // A wrong SMS code keeps the same proof; anything else asks again.
             _state.value = attempt?.let { ProofState.CodeRequired("", it, null) }
-                ?: ProofState.PhoneRequired("")
+                ?: ProofState.PhoneRequired(cardHintDigits)
             return
         }
         val currentProof = proof ?: return
@@ -331,11 +340,13 @@ class PendingProofViewModel(
     private var cardGifts: List<dev.hryshyn.remanence.core.data.network.CardGift> = emptyList()
     private var cardOpened: dev.hryshyn.remanence.core.crypto.PendingCardSeal.Opened? = null
     private var cardBindingB64: String? = null
+    private var cardHintDigits: String = ""
 
     /** Code from the card, already parsed. Nothing leaves the device here. */
     fun startCard(parsed: dev.hryshyn.remanence.core.crypto.PendingCardSeal.ParsedCode) {
         val state = _state.value
         cardSecret = parsed.secret
+        cardHintDigits = parsed.hintDigits
         if (state is ProofState.WrongCardCode) {
             launchScope.launch { _state.value = guarded { openCardGifts() } }
         } else if (state is ProofState.Idle || state is ProofState.PhoneRequired) {

@@ -209,8 +209,9 @@ private fun OriginalPhotoWindow(
 }
 
 /**
- * Full-screen video square page inside the original-photo carousel: plays the
- * in-memory MP4 with sound when active, pauses when swiped away, supports
+ * Full-screen video square page inside the original-photo carousel: shows the
+ * first frame with a quiet play mark, plays the in-memory MP4 with sound only
+ * after a tap, pauses (and frees audio focus) when swiped away, supports
  * tap-to-pause/resume and a clean scrub slider underneath. Never wipes [film]
  * because the capsule presentation owns its lifetime.
  */
@@ -288,7 +289,7 @@ private fun CarouselVideoPage(
                 prepared = true
                 val measured = runCatching { mp.duration }.getOrDefault(0)
                 if (measured > 0) totalMs = measured
-                if (active) startPlayback()
+                // Never autoplay: the poster stays until the viewer taps.
             }
             created.setOnErrorListener { _, _, _ ->
                 playing = false
@@ -302,9 +303,9 @@ private fun CarouselVideoPage(
         }
     }
 
+    // Playback starts only on a tap; swiping away always pauses and frees audio focus.
     LaunchedEffect(active, prepared) {
-        if (!prepared) return@LaunchedEffect
-        if (active) startPlayback() else pausePlayback()
+        if (!active) pausePlayback()
     }
 
     LaunchedEffect(player, playing, scrubbing) {
@@ -325,7 +326,11 @@ private fun CarouselVideoPage(
         }
     }
 
-    val toggleLabel = stringResource(if (playing) R.string.capsule_video_pause else R.string.capsule_video_resume)
+    val toggleLabel = stringResource(when {
+        playing -> R.string.capsule_video_pause
+        positionMs > 0 -> R.string.capsule_video_resume
+        else -> R.string.capsule_video_watch
+    })
     val shownMs = if (scrubbing) scrubMs.toInt() else positionMs
     Column(
         modifier = Modifier

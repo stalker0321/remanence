@@ -2,7 +2,7 @@
     <string name="create_check_recipient">check the recipient</string>
     <string name="create_your_postcard">your postcard</string>
     <string name="create_capture_body">take a photo of the picture side before you post it</string>
-    <string name="create_use_postcard">use this postcard</string>
+    <string name="create_use_postcard">capture &amp; send</string>
     <string name="create_this_one">this one</string>
     <string name="create_continue">continue</string>
     <string name="create_style_option">style %1$d of %2$d</string>
@@ -23,4 +23,6 @@
     <string name="create_published_title">all set</string>
     <string name="create_published_body">now post the paper postcard. when it arrives, they’ll take a photo of the front and see what you put inside</string>
     <string name="create_published_cancel">cancel sending</string>
+    <string name="create_front_for">for %1$s</string>
+    <string name="create_cancelled_title">sending cancelled</string>
 </resources>

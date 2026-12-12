@@ -203,6 +203,7 @@ class PendingSenderViewModelTest {
         var contentTouched = false
         val viewModel = vm(
             freeze = frozenV1(),
+            resolveSnapshot = resolvedSnapshot(),
             contentCalled = { contentTouched = true },
         )
         viewModel.onDestinationChange("known@example.test")
@@ -380,6 +381,7 @@ class PendingSenderViewModelTest {
         val handed = mutableListOf<PendingSendRouteFlow.FrozenIdentity>()
         val viewModel = vm(
             freeze = frozenV1(),
+            resolveSnapshot = resolvedSnapshot(),
             onFrozen = handed::add,
         )
         viewModel.onDestinationChange("known@example.test")
@@ -476,7 +478,11 @@ class PendingSenderViewModelTest {
         viewModel.onDestinationChange("known@example.test")
         viewModel.send()
         testScheduler.advanceUntilIdle()
-        assertTrue(viewModel.state.value is PendingSenderViewModel.State.KnownV1)
+        // No dead "done": an unverified known account returns to the number step with an error.
+        assertEquals(
+            PendingSenderViewModel.State.Failed(PendingSenderViewModel.Message.RECIPIENT_UNVERIFIED),
+            viewModel.state.value,
+        )
         assertTrue(resolved.isEmpty())
     }
 

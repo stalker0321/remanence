@@ -18,7 +18,7 @@
     <string name="history_copy_failed">couldn’t copy the code</string>
     <string name="history_code_retired">this code no longer works</string>
     <string name="history_code_unavailable">no code</string>
-    <string name="history_cancel_warning">cancel this postcard? if it’s already been opened or saved, cancelling won’t take it back</string>
+    <string name="history_cancel_warning">if it’s already been opened or saved, cancelling won’t take it back</string>
     <string name="history_cancelling">cancelling…</string>
     <string name="history_cancel_success">cancelled</string>
     <string name="history_cancel_conflict">it’s too late to cancel this one</string>

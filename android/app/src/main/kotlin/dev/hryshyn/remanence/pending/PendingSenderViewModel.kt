@@ -156,6 +156,8 @@ class PendingSenderViewModel(
         RECOVERY_REQUIRED,
         SERVICE_UNAVAILABLE,
         VALIDATION,
+        /** Known account, but the directory re-check did not confirm it: back to the number step. */
+        RECIPIENT_UNVERIFIED,
         GENERIC,
     }
 
@@ -282,8 +284,8 @@ class PendingSenderViewModel(
                 }
                 when (val identity = frozen.identity) {
                     is PendingSendRouteFlow.FrozenIdentity.V1 -> {
-                        resolveV1ForExistingPipeline(txn, identity)
-                        State.KnownV1(identity)
+                        if (resolveV1ForExistingPipeline(txn, identity)) State.KnownV1(identity)
+                        else State.Failed(Message.RECIPIENT_UNVERIFIED)
                     }
                     is PendingSendRouteFlow.FrozenIdentity.Pending ->
                         publishPending(txn, identity, capsuleId)
@@ -303,25 +305,27 @@ class PendingSenderViewModel(
     private suspend fun resolveV1ForExistingPipeline(
         txn: Txn,
         identity: PendingSendRouteFlow.FrozenIdentity.V1,
-    ) {
-        val port = v1ResolvePort ?: return
-        if (!checkTxn(txn)) return
-        val token = txnBearer(txn) ?: return
+    ): Boolean {
+        val port = v1ResolvePort ?: return true
+        if (!checkTxn(txn)) return false
+        val token = txnBearer(txn) ?: return false
         val snapshot = try {
             port.resolve(identity.userId, identity.keyBundleId, token)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             null
-        } ?: return
-        if (!checkTxn(txn)) return
-        if (snapshot.keyBundleStatus != "ACTIVE") return
-        if (snapshot.userId.toRestString() != identity.userId) return
-        if (snapshot.keyBundleId.toRestString() != identity.keyBundleId) return
-        try {
+        } ?: return false
+        if (!checkTxn(txn)) return false
+        if (snapshot.keyBundleStatus != "ACTIVE") return false
+        if (snapshot.userId.toRestString() != identity.userId) return false
+        if (snapshot.keyBundleId.toRestString() != identity.keyBundleId) return false
+        return try {
             onResolvedHandle(snapshot)
+            true
         } catch (_: Exception) {
-            // Display stands; the handoff simply did not land.
+            // The handoff did not land: the caller must not show a dead success.
+            false
         }
     }
 

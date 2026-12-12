@@ -2,7 +2,7 @@
     <string name="create_check_recipient">проверьте получателя</string>
     <string name="create_your_postcard">ваша открытка</string>
     <string name="create_capture_body">сфотографируйте лицевую сторону, прежде чем отправить её</string>
-    <string name="create_use_postcard">выбрать эту открытку</string>
+    <string name="create_use_postcard">снять и отправить</string>
     <string name="create_this_one">этот</string>
     <string name="create_continue">дальше</string>
     <string name="create_style_option">стиль %1$d из %2$d</string>
@@ -23,4 +23,6 @@
     <string name="create_published_title">готово</string>
     <string name="create_published_body">осталось отправить бумажную открытку. когда она дойдёт, получатель сфотографирует лицевую сторону и увидит то, что вы собрали</string>
     <string name="create_published_cancel">отменить отправку</string>
+    <string name="create_front_for">для %1$s</string>
+    <string name="create_cancelled_title">отправка отменена</string>
 </resources>

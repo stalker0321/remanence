@@ -363,6 +363,39 @@ class VideoSquareUxFixesTest {
     }
 
     @Test
+    fun carouselVideoNeverAutoplaysAndKeepsAudioFocusFree() {
+        val poster = ImageBitmap(16, 16)
+        val film = VoiceSound(byteArrayOf(0, 0, 0, 16, 1, 2, 3, 4))
+        val cardSound = CardSound()
+        var otherStopped = false
+        val probe = Any()
+        composeRule.setContent {
+            MaterialTheme {
+                CapsulePhotoDialog(
+                    photoIds = listOf("p0"),
+                    images = mapOf("p0" to poster),
+                    initialPhotoId = "p0",
+                    validateAccess = {},
+                    onAccessLost = {},
+                    onDismiss = {},
+                    videoPosterId = "p0",
+                    videoDurationMs = 4_200,
+                    videoFilm = film,
+                    cardSound = cardSound,
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        // Opening the page must not claim the card's audio: someone else's claim stays untouched.
+        cardSound.claim(probe) { otherStopped = true }
+        composeRule.waitForIdle()
+        assertEquals(false, otherStopped)
+        // The first frame stays as a quiet "play" surface until the viewer taps.
+        composeRule.onNodeWithTag("capsule_carousel_video_surface")
+            .assertIsDisplayed().assertContentDescriptionEquals("watch the video with sound")
+    }
+
+    @Test
     fun presentationGrantRemainingMillisUsesMonotonicClock() {
         val authority = PresentationGrantAuthority()
         val owner = UserId(ownerUuid)

@@ -51,7 +51,6 @@ fun SettingsScreen(handle: String?, locale: AppLocale, onLocale: (AppLocale) -> 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.settings_design_title), style = MaterialTheme.typography.headlineLarge,
                     color = HoldColors.Ink, modifier = Modifier.testTag("settings_title").semantics { heading() })
-                Text(stringResource(R.string.rework_settings_detail), style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted)
             }
             Column(Modifier.fillMaxWidth().testTag("settings_section_account"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 SettingsLabel(stringResource(R.string.settings_design_account))

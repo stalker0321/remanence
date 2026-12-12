@@ -117,6 +117,9 @@ class PendingCardFlowViewModelTest {
             return ClaimOptionsResult.Options(challengeId, now + 300, b64(sealed), b64(context), b64(binding))
         }
 
+        /** The typed number has no gift (a typo): the SMS passes, the list is empty. */
+        var noGiftForNumber = false
+
         fun vm(): PendingProofViewModel {
             val owner = UserId.parseRest(account)
             return PendingProofViewModel(
@@ -162,6 +165,7 @@ class PendingCardFlowViewModelTest {
                     }
                     override suspend fun check(proofId: String, code: String, token: String): PhoneProofCheck =
                         if (code != "123456") PhoneProofCheck.Failed(PhoneProofFailure.WRONG_CODE)
+                        else if (noGiftForNumber) PhoneProofCheck.Gifts(emptyList())
                         else PhoneProofCheck.Gifts(
                             listOf(
                                 CardGift(
@@ -230,5 +234,31 @@ class PendingCardFlowViewModelTest {
         vm.retry()
         assertTrue(vm.state.value is PendingProofViewModel.ProofState.CodeRequired)
         assertNull(world.claimedProof)
+    }
+
+    @Test
+    fun noGiftForNumberRetryReturnsToPhoneStepAndKeepsTheCardCode() = runBlocking {
+        val world = World()
+        world.noGiftForNumber = true
+        val vm = world.vm()
+        vm.startCard(PendingCardSeal.parseCode(world.code)!!)
+        vm.requestPhoneCode("+31612345699")
+        vm.waitFor { it is PendingProofViewModel.ProofState.CodeRequired }
+        vm.onCodeChange("123456")
+        vm.checkCode()
+        val failed = vm.waitFor { it is PendingProofViewModel.ProofState.Failed }
+        assertEquals(PendingProofViewModel.ProofState.Failed(PendingProofViewModel.PendingProofMessage.NOT_FOUND), failed)
+        vm.retry()
+        // Back at the number entry (not the SMS step) so the typo can be fixed; hint digits survive.
+        assertEquals("12", (vm.state.value as PendingProofViewModel.ProofState.PhoneRequired).hintDigits)
+        // The card code was kept: a corrected number goes straight to a fresh SMS, no card re-entry.
+        world.noGiftForNumber = false
+        vm.requestPhoneCode("+31612345612")
+        vm.waitFor { it is PendingProofViewModel.ProofState.CodeRequired }
+        assertEquals(2, world.smsAsked)
+        vm.onCodeChange("123456")
+        vm.checkCode()
+        val done = vm.waitFor { it is PendingProofViewModel.ProofState.Claimed || it is PendingProofViewModel.ProofState.Failed }
+        assertEquals(PendingProofViewModel.ProofState.Claimed(delivery, serviceVerified = true), done)
     }
 }

@@ -113,4 +113,5 @@
     <string name="pending_card_copy">скопировать код</string>
     <string name="pending_card_copied">скопировано</string>
     <string name="pending_recipient_body">по нику или по номеру телефона, если человека здесь ещё нет</string>
+    <string name="pending_sender_unverified">не удалось проверить получателя. проверьте номер и попробуйте ещё раз.</string>
 </resources>

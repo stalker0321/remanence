@@ -2,7 +2,7 @@
     <string name="create_check_recipient">перевірте одержувача</string>
     <string name="create_your_postcard">ваша листівка</string>
     <string name="create_capture_body">сфотографуйте лицьовий бік, перш ніж надіслати її</string>
-    <string name="create_use_postcard">обрати цю листівку</string>
+    <string name="create_use_postcard">зняти й надіслати</string>
     <string name="create_this_one">цей</string>
     <string name="create_continue">далі</string>
     <string name="create_style_option">стиль %1$d з %2$d</string>
@@ -23,4 +23,6 @@
     <string name="create_published_title">готово</string>
     <string name="create_published_body">залишилося надіслати паперову листівку. коли вона дійде, одержувач сфотографує лицьовий бік і побачить те, що ви зібрали</string>
     <string name="create_published_cancel">скасувати надсилання</string>
+    <string name="create_front_for">для %1$s</string>
+    <string name="create_cancelled_title">надсилання скасовано</string>
 </resources>

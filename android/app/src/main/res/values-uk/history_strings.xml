@@ -18,7 +18,7 @@
     <string name="history_copy_failed">не вдалося скопіювати код</string>
     <string name="history_code_retired">цей код більше не діє</string>
     <string name="history_code_unavailable">коду немає</string>
-    <string name="history_cancel_warning">скасувати цю листівку? якщо її вже відкрили чи зберегли, скасування цього не поверне</string>
+    <string name="history_cancel_warning">якщо її вже відкрили чи зберегли, скасування цього не поверне</string>
     <string name="history_cancelling">скасовуємо…</string>
     <string name="history_cancel_success">скасовано</string>
     <string name="history_cancel_conflict">цю вже пізно скасовувати</string>

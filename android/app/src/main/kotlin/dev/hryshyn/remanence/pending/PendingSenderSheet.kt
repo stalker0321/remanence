@@ -177,5 +177,6 @@ private fun PendingSenderViewModel.Message.stringRes(): Int = when (this) {
     PendingSenderViewModel.Message.RECOVERY_REQUIRED -> R.string.pending_sender_recovery
     PendingSenderViewModel.Message.SERVICE_UNAVAILABLE -> R.string.pending_sender_service
     PendingSenderViewModel.Message.VALIDATION -> R.string.pending_sender_invalid
+    PendingSenderViewModel.Message.RECIPIENT_UNVERIFIED -> R.string.pending_sender_unverified
     PendingSenderViewModel.Message.GENERIC -> R.string.pending_sender_generic
 }

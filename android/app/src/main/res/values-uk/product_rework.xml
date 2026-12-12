@@ -25,7 +25,6 @@
     <string name="rework_history_empty_title">тут почнеться ваша перша листівка</string>
     <string name="rework_history_empty_detail">після надсилання тут буде видно, коли листівку отримали й відкрили</string>
     <string name="rework_history_make">зібрати листівку</string>
-    <string name="rework_settings_detail">ваш акаунт і налаштування</string>
     <string name="rework_preferences">налаштування</string>
     <string name="rework_optional_feedback">допомогти покращити remanence</string>
     <string name="rework_optional_feedback_detail">оберіть, чим ділитися, якщо хочете</string>

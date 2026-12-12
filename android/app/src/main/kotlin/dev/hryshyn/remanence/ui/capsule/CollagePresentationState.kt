@@ -316,6 +316,11 @@ internal fun CollagePresentationHost(
                     CapsuleSheetFrame(export, enabled = state.status is CollagePresentationState.Status.Ready,
                         ratio = result.scene.canvasWidth.toFloat() / result.scene.canvasHeight,
                         onClose = { state.close(); onClose() }, modifier = modifier, closeTag = "capsule_collage_close",
+                        extraNames = listOfNotNull(
+                            letter?.let { "letter.txt" },
+                            status.sound?.let { "voice.m4a" },
+                            status.film?.let { "video.mp4" },
+                        ),
                         extras = if (letter == null && status.sound == null && status.film == null) null else {
                             {
                                 listOfNotNull(
@@ -337,6 +342,9 @@ internal fun CollagePresentationHost(
                                 }
                             }
                         }) { sheetModifier ->
+                    // System Back from the letter turns the card to its front
+                    // first; only the next Back leaves the postcard.
+                    LetterBackHandler(turned = turned && letter != null, onTurnBack = { turned = false })
                     CardSides(turned && letter != null, Modifier.fillMaxSize(), front = {
                     CollageCanvas(
                         scene = contentScene,

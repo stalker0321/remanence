@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">frame the whole postcard</string>
+    <string name="scan_live_hint_closer">a little closer</string>
+    <string name="scan_live_hint_steady">hold steady for a second</string>
+    <string name="scan_live_hint_glare">tilt slightly — glare</string>
+    <string name="scan_live_hint_ready">postcard framed</string>
+    <string name="scan_camera_allow_manual">allow camera</string>
+</resources>

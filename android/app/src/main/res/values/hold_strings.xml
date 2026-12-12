@@ -27,7 +27,7 @@
     <string name="hold_ready_title">now the postcard</string>
     <string name="hold_preparing_title">getting it ready</string>
     <string name="hold_publishing_title">attaching to the postcard</string>
-    <string name="hold_nomatch">couldn’t open this. keep the whole picture side in the frame, away from glare. if the sender cancelled it, it won’t open</string>
+    <string name="hold_nomatch">couldn’t open this. keep the whole picture side in the frame, in good light and away from glare. it may also not have been sent yet</string>
     <string name="hold_back">back</string>
     <string name="hold_back_to_home">home</string>
     <string name="hold_close">close</string>

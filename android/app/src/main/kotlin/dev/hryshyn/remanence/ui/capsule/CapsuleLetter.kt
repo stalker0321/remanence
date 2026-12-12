@@ -61,6 +61,12 @@ import kotlin.math.roundToInt
  * is the same card.
  */
 
+/** Back while the card shows its letter flips it to the front instead of leaving. */
+@Composable
+internal fun LetterBackHandler(turned: Boolean, onTurnBack: () -> Unit) {
+    androidx.activity.compose.BackHandler(enabled = turned, onBack = onTurnBack)
+}
+
 /** Turns the sheet over in place: the front until halfway, then the back. */
 @Composable
 internal fun CardSides(

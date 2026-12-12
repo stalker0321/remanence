@@ -10,6 +10,7 @@ import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraControl
 import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.FocusMeteringResult
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
@@ -82,6 +83,8 @@ internal class CameraXBindingController(
     private val imageCapture: ImageCapture,
     private val onBound: () -> Unit,
     private val onError: (String) -> Unit,
+    /** Optional live-guidance analysis; dropped automatically if the device cannot bind it. */
+    private val imageAnalysis: ImageAnalysis? = null,
     private val rotationProvider: () -> Int? = { previewView.display?.rotation },
     private val viewPortProvider: () -> ViewPort? = { previewView.viewPort },
     private val focusTimeoutScheduler: FocusTimeoutScheduler =
@@ -155,13 +158,7 @@ internal class CameraXBindingController(
 
         unbindActive()
         try {
-            val useCases = CameraXPreviewBinder.createUseCaseSet(
-                previewView = previewView,
-                imageCapture = imageCapture,
-                rotation = rotation,
-                viewPort = viewPort,
-            )
-            provider.bindToLifecycle(lifecycleOwner, useCases.group)
+            val useCases = bindUseCases(provider, rotation, viewPort)
             activeCameraControl = provider.cameraControl()
             active = useCases
             activeKey = key
@@ -175,6 +172,43 @@ internal class CameraXBindingController(
             activeKey = null
             onError("Camera unavailable")
         }
+    }
+
+    /**
+     * Binds Preview + ImageCapture (+ optional analysis). Some legacy-level
+     * devices cannot run a third stream; then the camera must still work, so
+     * the binding silently retries without the live-guidance analysis.
+     */
+    private fun bindUseCases(
+        provider: CameraProviderPort,
+        rotation: Int,
+        viewPort: ViewPort,
+        imageAnalysis: ImageAnalysis? = null,
+    ): CameraXUseCaseSet {
+        if (imageAnalysis != null) {
+            try {
+                val withAnalysis = CameraXPreviewBinder.createUseCaseSet(
+                    previewView = previewView,
+                    imageCapture = imageCapture,
+                    rotation = rotation,
+                    viewPort = viewPort,
+                    imageAnalysis = imageAnalysis,
+                )
+                provider.bindToLifecycle(lifecycleOwner, withAnalysis.group)
+                return withAnalysis
+            } catch (_: Exception) {
+                runCatching { provider.unbindAll() }
+                imageAnalysis.clearAnalyzer()
+            }
+        }
+        val useCases = CameraXPreviewBinder.createUseCaseSet(
+            previewView = previewView,
+            imageCapture = imageCapture,
+            rotation = rotation,
+            viewPort = viewPort,
+        )
+        provider.bindToLifecycle(lifecycleOwner, useCases.group)
+        return useCases
     }
 
     internal fun release(): Boolean {
@@ -391,6 +425,7 @@ class CameraXBinding internal constructor(
     private val imageCapture: ImageCapture,
     onBound: () -> Unit,
     private val onError: (String) -> Unit,
+    imageAnalysis: ImageAnalysis? = null,
     private val focusStarter: CameraXFocusStarter? = null,
     private val stillCaptureInvoker: StillCaptureInvoker? = null,
     private val onCaptureFinishedForTest: () -> Unit = {},
@@ -403,6 +438,7 @@ class CameraXBinding internal constructor(
         imageCapture = imageCapture,
         onBound = onBound,
         onError = onError,
+        imageAnalysis = imageAnalysis,
         focusCallbackExecutor = mainExecutor,
     )
 
@@ -595,6 +631,7 @@ object CameraXPreviewBinder {
         imageCapture: ImageCapture,
         rotation: Int,
         viewPort: ViewPort,
+        imageAnalysis: ImageAnalysis? = null,
     ): CameraXUseCaseSet {
         require(viewPort.rotation == rotation) { "viewport/display rotation mismatch" }
         imageCapture.targetRotation = rotation
@@ -606,6 +643,12 @@ object CameraXPreviewBinder {
             .setViewPort(viewPort)
             .addUseCase(preview)
             .addUseCase(imageCapture)
+            .apply {
+                imageAnalysis?.let {
+                    it.targetRotation = rotation
+                    addUseCase(it)
+                }
+            }
             .build()
         return CameraXUseCaseSet(preview, group)
     }
@@ -622,6 +665,7 @@ object CameraXPreviewBinder {
         imageCapture: ImageCapture,
         onBound: () -> Unit,
         onError: (String) -> Unit,
+        imageAnalysis: ImageAnalysis? = null,
     ): CameraXBinding {
         val future = ProcessCameraProvider.getInstance(context)
         val binding = CameraXBinding(
@@ -635,6 +679,7 @@ object CameraXPreviewBinder {
                 Log.w(TAG, "camera binding failed")
                 onError(reason)
             },
+            imageAnalysis = imageAnalysis,
         )
         binding.start()
         return binding

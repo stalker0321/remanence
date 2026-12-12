@@ -86,6 +86,11 @@ fun ScanScreen(
      * lambda that observes real auth changes across the IO hop.
      */
     resumeOwnerProvider: () -> String? = { resumeOwnerId },
+    /**
+     * The quiet card-code entry («на обороте есть код»). Defaults to the
+     * pending build gate; the action never depends on camera permission.
+     */
+    codeEntryEnabled: Boolean = dev.hryshyn.remanence.pending.PendingFeatureGate.isEnabled(),
 ) {
     val matchState by viewModel.matchState.collectAsStateWithLifecycle()
     // T186: pending code sheet state. Local only; feature-gated composables
@@ -172,6 +177,9 @@ fun ScanScreen(
                     adapterFactory,
                     requestPermissionOnAttach,
                     previewMaxHeight = previewBudget,
+                    // With a code path on offer nobody is forced through the
+                    // camera dialog first; the camera is one explicit tap.
+                    manualPermissionRequest = newProofVm != null && codeEntryEnabled,
                 )
                 // T186: secondary code path. Ordinary scan stays primary;
                 // the gated button renders nothing unless the pending build
@@ -180,7 +188,10 @@ fun ScanScreen(
                 // process-death survival); PRF readiness stays gated.
                 if (newProofVm != null) {
                     Spacer(Modifier.height(12.dp))
-                    dev.hryshyn.remanence.pending.PendingCardEntryButton(onOpen = { showPendingCode = true })
+                    dev.hryshyn.remanence.pending.PendingCardEntryButton(
+                        onOpen = { showPendingCode = true },
+                        enabled = codeEntryEnabled,
+                    )
                 }
                 }
             }
@@ -285,6 +296,7 @@ private fun FrontCapture(
     requestPermissionOnAttach: Boolean = true,
     processingStill: ImageBitmap? = null,
     previewMaxHeight: Dp? = null,
+    manualPermissionRequest: Boolean = false,
 ) {
     when (viewModel.captureSession.state) {
         ScanSessionState.AWAITING_FRONT -> CaptureAttemptSurface(
@@ -301,6 +313,8 @@ private fun FrontCapture(
             previewMaxHeight = previewMaxHeight,
             shutterLabel = stringResource(R.string.create_use_postcard),
             showGuideInstruction = false,
+            liveGuidance = true,
+            manualPermissionRequest = manualPermissionRequest,
         )
 
         ScanSessionState.CONSUMED -> Unit

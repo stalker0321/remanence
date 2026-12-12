@@ -27,7 +27,7 @@
     <string name="hold_ready_title">тепер листівка</string>
     <string name="hold_preparing_title">готуємо</string>
     <string name="hold_publishing_title">прикріплюємо до листівки</string>
-    <string name="hold_nomatch">не вдалося відкрити. тримайте лицьовий бік повністю в кадрі, без відблисків. якщо відправник її скасував, вона не відкриється</string>
+    <string name="hold_nomatch">не вдалося відкрити. тримайте лицьовий бік повністю в кадрі, при гарному світлі й без відблисків. можливо, її ще не надіслали</string>
     <string name="hold_back">назад</string>
     <string name="hold_back_to_home">на головну</string>
     <string name="hold_close">закрити</string>

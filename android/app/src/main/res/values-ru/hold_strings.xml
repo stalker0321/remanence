@@ -27,7 +27,7 @@
     <string name="hold_ready_title">теперь открытка</string>
     <string name="hold_preparing_title">готовим</string>
     <string name="hold_publishing_title">прикрепляем к открытке</string>
-    <string name="hold_nomatch">не получилось открыть. держите лицевую сторону целиком в кадре, без бликов. если отправитель её отменил, она не откроется</string>
+    <string name="hold_nomatch">не получилось открыть. держите лицевую сторону целиком в кадре, при хорошем свете и без бликов. возможно, её ещё не отправили</string>
     <string name="hold_back">назад</string>
     <string name="hold_back_to_home">на главную</string>
     <string name="hold_close">закрыть</string>

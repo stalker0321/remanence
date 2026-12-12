@@ -1,6 +1,7 @@
 package dev.hryshyn.remanence.capture
 
 import android.content.Context
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
@@ -39,6 +40,14 @@ interface StillCameraAdapter {
      * later bind/capture callbacks must be inert - never delivered anywhere.
      */
     fun release()
+
+    /**
+     * Optional live viewfinder guidance. When a host calls this BEFORE [bind],
+     * the adapter feeds throttled [LiveScanFrameSignals] (main thread) from a
+     * background analyzer; the one-still capture path is unaffected. Adapters
+     * without live frames (tests, fakes) ignore it.
+     */
+    fun enableLiveGuidance(onSignals: (LiveScanFrameSignals) -> Unit) = Unit
 }
 
 /** Internal factory used only to stitch the adapter to a real binding in JVM tests. */
@@ -81,6 +90,7 @@ class CameraXStillCameraAdapter(
             imageCapture = factoryImageCapture,
             onBound = factoryOnBound,
             onError = factoryOnError,
+            imageAnalysis = liveAnalysis,
         )
     }
 
@@ -94,6 +104,9 @@ class CameraXStillCameraAdapter(
 
     @Volatile
     private var released = false
+
+    private var liveAnalysis: ImageAnalysis? = null
+    private var analysisExecutor: java.util.concurrent.ExecutorService? = null
 
     @Volatile
     private var previewView: PreviewView? = null
@@ -135,9 +148,31 @@ class CameraXStillCameraAdapter(
         }
     }
 
+    override fun enableLiveGuidance(onSignals: (LiveScanFrameSignals) -> Unit) {
+        if (released || liveAnalysis != null) return
+        val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        val analysis = ImageAnalysis.Builder()
+            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+            .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+            .build()
+        analysis.setAnalyzer(
+            executor,
+            LiveScanFrameAnalyzer(onSignals = { signals ->
+                main.post { if (!released) onSignals(signals) }
+            }),
+        )
+        analysisExecutor = executor
+        liveAnalysis = analysis
+    }
+
     override fun release() {
         if (released) return
         released = true
+        liveAnalysis?.clearAnalyzer()
+        analysisExecutor?.shutdown()
+        liveAnalysis = null
+        analysisExecutor = null
         binding?.release()
         binding = null
     }

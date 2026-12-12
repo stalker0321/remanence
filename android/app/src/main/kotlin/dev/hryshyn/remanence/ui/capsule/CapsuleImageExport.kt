@@ -167,6 +167,8 @@ internal fun CapsuleImageExportButton(
     modifier: Modifier = Modifier,
     /** The letter and recordings of this card, owned copies; null when there are none. */
     extras: (() -> List<Pair<String, ByteArray>>)? = null,
+    /** Archive entry names behind [extras]; the dialog lists only what is really there. */
+    extraNames: List<String> = emptyList(),
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -277,7 +279,19 @@ internal fun CapsuleImageExportButton(
             }
             if (extras != null) {
                 HoldTextButton(onClick = ::performWhole, modifier = Modifier.testTag("capsule_export_whole")) {
-                    Text(stringResource(R.string.capsule_export_whole))
+                    val wholeItems = capsuleExportSummary(
+                        items = capsuleExportItems(extraNames),
+                        label = { item ->
+                            context.getString(when (item) {
+                                CapsuleExportItem.PICTURE -> R.string.capsule_export_item_picture
+                                CapsuleExportItem.LETTER -> R.string.capsule_export_item_letter
+                                CapsuleExportItem.VOICE -> R.string.capsule_export_item_voice
+                                CapsuleExportItem.VIDEO -> R.string.capsule_export_item_video
+                            })
+                        },
+                        and = { head, last -> context.getString(R.string.capsule_export_item_and, head, last) },
+                    )
+                    Text(stringResource(R.string.capsule_export_whole, wholeItems))
                 }
             }
         } }, confirmButton = {}, dismissButton = {

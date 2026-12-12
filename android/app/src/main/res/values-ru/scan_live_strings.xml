@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">наведите на открытку целиком</string>
+    <string name="scan_live_hint_closer">чуть ближе</string>
+    <string name="scan_live_hint_steady">замрите на секунду</string>
+    <string name="scan_live_hint_glare">слегка наклоните — блик</string>
+    <string name="scan_live_hint_ready">открытка в кадре</string>
+    <string name="scan_camera_allow_manual">разрешить камеру</string>
+</resources>

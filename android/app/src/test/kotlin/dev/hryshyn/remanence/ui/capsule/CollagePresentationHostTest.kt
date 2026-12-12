@@ -196,6 +196,31 @@ class CollagePresentationHostTest {
     }
 
     @Test
+    fun backFromTheLetterTurnsTheCardToItsFrontBeforeLeaving() {
+        val front = "Hello, mum."
+        val whole = "Hello, mum.\n\nThe rest of the letter."
+        val expression = expressionV3(note = front, noteRegion = GeneratorExpression.NoteRegion(0, 400, 360, 200))
+        val state = loadedState(expression, note = front, letter = whole)
+        var left = 0
+        var dispatcher: androidx.activity.OnBackPressedDispatcher? = null
+        composeRule.setContent {
+            dispatcher = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            // The route's own handler is registered first, like in the app.
+            androidx.activity.compose.BackHandler { left++ }
+            CollagePresentationHost(state, "collage", onClose = {})
+        }
+        composeRule.onNodeWithTag("capsule_letter_mark").performClick()
+        composeRule.onNodeWithTag("capsule_letter_back").assertExists()
+        composeRule.runOnIdle { dispatcher!!.onBackPressed() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
+        composeRule.onNodeWithTag("capsule_letter_mark").assertExists()
+        assertEquals(0, left)
+        composeRule.runOnIdle { dispatcher!!.onBackPressed() }
+        assertEquals(1, left)
+    }
+
+    @Test
     fun cardWithoutLetterHasNoTurnMark() {
         val expression = expressionV3(note = "Hello, mum.", noteRegion = GeneratorExpression.NoteRegion(0, 400, 360, 200))
         val state = loadedState(expression, note = "Hello, mum.")

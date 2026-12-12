@@ -5,5 +5,10 @@
     <string name="capsule_export_warning">так сохранится картинка того, что на экране. её увидит любой, у кого она окажется: она больше не зашифрована</string>
     <string name="capsule_export_working">готовим…</string>
     <string name="capsule_export_failed">не получилось сохранить картинку. не закрывайте открытку и попробуйте ещё раз</string>
-    <string name="capsule_export_whole">сохранить открытку целиком: картинку, письмо, голосовое и видео</string>
+    <string name="capsule_export_whole">сохранить открытку целиком: %1$s</string>
+    <string name="capsule_export_item_picture">картинку</string>
+    <string name="capsule_export_item_letter">письмо</string>
+    <string name="capsule_export_item_voice">голосовое</string>
+    <string name="capsule_export_item_video">видео</string>
+    <string name="capsule_export_item_and">%1$s и %2$s</string>
 </resources>

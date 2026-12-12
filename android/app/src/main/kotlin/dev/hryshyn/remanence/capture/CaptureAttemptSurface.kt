@@ -27,7 +27,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -156,6 +159,14 @@ fun CaptureAttemptSurface(
     shutterLabel: String? = null,
     /** Sender instructions live above the camera in the frozen layout. */
     showGuideInstruction: Boolean = true,
+    /** Receiver scan: one calm live hint line over the viewfinder. */
+    liveGuidance: Boolean = false,
+    /**
+     * When true, the surface never raises the system camera dialog by itself:
+     * the user asks for the camera with an explicit action. Used when another
+     * way in (a card code) exists, so nobody is forced through the dialog.
+     */
+    manualPermissionRequest: Boolean = false,
 ) {
     val context = LocalContext.current
     val captureTimeoutCopy = stringResource(R.string.create_audit_capture_timeout)
@@ -197,7 +208,7 @@ fun CaptureAttemptSurface(
                 PackageManager.PERMISSION_GRANTED
             if (granted) {
                 controller.onPermissionResult(granted = true, canAskAgain = false)
-            } else {
+            } else if (!manualPermissionRequest) {
                 permissionLauncher.launch(Manifest.permission.CAMERA)
             }
         }
@@ -205,11 +216,19 @@ fun CaptureAttemptSurface(
 
     Column(modifier = modifier.fillMaxWidth()) {
         when (controller.permission) {
-            CapturePermissionStep.NotRequested ->
+            CapturePermissionStep.NotRequested -> Column {
                 Text(
                     stringResource(R.string.hold_capture_permission_needed),
                     modifier = Modifier.testTag("capture_permission_progress"),
                 )
+                if (manualPermissionRequest) {
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+                        modifier = Modifier.testTag("capture_permission_manual_allow"),
+                    ) { Text(stringResource(R.string.scan_camera_allow_manual)) }
+                }
+            }
 
             CapturePermissionStep.DeniedRetryable -> Column {
                 Text(stringResource(R.string.hold_capture_permission_denied_title))
@@ -250,6 +269,7 @@ fun CaptureAttemptSurface(
                 previewMaxHeight = previewMaxHeight,
                 shutterLabel = shutterLabel,
                 showGuideInstruction = showGuideInstruction,
+                liveGuidance = liveGuidance,
             )
         }
     }
@@ -268,6 +288,7 @@ private fun GrantedAttemptContent(
     previewMaxHeight: Dp?,
     shutterLabel: String?,
     showGuideInstruction: Boolean,
+    liveGuidance: Boolean,
 ) {
     when (val phase = controller.phase) {
         is CaptureAttemptPhase.Rejected -> TerminalPanel(
@@ -311,6 +332,7 @@ private fun GrantedAttemptContent(
             previewMaxHeight = previewMaxHeight,
             shutterLabel = shutterLabel,
             showGuideInstruction = showGuideInstruction,
+            liveGuidance = liveGuidance,
         )
     }
 }
@@ -326,9 +348,16 @@ private fun LivePreviewContent(
     previewMaxHeight: Dp?,
     shutterLabel: String?,
     showGuideInstruction: Boolean,
+    liveGuidance: Boolean,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+
+    // Calm live hint: raw per-frame readings pass through a 500 ms hysteresis
+    // so the single visible line never flickers. Restarts with each adapter.
+    val stabilizer = remember(adapterEpochKey(controller)) { LiveScanGuidanceStabilizer() }
+    var hint by remember(stabilizer) { mutableStateOf(LiveScanGuidance.SEARCHING) }
+    val thresholds = remember { LiveScanFrameAnalyzer.thresholds() }
 
     // First-camera-entry crash fix: THE ADAPTER EXISTS DURING COMPOSITION,
     // created exactly once per binding epoch (plus context/lifecycle owner).
@@ -354,6 +383,14 @@ private fun LivePreviewContent(
         val allowAlreadyReady = phaseAtBind is CaptureAttemptPhase.Ready
         if (!allowAlreadyReady && phaseAtBind !is CaptureAttemptPhase.Binding) return@LaunchedEffect
         val callbackToken = controller.currentBindingCallbackToken()
+        if (liveGuidance) {
+            adapter.enableLiveGuidance { signals ->
+                hint = stabilizer.offer(
+                    classifyLiveScanFrame(signals, thresholds),
+                    android.os.SystemClock.elapsedRealtime(),
+                )
+            }
+        }
         adapter.bind(
             // The token makes a callback queued across reset/re-entry inert,
             // while current binding violations remain loud in the controller.
@@ -367,7 +404,14 @@ private fun LivePreviewContent(
             // Composed in the SAME commit that created the adapter, before
             // the bind effect runs, so the hosted PreviewView always exists.
             adapter.preview(Modifier.matchParentSize())
-            PostcardGuideOverlay(Modifier.matchParentSize())
+            PostcardGuideOverlay(
+                Modifier.matchParentSize(),
+                ready = liveGuidance && hint == LiveScanGuidance.READY,
+            )
+            if (liveGuidance) LiveGuidanceLine(
+                hint,
+                Modifier.align(Alignment.BottomCenter),
+            )
             if (showGuideInstruction) Text(
                 stringResource(R.string.hold_capture_guide_instruction),
                 style = MaterialTheme.typography.bodySmall,
@@ -521,7 +565,7 @@ private fun ProcessingContent(
  * still processor uses when contour detection has no credible quadrilateral.
  */
 @Composable
-private fun PostcardGuideOverlay(modifier: Modifier) {
+private fun PostcardGuideOverlay(modifier: Modifier, ready: Boolean = false) {
     Canvas(modifier = modifier.testTag("postcard_guide_overlay")) {
         val guide = PostcardGuideGeometry.normalizedFor(size.width.toDouble(), size.height.toDouble())
         val left = (guide.left * size.width).toFloat()
@@ -544,7 +588,51 @@ private fun PostcardGuideOverlay(modifier: Modifier) {
             cornerRadius = CornerRadius(10.dp.toPx()),
             style = Stroke(width = 2.dp.toPx()),
         )
+        if (ready) {
+            // Calm confirmation: four hairline corner ticks in a warm tone.
+            val tick = 22.dp.toPx()
+            val inset = 1.dp.toPx()
+            val stroke = Stroke(width = 2.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            fun corner(x: Float, y: Float, dx: Float, dy: Float) {
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(x + dx * tick, y); lineTo(x, y); lineTo(x, y + dy * tick)
+                }
+                drawPath(path, color = LIVE_READY_WARM, style = stroke)
+            }
+            corner(left + inset, top + inset, 1f, 1f)
+            corner(right - inset, top + inset, -1f, 1f)
+            corner(left + inset, bottom - inset, 1f, -1f)
+            corner(right - inset, bottom - inset, -1f, -1f)
+        }
     }
+}
+
+private val LIVE_READY_WARM = Color(0xFFF2CE8A)
+
+private fun adapterEpochKey(controller: CaptureAttemptController): Long = controller.bindEpoch
+
+/** The one quiet hint line. Stabilized upstream, so it only ever changes calmly. */
+@Composable
+private fun LiveGuidanceLine(hint: LiveScanGuidance, modifier: Modifier = Modifier) {
+    val text = stringResource(
+        when (hint) {
+            LiveScanGuidance.SEARCHING -> R.string.scan_live_hint_searching
+            LiveScanGuidance.TOO_FAR -> R.string.scan_live_hint_closer
+            LiveScanGuidance.HOLD_STEADY -> R.string.scan_live_hint_steady
+            LiveScanGuidance.GLARE -> R.string.scan_live_hint_glare
+            LiveScanGuidance.READY -> R.string.scan_live_hint_ready
+        },
+    )
+    Text(
+        text,
+        style = MaterialTheme.typography.bodySmall,
+        color = Color.White,
+        modifier = modifier
+            .padding(bottom = 10.dp)
+            .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .testTag("scan_live_hint"),
+    )
 }
 
 @Composable

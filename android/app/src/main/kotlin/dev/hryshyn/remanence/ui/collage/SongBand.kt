@@ -122,7 +122,8 @@ object SongBand {
         val left = leadBox.x + lead + 12
         val right = if (cover) ring.x - 12 else region.x + region.width
         val artistSize = maxOf(12, Math.round(type.size * 0.7f))
-        val artistFace = Face(type.family, artistSize, 400, type.italic, Math.ceil(artistSize * 1.12).toInt())
+        val artistWeight = if (FontRegistry.resourceFor(type.family, 400, type.italic) != null) 400 else type.weight
+        val artistFace = Face(type.family, artistSize, artistWeight, type.italic, Math.ceil(artistSize * 1.12).toInt())
         val title = words.title.trim()
         val artist = words.artistDisplay.trim()
         if (title.isEmpty() || type.line > bodyH) return null

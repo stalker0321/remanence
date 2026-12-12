@@ -276,6 +276,7 @@ class CreateScreenCollageChooserTest {
         withFactory: Boolean,
         candidateBuildGate: CompletableDeferred<Unit>? = null,
         candidateBuildEntered: CompletableDeferred<Unit>? = null,
+        artworkResolver: dev.hryshyn.remanence.core.data.network.MusicArtworkResolver? = null,
     ): CreateViewModel {
         val loader = DefaultGeneratorPreviewLoader(
             openSource = { pickerId ->
@@ -319,6 +320,7 @@ class CreateScreenCollageChooserTest {
             senderRetryKeysetWrapper = testWrapper,
             senderRetryKekAlias = testAlias,
             enqueueUpload = { _, _ -> },
+            musicArtworkResolver = artworkResolver,
             collageSourceFactory = if (withFactory) {
                 CollageCropSourceFactory { holder ->
                     AndroidCollageCropSource(
@@ -1447,6 +1449,69 @@ class CreateScreenCollageChooserTest {
         composeRule.waitForIdle()
         assertNull(vm.collageChooserTrack)
         assertNull(vm.collageChooserInputFor(vm.musicSelection.value)?.music)
+        vm.endSession()
+    }
+
+    @Test
+    fun contentWithThreePhotosAndSongAdvancesToComposeWithDelayedArtwork() {
+        val ids = listOf("u1", "u2", "u3")
+        val originals = ids.associateWith { id ->
+            ByteArray(64) { ((it * 31 + id.hashCode()) and 0xFF).toByte() }
+        }
+        val coverBytes = realJpeg()
+        val coverRef = GeneratorExpression.ArtworkRef(
+            provider = "coverartarchive",
+            url = "https://archive.org/download/mbid-11111111-2222-4333-8444-555555555555/cover.jpg",
+            sha256 = ByteArray(32) { 0x5A },
+            mimeType = "image/jpeg",
+            width = 8,
+            height = 8,
+        )
+        val hitWithArt = dev.hryshyn.remanence.core.data.network.MusicTrackHit(
+            id = "be30e36b-1111-4111-8111-000000000099",
+            title = "Ночной трамвай",
+            artists = listOf("Северный сад"),
+            version = null,
+            release = "Осень",
+            year = 2024,
+            durationMs = 214_000L,
+            artworkAvailable = true,
+            recordingMbid = "11111111-2222-4333-8444-555555555555",
+        )
+        val artworkGate = CompletableDeferred<dev.hryshyn.remanence.core.data.network.MusicArtworkResolution>()
+        val vm = viewModel(
+            originals = originals,
+            withFactory = true,
+            artworkResolver = dev.hryshyn.remanence.core.data.network.MusicArtworkResolver {
+                artworkGate.await()
+            },
+        )
+        driveToContent(vm, ids)
+        composeRule.setContent {
+            CreateScreen(
+                viewModel = vm,
+                adapterFactory = null,
+                requestPermissionOnAttach = false,
+            )
+        }
+        composeRule.waitUntil(timeoutMillis = 10_000) { vm.collageChoices.candidates.isNotEmpty() }
+        vm.setMusicSelection(hitWithArt)
+        composeRule.waitForIdle()
+        artworkGate.complete(
+            dev.hryshyn.remanence.core.data.network.MusicArtworkResolution.Resolved(coverRef, coverBytes),
+        )
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("create_next").assertIsDisplayed().performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            vm.step.value == CreateViewModel.Step.COMPOSE || vm.collageChoices.notice != null
+        }
+        val logs = org.robolectric.shadows.ShadowLog.getLogsForTag("CollagePreparation").joinToString(" | ") { it.msg }
+        assertEquals(
+            "expected COMPOSE, notice=${vm.collageChoices.notice}, candidates=${vm.collageChoices.candidates.size}, logs=[$logs]",
+            CreateViewModel.Step.COMPOSE,
+            vm.step.value,
+        )
+        assertTrue(vm.collageChoices.candidates.isNotEmpty())
         vm.endSession()
     }
 }

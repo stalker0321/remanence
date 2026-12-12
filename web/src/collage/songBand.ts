@@ -139,7 +139,9 @@ function caption(region: Rect, type: SongFace, words: SongWords, measure: RunWid
   const ring = { x: body.x + body.width - 28, y: body.y + Math.floor((body.height - 28) / 2), width: 28, height: 28 }
   const left = leadBox.x + lead + 12
   const right = cover ? ring.x - 12 : body.x + body.width
-  const artistFace: SongFace = { family: type.family, size: Math.max(12, Math.round(type.size * 0.7)), weight: 400, italic: type.italic, line: Math.ceil(Math.max(12, Math.round(type.size * 0.7)) * 1.12) }
+  const artistSize = Math.max(12, Math.round(type.size * 0.7))
+  const artistWeight = type.family === 'Narrow' ? type.weight : 400
+  const artistFace: SongFace = { family: type.family, size: artistSize, weight: artistWeight, italic: type.italic, line: Math.ceil(artistSize * 1.12) }
   const title = words.title.trim()
   const artist = words.artistDisplay.trim()
   if (title === '' || type.line > body.height) return null

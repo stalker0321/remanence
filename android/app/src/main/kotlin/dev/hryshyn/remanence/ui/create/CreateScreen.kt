@@ -641,14 +641,19 @@ private fun ContentStepContent(
                     onSelect = viewModel::setMusicSelection, onClearSelection = viewModel::clearMusicSelection,
                 )
             }
-            val preview by viewModel.generatorPreview.collectAsStateWithLifecycle()
-            val notice = createPreviewNotice(preview)?.let { stringResource(it) }
-                ?: viewModel.collageChoices.notice?.let { stringResource(R.string.create_no_fitting_expression) }
-            if (notice != null) Text(notice, color = HoldColors.Muted,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(vertical = 12.dp).testTag("collage_notice"))
         }
-        Spacer(Modifier.height(16.dp))
+        val preview by viewModel.generatorPreview.collectAsStateWithLifecycle()
+        val notice = createPreviewNotice(preview)?.let { stringResource(it) }
+            ?: viewModel.collageChoices.notice?.let { stringResource(R.string.create_no_fitting_expression) }
+        if (notice != null) {
+            Text(
+                notice,
+                color = HoldColors.Error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp).testTag("collage_notice"),
+            )
+        }
+        Spacer(Modifier.height(if (notice != null) 8.dp else 16.dp))
         ForwardAction(
             text = stringResource(if (preparing) R.string.create_preparing_expressions else R.string.create_continue),
             tag = "create_next", onClick = onContinue,

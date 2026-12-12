@@ -47,6 +47,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import dev.hryshyn.remanence.core.data.db.OutboxCapsuleDao
 import dev.hryshyn.remanence.core.data.db.OutboxCapsuleState
 import dev.hryshyn.remanence.core.data.db.OutboxCapsuleStatus
@@ -433,15 +434,20 @@ class CreateViewModel(
     private var musicArtworkEpoch = 0
 
     fun setMusicSelection(hit: dev.hryshyn.remanence.core.data.network.MusicTrackHit?) {
-        if (_musicSelection.value == hit) return
+        val previous = _musicSelection.value
+        if (previous == hit) return
+        val previousTrack = collageChooserTrackFor(previous)
+        val nextTrack = collageChooserTrackFor(hit)
         // One sound per card: a song drops the recorded voice note.
         if (hit != null) dropVoiceNote()
         _musicSelection.value = hit
-        collageChoices.clear()
-        frozenCollageSelection = null
-        frozenDrawableInputs = null
-        // Music changes the chooser input: drop per-photo corrections too.
-        clearCropState()
+        if (previousTrack != nextTrack || _musicArtwork.value != null) {
+            collageChoices.clear()
+            frozenCollageSelection = null
+            frozenDrawableInputs = null
+            // Music changes the chooser input: drop per-photo corrections too.
+            clearCropState()
+        }
         startMusicArtworkResolution(hit)
     }
 
@@ -562,7 +568,11 @@ class CreateViewModel(
         isResolvingMusicArtwork = true
         viewModelScope.launch {
             val outcome = try {
-                resolver.resolveOutcome(recordingMbid)
+                withTimeoutOrNull(8_000L) {
+                    resolver.resolveOutcome(recordingMbid)
+                } ?: dev.hryshyn.remanence.core.data.network.MusicArtworkResolution.Unavailable(
+                    dev.hryshyn.remanence.core.data.network.MusicArtworkReason.NETWORK,
+                )
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

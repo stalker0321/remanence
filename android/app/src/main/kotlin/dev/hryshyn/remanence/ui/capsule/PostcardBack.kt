@@ -1,0 +1,406 @@
+package dev.hryshyn.remanence.ui.capsule
+
+import android.graphics.Paint
+import android.graphics.Typeface
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.asComposePath
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import dev.hryshyn.remanence.R
+import dev.hryshyn.remanence.core.model.PostcardBackStamp
+import dev.hryshyn.remanence.ui.collage.CollageRenderer
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * The back of the card. Every postcard has one: crisp matte white cardstock
+ * (never the front's colour, never parchment) with a hairline frame, a colour
+ * stamp and a wavy postmark top right, inked in the front style's palette.
+ * With a letter the back holds the whole text under that header; without one
+ * it is Composition A: the sender and the place and date upright over a quiet
+ * engraving of the city, or over the large Remanence mark (V4) for every other
+ * place. Nothing on the surface names the side; the flip lives in the chrome.
+ * The site's `CardBack.tsx` is the same card. Lengths are in "u", a hundredth
+ * of the card's width (the site's `cqw`).
+ */
+@Composable
+internal fun PostcardBack(
+    scene: CollageRenderer.Scene,
+    letter: String?,
+    stamp: PostcardBackStamp?,
+    modifier: Modifier = Modifier,
+    /** Creator only: a tap on the stamp shows its next print. */
+    onStampTap: (() -> Unit)? = null,
+    /** Creator only: a tap on the postmark opens the place and date. */
+    onPostmarkTap: (() -> Unit)? = null,
+) {
+    val art = rememberPostcardStampArt()
+    val lang = StampLang.of(LocalConfiguration.current.locales[0])
+    val face = remember(art, stamp, lang) { art?.backFace(stamp, lang) }
+    val palette = remember(art, scene) { art?.palette(PostcardStamps.paletteFor(PostcardStamps.frontColors(scene))) }
+    val stock = Color(art?.stock ?: STOCK)
+    val textInk = Color(art?.text ?: BACK_TEXT)
+    val accent = palette?.let { Color(it.accent) } ?: textInk
+    val rule = accent.copy(alpha = 0.35f)
+    val handle = remember(scene) { PostcardStamps.senderHandle(scene) }
+    val where = face?.placeLine
+    val title = stringResource(R.string.postcard_back_title)
+    val from = stringResource(R.string.postcard_back_from)
+    val serif = FontFamily(Font(R.font.nimbus_roman_regular))
+    val serifItalic = FontFamily(Font(R.font.nimbus_roman_italic, FontWeight.Normal, FontStyle.Italic))
+    val sans = FontFamily(Font(R.font.nimbus_sans_regular))
+    val fonts = rememberBackFonts()
+    BoxWithConstraints(
+        modifier.fillMaxSize().background(stock).semantics { contentDescription = title }.testTag("capsule_card_back"),
+    ) {
+        val u = maxWidth.value / 100f
+        val heightU = maxHeight.value / u
+        // Frame and, without a letter, the quiet plate under everything else.
+        val plateTag = when {
+            letter != null -> "card_back_plate_none"
+            face?.engraving != null -> "card_back_plate_${face.city?.id}"
+            else -> "card_back_plate_remanence"
+        }
+        Canvas(Modifier.fillMaxSize().testTag(plateTag)) {
+            val px = size.width / 100f
+            val stroke = Stroke(1.dp.toPx())
+            val outer = 4.65f * px
+            drawRoundRect(rule, Offset(outer, outer), Size(size.width - 2 * outer, size.height - 2 * outer),
+                CornerRadius(0.35f * px), style = stroke)
+            val inner = outer + 0.72f * px
+            drawRect(rule.copy(alpha = rule.alpha * 0.5f), Offset(inner, inner), Size(size.width - 2 * inner, size.height - 2 * inner),
+                style = stroke)
+            if (letter == null && art != null && palette != null && face != null) {
+                val engraving = face.engraving
+                if (engraving != null) {
+                    drawEngraving(engraving, Color(palette.ink), Color(0xFF34393E), 0.1f, 17.5f * px, 68f * px, 65f * px, mark = false)
+                } else {
+                    drawEngraving(art.mark, Color(0xFF323536), Color(0xFF212322), 0.09f, 15f * px, 62f * px, 70f * px, mark = true)
+                }
+            }
+        }
+        if (art != null && face != null && palette != null) {
+            val stampLabel = stringResource(
+                if (onStampTap != null) R.string.postcard_back_stamp_change else R.string.postcard_back_stamp,
+                face.art.names[lang] ?: face.art.motif, face.variant + 1, face.count,
+            )
+            val stampWidth = 24.5f * u
+            val stampHeight = stampWidth * art.frame.height / art.frame.width
+            Box(
+                Modifier.absoluteOffset(((100f - 9.45f - 24.5f) * u).dp, (9.45f * u).dp)
+                    .size(stampWidth.dp, stampHeight.dp)
+                    .then(
+                        if (onStampTap != null) {
+                            Modifier.clickable(role = Role.Button, onClickLabel = stampLabel, onClick = onStampTap)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .semantics { contentDescription = stampLabel }
+                    .testTag("card_back_stamp"),
+            ) {
+                Canvas(Modifier.fillMaxSize()) { drawStamp(art, face, palette, fonts) }
+            }
+            val postWidth = 64f * u
+            val postHeight = postWidth * art.postmark.height / art.postmark.width
+            Canvas(
+                Modifier.absoluteOffset((10.2f * u).dp, (11.2f * u).dp).size(postWidth.dp, postHeight.dp)
+                    .testTag("card_back_postmark"),
+            ) { drawPostmark(art, face, accent.copy(alpha = 0.87f), fonts) }
+            if (onPostmarkTap != null) {
+                val label = stringResource(R.string.postcard_back_postmark)
+                Box(
+                    Modifier.absoluteOffset((10.2f * u).dp, (11.2f * u).dp).size((23.2f * u).dp).clip(CircleShape)
+                        .clickable(role = Role.Button, onClickLabel = label, onClick = onPostmarkTap)
+                        .semantics { contentDescription = label }
+                        .testTag("card_back_postmark_tap"),
+                )
+            }
+        }
+        val label = TextStyle(fontFamily = sans, fontSize = (2.85f * u).sp, letterSpacing = 0.15.em, color = accent)
+        if (letter != null) {
+            val note = scene.note
+            val face2 = note?.let {
+                FontFamily(Font(it.fontResourceId, FontWeight(it.weight), if (it.italic) FontStyle.Italic else FontStyle.Normal))
+            } ?: serif
+            Box(
+                Modifier.absoluteOffset((11f * u).dp, (44f * u).dp)
+                    .size((78f * u).dp, ((heightU - 44f - 34f).coerceAtLeast(10f) * u).dp)
+                    .testTag("capsule_letter_back"),
+            ) {
+                Text(
+                    letter,
+                    style = TextStyle(fontFamily = face2, fontSize = (5 * u).sp, lineHeight = (5 * u * 1.45f).sp),
+                    color = textInk,
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("capsule_letter_text"),
+                )
+            }
+            if (handle != null) {
+                Box(Modifier.fillMaxSize().padding(start = (11 * u).dp, end = (11 * u).dp, bottom = (19 * u).dp),
+                    contentAlignment = Alignment.BottomStart) {
+                    Row(Modifier.testTag("card_back_sender"), verticalAlignment = Alignment.Bottom) {
+                        Text(from.uppercase(), style = label, maxLines = 1,
+                            modifier = Modifier.padding(end = (3 * u).dp).alignByBaseline())
+                        Text(handle, style = TextStyle(fontFamily = serifItalic, fontSize = (5.4f * u).sp, color = textInk),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
+                    }
+                }
+            }
+        } else {
+            // Composition A: upright 0° metadata over the plate.
+            Column(Modifier.absoluteOffset((11f * u).dp, (84f * u).dp).width((78f * u).dp).testTag("card_back_form")) {
+                if (handle != null) {
+                    BackField(u, rule, top = 4.45f) {
+                        Text(from.uppercase(), style = label, maxLines = 1,
+                            modifier = Modifier.width((8.25f * u).dp).padding(end = (1 * u).dp).alignByBaseline())
+                        Text(handle, style = TextStyle(fontFamily = serifItalic, fontSize = (7.25f * u).sp, color = textInk),
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.alignByBaseline().testTag("card_back_sender"))
+                    }
+                }
+                if (where != null) {
+                    BackField(u, rule, top = 1.2f) {
+                        Spacer(Modifier.width((8.25f * u).dp))
+                        Text(where, style = TextStyle(fontFamily = serif, fontSize = (5.15f * u).sp, letterSpacing = 0.017.em,
+                            color = textInk), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.alignByBaseline().testTag("card_back_where"))
+                    }
+                }
+            }
+        }
+        Text(
+            "REMANENCE",
+            style = TextStyle(fontFamily = serif, fontSize = (2.86f * u).sp, letterSpacing = 0.49.em,
+                color = lerp(stock, accent, 0.39f), textAlign = TextAlign.Center),
+            maxLines = 1,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = (9.7f * u).dp).fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun BackField(u: Float, rule: Color, top: Float, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    Box(Modifier.fillMaxWidth().height((15f * u).dp)) {
+        Row(Modifier.fillMaxSize().padding(top = (top * u).dp), verticalAlignment = Alignment.CenterVertically, content = content)
+        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height((0.22f * u).dp).background(rule))
+    }
+}
+
+/** Crisp matte white cardstock and the body ink, should the asset be unreadable. */
+private const val STOCK = 0xFFFAFAF8.toInt()
+private const val BACK_TEXT = 0xFF2B3044.toInt()
+
+@Composable
+internal fun rememberPostcardStampArt(): PostcardStampArt? {
+    val assets = LocalContext.current.assets
+    return remember(assets) { runCatching { PostcardStamps.art(assets) }.getOrNull() }
+}
+
+internal class BackFonts(val serifBold: Typeface, val sans: Typeface, val sansBold: Typeface)
+
+@Composable
+private fun rememberBackFonts(): BackFonts {
+    val context = LocalContext.current
+    return remember(context) {
+        fun font(id: Int, fallback: Typeface) =
+            runCatching { androidx.core.content.res.ResourcesCompat.getFont(context, id) }.getOrNull() ?: fallback
+        BackFonts(
+            serifBold = font(R.font.nimbus_roman_bold, Typeface.create(Typeface.SERIF, Typeface.BOLD)),
+            sans = font(R.font.nimbus_sans_regular, Typeface.SANS_SERIF),
+            sansBold = font(R.font.nimbus_sans_bold, Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)),
+        )
+    }
+}
+
+private val parsedPaths = ConcurrentHashMap<String, Path>()
+
+/** SVG path data (and its optional matrix) as a cached path; the drawings are a fixed set. */
+internal fun artPath(d: String, t: FloatArray? = null): Path {
+    val key = if (t == null) d else d + "|" + t.joinToString(",")
+    return parsedPaths.getOrPut(key) {
+        val path = PathParser().parsePathString(d).toPath()
+        if (t == null) path else {
+            val platform = path.asAndroidPath()
+            val matrix = android.graphics.Matrix().apply { setValues(floatArrayOf(t[0], t[2], t[4], t[1], t[3], t[5], 0f, 0f, 1f)) }
+            platform.transform(matrix)
+            platform.asComposePath()
+        }
+    }
+}
+
+private fun DrawScope.drawLayers(layers: List<ArtLayer>, palette: StampPalette) {
+    for (layer in layers) {
+        val path = artPath(layer.d, layer.t)
+        val alpha = layer.o ?: 1f
+        palette.inkOf(layer.fill)?.let { drawPath(path, Color(it), alpha) }
+        palette.inkOf(layer.stroke)?.let {
+            drawPath(path, Color(it), alpha, Stroke(layer.w ?: 1f, join = StrokeJoin.Round))
+        }
+    }
+}
+
+private fun DrawScope.svgText(
+    text: String, x: Float, y: Float, size: Float, typeface: Typeface, color: Color,
+    tracking: Float = 0f, align: Paint.Align = Paint.Align.LEFT,
+) {
+    if (text.isEmpty()) return
+    drawIntoCanvas { canvas ->
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.typeface = typeface
+            textSize = size
+            letterSpacing = if (size > 0f) tracking / size else 0f
+            textAlign = align
+            this.color = color.toArgb()
+            isSubpixelText = true
+            isLinearText = true
+        }
+        canvas.nativeCanvas.drawText(text, x, y, paint)
+    }
+}
+
+/** One small colour print in its perforated frame, the study's 90 x 108 stamp. */
+private fun DrawScope.drawStamp(art: PostcardStampArt, face: BackFace, palette: StampPalette, fonts: BackFonts) {
+    val frame = art.frame
+    val k = size.width / frame.width
+    val ink = Color(palette.ink)
+    val accent = Color(palette.accent)
+    scale(k, k, Offset.Zero) {
+        val edge = artPath(frame.edge)
+        // A soft drop shadow under the paper, then the paper itself.
+        translate(0f, 0.9f) { drawPath(edge, Color(0x22142030)) }
+        drawPath(edge, Color(0xFFFFFEFA))
+        drawPath(edge, Color(0x0D1B2C45), style = Stroke(0.7f))
+        drawRect(accent.copy(alpha = 0.53f), Offset(4.3f, 4.3f), Size(81.4f, 99.4f), style = Stroke(0.6f))
+        val (wx, wy, ww, wh) = frame.window
+        translate(wx, wy) {
+            clipRect(0f, 0f, ww, wh) {
+                drawLayers(face.art.layers, palette)
+                drawPath(artPath(frame.screen), ink, 0.3f, Stroke(0.55f))
+            }
+            drawRect(ink, Offset.Zero, Size(ww, wh), style = Stroke(0.85f))
+        }
+        svgText(face.stampTitle, 7.5f, 93.8f, stampTitleSize(face.stampTitle), fonts.serifBold, ink, 0.6f)
+        svgText(face.stampValue, 82.5f, 93.8f, 8.5f, fonts.serifBold, accent, align = Paint.Align.RIGHT)
+        svgText(face.stampLine, 7.5f, 100f, 4.15f, fonts.sans, ink, 0.65f)
+    }
+}
+
+/** The stamp's name gives way to its value: 9.5 up to six letters, then 8, then 6.8. */
+internal fun stampTitleSize(title: String): Float {
+    val length = title.codePointCount(0, title.length)
+    return if (length <= 6) 9.5f else if (length <= 8) 8f else 6.8f
+}
+
+internal data class Inscription(val text: String, val size: Float, val tracking: Float)
+
+/** The postmark's top line shrinks to its ring; very long places end in an ellipsis (the site's `inscriptionSize`). */
+internal fun inscriptionSize(text: String): Inscription {
+    val points = text.codePoints().toArray()
+    val clipped = if (points.size > 22) String(points, 0, 21).trimEnd() + "…" else text
+    val length = clipped.codePointCount(0, clipped.length)
+    return when {
+        length <= 5 -> Inscription(clipped, 12f, 1.7f)
+        length <= 6 -> Inscription(clipped, 11f, 1.7f)
+        length <= 8 -> Inscription(clipped, 9.5f, 1.2f)
+        else -> Inscription(clipped, (70f / (length * 0.7f)).coerceIn(5.2f, 8.4f), 0.5f)
+    }
+}
+
+/** The round cancel with its five waves, in the front's accent. */
+private fun DrawScope.drawPostmark(art: PostcardStampArt, face: BackFace, color: Color, fonts: BackFonts) {
+    val k = size.width / art.postmark.width
+    val top = inscriptionSize(face.inscription)
+    scale(k, k, Offset.Zero) {
+        drawPath(artPath(art.postmark.waves), color, 0.88f, Stroke(1.42f))
+        drawCircle(color, 44f, Offset(46f, 50f), style = Stroke(2.15f))
+        drawCircle(color, 39.5f, Offset(46f, 50f), style = Stroke(0.86f))
+        drawLine(color, Offset(8f, 39f), Offset(84f, 39f), 1.15f)
+        drawLine(color, Offset(8f, 61f), Offset(84f, 61f), 1.15f)
+        svgText(top.text, 46f, 31.7f, top.size, fonts.sansBold, color, top.tracking, Paint.Align.CENTER)
+        svgText(face.date, 46f, 54f, 11.4f, fonts.sans, color, 1f, Paint.Align.CENTER)
+        if (face.nation.isNotEmpty()) {
+            val long = face.nation.length > 6
+            svgText(face.nation, 46f, 75.6f, if (long) 7.3f else 8.6f, fonts.sans, color, if (long) 1f else 1.75f, Paint.Align.CENTER)
+        }
+    }
+}
+
+/**
+ * A blind-pressed plate: the same strokes three times, a white lip below, a
+ * shadow above, the line itself at the given tone (about a tenth of ink).
+ */
+private fun DrawScope.drawEngraving(
+    plate: Plate, ink: Color, depth: Color, tone: Float, left: Float, top: Float, width: Float, mark: Boolean,
+) {
+    val k = width / plate.width
+    val unit = if (mark) 1.06f else 1f
+    fun pass(color: Color, alpha: Float, dy: Float) {
+        translate(left, top + dy * unit * k) {
+            scale(k, k, Offset.Zero) {
+                for (layer in plate.layers) {
+                    drawPath(artPath(layer.d, layer.t), color, alpha,
+                        Stroke(layer.w ?: 1.75f, cap = StrokeCap.Round, join = if (mark) StrokeJoin.Miter else StrokeJoin.Round))
+                }
+            }
+        }
+    }
+    pass(Color.White, 1f, 0.95f)
+    pass(depth, tone * if (mark) 0.49f else 0.54f, -0.64f)
+    pass(ink, tone, 0f)
+}

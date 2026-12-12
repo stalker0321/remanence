@@ -106,6 +106,8 @@ data class CapsulePublishRequest(
     val voice: CapsuleVoiceNote? = null,
     /** The video square (ADR-021); requires [expression] with its square poster among the photos. */
     val video: CapsuleVideoSquare? = null,
+    /** Place, date and stamp on the white back (manifest field 11); requires [expression], null or empty writes nothing. */
+    val backStamp: dev.hryshyn.remanence.core.model.PostcardBackStamp? = null,
 ) {
     /** Redacted so note text / photo bytes / keys can never reach logs. */
     override fun toString(): String =
@@ -117,6 +119,7 @@ data class CapsulePublishRequest(
             "expression=${if (expression == null) "v1" else "v2"}, " +
             "trackSnapshot=${if (trackSnapshot == null) "absent" else "present"}, " +
             "letterPresent=${letter != null}, voicePresent=${voice != null}, videoPresent=${video != null}, " +
+            "backStampPresent=${backStamp?.isEmpty == false}, " +
             "frontFingerprintProfileId=$frontFingerprintProfileId)"
 }
 
@@ -235,6 +238,9 @@ class CapsulePublisher(
         require(request.letter == null || request.expression != null) {
             "a letter requires the v2 expression artifact"
         }
+        require(request.backStamp == null || request.backStamp.isEmpty || request.expression != null) {
+            "a postcard back stamp requires the v2 expression artifact"
+        }
         require(request.trackSnapshot == null || request.expression != null) {
             "track snapshot requires the v2 expression frame"
         }
@@ -327,6 +333,7 @@ class CapsulePublisher(
                 request.letter,
                 manifestVoice,
                 manifestVideo,
+                request.backStamp,
             )
         } else {
             ContentManifestCodec().buildAndEncrypt(

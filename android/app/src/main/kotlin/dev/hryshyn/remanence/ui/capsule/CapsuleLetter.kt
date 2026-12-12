@@ -38,6 +38,8 @@ import dev.hryshyn.remanence.ui.collage.CollageRenderer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -61,7 +63,7 @@ import kotlin.math.roundToInt
  * is the same card.
  */
 
-/** Back while the card shows its letter flips it to the front instead of leaving. */
+/** Back while the card shows its back flips it to the front instead of leaving. */
 @Composable
 internal fun LetterBackHandler(turned: Boolean, onTurnBack: () -> Unit) {
     androidx.activity.compose.BackHandler(enabled = turned, onBack = onTurnBack)
@@ -183,33 +185,25 @@ internal fun LetterMark(scene: CollageRenderer.Scene, measurer: CollageTextMeasu
     }
 }
 
+/**
+ * The quiet flip in the chrome outside the card: every card turns over to its
+ * white back, letter or not. The surface itself never names its side.
+ */
 @Composable
-internal fun CardBack(scene: CollageRenderer.Scene, letter: String, onTurn: () -> Unit) {
-    val note = scene.note
-    val ink = Color(note?.color ?: scene.ink)
-    val face = note?.let {
-        FontFamily(Font(it.fontResourceId, FontWeight(it.weight), if (it.italic) FontStyle.Italic else FontStyle.Normal))
-    } ?: FontFamily(Font(R.font.nimbus_roman_regular))
-    val frontLabel = stringResource(R.string.capsule_letter_front)
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(noteGround(scene))).testTag("capsule_letter_back")) {
-        val unit = maxWidth.value / 100f
-        Column(Modifier.fillMaxSize().padding(start = (7 * unit).dp, end = (7 * unit).dp, top = (8 * unit).dp, bottom = (4 * unit).dp)) {
-            Text(
-                letter,
-                style = TextStyle(fontFamily = face, fontSize = (5 * unit).sp, lineHeight = (5 * unit * 1.45f).sp),
-                color = ink,
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("capsule_letter_text"),
-            )
-            Text(
-                "↺ $frontLabel",
-                style = TextStyle(
-                    fontFamily = FontFamily(Font(R.font.nimbus_roman_italic, FontWeight.Normal, FontStyle.Italic)),
-                    fontSize = (3.6f * unit).sp,
-                ),
-                color = ink,
-                modifier = Modifier.align(Alignment.End).padding(top = (3 * unit).dp)
-                    .clickable(role = Role.Button, onClick = onTurn).testTag("capsule_letter_front"),
-            )
+internal fun PostcardFlipButton(turned: Boolean, onFlip: () -> Unit, modifier: Modifier = Modifier, tag: String = "capsule_flip") {
+    val label = stringResource(if (turned) R.string.postcard_flip_to_front else R.string.postcard_flip)
+    androidx.compose.material3.TextButton(onClick = onFlip, modifier = modifier.heightIn(min = 48.dp).testTag(tag)
+        .semantics { stateDescription = label }) {
+        Canvas(Modifier.size(18.dp)) {
+            // Two arcs chasing each other: turn the card over.
+            val u = size.width / 24f
+            val ink = Color(0xFF3B3F4E)
+            val stroke = Stroke(1.8f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            drawArc(ink, 200f, 140f, false, Offset(3f * u, 3f * u), Size(18f * u, 18f * u), style = stroke)
+            drawArc(ink, 20f, 140f, false, Offset(3f * u, 3f * u), Size(18f * u, 18f * u), style = stroke)
+            drawPath(Path().apply { moveTo(17.5f * u, 2.5f * u); lineTo(20.6f * u, 6.4f * u); lineTo(16.2f * u, 8.2f * u) }, ink, style = stroke)
+            drawPath(Path().apply { moveTo(6.5f * u, 21.5f * u); lineTo(3.4f * u, 17.6f * u); lineTo(7.8f * u, 15.8f * u) }, ink, style = stroke)
         }
+        Text(stringResource(R.string.postcard_flip), modifier = Modifier.padding(start = 8.dp))
     }
 }

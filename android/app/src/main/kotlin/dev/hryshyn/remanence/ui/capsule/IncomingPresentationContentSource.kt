@@ -37,6 +37,11 @@ internal class IncomingPresentationContentSource(
         return prepared.letter()
     }
 
+    override suspend fun backStamp(capsuleId: String): dev.hryshyn.remanence.core.model.PostcardBackStamp? {
+        require(capsuleId == prepared.capsuleId.toRestString()) { "capsule binding mismatch" }
+        return prepared.backStamp()
+    }
+
     override suspend fun voice(capsuleId: String): dev.hryshyn.remanence.core.crypto.ManifestVoice? {
         require(capsuleId == prepared.capsuleId.toRestString()) { "capsule binding mismatch" }
         return prepared.voice()

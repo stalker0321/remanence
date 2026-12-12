@@ -106,7 +106,7 @@ class CapsuleLetterRenderTest {
         val back = shot("letter-back")
         mediaPhotoColors.forEach { c -> assertEquals("no photo shows through the back", 0, count(back, c)) }
 
-        rule.onNodeWithTag("capsule_letter_front").performClick()
+        rule.onNodeWithTag("capsule_flip").performClick()
         rule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
         val again = shot("letter-front-again")
         assertTrue("turning back shows the same front", again.sameAs(withMark))
@@ -116,7 +116,7 @@ class CapsuleLetterRenderTest {
     }
 
     @Test
-    fun aNoteOnAMountTurnsToThatMountNotToThePaperBehindIt() {
+    fun aDarkFrontTurnsToCrispWhiteCardstockNeverItsOwnColours() {
         val paper = 0xFF333633.toInt()
         val mount = 0xFFF8F7EF.toInt()
         val ink = 0xFF202621.toInt()
@@ -132,10 +132,13 @@ class CapsuleLetterRenderTest {
         val inside = Bitmap.createBitmap(
             back, sheet.left.toInt() + 2, sheet.top.toInt() + 2, sheet.width.toInt() - 4, sheet.height.toInt() - 4,
         )
-        // Dark ink on the dark paper would be unreadable; the back is the mount the note was written on.
+        // Every back is the same matte white cardstock (#FAFAF8): never the front's
+        // dark paper, never its mount, never parchment; the text is the dark back ink.
+        val stock = 0xFFFAFAF8.toInt()
         assertEquals("no dark paper on the back", 0, count(inside, paper))
-        assertTrue("the back is the mount", count(inside, mount) > inside.width * inside.height / 2)
-        assertTrue("in the note's ink", count(inside, ink) > 100)
+        assertEquals("not the front's mount either", 0, count(inside, mount))
+        assertTrue("the back is white cardstock", count(inside, stock) > inside.width * inside.height / 2)
+        assertTrue("in the back's dark ink", count(inside, 0xFF2B3044.toInt()) > 30)
     }
 
     private fun count(bitmap: Bitmap, color: Int): Int {

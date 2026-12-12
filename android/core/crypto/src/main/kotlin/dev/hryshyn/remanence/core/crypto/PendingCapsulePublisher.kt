@@ -72,6 +72,8 @@ object PendingCapsulePublisher {
         val voice: MediaInput? = null,
         /** ADR-021: the video square, sealed as the VIDEO artifact (kind 5). */
         val video: MediaInput? = null,
+        /** Place, date and stamp on the white back (manifest field 11); null or empty writes nothing. */
+        val backStamp: dev.hryshyn.remanence.core.model.PostcardBackStamp? = null,
     )
 
     /**
@@ -260,7 +262,7 @@ object PendingCapsulePublisher {
                 capsule, manifestPhotos, noteUtf8,
                 Triple(expression.candidateId, projectionHash, expression.expression),
                 blobIdByContentId, expression.trackSnapshot, expression.letter,
-                manifestVoice, manifestVideo,
+                manifestVoice, manifestVideo, expression.backStamp,
             )
         }
         val contentCiphertext = PendingArtifactCryptor.encrypt(

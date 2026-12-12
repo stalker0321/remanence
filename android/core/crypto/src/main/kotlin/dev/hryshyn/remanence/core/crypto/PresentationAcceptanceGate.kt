@@ -110,6 +110,9 @@ class PreparedPresentationMaterial internal constructor(
     /** The long note read beside the sheet, or null when absent. */
     fun letter(): String? = requireOpen().letter
 
+    /** Place, date and stamp on the white back (field 11), or null when the sender chose none. */
+    fun backStamp(): dev.hryshyn.remanence.core.model.PostcardBackStamp? = requireOpen().backStamp
+
     /** The voice note in the song band (ADR-021), or null when absent. */
     fun voice(): ManifestVoice? = requireOpen().voice
 

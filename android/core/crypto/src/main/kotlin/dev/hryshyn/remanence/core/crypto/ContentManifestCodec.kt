@@ -25,6 +25,7 @@ import dev.hryshyn.remanence.core.model.CapsuleTrackSnapshotV1
 import dev.hryshyn.remanence.core.model.CryptoContextEncoder
 import dev.hryshyn.remanence.core.model.GeneratorExpression
 import dev.hryshyn.remanence.core.model.GeneratorExpressionProjection
+import dev.hryshyn.remanence.core.model.PostcardBackStamp
 
 /** One decrypted photo descriptor in manifest order (sorted ordinal). */
 data class ManifestPhoto(
@@ -55,6 +56,8 @@ data class ContentManifestContent(
     val voice: ManifestVoice? = null,
     /** v2-only video square over its poster's tile (field 10, ADR-021); null when absent. */
     val video: ManifestVideo? = null,
+    /** v2-only place, date and stamp on the white back (field 11); null when the sender chose none. */
+    val backStamp: PostcardBackStamp? = null,
 )
 
 /**
@@ -149,6 +152,7 @@ class ContentManifestCodec {
         letter: String? = null,
         voice: ManifestVoice? = null,
         video: ManifestVideo? = null,
+        backStamp: PostcardBackStamp? = null,
     ): ByteArray {
         require(
             expression.expressionContractVersion == GeneratorExpression.EXPRESSION_CONTRACT_V2 ||
@@ -167,7 +171,7 @@ class ContentManifestCodec {
         return build(
             capsuleKeyset, routingContext, photos, note,
             Triple(candidateId, projectionHash, expression), blobIdByContentId,
-            trackSnapshot, letter, voice, video,
+            trackSnapshot, letter, voice, video, backStamp,
         )
     }
 
@@ -182,12 +186,13 @@ class ContentManifestCodec {
         letter: String? = null,
         voice: ManifestVoice? = null,
         video: ManifestVideo? = null,
+        backStamp: PostcardBackStamp? = null,
     ): ByteArray = CapsuleArtifactCryptor().encrypt(
         capsuleKeyset = capsuleKeyset,
         context = contentContext(routingContext),
         plaintext = buildPlaintext(
             routingContext.capsuleId, photos, note,
-            expression, blobIdByContentId, trackSnapshot, letter, voice, video,
+            expression, blobIdByContentId, trackSnapshot, letter, voice, video, backStamp,
         ),
     )
 
@@ -207,6 +212,7 @@ class ContentManifestCodec {
         letter: String? = null,
         voice: ManifestVoice? = null,
         video: ManifestVideo? = null,
+        backStamp: PostcardBackStamp? = null,
     ): ByteArray {
         validatePhotos(photos)
         validateNote(note)
@@ -225,6 +231,10 @@ class ContentManifestCodec {
             "voice note is out of bounds"
         }
         require(video == null || videoValid(video, expression?.third)) { "video square is out of bounds" }
+        // An empty stamp is no stamp: nothing is written, so the bytes stay what older builds wrote.
+        val stamp = backStamp?.takeUnless { it.isEmpty }
+        require(stamp == null || expression != null) { "a postcard back stamp requires the v2 expression frame" }
+        require(stamp == null || stamp.isValid) { "postcard back stamp is out of bounds" }
 
         val builder = ContentManifest.newBuilder()
             .setProtocolVersion(if (expression == null) PROTOCOL_VERSION else PROTOCOL_VERSION_V2)
@@ -285,7 +295,9 @@ class ContentManifestCodec {
             )
         }
 
-        return builder.build().toByteArray()
+        // Field 11 is framed by hand after the generated fields (1..10), the
+        // order protobuf writes them in; zero bytes when there is no stamp.
+        return builder.build().toByteArray() + PostcardBackStamp.field(stamp)
     }
 
     fun decryptAndParse(
@@ -368,6 +380,13 @@ class ContentManifestCodec {
         }
 
         val note = if (manifest.hasNote()) manifest.note else null
+        // Field 11 is not in the generated descriptor: protobuf keeps it as an
+        // unknown field, so read it from the root bytes (strict, like the site).
+        val backStamp = try {
+            PostcardBackStamp.fromManifest(plaintext)
+        } catch (failure: IllegalArgumentException) {
+            throw GeneralSecurityException("content manifest postcard back stamp is malformed").apply { initCause(failure) }
+        }
         if (manifest.protocolVersion == PROTOCOL_VERSION) {
             // ADR-018 contract hygiene: a v1 manifest must NOT silently drop a
             // present v2 expression artifact (field 6). Unknown/extra v2-only
@@ -385,6 +404,9 @@ class ContentManifestCodec {
             }
             if (manifest.hasMedia() || manifest.hasVideo()) {
                 throw GeneralSecurityException("v1 content manifest must not carry media")
+            }
+            if (backStamp != null) {
+                throw GeneralSecurityException("v1 content manifest must not carry a postcard back stamp")
             }
             ContentManifestContent(protocolVersion = manifest.protocolVersion, photos = parsed, note = note)
         } else {
@@ -427,6 +449,7 @@ class ContentManifestCodec {
                 letter = if (manifest.hasLetter()) manifest.letter else null,
                 voice = if (manifest.hasMedia()) parseVoice(manifest.media) else null,
                 video = video,
+                backStamp = backStamp,
             )
         }
     } catch (failure: GeneralSecurityException) {

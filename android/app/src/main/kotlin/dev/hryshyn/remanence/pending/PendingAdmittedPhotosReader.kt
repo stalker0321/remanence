@@ -61,6 +61,11 @@ internal class PendingAdmittedPhotosReader(
         return opened.manifest.letter
     }
 
+    override suspend fun backStamp(capsuleId: String): dev.hryshyn.remanence.core.model.PostcardBackStamp? {
+        requireId(capsuleId)
+        return opened.manifest.backStamp
+    }
+
     override suspend fun voice(capsuleId: String): dev.hryshyn.remanence.core.crypto.ManifestVoice? {
         requireId(capsuleId)
         return opened.manifest.voice

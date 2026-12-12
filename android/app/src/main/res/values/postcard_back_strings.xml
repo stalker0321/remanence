@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">The back of the postcard</string>
+    <string name="postcard_back_from">from</string>
+    <string name="postcard_back_stamp">Stamp “%1$s”, %2$d of %3$d</string>
+    <string name="postcard_back_stamp_change">Stamp “%1$s”, %2$d of %3$d. Tap to change</string>
+    <string name="postcard_back_postmark">Change place and date</string>
+    <string name="postcard_flip">Turn over</string>
+    <string name="postcard_flip_to_front">Turn to the front</string>
+    <string name="postcard_place_date">Place &amp; date</string>
+    <string name="place_date_title">Place and date</string>
+    <string name="place_date_place">City or your own place</string>
+    <string name="place_date_place_hint">For example, Rome</string>
+    <string name="place_date_suggestions">Cities with their own stamps</string>
+    <string name="place_date_own_place">“%1$s” goes on the postmark as your own place</string>
+    <string name="place_date_date">Date</string>
+    <string name="place_date_today">Today</string>
+    <string name="place_date_pick">Choose a date</string>
+    <string name="place_date_reset">Reset</string>
+    <string name="place_date_done">Done</string>
+    <string name="place_date_cancel">Cancel</string>
+</resources>

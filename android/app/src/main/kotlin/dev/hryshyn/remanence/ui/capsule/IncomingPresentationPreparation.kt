@@ -135,6 +135,8 @@ internal class PreparedIncomingPresentation internal constructor(
 
     internal fun letter(): String? = material.letter()
 
+    internal fun backStamp(): dev.hryshyn.remanence.core.model.PostcardBackStamp? = material.backStamp()
+
     internal fun voice(): dev.hryshyn.remanence.core.crypto.ManifestVoice? = material.voice()
 
     internal fun loadPhoto(ordinal: Int): ByteArray = material.loadPhoto(ordinal)

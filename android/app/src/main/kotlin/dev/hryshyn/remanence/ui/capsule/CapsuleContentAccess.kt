@@ -46,6 +46,9 @@ interface CapsuleContentReader {
     /** The long note read beside the sheet (manifest field 8), or null. */
     suspend fun letter(capsuleId: String): String? = null
 
+    /** Place, date and stamp on the white back (manifest field 11), or null. */
+    suspend fun backStamp(capsuleId: String): dev.hryshyn.remanence.core.model.PostcardBackStamp? = null
+
     /** The voice note in the song band (manifest field 9), or null. */
     suspend fun voice(capsuleId: String): dev.hryshyn.remanence.core.crypto.ManifestVoice? = null
 
@@ -129,6 +132,13 @@ class GrantGuardedCapsuleContentSource(
         val letter = delegate.letter(capsuleId)
         validateLiveGrant()
         return letter
+    }
+
+    override suspend fun backStamp(capsuleId: String): dev.hryshyn.remanence.core.model.PostcardBackStamp? {
+        validateLiveGrant()
+        val stamp = delegate.backStamp(capsuleId)
+        validateLiveGrant()
+        return stamp
     }
 
     override suspend fun voice(capsuleId: String): dev.hryshyn.remanence.core.crypto.ManifestVoice? {

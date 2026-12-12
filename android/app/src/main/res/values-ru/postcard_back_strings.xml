@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">Оборот открытки</string>
+    <string name="postcard_back_from">от</string>
+    <string name="postcard_back_stamp">Марка «%1$s», %2$d из %3$d</string>
+    <string name="postcard_back_stamp_change">Марка «%1$s», %2$d из %3$d. Нажмите, чтобы сменить</string>
+    <string name="postcard_back_postmark">Изменить место и дату</string>
+    <string name="postcard_flip">Перевернуть</string>
+    <string name="postcard_flip_to_front">Перевернуть обратно</string>
+    <string name="postcard_place_date">Место и дата</string>
+    <string name="place_date_title">Место и дата</string>
+    <string name="place_date_place">Город или своё место</string>
+    <string name="place_date_place_hint">Например, Рим</string>
+    <string name="place_date_suggestions">Города со своими марками</string>
+    <string name="place_date_own_place">«%1$s» попадёт на штемпель как ваше место</string>
+    <string name="place_date_date">Дата</string>
+    <string name="place_date_today">Сегодня</string>
+    <string name="place_date_pick">Выбрать дату</string>
+    <string name="place_date_reset">Сбросить</string>
+    <string name="place_date_done">Готово</string>
+    <string name="place_date_cancel">Отмена</string>
+</resources>

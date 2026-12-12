@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">Зворот листівки</string>
+    <string name="postcard_back_from">від</string>
+    <string name="postcard_back_stamp">Марка «%1$s», %2$d з %3$d</string>
+    <string name="postcard_back_stamp_change">Марка «%1$s», %2$d з %3$d. Натисніть, щоб змінити</string>
+    <string name="postcard_back_postmark">Змінити місце й дату</string>
+    <string name="postcard_flip">Перевернути</string>
+    <string name="postcard_flip_to_front">Перевернути назад</string>
+    <string name="postcard_place_date">Місце й дата</string>
+    <string name="place_date_title">Місце й дата</string>
+    <string name="place_date_place">Місто або своє місце</string>
+    <string name="place_date_place_hint">Наприклад, Рим</string>
+    <string name="place_date_suggestions">Міста з власними марками</string>
+    <string name="place_date_own_place">«%1$s» потрапить на штемпель як ваше місце</string>
+    <string name="place_date_date">Дата</string>
+    <string name="place_date_today">Сьогодні</string>
+    <string name="place_date_pick">Вибрати дату</string>
+    <string name="place_date_reset">Скинути</string>
+    <string name="place_date_done">Готово</string>
+    <string name="place_date_cancel">Скасувати</string>
+</resources>

@@ -2,6 +2,7 @@ package dev.hryshyn.remanence.ui.capsule
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +56,8 @@ class CollagePresentationState(
     val track: CapsuleTrackSnapshotV1? = null,
     /** Long note read beside the sheet; never drawn on it. */
     val letter: String? = null,
+    /** Place, date and stamp on the white back (manifest field 11); null draws the neutral back. */
+    val backStamp: dev.hryshyn.remanence.core.model.PostcardBackStamp? = null,
     /** The voice note drawn in the song band (ADR-021). */
     val voice: dev.hryshyn.remanence.core.crypto.ManifestVoice? = null,
     /** Decrypts the voice note's MP4 (owned by this state once returned); called only when [voice] is set. */
@@ -296,7 +299,8 @@ internal fun CollagePresentationHost(
             when (result) {
                 is CollageRenderer.SceneResult.Ready -> {
                     var originalPhoto by remember(state, images) { mutableStateOf<String?>(null) }
-                    // The card turned over to the letter on its back; another card opens on its front.
+                    // The card turned over to its white back (with or without a letter);
+                    // another card opens on its front.
                     var turned by remember(state, state.letter) { mutableStateOf(false) }
                     val letter = state.letter?.takeIf { it.isNotBlank() }
                     val photoLabel = stringResource(R.string.capsule_view_original)
@@ -330,7 +334,13 @@ internal fun CollagePresentationHost(
                                 )
                             }
                         },
-                        actions = { CapsuleListenAction(state.track, musicAction) },
+                        actions = {
+                            // Quiet chrome outside the card: every card turns over.
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                PostcardFlipButton(turned, onFlip = { turned = !turned })
+                            }
+                            CapsuleListenAction(state.track, musicAction)
+                        },
                         overlay = {
                             if (!turned) {
                                 CapsuleMusicCue(result.scene, images)
@@ -342,10 +352,10 @@ internal fun CollagePresentationHost(
                                 }
                             }
                         }) { sheetModifier ->
-                    // System Back from the letter turns the card to its front
+                    // System Back from the back turns the card to its front
                     // first; only the next Back leaves the postcard.
-                    LetterBackHandler(turned = turned && letter != null, onTurnBack = { turned = false })
-                    CardSides(turned && letter != null, Modifier.fillMaxSize(), front = {
+                    LetterBackHandler(turned = turned, onTurnBack = { turned = false })
+                    CardSides(turned, Modifier.fillMaxSize(), front = {
                     CollageCanvas(
                         scene = contentScene,
                         images = images,
@@ -365,7 +375,7 @@ internal fun CollagePresentationHost(
                         photoActionLabel = photoLabel,
                     )
                     }, back = {
-                        if (letter != null) CardBack(result.scene, letter, onTurn = { turned = false })
+                        PostcardBack(result.scene, letter, state.backStamp)
                     })
                     }
                     originalPhoto?.let { id ->

@@ -59,6 +59,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
@@ -983,6 +984,7 @@ private fun ContentAndCompositionFlow(
                 viewModel,
                 modifier = if (step == CreateViewModel.Step.COMPOSE) Modifier.fillMaxSize() else Modifier.size(0.dp),
                 onSlotTap = { viewModel.openCrop(it); Unit },
+                backChrome = step == CreateViewModel.Step.COMPOSE && !staged,
                 contentWrapper = { canvas, nav ->
                     if (step == CreateViewModel.Step.COMPOSE) {
                         if (staged) {
@@ -1117,9 +1119,15 @@ private fun CollageStepChooser(
     viewModel: CreateViewModel,
     modifier: Modifier = Modifier,
     onSlotTap: ((String) -> Unit)? = null,
+    /** The Design step: the preview turns over, its stamp cycles, "Place & date" edits the postmark. */
+    backChrome: Boolean = false,
     contentWrapper: @Composable (CanvasParcel, NavParcel) -> Unit,
 ) {
     val preview by viewModel.generatorPreview.collectAsStateWithLifecycle()
+    val backStamp by viewModel.backStamp.collectAsStateWithLifecycle()
+    val stampArt = dev.hryshyn.remanence.ui.capsule.rememberPostcardStampArt()
+    var placeDateOpen by remember { mutableStateOf(false) }
+    var showBack by remember { mutableIntStateOf(0) }
     val musicSelection by viewModel.musicSelection.collectAsStateWithLifecycle()
     val artwork by viewModel.musicArtwork.collectAsStateWithLifecycle()
     val artworkBitmap by viewModel.musicArtworkBitmap.collectAsStateWithLifecycle()
@@ -1155,6 +1163,21 @@ private fun CollageStepChooser(
             onSlotTap = onSlotTap, candidateBuilder = { viewModel.buildAllFamilySealedCandidates(it) },
             onMusicClick = musicAction, musicActionLabel = musicActionLabel,
             showSelectInNavigation = false, contentWrapper = contentWrapper, modifier = modifier,
+            backStamp = backStamp, backChrome = backChrome,
+            onStampTap = stampArt?.let { art -> { viewModel.cycleBackStamp(art.variantCount(backStamp)) } },
+            onPlaceDate = if (backChrome && stampArt != null) ({ placeDateOpen = true }) else null,
+            showBack = showBack,
+        )
+    }
+    if (placeDateOpen && backChrome && stampArt != null) {
+        PlaceDateDialog(
+            stamp = backStamp, art = stampArt,
+            onDone = { stamp ->
+                viewModel.setBackStampPlaceDate(stamp)
+                placeDateOpen = false
+                showBack++
+            },
+            onCancel = { placeDateOpen = false },
         )
     }
 }

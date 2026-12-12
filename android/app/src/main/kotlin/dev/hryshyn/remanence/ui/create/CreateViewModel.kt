@@ -561,6 +561,41 @@ class CreateViewModel(
     private val _videoSquare = MutableStateFlow<RecordedVideo?>(null)
     val videoSquare: StateFlow<RecordedVideo?> = _videoSquare.asStateFlow()
 
+    /**
+     * Place, date and stamp on the white back (manifest field 11), or null
+     * when the sender chose nothing: the back then shows a neutral stamp and
+     * the large Remanence mark, and the manifest carries zero extra bytes.
+     * It is authored on the back itself (tap the stamp, tap "Place & date")
+     * and never changes the front, so layouts and crops stay as they are.
+     */
+    private val _backStamp = MutableStateFlow<dev.hryshyn.remanence.core.model.PostcardBackStamp?>(null)
+    val backStamp: StateFlow<dev.hryshyn.remanence.core.model.PostcardBackStamp?> = _backStamp.asStateFlow()
+
+    /**
+     * A tap on the stamp shows the next of its [count] prints (the city's own,
+     * or the neutral ones), wrapping at the end; the place and date stay.
+     */
+    fun cycleBackStamp(count: Int) {
+        val prints = count.coerceIn(1, dev.hryshyn.remanence.core.model.PostcardBackStamp.VARIANTS)
+        val current = _backStamp.value ?: dev.hryshyn.remanence.core.model.PostcardBackStamp.EMPTY
+        _backStamp.value = current.copy(variant = (current.variant + 1) % prints).takeUnless { it.isEmpty }
+    }
+
+    /**
+     * "Place & date" done (or reset with null). Another city starts at its
+     * first stamp; the same city keeps the print tapped to. An invalid record
+     * is refused here rather than at sealing time.
+     */
+    fun setBackStampPlaceDate(stamp: dev.hryshyn.remanence.core.model.PostcardBackStamp?): Boolean {
+        if (stamp == null || stamp.isEmpty) { _backStamp.value = null; return true }
+        val previous = _backStamp.value
+        val variant = if (stamp.cityId == previous?.cityId) previous?.variant ?: 0 else 0
+        val next = stamp.copy(variant = variant)
+        if (!next.isValid) return false
+        _backStamp.value = next
+        return true
+    }
+
     fun setVideoSquare(video: RecordedVideo?) {
         val previous = _videoSquare.value
         if (previous === video) return
@@ -1570,6 +1605,8 @@ class CreateViewModel(
         val trackSnapshot: CapsuleTrackSnapshotV1?,
         /** Long note captured at publication entry; null when empty or the feature is off. */
         val letter: String? = null,
+        /** Place, date and stamp on the white back, captured at publication entry; null writes nothing. */
+        val backStamp: dev.hryshyn.remanence.core.model.PostcardBackStamp? = null,
         /** An owned copy of the recorded voice note, captured at publication entry. */
         val voice: dev.hryshyn.remanence.create.CapsuleVoiceNote? = null,
         /** An owned copy of the video square, captured at publication entry. */
@@ -1654,6 +1691,7 @@ class CreateViewModel(
         _pickedPhotoIds.value = emptyList()
         clearPickedThumbnails()
         noteEditor.reset()
+        _backStamp.value = null
         // S2b-sender: a picker selection belongs to exactly one
         // session; a new epoch/owner must never inherit it (placed after
         // the same-epoch early return above, so rotation keeps it).
@@ -2410,6 +2448,7 @@ class CreateViewModel(
             photoIds = photoSelection.selectedIds.toList(),
             trackSnapshot = trackSnapshot,
             letter = currentLetter(),
+            backStamp = _backStamp.value?.takeUnless { it.isEmpty },
             voice = voiceForInputs,
             video = videoForInputs,
             // T186 M12e-gap3: capture the immutable route + ORIGINAL
@@ -3171,6 +3210,7 @@ class CreateViewModel(
                         letter = inputs.letter,
                         voice = inputs.voice,
                         video = inputs.video,
+                        backStamp = inputs.backStamp,
                     ),
                 )
                 }
@@ -3290,6 +3330,7 @@ class CreateViewModel(
                             contentIds = frozenSelection.expression.input.photos.map { it.contentId },
                             trackSnapshot = trackSnapshot,
                             letter = inputs.letter,
+                            backStamp = inputs.backStamp,
                             voice = inputs.voice?.let {
                                 dev.hryshyn.remanence.core.crypto.PendingCapsulePublisher.MediaInput(
                                     it.mp4, it.durationMs, peaks = ByteArray(it.peaks.size) { index -> it.peaks[index].toByte() },
@@ -3530,6 +3571,7 @@ class CreateViewModel(
         _pickedPhotoIds.value = emptyList()
         clearPickedThumbnails()
         noteEditor.reset()
+        _backStamp.value = null
         // S2b-sender: leaving the surface drops the picker selection
         // with every other content state (see beginSession for the rationale).
         dropAllSound()

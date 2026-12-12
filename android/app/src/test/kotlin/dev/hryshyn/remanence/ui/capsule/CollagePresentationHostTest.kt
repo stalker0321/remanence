@@ -121,6 +121,7 @@ class CollagePresentationHostTest {
         decoder: Ber1PhotoDecoder = okDecoder(),
         artworkFetcher: ArtworkFetcher? = null,
         letter: String? = null,
+        backStamp: dev.hryshyn.remanence.core.model.PostcardBackStamp? = null,
     ): CollagePresentationState {
         val state = CollagePresentationState(
             expression = expression,
@@ -128,6 +129,7 @@ class CollagePresentationHostTest {
             note = note,
             track = track,
             letter = letter,
+            backStamp = backStamp,
             decoder = decoder,
             artworkFetcher = artworkFetcher,
         )
@@ -190,7 +192,8 @@ class CollagePresentationHostTest {
         composeRule.onNodeWithTag("capsule_letter_mark").assertDoesNotExist()
         // The front stays composed under the back, so "save picture" still has it.
         composeRule.onNodeWithTag("collage_canvas").assertExists()
-        composeRule.onNodeWithTag("capsule_letter_front").performClick()
+        // The flip lives in the chrome outside the card, never on its surface.
+        composeRule.onNodeWithTag("capsule_flip").performClick()
         composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
         composeRule.onNodeWithTag("capsule_letter_mark").assertExists()
     }
@@ -218,6 +221,47 @@ class CollagePresentationHostTest {
         assertEquals(0, left)
         composeRule.runOnIdle { dispatcher!!.onBackPressed() }
         assertEquals(1, left)
+    }
+
+    @Test
+    fun cardWithoutLetterStillFlipsToItsWhiteBackAndBackReturnsToTheFront() {
+        val state = loadedState(expressionV3(note = "Hello, mum.", noteRegion = GeneratorExpression.NoteRegion(0, 400, 360, 200)),
+            note = "Hello, mum.")
+        var left = 0
+        var dispatcher: androidx.activity.OnBackPressedDispatcher? = null
+        composeRule.setContent {
+            dispatcher = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            androidx.activity.compose.BackHandler { left++ }
+            CollagePresentationHost(state, "collage", onClose = {})
+        }
+        composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
+        composeRule.onNodeWithTag("capsule_flip").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("capsule_card_back").assertExists()
+        // Composition A: no letter, a neutral stamp and the large Remanence mark (V4) under the metadata.
+        composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
+        composeRule.onNodeWithTag("card_back_plate_remanence").assertExists()
+        composeRule.onNodeWithTag("card_back_stamp").assertExists()
+        composeRule.onNodeWithTag("collage_canvas").assertExists()
+        composeRule.runOnIdle { dispatcher!!.onBackPressed() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
+        assertEquals(0, left)
+        composeRule.runOnIdle { dispatcher!!.onBackPressed() }
+        assertEquals(1, left)
+    }
+
+    @Test
+    fun stampedBackShowsTheCityEngravingAndPlaceLine() {
+        val stamp = dev.hryshyn.remanence.core.model.PostcardBackStamp(cityId = "rome", dateIso = "2026-06-13", variant = 1)
+        val state = loadedState(expressionV3(), backStamp = stamp)
+        composeRule.setContent { CollagePresentationHost(state, "collage", onClose = {}) }
+        composeRule.onNodeWithTag("capsule_flip").performClick()
+        composeRule.onNodeWithTag("card_back_plate_rome").assertExists()
+        composeRule.onNodeWithTag("card_back_where", useUnmergedTree = true).assertTextEquals("Rome · 13.06.2026")
+        // The reader cannot change the sender's stamp.
+        composeRule.onNodeWithTag("card_back_postmark_tap").assertDoesNotExist()
+        composeRule.onNodeWithTag("capsule_flip").performClick()
+        composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
     }
 
     @Test

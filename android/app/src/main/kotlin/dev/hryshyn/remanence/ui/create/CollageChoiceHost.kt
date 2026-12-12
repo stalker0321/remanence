@@ -8,7 +8,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
-import dev.hryshyn.remanence.ui.capsule.CardBack
+import dev.hryshyn.remanence.ui.capsule.PostcardBack
+import dev.hryshyn.remanence.ui.capsule.PostcardFlipButton
 import dev.hryshyn.remanence.ui.capsule.CardSides
 import dev.hryshyn.remanence.ui.capsule.LetterMark
 import dev.hryshyn.remanence.ui.hold.HoldColors
@@ -105,6 +106,16 @@ internal fun CollageChoiceHost(
     /** Video square poster content id + length so preview draws the same viewfinder marks as the opened card. */
     videoPosterContentId: String? = null,
     videoDurationMs: Int? = null,
+    /** Place, date and stamp drawn on the white back. */
+    backStamp: dev.hryshyn.remanence.core.model.PostcardBackStamp? = null,
+    /** Show the flip (and, with [onPlaceDate], "Place & date") as quiet chrome under the card. */
+    backChrome: Boolean = false,
+    /** A tap on the stamp on the back: the next print. */
+    onStampTap: (() -> Unit)? = null,
+    /** "Place & date" (the chrome button or a tap on the postmark). */
+    onPlaceDate: (() -> Unit)? = null,
+    /** Bumped to show the back, e.g. after the place and date were chosen. */
+    showBack: Int = 0,
     contentWrapper: @Composable (CanvasParcel, NavParcel) -> Unit = { canvas, nav ->
         nav()
         canvas()
@@ -214,7 +225,11 @@ internal fun CollageChoiceHost(
                     var inWindow by remember(renderedBuild, renderedIndex) { mutableStateOf(false) }
                     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         val ratio = CollageRenderer.CANVAS_WIDTH.toFloat() / CollageRenderer.CANVAS_HEIGHT
-                        val width = if (maxHeight != Dp.Infinity) minOf(maxWidth, maxHeight * ratio) else maxWidth
+                        val back = letter?.takeIf { it.isNotBlank() && result.scene.note != null }
+                        // Every card has a white back; the flip is chrome under the card, never on it.
+                        val chrome = backChrome || back != null
+                        val chromeHeight = if (chrome) 56.dp else 0.dp
+                        val width = if (maxHeight != Dp.Infinity) minOf(maxWidth, (maxHeight - chromeHeight).coerceAtLeast(0.dp) * ratio) else maxWidth
                         val canvas = Modifier.size(width, width / ratio).onGloballyPositioned { coordinates ->
                             val bounds = coordinates.boundsInWindow()
                             inWindow = coordinates.isAttached && bounds.width > 0 && bounds.height > 0
@@ -243,18 +258,32 @@ internal fun CollageChoiceHost(
                                 }
                             }
                         }
-                        val back = letter?.takeIf { it.isNotBlank() && result.scene.note != null }
-                        if (back == null) {
+                        if (!chrome) {
                             front()
                         } else {
                             // Another layout, another crop or style is another front: it is shown first.
                             var turned by remember(renderedBuild, renderedIndex, displayed) { mutableStateOf(false) }
-                            CardSides(turned, Modifier.size(width, width / ratio), front = {
-                                front()
-                                if (!turned) LetterMark(result.scene, measurer, onTurn = { turned = true })
-                            }, back = {
-                                CardBack(result.scene, back, onTurn = { turned = false })
-                            })
+                            LaunchedEffect(showBack) { if (showBack > 0) turned = true }
+                            // Back on the white back turns the preview to its front first.
+                            dev.hryshyn.remanence.ui.capsule.LetterBackHandler(turned = turned && backChrome, onTurnBack = { turned = false })
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                CardSides(turned, Modifier.size(width, width / ratio), front = {
+                                    front()
+                                    if (!turned && back != null) LetterMark(result.scene, measurer, onTurn = { turned = true })
+                                }, back = {
+                                    PostcardBack(result.scene, back, backStamp, onStampTap = onStampTap, onPostmarkTap = onPlaceDate)
+                                })
+                                Row(Modifier.height(chromeHeight), verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center) {
+                                    PostcardFlipButton(turned, onFlip = { turned = !turned }, tag = "create_flip")
+                                    if (onPlaceDate != null) {
+                                        androidx.compose.material3.TextButton(onClick = onPlaceDate,
+                                            modifier = Modifier.heightIn(min = 48.dp).testTag("create_place_date")) {
+                                            Text(stringResource(R.string.postcard_place_date), color = HoldColors.Muted)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 } else {

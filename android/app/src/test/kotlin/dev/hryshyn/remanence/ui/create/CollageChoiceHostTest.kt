@@ -183,7 +183,7 @@ class CollageChoiceHostTest {
         // The back takes the taps: no photo under it opens its crop.
         composeRule.onNodeWithTag("capsule_letter_back").performClick()
         assertTrue(tapped.isEmpty())
-        composeRule.onNodeWithTag("capsule_letter_front").performClick()
+        composeRule.onNodeWithTag("create_flip").performClick()
         composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
         composeRule.onNodeWithTag("crop_hotspot_0").performClick()
         assertEquals(listOf(contentIds[0]), tapped)

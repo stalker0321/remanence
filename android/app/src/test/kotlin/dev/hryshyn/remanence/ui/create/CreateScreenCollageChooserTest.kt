@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.printToString
@@ -443,6 +444,82 @@ class CreateScreenCollageChooserTest {
     }
 
     @Test
+    fun backStampCyclesTakesPlaceAndDateAndDiesWithTheDraft() {
+        val vm = fixtureVm()
+        org.junit.Assert.assertNull(vm.backStamp.value)
+        // Neutral prints: four, wrapping back to "nothing chosen".
+        val seen = (1..4).map { vm.cycleBackStamp(4); vm.backStamp.value?.variant ?: 0 }
+        assertEquals(listOf(1, 2, 3, 0), seen)
+        org.junit.Assert.assertNull(vm.backStamp.value)
+        // A city keeps its own place on the wire; the same city keeps its print.
+        val rome = dev.hryshyn.remanence.core.model.PostcardBackStamp(cityId = "rome", dateIso = "2026-06-13")
+        org.junit.Assert.assertTrue(vm.setBackStampPlaceDate(rome))
+        vm.cycleBackStamp(3); vm.cycleBackStamp(3)
+        assertEquals(rome.copy(variant = 2), vm.backStamp.value)
+        vm.cycleBackStamp(3)
+        assertEquals(rome.copy(variant = 0), vm.backStamp.value)
+        vm.cycleBackStamp(3)
+        org.junit.Assert.assertTrue(vm.setBackStampPlaceDate(rome.copy(dateIso = "2026-06-14")))
+        assertEquals(rome.copy(dateIso = "2026-06-14", variant = 1), vm.backStamp.value)
+        // Another place starts at its first print.
+        val arnhem = dev.hryshyn.remanence.core.model.PostcardBackStamp(place = "Arnhem", dateIso = "2026-12-12")
+        org.junit.Assert.assertTrue(vm.setBackStampPlaceDate(arnhem))
+        assertEquals(arnhem, vm.backStamp.value)
+        // Out-of-bounds input is refused and changes nothing.
+        org.junit.Assert.assertFalse(vm.setBackStampPlaceDate(arnhem.copy(dateIso = "2026-02-30")))
+        assertEquals(arnhem, vm.backStamp.value)
+        // Reset clears it; so does a new draft.
+        org.junit.Assert.assertTrue(vm.setBackStampPlaceDate(null))
+        org.junit.Assert.assertNull(vm.backStamp.value)
+        vm.setBackStampPlaceDate(arnhem)
+        vm.beginSession(2L, senderUserUuid.toString())
+        org.junit.Assert.assertNull(vm.backStamp.value)
+        vm.setBackStampPlaceDate(rome)
+        vm.endSession()
+        org.junit.Assert.assertNull(vm.backStamp.value)
+    }
+
+    @Test
+    fun designPreviewFlipsToTheWhiteBackWhereTheStampAndPostmarkAreEdited() {
+        val vm = fixtureVm()
+        composeRule.setContent { CreateScreen(vm, adapterFactory = null, requestPermissionOnAttach = false) }
+        driveToComposeCandidates(vm)
+        composeRule.waitUntil(10_000) { !vm.collageChoices.isPreparing }
+        composeRule.waitForIdle()
+        // No letter, still a back: the flip is chrome under the card.
+        composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
+        composeRule.onNodeWithTag("create_flip").assertIsDisplayed().performClick()
+        composeRule.onNodeWithTag("capsule_card_back").assertExists()
+        composeRule.onNodeWithTag("card_back_plate_remanence").assertExists()
+        // Tapping the stamp on the card shows its next print.
+        composeRule.onNodeWithTag("card_back_stamp").performClick()
+        assertEquals(1, vm.backStamp.value?.variant)
+
+        composeRule.onNodeWithTag("create_place_date").performClick()
+        composeRule.onNodeWithTag("place_date_input").performTextReplacement("Roma")
+        composeRule.onNodeWithTag("place_date_done").performClick()
+        composeRule.waitForIdle()
+        assertEquals("rome", vm.backStamp.value?.cityId)
+        assertEquals(java.time.LocalDate.now().toString(), vm.backStamp.value?.dateIso)
+        assertEquals(0, vm.backStamp.value?.variant)
+        composeRule.onNodeWithTag("card_back_plate_rome").assertExists()
+
+        // Any other place keeps the sender's words and the Remanence mark (V4).
+        composeRule.onNodeWithTag("card_back_postmark_tap").performClick()
+        composeRule.onNodeWithTag("place_date_input").performTextReplacement("Arnhem")
+        composeRule.onNodeWithTag("place_date_own").assertExists()
+        composeRule.onNodeWithTag("place_date_done").performClick()
+        composeRule.waitForIdle()
+        org.junit.Assert.assertNull(vm.backStamp.value?.cityId)
+        assertEquals("Arnhem", vm.backStamp.value?.place)
+        composeRule.onNodeWithTag("card_back_plate_remanence").assertExists()
+
+        // Flip back to the front from the chrome.
+        composeRule.onNodeWithTag("create_flip").performClick()
+        composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
+    }
+
+    @Test
     fun aLongTextComposesItsFrontAndTurnsToTheWholeLetter() {
         // Only a letter build splits the field; run with -Premanence.letter.enabled=true.
         org.junit.Assume.assumeTrue("the letter is off in this build", dev.hryshyn.remanence.BuildConfig.REMANENCE_LETTER_ENABLED)
@@ -466,7 +543,7 @@ class CreateScreenCollageChooserTest {
 
         composeRule.onNodeWithTag("capsule_letter_mark").performClick()
         composeRule.onNodeWithTag("capsule_letter_text").assertTextContains(whole)
-        composeRule.onNodeWithTag("capsule_letter_front").performClick()
+        composeRule.onNodeWithTag("create_flip").performClick()
         composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
 
         composeRule.onNodeWithTag("collage_select").assertIsEnabled().performClick()

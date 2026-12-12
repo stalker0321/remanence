@@ -128,6 +128,8 @@ internal class AllFamilyCandidateProducer(
     private val cropMatrix: CollageCropMatrixSource,
     private val measure: FrozenGrammarPlans.TextMeasurer = FrozenGrammarPlans.LINE_HEIGHT_STUB,
     private val cropPolicy: CropAdmissionPolicy = CropAdmissionPolicy.STRICT,
+    /** Also offer the postcard-pack grammars 28–37 ([PostcardPacks]); the host passes [PostcardPacks.enabled]. */
+    private val postcardPacks: Boolean = false,
 ) {
 
     suspend fun produce(input: AllFamilyInput): AllFamilyOutcome {
@@ -150,10 +152,18 @@ internal class AllFamilyCandidateProducer(
         // of (photo, slot) matrix requests so the analysis runs once.
         val plansByGrammar = LinkedHashMap<Int, List<FrozenGrammarPlans.Plan>>()
         val requests = LinkedHashSet<CropMatrixRequest>()
-        for (gid in FrozenGrammarPlans.ACTIVE_GRAMMAR_IDS) {
-            val def = FrozenGrammarPlans.def(gid)
-            if (!FrozenGrammarPlans.applicability(d, def).ok) continue
-            val plans = FrozenGrammarPlans.plans(d, def, FrozenGrammarPlans.noteState(d, def, measure), measure)
+        // Applicable postcard-pack layouts come first; each has one layout, so
+        // the cap grows by their number and the frozen selection is unchanged.
+        val packs = if (postcardPacks) PostcardPacks.eligible(d, input.posterContentId) else emptyList()
+        for (gid in packs + FrozenGrammarPlans.ACTIVE_GRAMMAR_IDS) {
+            val branches = if (gid in packs) {
+                PostcardPacks.plans(gid, d, input.posterContentId)
+            } else {
+                val def = FrozenGrammarPlans.def(gid)
+                if (!FrozenGrammarPlans.applicability(d, def).ok) continue
+                FrozenGrammarPlans.plans(d, def, FrozenGrammarPlans.noteState(d, def, measure), measure)
+            }
+            val plans = branches
                 .map { if (sender.isEmpty()) it.copy(provenance = it.provenance.filter { mark -> mark.role != "sender" }) else it }
             if (plans.isEmpty()) continue
             plansByGrammar[gid] = plans
@@ -204,7 +214,8 @@ internal class AllFamilyCandidateProducer(
                     omissions += AllFamilyOmission(gid, plans[index].branch, OmissionKind.ASSIGNMENT_FAILED)
                     continue
                 }
-                if (!FrozenResolve.validate(plans[index])) {
+                val floor = if (gid in packs) PostcardPacks.minPhotoShare(gid) else FrozenResolve.MIN_PHOTO_SHARE
+                if (!FrozenResolve.validate(plans[index], floor)) {
                     omissions += AllFamilyOmission(gid, plans[index].branch, OmissionKind.VALIDATE_FAILED)
                     continue
                 }
@@ -217,7 +228,7 @@ internal class AllFamilyCandidateProducer(
                 buckets += gid to chosen.map { it.plan.branch }
             }
         }
-        val ranked = FrozenCandidatePolicy.rank(buckets)
+        val ranked = FrozenCandidatePolicy.rank(buckets, maxTotal = FrozenCandidatePolicy.MAX_TOTAL + packs.count { it in selectedPerGrammar })
 
         // Phase 3 — solve the sealed envelope-50 window with the real Android
         // solver at the EXACT frozen Double geometry (no Int floor), from the

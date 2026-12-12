@@ -6,6 +6,7 @@ import { encodeExpression } from './codec'
 import { FONT_VERSION } from './fonts'
 import type { FrozenRenderedRect } from './frozenRenderedPlan'
 import { ACTIVE_GRAMMAR_IDS } from './planGrammars'
+import { PACK_GRAMMAR_IDS } from './postcardPacks'
 import {
   BRAND_TEXT,
   EXPRESSION_CONTRACT_V4,
@@ -71,7 +72,7 @@ export interface FrozenExpressionRefused {
 export type FrozenExpressionResult = FrozenExpressionOk | FrozenExpressionRefused
 
 const INT64_MAX = (2n ** 63n) - 1n
-const SEALABLE_GRAMMARS = new Set(ACTIVE_GRAMMAR_IDS.map((id) => `g${id}`))
+const SEALABLE_GRAMMARS = new Set([...ACTIVE_GRAMMAR_IDS, ...PACK_GRAMMAR_IDS].map((id) => `g${id}`))
 /** Bands that cannot be drawn without a cover. */
 const COVER_ONLY_MODES = new Set(['thumbnail', 'tile-art', 'sleeve'])
 /** Max value `CanonicalWriter.int` accepts (signed int32). */

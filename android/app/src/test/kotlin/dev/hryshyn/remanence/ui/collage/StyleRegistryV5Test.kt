@@ -20,11 +20,13 @@ class StyleRegistryV5Test {
 
     @Test
     fun allFourteenGroupsBundled() {
-        val character = StyleRegistry.ids.count { style(it).version == StyleRegistry.CHARACTER_VERSION }
-        assertEquals(33, StyleRegistry.ids.size - character)
+        // The postcard packs (grammars 28–37) are checked by PostcardPacksTest.
+        val frozen = StyleRegistry.ids.filter { style(it).version != PACK1_VERSION && style(it).version != PACK2_VERSION }
+        val character = frozen.count { style(it).version == StyleRegistry.CHARACTER_VERSION }
+        assertEquals(33, frozen.size - character)
         // Two per grammar, plus the blue-letter copy whose music band has its own colour.
         assertEquals(29, character)
-        val grammars = StyleRegistry.ids.map { style(it).grammar }.toSet()
+        val grammars = frozen.map { style(it).grammar }.toSet()
         assertEquals(
             setOf(5, 6, 11, 12, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27),
             grammars,

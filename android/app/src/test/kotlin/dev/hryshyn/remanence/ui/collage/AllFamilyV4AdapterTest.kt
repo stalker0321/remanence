@@ -170,7 +170,7 @@ class AllFamilyV4AdapterTest {
 
     @Test
     fun allAuthoredStylesAreEnumeratedOnceForTheirOwnGrammar() {
-        val styles = FrozenGrammarPlans.ACTIVE_GRAMMAR_IDS.flatMap(AllFamilyV4Adapter::stylesForGrammar)
+        val styles = (FrozenGrammarPlans.ACTIVE_GRAMMAR_IDS + PostcardPacks.GRAMMAR_IDS).flatMap(AllFamilyV4Adapter::stylesForGrammar)
         val offered = StyleRegistry.ids.filterTo(HashSet()) { StyleRegistry.style(it)!!.offeredToSenders }
         assertEquals(offered, styles.map { it.id }.toSet())
         assertEquals(offered.size, styles.size)

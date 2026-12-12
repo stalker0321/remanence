@@ -33,7 +33,7 @@ export const ACTIVE_GRAMMAR_IDS = [5, 6, 11, 12, 17, 18, 20, 21, 22, 23, 24, 25,
 
 export interface GrammarDef {
   id: number
-  music: 'optional' | 'required'
+  music: 'optional' | 'required' | 'unsupported'
   artwork: 'optional' | 'required' | 'ignored'
   note: 'optional' | 'required'
   counts: number[]
@@ -198,6 +198,7 @@ export function applicability(input: PlanInput, g: GrammarDef): Applicability {
     reasons.push(`Supports ${g.counts.join(' / ')} photos; input has ${photos.length}`)
   }
   if (g.music === 'required' && music === null) reasons.push('Music required: it is a structural part of this grammar')
+  if (g.music === 'unsupported' && music !== null) reasons.push('Music unsupported: this grammar is intentionally silent')
   if (g.note === 'required' && input.note === null) reasons.push('A note is required to organise this composition')
   if (g.artwork === 'required' && music?.artwork !== true) reasons.push('Music artwork required for the sleeve')
   return { ok: reasons.length === 0, reasons }

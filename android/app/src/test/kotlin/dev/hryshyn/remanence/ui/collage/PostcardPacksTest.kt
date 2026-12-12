@@ -1,0 +1,352 @@
+package dev.hryshyn.remanence.ui.collage
+
+import dev.hryshyn.remanence.core.model.CapsuleTrackSnapshotV1
+import dev.hryshyn.remanence.core.model.GeneratorExpression
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The postcard packs (g28–g37, 24 styles): geometry equals the reference
+ * generated from the founder's specs (the site checks the same file), every
+ * style is bundled with bundled faces, each grammar activates only for the
+ * content it was drawn for, and the producer mounts, seals and prepares them
+ * with the real envelope-50 solver under the product's BALANCED policy.
+ */
+class PostcardPacksTest {
+
+    // ------------------------------------------------------------ reference
+
+    private val cases: List<JsonElement> by lazy {
+        val text = requireNotNull(javaClass.getResource("/collage/postcard_packs_reference.json")) {
+            "postcard_packs_reference.json missing"
+        }.readText()
+        Json.parseToJsonElement(text).jsonObject.getValue("cases").jsonArray
+    }
+
+    private fun JsonElement.d(i: Int) = jsonArray[i].jsonPrimitive.double
+    private fun JsonElement.s(i: Int) = jsonArray[i].jsonPrimitive.content
+    private fun rect(e: JsonElement) = FrozenGrammarPlans.Rect(e.d(0), e.d(1), e.d(2), e.d(3))
+
+    @Test
+    fun geometryMatchesTheFounderReference() {
+        assertEquals(240, cases.size)
+        var offered = 0
+        for (case in cases) {
+            val c = case.jsonObject
+            val gid = c.getValue("grammar").jsonPrimitive.int
+            val count = c.getValue("count").jsonPrimitive.int
+            val note = c.getValue("note").jsonPrimitive.boolean
+            val sound = c.getValue("sound").jsonPrimitive.boolean
+            val video = c.getValue("video").jsonPrimitive.boolean
+            val label = "g$gid/$count/note=$note/sound=$sound/video=$video"
+            val expected = c.getValue("plan")
+            val actual = PostcardPacks.geometry(gid, count, note, sound, video)
+            if (expected is JsonNull) {
+                assertEquals(label, null, actual)
+                continue
+            }
+            offered++
+            val e = expected.jsonObject
+            assertNotNull(label, actual)
+            actual!!
+            assertEquals(label, e.getValue("branch").jsonPrimitive.content, actual.branch)
+            val tiles = e.getValue("tiles").jsonArray
+            assertEquals(label, tiles.size, actual.tiles.size)
+            tiles.forEachIndexed { i, t ->
+                assertEquals("$label tile $i", rect(t), actual.tiles[i].rect)
+                assertEquals("$label tile $i shape", t.s(4), actual.tiles[i].shape)
+            }
+            val noteRect = e.getValue("note")
+            assertEquals(label, if (noteRect is JsonNull) null else rect(noteRect), actual.note?.rect)
+            val music = e.getValue("music")
+            if (music is JsonNull) {
+                assertEquals(label, null, actual.music)
+            } else {
+                assertEquals(label, rect(music), actual.music?.rect)
+                assertEquals(label, music.s(4), actual.music?.mode)
+            }
+            for ((key, mark) in listOf("brand" to actual.provenance[0], "sender" to actual.provenance[1])) {
+                val m = e.getValue(key)
+                assertEquals("$label $key", rect(m), mark.rect)
+                assertEquals("$label $key size", m.d(4), mark.size, 0.0)
+                assertEquals("$label $key orientation", m.s(5), mark.orientation)
+                assertEquals("$label $key align", m.s(6), mark.align)
+                assertEquals("$label $key font", m.s(7), mark.font)
+                assertEquals("$label $key weight", m.d(8).toInt(), mark.weight)
+            }
+            assertEquals("sender", actual.provenance[1].role)
+            val decor = e.getValue("decor").jsonArray
+            assertEquals(label, decor.map { it.s(0) to listOf(it.d(1), it.d(2), it.d(3), it.d(4)) },
+                actual.decor.map { it.kind to listOf(it.rect.x, it.rect.y, it.rect.w, it.rect.h) })
+        }
+        assertEquals(115, offered)
+    }
+
+    @Test
+    fun everyLayoutIsReadableNonOverlappingAndHoldsTheVideoSquare() {
+        for (gid in PostcardPacks.GRAMMAR_IDS) {
+            var layouts = 0
+            for (count in 3..5) for (note in listOf(true, false)) for (sound in listOf(true, false)) for (video in listOf(true, false)) {
+                val plan = PostcardPacks.geometry(gid, count, note, sound, video) ?: continue
+                layouts++
+                val label = "g$gid ${plan.branch} video=$video"
+                assertEquals(label, count, plan.tiles.size)
+                assertTrue(label, FrozenResolve.validate(plan, PostcardPacks.minPhotoShare(gid)))
+                // Bounds and no region overlaps another by more than 0.8 px (validate), decor inside the canvas.
+                for (d in plan.decor) {
+                    assertTrue("$label decor", d.rect.x >= 0 && d.rect.y >= 0 && d.rect.x + d.rect.w <= 360 && d.rect.y + d.rect.h <= 640)
+                    assertTrue("$label decor kind", d.kind in setOf("carrier", "acid-ribbon", "print-plane"))
+                }
+                assertTrue(label, plan.tiles.all { minOf(it.rect.w, it.rect.h) >= 84.0 && it.rect.w * it.rect.h >= 9500.0 })
+                assertTrue(label, plan.tiles.all { it.shape in setOf("rect", "round", "ellipse") })
+                if (video) {
+                    assertTrue("$label seats the video", plan.tiles.any { videoTile(it.rect.w, it.rect.h) && it.shape == "rect" })
+                }
+                when (val music = plan.music) {
+                    null -> assertFalse(label, sound)
+                    else -> {
+                        assertTrue(label, music.mode in GeneratorExpression.SONG_BAND_MODES)
+                        if (music.mode == "plate") assertTrue(label, music.rect.h in 60.0..64.0 && music.rect.w >= 290)
+                        if (music.mode == "card") assertTrue(label, music.rect.w >= 56 && music.rect.h >= 200)
+                    }
+                }
+            }
+            assertTrue("g$gid offers at least one layout", layouts > 0)
+        }
+        // The frozen floor still holds for every frozen family and every pack grammar but g29.
+        assertEquals(0.42, FrozenResolve.MIN_PHOTO_SHARE, 0.0)
+        assertEquals(listOf(29), PostcardPacks.GRAMMAR_IDS.filter { PostcardPacks.minPhotoShare(it) != 0.42 })
+    }
+
+    // ---------------------------------------------------------------- styles
+
+    private val perGrammar = mapOf(
+        28 to listOf("aegean", "carbon-print", "salt-linen"),
+        29 to listOf("celadon-mist", "clay-veil"),
+        30 to listOf("kyoto-cedar", "violet-fog"),
+        31 to listOf("fig-leaf", "red-sun", "silver-tide"),
+        32 to listOf("olive-stone", "persimmon"),
+        33 to listOf("daylight-blue", "porto-petrol", "turmeric-reel"),
+        34 to listOf("pink-guava", "reflex-blue"),
+        35 to listOf("apricot-press", "opera-wine"),
+        36 to listOf("pine-velvet", "sunlit-travertine", "willow-chalk"),
+        37 to listOf("coffee-flash", "violet-smoke"),
+    )
+
+    @Test
+    fun registersTwentyFourStylesWithBundledFaces() {
+        val packs = StyleRegistry.ids.mapNotNull { StyleRegistry.style(it) }
+            .filter { it.version == PACK1_VERSION || it.version == PACK2_VERSION }
+        assertEquals(24, packs.size)
+        assertEquals(12, packs.count { it.version == PACK1_VERSION })
+        assertEquals(perGrammar, packs.groupBy { it.grammar }.mapValues { (_, v) -> v.map { it.id }.sorted() }.toSortedMap())
+        for (style in packs) {
+            assertTrue(style.id, (style.version == PACK1_VERSION) == (style.grammar in 28..32))
+            for (role in style.rolesInCanonicalOrder) {
+                assertNotNull("${style.id} ${role.font}/${role.weight}/${role.italic}",
+                    FontRegistry.resourceFor(role.font, role.weight, role.italic))
+            }
+            assertTrue(style.id, Regex("#[0-9a-f]{6}").matches(style.palette.paper))
+            assertTrue(style.id, style.palette.valuesInCanonicalOrder().all { Regex("#[0-9a-f]{6}").matches(it) })
+            assertTrue(style.id, style.tracking in -0.1..0.1)
+            assertTrue(style.id, style.surfaceMode in setOf("flat", "soft", "edge", "raised"))
+            val mark = requireNotNull(style.wordmark) { style.id }
+            assertTrue(style.id, Regex("#[0-9a-f]{6}").matches(mark.ink!!))
+            assertEquals(style.id, PostcardPacks.enabled, style.offeredToSenders)
+            assertEquals(style.id, if (style.grammar == 30) GeneratorExpression.MarkOrientation.VERTICAL_UP else null, mark.orientation)
+        }
+        for ((gid, ids) in perGrammar) {
+            assertEquals(ids, AllFamilyV4Adapter.stylesForGrammar(gid).map { it.id })
+        }
+    }
+
+    @Test
+    fun pack2DigestsAreThePublishedOnes() {
+        val published = mapOf(
+            "porto-petrol" to "a45768503e0829326a0fe888f4773c0030bf3a5ed9ca313d0c4cb37d80bdb88f",
+            "turmeric-reel" to "9100916954326c19baa23df53061f084e12d4bccd672838e36f9570d49c8ad50",
+            "daylight-blue" to "a38b46f45192ae854265302d9de41396418e97360f3a490486852977a38abacd",
+            "reflex-blue" to "a31c35af27c9ed0212043ed60995a94319c02f229ff71c72267c3d455fce6316",
+            "pink-guava" to "fa03db564c82b3c445934dc4da4cf676b4e22ae38f01d70056aeeb968fa8ac39",
+            "opera-wine" to "be769406ba85e17f6f19915021276e059551957a6e6985bbc0f583f7da9ba489",
+            "apricot-press" to "93d72bdb7662c840f29555c7dee243da17b56364e69f818d5e2c24e0f1b7d8af",
+            "willow-chalk" to "2e60bfbf06cc5ba83f1340b157e49df59c957281174fd57bb87ffc70639d9637",
+            "sunlit-travertine" to "ff3a0c64b7525355aee229de234e8cfe271c62cb4d2c49ff04a3b4d9da5254e6",
+            "pine-velvet" to "b72bf3448ed2f00681c87dfd1db052ee26145e629592360d1ee917f38a964c24",
+            "coffee-flash" to "cb4b27157b69bbd757c740475b09c5c1f236d1b6adbdf2efe43320e4d1f53d54",
+            "violet-smoke" to "5ea482529cd9f714bf4353e2f7de0b66fb195f915d2bd482215e5e9b2f90024d",
+        )
+        for ((id, hex) in published) {
+            assertEquals(id, hex, requireNotNull(StyleRegistry.digest(id)).joinToString("") { "%02x".format(it) })
+        }
+    }
+
+    // ----------------------------------------------------------- eligibility
+
+    private fun photo(id: String, w: Int, h: Int) = FrozenGrammarPlans.Photo(id, w.toDouble(), h.toDouble())
+
+    private fun d(photos: List<FrozenGrammarPlans.Photo>, note: String? = "Утро на море", music: Boolean = false) =
+        FrozenGrammarPlans.Input("pack", "mila", photos, note, if (music) FrozenGrammarPlans.MusicInput(false) else null)
+
+    private val wide = listOf(photo("a", 2000, 1000), photo("b", 2100, 1000), photo("c", 1800, 1000))
+    private val mixed = listOf(photo("a", 1000, 1500), photo("b", 1500, 1000), photo("c", 1000, 1400))
+
+    @Test
+    fun specialistsActivateOnlyForTheirContent() {
+        // Pack 1 applies to any 3–5 photos (g28 to 3–4) with or without note and sound.
+        assertEquals(listOf(28, 29, 30, 31, 32), PostcardPacks.eligible(d(mixed, note = null), null).filter { it <= 32 })
+        assertEquals(listOf(29, 30, 31, 32), PostcardPacks.eligible(d(mixed + photo("d", 1, 1) + photo("e", 1, 1), note = null), null))
+        // g33: three panoramas, a note, sound optional; never with video.
+        assertTrue(33 in PostcardPacks.eligible(d(wide), null))
+        assertTrue(33 in PostcardPacks.eligible(d(wide, music = true), null))
+        assertFalse(33 in PostcardPacks.eligible(d(wide, note = null), null))
+        assertFalse(33 in PostcardPacks.eligible(d(mixed), null))
+        // g34: only with the exactly square video frame and wide photos, silent.
+        val poster = photo("v", 1080, 1080)
+        assertTrue(34 in PostcardPacks.eligible(d(listOf(poster) + wide.take(2)), "v"))
+        assertTrue(34 in PostcardPacks.eligible(d(listOf(poster, wide[0], photo("p", 1000, 1500), wide[1])), "v"))
+        assertFalse(34 in PostcardPacks.eligible(d(listOf(poster) + wide.take(2)), null))
+        assertFalse(34 in PostcardPacks.eligible(d(listOf(photo("v", 1080, 1000)) + wide.take(2)), "v"))
+        assertFalse(34 in PostcardPacks.eligible(d(listOf(poster) + wide.take(2), music = true), "v"))
+        assertEquals(listOf(34, 28, 29, 30, 31, 32), PostcardPacks.eligible(d(listOf(poster) + wide.take(2)), "v"))
+        // g35: two portraits or squares, sound required.
+        val duet = listOf(photo("a", 1000, 1400), photo("b", 1000, 1300), photo("c", 1500, 1000))
+        assertTrue(35 in PostcardPacks.eligible(d(duet, music = true), null))
+        assertFalse(35 in PostcardPacks.eligible(d(duet), null))
+        assertFalse(35 in PostcardPacks.eligible(d(wide, music = true), null))
+        // g36: a portrait and a landscape, silent; the video square seats top right / bottom left.
+        assertTrue(36 in PostcardPacks.eligible(d(mixed), null))
+        assertFalse(36 in PostcardPacks.eligible(d(mixed, music = true), null))
+        assertFalse(36 in PostcardPacks.eligible(d(wide), null))
+        assertTrue(36 in PostcardPacks.eligible(d(listOf(poster) + mixed.take(2)), "v"))
+        assertEquals("salon-three-video", PostcardPacks.plans(36, d(listOf(poster) + mixed.take(2)), "v").single().branch)
+        assertEquals("salon-four-video", PostcardPacks.plans(36, d(listOf(poster) + mixed), "v").single().branch)
+        assertEquals("salon-three", PostcardPacks.plans(36, d(mixed), null).single().branch)
+        // g37: four photos, or three with a landscape; silent, no video.
+        assertTrue(37 in PostcardPacks.eligible(d(mixed), null))
+        assertTrue(37 in PostcardPacks.eligible(d(mixed + photo("d", 1000, 1500)), null))
+        assertFalse(37 in PostcardPacks.eligible(d(listOf(photo("a", 1000, 1500), photo("b", 1000, 1400), photo("c", 1000, 1300))), null))
+        assertFalse(37 in PostcardPacks.eligible(d(mixed, music = true), null))
+        // Specialists need a sender and a note.
+        assertTrue(PostcardPacks.eligible(d(mixed).copy(sender = " "), null).none { it >= 33 })
+        // Plans carry the authored ids in tile order.
+        assertEquals(listOf("a", "b", "c"), PostcardPacks.plans(33, d(wide), null).single().tiles.map { it.photoId })
+    }
+
+    // --------------------------------------------------------- producer e2e
+
+    private val grid = CollageAnalysis.GRID_SIZE
+
+    private fun field(value: Double) = DoubleArray(grid * grid) { value }
+
+    private fun analysis(width: Int, height: Int) = CollageAnalysis(
+        width = width, height = height, faces = emptyList(), objects = emptyList(), protectedRegions = emptyList(),
+        importance = field(0.5), baselineField = field(0.5), objectField = field(0.0), saliency = field(0.5),
+        edgeEnergy = field(0.4), structureField = field(0.5),
+    )
+
+    private val feasible = CollageCropMatrixSource { _, requests -> requests.associateWith { CropMatrixCell(true, null, 1.0) } }
+
+    private class Measurer : CollageRenderer.TextMeasurer {
+        override fun measure(request: CollageRenderer.TextMeasureRequest): CollageRenderer.TextMeasurement =
+            CollageRenderer.TextMeasurement(
+                width = minOf(request.maxWidth, request.text.length * request.size / 2),
+                height = request.line,
+                hasVisualOverflow = false,
+            )
+    }
+
+    private fun track() = CapsuleTrackSnapshotV1.parse(
+        trackId = "be30e36b-1111-4111-8111-000000000001",
+        title = "Luce d’agosto", artistDisplay = "Porto Lento", version = null, durationMs = 253000L,
+    )
+
+    private data class Content(val photos: List<Pair<Int, Int>>, val music: Boolean, val poster: Boolean = false)
+
+    private fun produceSealAndPrepare(content: Content, expected: Set<Int>) = runBlocking {
+        val note = "Ещё один тоннель, и снова море."
+        val ids = content.photos.indices.map { if (content.poster && it == 0) "v" else "p$it" }
+        val photos = content.photos.mapIndexed { i, (w, h) -> AllFamilyPhoto(ids[i], w, h, false, analysis(w, h)) }
+        val input = AllFamilyInput("pack", "mila", note, content.music, false, photos, if (content.poster) "v" else null)
+        val outcome = AllFamilyCandidateProducer(feasible, cropPolicy = CropAdmissionPolicy.BALANCED, postcardPacks = true).produce(input)
+        val result = outcome as AllFamilyOutcome.Candidates
+        val packs = result.candidates.filter { it.grammarId in PostcardPacks.GRAMMAR_IDS }
+        assertEquals("$content", expected, packs.map { it.grammarId }.toSet())
+        // The frozen families keep their own cap of twelve.
+        assertTrue(result.candidates.count { it.grammarId !in PostcardPacks.GRAMMAR_IDS } <= FrozenCandidatePolicy.MAX_TOTAL)
+        val generator = GeneratorExpression.GeneratorInput(
+            ownerId = "owner", epoch = 1L,
+            photos = photos.mapIndexed { i, p -> GeneratorExpression.PhotoRef(p.contentId, i, p.widthPx, p.heightPx, ('a' + i).toString().repeat(64)) },
+            note = note,
+            music = if (content.music) GeneratorExpression.MusicRef("track", null) else null,
+        )
+        val measurer = Measurer()
+        val fits = AllFamilyV4Adapter.MarkFits { mark, shown, tracking -> CollageRenderer.markFits(measurer, mark, shown, tracking) }
+        var sealedCount = 0
+        for (candidate in packs) {
+            assertTrue(candidate.placements.all { it.crop.width > 0 && it.crop.height > 0 })
+            if (content.poster) {
+                val seat = candidate.placements.first { it.contentId == "v" }
+                assertTrue("video square seat ${candidate.branchId}", videoTile(seat.width.toDouble(), seat.height.toDouble()))
+            }
+            for (style in AllFamilyV4Adapter.stylesForGrammar(candidate.grammarId)) {
+                val sealed = AllFamilyV4Adapter.seal(candidate, generator, "mila", style, null, fits,
+                    SongBand.Words("Luce d’agosto", "Porto Lento"), CollageRenderer.runWidth(measurer))
+                assertTrue("${style.id} ${candidate.branchId}: $sealed", sealed is AllFamilyV4Adapter.Outcome.Sealed)
+                val expression = (sealed as AllFamilyV4Adapter.Outcome.Sealed).expression
+                assertEquals("g${candidate.grammarId}", expression.grammarId)
+                val scene = CollageRenderer.prepare(
+                    expression, note, if (content.music) track() else null,
+                    photos.associate { it.contentId to CollageRenderer.SourcePhoto(it.widthPx, it.heightPx) }, measurer,
+                )
+                assertTrue("${style.id} ${candidate.branchId}: $scene", scene is CollageRenderer.SceneResult.Ready)
+                sealedCount++
+            }
+        }
+        sealedCount
+    }
+
+    @Test
+    fun producerMountsSealsAndPreparesEveryPackStyle() {
+        var sealed = 0
+        // Pack 1 with note and song (g32 has no three-photo layout with both; two portrait/square photos bring g35),
+        // then four photos with a note and no sound (g30 has no such four-photo layout).
+        sealed += produceSealAndPrepare(Content(listOf(1000 to 1500, 1500 to 1000, 1000 to 1000), music = true), setOf(28, 29, 30, 31, 35))
+        sealed += produceSealAndPrepare(Content(listOf(1000 to 1500, 1500 to 1000, 1000 to 1000, 1200 to 1000), music = false), setOf(28, 29, 31, 32, 36, 37))
+        // Specialists.
+        sealed += produceSealAndPrepare(Content(listOf(2000 to 1000, 2100 to 1000, 1800 to 1000), music = true), setOf(28, 29, 30, 31, 33))
+        sealed += produceSealAndPrepare(Content(listOf(1080 to 1080, 2000 to 1000, 2100 to 1000), music = false, poster = true), setOf(28, 29, 30, 31, 32, 34))
+        sealed += produceSealAndPrepare(Content(listOf(1000 to 1400, 1000 to 1300, 1500 to 1000), music = true), setOf(28, 29, 30, 31, 35))
+        sealed += produceSealAndPrepare(Content(listOf(1000 to 1500, 1500 to 1000, 1000 to 1400), music = false), setOf(28, 29, 30, 31, 32, 36, 37))
+        // g34 is eligible here (one wide photo) but its wide lower strips cannot crop the portraits: the solver drops it.
+        sealed += produceSealAndPrepare(Content(listOf(1080 to 1080, 1000 to 1500, 1500 to 1000, 1000 to 1400), music = false, poster = true), setOf(28, 29, 31, 32, 36))
+        assertTrue("every pack style sealed and prepared at least once", sealed >= 24)
+    }
+
+    @Test
+    fun producerWithoutPacksKeepsTheFrozenFamilies() = runBlocking {
+        val photos = listOf(1000 to 1500, 1500 to 1000, 1000 to 1000).mapIndexed { i, (w, h) -> AllFamilyPhoto("p$i", w, h, false, analysis(w, h)) }
+        val input = AllFamilyInput("pack", "mila", "note", true, false, photos)
+        val off = AllFamilyCandidateProducer(feasible).produce(input) as AllFamilyOutcome.Candidates
+        val on = AllFamilyCandidateProducer(feasible, postcardPacks = true).produce(input) as AllFamilyOutcome.Candidates
+        assertTrue(off.attempted.none { it in PostcardPacks.GRAMMAR_IDS })
+        assertEquals(
+            off.candidates.map { it.grammarId to it.branchId },
+            on.candidates.filter { it.grammarId !in PostcardPacks.GRAMMAR_IDS }.map { it.grammarId to it.branchId },
+        )
+    }
+}

@@ -123,8 +123,11 @@ internal object FrozenResolve {
      * Crop safety is already encoded in [Assignment] feasibility (every assigned
      * tile came from a feasible cell), so the crop term is satisfied for a
      * solved assignment; the readability pre-check branch is rejected here too.
+     *
+     * [minPhotoShare] is the frozen 42% photo floor; only a postcard-pack grammar
+     * authored around wide mats (g29) passes its own, lower floor ([PostcardPacks]).
      */
-    fun validate(plan: FrozenGrammarPlans.Plan): Boolean {
+    fun validate(plan: FrozenGrammarPlans.Plan, minPhotoShare: Double = MIN_PHOTO_SHARE): Boolean {
         val regions = ArrayList<FrozenGrammarPlans.Rect>(plan.tiles.size + 4)
         for (tile in plan.tiles) regions.add(tile.rect)
         plan.note?.let { regions.add(it.rect) }
@@ -171,8 +174,11 @@ internal object FrozenResolve {
         val area = plan.tiles.sumOf { tile ->
             tile.rect.w * tile.rect.h * (if (tile.shape == "ellipse") ellipseFactor else 1.0)
         } / (CANVAS_W * CANVAS_H)
-        return area >= 0.42
+        return area >= minPhotoShare
     }
+
+    /** Frozen share of the canvas the photos must cover. */
+    const val MIN_PHOTO_SHARE = 0.42
 
     /**
      * Frozen `resolve(d, g, {lockOrder})` over pre-enumerated [branches] with

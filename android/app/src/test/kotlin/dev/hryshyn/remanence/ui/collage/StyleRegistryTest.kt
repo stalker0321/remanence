@@ -41,7 +41,9 @@ class StyleRegistryTest {
                 "darkroom", "rose-stock", "registration",
                 "saffron", "blue-hour",
             ),
-            StyleRegistry.ids.filterTo(HashSet()) { style(it).version != StyleRegistry.CHARACTER_VERSION },
+            StyleRegistry.ids.filterTo(HashSet()) {
+                style(it).version !in setOf(StyleRegistry.CHARACTER_VERSION, PACK1_VERSION, PACK2_VERSION)
+            },
         )
         for (id in listOf("press", "blue-letter", "poster")) {
             assertEquals("style-study-1", style(id).version)

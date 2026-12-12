@@ -1028,7 +1028,10 @@ class CreateViewModel(
                 })
         } ?: dev.hryshyn.remanence.ui.collage.FrozenGrammarPlans.LINE_HEIGHT_STUB
         val outcome = withContext(ioDispatcher) {
-            AllFamilyCandidateProducer(AndroidCollageCropMatrixSource(collageCropPolicy), measure, collageCropPolicy).produce(familyInput)
+            AllFamilyCandidateProducer(
+                AndroidCollageCropMatrixSource(collageCropPolicy), measure, collageCropPolicy,
+                postcardPacks = dev.hryshyn.remanence.ui.collage.PostcardPacks.enabled,
+            ).produce(familyInput)
         }
         if (outcome !is dev.hryshyn.remanence.ui.collage.AllFamilyOutcome.Candidates) {
             return null

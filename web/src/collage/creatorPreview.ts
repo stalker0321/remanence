@@ -16,6 +16,8 @@ import {
   applicability,
   geometryKey,
   grammarDef,
+  MAX_PER_GRAMMAR,
+  MAX_TOTAL,
   noteState,
   plans as grammarPlans,
   rankBuckets,
@@ -26,6 +28,7 @@ import {
   type PlanMeasure,
 } from './planGrammars'
 import { markLine, MUSIC_COVER_MODES_V4, type ArtworkRef } from './model'
+import { packEligible, packPlans } from './postcardPacks'
 import { mountRect } from './mount'
 import { layoutCreatorNote, wrapNoteLines, type CreatorNoteFace, type CreatorNoteLayout } from './creatorNote'
 import { brandDisplay, markFitTracking, offeredToSenders, opaqueColor, roleTextType, styleById, styleIds, type CollageStyle, type Wordmark } from './styles'
@@ -597,6 +600,8 @@ export interface ChoicesInput {
   styleIds?: readonly string[]
   /** Offers the character styles (tests, review); `CHARACTER_STYLES_OFFERED` otherwise. */
   characterOffered?: boolean
+  /** Offers the postcard packs, grammars 28–37 (tests, review); `POSTCARD_PACKS_OFFERED` otherwise. */
+  packsOffered?: boolean
   /**
    * The photos' analyses (faces, objects, fields), keyed by content id. With
    * one for every photo, photos are matched to tiles and cropped the way
@@ -659,20 +664,27 @@ export function creatorChoices(input: ChoicesInput): CreatorCandidateView[] {
   const allowed = new Set(input.styleIds ?? styleIds())
   const perGrammar = new Map<number, { styles: CollageStyle[]; branches: Map<string, Branch[]> }>()
   const buckets: Array<[number, string[]]> = []
-  for (const gid of ACTIVE_GRAMMAR_IDS) {
-    const g = grammarDef(gid)
-    if (!applicability(d, g).ok) continue
+  // Applicable postcard-pack layouts come first (Android's producer order); each
+  // has one layout, so the cap grows by their number and the rest is unchanged.
+  const packs = input.packsOffered === true ? packEligible(d, poster) : []
+  for (const gid of [...packs, ...ACTIVE_GRAMMAR_IDS]) {
+    const g = packs.includes(gid) ? null : grammarDef(gid)
+    if (g !== null && !applicability(d, g).ok) continue
     const styles = styleIds()
       .sort()
       .map((id) => styleById(id)!)
-      .filter((style) => style.grammar === gid && allowed.has(style.id) && offeredToSenders(style, input.characterOffered))
+      .filter((style) => style.grammar === gid && allowed.has(style.id) && offeredToSenders(style, input.characterOffered, input.packsOffered))
     if (styles.length === 0) continue
     const branches = new Map<string, Branch[]>()
     for (const style of styles) {
       const measure = plannerFromTextMeasurer(input.measurer, 640, 640, style.note)
       const chosen: Branch[] = []
       const seen = new Set<string>()
-      for (const plan of grammarPlans(d, g, noteState(d, g, measure), measure)) {
+      // A pack's note region is fixed; the note is set in the style's own face, as Android seals it.
+      const candidates = g === null
+        ? packPlans(gid, d, poster).map((plan) => plan.note === null ? plan : { ...plan, note: { ...plan.note, size: style.note.size, line: Math.ceil(style.note.size * 1.12) } })
+        : grammarPlans(d, g, noteState(d, g, measure), measure)
+      for (const plan of candidates) {
         if (chosen.length >= 2) break
         let order: string[] | null = null
         if (matching === null) {
@@ -700,7 +712,8 @@ export function creatorChoices(input: ChoicesInput): CreatorCandidateView[] {
   }
   // The frozen policy caps how many branches of each grammar compete.
   const depth = new Map<number, number>()
-  for (const entry of rankBuckets(buckets)) depth.set(entry.grammarId, (depth.get(entry.grammarId) ?? 0) + 1)
+  const offeredPacks = buckets.filter(([gid]) => packs.includes(gid)).length
+  for (const entry of rankBuckets(buckets, MAX_PER_GRAMMAR, MAX_TOTAL + offeredPacks)) depth.set(entry.grammarId, (depth.get(entry.grammarId) ?? 0) + 1)
 
   const drawable: CreatorCandidateView[] = []
   for (const [gid, { styles, branches }] of perGrammar) {

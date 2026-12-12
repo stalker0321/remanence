@@ -8,6 +8,7 @@ import { LETTER_MAX_UTF8_BYTES } from './collage/wire'
 import { PhotoDraft } from './create/photos'
 import { RecipientDraft } from './create/recipient'
 import { readLanguage, type PreferencePort } from './preferences/language'
+import { safePreferences } from './preferences/safeStorage'
 import { SessionStore } from './session/session'
 import { App, WEB_SENDS_LETTER } from './ui/App'
 import { startShell } from './pwa/shell'
@@ -18,11 +19,7 @@ import { fetchTransport } from './auth/http'
 import { keepDeviceSession } from './session/device'
 import './design/tokens.css'
 
-const preferences: PreferencePort = {
-  get: (key) => window.localStorage.getItem(key),
-  set: (key, value) => window.localStorage.setItem(key, value),
-  remove: (key) => window.localStorage.removeItem(key),
-}
+const preferences: PreferencePort = safePreferences(() => window.localStorage)
 
 const language = readLanguage(preferences, navigator.languages ?? [navigator.language])
 document.documentElement.lang = language

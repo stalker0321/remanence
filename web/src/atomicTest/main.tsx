@@ -14,16 +14,13 @@ import { startOnlineOnlyShell } from '../pwa/shell'
 import { App } from '../ui/App'
 import { browserAtomicTestAdapters } from './adapters'
 import { assertUncontrolledTestContext, AtomicTestConfigurationError, loadAtomicTestConfig, type AtomicTestConfig } from './config'
+import { safePreferences } from '../preferences/safeStorage'
 import '../design/tokens.css'
 
 function TestApplication({ config }: { config: AtomicTestConfig }) {
   const [notice, setNotice] = useState<string | null>(null)
   const [ports] = useState(() => {
-    const preferences: PreferencePort = {
-      get: key => window.localStorage.getItem(key),
-      set: (key, value) => window.localStorage.setItem(key, value),
-      remove: key => window.localStorage.removeItem(key),
-    }
+    const preferences: PreferencePort = safePreferences(() => window.localStorage)
     const language = readLanguage(preferences)
     document.documentElement.lang = language
     const store = new SessionStore(language), keys = new MemoryKeys(), memory = new PresentationMemory()

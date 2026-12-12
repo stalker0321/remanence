@@ -67,6 +67,8 @@ import { GoogleButton, Icon, StepTrail } from './Primitives'
 import { CameraFeedback, type CameraFailure } from './CameraFeedback'
 import { VoiceDraft } from './VoiceDraft'
 import type { VoiceRecording } from '../create/voice'
+import { photoCountLabel } from '../create/photoCountLabel'
+import { effectiveSound, type SoundKind } from '../create/sound'
 import { VideoDraft } from './VideoDraft'
 import type { VideoRecording } from '../create/videoSquare'
 
@@ -357,6 +359,8 @@ export function Scan({
   const [choices, setChoices] = useState<readonly { capsuleId: string; handle: string | null }[]>([])
   const [openStatus, setOpenStatus] = useState<MessageKey>('scanPreparing')
   const [cameraFailure, setCameraFailure] = useState<CameraFailure | null>(null)
+  const frozenUrl = useRef<string | null>(null)
+  const [frozen, setFrozen] = useState<string | null>(null)
 
   useEffect(() => {
     if (!live && focusAfterClose.current) {
@@ -374,7 +378,15 @@ export function Scan({
     session.current = null
     heldShot.current?.bytes.fill(0)
     heldShot.current = null
+    showFrozen(null)
     host.current?.replaceChildren()
+  }
+
+  // The captured frame stays on screen while the postcard is matched; the live viewfinder is hidden behind it.
+  function showFrozen(bytes: Uint8Array | null) {
+    if (frozenUrl.current !== null) URL.revokeObjectURL(frozenUrl.current)
+    frozenUrl.current = bytes === null ? null : URL.createObjectURL(new Blob([arrayBuffer(bytes)], { type: 'image/jpeg' }))
+    setFrozen(frozenUrl.current)
   }
 
   useEffect(() => {
@@ -451,6 +463,7 @@ export function Scan({
       }
       heldShot.current?.bytes.fill(0)
       heldShot.current = picture
+      showFrozen(picture.bytes)
       setChoices([])
       setHeld(true)
       onNotice('cameraHeld')
@@ -600,7 +613,8 @@ export function Scan({
       <div className="scan-layout">
       <div className="scan-frame">
         {!live ? <div className="scan-placeholder"><Icon name="scan" /><p>{t('scanGuide')}</p></div> : null}
-        <div ref={host} />
+        {frozen !== null && working ? <img className="scan-frozen" src={frozen} alt="" /> : null}
+        <div ref={host} hidden={frozen !== null && working} />
       </div>
       <div className="scan-controls">
       {!live && !cameraFailure ? <p>{t('scanWaiting')}</p> : null}
@@ -617,6 +631,8 @@ export function Scan({
           ))}
         </div>
       ) : null}
+      {/* ADR-020: a card with a code on the back opens by its code first, so this sits above the camera button and is shown before any camera permission prompt. */}
+      {pendingServicePin && !live ? <p className="scan-gift">{t('homeGiftTitle')} <a href={href('gift')} onClick={close}>{t('homeGiftAction')}<Icon name="arrow" /></a></p> : null}
       <div className="actions">
         {live ? (
           <>
@@ -629,8 +645,6 @@ export function Scan({
         )}
       </div>
       {store.getSnapshot().phase === 'signed-out' || store.getSnapshot().phase === 'authenticated' ? <aside className="scan-account"><p>{t('scanAccountHint')}</p><div className="actions"><a className="button" href={href('account')} onClick={close}>{t(store.getSnapshot().phase === 'signed-out' ? 'signInToOpen' : 'unlockToOpen')}<Icon name="arrow" /></a></div></aside> : null}
-      {/* ADR-020: a card with a code on the back opens by its code first, not by the camera. */}
-      {pendingServicePin ? <p className="scan-gift">{t('homeGiftTitle')} <a href={href('gift')} onClick={close}>{t('homeGiftAction')}<Icon name="arrow" /></a></p> : null}
       </div>
       </div>
     </section>
@@ -735,7 +749,18 @@ export function Create({
   const open = view.phase !== 'signed-out' && view.phase !== 'authenticated' && view.accountId !== null
   const pending = open ? recipient.pending() : null
   const confirmed = open ? recipient.confirmed() : null
-  const selectedMusic = confirmed ? music.selected() : null
+  // Voice and song drafts coexist; only the chosen kind goes into the card (W5).
+  const [voice, setVoiceState] = useState<VoiceRecording | null>(null)
+  const voiceRef = useRef<VoiceRecording | null>(null)
+  voiceRef.current = voice
+  const [soundTab, setSoundTab] = useState<SoundKind>('song')
+  const [soundChoice, setSoundChoice] = useState<SoundKind>('song')
+  const draftMusic = confirmed ? music.selected() : null
+  const soundKind = effectiveSound(soundChoice, draftMusic !== null, voice !== null)
+  const selectedMusic = soundKind === 'song' ? draftMusic : null
+  const soundKindRef = useRef<SoundKind | null>(null)
+  soundKindRef.current = soundKind
+  const activeVoice = soundKind === 'voice' ? voice : null
   // One stable snapshot per picked song, so the composer replans only when the song changes.
   const selectedTrack = useMemo(() => (selectedMusic === null ? null : trackSnapshotOf(selectedMusic)), [selectedMusic])
   // The picked song's cover, found on this device like on Android (MusicBrainz, Cover Art Archive).
@@ -775,22 +800,27 @@ export function Create({
     voiceRef.current?.bytes.fill(0)
     voiceRef.current = null
     setVoiceState(null)
+    dropVideoPoster()
     videoRef.current?.bytes.fill(0)
     videoRef.current = null
     setVideoState(null)
     setDesignUrl(null)
     setCover((prev) => { prev?.image.close(); return null })
   }, [boundAccount])
+  // The video's first frame sits among the photos; it must not outlive the cleared video.
+  function dropVideoPoster(): void {
+    const held = videoRef.current
+    if (held === null) return
+    photos.remove(held.posterId)
+    rememberPhotos()
+  }
   const selectedCover = cover !== null && cover.trackId === selectedTrack?.trackId ? cover : null
   // The recorded voice note takes the song's place in the band (ADR-021); one sound per card.
-  const [voice, setVoiceState] = useState<VoiceRecording | null>(null)
-  const voiceRef = useRef<VoiceRecording | null>(null)
-  voiceRef.current = voice
-  const creatorVoice = useMemo(() => (voice === null ? null : { sha256Hex: voice.sha256Hex, durationMs: voice.durationMs, peaks: voice.peaks }), [voice])
-  const [soundTab, setSoundTab] = useState<'song' | 'voice'>('song')
+  const creatorVoice = useMemo(() => (activeVoice === null ? null : { sha256Hex: activeVoice.sha256Hex, durationMs: activeVoice.durationMs, peaks: activeVoice.peaks }), [activeVoice])
   function setVoice(next: VoiceRecording | null): void {
     invalidateSend()
-    if (next !== null && music.selected() !== null) music.remove()
+    // Recording a voice note keeps the picked song as a draft; the note becomes the card's sound.
+    if (next !== null) setSoundChoice('voice')
     setVoiceState(next)
     setStamp((value) => value + 1)
   }
@@ -864,8 +894,8 @@ export function Create({
     photosCurrent: () => photos.photos(),
     noteTextCurrent: () => sides(note.accepted()).front,
     letterTextCurrent: () => sides(note.accepted()).letter ?? '',
-    trackIdCurrent: () => music.selected()?.id ?? null,
-    voiceCurrent: () => voiceRef.current?.bytes ?? null,
+    trackIdCurrent: () => (soundKindRef.current === 'song' ? music.selected()?.id ?? null : null),
+    voiceCurrent: () => (soundKindRef.current === 'voice' ? voiceRef.current?.bytes ?? null : null),
     videoCurrent: () => videoRef.current?.bytes ?? null,
     freezeCurrent: () => frozenRef.current,
     stillCurrent: () => front.current.still(),
@@ -1119,6 +1149,7 @@ export function Create({
     voiceRef.current?.bytes.fill(0)
     voiceRef.current = null
     setVoiceState(null)
+    dropVideoPoster()
     videoRef.current?.bytes.fill(0)
     videoRef.current = null
     setVideoState(null)
@@ -1137,12 +1168,15 @@ export function Create({
     voiceRef.current?.bytes.fill(0)
     voiceRef.current = null
     setVoiceState(null)
+    dropVideoPoster()
     videoRef.current?.bytes.fill(0)
     videoRef.current = null
     setVideoState(null)
     setDesignUrl(null)
     setCover((prev) => { prev?.image.close(); return null })
     resetCreateDraft({ recipient, note, photos, music })
+    setSoundChoice('song')
+    setSoundTab('song')
     forgetPhotos()
     frozenRef.current = null
     // A new visit: the terminal controller, capsule id and epoch belong to the sent postcard.
@@ -1219,7 +1253,7 @@ export function Create({
       noteText: acceptedNote,
       letterText: acceptedSides.letter ?? '',
       trackId: selectedMusic?.id ?? null,
-      voice: voiceRef.current?.bytes ?? null,
+      voice: soundKind === 'voice' ? voiceRef.current?.bytes ?? null : null,
       video: videoRef.current?.bytes ?? null,
       freeze,
       still,
@@ -1534,7 +1568,7 @@ export function Create({
           {/* Photos come first, as in the app: they are the postcard; words are optional. */}
           <section className="draft-section photo-draft" aria-busy={photoIntakePending}>
             <h2>{t('createPhotosTitle')}</h2>
-            <p className="field-hint">{t('photoCount')} · {photos.photos().length} / {PHOTO_COUNT_MAX}</p>
+            <p className="field-hint">{photoCountLabel(t, photos.photos().length, video !== null, PHOTO_COUNT_MAX)}</p>
             {photos.photos().length > 0 ? <ul className="photo-grid">
               {photos.photos().map((photo) => (
                 <li key={photo.id} className={photo.id === video?.posterId ? 'is-video' : undefined}>
@@ -1643,7 +1677,7 @@ export function Create({
               ))}
             </div>
             <div role="tabpanel" id="sound-panel-voice" aria-labelledby="sound-tab-voice" hidden={soundTab !== 'voice'}>
-              <VoiceDraft voice={voice} onVoice={setVoice} songChosen={selectedMusic !== null} disabled={sendPhase !== 'idle'} onActive={setVoiceActive} t={t} />
+              <VoiceDraft voice={voice} onVoice={setVoice} songChosen={draftMusic !== null} disabled={sendPhase !== 'idle'} onActive={setVoiceActive} t={t} />
             </div>
             <div role="tabpanel" id="sound-panel-song" aria-labelledby="sound-tab-song" hidden={soundTab !== 'song'}>
             <label className="handle-form">
@@ -1657,9 +1691,9 @@ export function Create({
                 onChange={(event) => onMusicInput(event.target.value)}
               />
             </label>
-            {selectedMusic ? (
+            {draftMusic ? (
               <div>
-                <p>{musicLine(selectedMusic)}</p>
+                <p>{musicLine(draftMusic)}</p>
                 {selectedCover === null ? <p className="field-hint">{t('musicTextOnly')}</p> : null}
                 <button type="button" onClick={() => { invalidateSend(); music.remove(); setStamp((value) => value + 1) }}>{t('musicRemove')}</button>
               </div>
@@ -1672,7 +1706,7 @@ export function Create({
                     onClick={() => {
                       invalidateSend()
                       music.select(hit.id)
-                      setVoiceState(null)
+                      setSoundChoice('song')
                       setStamp((value) => value + 1)
                       onNotice('errorRegion')
                     }}

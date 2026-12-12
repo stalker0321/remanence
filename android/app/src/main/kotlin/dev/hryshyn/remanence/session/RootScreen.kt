@@ -208,6 +208,7 @@ private fun RootSurface(
                         face = face,
                         backdropColor = MaterialTheme.colorScheme.background,
                         modifier = modifier.fillMaxSize(),
+                        seed = destination.grantId,
                     ) {
                         capsuleContent(destination.grantId)
                     }

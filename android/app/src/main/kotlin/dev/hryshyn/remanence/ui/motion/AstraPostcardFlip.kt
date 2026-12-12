@@ -46,7 +46,9 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import dev.hryshyn.remanence.capture.CapturedPostcard
+import dev.hryshyn.remanence.ui.scan.drawPostcardEdge
 import dev.hryshyn.remanence.ui.scan.drawPostcardFace
+import dev.hryshyn.remanence.ui.scan.drawPostcardSheen
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlin.math.min
@@ -67,13 +69,17 @@ fun AstraPostcardFlip(
     face: CapturedPostcard,
     backdropColor: Color,
     modifier: Modifier = Modifier,
+    /** Picks the reveal choreography deterministically (e.g. the capsule id). */
+    seed: String? = null,
+    reducedMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val style = remember(seed) { PostcardRevealStyle.forSeed(seed) }
     val clock = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val haptics = rememberOpeningHaptics()
     LaunchedEffect(Unit) {
-        clock.animateTo(1f, tween(FLIP_TOTAL_MS, easing = LinearEasing))
+        clock.animateTo(1f, tween(style.durationMs, easing = LinearEasing))
     }
     LaunchedEffect(Unit) {
         // A skip jumps straight to the last stage, so only the landing plays.
@@ -93,6 +99,7 @@ fun AstraPostcardFlip(
     val facePaint = remember { Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG) }
     val faceMatrix = remember { Matrix() }
     val shadowPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFF4F1EA.toInt() } }
+    val paperBackPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFAFAF8.toInt() } }
 
     Box(
         modifier
@@ -108,17 +115,19 @@ fun AstraPostcardFlip(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val frame = flipFrame(clock.value, front, origin, size)
+                    val frame = flipFrame(clock.value, front, origin, size, style, reducedMotion)
+                    val pose = frame.pose
                     val scale = frame.coverScale(size)
-                    val showingBack = frame.angle >= 90f
-                    alpha = if (showingBack) 1f else 0f
-                    scaleX = scale
-                    scaleY = scale
-                    translationX = frame.rect.center.x - size.width / 2f
-                    translationY = frame.rect.center.y - size.height / 2f
-                    rotationY = if (showingBack) frame.angle - 180f else 0f
+                    alpha = pose.backAlpha
+                    scaleX = scale * pose.scale
+                    scaleY = scale * pose.scale
+                    translationX = frame.rect.center.x - size.width / 2f + pose.translationX * frame.rect.width
+                    translationY = frame.rect.center.y - size.height / 2f + pose.translationY * frame.rect.height
+                    rotationX = pose.rotationX
+                    rotationY = pose.rotationY
+                    rotationZ = pose.rotationZ
                     cameraDistance = CAMERA_DISTANCE * density
-                    transformOrigin = TransformOrigin.Center
+                    transformOrigin = TransformOrigin(0.5f, 0.5f + (pose.pivotY - 0.5f) * frame.rect.height / scale / size.height)
                     shape = WindowShape(frame.rect.width / scale, frame.rect.height / scale, frame.cornerPx / scale)
                     clip = frame.expand < 1f
                     renderEffect = developEffect(frame.develop)
@@ -131,28 +140,40 @@ fun AstraPostcardFlip(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val frame = flipFrame(clock.value, front, origin, size)
-                    alpha = if (frame.angle < 90f) 1f else 0f
-                    translationX = frame.rect.center.x - size.width / 2f
-                    translationY = frame.rect.center.y - size.height / 2f
-                    rotationY = frame.angle
+                    val frame = flipFrame(clock.value, front, origin, size, style, reducedMotion)
+                    val pose = frame.pose
+                    alpha = 1f - pose.backAlpha
+                    scaleX = pose.scale
+                    scaleY = pose.scale
+                    translationX = frame.rect.center.x - size.width / 2f + pose.translationX * frame.rect.width
+                    translationY = frame.rect.center.y - size.height / 2f + pose.translationY * frame.rect.height
+                    rotationX = pose.rotationX
+                    rotationY = pose.rotationY
+                    rotationZ = pose.rotationZ
                     cameraDistance = CAMERA_DISTANCE * density
+                    transformOrigin = TransformOrigin(0.5f, 0.5f + (pose.pivotY - 0.5f) * frame.rect.height / size.height)
                 }
                 .drawBehind {
-                    val frame = flipFrame(clock.value, front, origin, size)
-                    if (frame.angle >= 90f) return@drawBehind
+                    val frame = flipFrame(clock.value, front, origin, size, style, reducedMotion)
+                    if (frame.pose.backAlpha >= 1f) return@drawBehind
                     val w = frame.rect.width
                     val h = frame.rect.height
                     val left = (size.width - w) / 2f
                     val top = (size.height - h) / 2f
                     drawIntoCanvas { canvas ->
                         val native = canvas.nativeCanvas
-                        val lift = frame.lift
-                        shadowPaint.setShadowLayer((10f + 18f * lift) * density, 0f, (4f + 10f * lift) * density, 0x55000000)
+                        val lift = maxOf(frame.lift, frame.pose.lift)
+                        shadowPaint.setShadowLayer((10f + 22f * lift) * density, 0f, (4f + 12f * lift) * density, 0x55000000)
                         native.drawRect(left, top, left + w, top + h, shadowPaint)
                         native.save()
                         native.translate(left, top)
-                        drawPostcardFace(native, Size(w, h), face, faceMatrix, facePaint)
+                        if (frame.pose.showingPaperBack) {
+                            native.drawRect(0f, 0f, w, h, paperBackPaint)
+                        } else {
+                            drawPostcardFace(native, Size(w, h), face, faceMatrix, facePaint)
+                        }
+                        drawPostcardEdge(native, Size(w, h), density)
+                        drawPostcardSheen(native, Size(w, h), frame.pose.sheen)
                         native.restore()
                     }
                 }
@@ -183,6 +204,7 @@ internal data class FlipFrame(
     val expand: Float,
     val develop: Float,
     val cornerPx: Float,
+    val pose: RevealPose = RevealPose.Rest,
 ) {
     /** Uniform scale that makes the full-size capsule cover [rect]. */
     fun coverScale(full: Size): Float =
@@ -200,7 +222,14 @@ internal fun openingHapticStage(t: Float): Int {
     }
 }
 
-internal fun flipFrame(t: Float, front: OpeningRect, origin: Rect?, size: Size): FlipFrame {
+internal fun flipFrame(
+    t: Float,
+    front: OpeningRect,
+    origin: Rect?,
+    size: Size,
+    style: PostcardRevealStyle = PostcardRevealStyle.MAGNETIC_TURN,
+    reducedMotion: Boolean = false,
+): FlipFrame {
     val ox = origin?.left ?: 0f
     val oy = origin?.top ?: 0f
     val start = Rect(front.left - ox, front.top - oy, front.right - ox, front.bottom - oy)
@@ -234,6 +263,9 @@ internal fun flipFrame(t: Float, front: OpeningRect, origin: Rect?, size: Size):
         expand = expand,
         develop = develop,
         cornerPx = CARD_CORNER_PX * (1f - expand),
+        // The pose fades out as the capsule opens to the full screen.
+        pose = PostcardRevealChoreography.pose(style, phase(t, 0f, POSE_END), reducedMotion)
+            .damped(1f - expand),
     )
 }
 
@@ -282,6 +314,7 @@ private class WindowShape(val width: Float, val height: Float, val radius: Float
 
 internal const val FLIP_TOTAL_MS = 2000
 private const val LIFT_END = 0.10f
+private const val POSE_END = 0.80f
 private const val FLIP_START = 0.06f
 private const val FLIP_END = 0.46f
 internal const val EXPAND_END = 0.70f

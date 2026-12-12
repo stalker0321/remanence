@@ -113,6 +113,11 @@ internal class PostcardPainter {
     private val photoPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val cardPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFF4F1EA.toInt() }
+    private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        color = CARDSTOCK_EDGE
+        strokeJoin = Paint.Join.MITER
+    }
     private val path = Path()
     private val src = FloatArray(8)
     private val dst = FloatArray(8)
@@ -161,6 +166,11 @@ internal class PostcardPainter {
         canvas.clipPath(path)
         canvas.drawBitmap(photo, matrix, cardPaint)
         canvas.restore()
+        if (lift > 0f) {
+            edgePaint.strokeWidth = 2f * density
+            edgePaint.alpha = (255 * lift).toInt()
+            canvas.drawPath(path, edgePaint)
+        }
     }
 
     /** Target corners in the photographed corner order (TL, TR, BR, BL). */
@@ -183,6 +193,36 @@ fun drawPostcardFace(canvas: android.graphics.Canvas, size: Size, postcard: Capt
     canvas.clipRect(0f, 0f, size.width, size.height)
     canvas.drawBitmap(photo, painter, paint)
     canvas.restore()
+}
+
+/** Warm cardstock colour of the physical card's cut edge. */
+internal const val CARDSTOCK_EDGE = 0xFFFBF8F1.toInt()
+
+private val edgeStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    style = Paint.Style.STROKE
+    color = CARDSTOCK_EDGE
+}
+private val sheenPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+/** Crisp 2 dp cardstock border, inset so it stays inside [size]. */
+fun drawPostcardEdge(canvas: android.graphics.Canvas, size: Size, density: Float) {
+    val stroke = 2f * density
+    edgeStroke.strokeWidth = stroke
+    canvas.drawRect(stroke / 2f, stroke / 2f, size.width - stroke / 2f, size.height - stroke / 2f, edgeStroke)
+}
+
+/** Diagonal specular band at [position] 0..1 across the card; none at 0. */
+fun drawPostcardSheen(canvas: android.graphics.Canvas, size: Size, position: Float) {
+    if (position <= 0f) return
+    val span = size.width + size.height
+    val center = -0.25f * span + 1.5f * span * position
+    val half = 0.18f * span
+    sheenPaint.shader = android.graphics.LinearGradient(
+        center - half, center - half, center + half, center + half,
+        intArrayOf(0x00FFFFFF, 0x38FFFFFF, 0x00FFFFFF), floatArrayOf(0f, 0.5f, 1f),
+        android.graphics.Shader.TileMode.CLAMP,
+    )
+    canvas.drawRect(0f, 0f, size.width, size.height, sheenPaint)
 }
 
 private val STAGE_HEIGHT = 300.dp

@@ -460,6 +460,10 @@ class CreateSmallViewportTest {
         // brittle across separate scroll positions). This fixture has no
         // session owner, so Next is displayed but not traversed here;
         // traversal is covered by CreateComposeFlowTest and the happy path.
+        // The sound row opens the panel; the song picker is the second tab.
+        composeRule.scrollToTag("create_sound_row")
+        composeRule.onNodeWithTag("create_sound_row").performClick()
+        composeRule.onNodeWithTag("create_sound_song").performClick()
         composeRule.scrollToTag("music_section")
         composeRule.onNodeWithTag("music_section").assertIsDisplayed()
         composeRule.scrollToTag("create_next")

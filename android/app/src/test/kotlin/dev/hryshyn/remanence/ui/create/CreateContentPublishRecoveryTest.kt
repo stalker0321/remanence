@@ -432,7 +432,7 @@ class CreateContentPublishRecoveryTest {
         composeRule.runOnIdle { vm.onPhotosPicked(listOf("a", "b")) }
         composeRule.onNodeWithTag("create_selection_count").assertIsDisplayed()
         composeRule.runOnIdle {
-            assertEquals("3 to 5 photos · 2", countText())
+            assertEquals("2 photos · 2 of 5", countText())
             assertFalse(vm.photoSelection.canProceed)
         }
         composeRule.scrollToTag("create_next")
@@ -440,7 +440,7 @@ class CreateContentPublishRecoveryTest {
 
         composeRule.runOnIdle { vm.onPhotosPicked(listOf("a", "b", "c")) }
         composeRule.runOnIdle {
-            assertEquals("3 to 5 photos · 3", countText())
+            assertEquals("3 photos · 3 of 5", countText())
             assertTrue(vm.photoSelection.canProceed)
         }
         composeRule.onNodeWithTag("create_next").assertIsEnabled()
@@ -449,7 +449,7 @@ class CreateContentPublishRecoveryTest {
         composeRule.runOnIdle { vm.onPhotosPicked(listOf("1", "2", "3", "4", "5", "6")) }
         composeRule.runOnIdle {
             assertEquals(5, vm.photoSelection.selectedIds.size)
-            assertEquals("3 to 5 photos · 5", countText())
+            assertEquals("5 photos · 5 of 5", countText())
         }
     }
 

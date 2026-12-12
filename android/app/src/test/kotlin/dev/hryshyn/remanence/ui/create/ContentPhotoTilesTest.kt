@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -279,13 +280,13 @@ class ContentPhotoTilesTest {
         // view (throws if absent) to prove all four tiles + checks + images.
         repeat(4) { index ->
             composeRule.onNodeWithTag("create_photo_tile_$index").performScrollTo()
-            composeRule.onNodeWithTag("create_photo_tile_check_$index", useUnmergedTree = true).assertIsDisplayed()
+            composeRule.onNodeWithTag("create_photo_remove_$index", useUnmergedTree = true).assertIsDisplayed()
             composeRule.onNodeWithTag("create_photo_tile_image_$index", useUnmergedTree = true).assertIsDisplayed()
         }
         composeRule.onNodeWithTag("create_photo_tile_0").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("create_selection_count")
             .assertIsDisplayed()
-            .assertTextContains("3 to 5 photos · 4")
+            .assertTextContains("4 photos · 4 of 5")
     }
 
     @Test
@@ -302,36 +303,33 @@ class ContentPhotoTilesTest {
         composeRule.waitForIdle()
         repeat(3) { index ->
             composeRule.onNodeWithTag("create_photo_tile_$index").performScrollTo()
-            composeRule.onNodeWithTag("create_photo_tile_check_$index", useUnmergedTree = true).assertIsDisplayed()
+            composeRule.onNodeWithTag("create_photo_remove_$index", useUnmergedTree = true).assertIsDisplayed()
             composeRule.onNodeWithTag("create_photo_tile_pending_$index", useUnmergedTree = true).assertDoesNotExist()
             composeRule.onNodeWithTag("create_photo_tile_failed_$index", useUnmergedTree = true).assertIsDisplayed()
         }
         composeRule.onNodeWithTag("create_selection_count")
-            .assertTextContains("3 to 5 photos · 3")
+            .assertTextContains("3 photos · 3 of 5")
     }
 
     @Test
-    fun tileTogglesInclusionWithoutLosingInventoryOrThumbnailsAndKeepsThreePhotoGate() {
+    fun tileRemoveDropsOnlyThatPhotoAndKeepsTheThreePhotoGate() {
         val vm = newViewModel()
-        val ids = listOf("content://a", "content://b", "content://c")
+        val ids = listOf("content://a", "content://b", "content://c", "content://d")
         driveToContent(vm, ids)
-        val thumbnails = vm.pickedThumbnails.value
         composeRule.setContent { MaterialTheme { CreateScreen(vm, requestPermissionOnAttach = false) } }
+        // Tapping a photo never changes the selection by accident.
         composeRule.onNodeWithTag("create_photo_tile_0").performScrollTo().performClick()
         composeRule.waitForIdle()
-        assertEquals(ids.drop(1), vm.photoSelection.selectedIds)
-        assertEquals(ids, vm.pickedPhotoIds.value)
-        assertEquals(thumbnails, vm.pickedThumbnails.value)
-        composeRule.onNodeWithTag("create_photo_tile_0").assertIsDisplayed()
-        composeRule.onNodeWithTag("create_photo_tile_check_0", useUnmergedTree = true).assertDoesNotExist()
-        composeRule.onNodeWithTag("create_next").assertIsNotEnabled()
-        composeRule.onNodeWithTag("create_photo_tile_0").performClick()
+        assertEquals(ids, vm.photoSelection.selectedIds)
+        composeRule.onNodeWithTag("create_photo_remove_0", useUnmergedTree = true).performScrollTo().performClick()
         composeRule.waitForIdle()
-        assertTrue(vm.photoSelection.canProceed)
-        assertEquals(ids.toSet(), vm.photoSelection.selectedIds.toSet())
-        composeRule.onNodeWithTag("create_photo_tile_check_0", useUnmergedTree = true).assertExists()
-        vm.endSession()
-        assertTrue(vm.pickedPhotoIds.value.isEmpty())
+        assertEquals(ids.drop(1), vm.photoSelection.selectedIds)
+        assertEquals(ids.drop(1), vm.pickedPhotoIds.value)
+        composeRule.onNodeWithTag("create_next").assertIsEnabled()
+        composeRule.onNodeWithTag("create_photo_remove_0", useUnmergedTree = true).performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("create_next").assertIsNotEnabled()
+        assertEquals(2, vm.photoSelection.selectedIds.size)
     }
 
     @Test

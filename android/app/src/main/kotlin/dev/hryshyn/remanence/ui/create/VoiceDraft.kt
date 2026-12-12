@@ -63,8 +63,8 @@ internal fun SoundTabs(voiceTab: Boolean, onVoiceTab: (Boolean) -> Unit) {
         Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(10.dp)).background(HoldColors.Field).padding(2.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        SoundTab(stringResource(R.string.create_sound_song), !voiceTab, "create_sound_song") { onVoiceTab(false) }
         SoundTab(stringResource(R.string.create_sound_voice), voiceTab, "create_sound_voice") { onVoiceTab(true) }
+        SoundTab(stringResource(R.string.create_sound_song), !voiceTab, "create_sound_song") { onVoiceTab(false) }
     }
 }
 

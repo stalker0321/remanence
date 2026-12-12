@@ -433,26 +433,69 @@ class CreateViewModel(
 
     private var musicArtworkEpoch = 0
 
-    fun setMusicSelection(hit: dev.hryshyn.remanence.core.data.network.MusicTrackHit?) {
-        val previous = _musicSelection.value
-        if (previous == hit) return
-        val previousTrack = collageChooserTrackFor(previous)
-        val nextTrack = collageChooserTrackFor(hit)
-        // One sound per card: a song drops the recorded voice note.
-        if (hit != null) dropVoiceNote()
-        _musicSelection.value = hit
-        if (previousTrack != nextTrack || _musicArtwork.value != null) {
+    /** Which sound is on the postcard (and sealed). The other draft, if any, stays in memory. */
+    enum class SoundKind { NONE, VOICE, SONG }
+
+    /** Non-destructive drafts: both may exist while editing; only [activeSoundKind] is sealed. */
+    private val _songDraft =
+        MutableStateFlow<dev.hryshyn.remanence.core.data.network.MusicTrackHit?>(null)
+    val songDraft: StateFlow<dev.hryshyn.remanence.core.data.network.MusicTrackHit?> = _songDraft.asStateFlow()
+
+    private val _voiceDraft = MutableStateFlow<RecordedVoice?>(null)
+    val voiceDraft: StateFlow<RecordedVoice?> = _voiceDraft.asStateFlow()
+
+    private val _activeSoundKind = MutableStateFlow(SoundKind.NONE)
+    val activeSoundKind: StateFlow<SoundKind> = _activeSoundKind.asStateFlow()
+
+    /**
+     * Re-derives the active views ([_musicSelection], [_voiceNote]) from the
+     * drafts and [kind]. A kind without a draft falls back to NONE. Layout
+     * state is dropped only when the active sound actually changed.
+     */
+    private fun applyActiveSound(kind: SoundKind) {
+        val song = _songDraft.value
+        val voice = _voiceDraft.value
+        val effective = when {
+            kind == SoundKind.SONG && song != null -> SoundKind.SONG
+            kind == SoundKind.VOICE && voice != null -> SoundKind.VOICE
+            else -> SoundKind.NONE
+        }
+        _activeSoundKind.value = effective
+        val newSong = if (effective == SoundKind.SONG) song else null
+        val newVoice = if (effective == SoundKind.VOICE) voice else null
+        val previousSong = _musicSelection.value
+        val previousVoice = _voiceNote.value
+        val songChanged = previousSong != newSong
+        val voiceChanged = previousVoice !== newVoice
+        if (!songChanged && !voiceChanged) return
+        val previousTrack = collageChooserTrackFor(previousSong)
+        val nextTrack = collageChooserTrackFor(newSong)
+        val artworkWasSet = _musicArtwork.value != null
+        _musicSelection.value = newSong
+        _voiceNote.value = newVoice
+        if (voiceChanged || previousTrack != nextTrack || artworkWasSet) {
             collageChoices.clear()
             frozenCollageSelection = null
             frozenDrawableInputs = null
-            // Music changes the chooser input: drop per-photo corrections too.
+            // Sound changes the chooser input: drop per-photo corrections too.
             clearCropState()
         }
-        startMusicArtworkResolution(hit)
+        if (songChanged) startMusicArtworkResolution(newSong)
     }
 
+    /** Picking a song makes it the active sound; a recorded voice draft is kept. */
+    fun setMusicSelection(hit: dev.hryshyn.remanence.core.data.network.MusicTrackHit?) {
+        _songDraft.value = hit
+        applyActiveSound(
+            if (hit != null) SoundKind.SONG else _activeSoundKind.value,
+        )
+    }
+
+    /** Explicit delete of the song draft. The voice draft is untouched. */
     fun clearMusicSelection() {
+        _songDraft.value = null
         _musicSelection.value = null
+        if (_activeSoundKind.value == SoundKind.SONG) _activeSoundKind.value = SoundKind.NONE
         collageChoices.clear()
         frozenCollageSelection = null
         frozenDrawableInputs = null
@@ -461,30 +504,52 @@ class CreateViewModel(
     }
 
     /**
-     * ADR-021: the recorded voice note, in memory only. It takes the song's
-     * place in the band, so recording one drops the song, and like a song it
-     * changes the layouts: the offered and frozen sheets are dropped.
+     * Switching tabs: activates an existing draft without deleting anything.
+     * A kind without a draft changes nothing (opening an empty tab never
+     * silences the sound already on the card); NONE mutes without deleting.
+     */
+    fun setActiveSound(kind: SoundKind) {
+        val available = when (kind) {
+            SoundKind.SONG -> _songDraft.value != null
+            SoundKind.VOICE -> _voiceDraft.value != null
+            SoundKind.NONE -> true
+        }
+        if (available) applyActiveSound(kind)
+    }
+
+    /**
+     * ADR-021: the recorded voice note, in memory only. [voiceNote] is the
+     * ACTIVE voice (null while a song or nothing is active); the draft itself
+     * lives in [voiceDraft] until explicitly deleted.
      */
     private val _voiceNote = MutableStateFlow<RecordedVoice?>(null)
     val voiceNote: StateFlow<RecordedVoice?> = _voiceNote.asStateFlow()
 
+    /** A new recording becomes the active sound; the song draft is kept. Null deletes the voice draft. */
     fun setVoiceNote(voice: RecordedVoice?) {
-        if (_voiceNote.value === voice) return
-        _voiceNote.value?.wipe()
-        _voiceNote.value = voice
-        if (voice != null && _musicSelection.value != null) {
-            _musicSelection.value = null
-            startMusicArtworkResolution(null)
+        val previous = _voiceDraft.value
+        if (previous !== voice) {
+            if (_voiceNote.value === previous) _voiceNote.value = null
+            previous?.wipe()
+            _voiceDraft.value = voice
+            if (voice == null && _activeSoundKind.value == SoundKind.VOICE) _activeSoundKind.value = SoundKind.NONE
+            // The old active view is gone: force the re-derivation below to see a change.
+            _voiceNote.value = null
+            collageChoices.clear()
+            frozenCollageSelection = null
+            frozenDrawableInputs = null
+            clearCropState()
         }
-        collageChoices.clear()
-        frozenCollageSelection = null
-        frozenDrawableInputs = null
-        clearCropState()
+        applyActiveSound(if (voice != null) SoundKind.VOICE else _activeSoundKind.value)
     }
 
-    private fun dropVoiceNote() {
-        _voiceNote.value?.wipe()
+    private fun dropAllSound() {
+        _voiceDraft.value?.wipe()
+        _voiceDraft.value = null
         _voiceNote.value = null
+        _songDraft.value = null
+        _musicSelection.value = null
+        _activeSoundKind.value = SoundKind.NONE
     }
 
     /**
@@ -1592,9 +1657,8 @@ class CreateViewModel(
         // Photo/note edits intentionally do NOT clear it: music is
         // independent of photos/note, and clearing on keystrokes would
         // destroy the selection with zero safety benefit.
-        _musicSelection.value = null
+        dropAllSound()
         startMusicArtworkResolution(null)
-        dropVoiceNote()
         dropVideoSquare()
         clearCropState()
         frontAttempt.reset()
@@ -1984,6 +2048,37 @@ class CreateViewModel(
         }
         refreshPickedThumbnails()
         refreshGeneratorPreview()
+    }
+
+    /** Photos plus the video square's frame: what fills the card's five media slots. */
+    val mediaCount: Int
+        get() = _pickedPhotoIds.value.size
+
+    /** Slots a photo picker may still fill (0 when the card is full). */
+    val remainingMediaSlots: Int
+        get() = (PhotoSelectionState.MAX_PHOTOS - _pickedPhotoIds.value.size).coerceAtLeast(0)
+
+    /**
+     * The tray's "+ Photo": appends new photos to the existing ones, capped to
+     * the remaining slots, never replacing what is already picked.
+     */
+    fun addPickedPhotos(ids: List<String>) {
+        if (ids.isEmpty()) return
+        val poster = _videoSquare.value?.posterPickerId
+        val existing = _pickedPhotoIds.value.filter { it != poster }
+        val fresh = ids.distinct().filter { it !in existing && it != poster }.take(remainingMediaSlots)
+        if (fresh.isEmpty()) return
+        onPhotosPicked(existing + fresh)
+    }
+
+    /** The tray's explicit remove on a photo thumbnail. The video frame goes only via [setVideoSquare]. */
+    fun removePickedPhoto(id: String) {
+        if (!requireStep(Step.CONTENT, "photo removal")) return
+        if (id !in _pickedPhotoIds.value) return
+        if (id == _videoSquare.value?.posterPickerId) return
+        _pickedPhotoIds.value = _pickedPhotoIds.value - id
+        if (id in photoSelection.selectedIds) photoSelection.remove(id)
+        refreshPickedThumbnails()
     }
 
     fun togglePickedPhoto(id: String) {
@@ -3434,9 +3529,8 @@ class CreateViewModel(
         noteEditor.reset()
         // S2b-sender: leaving the surface drops the picker selection
         // with every other content state (see beginSession for the rationale).
-        _musicSelection.value = null
+        dropAllSound()
         startMusicArtworkResolution(null)
-        dropVoiceNote()
         dropVideoSquare()
         frontAttempt.reset()
         frontFingerprintId = null

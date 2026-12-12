@@ -24,6 +24,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.border
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
@@ -573,26 +575,33 @@ private fun ContentStepContent(
 ) {
     val selectedIds = viewModel.photoSelection.selectedIds
     val pickedIds by viewModel.pickedPhotoIds.collectAsStateWithLifecycle()
-    val pickerLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia(PhotoSelectionState.MAX_PHOTOS),
-    ) { uris -> viewModel.onPhotosPicked(uris.map { it.toString() }) }
-    val pickPhotos = { pickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    val video by viewModel.videoSquare.collectAsStateWithLifecycle()
+    // The card holds five media slots, the video's frame included: the picker may only fill what is left.
+    val remaining = (PhotoSelectionState.MAX_PHOTOS - pickedIds.size).coerceAtLeast(0)
+    val multiPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia(maxOf(2, remaining)),
+    ) { uris -> viewModel.addPickedPhotos(uris.map { it.toString() }) }
+    val singlePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> if (uri != null) viewModel.addPickedPhotos(listOf(uri.toString())) }
+    val pickPhotos = {
+        val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+        if (remaining <= 1) singlePicker.launch(request) else multiPicker.launch(request)
+    }
     val recipient by viewModel.confirmedRecipient.collectAsStateWithLifecycle()
     val thumbnails by viewModel.pickedThumbnails.collectAsStateWithLifecycle()
-    val selection by viewModel.musicSelection.collectAsStateWithLifecycle()
+    val songDraft by viewModel.songDraft.collectAsStateWithLifecycle()
+    val voiceDraft by viewModel.voiceDraft.collectAsStateWithLifecycle()
+    val activeSound by viewModel.activeSoundKind.collectAsStateWithLifecycle()
     val artwork by viewModel.musicArtworkBitmap.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val repository = remember(context) {
         (context.applicationContext as RemanenceApplication).container.apiStack.musicSearchRepository
     }
-    val video by viewModel.videoSquare.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
-        recipient?.let { PersonChip(it.handle.toDisplayString()) }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
             .testTag("create_content_scroll")) {
-            Text(stringResource(R.string.create_for_one_person), color = HoldColors.Muted,
-                style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(16.dp))
+            recipient?.let { PersonChip(it.handle.toDisplayString()) }
             Text(stringResource(R.string.hold_content_title), style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.testTag("create_step_label"))
             Spacer(Modifier.height(16.dp))
@@ -601,72 +610,103 @@ private fun ContentStepContent(
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(bottom = 16.dp).testTag("create_error"))
             }
-            Text(stringResource(R.string.create_choose_photographs), color = HoldColors.Muted,
-                style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(14.dp))
-            val hasPhotos = pickedIds.any { it != video?.posterPickerId }
             var previewVideo by remember { mutableStateOf(false) }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.create_photographs_count, selectedIds.size),
+            // One calm card: media tray, sound row, letter row.
+            Column(Modifier.fillMaxWidth().testTag("create_content_card")
+                .background(HoldColors.Paper, RoundedCornerShape(20.dp))
+                .border(1.dp, HoldColors.Field, RoundedCornerShape(20.dp))
+                .padding(16.dp)) {
+                val photos = pickedIds.count { it != video?.posterPickerId }
+                Text(mediaCounterText(photos, video != null, pickedIds.size),
                     style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
-                    modifier = Modifier.weight(1f).testTag("create_selection_count"))
-                if (hasPhotos) {
-                    TextButton(onClick = pickPhotos, enabled = !preparing, modifier = Modifier.testTag("create_pick_photos")) {
-                        Text(stringResource(R.string.create_change_photographs),
-                            style = MaterialTheme.typography.bodySmall)
+                    modifier = Modifier.padding(bottom = 10.dp).testTag("create_selection_count"))
+                if (pickedIds.isNotEmpty()) {
+                    PickedPhotoTiles(pickedIds, thumbnails, selectedIds.toSet(),
+                        onToggle = null, enabled = !preparing,
+                        videoId = video?.posterPickerId,
+                        videoLengthLabel = video?.let { dev.hryshyn.remanence.ui.collage.SongBand.voiceLength(it.durationMs) },
+                        onVideoClick = if (video != null) { { previewVideo = true } } else null,
+                        onRemove = { id ->
+                            if (id == video?.posterPickerId) viewModel.setVideoSquare(null)
+                            else viewModel.removePickedPhoto(id)
+                        })
+                    Spacer(Modifier.height(10.dp))
+                }
+                // ADR-021: the video square takes one photo's place; its first frame joins the photos.
+                VideoDraft(video, onVideo = viewModel::setVideoSquare,
+                    photosFull = remaining == 0,
+                    enabled = !preparing,
+                    previewRequested = previewVideo,
+                    onPreviewDismissed = { previewVideo = false },
+                    leading = {
+                        OutlinedButton(onClick = pickPhotos, enabled = !preparing && remaining > 0,
+                            modifier = Modifier.weight(1f).testTag("create_pick_photos")) {
+                            Text(stringResource(R.string.content_add_photo))
+                        }
+                    })
+                CardDivider()
+                // ADR-021: one active sound per card; the other draft waits in memory.
+                var soundOpen by rememberSaveable { mutableStateOf(false) }
+                SoundRow(
+                    active = activeSound, song = songDraft, voice = voiceDraft, enabled = !preparing,
+                    onClick = { soundOpen = !soundOpen },
+                    onClear = {
+                        if (activeSound == CreateViewModel.SoundKind.SONG) viewModel.clearMusicSelection()
+                        else viewModel.setVoiceNote(null)
+                    },
+                )
+                if (soundOpen) {
+                    var voiceTab by rememberSaveable { mutableStateOf(activeSound == CreateViewModel.SoundKind.VOICE) }
+                    SoundTabs(voiceTab, onVoiceTab = {
+                        voiceTab = it
+                        viewModel.setActiveSound(if (it) CreateViewModel.SoundKind.VOICE else CreateViewModel.SoundKind.SONG)
+                    })
+                    // A fixed minimum height: switching tabs never resizes the panel.
+                    Box(Modifier.fillMaxWidth().heightIn(min = 300.dp).testTag("create_sound_panel")) {
+                        if (voiceTab) {
+                            VoiceDraft(voiceDraft, onVoice = viewModel::setVoiceNote, songChosen = false,
+                                enabled = !preparing)
+                        } else {
+                            MusicPickerContent(
+                                search = repository::search, vmSelection = songDraft, selectedArtwork = artwork,
+                                onSelect = viewModel::setMusicSelection, onClearSelection = viewModel::clearMusicSelection,
+                            )
+                        }
+                    }
+                    androidx.compose.material3.TextButton(onClick = { soundOpen = false },
+                        modifier = Modifier.testTag("create_sound_done")) {
+                        Text(stringResource(R.string.content_sound_done))
                     }
                 }
-            }
-            if (pickedIds.isNotEmpty()) {
-                PickedPhotoTiles(pickedIds, thumbnails, selectedIds.toSet(),
-                    onToggle = viewModel::togglePickedPhoto, enabled = !preparing,
-                    videoId = video?.posterPickerId,
-                    onVideoClick = if (video != null) { { previewVideo = true } } else null)
-            }
-            if (!hasPhotos) {
-                if (pickedIds.isNotEmpty()) Spacer(Modifier.height(10.dp))
-                Button(onClick = pickPhotos, enabled = !preparing, modifier = Modifier.fillMaxWidth().testTag("create_pick_photos")) {
-                    Text(stringResource(R.string.hold_choose_photos))
+                CardDivider()
+                val note = viewModel.noteEditor
+                var noteFocused by remember { mutableStateOf(false) }
+                val expanded = noteFocused || note.text.isNotEmpty()
+                OutlinedTextField(
+                    value = note.text,
+                    onValueChange = note::onChange,
+                    label = { Text(stringResource(R.string.content_letter_hint), style = MaterialTheme.typography.bodySmall) },
+                    textStyle = MaterialTheme.typography.bodySmall,
+                    minLines = if (expanded && dev.hryshyn.remanence.BuildConfig.REMANENCE_LETTER_ENABLED) 5 else if (expanded) 3 else 1,
+                    isError = note.limitReached || !note.canIncludeInCapsule,
+                    modifier = Modifier.fillMaxWidth().testTag("create_note_input")
+                        .onFocusChanged { noteFocused = it.isFocused },
+                )
+                if (note.text.isNotEmpty()) {
+                    Text("${note.text.length}", style = MaterialTheme.typography.labelSmall, color = HoldColors.Muted,
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("create_note_count"),
+                        textAlign = TextAlign.End)
+                }
+                if (note.limitReached || !note.canIncludeInCapsule) {
+                    Text(stringResource(R.string.create_note_too_long), color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.testTag("create_note_limit_error"))
+                }
+                if (viewModel.noteSides().letter != null) {
+                    Text(stringResource(R.string.create_letter_hint), color = HoldColors.Muted,
+                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("create_letter_hint"))
                 }
             }
-            // ADR-021: the video square takes one photo's place; its first frame joins the photos.
-            VideoDraft(video, onVideo = viewModel::setVideoSquare,
-                photosFull = selectedIds.size >= PhotoSelectionState.MAX_PHOTOS,
-                enabled = !preparing,
-                previewRequested = previewVideo,
-                onPreviewDismissed = { previewVideo = false })
-            Spacer(Modifier.height(18.dp))
-            OutlinedTextField(
-                value = viewModel.noteEditor.text,
-                onValueChange = viewModel.noteEditor::onChange,
-                label = { Text(stringResource(R.string.hold_note), style = MaterialTheme.typography.bodySmall) },
-                textStyle = MaterialTheme.typography.bodySmall,
-                minLines = if (dev.hryshyn.remanence.BuildConfig.REMANENCE_LETTER_ENABLED) 5 else 3,
-                isError = viewModel.noteEditor.limitReached || !viewModel.noteEditor.canIncludeInCapsule,
-                modifier = Modifier.fillMaxWidth().testTag("create_note_input"),
-            )
-            if (viewModel.noteEditor.limitReached || !viewModel.noteEditor.canIncludeInCapsule) {
-                Text(stringResource(R.string.create_note_too_long), color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.testTag("create_note_limit_error"))
-            }
-            if (viewModel.noteSides().letter != null) {
-                Text(stringResource(R.string.create_letter_hint), color = HoldColors.Muted,
-                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("create_letter_hint"))
-            }
             Spacer(Modifier.height(12.dp))
-            // ADR-021: one sound per card, a song or a recorded voice note.
-            val voice by viewModel.voiceNote.collectAsStateWithLifecycle()
-            var voiceTab by rememberSaveable { mutableStateOf(voice != null) }
-            SoundTabs(voiceTab, onVoiceTab = { voiceTab = it })
-            if (voiceTab) {
-                VoiceDraft(voice, onVoice = viewModel::setVoiceNote, songChosen = selection != null,
-                    enabled = !preparing)
-            } else {
-                MusicPickerContent(
-                    search = repository::search, vmSelection = selection, selectedArtwork = artwork,
-                    onSelect = viewModel::setMusicSelection, onClearSelection = viewModel::clearMusicSelection,
-                )
-            }
         }
         val preview by viewModel.generatorPreview.collectAsStateWithLifecycle()
         val notice = createPreviewNotice(preview)?.let { stringResource(it) }
@@ -681,11 +721,70 @@ private fun ContentStepContent(
         }
         Spacer(Modifier.height(if (notice != null) 8.dp else 16.dp))
         ForwardAction(
-            text = stringResource(if (preparing) R.string.create_preparing_expressions else R.string.create_continue),
+            text = stringResource(if (preparing) R.string.create_preparing_expressions else R.string.content_choose_design),
             tag = "create_next", onClick = onContinue,
             enabled = !preparing && viewModel.photoSelection.canProceed && viewModel.noteEditor.canIncludeInCapsule,
             busy = preparing,
         )
+    }
+}
+
+@Composable
+private fun CardDivider() {
+    Spacer(Modifier.height(12.dp))
+    Box(Modifier.fillMaxWidth().height(1.dp).background(HoldColors.Field))
+    Spacer(Modifier.height(12.dp))
+}
+
+/** "2 photos + video · 3 of 5": a quiet count of the card's media slots. */
+@Composable
+internal fun mediaCounterText(photos: Int, hasVideo: Boolean, slots: Int): String {
+    if (slots == 0) return stringResource(R.string.content_media_empty)
+    val parts = buildList {
+        if (photos > 0) add(androidx.compose.ui.res.pluralStringResource(R.plurals.content_media_photos, photos, photos))
+        if (hasVideo) add(stringResource(R.string.content_media_video))
+    }
+    return parts.joinToString(" + ") + " · " + stringResource(R.string.content_media_of, slots)
+}
+
+/** One calm row for the card's sound: add, or the active voice / song with a clear control. */
+@Composable
+private fun SoundRow(
+    active: CreateViewModel.SoundKind,
+    song: dev.hryshyn.remanence.core.data.network.MusicTrackHit?,
+    voice: RecordedVoice?,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    onClear: () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("create_sound_row")
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically) {
+        val (title, subtitle) = when {
+            active == CreateViewModel.SoundKind.VOICE && voice != null ->
+                stringResource(R.string.content_sound_voice,
+                    dev.hryshyn.remanence.ui.collage.SongBand.voiceLength(voice.durationMs)) to null
+            active == CreateViewModel.SoundKind.SONG && song != null -> song.title to song.artists.joinToString(", ").ifEmpty { null }
+            else -> stringResource(R.string.content_sound_add) to null
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium,
+                color = if (active == CreateViewModel.SoundKind.NONE) HoldColors.Muted else HoldColors.Ink,
+                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("create_sound_title"))
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall,
+                color = HoldColors.Muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("create_sound_subtitle"))
+        }
+        if (active != CreateViewModel.SoundKind.NONE) {
+            val clearLabel = stringResource(R.string.content_sound_clear)
+            androidx.compose.material3.TextButton(onClick = onClear, enabled = enabled,
+                modifier = Modifier.testTag("create_sound_clear").semantics { contentDescription = clearLabel }) {
+                Text("×", style = MaterialTheme.typography.titleLarge, color = HoldColors.Muted)
+            }
+        } else {
+            Text("+", style = MaterialTheme.typography.titleLarge, color = HoldColors.Muted)
+        }
     }
 }
 
@@ -705,6 +804,10 @@ internal fun PickedPhotoTiles(
     videoId: String? = null,
     /** Tapping the video tile opens preview rather than toggling/deleting it. */
     onVideoClick: (() -> Unit)? = null,
+    /** Tray mode: every tile gets an explicit remove control; tapping a photo does nothing. */
+    onRemove: ((String) -> Unit)? = null,
+    /** Duration badge on the video tile. */
+    videoLengthLabel: String? = null,
 ) {
     if (selectedIds.isEmpty()) return
     Column(Modifier.fillMaxWidth().testTag("create_photo_tiles"),
@@ -758,13 +861,43 @@ internal fun PickedPhotoTiles(
                                     viewfinder(androidx.compose.ui.graphics.Color.White)
                                 }
                             }
-                            Box(Modifier.align(Alignment.BottomEnd).padding(5.dp).size(20.dp)
-                                .background(if (included) HoldColors.Accent else HoldColors.Paper, RoundedCornerShape(50))
-                                .border(1.5.dp, HoldColors.Accent, RoundedCornerShape(50))
-                                .testTag("create_photo_tile_indicator_$index"),
-                                contentAlignment = Alignment.Center) {
-                                if (included) Text("✓", color = HoldColors.OnAccent, style = MaterialTheme.typography.labelSmall,
-                                    modifier = Modifier.testTag("create_photo_tile_check_$index"))
+                            if (onRemove == null) {
+                                Box(Modifier.align(Alignment.BottomEnd).padding(5.dp).size(20.dp)
+                                    .background(if (included) HoldColors.Accent else HoldColors.Paper, RoundedCornerShape(50))
+                                    .border(1.5.dp, HoldColors.Accent, RoundedCornerShape(50))
+                                    .testTag("create_photo_tile_indicator_$index"),
+                                    contentAlignment = Alignment.Center) {
+                                    if (included) Text("✓", color = HoldColors.OnAccent, style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.testTag("create_photo_tile_check_$index"))
+                                }
+                            } else {
+                                val removeLabel = if (isVideoTile) stringResource(R.string.content_video_remove)
+                                else stringResource(R.string.content_photo_remove, index + 1)
+                                // Exactly the visible button: no 48dp touch-target growth, so a tap
+                                // near the middle of a tile can never delete the photo or the video.
+                                val exactTouch = object : androidx.compose.ui.platform.ViewConfiguration
+                                by androidx.compose.ui.platform.LocalViewConfiguration.current {
+                                    override val minimumTouchTargetSize: androidx.compose.ui.unit.DpSize
+                                        get() = androidx.compose.ui.unit.DpSize.Zero
+                                }
+                                androidx.compose.runtime.CompositionLocalProvider(
+                                    androidx.compose.ui.platform.LocalViewConfiguration provides exactTouch,
+                                ) {
+                                    Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(28.dp)
+                                        .background(HoldColors.Ink.copy(alpha = .62f), RoundedCornerShape(50))
+                                        .clickable(enabled = enabled, role = Role.Button) { onRemove(uri) }
+                                        .semantics { contentDescription = removeLabel }
+                                        .testTag("create_photo_remove_$index"),
+                                        contentAlignment = Alignment.Center) {
+                                        Text("×", color = HoldColors.Paper, style = MaterialTheme.typography.labelLarge)
+                                    }
+                                }
+                                if (isVideoTile && videoLengthLabel != null) {
+                                    Text(videoLengthLabel, color = androidx.compose.ui.graphics.Color.White,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.align(Alignment.BottomStart).padding(6.dp)
+                                            .testTag("create_video_length"))
+                                }
                             }
                         }
                     }

@@ -85,6 +85,8 @@ internal fun VideoDraft(
     enabled: Boolean,
     previewRequested: Boolean = false,
     onPreviewDismissed: () -> Unit = {},
+    /** Sits beside "+ video" in the tray's action row; hidden while the camera is open. */
+    leading: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
 ) {
     val context = LocalContext.current
     var shooting by remember { mutableStateOf(false) }
@@ -121,7 +123,7 @@ internal fun VideoDraft(
         )
     }
 
-    Column(Modifier.fillMaxWidth().padding(top = 12.dp).testTag("video_draft")) {
+    Column(Modifier.fillMaxWidth().testTag("video_draft")) {
         when {
             shooting -> VideoCamera(
                 onVideo = { taken ->
@@ -134,36 +136,22 @@ internal fun VideoDraft(
                 },
                 onCancel = { shooting = false },
             )
-            video != null -> FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-            ) {
-                Text(
-                    SongBand.voiceLength(video.durationMs),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = HoldColors.Ink,
-                    modifier = Modifier.align(Alignment.CenterVertically).testTag("video_length"),
-                )
-                OutlinedButton(onClick = { previewing = true }, enabled = enabled, modifier = Modifier.testTag("video_preview")) {
-                    Text(stringResource(R.string.video_preview))
+            // The tile in the media tray carries preview and explicit remove.
+            video != null -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { leading() }
+            else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                leading()
+                OutlinedButton(onClick = open, enabled = enabled && !photosFull,
+                    modifier = Modifier.weight(1f).testTag("video_record")) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(RecordRed))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.content_add_video))
                 }
-                OutlinedButton(onClick = open, enabled = enabled, modifier = Modifier.testTag("video_rerecord")) {
-                    Text(stringResource(R.string.video_rerecord))
-                }
-                TextButton(onClick = { onVideo(null) }, enabled = enabled, modifier = Modifier.testTag("video_delete")) {
-                    Text(stringResource(R.string.video_delete))
-                }
-            }
-            else -> OutlinedButton(onClick = open, enabled = enabled && !photosFull, modifier = Modifier.testTag("video_record")) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(RecordRed))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.video_record))
             }
         }
         if (!shooting) {
             Spacer(Modifier.height(6.dp))
-            val hint = failure ?: if (photosFull && video == null) R.string.video_photos_full else R.string.video_hint
-            Text(
+            val hint = failure ?: if (photosFull && video == null) R.string.video_photos_full else null
+            if (hint != null) Text(
                 stringResource(hint),
                 color = if (failure != null) MaterialTheme.colorScheme.error else HoldColors.Muted,
                 style = MaterialTheme.typography.bodySmall,

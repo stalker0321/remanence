@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Internal/beta lab only: no payment, no order, no print vendor. -->
+    <string name="ordered_entry">Немає листівки? Зробити й надіслати поштою · ~$5 (тест)</string>
+    <string name="ordered_title">Замовна листівка (тест)</string>
+    <string name="ordered_tab_prompt">Вигадати</string>
+    <string name="ordered_tab_ready">Готові</string>
+    <string name="ordered_prompt_label">Що має бути на малюнку?</string>
+    <string name="ordered_style_watercolor">акварель</string>
+    <string name="ordered_style_risograph">різографія</string>
+    <string name="ordered_style_film">плівковий кадр</string>
+    <string name="ordered_style_linocut">лінорит</string>
+    <string name="ordered_style_pastel">олійна пастель</string>
+    <string name="ordered_generate">Створити 4 варіанти</string>
+    <string name="ordered_regenerate">Створити ще 4</string>
+    <string name="ordered_choose">Обрати цю обкладинку</string>
+    <string name="ordered_ready_hint">Оберіть готову обкладинку</string>
+    <string name="ordered_preview_front">Лицьовий бік</string>
+    <string name="ordered_preview_back">Зворот</string>
+    <string name="ordered_back_to_options">До варіантів</string>
+    <string name="ordered_postmark_empty">Місце й дату не задано</string>
+    <string name="ordered_address_title">Поштова адреса</string>
+    <string name="ordered_address_name">Ім’я отримувача</string>
+    <string name="ordered_address_street">Вулиця, квартира</string>
+    <string name="ordered_address_city">Місто</string>
+    <string name="ordered_address_postal">Поштовий індекс</string>
+    <string name="ordered_address_country">Країна</string>
+    <string name="ordered_submit">Підготувати листівку</string>
+    <string name="ordered_rendering">Готуємо файл для друку (2K)…</string>
+    <string name="ordered_texture_failed">Малюнок надто порожній для друку. Оберіть інший.</string>
+    <string name="ordered_done_title">Створено (Internal Lab)</string>
+    <string name="ordered_done_badge">Локальний тестовий перегляд. Нічого не сплачено й не надіслано.</string>
+    <string name="ordered_home">На головну</string>
+    <string name="ordered_close">Закрити</string>
+</resources>

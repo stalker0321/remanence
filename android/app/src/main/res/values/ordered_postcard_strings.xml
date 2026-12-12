@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Internal/beta lab only: no payment, no order, no print vendor. -->
+    <string name="ordered_entry">No postcard? Design &amp; mail one · ~$5 (lab)</string>
+    <string name="ordered_title">Ordered postcard (lab)</string>
+    <string name="ordered_tab_prompt">Describe</string>
+    <string name="ordered_tab_ready">Ready-made</string>
+    <string name="ordered_prompt_label">What should the picture show?</string>
+    <string name="ordered_style_watercolor">watercolor</string>
+    <string name="ordered_style_risograph">risograph</string>
+    <string name="ordered_style_film">film frame</string>
+    <string name="ordered_style_linocut">linocut</string>
+    <string name="ordered_style_pastel">oil pastel</string>
+    <string name="ordered_generate">Create 4 options</string>
+    <string name="ordered_regenerate">Create 4 more</string>
+    <string name="ordered_choose">Use this cover</string>
+    <string name="ordered_ready_hint">Pick a ready-made cover</string>
+    <string name="ordered_preview_front">Front</string>
+    <string name="ordered_preview_back">Back</string>
+    <string name="ordered_back_to_options">Back to options</string>
+    <string name="ordered_postmark_empty">Place and date not set</string>
+    <string name="ordered_address_title">Postal address</string>
+    <string name="ordered_address_name">Recipient name</string>
+    <string name="ordered_address_street">Street, apartment</string>
+    <string name="ordered_address_city">City</string>
+    <string name="ordered_address_postal">Postal code</string>
+    <string name="ordered_address_country">Country</string>
+    <string name="ordered_submit">Prepare the card</string>
+    <string name="ordered_rendering">Preparing the print file (2K)…</string>
+    <string name="ordered_texture_failed">This picture looks too blank to print. Choose another.</string>
+    <string name="ordered_done_title">Created (Internal Lab)</string>
+    <string name="ordered_done_badge">Local test preview. Nothing was billed or mailed.</string>
+    <string name="ordered_home">Home</string>
+    <string name="ordered_close">Close</string>
+</resources>

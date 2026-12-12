@@ -108,6 +108,8 @@ fun CreateScreen(
     // Once a postcard has a recipient and a picture, leaving asks first:
     // one stray Back used to drop the whole draft.
     var confirmDiscard by remember { mutableStateOf(false) }
+    // Internal/beta lab only (OrderedPostcardsFeature); the default capture path is untouched.
+    var showOrdered by rememberSaveable { mutableStateOf(false) }
     val drafting = step == CreateViewModel.Step.FRONT || step == CreateViewModel.Step.CONTENT ||
         step == CreateViewModel.Step.COMPOSE
     val exitRequested: () -> Unit = { if (drafting) confirmDiscard = true else onExit() }
@@ -142,6 +144,17 @@ fun CreateScreen(
     // tear down an in-progress same-epoch Create session.
     DisposableEffect(Unit) {
         onDispose(onScreenDispose)
+    }
+
+    if (showOrdered && step == CreateViewModel.Step.FRONT && dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardsFeature.enabled) {
+        val orderedStamp by viewModel.backStamp.collectAsStateWithLifecycle()
+        dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardFlow(
+            backStamp = orderedStamp,
+            onExit = { showOrdered = false },
+            onHome = { showOrdered = false; onExit() },
+            modifier = modifier,
+        )
+        return
     }
 
     if (step == CreateViewModel.Step.CONTENT || step == CreateViewModel.Step.COMPOSE) {
@@ -263,6 +276,12 @@ fun CreateScreen(
                             shutterLabel = stringResource(R.string.create_use_postcard),
                             showGuideInstruction = false,
                             )
+                        }
+                        if (dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardsFeature.enabled) {
+                            TextButton({ showOrdered = true }, Modifier.fillMaxWidth().testTag("create_ordered_entry")) {
+                                Text(stringResource(R.string.ordered_entry), color = HoldColors.Muted,
+                                    style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                            }
                         }
                     }
 

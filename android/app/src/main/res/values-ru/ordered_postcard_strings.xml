@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Internal/beta lab only: no payment, no order, no print vendor. -->
+    <string name="ordered_entry">Нет открытки? Сделать и отправить по почте · ~$5 (тест)</string>
+    <string name="ordered_title">Заказная открытка (тест)</string>
+    <string name="ordered_tab_prompt">Придумать</string>
+    <string name="ordered_tab_ready">Готовые</string>
+    <string name="ordered_prompt_label">Что должно быть на картинке?</string>
+    <string name="ordered_style_watercolor">акварель</string>
+    <string name="ordered_style_risograph">ризография</string>
+    <string name="ordered_style_film">плёночный кадр</string>
+    <string name="ordered_style_linocut">линогравюра</string>
+    <string name="ordered_style_pastel">масляная пастель</string>
+    <string name="ordered_generate">Создать 4 варианта</string>
+    <string name="ordered_regenerate">Создать ещё 4</string>
+    <string name="ordered_choose">Выбрать эту обложку</string>
+    <string name="ordered_ready_hint">Выберите готовую обложку</string>
+    <string name="ordered_preview_front">Лицо</string>
+    <string name="ordered_preview_back">Оборот</string>
+    <string name="ordered_back_to_options">К вариантам</string>
+    <string name="ordered_postmark_empty">Место и дата не заданы</string>
+    <string name="ordered_address_title">Почтовый адрес</string>
+    <string name="ordered_address_name">Имя получателя</string>
+    <string name="ordered_address_street">Улица, квартира</string>
+    <string name="ordered_address_city">Город</string>
+    <string name="ordered_address_postal">Почтовый индекс</string>
+    <string name="ordered_address_country">Страна</string>
+    <string name="ordered_submit">Подготовить открытку</string>
+    <string name="ordered_rendering">Готовим файл для печати (2K)…</string>
+    <string name="ordered_texture_failed">Рисунок слишком пустой для печати. Выберите другой.</string>
+    <string name="ordered_done_title">Создана (Internal Lab)</string>
+    <string name="ordered_done_badge">Локальный тестовый предпросмотр. Ничего не оплачено и не отправлено.</string>
+    <string name="ordered_home">На главную</string>
+    <string name="ordered_close">Закрыть</string>
+</resources>

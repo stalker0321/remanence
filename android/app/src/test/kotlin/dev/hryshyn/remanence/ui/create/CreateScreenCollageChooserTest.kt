@@ -1257,13 +1257,17 @@ class CreateScreenCollageChooserTest {
             )))
         }
         fun assertRenderedWindow(window: NormalizedCrop) {
-            val photo = composeRule.onNodeWithTag("crop_image").fetchSemanticsNode().boundsInRoot
+            val photoNode = composeRule.onNodeWithTag("crop_image").fetchSemanticsNode()
+            val photoLeft = photoNode.positionInRoot.x
+            val photoTop = photoNode.positionInRoot.y
+            val photoWidth = photoNode.size.width.toFloat()
+            val photoHeight = photoNode.size.height.toFloat()
             val frame = composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode().boundsInRoot
             // Static frame: the retained window of the (moving) photo lands on it, within one pixel.
-            assertEquals("frame x", photo.left + (window.x * photo.width).toFloat(), frame.left, 1.5f)
-            assertEquals("frame y", photo.top + (window.y * photo.height).toFloat(), frame.top, 1.5f)
-            assertEquals("frame width", (window.width * photo.width).toFloat(), frame.width, 1.5f)
-            assertEquals("frame height", (window.height * photo.height).toFloat(), frame.height, 1.5f)
+            assertEquals("frame x", photoLeft + (window.x * photoWidth).toFloat(), frame.left, 1.5f)
+            assertEquals("frame y", photoTop + (window.y * photoHeight).toFloat(), frame.top, 1.5f)
+            assertEquals("frame width", (window.width * photoWidth).toFloat(), frame.width, 1.5f)
+            assertEquals("frame height", (window.height * photoHeight).toFloat(), frame.height, 1.5f)
         }
 
         // Identity default: no correction yet, window is the approved base.

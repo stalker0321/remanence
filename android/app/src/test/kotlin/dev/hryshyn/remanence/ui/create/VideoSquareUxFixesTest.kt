@@ -245,7 +245,7 @@ class VideoSquareUxFixesTest {
             }
         }
         // Recording a video first must keep the primary "choose photos" button visible (item 3).
-        composeRule.onNodeWithTag("create_pick_photos").assertIsDisplayed().assertTextEquals("+ photo")
+        composeRule.onNodeWithTag("create_pick_photos").assertIsDisplayed().assertTextEquals("add photos")
         composeRule.onNodeWithTag("create_photo_tile_0").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("video_preview_dialog").assertIsDisplayed()
@@ -256,7 +256,7 @@ class VideoSquareUxFixesTest {
         composeRule.onNodeWithTag("video_preview_dialog").assertDoesNotExist()
         assertNotNull(vm.videoSquare.value)
         // The tile counts as one of four slots and shows its own explicit remove.
-        composeRule.onNodeWithTag("create_selection_count").assertTextEquals("video · 1 of 4")
+        composeRule.onNodeWithTag("create_selection_count").assertTextEquals("1 of 4")
         composeRule.onNodeWithTag("create_photo_remove_0", useUnmergedTree = true).assertExists()
 
         // Deleting from the preview dialog explicitly clears the video.

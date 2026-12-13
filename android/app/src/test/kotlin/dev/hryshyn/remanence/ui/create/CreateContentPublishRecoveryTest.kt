@@ -413,7 +413,7 @@ class CreateContentPublishRecoveryTest {
         composeRule.onNodeWithTag("create_requirement").assertDoesNotExist()
         composeRule.onNodeWithTag("create_selection_count").assertTextEquals("3 из 4")
 
-        composeRule.onNodeWithTag("create_text_module").performClick()
+        composeRule.onNodeWithTag("create_text_module").performScrollTo().performClick()
         composeRule.onNodeWithTag("create_note_input").performTextInput("Я всё ещё ношу в кармане тот камешек, который ты нашёл у моря.")
         capture("text-sheet")
         composeRule.onNodeWithTag("create_text_done").performClick()
@@ -439,6 +439,7 @@ class CreateContentPublishRecoveryTest {
             MaterialTheme { CreateScreen(viewModel = vm) }
         }
 
+        composeRule.onNodeWithTag("create_text_module").performScrollTo().performClick()
         composeRule.onNodeWithTag("create_note_input")
             .performTextInput("dear mama")
 
@@ -489,7 +490,7 @@ class CreateContentPublishRecoveryTest {
         composeRule.runOnIdle { vm.onPhotosPicked(listOf("a", "b")) }
         composeRule.onNodeWithTag("create_selection_count").assertIsDisplayed()
         composeRule.runOnIdle {
-            assertEquals("2 photos · 2 of 4", countText())
+            assertEquals("2 of 4", countText())
             assertFalse(vm.photoSelection.canProceed)
         }
         composeRule.scrollToTag("create_next")
@@ -497,7 +498,7 @@ class CreateContentPublishRecoveryTest {
 
         composeRule.runOnIdle { vm.onPhotosPicked(listOf("a", "b", "c")) }
         composeRule.runOnIdle {
-            assertEquals("3 photos · 3 of 4", countText())
+            assertEquals("3 of 4", countText())
             assertTrue(vm.photoSelection.canProceed)
         }
         composeRule.onNodeWithTag("create_next").assertIsEnabled()
@@ -506,7 +507,7 @@ class CreateContentPublishRecoveryTest {
         composeRule.runOnIdle { vm.onPhotosPicked(listOf("1", "2", "3", "4", "5", "6")) }
         composeRule.runOnIdle {
             assertEquals(4, vm.photoSelection.selectedIds.size)
-            assertEquals("4 photos · 4 of 4", countText())
+            assertEquals("4 of 4", countText())
         }
     }
 

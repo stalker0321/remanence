@@ -325,7 +325,9 @@ class CreateUiHappyPathTest {
         // 4) Content: three photos via THE production sink + note input.
         scroll("create_pick_photos")
         composeRule.runOnIdle { vm.onPhotosPicked(listOf("u1", "u2", "u3")) }
+        composeRule.onNodeWithTag("create_text_module").performScrollTo().performClick()
         composeRule.onNodeWithTag("create_note_input").performTextInput("dear mama")
+        composeRule.onNodeWithTag("create_text_done").performClick()
         // Let the preview host measure the note and report the fitted plan.
         composeRule.waitForIdle()
 

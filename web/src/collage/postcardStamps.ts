@@ -3,11 +3,12 @@ import { SENDER_PREFIX } from './model'
 import { postmarkDate, STAMP_VARIANTS, type PostcardBackStamp } from './postcardBackStamp'
 
 /**
- * The bundled postage: eight curated cities with three colour stamps each,
- * engraved plates for Rome, Nijmegen and Kyoto, and four neutral stamps for
- * every other place. Drawn once (tools/postcard-stamps/generate.mjs) and
- * shipped byte-for-byte to Android as `assets/postcard/stamp_art.json`; the
- * Android `PostcardStamps` reads the same file and keeps these rules.
+ * The bundled postage: the curated cities with three colour stamps each
+ * (the study's eight and the European issues), engraved plates for Rome,
+ * Nijmegen and Kyoto, and four neutral stamps for every other place. Drawn
+ * once (tools/postcard-stamps/generate.mjs) and shipped byte-for-byte to
+ * Android as `assets/postcard/stamp_art.json`; the Android `PostcardStamps`
+ * reads the same file and keeps these rules.
  */
 
 export type InkRole = 'ink' | 'accent' | 'sky' | 'dusk' | 'sun' | 'brick' | 'sand' | 'white'

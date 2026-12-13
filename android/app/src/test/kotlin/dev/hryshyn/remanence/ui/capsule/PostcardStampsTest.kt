@@ -43,7 +43,15 @@ class PostcardStampsTest {
     fun registryHoldsTheCuratedCitiesAndNeutralPrints() {
         assertEquals(0xFFFAFAF8.toInt(), art.stock)
         assertEquals(0xFF2B3044.toInt(), art.text)
-        assertEquals(listOf("rome", "nijmegen", "kyoto", "paris", "amsterdam", "kyiv", "tokyo", "lisbon"), art.cities.map { it.id })
+        assertEquals(
+            listOf(
+                "rome", "nijmegen", "kyoto", "paris", "amsterdam", "kyiv", "tokyo", "lisbon",
+                // The first European issue.
+                "london", "barcelona", "venice", "florence", "milan", "naples", "prague", "vienna",
+                "berlin", "budapest", "athens", "santorini", "istanbul", "krakow", "lviv", "stockholm",
+            ),
+            art.cities.map { it.id },
+        )
         assertEquals(listOf("rome", "nijmegen", "kyoto"), art.cities.filter { it.engraving != null }.map { it.id })
         assertEquals(listOf("LAKE", "COTTAGE", "SAIL", "RIVER"), art.neutral.map { it.motif })
         art.cities.forEach { city ->
@@ -105,6 +113,15 @@ class PostcardStampsTest {
         assertEquals("kyiv", art.matchCity("Київ")?.id)
         assertEquals("kyoto", art.matchCity("КИОТО")?.id)
         assertNull(art.matchCity("Arnhem"))
+        assertEquals("lviv", art.matchCity("Львов")?.id)
+        assertEquals("vienna", art.matchCity("Wien")?.id)
+        assertEquals("athens", art.matchCity("Αθήνα")?.id)
+        // Every spelling finds its own city, never an earlier one that shares it.
+        art.cities.forEach { city ->
+            (listOf(city.id, city.latin) + city.aliases + city.names.values).forEach { key ->
+                assertEquals(key, city.id, art.matchCity(key)?.id)
+            }
+        }
         assertEquals(listOf("kyoto", "kyiv"), art.searchCities("ky").take(2).map { it.id })
         var stamp: PostcardBackStamp? = PostcardBackStamp(cityId = "kyoto")
         val motifs = (0 until 4).map {

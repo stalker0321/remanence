@@ -178,8 +178,13 @@ describe('PostcardBackStamp on the wire (ContentManifest field 11)', () => {
 })
 
 describe('bundled city stamps and the V4 fallback', () => {
-  it('ships eight curated cities with three colour stamps each and four neutral prints', () => {
-    expect(CITIES.map((city) => city.id)).toEqual(['rome', 'nijmegen', 'kyoto', 'paris', 'amsterdam', 'kyiv', 'tokyo', 'lisbon'])
+  it('ships the curated cities with three colour stamps each and four neutral prints', () => {
+    expect(CITIES.map((city) => city.id)).toEqual([
+      'rome', 'nijmegen', 'kyoto', 'paris', 'amsterdam', 'kyiv', 'tokyo', 'lisbon',
+      // The first European issue.
+      'london', 'barcelona', 'venice', 'florence', 'milan', 'naples', 'prague', 'vienna',
+      'berlin', 'budapest', 'athens', 'santorini', 'istanbul', 'krakow', 'lviv', 'stockholm',
+    ])
     for (const city of CITIES) {
       expect(city.stamps.length, city.id).toBeGreaterThanOrEqual(3)
       expect(city.stamps.length, city.id).toBeLessThanOrEqual(4)
@@ -190,6 +195,19 @@ describe('bundled city stamps and the V4 fallback', () => {
     }
     expect(CITIES.filter((city) => city.engraving).map((city) => city.id)).toEqual(['rome', 'nijmegen', 'kyoto'])
     expect(NEUTRAL_STAMPS.map((stamp) => stamp.motif)).toEqual(['LAKE', 'COTTAGE', 'SAIL', 'RIVER'])
+  })
+
+  it('lets every spelling name exactly one city and keeps every stamp line short', () => {
+    const owner = new Map<string, string>()
+    const fold = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase().trim()
+    for (const city of CITIES) {
+      for (const key of new Set([city.id, city.latin, ...city.aliases, ...Object.values(city.names)].map(fold))) {
+        expect(owner.get(key) ?? city.id, key).toBe(city.id)
+        owner.set(key, city.id)
+      }
+      // "NATION · MOTIF" is set at 4.15 under the print: 24 characters fill it.
+      for (const stamp of city.stamps) expect([...`${city.nation} · ${stamp.motif}`].length, stamp.motif).toBeLessThanOrEqual(24)
+    }
   })
 
   it('is the same file Android reads', () => {
@@ -226,6 +244,10 @@ describe('bundled city stamps and the V4 fallback', () => {
     expect(matchCity('Kiev')?.id).toBe('kyiv')
     expect(matchCity('Київ')?.id).toBe('kyiv')
     expect(matchCity('lisboa')?.id).toBe('lisbon')
+    expect(matchCity('Львов')?.id).toBe('lviv')
+    expect(matchCity('Wien')?.id).toBe('vienna')
+    expect(matchCity('Αθήνα')?.id).toBe('athens')
+    expect(matchCity('krakow')?.id).toBe('krakow')
     expect(searchCities('ky').map((city) => city.id).slice(0, 2)).toEqual(['kyoto', 'kyiv'])
     expect(searchCities('').length).toBe(CITIES.length)
     const rome = backFace({ cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 1 }, 'uk')

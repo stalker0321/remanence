@@ -7,6 +7,9 @@
  * small colour print in a 76 x 76 window, its inks named by role so the
  * device tints them to the front's style.
  *
+ * The European issues are drawn in their own modules with the shared kit
+ * (kit.mjs); this file holds the study's prints and assembles the registry.
+ *
  * The same bytes ship to the site and to Android:
  *   node tools/postcard-stamps/generate.mjs
  * writes web/src/collage/postcardStampArt.json and
@@ -20,6 +23,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { europeBatch1 } from './europe-batch1.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const n = (v) => Math.round(v * 100) / 100
@@ -437,6 +441,8 @@ const registry = {
         stamp('ALFAMA', names('Alfama roofs', 'Крыши Алфамы', 'Дахи Алфами'), alfama()),
       ],
     },
+    // The first European issue (europe-batch1.mjs).
+    ...europeBatch1,
   ],
   neutral: [
     stamp('LAKE', names('Evening lake', 'Вечер на озере', 'Вечір на озері'), lake()),

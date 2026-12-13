@@ -17,9 +17,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * The bundled postage for the white back: eight curated cities with three
- * colour stamps each, engraved plates for a few of them, four neutral stamps
- * for every other place and the large Remanence mark (V4). Drawn once by
+ * The bundled postage for the white back: the curated cities with three
+ * colour stamps each (the study's eight and the European issues), engraved
+ * plates for a few of them, four neutral stamps for every other place and
+ * the large Remanence mark (V4). Drawn once by
  * `tools/postcard-stamps/generate.mjs` into `assets/postcard/stamp_art.json`,
  * byte-for-byte the site's `postcardStampArt.json`; the rules below are the
  * site's `postcardStamps.ts`.

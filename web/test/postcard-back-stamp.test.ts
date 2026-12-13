@@ -184,6 +184,8 @@ describe('bundled city stamps and the V4 fallback', () => {
       // The first European issue.
       'london', 'barcelona', 'venice', 'florence', 'milan', 'naples', 'prague', 'vienna',
       'berlin', 'budapest', 'athens', 'santorini', 'istanbul', 'krakow', 'lviv', 'stockholm',
+      // The second sheet (Amsterdam above is redrawn on it).
+      'rotterdam', 'the-hague', 'hamburg', 'dnipro', 'moscow',
     ])
     for (const city of CITIES) {
       expect(city.stamps.length, city.id).toBeGreaterThanOrEqual(3)
@@ -248,6 +250,13 @@ describe('bundled city stamps and the V4 fallback', () => {
     expect(matchCity('Wien')?.id).toBe('vienna')
     expect(matchCity('Αθήνα')?.id).toBe('athens')
     expect(matchCity('krakow')?.id).toBe('krakow')
+    for (const spelling of ['Dnipro', 'Dnepr', 'Днипро', 'Днепр', 'Дніпро', 'Dnipropetrovsk']) expect(matchCity(spelling)?.id, spelling).toBe('dnipro')
+    for (const spelling of ['Den Haag', 'The Hague', 'Гаага', "'s-Gravenhage"]) expect(matchCity(spelling)?.id, spelling).toBe('the-hague')
+    for (const spelling of ['Москва', 'Moscow', 'Moskva']) expect(matchCity(spelling)?.id, spelling).toBe('moscow')
+    expect(matchCity('Роттердам')?.id).toBe('rotterdam')
+    expect(matchCity('Гамбург')?.id).toBe('hamburg')
+    expect(backFace({ cityId: 'the-hague', place: null, dateIso: null, variant: 0 }, 'ru').place).toBe('Гаага')
+    expect(backFace({ cityId: 'the-hague', place: null, dateIso: null, variant: 0 }, 'en').inscription).toBe('DEN HAAG')
     expect(searchCities('ky').map((city) => city.id).slice(0, 2)).toEqual(['kyoto', 'kyiv'])
     expect(searchCities('').length).toBe(CITIES.length)
     const rome = backFace({ cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 1 }, 'uk')

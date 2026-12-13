@@ -24,6 +24,7 @@ import { writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { europeBatch1 } from './europe-batch1.mjs'
+import { europeExtra } from './europe-extra.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const n = (v) => Math.round(v * 100) / 100
@@ -197,25 +198,6 @@ function seine() {
     pen('M6 44V37M22 44V37M54 44V37M70 44V37', ink, 0.9), disc(6, 36, 1.5, sun), disc(22, 36, 1.5, sun), disc(54, 36, 1.5, sun), disc(70, 36, 1.5, sun))
 }
 
-// ---- Amsterdam ---------------------------------------------------------------
-function grachten() {
-  return flat(skyPrint(60, 15, 9), stepHouse(-2, 30, 19, brick), stepHouse(17, 22, 20, ink), stepHouse(37, 30, 18, sand),
-    stepHouse(55, 25, 22, brick), water(58), pen('M0 58H76', ink, 1.6), pen('M6 66h14M40 68h20', sun, 1.2))
-}
-function molen() {
-  return flat(skyPrint(16, 18, 9), solid('M0 60 22 57 50 60 76 56V76H0Z', dusk),
-    solid('M0 66H76V70H0Z', brick), solid('M0 70H76V76H0Z', ink), pen('M0 68H76', sun, 1),
-    solid('M31 64 35 36H45L49 64Z', ink), solid('M33 37Q40 27 47 37Z', brick), solid('M37 54h6v10h-6Z', sand),
-    pen('M40 33 18 11M40 33 62 11M40 33 18 55M40 33 62 55', sand, 3.2),
-    pen('M40 33 18 11M40 33 62 11M40 33 18 55M40 33 62 55', ink, 0.7), disc(40, 33, 2.2, ink))
-}
-function magereBrug() {
-  return flat(skyPrint(57, 18, 10), solid('M0 44 18 40 40 44 76 39V56H0Z', dusk), water(52),
-    pen('M4 52Q20 38 36 52M40 52Q56 38 72 52', white, 2.2), pen('M0 47H76', white, 2.4),
-    pen('M14 47V24M24 47V24M52 47V24M62 47V24M12 26H26M50 26H64', white, 1.6),
-    pen(`${circle(26, 68, 4)}${circle(40, 68, 4)}M26 68 31 61H37L40 68M31 61 33 68H40M36 59H39`, ink, 1.1))
-}
-
 // ---- Kyiv --------------------------------------------------------------------
 function lavra() {
   return flat(skyPrint(16, 16, 9), solid('M0 52Q20 44 40 50T76 46V76H0Z', dusk),
@@ -352,6 +334,7 @@ const waves = repeat(5, (i) => `M85 ${26 + i * 12}q9 -5.8 18 0` + 't18 0'.repeat
 
 const names = (en, ru, uk) => ({ en, ru, uk })
 const stamp = (motif, label, layers) => ({ motif, names: label, layers })
+const extra = (id) => europeExtra.find((city) => city.id === id)
 
 const registry = {
   version: 1,
@@ -409,14 +392,8 @@ const registry = {
         stamp('LA SEINE', names('The Seine', 'Сена', 'Сена'), seine()),
       ],
     },
-    {
-      id: 'amsterdam', names: names('Amsterdam', 'Амстердам', 'Амстердам'), aliases: [], latin: 'AMSTERDAM', nation: 'NEDERLAND', value: '€1,50',
-      stamps: [
-        stamp('GRACHTEN', names('Canal houses', 'Дома на каналах', 'Будинки на каналах'), grachten()),
-        stamp('MOLEN', names('Windmill', 'Мельница', 'Вітряк'), molen()),
-        stamp('MAGERE BRUG', names('Magere Brug', 'Мост Магере Брюг', 'Міст Магере Брюг'), magereBrug()),
-      ],
-    },
+    // Amsterdam, redrawn on the second sheet (europe-extra.mjs).
+    extra('amsterdam'),
     {
       id: 'kyiv', names: names('Kyiv', 'Киев', 'Київ'), aliases: ['kiev', 'kyiv', 'киев', 'київ'], latin: 'KYIV', nation: 'UKRAЇNA', value: '23,00',
       stamps: [
@@ -443,6 +420,8 @@ const registry = {
     },
     // The first European issue (europe-batch1.mjs).
     ...europeBatch1,
+    // The second sheet (europe-extra.mjs).
+    ...europeExtra.filter((city) => city.id !== 'amsterdam'),
   ],
   neutral: [
     stamp('LAKE', names('Evening lake', 'Вечер на озере', 'Вечір на озері'), lake()),

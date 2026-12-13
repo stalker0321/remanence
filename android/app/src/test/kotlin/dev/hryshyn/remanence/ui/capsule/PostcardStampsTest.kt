@@ -49,6 +49,8 @@ class PostcardStampsTest {
                 // The first European issue.
                 "london", "barcelona", "venice", "florence", "milan", "naples", "prague", "vienna",
                 "berlin", "budapest", "athens", "santorini", "istanbul", "krakow", "lviv", "stockholm",
+                // The second sheet (Amsterdam above is redrawn on it).
+                "rotterdam", "the-hague", "hamburg", "dnipro", "moscow",
             ),
             art.cities.map { it.id },
         )
@@ -116,6 +118,10 @@ class PostcardStampsTest {
         assertEquals("lviv", art.matchCity("Львов")?.id)
         assertEquals("vienna", art.matchCity("Wien")?.id)
         assertEquals("athens", art.matchCity("Αθήνα")?.id)
+        listOf("Dnipro", "Dnepr", "Днипро", "Днепр", "Дніпро", "Dnipropetrovsk").forEach { assertEquals(it, "dnipro", art.matchCity(it)?.id) }
+        listOf("Den Haag", "The Hague", "Гаага", "'s-Gravenhage").forEach { assertEquals(it, "the-hague", art.matchCity(it)?.id) }
+        listOf("Москва", "Moscow", "Moskva").forEach { assertEquals(it, "moscow", art.matchCity(it)?.id) }
+        assertEquals("Гаага", art.backFace(PostcardBackStamp(cityId = "the-hague"), StampLang.RU).place)
         // Every spelling finds its own city, never an earlier one that shares it.
         art.cities.forEach { city ->
             (listOf(city.id, city.latin) + city.aliases + city.names.values).forEach { key ->

@@ -871,8 +871,9 @@ private fun FrameSlots(
 @Composable
 private fun ContentSheetHost(kind: ContentSheetKind, viewModel: CreateViewModel, onDismiss: () -> Unit) {
     when (kind) {
-        // Astra's size: most texts are short, so the field stays compact and a long letter scrolls inside it.
-        ContentSheetKind.TEXT -> ContentSheet(onDismiss, "create_text_sheet") {
+        // The sheet is Astra's size (about 58% of a phone); the field takes all of it below the heading,
+        // so a long letter scrolls inside the field.
+        ContentSheetKind.TEXT -> ContentSheet(onDismiss, "create_text_sheet", fixedHeight = 464.dp) {
             SheetHeading(stringResource(R.string.content_text_empty), stringResource(R.string.content_sound_done),
                 "create_text_done", onDismiss)
             val note = viewModel.noteEditor
@@ -888,7 +889,7 @@ private fun ContentSheetHost(kind: ContentSheetKind, viewModel: CreateViewModel,
                     unfocusedContainerColor = HoldColors.Field, focusedContainerColor = HoldColors.Field,
                     unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
                     focusedBorderColor = HoldColors.Accent),
-                modifier = Modifier.fillMaxWidth().weight(1f, fill = false).height(208.dp)
+                modifier = Modifier.fillMaxWidth().weight(1f).heightIn(min = 112.dp)
                     .focusRequester(focus).testTag("create_note_input"),
             )
             LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }

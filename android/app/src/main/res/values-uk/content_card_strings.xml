@@ -21,7 +21,7 @@
     <string name="content_more_photos">додати фото</string>
     <string name="content_record_video">записати відео</string>
     <string name="content_tray_full">щоб додати інший кадр, приберіть один із чотирьох.</string>
-    <string name="content_text_empty">записка або лист</string>
+    <string name="content_text_empty">записка</string>
     <string name="content_text_note">записка</string>
     <string name="content_text_letter">лист</string>
     <string name="content_text_add">додати текст</string>
@@ -31,7 +31,7 @@
     <string name="content_song_service">відкривається в сервісі</string>
     <string name="content_sound_music">музика</string>
     <string name="content_side_note_body">якщо в дизайні забракне місця, текст перейде на зворот.</string>
-    <string name="content_side_letter_body">спереду залишиться початок зі знаком перевороту. На звороті — весь лист.</string>
+    <string name="content_side_letter_body">спереду залишиться початок зі знаком перевороту. на звороті — весь лист.</string>
     <plurals name="content_needs_photos"><item quantity="one">потрібно ще %1$d фото</item><item quantity="few">потрібно ще %1$d фото</item><item quantity="many">потрібно ще %1$d фото</item><item quantity="other">потрібно ще %1$d фото</item></plurals>
     <string name="content_voice_title">голосовий запис</string>
     <string name="content_voice_record">записати голос</string>

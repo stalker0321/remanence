@@ -362,7 +362,7 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .stage button.hit:hover { background: transparent; }
 
 /* The letter is the back of the card: the sheet turns over in place. */
-.card-sides { position: relative; container-type: inline-size; perspective: 1600px; }
+.card-sides { position: relative; container-type: inline-size; perspective: 1600px; touch-action: pan-y; }
 
 .sheet-front,
 .sheet-back {

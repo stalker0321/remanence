@@ -105,3 +105,20 @@ describe('the white back of the card', () => {
     expect(receiver).toContain('role="img" aria-label="марка «Пантеон», 2 из 3"')
   })
 })
+
+describe('swiping the card over', () => {
+  it('a clearly sideways swipe of 48 px or more turns the card, either way; short or vertical ones do not', async () => {
+    const { isFlipSwipe, swipeFlip } = await import('../src/collage/CardBack')
+    expect(isFlipSwipe(-60, 5)).toBe(true)
+    expect(isFlipSwipe(80, -20)).toBe(true)
+    expect(isFlipSwipe(40, 0)).toBe(false)
+    expect(isFlipSwipe(60, 50)).toBe(false)
+    let flips = 0
+    const handlers = swipeFlip(() => { flips++ })
+    handlers.onPointerDown({ clientX: 200, clientY: 300, pointerId: 1 })
+    handlers.onPointerUp({ clientX: 100, clientY: 310, pointerId: 1 })
+    handlers.onPointerDown({ clientX: 200, clientY: 300, pointerId: 1 })
+    handlers.onPointerUp({ clientX: 205, clientY: 100, pointerId: 1 })
+    expect(flips).toBe(1)
+  })
+})

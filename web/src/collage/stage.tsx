@@ -6,7 +6,7 @@ import { paintScene, type PaintImage } from './paint'
 import type { HeldSheet } from './memory'
 import type { Scene } from './prepare'
 import { PhotoViewer } from './PhotoViewer'
-import { CardBack, LetterMark, type BackCopy } from './CardBack'
+import { CardBack, LetterMark, swipeFlip, type BackCopy } from './CardBack'
 import type { Lang } from './postcardStamps'
 import { VoiceBand } from './VoiceBand'
 import { VideoSquare } from './VideoSquare'
@@ -238,7 +238,8 @@ export function CollageStage({
     <div ref={panel} className="stage" role="dialog" aria-modal="true" aria-label={t('sheetViewer')}>
       <div className="stage-main" inert={viewerOpen}>
         <div className="stage-viewport">
-          <div className="sheet card-sides" data-turned={turned ? 'true' : undefined}>
+          <div className="sheet card-sides" data-turned={turned ? 'true' : undefined}
+            {...swipeFlip(() => setTurnedOwner(turned ? null : held))}>
             <div className="sheet-front" inert={turned}>
             <canvas ref={canvas} width={held.scene.canvasWidth} height={held.scene.canvasHeight} />
             {held.scene.photos.map((item, index) => (

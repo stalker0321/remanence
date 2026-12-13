@@ -15,7 +15,7 @@ import type { CollageAnalysis } from './analysis/cropSolver'
 import type { ArtworkRef } from './model'
 import { bytesToHex } from '../protocol/bytes'
 import { paintScene, type PaintImage } from './paint'
-import { CardBack, LetterMark } from './CardBack'
+import { CardBack, LetterMark, swipeFlip } from './CardBack'
 import { PlaceDateEditor, type PlaceDateCopy } from './PlaceDateEditor'
 import { nextVariant } from './postcardStamps'
 import { EMPTY_BACK_STAMP, type PostcardBackStamp } from './postcardBackStamp'
@@ -849,7 +849,8 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       <p className="creator-branch visually-hidden" aria-hidden="true" data-testid="creator-branch">
         {t.branch(view.branch)}
       </p>
-      <div className="card-sides creator-sides" data-turned={showBack ? 'true' : undefined}>
+      <div className="card-sides creator-sides" data-turned={showBack ? 'true' : undefined}
+        {...swipeFlip(() => setTurned((value) => !value))}>
         <div className="sheet-front" inert={showBack}>
           <canvas ref={canvasRef} data-testid="creator-canvas" role="img" aria-label={t.preview} width={360} height={640} />
           {viewLetter && paintedScene !== null ? <LetterMark scene={paintedScene} label={t.letterMark} onTurn={() => setTurned(true)} /> : null}

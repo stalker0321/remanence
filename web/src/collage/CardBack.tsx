@@ -142,6 +142,26 @@ function useLetterStep(text: string | null): [RefObject<HTMLDivElement | null>, 
   return [ref, step]
 }
 
+/** A horizontal swipe of at least 48 px that is clearly sideways turns the card over (owner, 12 December 2026). */
+export function isFlipSwipe(dx: number, dy: number): boolean {
+  return Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5
+}
+
+/** Pointer handlers that call [onSwipe] for a sideways swipe across the card, either way. */
+export function swipeFlip(onSwipe: () => void) {
+  let start: { x: number; y: number; id: number } | null = null
+  return {
+    onPointerDown: (event: { clientX: number; clientY: number; pointerId: number }) => {
+      start = { x: event.clientX, y: event.clientY, id: event.pointerId }
+    },
+    onPointerUp: (event: { clientX: number; clientY: number; pointerId: number }) => {
+      if (start !== null && start.id === event.pointerId && isFlipSwipe(event.clientX - start.x, event.clientY - start.y)) onSwipe()
+      start = null
+    },
+    onPointerCancel: () => { start = null },
+  }
+}
+
 /** The reader's copy for the back; the creator adds the two taps. */
 export interface BackCopy {
   title: string

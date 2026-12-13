@@ -146,6 +146,8 @@ function useLetterStep(text: string | null): [RefObject<HTMLDivElement | null>, 
 export interface BackCopy {
   title: string
   from: string
+  /** In the sender's place on a card to oneself. */
+  self: string
   stamp: (name: string, index: number, count: number) => string
   /** The postmark as a button, in the creator only. */
   postmark?: string
@@ -156,7 +158,7 @@ export function frontColors(scene: Scene): number[] {
   return [scene.paper, scene.ink, scene.sound, scene.soundInk, scene.note?.color ?? 0, ...scene.decor.map((plane) => plane.background)]
 }
 
-export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostmarkTap }: {
+export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostmarkTap, selfAddressed = false }: {
   scene: Scene
   letter: string | null
   stamp: PostcardBackStamp | null | undefined
@@ -166,6 +168,8 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   onStampTap?: () => void
   /** Creator only: a tap on the postmark opens the place and date. */
   onPostmarkTap?: () => void
+  /** Sent to oneself: "to myself" in the sender's place, never "from @me". */
+  selfAddressed?: boolean
 }) {
   const face = backFace(stamp, lang)
   const palette = paletteOf(paletteFor(frontColors(scene)))
@@ -206,13 +210,16 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
             fontFamily: 'StudySerif, serif',
             fontStyle: 'italic',
           }}>{letter}</div>
-          {handle !== null ? (
-            <p className="card-back-sender"><small style={{ color: palette.accent }}>{copy.from}</small> <span>{handle}</span></p>
-          ) : null}
+          {selfAddressed ? <p className="card-back-sender"><span>{copy.self}</span></p>
+            : handle !== null ? (
+              <p className="card-back-sender"><small style={{ color: palette.accent }}>{copy.from}</small> <span>{handle}</span></p>
+            ) : null}
         </>
       ) : (
         <div className="card-back-form">
-          {handle !== null ? (
+          {selfAddressed ? (
+            <p className="card-back-field" style={{ ['--rule' as string]: rule }}><small /> <span>{copy.self}</span></p>
+          ) : handle !== null ? (
             <p className="card-back-field" style={{ ['--rule' as string]: rule }}><small style={{ color: palette.accent }}>{copy.from}</small> <span>{handle}</span></p>
           ) : null}
           {where !== null ? <p className="card-back-field card-back-where" style={{ ['--rule' as string]: rule }}><span>{where}</span></p> : null}

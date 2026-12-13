@@ -71,6 +71,7 @@ export function CollageStage({
   const backCopy: BackCopy = {
     title: t('letterTitle'),
     from: t('backFrom'),
+    self: t('backSelf'),
     stamp: (name, index, count) => t('backStamp').replace('{name}', name).replace('{index}', String(index)).replace('{count}', String(count)),
   }
   const [paintState, setPaintState] = useState<PaintState>('loading')
@@ -263,7 +264,8 @@ export function CollageStage({
             ) : null}
             </div>
             <div className="sheet-back" inert={!turned}>
-              <CardBack scene={held.scene} letter={held.letter} stamp={held.backStamp ?? null} lang={lang} copy={backCopy} />
+              <CardBack scene={held.scene} letter={held.letter} stamp={held.backStamp ?? null} lang={lang} copy={backCopy}
+                selfAddressed={held.selfAddressed ?? false} />
             </div>
           </div>
         </div>

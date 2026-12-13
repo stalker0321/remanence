@@ -356,6 +356,7 @@
   "letterMark": "продовження на звороті",
   "backFlip": "перевернути",
   "backFrom": "від",
+  "backSelf": "собі на згадку",
   "backStamp": "марка «{name}», {index} з {count}",
   "voiceListen": "послухати голосове",
   "voicePause": "зупинити голосове",

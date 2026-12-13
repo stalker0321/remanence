@@ -20,16 +20,25 @@ function scene(): Scene {
   } as Scene
 }
 
-const copy: BackCopy = { title: 'оборот открытки', from: 'от', stamp: (name, index, count) => `марка «${name}», ${index} из ${count}`, postmark: 'Изменить место и дату' }
+const copy: BackCopy = { title: 'оборот открытки', from: 'от', self: 'себе на память', stamp: (name, index, count) => `марка «${name}», ${index} из ${count}`, postmark: 'Изменить место и дату' }
 
-function render(letter: string | null, stamp: PostcardBackStamp | null, taps = false): string {
+function render(letter: string | null, stamp: PostcardBackStamp | null, taps = false, selfAddressed = false): string {
   return renderToStaticMarkup(createElement(CardBack, {
-    scene: scene(), letter, stamp, lang: 'ru', copy,
+    scene: scene(), letter, stamp, lang: 'ru', copy, selfAddressed,
     ...(taps ? { onStampTap: () => {}, onPostmarkTap: () => {} } : {}),
   }))
 }
 
 describe('the white back of the card', () => {
+  it('a card to oneself reads "to myself" in the sender\'s place, letter or not', () => {
+    for (const letter of [null, 'Привет из Рима.']) {
+      const html = render(letter, null, false, true)
+      expect(html).toContain('<span>себе на память</span>')
+      expect(html).not.toContain('@anna')
+      expect(html).not.toContain('>от<')
+    }
+  })
+
   it('with a letter: white stock, stamp and postmark header, the whole text and a quiet sender line', () => {
     const html = render('Дорогая мама,\nпишу из Рима.', { cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 0 })
     expect(html).toContain('data-layout="letter"')

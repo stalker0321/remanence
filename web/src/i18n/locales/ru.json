@@ -356,6 +356,7 @@
   "letterMark": "продолжение на обороте",
   "backFlip": "перевернуть",
   "backFrom": "от",
+  "backSelf": "себе на память",
   "backStamp": "марка «{name}», {index} из {count}",
   "voiceListen": "послушать голосовое",
   "voicePause": "остановить голосовое",

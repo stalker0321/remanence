@@ -356,6 +356,7 @@
   "letterMark": "continued on the back",
   "backFlip": "turn over",
   "backFrom": "from",
+  "backSelf": "to myself",
   "backStamp": "stamp “{name}”, {index} of {count}",
   "voiceListen": "listen to the voice note",
   "voicePause": "pause the voice note",

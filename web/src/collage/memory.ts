@@ -19,6 +19,8 @@ export interface HeldSheet {
   letter: string | null
   /** Place, date and stamp on the white back; null draws the plain back. */
   backStamp?: PostcardBackStamp | null
+  /** Sent to oneself: the back reads "to myself". */
+  selfAddressed?: boolean
   /** The voice note's length and peaks (drawn in the band). */
   voice: ManifestVoice | null
   /** The voice note's sound as an object URL, revoked with the sheet. */
@@ -93,7 +95,7 @@ export class PresentationMemory {
         film = this.urls.create(copy, 'video/mp4')
         this.#urls.push(film)
       }
-      const held = { scene: opened.scene, photos, artwork, letter: opened.letter, backStamp: opened.backStamp ?? null, voice: opened.voice, sound, video: opened.video, film }
+      const held = { scene: opened.scene, photos, artwork, letter: opened.letter, backStamp: opened.backStamp ?? null, selfAddressed: opened.selfAddressed ?? false, voice: opened.voice, sound, video: opened.video, film }
       this.#sheet = held
       this.#emit()
       return held

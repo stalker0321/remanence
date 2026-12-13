@@ -1671,6 +1671,7 @@ export function Create({
                   analyze
                   chooseLabel={t('createContinuePostcard')}
                   backStamp={backStamp}
+                  selfAddressed={confirmed?.self ?? false}
                   onBackStampChange={(next) => { invalidateSend(); setBackStamp(next) }}
                   onFrozenChange={(frozen) => {
                     frozenRef.current = frozen

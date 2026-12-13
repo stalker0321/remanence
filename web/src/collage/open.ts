@@ -43,6 +43,8 @@ export interface OpenedPostcard {
   letter: string | null
   /** Place, date and stamp on the white back, or null for the plain back. */
   backStamp?: PostcardBackStamp | null
+  /** Sent to oneself: the back reads "to myself". */
+  selfAddressed?: boolean
   /** The voice note in the band. */
   voice: ManifestVoice | null
   /** The voice note's decrypted MP4, played when the receiver presses the band. */
@@ -203,6 +205,7 @@ export async function openGrantedPostcard(
       artwork: cover && held ? held.bytes.slice() : null,
       letter: manifest.letter,
       backStamp: manifest.backStamp,
+      selfAddressed: capsule.senderUserId === capsule.recipientUserId,
       voice: manifest.voice,
       sound: sound ? sound.slice() : null,
       video: manifest.video,

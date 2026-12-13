@@ -158,7 +158,9 @@ internal class CameraXBindingController(
 
         unbindActive()
         try {
-            val useCases = bindUseCases(provider, rotation, viewPort)
+            // The live-guidance analysis rides along when the host asked for it (it was never passed before,
+            // so the receiver's hint stayed on "searching").
+            val useCases = bindUseCases(provider, rotation, viewPort, imageAnalysis)
             activeCameraControl = provider.cameraControl()
             active = useCases
             activeKey = key

@@ -193,10 +193,11 @@ class ScanCaptureRetryUiTest {
             composeRule.runOnIdle { live.get()?.emitReady() }
             composeRule.waitForIdle()
             val locale = ApplicationProvider.getApplicationContext<Context>().resources.configuration.locales[0].language
+            // The live hint on the frame says how to aim (Astra's scanner); the title names the side.
             val copy = when (locale) {
-                "ru" -> "сфотографируйте лицевую сторону, чтобы открыть"
-                "uk" -> "сфотографуйте лицьовий бік, щоб відкрити"
-                else -> "take a photo of the picture side to open it"
+                "ru" -> "покажите лицевую сторону"
+                "uk" -> "покажіть лицьовий бік"
+                else -> "show us the front"
             }
             composeRule.onNodeWithText(copy).performScrollTo().assertIsDisplayed()
             val tree = composeRule.onRoot(useUnmergedTree = true).printToString()

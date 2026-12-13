@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import dev.hryshyn.remanence.ui.hold.HoldButton as Button
@@ -90,9 +91,11 @@ internal fun capturePreviewMaxHeight(screenHeight: Dp): Dp {
 }
 
 /**
- * Chooses the largest frame that fits the available width/height budget while
- * preserving the display-oriented camera frame ratio. The width is reduced
- * when the height cap binds; otherwise a full-width frame is retained.
+ * The camera frame always spans the full width (no side bars, owner
+ * 13 December 2026); its height follows the display-oriented ratio until the
+ * height cap binds, and then the frame is simply shorter. The preview fills it
+ * centre-cropped and the still is cropped to the same view port, so what the
+ * frame shows is what is captured.
  */
 internal fun capturePreviewSize(
     maxWidth: Dp,
@@ -106,8 +109,7 @@ internal fun capturePreviewSize(
     val lowerBound = minOf(CAPTURE_PREVIEW_MIN_HEIGHT, effectiveMaxHeight)
     val desiredHeight = maxWidth / targetAspectRatio
     val height = desiredHeight.coerceIn(lowerBound, effectiveMaxHeight)
-    val width = minOf(maxWidth, height * targetAspectRatio)
-    return CapturePreviewSize(width = width, height = height)
+    return CapturePreviewSize(width = maxWidth, height = height)
 }
 
 /**
@@ -216,18 +218,31 @@ fun CaptureAttemptSurface(
 
     Column(modifier = modifier.fillMaxWidth()) {
         when (controller.permission) {
-            CapturePermissionStep.NotRequested -> Column {
+            CapturePermissionStep.NotRequested -> if (manualPermissionRequest) {
+                // The camera's own frame, dark, with the one way to turn it on: nothing moves once it starts.
+                CaptureFrame(frameTag = "capture_permission_frame", previewMaxHeight = previewMaxHeight) {
+                    Column(
+                        modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            stringResource(R.string.hold_capture_permission_needed),
+                            color = Color.White,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.testTag("capture_permission_progress"),
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        Button(
+                            onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
+                            modifier = Modifier.testTag("capture_permission_manual_allow"),
+                        ) { Text(stringResource(R.string.scan_camera_allow_manual)) }
+                    }
+                }
+            } else {
                 Text(
                     stringResource(R.string.hold_capture_permission_needed),
                     modifier = Modifier.testTag("capture_permission_progress"),
                 )
-                if (manualPermissionRequest) {
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
-                        modifier = Modifier.testTag("capture_permission_manual_allow"),
-                    ) { Text(stringResource(R.string.scan_camera_allow_manual)) }
-                }
             }
 
             CapturePermissionStep.DeniedRetryable -> Column {
@@ -410,9 +425,10 @@ private fun LivePreviewContent(
             )
             if (liveGuidance) LiveGuidanceLine(
                 hint,
-                Modifier.align(Alignment.BottomCenter),
+                Modifier.align(Alignment.TopCenter),
             )
-            if (showGuideInstruction) Text(
+            // The live hint already says how to frame the card; the static line is for the sender's capture.
+            if (showGuideInstruction && !liveGuidance) Text(
                 stringResource(R.string.hold_capture_guide_instruction),
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White,
@@ -423,7 +439,7 @@ private fun LivePreviewContent(
                     .testTag("postcard_guide_instruction"),
             )
         }
-        Spacer(Modifier.height(if (shutterLabel != null) 18.dp else 8.dp))
+        Spacer(Modifier.height(if (shutterLabel != null) 18.dp else 16.dp))
         when (phase) {
             CaptureAttemptPhase.Binding ->
                 Text(
@@ -496,21 +512,16 @@ private fun CaptureFrame(
             effectiveMaxHeight = effectiveMax,
             targetAspectRatio = targetAspectRatio,
         )
+        // Dark until the first camera frame arrives, never a grey card around it.
         Box(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .width(preview.width)
+                .height(preview.height)
                 .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFFB0B5C4)),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(preview.width)
-                    .height(preview.height)
-                    .clip(RoundedCornerShape(18.dp))
-                    .then(if (frameTag != null) Modifier.testTag(frameTag) else Modifier),
-                content = content,
-            )
-        }
+                .background(Color(0xFF23262F))
+                .then(if (frameTag != null) Modifier.testTag(frameTag) else Modifier),
+            content = content,
+        )
     }
 }
 
@@ -572,37 +583,25 @@ private fun PostcardGuideOverlay(modifier: Modifier, ready: Boolean = false) {
         val top = (guide.top * size.height).toFloat()
         val right = (guide.right * size.width).toFloat()
         val bottom = (guide.bottom * size.height).toFloat()
-        // Styling follows the frozen white rounded outline; its exact bounds
-        // still come from the recognition pipeline's shared guide geometry.
-        drawRoundRect(
-            color = Color.Black.copy(alpha = 0.12f),
-            topLeft = androidx.compose.ui.geometry.Offset(left, top),
-            size = androidx.compose.ui.geometry.Size(right - left, bottom - top),
-            cornerRadius = CornerRadius(10.dp.toPx()),
-            style = Stroke(width = 3.dp.toPx()),
-        )
-        drawRoundRect(
-            color = Color.White,
-            topLeft = androidx.compose.ui.geometry.Offset(left, top),
-            size = androidx.compose.ui.geometry.Size(right - left, bottom - top),
-            cornerRadius = CornerRadius(10.dp.toPx()),
-            style = Stroke(width = 2.dp.toPx()),
-        )
-        if (ready) {
-            // Calm confirmation: four hairline corner ticks in a warm tone.
-            val tick = 22.dp.toPx()
-            val inset = 1.dp.toPx()
-            val stroke = Stroke(width = 2.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
-            fun corner(x: Float, y: Float, dx: Float, dy: Float) {
-                val path = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(x + dx * tick, y); lineTo(x, y); lineTo(x, y + dy * tick)
-                }
-                drawPath(path, color = LIVE_READY_WARM, style = stroke)
+        // Four corner brackets, as on a camera's viewfinder: white while searching, warm once the
+        // postcard sits well. The bounds are still the recognition pipeline's shared guide geometry.
+        val tick = minOf(26.dp.toPx(), (right - left) / 4f)
+        val radius = 6.dp.toPx()
+        fun corner(x: Float, y: Float, dx: Float, dy: Float, color: Color, width: Float) {
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(x + dx * tick, y)
+                lineTo(x + dx * radius, y)
+                quadraticTo(x, y, x, y + dy * radius)
+                lineTo(x, y + dy * tick)
             }
-            corner(left + inset, top + inset, 1f, 1f)
-            corner(right - inset, top + inset, -1f, 1f)
-            corner(left + inset, bottom - inset, 1f, -1f)
-            corner(right - inset, bottom - inset, -1f, -1f)
+            drawPath(path, color = color, style = Stroke(width = width, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        }
+        val ink = if (ready) LIVE_READY_WARM else Color.White
+        for ((color, width) in listOf(Color.Black.copy(alpha = 0.22f) to 4.5.dp.toPx(), ink to 2.5.dp.toPx())) {
+            corner(left, top, 1f, 1f, color, width)
+            corner(right, top, -1f, 1f, color, width)
+            corner(left, bottom, 1f, -1f, color, width)
+            corner(right, bottom, -1f, -1f, color, width)
         }
     }
 }
@@ -623,21 +622,74 @@ private fun LiveGuidanceLine(hint: LiveScanGuidance, modifier: Modifier = Modifi
             LiveScanGuidance.READY -> R.string.scan_live_hint_ready
         },
     )
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = Color.White,
+    // One calm pill at the top of the frame: a small glyph for the kind of advice, then the advice.
+    androidx.compose.foundation.layout.Row(
         modifier = modifier
-            .padding(bottom = 10.dp)
-            .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
-            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .padding(top = 14.dp)
+            .background(Color(0xCC1F2129), RoundedCornerShape(50))
+            .padding(start = 12.dp, end = 14.dp, top = 8.dp, bottom = 8.dp)
             .testTag("scan_live_hint"),
-    )
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LiveHintGlyph(hint)
+        Spacer(Modifier.width(8.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = Color.White)
+    }
+}
+
+/** The hint's glyph: corners (find the card), a tick (ready), inward arrows (closer), a sun (glare), a pause (hold still). */
+@Composable
+private fun LiveHintGlyph(hint: LiveScanGuidance) {
+    val tint = if (hint == LiveScanGuidance.READY) LIVE_READY_WARM else Color.White
+    Canvas(Modifier.size(16.dp)) {
+        val u = size.width / 16f
+        val stroke = Stroke(width = 1.6f * u, cap = androidx.compose.ui.graphics.StrokeCap.Round,
+            join = androidx.compose.ui.graphics.StrokeJoin.Round)
+        fun line(vararg points: Float) {
+            val path = androidx.compose.ui.graphics.Path()
+            path.moveTo(points[0] * u, points[1] * u)
+            var i = 2
+            while (i < points.size) { path.lineTo(points[i] * u, points[i + 1] * u); i += 2 }
+            drawPath(path, tint, style = stroke)
+        }
+        when (hint) {
+            LiveScanGuidance.SEARCHING -> {
+                line(2f, 5.5f, 2f, 2f, 5.5f, 2f); line(10.5f, 2f, 14f, 2f, 14f, 5.5f)
+                line(2f, 10.5f, 2f, 14f, 5.5f, 14f); line(10.5f, 14f, 14f, 14f, 14f, 10.5f)
+            }
+            LiveScanGuidance.READY -> line(2.5f, 8.5f, 6.5f, 12.5f, 13.5f, 4f)
+            LiveScanGuidance.TOO_FAR -> { line(2f, 2f, 6.5f, 6.5f); line(6.5f, 3f, 6.5f, 6.5f, 3f, 6.5f)
+                line(14f, 14f, 9.5f, 9.5f); line(9.5f, 13f, 9.5f, 9.5f, 13f, 9.5f) }
+            LiveScanGuidance.GLARE -> {
+                drawCircle(tint, radius = 3f * u, style = stroke)
+                for (k in 0 until 8) {
+                    val a = Math.toRadians(k * 45.0)
+                    val c = kotlin.math.cos(a).toFloat(); val s2 = kotlin.math.sin(a).toFloat()
+                    line(8f + 5.2f * c, 8f + 5.2f * s2, 8f + 7f * c, 8f + 7f * s2)
+                }
+            }
+            LiveScanGuidance.HOLD_STEADY -> { line(5.5f, 3f, 5.5f, 13f); line(10.5f, 3f, 10.5f, 13f) }
+        }
+    }
 }
 
 @Composable
 private fun ShutterButton(tag: String, enabled: Boolean, onClick: () -> Unit, label: String? = null) {
-    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().testTag(tag)) {
+    Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag(tag)) {
+        if (label == null) {
+            // The receiver's one action: a camera, then "scan".
+            Canvas(Modifier.size(18.dp)) {
+                val u = size.width / 18f
+                val stroke = Stroke(width = 1.6f * u, join = androidx.compose.ui.graphics.StrokeJoin.Round)
+                val body = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(2f * u, 6f * u); lineTo(5.5f * u, 6f * u); lineTo(7f * u, 3.5f * u); lineTo(11f * u, 3.5f * u)
+                    lineTo(12.5f * u, 6f * u); lineTo(16f * u, 6f * u); lineTo(16f * u, 15f * u); lineTo(2f * u, 15f * u); close()
+                }
+                drawPath(body, Color.White, style = stroke)
+                drawCircle(Color.White, radius = 3f * u, center = androidx.compose.ui.geometry.Offset(9f * u, 10.3f * u), style = stroke)
+            }
+            Spacer(Modifier.width(10.dp))
+        }
         Text(label ?: stringResource(R.string.hold_capture_shutter),
             modifier = if (label != null) Modifier.weight(1f) else Modifier)
         if (label != null) Text("→", style = MaterialTheme.typography.titleLarge)

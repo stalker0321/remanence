@@ -4,6 +4,7 @@
     <string name="scan_live_hint_closer">трохи ближче</string>
     <string name="scan_live_hint_steady">замріть на секунду</string>
     <string name="scan_live_hint_glare">злегка нахиліть — відблиск</string>
-    <string name="scan_live_hint_ready">листівка в кадрі</string>
+    <string name="scan_live_hint_ready">можна знімати</string>
     <string name="scan_camera_allow_manual">дозволити камеру</string>
+    <string name="scan_not_found_title">листівку не знайдено</string>
 </resources>

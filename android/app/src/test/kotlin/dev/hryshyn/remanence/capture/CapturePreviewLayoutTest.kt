@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -46,16 +47,16 @@ class CapturePreviewLayoutTest {
     }
 
     @Test
-    fun widePortraitUsesThe520DpBudgetWithoutBreakingTheRatio() {
+    fun widePortraitUsesThe520DpBudgetAndKeepsTheFullWidth() {
+        // No side bars (owner, 13 December 2026): the frame keeps the width, the camera crops into it.
         val preview = capturePreviewSize(600.dp, 520.dp, 3f / 4f)
 
-        assertEquals(390f, preview.width.value, 0.5f)
+        assertEquals(600f, preview.width.value, 0.5f)
         assertEquals(520f, preview.height.value, 0.5f)
-        assertRatio(preview.width.value, preview.height.value, 3f / 4f)
     }
 
     @Test
-    fun shortPortraitKeepsThreeByFour() {
+    fun shortPortraitKeepsTheFullWidthAndShortensTheFrame() {
         val bounds = mountSurface(
             screenWidthDp = 320,
             screenHeightDp = 480,
@@ -63,7 +64,8 @@ class CapturePreviewLayoutTest {
             hostHeightDp = 480,
         )
 
-        assertRatio(bounds.preview.width, bounds.preview.height, 3f / 4f)
+        // The 3:4 frame would be 384 tall; the 326.4 budget binds, so the frame is shorter, never narrower.
+        composeRule.onNodeWithTag("capture_preview").assertWidthIsEqualTo(288.dp).assertHeightIsEqualTo(326.4.dp)
         assertSameBounds(bounds.preview, bounds.guide)
         assertSameBounds(bounds.preview, bounds.camera)
     }
@@ -83,7 +85,7 @@ class CapturePreviewLayoutTest {
     }
 
     @Test
-    fun sizingHelperShrinksWidthOnlyWhenHeightCapBinds() {
+    fun sizingHelperKeepsTheFullWidthAndCapsOnlyTheHeight() {
         assertEquals(520f, capturePreviewMaxHeight(800.dp).value, 0.001f)
         assertEquals(326.4f, capturePreviewMaxHeight(480.dp).value, 0.001f)
 
@@ -92,7 +94,7 @@ class CapturePreviewLayoutTest {
         assertEquals(200f / (3f / 4f), uncapped.height.value, 0.001f)
 
         val capped = capturePreviewSize(600.dp, 520.dp, 3f / 4f)
-        assertEquals(390f, capped.width.value, 0.001f)
+        assertEquals(600f, capped.width.value, 0.001f)
         assertEquals(520f, capped.height.value, 0.001f)
     }
 
@@ -112,7 +114,8 @@ class CapturePreviewLayoutTest {
         composeRule.onNodeWithTag("capture_test_shutter").assertIsDisplayed()
         composeRule.onNodeWithText("use this postcard").assertIsDisplayed()
         composeRule.onNodeWithTag("postcard_guide_instruction").assertDoesNotExist()
-        assertRatio(bounds.preview.width, bounds.preview.height, 3f / 4f)
+        val host = composeRule.onNodeWithTag("capture_test_host").fetchSemanticsNode().boundsInRoot
+        assertEquals("the frame spans its host", host.width, bounds.preview.width, 1f)
         assertSameBounds(bounds.preview, bounds.guide)
         assertSameBounds(bounds.preview, bounds.camera)
     }

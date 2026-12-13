@@ -55,7 +55,7 @@
     <string name="hold_for_handle">for %1$s</string>
     <string name="hold_handle">username</string>
     <string name="hold_capture_guide_instruction">keep all four edges inside the frame</string>
-    <string name="hold_capture_shutter">take photo</string>
+    <string name="hold_capture_shutter">scan</string>
     <string name="hold_capture_permission_needed">the camera is needed to take the photo</string>
     <string name="hold_capture_permission_denied_title">the camera is off</string>
     <string name="hold_capture_permission_denied_body">allow camera access when you’re ready</string>

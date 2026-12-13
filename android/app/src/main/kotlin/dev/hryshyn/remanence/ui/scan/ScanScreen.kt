@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import dev.hryshyn.remanence.ui.hold.HoldButton as Button
@@ -166,9 +167,15 @@ fun ScanScreen(
                 motion = entryMotion,
             ) {
                 Column {
-                Text(stringResource(R.string.receiver_scan_capture_body), style = MaterialTheme.typography.bodySmall,
-                    color = dev.hryshyn.remanence.ui.hold.HoldColors.Muted)
-                Spacer(Modifier.height(16.dp))
+                // T186: the code path, a quiet link above the camera (Astra's scanner). It renders
+                // nothing unless the pending build flag is ON; the sheet returns to this surface.
+                if (newProofVm != null) {
+                    dev.hryshyn.remanence.pending.PendingCardEntryButton(
+                        onOpen = { showPendingCode = true },
+                        enabled = codeEntryEnabled,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
                 // Like Create, keep processing neutral rather than showing
                 // a raw captured JPEG with a different EXIF orientation.
                 FrontCapture(
@@ -181,18 +188,6 @@ fun ScanScreen(
                     // camera dialog first; the camera is one explicit tap.
                     manualPermissionRequest = newProofVm != null && codeEntryEnabled,
                 )
-                // T186: secondary code path. Ordinary scan stays primary;
-                // the gated button renders nothing unless the pending build
-                // flag is ON. Sheet returns to this same capture surface.
-                // A stored same-owner intent offers resume (rotation /
-                // process-death survival); PRF readiness stays gated.
-                if (newProofVm != null) {
-                    Spacer(Modifier.height(12.dp))
-                    dev.hryshyn.remanence.pending.PendingCardEntryButton(
-                        onOpen = { showPendingCode = true },
-                        enabled = codeEntryEnabled,
-                    )
-                }
                 }
             }
             // ASTRA-FIDELITY: post-scan waiting states share one waiting
@@ -241,11 +236,15 @@ fun ScanScreen(
                 motion = rememberAstraMotion(),
             ) {
                 Column {
-                    Text(stringResource(R.string.hold_nomatch), modifier = Modifier.testTag("scan_recapture"))
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedButton(
+                    Text(stringResource(R.string.scan_not_found_title), style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.testTag("scan_not_found_title"))
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.hold_nomatch), style = MaterialTheme.typography.bodyMedium,
+                        color = dev.hryshyn.remanence.ui.hold.HoldColors.Muted, modifier = Modifier.testTag("scan_recapture"))
+                    Spacer(Modifier.height(20.dp))
+                    androidx.compose.material3.Button(
                         onClick = viewModel::resetSession,
-                        modifier = Modifier.testTag("scan_recapture_action"),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("scan_recapture_action"),
                     ) { Text(stringResource(R.string.hold_scan_again)) }
                 }
             }
@@ -311,7 +310,7 @@ private fun FrontCapture(
             requestPermissionOnAttach = requestPermissionOnAttach,
             processingStill = processingStill,
             previewMaxHeight = previewMaxHeight,
-            shutterLabel = stringResource(R.string.create_use_postcard),
+            // The receiver's one action: the camera glyph and "scan" (Astra's scanner).
             showGuideInstruction = false,
             liveGuidance = true,
             manualPermissionRequest = manualPermissionRequest,

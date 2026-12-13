@@ -55,7 +55,7 @@
     <string name="hold_for_handle">для %1$s</string>
     <string name="hold_handle">ник</string>
     <string name="hold_capture_guide_instruction">все четыре края должны быть в рамке</string>
-    <string name="hold_capture_shutter">снять</string>
+    <string name="hold_capture_shutter">сканировать</string>
     <string name="hold_capture_permission_needed">для снимка нужна камера</string>
     <string name="hold_capture_permission_denied_title">камера выключена</string>
     <string name="hold_capture_permission_denied_body">разрешите доступ к камере, когда будете готовы</string>

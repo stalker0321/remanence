@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -74,8 +76,22 @@ fun PendingCardEntryButton(
     enabled: Boolean = PendingFeatureGate.isEnabled(),
 ) {
     if (!enabled) return
-    OutlinedButton(onClick = onOpen, modifier = modifier.fillMaxWidth().testTag("pending_card_entry")) {
+    // A quiet way in above the camera (Astra's scanner): a card glyph, the words, a chevron.
+    androidx.compose.material3.TextButton(onClick = onOpen, modifier = modifier.fillMaxWidth().testTag("pending_card_entry"),
+        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = dev.hryshyn.remanence.ui.hold.HoldColors.Accent)) {
+        androidx.compose.foundation.Canvas(Modifier.size(width = 18.dp, height = 14.dp)) {
+            val u = size.width / 18f
+            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f * u)
+            drawRoundRect(dev.hryshyn.remanence.ui.hold.HoldColors.Accent, topLeft = androidx.compose.ui.geometry.Offset(1f * u, 1f * u),
+                size = androidx.compose.ui.geometry.Size(16f * u, 12f * u), cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f * u), style = stroke)
+            drawLine(dev.hryshyn.remanence.ui.hold.HoldColors.Accent, androidx.compose.ui.geometry.Offset(4f * u, 5f * u), androidx.compose.ui.geometry.Offset(9f * u, 5f * u), 1.5f * u)
+            drawLine(dev.hryshyn.remanence.ui.hold.HoldColors.Accent, androidx.compose.ui.geometry.Offset(4f * u, 9f * u), androidx.compose.ui.geometry.Offset(7f * u, 9f * u), 1.5f * u)
+            drawRect(dev.hryshyn.remanence.ui.hold.HoldColors.Accent, topLeft = androidx.compose.ui.geometry.Offset(11f * u, 4.5f * u), size = androidx.compose.ui.geometry.Size(3.5f * u, 5f * u), style = stroke)
+        }
+        androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
         Text(stringResource(R.string.pending_card_entry))
+        androidx.compose.foundation.layout.Spacer(Modifier.width(4.dp))
+        Text("›", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
     }
 }
 

@@ -416,6 +416,8 @@ class CreateContentPublishRecoveryTest {
         composeRule.onNodeWithTag("create_text_module").performScrollTo().performClick()
         composeRule.onNodeWithTag("create_note_input").performTextInput("Я всё ещё ношу в кармане тот камешек, который ты нашёл у моря.")
         capture("text-sheet")
+        composeRule.onNodeWithTag("create_note_input").performTextInput(" Помнишь наш маленький балкон над булочной? Я снова здесь. Утром всё так же пахнет хлебом и солью, на углу продают ромашки. Я дошла до маяка и села на наши ступеньки. Хочу, чтобы в следующий раз мы смотрели на лодки вместе. Обнимаю.")
+        capture("text-sheet-long")
         composeRule.onNodeWithTag("create_text_done").performClick()
         composeRule.onNodeWithTag("create_note_input").assertDoesNotExist()
         composeRule.onNodeWithTag("create_text_preview", useUnmergedTree = true).assertTextContains("камешек", substring = true)

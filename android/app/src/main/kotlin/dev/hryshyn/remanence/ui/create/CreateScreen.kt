@@ -633,7 +633,7 @@ private fun ContentStepContent(
                             style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
                             modifier = Modifier.padding(bottom = 4.dp).testTag("create_content_recipient"))
                     }
-                    Text(stringResource(R.string.content_title), style = MaterialTheme.typography.displayMedium,
+                    Text(stringResource(R.string.content_title), style = MaterialTheme.typography.displayMedium, color = HoldColors.Ink,
                         modifier = Modifier.testTag("create_step_label"))
                 }
                 ContentStampArt(Modifier.width(104.dp).height(69.dp))
@@ -650,7 +650,7 @@ private fun ContentStepContent(
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 16.dp)) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 3.dp).padding(bottom = 16.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.content_tray_title), style = MaterialTheme.typography.titleMedium,
+                        Text(stringResource(R.string.content_tray_title), style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink,
                             modifier = Modifier.weight(1f))
                         if (canProceed) { Glyph(ContentGlyph.CHECK, size = 16.dp, color = HoldColors.Accent); Spacer(Modifier.width(6.dp)) }
                         Text(stringResource(R.string.content_media_of, pickedIds.size),
@@ -705,7 +705,7 @@ private fun ContentStepContent(
                             note.text.isBlank() -> R.string.content_text_empty
                             letter -> R.string.content_text_letter
                             else -> R.string.content_text_note
-                        }), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("create_text_title"))
+                        }), style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink, modifier = Modifier.testTag("create_text_title"))
                         Spacer(Modifier.height(6.dp))
                         Text(note.text.ifBlank { stringResource(R.string.content_text_add) },
                             style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
@@ -793,7 +793,7 @@ private fun SoundSummary(
                     dev.hryshyn.remanence.ui.collage.SongBand.voiceLength(voice!!.durationMs))
                 else -> stringResource(R.string.content_sound_title)
             }
-            Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            Text(title, style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.testTag("create_sound_title"))
             Spacer(Modifier.height(6.dp))
             when {
@@ -871,48 +871,44 @@ private fun FrameSlots(
 @Composable
 private fun ContentSheetHost(kind: ContentSheetKind, viewModel: CreateViewModel, onDismiss: () -> Unit) {
     when (kind) {
-        ContentSheetKind.TEXT -> ContentSheet(onDismiss, "create_text_sheet") {
+        // Tall enough for a whole letter without scrolling the sheet; the field takes what is left.
+        ContentSheetKind.TEXT -> ContentSheet(onDismiss, "create_text_sheet", fixedHeight = 640.dp) {
             SheetHeading(stringResource(R.string.content_text_empty), stringResource(R.string.content_sound_done),
                 "create_text_done", onDismiss)
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                val note = viewModel.noteEditor
-                val focus = remember { androidx.compose.ui.focus.FocusRequester() }
-                androidx.compose.material3.OutlinedTextField(
-                    value = note.text,
-                    onValueChange = note::onChange,
-                    placeholder = { Text(stringResource(R.string.content_text_placeholder), color = HoldColors.Muted) },
-                    textStyle = MaterialTheme.typography.bodyLarge,
-                    isError = note.limitReached || !note.canIncludeInCapsule,
-                    shape = RoundedCornerShape(8.dp),
-                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                        unfocusedContainerColor = HoldColors.Field, focusedContainerColor = HoldColors.Field,
-                        unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-                        focusedBorderColor = HoldColors.Accent),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 144.dp, max = 264.dp)
-                        .focusRequester(focus).testTag("create_note_input"),
-                )
-                LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+            val note = viewModel.noteEditor
+            val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+            androidx.compose.material3.OutlinedTextField(
+                value = note.text,
+                onValueChange = note::onChange,
+                placeholder = { Text(stringResource(R.string.content_text_placeholder), color = HoldColors.Muted) },
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = HoldColors.Ink),
+                isError = note.limitReached || !note.canIncludeInCapsule,
+                shape = RoundedCornerShape(8.dp),
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    unfocusedContainerColor = HoldColors.Field, focusedContainerColor = HoldColors.Field,
+                    unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                    focusedBorderColor = HoldColors.Accent),
+                modifier = Modifier.fillMaxWidth().weight(1f).heightIn(min = 120.dp)
+                    .focusRequester(focus).testTag("create_note_input"),
+            )
+            LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+            // One quiet line under the field: where a long text goes, and how much is left.
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.Top) {
+                val hint = when {
+                    note.limitReached || !note.canIncludeInCapsule -> null
+                    note.text.isBlank() -> null
+                    viewModel.noteSides().letter != null -> R.string.content_side_letter_body
+                    else -> R.string.content_side_note_body
+                }
+                Text(if (note.limitReached || !note.canIncludeInCapsule) stringResource(R.string.create_note_too_long)
+                    else hint?.let { stringResource(it) } ?: "",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (note.limitReached || !note.canIncludeInCapsule) MaterialTheme.colorScheme.error else HoldColors.Muted,
+                    modifier = Modifier.weight(1f).testTag("create_letter_hint"))
                 val left = note.charsLeft
                 if (left != null && note.chars >= LetterSplit.LETTER_COUNT_FROM) {
-                    Text(stringResource(R.string.create_note_chars_left, left), style = MaterialTheme.typography.labelSmall,
-                        color = HoldColors.Muted, textAlign = TextAlign.End,
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("create_note_count"))
-                }
-                if (note.limitReached || !note.canIncludeInCapsule) {
-                    Text(stringResource(R.string.create_note_too_long), color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
-                }
-                if (note.text.isNotBlank()) {
-                    val letter = viewModel.noteSides().letter != null
-                    Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Glyph(if (letter) ContentGlyph.TURN else ContentGlyph.CHECK, size = 20.dp, color = HoldColors.Accent)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(if (letter) R.string.content_text_letter else R.string.content_side_note),
-                            style = MaterialTheme.typography.bodyMedium, color = HoldColors.Accent)
-                    }
-                    Text(stringResource(if (letter) R.string.content_side_letter_body else R.string.content_side_note_body),
-                        style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
-                        modifier = Modifier.padding(top = 4.dp).testTag("create_letter_hint"))
+                    Text(stringResource(R.string.create_note_chars_left, left), style = MaterialTheme.typography.bodySmall,
+                        color = HoldColors.Muted, modifier = Modifier.padding(start = 12.dp).testTag("create_note_count"))
                 }
             }
         }

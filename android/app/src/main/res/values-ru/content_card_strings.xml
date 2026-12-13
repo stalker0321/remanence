@@ -22,15 +22,14 @@
     <string name="content_record_video">записать видео</string>
     <string name="content_tray_full">чтобы добавить другой кадр, уберите один из четырёх.</string>
     <string name="content_text_empty">записка или письмо</string>
-    <string name="content_text_note">записка спереди</string>
-    <string name="content_text_letter">письмо на обороте</string>
+    <string name="content_text_note">записка</string>
+    <string name="content_text_letter">письмо</string>
     <string name="content_text_add">добавить текст</string>
     <string name="content_text_placeholder">хочу, чтобы ты помнил…</string>
     <string name="content_sound_title">звук</string>
     <string name="content_sound_caption">песня или голос</string>
     <string name="content_song_service">открывается в сервисе</string>
     <string name="content_sound_music">музыка</string>
-    <string name="content_side_note">записка на лицевой стороне</string>
     <string name="content_side_note_body">если в дизайне не хватит места, текст перейдёт на оборот.</string>
     <string name="content_side_letter_body">спереди останется начало со знаком переворота. На обороте — всё письмо.</string>
     <plurals name="content_needs_photos"><item quantity="one">нужно ещё %1$d фото</item><item quantity="few">нужно ещё %1$d фото</item><item quantity="many">нужно ещё %1$d фото</item><item quantity="other">нужно ещё %1$d фото</item></plurals>

@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,10 +77,21 @@ internal fun CardSides(
     modifier: Modifier = Modifier,
     front: @Composable () -> Unit,
     back: @Composable () -> Unit,
+    /** A horizontal swipe across the card turns it over, either way (owner, 12 December 2026). */
+    onSwipe: (() -> Unit)? = null,
 ) {
     val angle by animateFloatAsState(if (turned) 180f else 0f, tween(600), label = "card-turn")
     val density = LocalDensity.current.density
-    Box(modifier.graphicsLayer { rotationY = angle; cameraDistance = 16f * density }) {
+    val swipe = if (onSwipe == null) Modifier else Modifier.pointerInput(onSwipe) {
+        val threshold = 48.dp.toPx()
+        var travel = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { travel = 0f },
+            onDragEnd = { if (kotlin.math.abs(travel) >= threshold) onSwipe() },
+            onDragCancel = { travel = 0f },
+        ) { change, dx -> travel += dx; change.consume() }
+    }
+    Box(modifier.then(swipe).testTag("card_sides").graphicsLayer { rotationY = angle; cameraDistance = 16f * density }) {
         // The front stays composed (hidden past halfway) so "save picture" still captures it.
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (angle <= 90f) 1f else 0f }) { front() }
         if (angle > 90f) {

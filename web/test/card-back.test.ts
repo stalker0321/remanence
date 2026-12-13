@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { CardBack, type BackCopy } from '../src/collage/CardBack'
+import { CardBack, stampTitleSize, type BackCopy } from '../src/collage/CardBack'
 import type { Scene } from '../src/collage/prepare'
 import type { PostcardBackStamp } from '../src/collage/postcardBackStamp'
 
@@ -120,5 +120,15 @@ describe('swiping the card over', () => {
     handlers.onPointerDown({ clientX: 200, clientY: 300, pointerId: 1 })
     handlers.onPointerUp({ clientX: 205, clientY: 100, pointerId: 1 })
     expect(flips).toBe(1)
+  })
+})
+
+describe('stamp title size', () => {
+  it('steps down for short names and shrinks with long ones, like Android', () => {
+    expect(stampTitleSize('ROMA')).toBe(9.5)
+    expect(stampTitleSize('REMANENCE')).toBe(6.8)
+    expect(stampTitleSize('MONTPELLIER')).toBe(5.8)
+    expect(stampTitleSize('PALMA DE MALLORCA')).toBe(3.8)
+    expect(stampTitleSize('KAMIANETS-PODILSKYI')).toBe(3.6)
   })
 })

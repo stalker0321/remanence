@@ -291,10 +291,17 @@ export function StampPrint({ face, palette }: { face: BackFace; palette: Palette
   )
 }
 
-/** The stamp's name gives way to its value: 9.5 up to six letters, then 8, then 6.8. */
+/**
+ * The stamp's name gives way to its value: 9.5 up to six letters, then 8, then
+ * 6.8; from ten letters it shrinks with its length (MONTPELLIER, PALMA DE
+ * MALLORCA), never below 3.6. Android `PostcardBack.stampTitleSize` is the same rule.
+ */
 export function stampTitleSize(title: string): number {
   const length = [...title].length
-  return length <= 6 ? 9.5 : length <= 8 ? 8 : 6.8
+  if (length <= 6) return 9.5
+  if (length <= 8) return 8
+  if (length <= 9) return 6.8
+  return Math.max(3.6, Math.round((64 / length) * 10) / 10)
 }
 
 /**

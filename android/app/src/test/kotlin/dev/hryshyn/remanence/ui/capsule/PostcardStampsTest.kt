@@ -166,6 +166,9 @@ class PostcardStampsTest {
         assertEquals(22, long.text.length)
         assertEquals(9.5f, stampTitleSize("ROMA"))
         assertEquals(6.8f, stampTitleSize("REMANENCE"))
+        assertEquals(5.8f, stampTitleSize("MONTPELLIER"))
+        assertEquals(3.8f, stampTitleSize("PALMA DE MALLORCA"))
+        assertEquals(3.6f, stampTitleSize("KAMIANETS-PODILSKYI"))
     }
 
     @Test

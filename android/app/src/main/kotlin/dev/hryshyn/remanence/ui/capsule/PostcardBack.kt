@@ -418,10 +418,19 @@ private fun DrawScope.drawStamp(art: PostcardStampArt, face: BackFace, palette: 
     }
 }
 
-/** The stamp's name gives way to its value: 9.5 up to six letters, then 8, then 6.8. */
+/**
+ * The stamp's name gives way to its value: 9.5 up to six letters, then 8, then
+ * 6.8; from ten letters it shrinks with its length, never below 3.6. The site's
+ * `CardBack.stampTitleSize` is the same rule.
+ */
 internal fun stampTitleSize(title: String): Float {
     val length = title.codePointCount(0, title.length)
-    return if (length <= 6) 9.5f else if (length <= 8) 8f else 6.8f
+    return when {
+        length <= 6 -> 9.5f
+        length <= 8 -> 8f
+        length <= 9 -> 6.8f
+        else -> maxOf(3.6f, Math.round(64f / length * 10f) / 10f)
+    }
 }
 
 internal data class Inscription(val text: String, val size: Float, val tracking: Float)

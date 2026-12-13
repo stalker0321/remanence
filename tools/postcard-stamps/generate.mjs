@@ -8,7 +8,8 @@
  * device tints them to the front's style.
  *
  * The European issues are drawn in their own modules with the shared kit
- * (kit.mjs); this file holds the study's prints and assembles the registry.
+ * (kit.mjs) and every curated city's landmark plate is in engravings.mjs;
+ * this file holds the study's prints and plates and assembles the registry.
  *
  * The same bytes ship to the site and to Android:
  *   node tools/postcard-stamps/generate.mjs
@@ -25,6 +26,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { europeBatch1 } from './europe-batch1.mjs'
 import { europeExtra } from './europe-extra.mjs'
+import { engravings } from './engravings.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const n = (v) => Math.round(v * 100) / 100
@@ -334,7 +336,9 @@ const waves = repeat(5, (i) => `M85 ${26 + i * 12}q9 -5.8 18 0` + 't18 0'.repeat
 
 const names = (en, ru, uk) => ({ en, ru, uk })
 const stamp = (motif, label, layers) => ({ motif, names: label, layers })
-const extra = (id) => europeExtra.find((city) => city.id === id)
+/** A city with its landmark plate (engravings.mjs) set before its stamps. */
+const engraved = ({ stamps, ...city }) => ({ ...city, engraving: { width: 200, height: 140, layers: engravings[city.id] }, stamps })
+const extra = (id) => engraved(europeExtra.find((city) => city.id === id))
 
 const registry = {
   version: 1,
@@ -386,6 +390,7 @@ const registry = {
     },
     {
       id: 'paris', names: names('Paris', 'Париж', 'Париж'), aliases: [], latin: 'PARIS', nation: 'FRANCE', value: '€1,39',
+      engraving: { width: 200, height: 140, layers: engravings.paris },
       stamps: [
         stamp('TOUR EIFFEL', names('Eiffel Tower', 'Эйфелева башня', 'Ейфелева вежа'), eiffel()),
         stamp('ARC DE TRIOMPHE', names('Arc de Triomphe', 'Триумфальная арка', 'Тріумфальна арка'), triomphe()),
@@ -396,6 +401,7 @@ const registry = {
     extra('amsterdam'),
     {
       id: 'kyiv', names: names('Kyiv', 'Киев', 'Київ'), aliases: ['kiev', 'kyiv', 'киев', 'київ'], latin: 'KYIV', nation: 'UKRAЇNA', value: '23,00',
+      engraving: { width: 200, height: 140, layers: engravings.kyiv },
       stamps: [
         stamp('LAVRA', names('Lavra domes', 'Купола Лавры', 'Бані Лаври'), lavra()),
         stamp('ANDRIIVSKA', names('St Andrew’s Church', 'Андреевская церковь', 'Андріївська церква'), andrii()),
@@ -404,6 +410,7 @@ const registry = {
     },
     {
       id: 'tokyo', names: names('Tokyo', 'Токио', 'Токіо'), aliases: ['東京'], latin: 'TOKYO', nation: 'NIPPON', value: '¥110',
+      engraving: { width: 200, height: 140, layers: engravings.tokyo },
       stamps: [
         stamp('TOKYO TOWER', names('Tokyo Tower', 'Токийская башня', 'Токійська вежа'), tokyoTower()),
         stamp('FUJI', names('Mount Fuji', 'Гора Фудзи', 'Гора Фудзі'), fuji()),
@@ -412,6 +419,7 @@ const registry = {
     },
     {
       id: 'lisbon', names: names('Lisbon', 'Лиссабон', 'Лісабон'), aliases: ['lisboa'], latin: 'LISBOA', nation: 'PORTUGAL', value: '€0,95',
+      engraving: { width: 200, height: 140, layers: engravings.lisbon },
       stamps: [
         stamp('ELÉTRICO 28', names('Tram 28', 'Трамвай 28', 'Трамвай 28'), electrico()),
         stamp('BELÉM', names('Belém Tower', 'Башня Белен', 'Вежа Белен'), belem()),
@@ -419,9 +427,9 @@ const registry = {
       ],
     },
     // The first European issue (europe-batch1.mjs).
-    ...europeBatch1,
+    ...europeBatch1.map(engraved),
     // The second sheet (europe-extra.mjs).
-    ...europeExtra.filter((city) => city.id !== 'amsterdam'),
+    ...europeExtra.filter((city) => city.id !== 'amsterdam').map(engraved),
   ],
   neutral: [
     stamp('LAKE', names('Evening lake', 'Вечер на озере', 'Вечір на озері'), lake()),
@@ -431,10 +439,13 @@ const registry = {
   ],
 }
 
+for (const city of registry.cities) {
+  if (!city.engraving?.layers?.length) throw new Error(`${city.id} has no engraving`)
+}
 const json = JSON.stringify(registry) + '\n'
 for (const target of ['web/src/collage/postcardStampArt.json', 'android/app/src/main/assets/postcard/stamp_art.json']) {
   const file = resolve(root, target)
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, json)
 }
-console.log(`postcard stamp art: ${registry.cities.length} cities, ${registry.cities.reduce((s, c) => s + c.stamps.length, 0)} city stamps, ${registry.neutral.length} neutral, ${json.length} bytes`)
+console.log(`postcard stamp art: ${registry.cities.length} cities, ${registry.cities.reduce((s, c) => s + c.stamps.length, 0)} city stamps, ${registry.cities.filter((c) => c.engraving).length} engravings, ${registry.neutral.length} neutral, ${json.length} bytes`)

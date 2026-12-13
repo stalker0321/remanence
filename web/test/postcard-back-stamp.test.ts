@@ -195,7 +195,13 @@ describe('bundled city stamps and the V4 fallback', () => {
         expect(Object.keys(stamp.names).sort()).toEqual(['en', 'ru', 'uk'])
       }
     }
-    expect(CITIES.filter((city) => city.engraving).map((city) => city.id)).toEqual(['rome', 'nijmegen', 'kyoto'])
+    // Every curated city has its landmark plate: open line work on the 200 x 140 plate, no fills.
+    for (const city of CITIES) {
+      expect(city.engraving, city.id).toBeDefined()
+      expect([city.engraving!.width, city.engraving!.height], city.id).toEqual([200, 140])
+      expect(city.engraving!.layers.length, city.id).toBeGreaterThan(3)
+      for (const layer of city.engraving!.layers) expect(layer.fill, city.id).toBeUndefined()
+    }
     expect(NEUTRAL_STAMPS.map((stamp) => stamp.motif)).toEqual(['LAKE', 'COTTAGE', 'SAIL', 'RIVER'])
   })
 
@@ -253,6 +259,7 @@ describe('bundled city stamps and the V4 fallback', () => {
     for (const spelling of ['Dnipro', 'Dnepr', 'Днипро', 'Днепр', 'Дніпро', 'Dnipropetrovsk']) expect(matchCity(spelling)?.id, spelling).toBe('dnipro')
     for (const spelling of ['Den Haag', 'The Hague', 'Гаага', "'s-Gravenhage"]) expect(matchCity(spelling)?.id, spelling).toBe('the-hague')
     for (const spelling of ['Москва', 'Moscow', 'Moskva']) expect(matchCity(spelling)?.id, spelling).toBe('moscow')
+    expect(backFace({ cityId: 'moscow', place: null, dateIso: null, variant: 0 }, 'en').engraving).not.toBeNull()
     expect(matchCity('Роттердам')?.id).toBe('rotterdam')
     expect(matchCity('Гамбург')?.id).toBe('hamburg')
     expect(backFace({ cityId: 'the-hague', place: null, dateIso: null, variant: 0 }, 'ru').place).toBe('Гаага')

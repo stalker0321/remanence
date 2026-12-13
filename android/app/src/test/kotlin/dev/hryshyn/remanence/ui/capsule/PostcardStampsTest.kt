@@ -54,7 +54,14 @@ class PostcardStampsTest {
             ),
             art.cities.map { it.id },
         )
-        assertEquals(listOf("rome", "nijmegen", "kyoto"), art.cities.filter { it.engraving != null }.map { it.id })
+        // Every curated city has its landmark plate: open line work on the 200 x 140 plate.
+        art.cities.forEach { city ->
+            assertNotNull(city.id, city.engraving)
+            val plate = city.engraving!!
+            assertEquals(city.id, 200f, plate.width)
+            assertEquals(city.id, 140f, plate.height)
+            assertTrue(city.id, plate.layers.size > 3 && plate.layers.all { it.fill == null })
+        }
         assertEquals(listOf("LAKE", "COTTAGE", "SAIL", "RIVER"), art.neutral.map { it.motif })
         art.cities.forEach { city ->
             assertEquals(3, city.stamps.size)
@@ -99,8 +106,9 @@ class PostcardStampsTest {
         assertEquals("SAIL", arnhem.art.motif)
         assertEquals("Arnhem · 12.12.2026", arnhem.placeLine)
         assertEquals("REMANENCE", arnhem.stampTitle)
-        // A curated city with no plate (Paris) and no place at all fall back to the mark too.
-        assertNull(art.backFace(PostcardBackStamp(cityId = "paris"), StampLang.EN).engraving)
+        // Every curated city engraves (Paris, Moscow); no place at all falls back to the mark.
+        assertNotNull(art.backFace(PostcardBackStamp(cityId = "paris"), StampLang.EN).engraving)
+        assertNotNull(art.backFace(PostcardBackStamp(cityId = "moscow"), StampLang.EN).engraving)
         val none = art.backFace(null, StampLang.UK)
         assertNull(none.engraving)
         assertNull(none.placeLine)

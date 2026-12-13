@@ -383,6 +383,32 @@ async function sealAndOpen(view: CreatorCandidateView, source: ReturnType<typeof
   return { expression: parsed.expression, opened }
 }
 
+describe('a note longer than a layout holds (owner, 13 December 2026)', () => {
+  const LONG = 'Ещё один тоннель, и снова море. Мы ехали весь день, и солнце садилось прямо в воду за окном.'
+  const wide = photos([[2000, 1000], [2100, 1000], [1800, 1000]], false)
+  const choices = (wholeText: string | null) => creatorChoices({
+    preview: { id: 'c', sender: SENDER, photos: wide, note: LONG, music: { artwork: false } },
+    measurer, track: TRACK, seed: 'long', packsOffered: true, wholeText,
+  })
+
+  it('drops the layout without the letter', () => {
+    expect(choices(null).some((view) => view.grammarId === 'g33')).toBe(false)
+  })
+
+  it('prints as much as fits and sends the rest to the back', () => {
+    const views = choices(LONG)
+    const coast = views.find((view) => view.grammarId === 'g33')!
+    expect(coast.noteText).toBeDefined()
+    expect(LONG.startsWith(coast.noteText!.replace(/…$/u, ''))).toBe(true)
+    // The whole-text layouts come first.
+    const firstCut = views.findIndex((view) => view.noteText !== undefined)
+    expect(views.slice(firstCut).every((view) => view.noteText !== undefined)).toBe(true)
+    expect(views.slice(0, firstCut).length).toBeGreaterThan(0)
+    // A layout that holds the whole text prints it as it is.
+    expect(views[0]!.noteText).toBeUndefined()
+  })
+})
+
 describe('postcard packs in the sender pool', () => {
   const contents: Array<[string, Array<[number, number]>, boolean, boolean, number[]]> = [
     ['pack 1 with note and song', [[1000, 1500], [1500, 1000], [1000, 1000]], true, false, [28, 29, 30, 31, 35, 43, 45]],

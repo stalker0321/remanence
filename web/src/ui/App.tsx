@@ -663,6 +663,17 @@ function sides(text: string | null): LetterSplit {
   return WEB_SENDS_LETTER ? splitLetter(text ?? '') : { front: text ?? '', letter: null }
 }
 
+/**
+ * The letter sealed with a frozen layout: the text's own, or the whole text
+ * when the layout prints only its start (`fitFront`, owner 13 December 2026).
+ */
+function letterFor(text: string | null, freeze: { note: string | null } | null): string | null {
+  const split = sides(text)
+  if (split.letter !== null) return split.letter
+  if (!WEB_SENDS_LETTER || freeze === null || freeze.note === null || split.front === '') return null
+  return freeze.note !== split.front ? split.front : null
+}
+
 /** Exported for connected browser checks; production renders it via App. */
 export function Create({
   t,
@@ -898,7 +909,7 @@ export function Create({
     recipientCurrent: () => recipient.confirmed(),
     photosCurrent: () => photos.photos(),
     noteTextCurrent: () => sides(note.accepted()).front,
-    letterTextCurrent: () => sides(note.accepted()).letter ?? '',
+    letterTextCurrent: () => letterFor(note.accepted(), frozenRef.current) ?? '',
     backStampCurrent: () => backStampRef.current,
     trackIdCurrent: () => (soundKindRef.current === 'song' ? music.selected()?.id ?? null : null),
     voiceCurrent: () => (soundKindRef.current === 'voice' ? voiceRef.current?.bytes ?? null : null),
@@ -1258,7 +1269,7 @@ export function Create({
       // Snapshot identity values; never alias the live PhotoDraft array.
       photos: photos.photos().slice(),
       noteText: acceptedNote,
-      letterText: acceptedSides.letter ?? '',
+      letterText: letterFor(note.accepted(), freeze) ?? '',
       backStamp: backStampRef.current,
       trackId: selectedMusic?.id ?? null,
       voice: soundKind === 'voice' ? voiceRef.current?.bytes ?? null : null,
@@ -1645,6 +1656,7 @@ export function Create({
                   photos={creatorImages}
                   note={sides(note.accepted()).front || null}
                   letter={sides(note.accepted()).letter}
+                  text={WEB_SENDS_LETTER ? (sides(note.accepted()).letter ?? (sides(note.accepted()).front || null)) : null}
                   track={selectedTrack}
                   voice={creatorVoice}
                   video={creatorVideo}

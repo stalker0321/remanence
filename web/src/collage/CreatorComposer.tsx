@@ -47,6 +47,11 @@ export interface CreatorComposerProps {
   note: string | null
   /** The whole text when it continues on the back; the preview shows the mark and turns over. */
   letter?: string | null
+  /**
+   * The sender's whole text when the letter can be sent: a layout whose note
+   * region cannot hold the note prints as much as fits and the rest goes to the back.
+   */
+  text?: string | null
   /** The chosen song, painted in its band and sealed with the layout. */
   track: TrackSnapshot | null
   /** The recorded voice note, painted in the band and sealed instead of a song (ADR-021). */
@@ -420,18 +425,24 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
         analyses,
         cover: cover?.ref ?? null,
         posterContentId: video?.posterContentId ?? null,
+        wholeText: props.text ?? null,
         ...(onlyStyle === undefined ? {} : { styleIds: [onlyStyle] }),
       })
       return { views: completed }
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) }
     }
-  }, [tornDown, fontsReady, analysisReady, analyses, cover, inputKey, props.measurer, props.photos, props.note, props.track, voiceWords, video?.posterContentId, transforms, senderHandle, seed, onlyStyle])
+  }, [tornDown, fontsReady, analysisReady, analyses, cover, inputKey, props.measurer, props.photos, props.note, props.text, props.track, voiceWords, video?.posterContentId, transforms, senderHandle, seed, onlyStyle])
 
   const views = planned !== null && 'views' in planned ? planned.views : null
   const planError = fontsError ?? (planned !== null && 'error' in planned ? planned.error : null)
   const view = views !== null ? views[Math.min(planIndex, views.length - 1)] ?? null : null
   const styleId = view?.styleId ?? ''
+  const draftNote = props.note && props.note.trim() !== '' ? props.note : null
+  // This layout's front (fitFront) when the whole text does not fit its region, else the draft's note.
+  const viewNote = view?.noteText ?? draftNote
+  // The back's letter: the draft's own, or the whole text when this layout prints only its start.
+  const viewLetter = props.letter ?? (view?.noteText !== undefined ? (props.text?.trim() || null) : null)
 
   // T247 binding key: the full rendered geometry + choice/context that was
   // painted. The whole `view` is included, so a measurer/font change (which
@@ -447,7 +458,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       styleId,
       styleVersion: style?.version ?? '',
       senderHandle,
-      note: props.note && props.note.trim() !== '' ? props.note : null,
+      note: viewNote,
       ownerId: props.ownerId,
       generation: snap.generation,
       recipient:
@@ -459,7 +470,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       voice: voiceKey,
       video: videoKey,
     })
-  }, [props.measurer, view, styleId, senderHandle, props.note, props.ownerId, snap.generation, props.recipient, props.track, coverKey, voiceKey, videoKey])
+  }, [props.measurer, view, styleId, senderHandle, viewNote, props.ownerId, snap.generation, props.recipient, props.track, coverKey, voiceKey, videoKey])
 
   const currentFreeze: FreezeCurrent | null = useMemo(() => {
     if (view === null) return null
@@ -483,7 +494,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
           crop: { ...slot.crop },
         }
       }),
-      note: props.note && props.note.trim() !== '' ? props.note : null,
+      note: viewNote,
       ownerId: props.ownerId,
       sessionGeneration: snap.generation,
       recipient:
@@ -495,7 +506,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
               directoryVersion: props.recipient.directoryVersion,
             },
     }
-  }, [view, styleId, senderHandle, props.track, voiceKey, video, renderedKey, props.note, props.photos, props.ownerId, props.recipient, snap.generation])
+  }, [view, styleId, senderHandle, props.track, voiceKey, video, renderedKey, viewNote, props.photos, props.ownerId, props.recipient, snap.generation])
 
   const signature = renderedKey
 
@@ -544,7 +555,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
 
   // The pager and the crop controls change the front, so they show it. A text
   // that got short and long again also starts on the front.
-  const hasLetter = !!props.letter
+  const hasLetter = !!viewLetter
   useEffect(() => {
     setTurned(false)
   }, [planIndex, activeSlot, transforms, hasLetter])
@@ -583,7 +594,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
         view,
         styleId,
         senderHandle,
-        noteText: props.note && props.note.trim() !== '' ? props.note : null,
+        noteText: viewNote,
         photos: new Map(props.photos.map((photo) => [photo.contentId, { width: photo.width, height: photo.height }])),
         track: props.track === null ? null : { title: props.track.title, artistDisplay: props.track.artistDisplay },
         voice: voiceWords,
@@ -653,7 +664,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       renderedRef.current = null
       setReadySig(null)
     }
-  }, [view, props.photos, props.note, props.track, voiceWords, props.measurer, styleId, tornDown, senderHandle, signature, cover])
+  }, [view, props.photos, viewNote, props.track, voiceWords, props.measurer, styleId, tornDown, senderHandle, signature, cover])
 
   // Unmount: release the parent snapshot. Paint is synchronous, so no
   // async fence is needed here; the fonts gate owns its own epoch.
@@ -721,7 +732,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
   const freezeBlocked: { disabled: boolean; reason: string | null } = (() => {
     if (senderHandle === null) return { disabled: true, reason: t.noSender }
     if (props.recipient === null) return { disabled: true, reason: t.noRecipient }
-    if (view.note !== null && (props.note === null || props.note.trim() === '')) return { disabled: true, reason: t.noteMissing }
+    if (view.note !== null && viewNote === null) return { disabled: true, reason: t.noteMissing }
     if (!noteFits) return { disabled: true, reason: t.noteOverflow }
     if (paintError !== null) return { disabled: true, reason: t.notReady }
     if (readySig === null || readySig !== signature) return { disabled: true, reason: t.notReady }
@@ -770,7 +781,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       styleVersion: style?.version ?? '',
       senderHandle,
       slots,
-      note: props.note && props.note.trim() !== '' ? props.note : null,
+      note: viewNote,
       noteRegion: view.note === null ? null : { ...view.note.region },
       noteFits,
       track: props.track,
@@ -835,11 +846,11 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       <div className="card-sides creator-sides" data-turned={showBack ? 'true' : undefined}>
         <div className="sheet-front" inert={showBack}>
           <canvas ref={canvasRef} data-testid="creator-canvas" role="img" aria-label={t.preview} width={360} height={640} />
-          {props.letter && paintedScene !== null ? <LetterMark scene={paintedScene} label={t.letterMark} onTurn={() => setTurned(true)} /> : null}
+          {viewLetter && paintedScene !== null ? <LetterMark scene={paintedScene} label={t.letterMark} onTurn={() => setTurned(true)} /> : null}
         </div>
         {paintedScene !== null ? (
           <div className="sheet-back" inert={!showBack}>
-            <CardBack scene={paintedScene} letter={props.letter ?? null} stamp={props.backStamp ?? null} lang={props.lang}
+            <CardBack scene={paintedScene} letter={viewLetter} stamp={props.backStamp ?? null} lang={props.lang}
               copy={{ title: t.letterTitle, from: t.backFrom, stamp: t.stamp, postmark: t.postmark }}
               onStampTap={() => changeStamp({ ...(props.backStamp ?? EMPTY_BACK_STAMP), variant: nextVariant(props.backStamp) })}
               onPostmarkTap={() => setEditing(true)} />

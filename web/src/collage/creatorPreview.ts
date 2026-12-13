@@ -29,6 +29,7 @@ import {
 } from './planGrammars'
 import { markLine, MUSIC_COVER_MODES_V4, type ArtworkRef } from './model'
 import { PACK_GRAMMAR_IDS, packEligible, packPlans } from './postcardPacks'
+import { fitFront } from '../create/letter'
 import { mountRect } from './mount'
 import { layoutCreatorNote, wrapNoteLines, type CreatorNoteFace, type CreatorNoteLayout } from './creatorNote'
 import { brandDisplay, markFitTracking, offeredToSenders, opaqueColor, POSTCARD_PACKS_OFFERED, roleTextType, styleById, styleIds, type CollageStyle, type Wordmark } from './styles'
@@ -108,6 +109,12 @@ export interface CreatorCandidateView {
   music: CreatorMusicView | null
   provenance: CreatorProvenanceView[]
   decor: CreatorDecorView[]
+  /**
+   * The front this layout prints when the whole text does not fit its note
+   * region (`fitFront`): the rest goes to the back as the letter. Absent when
+   * the layout prints the draft's note as it is.
+   */
+  noteText?: string
 }
 
 function fail(_message: string): never {
@@ -609,6 +616,12 @@ export interface ChoicesInput {
   styleIds?: readonly string[]
   /** Offers the character styles (tests, review); `CHARACTER_STYLES_OFFERED` otherwise. */
   characterOffered?: boolean
+  /**
+   * The sender's whole text, when the letter can take what a layout's note
+   * region cannot hold (owner, 13 December 2026). Absent: a layout whose
+   * region the note overflows is not offered.
+   */
+  wholeText?: string | null
   /** Offers the postcard packs, grammars 28–45 (tests, review); `POSTCARD_PACKS_OFFERED` otherwise. */
   packsOffered?: boolean
   /**
@@ -741,7 +754,9 @@ export function creatorChoices(input: ChoicesInput): CreatorCandidateView[] {
       }
     }
   }
-  return arrange(drawable, input.seed)
+  // Layouts that show the whole text come first; those that send part of it to the back follow.
+  const arranged = arrange(drawable, input.seed)
+  return [...arranged.filter((view) => view.noteText === undefined), ...arranged.filter((view) => view.noteText !== undefined)]
 }
 
 interface Branch {
@@ -817,20 +832,20 @@ function tryView(
   try {
     const view = previewCandidate(plan, byId, input.transforms, { grammarId: plan.grammarId, styleId: style.id, markFits: fits }, input.preview.sender, placement)
     if (view.provenance.some((mark) => !fits(mark))) return null
-    const scene = creatorScene({
-      view,
-      styleId: style.id,
-      senderHandle: input.preview.sender,
-      noteText: input.preview.note,
-      photos: new Map(input.preview.photos.map((photo) => [photo.contentId, { width: photo.width, height: photo.height }])),
-      track: input.track,
-      voice: input.voice ?? null,
-      measurer: input.measurer,
-      cover: input.cover ?? null,
-    })
-    const note = sceneNoteLayout(scene, input.measurer)
-    if (note !== null && note.layout.overflow) return null
-    return view
+    const photos = new Map(input.preview.photos.map((photo) => [photo.contentId, { width: photo.width, height: photo.height }]))
+    const overflows = (noteText: string | null): boolean => {
+      const scene = creatorScene({
+        view, styleId: style.id, senderHandle: input.preview.sender, noteText, photos,
+        track: input.track, voice: input.voice ?? null, measurer: input.measurer, cover: input.cover ?? null,
+      })
+      return sceneNoteLayout(scene, input.measurer)?.layout.overflow ?? false
+    }
+    if (!overflows(input.preview.note)) return view
+    // The region cannot hold the note: the layout prints as much as fits and the letter carries the rest.
+    const whole = input.wholeText?.trim() ?? ''
+    if (whole === '' || view.note === null) return null
+    const fitted = fitFront(whole, (front) => !overflows(front))
+    return fitted === null ? null : { ...view, noteText: fitted.front }
   } catch (error) {
     if (error instanceof CollageError) return null
     throw error

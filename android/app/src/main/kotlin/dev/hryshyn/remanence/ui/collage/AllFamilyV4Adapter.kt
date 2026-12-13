@@ -138,18 +138,24 @@ internal object AllFamilyV4Adapter {
                 )
                 val type = textType(style.music)
                 val holdsCover = !voice && artwork != null && music.mode in GeneratorExpression.MUSIC_COVER_MODES_V4
-                // Owner, 9 November 2026: a plate is sealed as a one-line caption when the whole line fits.
                 // Any vertical music slot (card, spine, tall tile) must seal as vertical
                 // voice-card; horizontal slots seal as voice-plate.
-                val mode = if (voice) {
-                    if (music.mode == "card" || rect.height > rect.width) "voice-card" else "voice-plate"
-                } else if (music.mode == "plate" && songWords != null && runWidth != null &&
+                val captionFits = (music.mode == "plate" || music.mode == "caption") && songWords != null && runWidth != null &&
                     SongBand.layout(
                         rect, "caption",
                         SongBand.Face(type.family, type.size, type.weight, type.italic, type.line),
                         songWords, runWidth, holdsCover,
                     ) != null
-                ) "caption" else music.mode
+                val mode = if (voice) {
+                    if (music.mode == "card" || rect.height > rect.width) "voice-card" else "voice-plate"
+                } else if (candidate.grammarId in PostcardPacks.GRAMMAR_IDS) {
+                    // The packs keep the band they were drawn with (owner, 13 December 2026);
+                    // a caption that does not fit its line is sealed as a plate. Web `creatorScene` is the same rule.
+                    if (music.mode == "caption" && !captionFits) "plate" else music.mode
+                } else if (music.mode == "plate" && captionFits) {
+                    // Owner, 9 November 2026: a plate is sealed as a one-line caption when the whole line fits.
+                    "caption"
+                } else music.mode
                 GeneratorExpression.MusicRegion(
                     x = rect.x,
                     y = rect.y,

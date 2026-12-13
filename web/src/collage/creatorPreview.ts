@@ -28,7 +28,7 @@ import {
   type PlanMeasure,
 } from './planGrammars'
 import { markLine, MUSIC_COVER_MODES_V4, type ArtworkRef } from './model'
-import { packEligible, packPlans } from './postcardPacks'
+import { PACK_GRAMMAR_IDS, packEligible, packPlans } from './postcardPacks'
 import { mountRect } from './mount'
 import { layoutCreatorNote, wrapNoteLines, type CreatorNoteFace, type CreatorNoteLayout } from './creatorNote'
 import { brandDisplay, markFitTracking, offeredToSenders, opaqueColor, POSTCARD_PACKS_OFFERED, roleTextType, styleById, styleIds, type CollageStyle, type Wordmark } from './styles'
@@ -466,6 +466,11 @@ function voiceMode(planned: string, region: Rect): string {
  * typography mirrors the adapter's `textType` (`line = ceil(size*1.12)`)
  * while measurement/fit stays with the injected browser measurer.
  */
+/** `g28`…`g45`: the postcard packs, whose bands keep the form they were drawn with. */
+function isPackGrammar(grammarId: string): boolean {
+  return PACK_GRAMMAR_IDS.includes(Number(grammarId.slice(1)))
+}
+
 export function creatorScene(input: CreatorSceneInput): Scene {
   const style = styleById(input.styleId)
   if (!style) fail(`creator style is not bundled: ${input.styleId}`)
@@ -518,11 +523,15 @@ export function creatorScene(input: CreatorSceneInput): Scene {
     const cover = input.cover ?? null
     const holdsCover = cover !== null && (MUSIC_COVER_MODES_V4 as readonly string[]).includes(input.view.music.mode)
     const type = roleTextType(style!.music)
-    // A plate becomes a one-line caption when the whole line fits (owner, 9 November 2026).
-    const mode = input.view.music.mode === 'plate'
+    const designed = input.view.music.mode
+    const captionFits = (designed === 'plate' || designed === 'caption')
       && songBandLayout(input.view.music.region, 'caption', type, track, runWidth(input.measurer!), holdsCover) !== null
-      ? 'caption'
-      : input.view.music.mode
+    // The frozen grammars: a plate becomes a one-line caption when the whole line fits (owner, 9 November 2026).
+    // The postcard packs keep the band they were drawn with (owner, 13 December 2026); a caption that
+    // does not fit its line is sealed as a plate. Android `AllFamilyV4Adapter` is the same rule.
+    const mode = isPackGrammar(grammarId)
+      ? (designed === 'caption' && !captionFits ? 'plate' : designed)
+      : designed === 'plate' && captionFits ? 'caption' : designed
     const region = { ...input.view.music.region, mode, type, artwork: holdsCover ? cover : null }
     const layers = musicLayers(region, grammarId, style!, true, holdsCover, track, input.measurer!)
     if (typeof layers === 'string') fail(layers)

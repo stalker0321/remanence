@@ -46,16 +46,16 @@ export const PACK_DEFS: GrammarDef[] = [
   { id: 30, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4, 5] },
   { id: 31, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4, 5] },
   { id: 32, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4, 5] },
-  { id: 33, music: 'optional', artwork: 'optional', note: 'required', counts: [3] },
-  { id: 34, music: 'unsupported', artwork: 'ignored', note: 'required', counts: [3, 4] },
+  { id: 33, music: 'optional', artwork: 'optional', note: 'optional', counts: [3] },
+  { id: 34, music: 'unsupported', artwork: 'ignored', note: 'optional', counts: [3, 4] },
   { id: 35, music: 'required', artwork: 'optional', note: 'required', counts: [3] },
-  { id: 36, music: 'unsupported', artwork: 'ignored', note: 'required', counts: [3, 4] },
-  { id: 37, music: 'unsupported', artwork: 'ignored', note: 'required', counts: [3, 4] },
-  { id: 38, music: 'required', artwork: 'optional', note: 'required', counts: [3] },
-  { id: 39, music: 'optional', artwork: 'optional', note: 'required', counts: [3] },
-  { id: 40, music: 'unsupported', artwork: 'ignored', note: 'required', counts: [3] },
-  { id: 41, music: 'required', artwork: 'optional', note: 'required', counts: [3] },
-  { id: 42, music: 'unsupported', artwork: 'ignored', note: 'required', counts: [3, 4] },
+  { id: 36, music: 'unsupported', artwork: 'ignored', note: 'optional', counts: [3, 4] },
+  { id: 37, music: 'unsupported', artwork: 'ignored', note: 'optional', counts: [3, 4] },
+  { id: 38, music: 'required', artwork: 'optional', note: 'optional', counts: [3] },
+  { id: 39, music: 'optional', artwork: 'optional', note: 'optional', counts: [3] },
+  { id: 40, music: 'unsupported', artwork: 'ignored', note: 'optional', counts: [3] },
+  { id: 41, music: 'required', artwork: 'optional', note: 'optional', counts: [3] },
+  { id: 42, music: 'unsupported', artwork: 'ignored', note: 'optional', counts: [3, 4] },
   { id: 43, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
   { id: 44, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
   { id: 45, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
@@ -106,7 +106,7 @@ export function packEligible(d: PlanInput, posterId: string | null): number[] {
     // Pack 4 keeps the note and the sender optional, as pack 1 does.
     if (gid === 43 || gid === 45) return posterId === null
     if (gid === 44) return video
-    if (note === null || d.sender.trim() === '') return false
+    if (d.sender.trim() === '') return false
     switch (gid) {
       case 33: return posterId === null && a.every((x) => x >= 1.5 && x <= 2.8)
       case 34: return video && a.filter((x) => x >= 1.5).length >= (a.length === 2 ? 2 : 1)
@@ -180,10 +180,10 @@ export function packGeometry(gid: number, count: number, hasNote: boolean, hasSo
   } else if (gid >= 43) {
     plan = pack4(gid, count, hasNote, hasSound, video)
   } else if (gid >= 38) {
-    plan = pack3(gid, count, hasSound, video)
+    plan = pack3(gid, count, hasNote, hasSound, video)
   } else {
     if ((gid === 34 && !video) || (gid !== 34 && gid !== 36 && video)) return null
-    plan = pack2(gid, count, hasSound, video)
+    plan = pack2(gid, count, hasNote, hasSound, video)
   }
   return plan !== null && validatePackPlan(plan, minPhotoShare(gid)) ? plan : null
 }
@@ -258,6 +258,7 @@ function pack1(gid: number, n: number, hasNote: boolean, hasSound: boolean): Pla
       plane(PRINT, 27, y - 7, 204, 204)
       note = r(34, 451 + (hasSound ? 0 : 46), 292, 76)
       music = r(34, 545, 292, 60)
+      mode = 'caption'
       break
     }
     case 30: {
@@ -308,6 +309,7 @@ function pack1(gid: number, n: number, hasNote: boolean, hasSound: boolean): Pla
       plane(ACID, 18, 65, 324, 2)
       note = r(18, 466 + (hasSound ? 0 : 56), 324, 70)
       music = r(18, 557, 324, 60)
+      mode = 'caption'
       break
     }
     case 32: {
@@ -358,7 +360,7 @@ function rr([x, y, w, h]: Cell): PlanRect {
   return r(x, y, w, h)
 }
 
-function pack2(gid: number, n: number, hasSound: boolean, video: boolean): Plan | null {
+function pack2(gid: number, n: number, hasNote: boolean, hasSound: boolean, video: boolean): Plan | null {
   const layout = (
     branch: string, cells: Cell[], brand: Cell, sender: Cell, note: Cell, band: Cell | null,
     align: string, signature: string, planes: Array<[PlanDecor['kind'], ...Cell]>,
@@ -366,7 +368,7 @@ function pack2(gid: number, n: number, hasSound: boolean, video: boolean): Plan 
     grammarId: gid,
     branch,
     tiles: cells.map((cell, index) => ({ photoId: String(index), rect: rr(cell), shape: 'rect', zooms: [1] })),
-    note: { rect: rr(note), state: 'short', size: 0, line: 0 },
+    note: hasNote ? { rect: rr(note), state: 'short', size: 0, line: 0 } : null,
     music: band === null ? null : { rect: rr(band), mode: 'plate' },
     provenance: [brandMark(rr(brand), 26, 'horizontal', align), senderMark(rr(sender), 14, signature)],
     decor: planes.map(([kind, x, y, w, h]) => ({ kind, rect: r(x, y, w, h) })),
@@ -434,7 +436,7 @@ function videoTile(width: number, height: number): boolean {
 }
 
 /** The spec's production layouts, branch names unsuffixed; a video layout holds exactly one video-square tile. */
-function pack3(gid: number, n: number, hasSound: boolean, video: boolean): Plan | null {
+function pack3(gid: number, n: number, hasNote: boolean, hasSound: boolean, video: boolean): Plan | null {
   const layout = (
     branch: string, cells: Cell[], brand: Cell, sender: Cell, note: Cell, band: Cell | null,
     signature: string, brandAxis: string, senderAxis: string, planes: Array<[PlanDecor['kind'], ...Cell]>, ellipse = -1,
@@ -442,7 +444,7 @@ function pack3(gid: number, n: number, hasSound: boolean, video: boolean): Plan 
     grammarId: gid,
     branch,
     tiles: cells.map((cell, index) => ({ photoId: String(index), rect: rr(cell), shape: index === ellipse ? 'ellipse' : 'rect', zooms: [1] })),
-    note: { rect: rr(note), state: 'short', size: 0, line: 0 },
+    note: hasNote ? { rect: rr(note), state: 'short', size: 0, line: 0 } : null,
     music: band === null ? null : { rect: rr(band), mode: 'plate' },
     provenance: [
       { role: 'Remanence', rect: rr(brand), size: 26, orientation: brandAxis, align: 'left', italic: false, weight: 700, font: 'StudySans' },

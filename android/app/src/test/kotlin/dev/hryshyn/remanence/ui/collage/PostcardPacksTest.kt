@@ -94,7 +94,8 @@ class PostcardPacksTest {
                 actual.decor.map { it.kind to listOf(it.rect.x, it.rect.y, it.rect.w, it.rect.h) })
         }
         // Pack 3 offers only its nine production layouts of three or four media; pack 4 its twelve, with or without a note.
-        assertEquals(148, offered)
+        // 148 drawn layouts plus the 19 note-free layouts of g33–g42 (not g35), 13 December 2026.
+        assertEquals(167, offered)
     }
 
     @Test
@@ -272,7 +273,9 @@ class PostcardPacksTest {
         // g33: three panoramas, a note, sound optional; never with video.
         assertTrue(33 in PostcardPacks.eligible(d(wide), null))
         assertTrue(33 in PostcardPacks.eligible(d(wide, music = true), null))
-        assertFalse(33 in PostcardPacks.eligible(d(wide, note = null), null))
+        // A note is optional in g33–g42 (owner, 13 December 2026): no text keeps the layout.
+        assertTrue(33 in PostcardPacks.eligible(d(wide, note = null), null))
+        assertEquals(null, PostcardPacks.plans(33, d(wide, note = null), null).single().note)
         assertFalse(33 in PostcardPacks.eligible(d(mixed), null))
         // g34: only with the exactly square video frame and wide photos, silent.
         val poster = photo("v", 1080, 1080)
@@ -286,6 +289,8 @@ class PostcardPacksTest {
         val duet = listOf(photo("a", 1000, 1400), photo("b", 1000, 1300), photo("c", 1500, 1000))
         assertTrue(35 in PostcardPacks.eligible(d(duet, music = true), null))
         assertFalse(35 in PostcardPacks.eligible(d(duet), null))
+        // The Diptych's text block is half its composition: without a note it is not offered.
+        assertFalse(35 in PostcardPacks.eligible(d(duet, note = null, music = true), null))
         assertFalse(35 in PostcardPacks.eligible(d(wide, music = true), null))
         // g36: a portrait and a landscape, silent; the video square seats top right / bottom left.
         assertTrue(36 in PostcardPacks.eligible(d(mixed), null))
@@ -340,7 +345,8 @@ class PostcardPacksTest {
         assertFalse(42 in PostcardPacks.eligible(d(listOf(poster) + proof.take(2)), "v"))
         assertFalse(42 in PostcardPacks.eligible(d(proof, music = true), null))
         // A note and a sender are required; five photos never apply.
-        assertTrue(PostcardPacks.eligible(d(slim, note = null), null).none { it in 38..42 })
+        assertTrue(39 in PostcardPacks.eligible(d(slim, note = null), null))
+        assertEquals(null, PostcardPacks.plans(39, d(slim, note = null), null).single().note)
         assertTrue(PostcardPacks.eligible(d(slim).copy(sender = " "), null).none { it in 38..42 })
         assertTrue(PostcardPacks.eligible(d(proof + photo("d", 1200, 1000) + photo("e", 1000, 1000)), null).none { it >= 38 })
         // Pack 3 comes right after pack 4 in enumeration order.
@@ -436,6 +442,11 @@ class PostcardPacksTest {
                 assertTrue("${style.id} ${candidate.branchId}: $sealed", sealed is AllFamilyV4Adapter.Outcome.Sealed)
                 val expression = (sealed as AllFamilyV4Adapter.Outcome.Sealed).expression
                 assertEquals("g${candidate.grammarId}", expression.grammarId)
+                if (content.music) {
+                    // The packs keep the band they were drawn with; the 9 November caption rule is for g1–g27 only.
+                    val designed = when (candidate.grammarId) { 29, 31 -> "caption"; 30 -> "card"; else -> "plate" }
+                    assertEquals("${style.id} ${candidate.branchId}", designed, expression.musicRegion?.mode)
+                }
                 val scene = CollageRenderer.prepare(
                     expression, note, if (content.music) track() else null,
                     photos.associate { it.contentId to CollageRenderer.SourcePhoto(it.widthPx, it.heightPx) }, measurer,

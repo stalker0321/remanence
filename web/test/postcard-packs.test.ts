@@ -59,7 +59,8 @@ describe('postcard pack geometry', () => {
       expect(plan!.decor.map((d) => [d.kind, d.rect.x, d.rect.y, d.rect.width, d.rect.height]), at).toEqual(e.decor)
     }
     // Pack 3 offers only its nine production layouts of three or four media; pack 4 its twelve, with or without a note.
-    expect(offered).toBe(148)
+    // 148 drawn layouts plus the 19 note-free layouts of g33–g42 (not g35), 13 December 2026.
+    expect(offered).toBe(167)
   })
 
   it('offers readable, non-overlapping layouts that hold the video square', () => {
@@ -196,8 +197,10 @@ describe('postcard pack activation', () => {
     expect(packEligible(d([...mixed, photo('d', 1, 1), photo('e', 1, 1)], null), null)).toEqual([29, 30, 31, 32])
     expect(packEligible(d(wide), null)).toContain(33)
     expect(packEligible(d(wide, 'n', true), null)).toContain(33)
-    expect(packEligible(d(wide, null), null)).not.toContain(33)
-    expect(packEligible(d(wide, '   '), null)).not.toContain(33)
+    // A note is optional in g33–g42 (owner, 13 December 2026): no text keeps the layout.
+    expect(packEligible(d(wide, null), null)).toContain(33)
+    expect(packEligible(d(wide, '   '), null)).toContain(33)
+    expect(packPlans(33, d(wide, null), null)[0]!.note).toBeNull()
     expect(packEligible(d(mixed), null)).not.toContain(33)
     expect(packEligible(d([poster, ...wide.slice(0, 2)]), 'v')).toContain(34)
     expect(packEligible(d([poster, wide[0]!, photo('p', 1000, 1500), wide[1]!]), 'v')).toContain(34)
@@ -208,6 +211,8 @@ describe('postcard pack activation', () => {
     const duet = [photo('a', 1000, 1400), photo('b', 1000, 1300), photo('c', 1500, 1000)]
     expect(packEligible(d(duet, 'n', true), null)).toContain(35)
     expect(packEligible(d(duet), null)).not.toContain(35)
+    // The Diptych's text block is half its composition: without a note it is not offered.
+    expect(packEligible(d(duet, null, true), null)).not.toContain(35)
     expect(packEligible(d(wide, 'n', true), null)).not.toContain(35)
     expect(packEligible(d(mixed), null)).toContain(36)
     expect(packEligible(d(mixed, 'n', true), null)).not.toContain(36)
@@ -251,7 +256,8 @@ describe('postcard pack activation', () => {
     expect(packPlans(42, d([poster, ...proof]), 'v')[0]!.branch).toBe('proof-motion')
     expect(packEligible(d([poster, ...proof.slice(0, 2)]), 'v')).not.toContain(42)
     expect(packEligible(d(proof, 'n', true), null)).not.toContain(42)
-    expect(packEligible(d(slim, null), null).some((gid) => gid >= 38 && gid <= 42)).toBe(false)
+    expect(packEligible(d(slim, null), null)).toContain(39)
+    expect(packPlans(39, d(slim, null), null)[0]!.note).toBeNull()
     expect(packEligible({ ...d(slim), sender: ' ' }, null).some((gid) => gid >= 38 && gid <= 42)).toBe(false)
     expect(packEligible(d([...proof, photo('d', 1200, 1000), photo('e', 1000, 1000)]), null).some((gid) => gid >= 38)).toBe(false)
     expect(packEligible(live, 'v').filter((gid) => gid < 43)[0]).toBe(38)
@@ -434,6 +440,11 @@ describe('postcard packs in the sender pool', () => {
         const at = `${view.grammarId}/${view.styleId}/${view.branch}`
         const { expression, opened } = await sealAndOpen(view, source, withTrack)
         expect(expression.grammarId, at).toBe(view.grammarId)
+        if (withTrack) {
+          // The packs keep the band they were drawn with; the 9 November caption rule is for g1–g27 only.
+          const designed = gid === 29 || gid === 31 ? 'caption' : gid === 30 ? 'card' : 'plate'
+          expect(expression.musicRegion?.mode, at).toBe(designed)
+        }
         expect(opened.kind, `${at}: ${opened.kind === 'rejected' ? opened.reason : ''}`).toBe('ready')
       }
       // Every style of every offered pack grammar is drawn.

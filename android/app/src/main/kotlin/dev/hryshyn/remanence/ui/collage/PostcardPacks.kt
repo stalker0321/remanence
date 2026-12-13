@@ -66,16 +66,16 @@ internal object PostcardPacks {
         GrammarDef(30, "optional", "optional", "optional", listOf(3, 4, 5)),
         GrammarDef(31, "optional", "optional", "optional", listOf(3, 4, 5)),
         GrammarDef(32, "optional", "optional", "optional", listOf(3, 4, 5)),
-        GrammarDef(33, "optional", "optional", "required", listOf(3)),
-        GrammarDef(34, "unsupported", "ignored", "required", listOf(3, 4)),
+        GrammarDef(33, "optional", "optional", "optional", listOf(3)),
+        GrammarDef(34, "unsupported", "ignored", "optional", listOf(3, 4)),
         GrammarDef(35, "required", "optional", "required", listOf(3)),
-        GrammarDef(36, "unsupported", "ignored", "required", listOf(3, 4)),
-        GrammarDef(37, "unsupported", "ignored", "required", listOf(3, 4)),
-        GrammarDef(38, "required", "optional", "required", listOf(3)),
-        GrammarDef(39, "optional", "optional", "required", listOf(3)),
-        GrammarDef(40, "unsupported", "ignored", "required", listOf(3)),
-        GrammarDef(41, "required", "optional", "required", listOf(3)),
-        GrammarDef(42, "unsupported", "ignored", "required", listOf(3, 4)),
+        GrammarDef(36, "unsupported", "ignored", "optional", listOf(3, 4)),
+        GrammarDef(37, "unsupported", "ignored", "optional", listOf(3, 4)),
+        GrammarDef(38, "required", "optional", "optional", listOf(3)),
+        GrammarDef(39, "optional", "optional", "optional", listOf(3)),
+        GrammarDef(40, "unsupported", "ignored", "optional", listOf(3)),
+        GrammarDef(41, "required", "optional", "optional", listOf(3)),
+        GrammarDef(42, "unsupported", "ignored", "optional", listOf(3, 4)),
         GrammarDef(43, "optional", "optional", "optional", listOf(3, 4)),
         GrammarDef(44, "optional", "optional", "optional", listOf(3, 4)),
         GrammarDef(45, "optional", "optional", "optional", listOf(3, 4)),
@@ -123,7 +123,8 @@ internal object PostcardPacks {
                         s.drop(1).all { if (d.photos.size == 3) it in 0.4..0.88 else it in 0.58..1.3 }
                     else -> false
                 } &&
-                (gid in PACK1_GRAMMAR_IDS || gid in PACK4_GRAMMAR_IDS || (!d.note.isNullOrBlank() && d.sender.isNotBlank()))
+                // A note is optional in g33–g42 (owner, 13 December 2026); g35 keeps it required in [DEFS].
+                (gid in PACK1_GRAMMAR_IDS || gid in PACK4_GRAMMAR_IDS || d.sender.isNotBlank())
         }
     }
 
@@ -147,11 +148,11 @@ internal object PostcardPacks {
         if (def.note == "required" && !hasNote) return null
         val plan = when (gid) {
             in PACK1_GRAMMAR_IDS -> pack1(gid, count, hasNote, hasSound)
-            in PACK3_GRAMMAR_IDS -> pack3(gid, count, hasSound, video)
+            in PACK3_GRAMMAR_IDS -> pack3(gid, count, hasNote, hasSound, video)
             in PACK4_GRAMMAR_IDS -> pack4(gid, count, hasNote, hasSound, video)
             else -> {
                 if ((gid == 34) && !video || gid != 34 && gid != 36 && video) return null
-                pack2(gid, count, hasSound, video)
+                pack2(gid, count, hasNote, hasSound, video)
             }
         } ?: return null
         return plan.takeIf { FrozenResolve.validate(it, minPhotoShare(gid)) }
@@ -222,6 +223,8 @@ internal object PostcardPacks {
                 plane(PRINT, 27.0, y - 7, 204.0, 204.0)
                 note = r(34.0, 451.0 + (if (hasSound) 0 else 46), 292.0, 76.0)
                 music = r(34, 545, 292, 60)
+                // Drawn with a caption band (Astra pack 1).
+                mode = "caption"
             }
             30 -> {
                 branch = "diptych-spine"
@@ -275,6 +278,7 @@ internal object PostcardPacks {
                 plane(ACID, 18.0, 65.0, 324.0, 2.0)
                 note = r(18.0, 466.0 + (if (hasSound) 0 else 56), 324.0, 70.0)
                 music = r(18, 557, 324, 60)
+                mode = "caption"
             }
             32 -> {
                 branch = "diary"
@@ -321,14 +325,14 @@ internal object PostcardPacks {
 
     // ------------------------------------------------------------------ pack 2
 
-    private fun pack2(gid: Int, n: Int, hasSound: Boolean, video: Boolean): Plan? {
+    private fun pack2(gid: Int, n: Int, hasNote: Boolean, hasSound: Boolean, video: Boolean): Plan? {
         fun layout(
             branch: String, cells: List<Rect>, brand: Rect, sender: Rect,
             note: Rect, band: Rect?, align: String, signature: String, planes: List<Decor>,
         ) = Plan(
             branch = branch,
             tiles = cells.mapIndexed { i, rect -> Tile("$i", rect, "rect", listOf(1.0)) },
-            note = Note(note, "short"),
+            note = if (hasNote) Note(note, "short") else null,
             music = band?.let { Music(it, "plate") },
             provenance = listOf(
                 Mark("Remanence", brand, 26.0, "horizontal", align, false, 700, "StudySans"),
@@ -414,14 +418,14 @@ internal object PostcardPacks {
      * The spec's production layouts (`Pack3Plans.geometry`), branch names
      * unsuffixed. A video layout holds exactly one video-square tile.
      */
-    private fun pack3(gid: Int, n: Int, hasSound: Boolean, video: Boolean): Plan? {
+    private fun pack3(gid: Int, n: Int, hasNote: Boolean, hasSound: Boolean, video: Boolean): Plan? {
         fun layout(
             branch: String, cells: List<Rect>, brand: Rect, sender: Rect, note: Rect, band: Rect?,
             signature: String, brandAxis: String, senderAxis: String, planes: List<Decor>, ellipse: Int = -1,
         ) = Plan(
             branch = branch,
             tiles = cells.mapIndexed { i, rect -> Tile("$i", rect, if (i == ellipse) ELLIPSE else "rect", listOf(1.0)) },
-            note = Note(note, "short"),
+            note = if (hasNote) Note(note, "short") else null,
             music = band?.let { Music(it, "plate") },
             provenance = listOf(
                 Mark("Remanence", brand, 26.0, brandAxis, "left", false, 700, "StudySans"),

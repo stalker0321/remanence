@@ -1,6 +1,7 @@
 package dev.hryshyn.remanence.ui.create
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -39,5 +40,34 @@ class LetterSplitTest {
     @Test
     fun sendsATextOfManyShortLinesToTheBack() {
         assertEquals("a\nb\nc\nd\ne", LetterSplit.split("a\nb\nc\nd\ne").letter)
+    }
+
+    // ------------------------------------------------ fitFront (the site's fit-front.test.ts)
+
+    private fun room(max: Int): (String) -> Boolean = { it.codePointCount(0, it.length) <= max }
+    private val text = "Ещё один тоннель, и снова море. Мы ехали весь день. Завтра домой."
+
+    @Test
+    fun fitFrontKeepsTheWholeTextWhenItFits() {
+        assertEquals(LetterSplit.Fitted(text, false), LetterSplit.fitFront(text, room(200)))
+        assertEquals(LetterSplit.Fitted("Утро.", false), LetterSplit.fitFront("  Утро.  ", room(10)))
+    }
+
+    @Test
+    fun fitFrontTakesWholeSentencesOfTheFirstParagraph() {
+        assertEquals(LetterSplit.Fitted("Ещё один тоннель, и снова море. Мы ехали весь день.", true), LetterSplit.fitFront(text, room(52)))
+        assertEquals(LetterSplit.Fitted("Ещё один тоннель, и снова море.", true), LetterSplit.fitFront(text, room(31)))
+        assertEquals(LetterSplit.Fitted("Первый абзац.", true), LetterSplit.fitFront("Первый абзац.\nВторой абзац длиннее.", room(20)))
+    }
+
+    @Test
+    fun fitFrontFallsBackToWholeWordsWithAnEllipsis() {
+        assertEquals(LetterSplit.Fitted("Ещё один тоннель…", true), LetterSplit.fitFront(text, room(20)))
+        // Ends on "тоннель", not on "и".
+        assertEquals(LetterSplit.Fitted("Ещё один тоннель…", true), LetterSplit.fitFront(text, room(21)))
+        assertNull(LetterSplit.fitFront(text, room(14)))
+        assertEquals(3, LetterSplit.MIN_LEAD_WORDS)
+        assertEquals(LetterSplit.Fitted("Мы шли, шли…", true), LetterSplit.fitFront("Мы шли, шли и шли по берегу без конца", room(12)))
+        assertNull(LetterSplit.fitFront("   ", room(10)))
     }
 }

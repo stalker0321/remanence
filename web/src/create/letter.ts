@@ -67,3 +67,51 @@ function lead(whole: string): string {
   if (out === '') out = [...paragraph].slice(0, FRONT_LEAD_CHARS - 1).join('')
   return `${out.replace(/[\s,;:—–-]+$/u, '')}…`
 }
+
+/** A front cut between words keeps at least this many of them, or the layout is not offered. */
+export const MIN_LEAD_WORDS = 3
+
+export interface FittedFront {
+  /** The text this layout prints on the front. */
+  front: string
+  /** True when the rest of the text goes to the back as the letter. */
+  truncated: boolean
+}
+
+/**
+ * The most of `text` one layout's note region holds (owner, 13 December 2026).
+ * The whole text when it fits; else whole sentences of the first paragraph;
+ * else whole words with an ellipsis, at least {@link MIN_LEAD_WORDS} of them and
+ * never ending on a one- or two-letter word.
+ * Null when even that does not fit: the layout is not offered for this text.
+ * `fits` measures a candidate front in the layout's region. Android
+ * `LetterSplit.fitFront` is the same rule.
+ */
+export function fitFront(text: string, fits: (front: string) => boolean): FittedFront | null {
+  const whole = text.trim()
+  if (whole === '') return null
+  if (fits(whole)) return { front: whole, truncated: false }
+  const paragraph = whole.split(/\n/)[0]!.trim()
+  const sentences = paragraph.match(/[^.!?…]+(?:[.!?…]+["»”)]*|$)\s*/gu) ?? [paragraph]
+  let out = ''
+  let best: string | null = null
+  for (const sentence of sentences) {
+    const next = (out + sentence).trimEnd()
+    if (next === whole || !fits(next)) break
+    best = next
+    out += sentence
+  }
+  if (best !== null) return { front: best, truncated: true }
+  const words = paragraph.split(/\s+/u).filter((word) => word !== '')
+  let kept = ''
+  for (let count = 1; count <= words.length; count++) {
+    const next = kept === '' ? words[count - 1]! : `${kept} ${words[count - 1]}`
+    const candidate = `${next.replace(/[\s,;:—–-]+$/u, '')}…`
+    if (!fits(candidate)) break
+    // Never end on a one- or two-letter word ("и…", "на…", "to…"): the cut reads as a slip.
+    const last = words[count - 1]!.replace(/[^\p{L}\p{N}]/gu, '')
+    if (count >= MIN_LEAD_WORDS && [...last].length > 2) best = candidate
+    kept = next
+  }
+  return best === null ? null : { front: best, truncated: true }
+}

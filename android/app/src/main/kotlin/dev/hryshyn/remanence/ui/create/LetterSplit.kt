@@ -33,6 +33,49 @@ internal object LetterSplit {
         return Sides(lead(whole), whole)
     }
 
+    /** A front cut between words keeps at least this many of them, or the layout is not offered. */
+    const val MIN_LEAD_WORDS = 3
+
+    /** [front] is what one layout prints; [truncated] when the rest goes to the back as the letter. */
+    data class Fitted(val front: String, val truncated: Boolean)
+
+    /**
+     * The most of [text] one layout's note region holds (owner, 13 December 2026).
+     * The whole text when it fits; else whole sentences of the first paragraph;
+     * else whole words with an ellipsis, at least [MIN_LEAD_WORDS] of them and
+     * never ending on a one- or two-letter word. Null when even that does not
+     * fit: the layout is not offered for this text. [fits] measures a candidate
+     * front in the layout's region. The site's `fitFront` is the same rule.
+     */
+    fun fitFront(text: String, fits: (String) -> Boolean): Fitted? {
+        val whole = text.trim()
+        if (whole.isEmpty()) return null
+        if (fits(whole)) return Fitted(whole, false)
+        val paragraph = whole.split('\n').first().trim()
+        val sentences = SENTENCE.findAll(paragraph).map { it.value }.toList().ifEmpty { listOf(paragraph) }
+        var out = ""
+        var best: String? = null
+        for (sentence in sentences) {
+            val next = (out + sentence).trimEnd()
+            if (next == whole || !fits(next)) break
+            best = next
+            out += sentence
+        }
+        if (best != null) return Fitted(best, true)
+        val words = paragraph.split(Regex("[\\s\\p{Z}]+")).filter { it.isNotEmpty() }
+        var kept = ""
+        for ((index, word) in words.withIndex()) {
+            val next = if (kept.isEmpty()) word else "$kept $word"
+            val candidate = next.replace(TRAILING, "") + "…"
+            if (!fits(candidate)) break
+            // Never end on a one- or two-letter word ("и…", "на…", "to…"): the cut reads as a slip.
+            val last = word.filter { it.isLetterOrDigit() }
+            if (index + 1 >= MIN_LEAD_WORDS && chars(last) > 2) best = candidate
+            kept = next
+        }
+        return best?.let { Fitted(it, true) }
+    }
+
     private fun chars(text: String): Int = text.codePointCount(0, text.length)
 
     private fun lead(whole: String): String {

@@ -117,7 +117,6 @@ internal fun PostcardBack(
         val heightU = maxHeight.value / u
         // Frame and, without a letter, the quiet plate under everything else.
         val plateTag = when {
-            letter != null -> "card_back_plate_none"
             face?.engraving != null -> "card_back_plate_${face.city?.id}"
             else -> "card_back_plate_remanence"
         }
@@ -130,12 +129,13 @@ internal fun PostcardBack(
             val inner = outer + 0.72f * px
             drawRect(rule.copy(alpha = rule.alpha * 0.5f), Offset(inner, inner), Size(size.width - 2 * inner, size.height - 2 * inner),
                 style = stroke)
-            if (letter == null && art != null && palette != null && face != null) {
+            // Every back carries its plate in one place, letter or not, at one quiet tone (owner, 13 December 2026).
+            if (art != null && palette != null && face != null) {
                 val engraving = face.engraving
                 if (engraving != null) {
-                    drawEngraving(engraving, Color(palette.ink), Color(0xFF34393E), 0.1f, 17.5f * px, 68f * px, 65f * px, mark = false)
+                    drawEngraving(engraving, Color(palette.ink), Color(0xFF34393E), PLATE_TONE, 17.5f * px, 68f * px, 65f * px, mark = false)
                 } else {
-                    drawEngraving(art.mark, Color(0xFF323536), Color(0xFF212322), 0.09f, 15f * px, 62f * px, 70f * px, mark = true)
+                    drawEngraving(art.mark, Color(0xFF323536), Color(0xFF212322), PLATE_MARK_TONE, 15f * px, 62f * px, 70f * px, mark = true)
                 }
             }
         }
@@ -179,10 +179,8 @@ internal fun PostcardBack(
         }
         val label = TextStyle(fontFamily = sans, fontSize = (2.85f * u).sp, letterSpacing = 0.15.em, color = accent)
         if (letter != null) {
-            val note = scene.note
-            val face2 = note?.let {
-                FontFamily(Font(it.fontResourceId, FontWeight(it.weight), if (it.italic) FontStyle.Italic else FontStyle.Normal))
-            } ?: serif
+            // Every letter is set in the italic serif, the card's handwriting, whatever the front's face.
+            val face2 = serifItalic
             // The largest letter step that fits the box, measured as it is drawn; the smallest scrolls.
             val boxHeight = (heightU - 44f - 34f).coerceAtLeast(10f) * u
             val textMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
@@ -312,6 +310,10 @@ private fun BackField(u: Float, rule: Color, top: Float, content: @Composable an
  * The site's `CardBack.LETTER_STEPS` is the same.
  */
 internal val LETTER_STEPS = listOf(5f, 4.5f, 4f, 3.6f)
+
+/** The engraving's line tone (the V4 mark at nine tenths of it); the site's `CardBack.PLATE_TONE` is the same. */
+internal const val PLATE_TONE = 0.08f
+internal const val PLATE_MARK_TONE = 0.072f
 
 /** Crisp matte white cardstock and the body ink, should the asset be unreadable. */
 private const val STOCK = 0xFFFAFAF8.toInt()

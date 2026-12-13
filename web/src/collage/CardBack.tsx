@@ -119,6 +119,10 @@ export function LetterMark({ scene, label, onTurn }: { scene: Scene; label: stri
  */
 export const LETTER_STEPS: readonly number[] = [5, 4.5, 4, 3.6]
 
+/** The engraving's line tone (the V4 mark at nine tenths of it); Android `PostcardBack.PLATE_TONE` is the same. */
+export const PLATE_TONE = 0.08
+export const PLATE_MARK_TONE = 0.072
+
 /** The largest step at which the letter fits its box; the smallest when none does (the box then scrolls). */
 function useLetterStep(text: string | null): [RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement | null>(null)
@@ -167,7 +171,6 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   const palette = paletteOf(paletteFor(frontColors(scene)))
   const handle = senderHandle(scene.provenance)
   const where = placeLine(face)
-  const note = scene.note
   const rule = `color-mix(in srgb, ${palette.accent} 35%, transparent)`
   const stampLabel = copy.stamp(face.art.names[lang], face.variant + 1, face.count)
   const style: CSSProperties = { background: STOCK, color: BACK_TEXT }
@@ -176,11 +179,10 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
     <section className="card-back" data-layout={letter ? 'letter' : 'composition-a'} data-plate={face.engraving ? face.city!.id : 'remanence'}
       style={style} aria-label={copy.title}>
       <div className="card-back-frame" style={{ borderColor: rule }} aria-hidden="true"><span style={{ borderColor: rule }} /></div>
-      {letter === null ? (
-        face.engraving
-          ? <Engraving plate={face.engraving} ink={palette.ink} className="card-back-plate card-back-engraving" tone={0.1} />
-          : <Engraving plate={STAMP_ART.mark} ink="#323536" depth="#212322" className="card-back-plate card-back-mark" tone={0.09} mark />
-      ) : null}
+      {/* Every back carries its plate in one place, letter or not, at one quiet tone (owner, 13 December 2026). */}
+      {face.engraving
+        ? <Engraving plate={face.engraving} ink={palette.ink} className="card-back-plate card-back-engraving" tone={PLATE_TONE} />
+        : <Engraving plate={STAMP_ART.mark} ink="#323536" depth="#212322" className="card-back-plate card-back-mark" tone={PLATE_MARK_TONE} mark />}
       {onStampTap ? (
         <button type="button" className="card-back-stamp" aria-label={stampLabel} title={stampLabel} onClick={onStampTap}>
           <StampPrint face={face} palette={palette} />
@@ -200,8 +202,9 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
         <>
           <div className="card-back-text" tabIndex={0} ref={letterBox} data-step={letterStep} style={{
             fontSize: `${letterStep}cqw`,
-            fontFamily: note ? `${note.family}, serif` : 'StudySerif, serif',
-            fontStyle: note?.italic ? 'italic' : 'normal',
+            // Every letter is set in the italic serif, the card's handwriting, whatever the front's face.
+            fontFamily: 'StudySerif, serif',
+            fontStyle: 'italic',
           }}>{letter}</div>
           {handle !== null ? (
             <p className="card-back-sender"><small style={{ color: palette.accent }}>{copy.from}</small> <span>{handle}</span></p>

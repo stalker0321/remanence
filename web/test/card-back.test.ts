@@ -42,7 +42,9 @@ describe('the white back of the card', () => {
     expect(html).toContain('ROMA')
     expect(html).toContain('13.06.2026')
     // The letter keeps the paper calm: no plate under the text.
-    expect(html).not.toContain('card-back-plate')
+    // Every back carries its plate, letter or not (owner, 13 December 2026).
+    expect(html).toContain('card-back-plate')
+    expect(html).toContain('data-tone="0.08"')
     // Never the front's dark paper, never a printed "front/back" label on the card.
     expect(html).not.toContain('rgba(29, 40, 64')
     expect(html).not.toMatch(/лицевая|оборот<|the front/)
@@ -53,7 +55,7 @@ describe('the white back of the card', () => {
     expect(html).toContain('data-layout="composition-a"')
     expect(html).toContain('data-plate="kyoto"')
     expect(html).toContain('card-back-engraving')
-    expect(html).toContain('data-tone="0.1"')
+    expect(html).toContain('data-tone="0.08"')
     expect(html).toContain('data-motif="KINKAKU-JI"')
     expect(html).toContain('<span>@anna</span>')
     expect(html).toContain('<span>Киото · 19.10.2026</span>')
@@ -66,7 +68,7 @@ describe('the white back of the card', () => {
     const html = render(null, { cityId: null, place: 'Arnhem', dateIso: '2026-08-18', variant: 0 })
     expect(html).toContain('data-plate="remanence"')
     const mark = /<svg class="card-back-plate card-back-mark"[^]*?<\/svg>/.exec(html)?.[0] ?? ''
-    expect(mark).toContain('data-tone="0.09"')
+    expect(mark).toContain('data-tone="0.072"')
     expect(mark).toContain('M15,14H35V47C35,57 39,61 49,61H65V81H46C25,81 15,70 15,50V14Z')
     expect(mark).toContain('M47,14H67C76,14 82,20 82,29V48H63V36C63,33 61,31 58,31H47V14Z')
     expect(mark).not.toContain('<text')

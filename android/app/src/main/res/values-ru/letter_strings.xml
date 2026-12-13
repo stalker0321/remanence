@@ -2,4 +2,5 @@
 <resources>
     <string name="capsule_letter_mark">продолжение на обороте</string>
     <string name="create_letter_hint">начало будет на открытке, весь текст — на обороте</string>
+    <string name="create_note_chars_left">осталось %1$d</string>
 </resources>

@@ -712,7 +712,12 @@ private fun ContentStepContent(
                     modifier = Modifier.fillMaxWidth().testTag("create_note_input")
                         .onFocusChanged { noteFocused = it.isFocused },
                 )
-                if (note.text.isNotEmpty()) {
+                val left = note.charsLeft
+                if (left != null && note.chars >= LetterSplit.LETTER_COUNT_FROM) {
+                    Text(stringResource(R.string.create_note_chars_left, left), style = MaterialTheme.typography.labelSmall,
+                        color = HoldColors.Muted, textAlign = TextAlign.End,
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("create_note_count"))
+                } else if (left == null && note.text.isNotEmpty()) {
                     Text("${note.text.length}", style = MaterialTheme.typography.labelSmall, color = HoldColors.Muted,
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("create_note_count"),
                         textAlign = TextAlign.End)

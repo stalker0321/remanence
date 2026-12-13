@@ -120,6 +120,23 @@ class CapsuleLetterRenderTest {
     }
 
     @Test
+    fun aSixHundredCharacterLetterIsSetSmallerAndFitsWithoutScrolling() {
+        // The sender's most (owner, 13 December 2026): 600 characters, two paragraphs.
+        val sentence = "We walked along the river until the lights came on and the bridges turned gold. "
+        var long = ""
+        while ((long + sentence).length <= 560) long += sentence
+        long = long.trim() + "\n\nSee you soon, and keep the card."
+        assertTrue(long.length in 560..600)
+        rule.setContent { HoldTheme { CollagePresentationHost(loaded(long), "Synthetic postcard", {}) } }
+        rule.onNodeWithTag("capsule_letter_mark").performClick()
+        rule.onNodeWithTag("capsule_letter_text").assertTextEquals(long)
+        val range = rule.onNodeWithTag("capsule_letter_text").fetchSemanticsNode()
+            .config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange]
+        assertEquals("the whole letter shows without scrolling", 0f, range.maxValue(), 0.5f)
+        shot("letter-600")
+    }
+
+    @Test
     fun aDarkFrontTurnsToCrispWhiteCardstockNeverItsOwnColours() {
         val paper = 0xFF333633.toInt()
         val mount = 0xFFF8F7EF.toInt()

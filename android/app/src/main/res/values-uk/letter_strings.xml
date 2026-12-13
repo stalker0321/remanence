@@ -2,4 +2,5 @@
 <resources>
     <string name="capsule_letter_mark">продовження на звороті</string>
     <string name="create_letter_hint">початок буде на листівці, весь текст — на звороті</string>
+    <string name="create_note_chars_left">залишилось %1$d</string>
 </resources>

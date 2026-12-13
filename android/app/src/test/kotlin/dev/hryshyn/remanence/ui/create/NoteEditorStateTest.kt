@@ -67,4 +67,18 @@ class NoteEditorStateTest {
         assertFalse(state.onChange("ok" + loneSurrogate))
         assertEquals("", state.text)
     }
+
+    @Test
+    fun theLetterFieldHoldsSixHundredCharactersAsTheReaderCountsThem() {
+        val state = NoteEditorState(8000, LetterSplit.LETTER_MAX_CHARS)
+        assertEquals(600, LetterSplit.LETTER_MAX_CHARS)
+        assertTrue(state.onChange("ж".repeat(600)))
+        assertEquals(0, state.charsLeft)
+        assertFalse(state.onChange("ж".repeat(601)))
+        assertTrue(state.limitReached)
+        // An emoji is one character for the reader, two UTF-16 units.
+        assertTrue(state.onChange("🙂".repeat(600)))
+        assertEquals(600, state.chars)
+        assertEquals(null, NoteEditorState().charsLeft)
+    }
 }

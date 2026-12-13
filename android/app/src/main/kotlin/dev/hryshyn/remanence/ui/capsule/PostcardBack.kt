@@ -183,14 +183,28 @@ internal fun PostcardBack(
             val face2 = note?.let {
                 FontFamily(Font(it.fontResourceId, FontWeight(it.weight), if (it.italic) FontStyle.Italic else FontStyle.Normal))
             } ?: serif
+            // The largest letter step that fits the box, measured as it is drawn; the smallest scrolls.
+            val boxHeight = (heightU - 44f - 34f).coerceAtLeast(10f) * u
+            val textMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val step = remember(letter, face2, u, heightU, density) {
+                val width = with(density) { (78f * u).dp.roundToPx() }
+                val height = with(density) { boxHeight.dp.toPx() }
+                LETTER_STEPS.firstOrNull { size ->
+                    textMeasurer.measure(
+                        letter, TextStyle(fontFamily = face2, fontSize = (size * u).sp, lineHeight = (size * u * 1.45f).sp),
+                        constraints = androidx.compose.ui.unit.Constraints(maxWidth = width),
+                    ).size.height <= height + 1f
+                } ?: LETTER_STEPS.last()
+            }
             Box(
                 Modifier.absoluteOffset((11f * u).dp, (44f * u).dp)
-                    .size((78f * u).dp, ((heightU - 44f - 34f).coerceAtLeast(10f) * u).dp)
+                    .size((78f * u).dp, boxHeight.dp)
                     .testTag("capsule_letter_back"),
             ) {
                 Text(
                     letter,
-                    style = TextStyle(fontFamily = face2, fontSize = (5 * u).sp, lineHeight = (5 * u * 1.45f).sp),
+                    style = TextStyle(fontFamily = face2, fontSize = (step * u).sp, lineHeight = (step * u * 1.45f).sp),
                     color = textInk,
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("capsule_letter_text"),
                 )
@@ -290,6 +304,14 @@ private fun BackField(u: Float, rule: Color, top: Float, content: @Composable an
         Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height((0.22f * u).dp).background(rule))
     }
 }
+
+/**
+ * The letter's type steps in card widths: a longer letter is set smaller, as
+ * a hand writes smaller towards the edge of a card (owner, 13 December 2026).
+ * The sender's 600 characters fit at 4 in most faces; 3.6 is the reserve.
+ * The site's `CardBack.LETTER_STEPS` is the same.
+ */
+internal val LETTER_STEPS = listOf(5f, 4.5f, 4f, 3.6f)
 
 /** Crisp matte white cardstock and the body ink, should the asset be unreadable. */
 private const val STOCK = 0xFFFAFAF8.toInt()

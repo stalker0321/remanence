@@ -12,7 +12,11 @@ import androidx.compose.runtime.setValue
  * FIX-STATE-06: text and the limit flag are Compose-observable so typed
  * input and the visible limit error always recompose.
  */
-class NoteEditorState(val maxBytes: Int = MAX_NOTE_BYTES) {
+/**
+ * @param maxChars the most characters the sender may write (the letter's 600,
+ * owner 13 December 2026), counted as the reader sees them (code points).
+ */
+class NoteEditorState(val maxBytes: Int = MAX_NOTE_BYTES, val maxChars: Int = Int.MAX_VALUE) {
 
     /**
      * C2 invalidation hook: invoked when an [onChange] candidate is
@@ -31,6 +35,12 @@ class NoteEditorState(val maxBytes: Int = MAX_NOTE_BYTES) {
 
     val isEmpty: Boolean get() = text.isEmpty()
 
+    /** Characters written, as the reader counts them. */
+    val chars: Int get() = text.codePointCount(0, text.length)
+
+    /** How many more characters fit, or null when only the byte bound applies. */
+    val charsLeft: Int? get() = if (maxChars == Int.MAX_VALUE) null else (maxChars - chars).coerceAtLeast(0)
+
     val canIncludeInCapsule: Boolean get() = utf8ByteCount(text) <= maxBytes
 
     /** @return true when the candidate was accepted as the new note text. */
@@ -39,7 +49,7 @@ class NoteEditorState(val maxBytes: Int = MAX_NOTE_BYTES) {
             limitReached = false
             return false
         }
-        if (utf8ByteCount(candidate) > maxBytes) {
+        if (utf8ByteCount(candidate) > maxBytes || candidate.codePointCount(0, candidate.length) > maxChars) {
             limitReached = true
             return false
         }

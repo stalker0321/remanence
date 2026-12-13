@@ -376,6 +376,7 @@ class CreateViewModel(
         } else {
             NoteEditorState.MAX_NOTE_BYTES
         },
+        if (dev.hryshyn.remanence.BuildConfig.REMANENCE_LETTER_ENABLED) LetterSplit.LETTER_MAX_CHARS else Int.MAX_VALUE,
     ).also { it.onEdit = { invalidateGeneratorForNoteEdit() } }
 
     /** The field's two sides: the front the layout prints, and the whole text for the back or null. */

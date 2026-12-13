@@ -11,6 +11,15 @@ internal object LetterSplit {
     /** [front] is what the layout prints (the sealed note); [letter] the whole text for the back, or null. */
     data class Sides(val front: String, val letter: String?)
 
+    /**
+     * The most a sender writes when the text can turn over to the back (owner,
+     * 13 December 2026): a real postcard's back is finite, and 600 characters
+     * fill it at the smallest letter step. Receiving still accepts any valid letter.
+     */
+    const val LETTER_MAX_CHARS = 600
+    /** The field shows how much is left from this many characters on. */
+    const val LETTER_COUNT_FROM = 450
+
     /** A text this short, in at most this many lines, stays whole on the front. */
     const val FRONT_WHOLE_CHARS = 240
     private const val FRONT_WHOLE_LINES = 4

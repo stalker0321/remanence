@@ -173,6 +173,13 @@ class CapsuleContentSource(
     override suspend fun backStamp(capsuleId: String): dev.hryshyn.remanence.core.model.PostcardBackStamp? =
         decryptContent(capsuleId)?.backStamp
 
+    override suspend fun selfAddressed(capsuleId: String): Boolean = withContext(Dispatchers.IO) {
+        val row = database.outboxCapsuleDao().getByCapsuleIdAndOwner(capsuleId, requireOwnerUserId())
+            ?: return@withContext false
+        val routing = routing(row)
+        routing.senderUserId == routing.recipientUserId
+    }
+
     override suspend fun voice(capsuleId: String): dev.hryshyn.remanence.core.crypto.ManifestVoice? =
         decryptContent(capsuleId)?.voice
 

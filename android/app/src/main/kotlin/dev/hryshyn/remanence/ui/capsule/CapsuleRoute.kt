@@ -237,6 +237,7 @@ internal fun CapsuleRoute(
                             track = source.trackSnapshot(binding.capsuleId),
                             letter = source.letter(binding.capsuleId),
                             backStamp = source.backStamp(binding.capsuleId),
+                            selfAddressed = source.selfAddressed(binding.capsuleId),
                             voice = source.voice(binding.capsuleId),
                             loadVoice = { source.loadVoice(binding.capsuleId) },
                             video = source.video(binding.capsuleId),

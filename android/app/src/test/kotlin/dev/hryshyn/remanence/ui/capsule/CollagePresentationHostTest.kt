@@ -6,10 +6,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
@@ -122,6 +124,7 @@ class CollagePresentationHostTest {
         artworkFetcher: ArtworkFetcher? = null,
         letter: String? = null,
         backStamp: dev.hryshyn.remanence.core.model.PostcardBackStamp? = null,
+        selfAddressed: Boolean = false,
     ): CollagePresentationState {
         val state = CollagePresentationState(
             expression = expression,
@@ -130,6 +133,7 @@ class CollagePresentationHostTest {
             track = track,
             letter = letter,
             backStamp = backStamp,
+            selfAddressed = selfAddressed,
             decoder = decoder,
             artworkFetcher = artworkFetcher,
         )
@@ -262,6 +266,28 @@ class CollagePresentationHostTest {
         composeRule.onNodeWithTag("card_back_postmark_tap").assertDoesNotExist()
         composeRule.onNodeWithTag("capsule_flip").performClick()
         composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
+    }
+
+    @Test
+    fun aHorizontalSwipeTurnsTheCardOverAndBack() {
+        val state = loadedState(expressionV3())
+        composeRule.setContent { CollagePresentationHost(state, "collage", onClose = {}) }
+        composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
+        composeRule.onNodeWithTag("card_sides").performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("capsule_card_back").assertExists()
+        composeRule.onNodeWithTag("card_sides").performTouchInput { swipeRight() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
+    }
+
+    @Test
+    fun cardToOneselfReadsToMyselfInTheSendersPlace() {
+        val state = loadedState(expressionV3(), selfAddressed = true)
+        composeRule.setContent { CollagePresentationHost(state, "collage", onClose = {}) }
+        composeRule.onNodeWithTag("capsule_flip").performClick()
+        composeRule.onNodeWithTag("card_back_sender", useUnmergedTree = true).assertTextEquals("to myself")
+        composeRule.onNodeWithText("FROM", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

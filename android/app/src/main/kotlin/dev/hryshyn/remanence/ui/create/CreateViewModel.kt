@@ -1603,6 +1603,10 @@ class CreateViewModel(
     /** Owner captured synchronously at session entry, before publish suspends. */
     private var sessionOwner: UserId? = null
 
+    /** True once the confirmed recipient is the signed-in account: a card to oneself. */
+    internal val isSelfAddressed: Boolean
+        get() = sessionOwner != null && confirmedRecipient.value?.userId == sessionOwner
+
     /**
      * C2 bridge session-sync: the bridge resolved for the session owner in
      * [beginSession] (null fails publishing closed) plus the epoch retained

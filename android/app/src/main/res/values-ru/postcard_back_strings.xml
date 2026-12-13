@@ -20,4 +20,5 @@
     <string name="place_date_reset">Сбросить</string>
     <string name="place_date_done">Готово</string>
     <string name="place_date_cancel">Отмена</string>
+    <string name="postcard_back_self">себе на память</string>
 </resources>

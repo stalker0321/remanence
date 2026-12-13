@@ -20,4 +20,5 @@
     <string name="place_date_reset">Reset</string>
     <string name="place_date_done">Done</string>
     <string name="place_date_cancel">Cancel</string>
+    <string name="postcard_back_self">to myself</string>
 </resources>

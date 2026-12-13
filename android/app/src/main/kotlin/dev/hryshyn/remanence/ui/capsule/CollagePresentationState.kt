@@ -58,6 +58,8 @@ class CollagePresentationState(
     val letter: String? = null,
     /** Place, date and stamp on the white back (manifest field 11); null draws the neutral back. */
     val backStamp: dev.hryshyn.remanence.core.model.PostcardBackStamp? = null,
+    /** Sent to oneself: the back reads "to myself" in place of the sender. */
+    val selfAddressed: Boolean = false,
     /** The voice note drawn in the song band (ADR-021). */
     val voice: dev.hryshyn.remanence.core.crypto.ManifestVoice? = null,
     /** Decrypts the voice note's MP4 (owned by this state once returned); called only when [voice] is set. */
@@ -375,8 +377,8 @@ internal fun CollagePresentationHost(
                         photoActionLabel = photoLabel,
                     )
                     }, back = {
-                        PostcardBack(result.scene, letter, state.backStamp)
-                    })
+                        PostcardBack(result.scene, letter, state.backStamp, selfAddressed = state.selfAddressed)
+                    }, onSwipe = { turned = !turned })
                     }
                     originalPhoto?.let { id ->
                         CapsulePhotoDialog(

@@ -113,6 +113,8 @@ internal fun CollageChoiceHost(
     videoDurationMs: Int? = null,
     /** Place, date and stamp drawn on the white back. */
     backStamp: dev.hryshyn.remanence.core.model.PostcardBackStamp? = null,
+    /** A card to oneself: the back reads "to myself" in the sender's place. */
+    selfAddressed: Boolean = false,
     /** Show the flip (and, with [onPlaceDate], "Place & date") as quiet chrome under the card. */
     backChrome: Boolean = false,
     /** A tap on the stamp on the back: the next print. */
@@ -281,8 +283,9 @@ internal fun CollageChoiceHost(
                                     front()
                                     if (!turned && back != null) LetterMark(result.scene, measurer, onTurn = { turned = true })
                                 }, back = {
-                                    PostcardBack(result.scene, back, backStamp, onStampTap = onStampTap, onPostmarkTap = onPlaceDate)
-                                })
+                                    PostcardBack(result.scene, back, backStamp, onStampTap = onStampTap, onPostmarkTap = onPlaceDate,
+                                        selfAddressed = selfAddressed)
+                                }, onSwipe = { turned = !turned })
                                 Row(Modifier.height(chromeHeight), verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
                                     PostcardFlipButton(turned, onFlip = { turned = !turned }, tag = "create_flip", continued = back != null)

@@ -263,7 +263,8 @@ fun CreateScreen(
                         frontRecipientLabel(frontRecipient?.handle?.toDisplayString(),
                             (frontRoute as? dev.hryshyn.remanence.pending.PendingSendRouteFlow.FrozenIdentity.Pending)?.normalizedDestination)
                             ?.let { label ->
-                                Text(stringResource(R.string.create_front_for, label),
+                                Text(if (viewModel.isSelfAddressed) stringResource(R.string.create_for_self)
+                                    else stringResource(R.string.create_front_for, label),
                                     style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
                                     modifier = Modifier.padding(bottom = 10.dp).testTag("create_front_recipient"))
                             }
@@ -627,7 +628,8 @@ private fun ContentStepContent(
                 verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     recipient?.let {
-                        Text(stringResource(R.string.hold_for_handle, it.handle.toDisplayString()),
+                        Text(if (viewModel.isSelfAddressed) stringResource(R.string.create_for_self)
+                            else stringResource(R.string.hold_for_handle, it.handle.toDisplayString()),
                             style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
                             modifier = Modifier.padding(bottom = 4.dp).testTag("create_content_recipient"))
                     }
@@ -1271,15 +1273,6 @@ private fun ForwardAction(
     }
 }
 
-@Composable
-private fun PersonChip(handle: String) {
-    Text(stringResource(R.string.hold_for_handle, handle),
-        style = MaterialTheme.typography.bodySmall, color = HoldColors.Accent,
-        modifier = Modifier.padding(bottom = 17.dp)
-            .background(HoldColors.Lilac.copy(alpha = .65f), RoundedCornerShape(8.dp))
-            .padding(horizontal = 11.dp, vertical = 7.dp))
-}
-
 /**
  * Production collage chooser for the generator content step (T002 cutover).
  * A Ready (or note-pending) preview mounts the real [CollageChoiceHost] with
@@ -1341,6 +1334,7 @@ private fun CollageStepChooser(
             onMusicClick = musicAction, musicActionLabel = musicActionLabel,
             showSelectInNavigation = false, contentWrapper = contentWrapper, modifier = modifier,
             backStamp = backStamp, backChrome = backChrome,
+            selfAddressed = viewModel.confirmedRecipient.collectAsStateWithLifecycle().value.let { viewModel.isSelfAddressed },
             onStampTap = stampArt?.let { art -> { viewModel.cycleBackStamp(art.variantCount(backStamp)) } },
             onPlaceDate = if (backChrome && stampArt != null) ({ placeDateOpen = true }) else null,
             showBack = showBack,

@@ -55,20 +55,20 @@ class CropMediaAccessibilityTest {
     @Test @Config(qualifiers = "uk-w390dp-h844dp-xhdpi") fun uk390Font15() = verify("uk-390-f15", 1.5f)
 
     private fun verify(name: String, font: Float) {
-        var resets = 0; var cancels = 0; var dones = 0
+        var resets = 0; var dones = 0
         val source = GeneratorPreviewSource("synthetic", mediaPng(120, 80, 0xff4e8c75.toInt()), 120, 80)
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, font)) {
                 HoldTheme {
                     CropStageContent(source, 1f, GeneratorExpression.CropWindow(2000, 1000, 4000, 6000),
                         correction, onUpdate = { z, x, y -> correction = CreateViewModel.CropCorrection(source.contentId, z, x, y) },
-                        onReset = { resets++; correction = null }, onDone = { dones++ }, onBack = { cancels++ },
+                        onReset = { resets++; correction = null }, onDone = { dones++ },
                         modifier = Modifier.fillMaxSize())
                 }
             }
         }
         val root = rule.onNodeWithTag("crop_stage").fetchSemanticsNode().boundsInRoot
-        for (tag in listOf("crop_back", "crop_reset", "crop_done", "crop_frame")) {
+        for (tag in listOf("crop_reset", "crop_done", "crop_frame")) {
             val node = rule.onNodeWithTag(tag).assertIsDisplayed().fetchSemanticsNode()
             assertTrue("$tag inside viewport $name", root.contains(node.boundsInRoot.topLeft) &&
                 node.boundsInRoot.bottom <= root.bottom + 1 && node.boundsInRoot.right <= root.right + 1)
@@ -94,8 +94,8 @@ class CropMediaAccessibilityTest {
         rule.onNodeWithTag("crop_frame").performKeyInput { pressKey(Key.Equals) }
         rule.waitForIdle(); assertTrue(window().width < width)
         rule.onNodeWithTag("crop_done").performClick()
-        rule.onNodeWithTag("crop_back").performClick()
-        assertEquals(1, resets); assertEquals(1, dones); assertEquals(1, cancels)
+        rule.onNodeWithTag("crop_back").assertDoesNotExist()
+        assertEquals(1, resets); assertEquals(1, dones)
     }
     private fun capture(name: String) {
         val tree = rule.onRoot(useUnmergedTree = true).printToString()

@@ -1013,7 +1013,6 @@ private fun ContentAndCompositionFlow(
                                     baseCrop = geometry.baseCrop, correction = corrections[cropSlot],
                                     onUpdate = viewModel::updateCrop, onReset = viewModel::resetCrop,
                                     onDone = { scope.launch { viewModel.applyCropAndClose() } },
-                                    onBack = { viewModel.closeCrop() },
                                     modifier = Modifier.weight(1f).fillMaxWidth(),
                                 )
                                 if (flowError != null) Text(stringResource(R.string.create_audit_guard), color = MaterialTheme.colorScheme.error,

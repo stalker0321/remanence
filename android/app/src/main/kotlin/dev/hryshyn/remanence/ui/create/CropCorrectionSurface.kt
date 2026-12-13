@@ -97,7 +97,6 @@ fun CropStageContent(
     onUpdate: (zoom: Float, panX: Float, panY: Float) -> Unit,
     onReset: () -> Unit,
     onDone: () -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val bitmap = remember(source) {
@@ -145,17 +144,12 @@ fun CropStageContent(
         // Production provides bounded height; the fallback supports embedded previews.
         val editorHeight = if (constraints.hasBoundedHeight) maxHeight else 540.dp
         Column(Modifier.fillMaxWidth().height(editorHeight), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.crop_one_photograph),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = HoldColors.Muted,
-                )
-                HoldTextButton(onClick = onBack, modifier = Modifier.testTag("crop_back")) {
-                    Text(stringResource(R.string.crop_cancel))
-                }
-            }
+            // Leaving is the flow header's back arrow (and system back): both close the crop.
+            Text(
+                stringResource(R.string.crop_one_photograph),
+                style = MaterialTheme.typography.bodySmall,
+                color = HoldColors.Muted,
+            )
             Text(stringResource(R.string.hold_crop_title),
                 style = MaterialTheme.typography.headlineLarge, modifier = Modifier.testTag("crop_stage_label"))
             Text(

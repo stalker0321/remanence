@@ -57,7 +57,6 @@ class CropCorrectionSurfaceTest {
     private fun stage(
         initial: CreateViewModel.CropCorrection? = null,
         onUpdate: (CreateViewModel.CropCorrection) -> Unit = {},
-        onBack: () -> Unit = {},
         onReset: () -> Unit = {},
         onDone: () -> Unit = {},
     ) {
@@ -74,7 +73,7 @@ class CropCorrectionSurfaceTest {
                             correction = CreateViewModel.CropCorrection("photo", z, x, y)
                             onUpdate(requireNotNull(correction))
                         },
-                        onReset = onReset, onDone = onDone, onBack = onBack,
+                        onReset = onReset, onDone = onDone,
                     )
                 }
             }
@@ -154,15 +153,14 @@ class CropCorrectionSurfaceTest {
     }
 
     @Test
-    fun cancelResetAndDoneRemainReachable() {
-        var backs = 0
+    fun resetAndDoneRemainReachableWithoutADuplicateCancel() {
         var resets = 0
         var dones = 0
-        stage(onBack = { backs++ }, onReset = { resets++ }, onDone = { dones++ })
-        composeRule.onNodeWithTag("crop_back").assertIsDisplayed().performClick()
+        stage(onReset = { resets++ }, onDone = { dones++ })
+        // The flow header's back arrow closes the crop; the stage has no cancel of its own.
+        composeRule.onNodeWithTag("crop_back").assertDoesNotExist()
         composeRule.onNodeWithTag("crop_reset").assertIsDisplayed().performClick()
         composeRule.onNodeWithTag("crop_done").assertIsDisplayed().performClick()
-        assertEquals(1, backs)
         assertEquals(1, resets)
         assertEquals(1, dones)
     }
@@ -197,7 +195,7 @@ class CropCorrectionSurfaceTest {
                     baseCrop = if (saved) GeneratorExpression.CropWindow(2_000, 1_750, 3_333, 5_000)
                         else GeneratorExpression.CropWindow(2_000, 1_000, 4_000, 6_000),
                     correction = if (saved) null else CreateViewModel.CropCorrection("photo", 1.2f, 10f, -5f),
-                    onUpdate = { _, _, _ -> }, onReset = {}, onDone = {}, onBack = {},
+                    onUpdate = { _, _, _ -> }, onReset = {}, onDone = {},
                 )
             }
         }

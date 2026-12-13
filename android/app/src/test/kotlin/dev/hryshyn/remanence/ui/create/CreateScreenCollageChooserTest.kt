@@ -637,7 +637,7 @@ class CreateScreenCollageChooserTest {
         assertEquals(slot, vm.cropSlot.value)
         assertEquals(draft, vm.cropCorrections.value)
         composeRule.onNodeWithTag("crop_stage").assertIsDisplayed()
-        composeRule.onNodeWithTag("crop_back").performClick()
+        composeRule.onNodeWithTag("flow_back_create").performClick()
         assertEquals(saved, vm.collageChoices.displayed)
         assertEquals(corrections, vm.cropCorrections.value)
         composeRule.onNodeWithTag("crop_hotspot_0").performClick()
@@ -847,7 +847,7 @@ class CreateScreenCollageChooserTest {
         composeRule.onNodeWithTag("crop_stage").assertIsDisplayed()
         assertWithinViewport("crop_done")
         assertNull(vm.frozenCollageSelection)
-        composeRule.onNodeWithTag("crop_back").performClick()
+        composeRule.onNodeWithTag("flow_back_create").performClick()
 
         composeRule.onNodeWithTag("collage_select").performClick()
         composeRule.onNodeWithTag("create_compose_continue").assertIsEnabled()
@@ -1067,7 +1067,7 @@ class CreateScreenCollageChooserTest {
         composeRule.onNodeWithTag("crop_hotspot_0").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("crop_stage").assertExists()
-        composeRule.onNodeWithTag("crop_back").performClick()
+        composeRule.onNodeWithTag("flow_back_create").performClick()
         composeRule.waitForIdle()
 
         assertEquals(frozenId, vm.frozenCollageSelection?.candidateId)
@@ -1213,7 +1213,7 @@ class CreateScreenCollageChooserTest {
         // A second open/Back on the resealed candidate keeps the new freeze.
         composeRule.onNodeWithTag("crop_hotspot_0").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("crop_back").performClick()
+        composeRule.onNodeWithTag("flow_back_create").performClick()
         composeRule.waitForIdle()
         assertEquals(resealedId, vm.frozenCollageSelection?.candidateId)
         vm.endSession()

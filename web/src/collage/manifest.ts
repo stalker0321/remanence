@@ -332,7 +332,7 @@ export async function encodeContentManifest(input: ContentManifestInput): Promis
   }
   const track = input.track ?? null
   const letter = input.letter ?? null
-  if (letter !== null && !letterValid(letter)) return refuse('letter', 'letter must be 1..8000 UTF-8 bytes and not blank')
+  if (letter !== null && !letterValid(letter)) return refuse('letter', 'letter must be 1..600 characters and not blank')
   const voice = input.voice ?? null
   const voiceBand = expression.musicRegion !== null && (MUSIC_VOICE_MODES_V4 as readonly string[]).includes(expression.musicRegion.mode)
   if (voice !== null || voiceBand) {

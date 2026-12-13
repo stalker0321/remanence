@@ -1,28 +1,26 @@
-import { LETTER_MAX_UTF8_BYTES } from '../collage/wire'
+import { LETTER_MAX_CHARS, LETTER_MAX_UTF8_BYTES } from '../collage/wire'
 import { NOTE_MAX_UTF8_BYTES } from './note'
 
 const encoder = new TextEncoder()
 
 /** Typing past the letter bound keeps what fits, cut between characters. */
 export function clipLetter(text: string): string {
-  if (encoder.encode(text).length <= LETTER_MAX_UTF8_BYTES) return text
+  if (encoder.encode(text).length <= LETTER_MAX_UTF8_BYTES && [...text].length <= LETTER_MAX_CHARS) return text
   let bytes = 0
+  let count = 0
   let out = ''
   for (const char of text) {
     const size = encoder.encode(char).length
-    if (bytes + size > LETTER_MAX_UTF8_BYTES) break
+    if (bytes + size > LETTER_MAX_UTF8_BYTES || count + 1 > LETTER_MAX_CHARS) break
     bytes += size
+    count++
     out += char
   }
   return out
 }
 
-/**
- * The most a sender writes when the text can turn over to the back (owner,
- * 13 December 2026): a real postcard's back is finite, and 600 characters fill
- * it at the smallest letter step. Receiving still accepts any valid letter.
- */
-export const LETTER_MAX_CHARS = 600
+/** The most a sender writes when the text can turn over to the back: the letter's own bound. */
+export { LETTER_MAX_CHARS }
 /** The field shows how much is left from this many characters on. */
 export const LETTER_COUNT_FROM = 450
 

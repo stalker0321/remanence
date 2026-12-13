@@ -220,7 +220,7 @@ class ContentManifestCodec {
             "track snapshot requires the v2 expression frame"
         }
         require(letter == null || expression != null) { "a letter requires the v2 expression frame" }
-        require(letter == null || CapsuleLetter.valid(letter)) { "letter must be 1..${CapsuleLetter.MAX_UTF8_BYTES} UTF-8 bytes" }
+        require(letter == null || CapsuleLetter.valid(letter)) { "letter must be 1..${CapsuleLetter.MAX_CHARS} characters" }
         // One sound per card: a voice note fills a voice band, never beside a song.
         val voiceBand = expression?.third?.musicRegion?.mode in GeneratorExpression.VOICE_BAND_MODES
         require((voice != null) == voiceBand) { "voice band and voice note must match" }

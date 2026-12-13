@@ -282,21 +282,23 @@ describe('content manifest encoder', () => {
   it('carries a letter beside the sheet and refuses one out of bounds', async () => {
     const expression = await expressionFor('Probe note text.')
     const blobs = blobsFor(expression)
-    const letter = 'Дорогая мама,\n\n' + 'длинное письмо. '.repeat(200)
+    // The longest letter a sender can write: 600 characters.
+    const letter = 'Дорогая мама,\n\n' + 'длинное письмо. '.repeat(36) + 'Целую!!!!'
+    expect([...letter].length).toBe(600)
     const encoded = await encodeContentManifest({ expression, capsuleId: CAPSULE, candidateId: CANDIDATE, blobIdByContentId: blobs, letter })
     if (!encoded.ok) throw new Error(`encode failed: ${encoded.reason}`)
     expect((await parseContentManifest(encoded.bytes)).letter).toBe(letter)
     const plain = await encodeContentManifest({ expression, capsuleId: CAPSULE, candidateId: CANDIDATE, blobIdByContentId: blobs })
     if (!plain.ok) throw new Error('plain encode failed')
     expect((await parseContentManifest(plain.bytes)).letter).toBeNull()
-    for (const bad of ['   ', 'x'.repeat(8001), 'ж'.repeat(4001)]) {
+    for (const bad of ['   ', 'x'.repeat(601), 'ж'.repeat(601), '😀'.repeat(601)]) {
       expect(await encodeContentManifest({ expression, capsuleId: CAPSULE, candidateId: CANDIDATE, blobIdByContentId: blobs, letter: bad })).toMatchObject({ ok: false, reason: 'letter' })
     }
     // A blank letter written by another client fails closed on parse.
     const forged = new Uint8Array([...plain.bytes, 0x42, 0x01, 0x20])
     await expect(parseContentManifest(forged)).rejects.toThrow()
-    expect(clipLetter('ж'.repeat(5000)).length).toBe(4000)
-    expect(clipLetter('a' + '😀'.repeat(2500))).toBe('a' + '😀'.repeat(1999))
+    expect(clipLetter('ж'.repeat(5000)).length).toBe(600)
+    expect(clipLetter('a' + '😀'.repeat(2500))).toBe('a' + '😀'.repeat(599))
   })
 
   it('writes and reads the video square in field 10 over a square poster', async () => {

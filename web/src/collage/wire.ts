@@ -19,11 +19,16 @@ import { equalBytes } from './styles'
 import { BACK_STAMP_FIELD, parseBackStamp, type PostcardBackStamp } from './postcardBackStamp'
 
 const MAX_BYTES = 65536
-/** Inclusive UTF-8 bound of the long note, shared with Android `CapsuleLetter`. */
-export const LETTER_MAX_UTF8_BYTES = 8000
+/**
+ * The letter on the back: at most 600 characters (owner, 13 December 2026: a
+ * postcard's back is finite), so at most 2400 UTF-8 bytes. Shared with Android
+ * `CapsuleLetter`. There are no older cards with longer letters to keep.
+ */
+export const LETTER_MAX_CHARS = 600
+export const LETTER_MAX_UTF8_BYTES = 4 * LETTER_MAX_CHARS
 
 export function letterValid(letter: string): boolean {
-  return letter.trim() !== '' && new TextEncoder().encode(letter).length <= LETTER_MAX_UTF8_BYTES
+  return letter.trim() !== '' && [...letter].length <= LETTER_MAX_CHARS && new TextEncoder().encode(letter).length <= LETTER_MAX_UTF8_BYTES
 }
 const ARTIFACT_V3 = 2
 const ARTIFACT_V4 = 3

@@ -166,7 +166,7 @@ class ContentManifestCodecTrackSnapshotTest {
 
     @Test
     fun v2RoundTripCarriesTheLetter() {
-        val letter = "Дорогая мама,\n\n" + "длинное письмо. ".repeat(200)
+        val letter = "Дорогая мама,\n\n" + "длинное письмо. ".repeat(36) + "Целую!!!!"
         val ciphertext = codec.buildAndEncryptV2(
             keyset, routing(), manifestPhotos(), null,
             "cand-1", ber1(), blobMap(), null, letter,
@@ -183,13 +183,13 @@ class ContentManifestCodecTrackSnapshotTest {
 
     @Test
     fun letterOutsideItsBoundIsRefusedAtBuild() {
-        for (letter in listOf("   ", "x".repeat(dev.hryshyn.remanence.core.model.CapsuleLetter.MAX_UTF8_BYTES + 1), "ж".repeat(4001))) {
+        for (letter in listOf("   ", "x".repeat(dev.hryshyn.remanence.core.model.CapsuleLetter.MAX_CHARS + 1), "ж".repeat(601))) {
             assertFailsWith<IllegalArgumentException> {
                 codec.buildAndEncryptV2(keyset, routing(), manifestPhotos(), null, "cand-1", ber1(), blobMap(), null, letter)
             }
         }
         // The bound is inclusive.
-        codec.buildAndEncryptV2(keyset, routing(), manifestPhotos(), null, "cand-1", ber1(), blobMap(), null, "ж".repeat(4000))
+        codec.buildAndEncryptV2(keyset, routing(), manifestPhotos(), null, "cand-1", ber1(), blobMap(), null, "ж".repeat(600))
     }
 
     @Test

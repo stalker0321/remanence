@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -218,9 +218,11 @@ describe('bundled city stamps and the V4 fallback', () => {
     }
   })
 
-  it('is the same file Android reads', () => {
+  // The web deploy builds from an archive without android/; the check runs wherever both copies are.
+  const androidArt = resolve(__dirname, '../../android/app/src/main/assets/postcard/stamp_art.json')
+  it.skipIf(!existsSync(androidArt))('is the same file Android reads', () => {
     const here = readFileSync(resolve(__dirname, '../src/collage/postcardStampArt.json'))
-    const android = readFileSync(resolve(__dirname, '../../android/app/src/main/assets/postcard/stamp_art.json'))
+    const android = readFileSync(androidArt)
     expect(sha(android)).toBe(sha(here))
   })
 

@@ -1,6 +1,18 @@
 package dev.hryshyn.remanence.ui.create
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.window.Dialog
+import dev.hryshyn.remanence.ui.hold.HoldButton
+import dev.hryshyn.remanence.ui.hold.HoldIconButton
+import dev.hryshyn.remanence.ui.hold.HoldTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -67,7 +78,7 @@ internal fun todayIso(): String = LocalDate.now().toString()
 /**
  * "Place and date": one field that finds a curated city or keeps whatever the
  * sender typed as their own place, and a date that starts at today. Done
- * writes the stamp; Reset clears it. The stamp picture itself is chosen by
+ * writes the stamp; reset clears it; the cross closes without change. The stamp picture itself is chosen by
  * tapping the stamp on the card, never here.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -89,12 +100,23 @@ internal fun PlaceDateDialog(
     val results = art.searchCities(trimmed).take(8)
     val own = trimmed.isNotEmpty() && matched == null && PostcardBackStamp.placeValid(trimmed)
     val finish = { onDone(placeDateStamp(art, query, dateIso, today)) }
-    AlertDialog(
-        onDismissRequest = onCancel,
-        modifier = Modifier.testTag("place_date_dialog"),
-        title = { Text(stringResource(R.string.place_date_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // A sheet of our own rather than a system alert: heading with a close cross, the place, the date,
+    // then "reset" quietly on the left and a filled "done" that reads as the way out.
+    Dialog(onDismissRequest = onCancel) {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(HoldColors.Paper)
+                .padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 20.dp).testTag("place_date_dialog"),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.place_date_title), style = MaterialTheme.typography.headlineSmall,
+                    color = HoldColors.Ink, modifier = Modifier.weight(1f).padding(top = 8.dp))
+                HoldIconButton(R.drawable.ic_close, stringResource(R.string.place_date_cancel), onCancel,
+                    Modifier.testTag("place_date_cancel"))
+            }
+            Column(Modifier.padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.place_date_place), style = MaterialTheme.typography.bodySmall,
+                    color = HoldColors.Ink, modifier = Modifier.padding(top = 4.dp))
                 OutlinedTextField(
                     value = query,
                     onValueChange = { value ->
@@ -103,27 +125,32 @@ internal fun PlaceDateDialog(
                             else String(points, 0, PostcardBackStamp.PLACE_MAX_CHARS)
                     },
                     singleLine = true,
-                    label = { Text(stringResource(R.string.place_date_place)) },
-                    placeholder = { Text(stringResource(R.string.place_date_place_hint)) },
+                    placeholder = { Text(stringResource(R.string.place_date_place_hint), color = HoldColors.Muted) },
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = HoldColors.Ink),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedContainerColor = HoldColors.Field, focusedContainerColor = HoldColors.Field,
+                        unfocusedBorderColor = Color.Transparent, focusedBorderColor = HoldColors.Accent),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { finish() }),
                     modifier = Modifier.fillMaxWidth().testTag("place_date_input"),
                 )
-                Text(stringResource(R.string.place_date_suggestions), style = MaterialTheme.typography.labelSmall,
-                    color = HoldColors.Muted)
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    results.forEach { city ->
-                        val name = city.names[lang] ?: city.latin
-                        FilterChip(selected = matched?.id == city.id, onClick = { query = name },
-                            label = { Text(name) }, modifier = Modifier.testTag("place_date_city_${city.id}"))
+                // Cities are suggested only for what is being typed, never as a ready-made list to pick from.
+                if (trimmed.isNotEmpty() && matched == null && results.isNotEmpty()) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        results.forEach { city ->
+                            val name = city.names[lang] ?: city.latin
+                            FilterChip(selected = false, onClick = { query = name },
+                                label = { Text(name) }, modifier = Modifier.testTag("place_date_city_${city.id}"))
+                        }
                     }
                 }
                 if (own) {
                     Text(stringResource(R.string.place_date_own_place, trimmed), style = MaterialTheme.typography.bodySmall,
                         color = HoldColors.Muted, modifier = Modifier.testTag("place_date_own"))
                 }
-                Text(stringResource(R.string.place_date_date), style = MaterialTheme.typography.labelSmall,
-                    color = HoldColors.Muted, modifier = Modifier.padding(top = 4.dp))
+                Text(stringResource(R.string.place_date_date), style = MaterialTheme.typography.bodySmall,
+                    color = HoldColors.Ink, modifier = Modifier.padding(top = 8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = dateIso == today, onClick = { dateIso = today },
                         label = { Text(stringResource(R.string.place_date_today)) }, modifier = Modifier.testTag("place_date_today"))
@@ -131,24 +158,18 @@ internal fun PlaceDateDialog(
                         label = { Text(if (dateIso != today) PostcardBackStamp.postmarkDate(dateIso) else stringResource(R.string.place_date_pick)) },
                         modifier = Modifier.testTag("place_date_pick"))
                 }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = finish, modifier = Modifier.testTag("place_date_done")) {
-                Text(stringResource(R.string.place_date_done))
-            }
-        },
-        dismissButton = {
-            Row {
-                TextButton(onClick = { onDone(null) }, modifier = Modifier.testTag("place_date_reset")) {
-                    Text(stringResource(R.string.place_date_reset))
-                }
-                TextButton(onClick = onCancel, modifier = Modifier.testTag("place_date_cancel")) {
-                    Text(stringResource(R.string.place_date_cancel))
+                Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    HoldTextButton(onClick = { onDone(null) }, modifier = Modifier.testTag("place_date_reset")) {
+                        Text(stringResource(R.string.place_date_reset))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    HoldButton(onClick = finish, modifier = Modifier.widthIn(min = 140.dp).testTag("place_date_done")) {
+                        Text(stringResource(R.string.place_date_done))
+                    }
                 }
             }
-        },
-    )
+        }
+    }
     if (picking) {
         val initial = runCatching { LocalDate.parse(dateIso) }.getOrNull() ?: LocalDate.now()
         val state = rememberDatePickerState(

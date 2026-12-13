@@ -136,7 +136,9 @@
   display: grid; gap: .55rem; margin: .75rem auto 0; max-width: 26rem; padding: 1rem;
   border: 1px solid rgba(43, 48, 68, .14); border-radius: 12px; background: #fafaf8; color: #2b3044;
 }
+.place-date-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .place-date h3 { margin: 0; font-size: 1.05rem; }
+.place-date-close { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -.5rem -.5rem -.5rem 0; padding: 0; border: 0; border-radius: 999px; background: none; color: inherit; }
 .place-date label, .place-date-legend { margin: 0; font-size: .85rem; color: #5d6876; }
 .place-date input { min-height: 2.75rem; padding: 0 .75rem; border: 1px solid #d9dce0; border-radius: 8px; background: #fff; }
 .place-date-cities { display: flex; flex-wrap: wrap; gap: .35rem; }
@@ -144,4 +146,5 @@
 .place-date-cities button[aria-pressed="true"], .place-date-when button[aria-pressed="true"] { background: #264e80; border-color: #264e80; color: #fff; }
 .place-date-own { margin: 0; font-size: .85rem; color: #264e80; }
 .place-date-when { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
-.place-date-actions { display: flex; justify-content: flex-end; gap: .4rem; margin-top: .25rem; }
+.place-date-actions { display: flex; justify-content: space-between; align-items: center; gap: .4rem; margin-top: .5rem; }
+.place-date-actions .primary { min-width: 8.5rem; }

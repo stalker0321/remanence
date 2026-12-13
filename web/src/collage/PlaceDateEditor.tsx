@@ -19,7 +19,7 @@ export interface PlaceDateCopy {
 /**
  * "Place and date": one field that finds a curated city (in any of its
  * spellings) or keeps whatever the sender typed as their own place, and a date
- * that starts at today. Done writes the stamp; Reset clears it, so the back
+ * that starts at today. Done writes the stamp; reset clears it, so the back
  * shows the Remanence postmark again. The stamp picture itself is chosen by
  * tapping the stamp on the card, never here.
  */
@@ -56,18 +56,26 @@ export function PlaceDateEditor({ stamp, lang, copy, onDone, onCancel, today = t
   return (
     <div className="place-date" role="dialog" aria-modal="false" aria-labelledby={`${id}-title`} data-testid="place-date-editor"
       onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); onCancel() } }}>
-      <h3 id={`${id}-title`}>{copy.title}</h3>
+      <div className="place-date-head">
+        <h3 id={`${id}-title`}>{copy.title}</h3>
+        <button type="button" className="place-date-close" aria-label={copy.cancel} data-testid="place-date-cancel" onClick={onCancel}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+        </button>
+      </div>
       <label htmlFor={`${id}-place`}>{copy.place}</label>
       <input id={`${id}-place`} ref={field} value={query} maxLength={PLACE_MAX_CHARS} autoComplete="off" spellCheck={false}
         placeholder={copy.placeHint} data-testid="place-date-input"
         onChange={(event) => setQuery(event.target.value)}
         onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); finish() } }} />
-      <div className="place-date-cities" role="group" aria-label={copy.suggestions}>
-        {results.map((city) => (
-          <button key={city.id} type="button" aria-pressed={matched?.id === city.id} data-city={city.id}
-            onClick={() => setQuery(city.names[lang])}>{city.names[lang]}</button>
-        ))}
-      </div>
+      {/* Cities are suggested only for what is being typed, never as a ready-made list to pick from. */}
+      {trimmed !== '' && matched === null && results.length > 0 ? (
+        <div className="place-date-cities" role="group" aria-label={copy.suggestions}>
+          {results.map((city) => (
+            <button key={city.id} type="button" data-city={city.id}
+              onClick={() => setQuery(city.names[lang])}>{city.names[lang]}</button>
+          ))}
+        </div>
+      ) : null}
       {own ? <p className="place-date-own" data-testid="place-date-own">{copy.ownPlace(trimmed)}</p> : null}
       <p className="place-date-legend">{copy.date}</p>
       <div className="place-date-when">
@@ -81,7 +89,6 @@ export function PlaceDateEditor({ stamp, lang, copy, onDone, onCancel, today = t
       </div>
       <div className="place-date-actions">
         <button type="button" className="quiet" data-testid="place-date-reset" onClick={() => onDone(null)}>{copy.reset}</button>
-        <button type="button" className="quiet" onClick={onCancel}>{copy.cancel}</button>
         <button type="button" className="primary" data-testid="place-date-done" onClick={finish}>{copy.done}</button>
       </div>
     </div>

@@ -540,7 +540,27 @@ class CreateScreenCollageChooserTest {
         assertEquals(1, vm.backStamp.value?.variant)
 
         composeRule.onNodeWithTag("create_place_date").performClick()
+        // No ready-made list of cities: suggestions follow only what is typed.
+        composeRule.onNodeWithTag("place_date_city_rome").assertDoesNotExist()
+        composeRule.onNodeWithTag("place_date_cancel").performClick()
+        composeRule.onNodeWithTag("place_date_dialog").assertDoesNotExist()
+        org.junit.Assert.assertNull(vm.backStamp.value?.cityId)
+        composeRule.onNodeWithTag("create_place_date").performClick()
+        composeRule.onNodeWithTag("place_date_input").performTextReplacement("Ro")
+        composeRule.onNodeWithTag("place_date_city_rome").assertExists()
+        composeRule.waitForIdle()
+        // A picture of the sheet for review; the dialog lives in its own window.
+        runCatching {
+            val view = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+            val bitmap = android.graphics.Bitmap.createBitmap(view.width, view.height, android.graphics.Bitmap.Config.ARGB_8888)
+            view.draw(android.graphics.Canvas(bitmap))
+            val directory = java.io.File("build/content-v2").apply { mkdirs() }
+            java.io.File(directory, "place-date.png").outputStream().use {
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }.onFailure { println("place-date shot: $it") }
         composeRule.onNodeWithTag("place_date_input").performTextReplacement("Roma")
+        composeRule.onNodeWithTag("place_date_city_rome").assertDoesNotExist()
         composeRule.onNodeWithTag("place_date_done").performClick()
         composeRule.waitForIdle()
         assertEquals("rome", vm.backStamp.value?.cityId)

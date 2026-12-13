@@ -481,6 +481,44 @@ class CreateScreenCollageChooserTest {
     }
 
     @Test
+    fun aLayoutThatCannotHoldTheTextPrintsItsStartAndSealsTheWholeTextAsTheLetter() {
+        org.junit.Assume.assumeTrue("the letter is off in this build", dev.hryshyn.remanence.BuildConfig.REMANENCE_LETTER_ENABLED)
+        // Short enough to stay whole where it fits (under 240 characters), too long for the small note regions.
+        val whole = "Мы доехали до моря только к вечеру, и вода уже была холодной. Дети всё равно не хотели выходить. " +
+            "Завтра поедем в горы, а потом домой."
+        val vm = fixtureVm()
+        vm.noteEditor.onChange(whole)
+        assertEquals(whole, vm.noteSides().front)
+        composeRule.setContent { CreateScreen(vm, adapterFactory = null, requestPermissionOnAttach = false) }
+        driveToComposeCandidates(vm)
+        composeRule.waitUntil(10_000) { !vm.collageChoices.isPreparing }
+        composeRule.waitForIdle()
+        val notes = vm.collageChoices.candidates.map { it.expression.input.note }
+        val firstCut = notes.indexOfFirst { it != whole }
+        org.junit.Assume.assumeTrue("every layout here holds the whole text", firstCut >= 0)
+        // Whole-text layouts come first; every cut prints the start of the text.
+        org.junit.Assert.assertTrue(firstCut > 0)
+        for (note in notes.drop(firstCut)) {
+            org.junit.Assert.assertNotEquals(whole, note)
+            org.junit.Assert.assertTrue(note!!, whole.startsWith(note.removeSuffix("…")))
+        }
+        // Frozen, the cut seals its own front and the whole text as the letter.
+        composeRule.runOnIdle {
+            org.junit.Assert.assertTrue(vm.selectCollageCandidate(firstCut))
+            org.junit.Assert.assertTrue(vm.freezeCollageSelection())
+        }
+        assertEquals(notes[firstCut], vm.frozenCollageSelection?.expression?.input?.note)
+        assertEquals(whole, vm.frozenLetter())
+        // A whole-text layout has no letter.
+        composeRule.runOnIdle {
+            vm.clearFrozenCollageSelection()
+            org.junit.Assert.assertTrue(vm.selectCollageCandidate(0))
+            org.junit.Assert.assertTrue(vm.freezeCollageSelection())
+        }
+        org.junit.Assert.assertNull(vm.frozenLetter())
+    }
+
+    @Test
     fun designPreviewFlipsToTheWhiteBackWhereTheStampAndPostmarkAreEdited() {
         val vm = fixtureVm()
         composeRule.setContent { CreateScreen(vm, adapterFactory = null, requestPermissionOnAttach = false) }

@@ -389,6 +389,36 @@ class CreateViewModel(
     /** The front's note, or null when the field is empty. */
     private fun frontNote(): String? = noteSides().front.takeIf { it.isNotEmpty() }
 
+    /**
+     * The draft input a sealed layout must match: the draft's own, with the
+     * layout's front in place of the note when that layout prints only the
+     * start of the text (`LetterSplit.fitFront`). Anything else stays exact.
+     */
+    private fun draftInputFor(expression: GeneratorExpression.ResolvedExpression?): GeneratorExpression.GeneratorInput? {
+        val input = collageChooserInput() ?: return null
+        val sealed = expression?.input?.note ?: return input
+        val note = input.note ?: return input
+        if (sealed == note || !dev.hryshyn.remanence.BuildConfig.REMANENCE_LETTER_ENABLED) return input
+        val whole = noteSides().let { it.letter ?: it.front }
+        val start = sealed.removeSuffix("…")
+        return if (start.isNotBlank() && sealed.length < whole.length && whole.startsWith(start)) input.copy(note = sealed) else input
+    }
+
+    /** The front the frozen layout prints: its sealed note, or the draft's when nothing is frozen. */
+    private fun frozenFront(): String? = frozenCollageSelection?.expression?.input?.note?.takeIf { it.isNotEmpty() } ?: frontNote()
+
+    /**
+     * The letter sealed with the frozen layout: the text's own, or the whole
+     * text when that layout prints only its start (`LetterSplit.fitFront`).
+     */
+    internal fun frozenLetter(): String? {
+        currentLetter()?.let { return it }
+        if (!dev.hryshyn.remanence.BuildConfig.REMANENCE_LETTER_ENABLED) return null
+        val front = frontNote() ?: return null
+        val frozen = frozenCollageSelection?.expression?.input?.note ?: return null
+        return front.takeIf { frozen != front && dev.hryshyn.remanence.core.model.CapsuleLetter.valid(it) }
+    }
+
     private fun currentLetter(): String? =
         noteSides().letter?.takeIf { dev.hryshyn.remanence.core.model.CapsuleLetter.valid(it) }
 
@@ -1081,10 +1111,34 @@ class CreateViewModel(
         val songWords = collageChooserTrack?.takeIf { voice == null }?.let { dev.hryshyn.remanence.ui.collage.SongBand.Words(it.title, it.artistDisplay) }
         val runWidth = textMeasurer?.let { dev.hryshyn.remanence.ui.collage.CollageRenderer.runWidth(it) }
         val sealed = ArrayList<CollageCandidate>(outcome.candidates.size)
+        // The sender's whole text, when the letter can take what a layout's note region cannot hold.
+        val wholeText = if (dev.hryshyn.remanence.BuildConfig.REMANENCE_LETTER_ENABLED) {
+            noteSides().let { it.letter ?: it.front }.takeIf { it.isNotBlank() }
+        } else {
+            null
+        }
         for (candidate in outcome.candidates) {
           for (style in AllFamilyV4Adapter.stylesForGrammar(candidate.grammarId)) {
-            val sealedOutcome = AllFamilyV4Adapter.seal(candidate, input, senderHandle, style, artwork, markFits, songWords, runWidth, voice = voice != null)
+            var sealedOutcome = AllFamilyV4Adapter.seal(candidate, input, senderHandle, style, artwork, markFits, songWords, runWidth, voice = voice != null)
             if (sealedOutcome !is AllFamilyV4Adapter.Outcome.Sealed) continue
+            val note = input.note
+            if (textMeasurer != null && note != null &&
+                !dev.hryshyn.remanence.ui.collage.CollageRenderer.noteFits(textMeasurer, sealedOutcome.expression, note)
+            ) {
+                // The region cannot hold the note (owner, 13 December 2026): this layout prints as
+                // much as fits and the letter carries the rest; without the letter it is not offered.
+                val expression = sealedOutcome.expression
+                val fitted = wholeText?.let { text ->
+                    LetterSplit.fitFront(text) { front ->
+                        dev.hryshyn.remanence.ui.collage.CollageRenderer.noteFits(textMeasurer, expression, front)
+                    }
+                } ?: continue
+                sealedOutcome = AllFamilyV4Adapter.seal(candidate, input.copy(note = fitted.front), senderHandle, style, artwork,
+                    markFits, songWords, runWidth, voice = voice != null)
+                if (sealedOutcome !is AllFamilyV4Adapter.Outcome.Sealed ||
+                    !dev.hryshyn.remanence.ui.collage.CollageRenderer.noteFits(textMeasurer, sealedOutcome.expression, fitted.front)
+                ) continue
+            }
             sealed += CollageCandidate(
                 candidateId = GeneratorBer1Provider.candidateIdFor(sealedOutcome.expression),
                 styleId = style.id,
@@ -1212,7 +1266,7 @@ class CreateViewModel(
         val replacement = candidate.copy(candidateId = correctedId, expression = corrected)
         val wasSelected = collageChoices.selected?.candidateId == candidate.candidateId
         val updatedFrozen = if (wasSelected) buildFrozenSelection(
-            candidate = replacement, currentInput = collageChooserInput(), capsuleId = _capsuleId,
+            candidate = replacement, currentInput = draftInputFor(replacement.expression), capsuleId = _capsuleId,
         ) ?: run {
             failGuard("corrected collage cannot freeze")
             return false
@@ -1283,7 +1337,7 @@ class CreateViewModel(
         }
         val restyledId = dev.hryshyn.remanence.core.model.GeneratorBer1Provider.candidateIdFor(expression)
         val restyled = target.copy(candidateId = restyledId, expression = expression)
-        val frozen = buildFrozenSelection(restyled, collageChooserInput(), _capsuleId) ?: run {
+        val frozen = buildFrozenSelection(restyled, draftInputFor(restyled.expression), _capsuleId) ?: run {
             failGuard("restyled collage cannot freeze")
             return false
         }
@@ -1414,7 +1468,7 @@ class CreateViewModel(
     fun freezeCollageSelection(): Boolean {
         val frozen = buildFrozenSelection(
             candidate = collageChoices.selected,
-            currentInput = collageChooserInput(),
+            currentInput = draftInputFor(collageChoices.selected?.expression),
             capsuleId = _capsuleId,
         ) ?: return false
         // Drawable gate: freeze only a positively-Ready candidate under the
@@ -2443,11 +2497,12 @@ class CreateViewModel(
             capsuleId = capsuleId,
             owner = owner,
             recipient = boundRecipient,
-            noteText = frontNote(),
+            // The frozen layout's own front: the manifest note must equal the sealed expression's.
+            noteText = frozenFront(),
             frontFingerprintId = requireNotNull(frontFingerprintId),
             photoIds = photoSelection.selectedIds.toList(),
             trackSnapshot = trackSnapshot,
-            letter = currentLetter(),
+            letter = frozenLetter(),
             backStamp = _backStamp.value?.takeUnless { it.isEmpty },
             voice = voiceForInputs,
             video = videoForInputs,

@@ -1170,6 +1170,7 @@ private fun CollageStepChooser(
             session = viewModel.collageChoices, input = input, sources = sources,
             // The front's note, as sealed: a long text prints only its start, the rest is the back.
             note = sides.front.takeIf { it.isNotEmpty() }, letter = sides.letter,
+            wholeText = if (dev.hryshyn.remanence.BuildConfig.REMANENCE_LETTER_ENABLED) (sides.letter ?: sides.front).takeIf { it.isNotEmpty() } else null,
             track = track,
             cropSource = viewModel.collageCropSource ?: remember { dev.hryshyn.remanence.ui.collage.CollageCropSource { null } },
             artwork = artwork, artworkBitmap = artworkBitmap, voice = voice?.words,

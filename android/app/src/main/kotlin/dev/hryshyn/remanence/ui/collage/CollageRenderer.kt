@@ -465,6 +465,23 @@ object CollageRenderer {
      * Validates and lays out one sealed collage. Rejection is ordered and
      * first-failure-wins; see the class KDoc for the contract.
      */
+    /**
+     * Whether [text] fits the sealed note region of [expression], measured
+     * exactly as [prepare] measures the note. The creator asks it to fit a
+     * front per layout (`LetterSplit.fitFront`).
+     */
+    fun noteFits(measurer: TextMeasurer, expression: GeneratorExpression.ResolvedExpression, text: String): Boolean {
+        val region = expression.noteRegion ?: return false
+        val noteType = expression.noteType ?: return false
+        val measurement = measurer.measure(
+            TextMeasureRequest(
+                text = text, family = noteType.family, size = noteType.size, weight = noteType.weight,
+                italic = noteType.italic, line = noteType.line, maxWidth = region.width, maxHeight = region.height,
+            ),
+        )
+        return fits(measurement, RectI(region.x, region.y, region.width, region.height))
+    }
+
     fun prepare(
         expression: GeneratorExpression.ResolvedExpression,
         note: String?,

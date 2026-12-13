@@ -101,6 +101,11 @@ internal fun CollageChoiceHost(
     onShown: (Int) -> Unit = {},
     /** The whole text when the note is only its start: the preview then turns over like the opened card. */
     letter: String? = null,
+    /**
+     * The sender's whole text when the letter can be sent: a layout that
+     * prints only its start (`LetterSplit.fitFront`) turns over to it.
+     */
+    wholeText: String? = null,
     /** The recorded voice note the `voice-` bands draw (ADR-021). */
     voice: dev.hryshyn.remanence.ui.collage.SongBand.VoiceWords? = null,
     /** Video square poster content id + length so preview draws the same viewfinder marks as the opened card. */
@@ -157,7 +162,8 @@ internal fun CollageChoiceHost(
             val cover = artworkBitmap?.let { CollageRenderer.SourcePhoto(it.width, it.height) }
             val drawable = candidates.filter { candidate ->
                 kotlinx.coroutines.yield()
-                val result = CollageRenderer.prepare(candidate.expression, noteArg, track, sizes, measurer, artwork = cover, voice = voice)
+                // Each layout carries its own front: the note, or as much of the text as its region holds.
+                val result = CollageRenderer.prepare(candidate.expression, frontOf(candidate, noteArg), track, sizes, measurer, artwork = cover, voice = voice)
                 if (BuildConfig.DEBUG && result is CollageRenderer.SceneResult.Rejected) {
                     Log.d("CollagePreparation", "renderer=${result.reason}")
                 }
@@ -171,8 +177,10 @@ internal fun CollageChoiceHost(
             } else {
                 // A rejected permutation cannot consume its grammar/style's
                 // single slot: deduplicate only after actual renderer prepare.
+                // Layouts that show the whole text come first; those that send part of it to the back follow.
                 val variants = if (retained != null && drawable.size == retained.size) retained
                     else session.arrangePreparedCandidates(drawable)
+                        .partition { frontOf(it, noteArg) == noteArg }.let { (whole, cut) -> whole + cut }
                 if (BuildConfig.DEBUG) Log.d("CollagePreparation", "uniqueVariants=${variants.size}")
                 // Revalidation of unchanged inputs must not replace the
                 // cohort: that would erase its cursor, selection and crops.
@@ -197,7 +205,7 @@ internal fun CollageChoiceHost(
     val prepared = remember(displayed, images, noteArg, track, artworkBitmap, voice, measurer) {
         displayed?.let {
             CollageRenderer.prepare(
-                it.expression, noteArg, track,
+                it.expression, frontOf(it, noteArg), track,
                 images.mapValues { image -> CollageRenderer.SourcePhoto(image.value.width, image.value.height) },
                 measurer,
                 artwork = artworkBitmap?.let { image -> CollageRenderer.SourcePhoto(image.width, image.height) },
@@ -225,7 +233,9 @@ internal fun CollageChoiceHost(
                     var inWindow by remember(renderedBuild, renderedIndex) { mutableStateOf(false) }
                     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         val ratio = CollageRenderer.CANVAS_WIDTH.toFloat() / CollageRenderer.CANVAS_HEIGHT
-                        val back = letter?.takeIf { it.isNotBlank() && result.scene.note != null }
+                        // The letter: the text's own, or the whole text when this layout prints only its start.
+                        val cut = displayed != null && frontOf(displayed, noteArg) != noteArg
+                        val back = (letter ?: wholeText.takeIf { cut })?.takeIf { it.isNotBlank() && result.scene.note != null }
                         // Every card has a white back; the flip is chrome under the card, never on it.
                         val chrome = backChrome || back != null
                         val chromeHeight = if (chrome) 56.dp else 0.dp
@@ -275,7 +285,7 @@ internal fun CollageChoiceHost(
                                 })
                                 Row(Modifier.height(chromeHeight), verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
-                                    PostcardFlipButton(turned, onFlip = { turned = !turned }, tag = "create_flip")
+                                    PostcardFlipButton(turned, onFlip = { turned = !turned }, tag = "create_flip", continued = back != null)
                                     if (onPlaceDate != null) {
                                         dev.hryshyn.remanence.ui.capsule.PostcardPlaceChip(result.scene, backStamp, onPlaceDate)
                                     }
@@ -394,3 +404,7 @@ private fun decodeSources(sources: List<GeneratorPreviewSource>): Map<String, Im
         BitmapFactory.decodeByteArray(source.jpegBytes, 0, source.jpegBytes.size)?.asImageBitmap()
             ?.let { source.contentId to it }
     }.toMap()
+
+/** The front [candidate] prints: its sealed note, which differs from [note] when the layout holds only its start. */
+internal fun frontOf(candidate: CollageCandidate, note: String?): String? =
+    if (note == null) null else candidate.expression.input.note?.takeIf { it.isNotBlank() } ?: note

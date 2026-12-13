@@ -42,6 +42,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import dev.hryshyn.remanence.R
@@ -153,37 +155,39 @@ internal fun VoiceDraft(
     // Leaving the step drops a recording in progress and frees the microphone.
     DisposableEffect(Unit) { onDispose { recorder?.cancel() } }
 
-    Column(Modifier.fillMaxWidth().testTag("voice_draft")) {
-        if (songChosen && voice == null && recorder == null) {
-            Text(stringResource(R.string.voice_replaces_song), color = HoldColors.Muted,
-                style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 8.dp))
-        }
+    // Astra's voice tab: a heading and one wide action; recording shows the
+    // clock and a wave; a saved take is a card with a player under it.
+    Column(Modifier.fillMaxWidth().testTag("voice_draft"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         when {
-            recorder != null -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = ::stop, modifier = Modifier.testTag("voice_stop")) {
-                    Box(Modifier.size(10.dp).clip(RoundedCornerShape(2.dp)).background(HoldColors.OnAccent))
+            recorder != null -> {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(9.dp).clip(CircleShape).background(RecordRed))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.voice_stop))
+                    Text(
+                        stringResource(R.string.voice_elapsed, SongBand.voiceLength(maxOf(1000, elapsed.toInt())), SongBand.voiceLength(ManifestVoice.MAX_MS)),
+                        style = MaterialTheme.typography.bodyMedium, color = HoldColors.Ink, modifier = Modifier.testTag("voice_elapsed"),
+                    )
                 }
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    stringResource(R.string.voice_elapsed, SongBand.voiceLength(maxOf(1000, elapsed.toInt())), SongBand.voiceLength(ManifestVoice.MAX_MS)),
-                    style = MaterialTheme.typography.bodyMedium, color = HoldColors.Ink, modifier = Modifier.testTag("voice_elapsed"),
-                )
+                StaticWave(47, Modifier.fillMaxWidth().height(68.dp))
+                WideAction(null, stringResource(R.string.content_voice_finish), "voice_stop", primary = true, onClick = ::stop)
             }
             voice != null -> RecordedRow(voice, enabled && !measuring, onRerecord = askAndRecord, onDelete = { onVoice(null) })
-            else -> Button(onClick = askAndRecord, enabled = enabled && !measuring, modifier = Modifier.testTag("voice_record")) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(HoldColors.OnAccent))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.voice_record))
+            else -> {
+                Column {
+                    Text(stringResource(R.string.content_voice_title), style = MaterialTheme.typography.titleMedium,
+                        color = HoldColors.Ink)
+                    Text(stringResource(if (songChosen) R.string.voice_replaces_song else R.string.voice_hint),
+                        style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
+                        modifier = Modifier.padding(top = 4.dp).testTag("voice_hint"))
+                }
+                WideAction(ContentGlyph.MIC, stringResource(R.string.content_voice_record), "voice_record",
+                    enabled = enabled && !measuring, onClick = askAndRecord)
             }
         }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            stringResource(failure ?: R.string.voice_hint),
-            color = if (failure != null) MaterialTheme.colorScheme.error else HoldColors.Muted,
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.testTag(if (failure != null) "voice_failure" else "voice_hint"),
+        if (failure != null) Text(
+            stringResource(failure!!), color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("voice_failure"),
         )
     }
 }
@@ -192,23 +196,33 @@ internal fun VoiceDraft(
 private fun RecordedRow(voice: RecordedVoice, enabled: Boolean, onRerecord: () -> Unit, onDelete: () -> Unit) {
     val player: VoicePlayer = remember(voice) { MediaVoicePlayer(VoiceSound(voice.sound())) }
     DisposableEffect(player) { onDispose { player.release() } }
-    Column {
+    val length = SongBand.voiceLength(voice.durationMs)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        NowCard(stringResource(R.string.content_sound_voice, length), stringResource(R.string.content_voice_title), null,
+            stringResource(R.string.voice_delete), "voice_delete", enabled, onDelete) {
+            Glyph(ContentGlyph.MIC, size = 26.dp, color = HoldColors.Accent)
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = player::toggle, modifier = Modifier.testTag("voice_listen")) {
-                Text(stringResource(if (player.playing) R.string.voice_pause_own else R.string.voice_listen_own))
+            val listen = stringResource(if (player.playing) R.string.voice_pause_own else R.string.voice_listen_own)
+            Box(Modifier.size(44.dp).clip(CircleShape).background(HoldColors.Accent)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = player::toggle)
+                .semantics { contentDescription = listen }.testTag("voice_listen"),
+                contentAlignment = Alignment.Center) {
+                if (player.playing) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    repeat(2) { Box(Modifier.width(4.dp).height(14.dp).background(HoldColors.OnAccent)) }
+                } else androidx.compose.foundation.Canvas(Modifier.size(16.dp)) {
+                    val p = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(size.width * .2f, 0f); lineTo(size.width, size.height / 2); lineTo(size.width * .2f, size.height); close()
+                    }
+                    drawPath(p, HoldColors.OnAccent)
+                }
             }
-            Spacer(Modifier.width(12.dp))
-            Text(SongBand.voiceLength(voice.durationMs), style = MaterialTheme.typography.bodyMedium,
-                color = HoldColors.Ink, modifier = Modifier.testTag("voice_length"))
+            Spacer(Modifier.width(10.dp))
+            StaticWave(30, Modifier.weight(1f).height(28.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(length, style = MaterialTheme.typography.bodySmall,
+                color = HoldColors.Muted, modifier = Modifier.testTag("voice_length"))
         }
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onRerecord, enabled = enabled, modifier = Modifier.testTag("voice_rerecord")) {
-                Text(stringResource(R.string.voice_rerecord))
-            }
-            androidx.compose.material3.TextButton(onClick = onDelete, enabled = enabled, modifier = Modifier.testTag("voice_delete")) {
-                Text(stringResource(R.string.voice_delete))
-            }
-        }
+        WideAction(ContentGlyph.MIC, stringResource(R.string.voice_rerecord), "voice_rerecord", enabled = enabled, onClick = onRerecord)
     }
 }

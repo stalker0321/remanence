@@ -29,6 +29,7 @@ fun MusicPickerContent(
     onClearSelection: () -> Unit,
     modifier: Modifier = Modifier,
     selectedArtwork: ImageBitmap? = null,
+    inline: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val machine = remember {
@@ -38,6 +39,7 @@ fun MusicPickerContent(
         state = machine,
         modifier = modifier,
         selectedArtwork = selectedArtwork,
+        inline = inline,
         onSelect = { hit ->
             machine.onSelect(hit)
             onSelect(hit)

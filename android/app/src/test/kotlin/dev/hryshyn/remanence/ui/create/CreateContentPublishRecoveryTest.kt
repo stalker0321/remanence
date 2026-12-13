@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.performScrollTo
@@ -16,6 +17,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -373,6 +376,60 @@ class CreateContentPublishRecoveryTest {
         assertEquals(titleBefore, composeRule.onNodeWithTag("create_step_label").fetchSemanticsNode().boundsInRoot)
         assertEquals("A draft that must survive retry", vm.noteEditor.text)
         composeRule.onNodeWithTag("create_next").assertIsNotEnabled()
+    }
+
+    /**
+     * Astra's variant 2: a tray, a text card and a sound card; each card opens
+     * its editor in a sheet, and the sound sheet keeps one height across tabs.
+     */
+    @Test
+    @Config(qualifiers = "ru-w390dp-h844dp-xhdpi")
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    fun contentCardsOpenTheirSheetsAndTheSoundSheetNeverJumps() {
+        val (vm, _, _) = contentStage()
+        lateinit var rootView: android.view.View
+        composeRule.setContent {
+            rootView = androidx.compose.ui.platform.LocalView.current.rootView
+            dev.hryshyn.remanence.ui.hold.HoldTheme { CreateScreen(viewModel = vm) }
+        }
+        fun capture(name: String) {
+            composeRule.waitForIdle()
+            composeRule.runOnIdle {
+                val bitmap = android.graphics.Bitmap.createBitmap(rootView.width, rootView.height,
+                    android.graphics.Bitmap.Config.ARGB_8888)
+                try {
+                    rootView.draw(android.graphics.Canvas(bitmap))
+                    val directory = java.io.File("build/content-v2").apply { mkdirs() }
+                    java.io.File(directory, "$name.png").outputStream().use {
+                        bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                    }
+                } finally { bitmap.recycle() }
+            }
+        }
+        capture("empty")
+        composeRule.onNodeWithTag("create_requirement").assertIsDisplayed()
+        composeRule.runOnIdle { vm.addPickedPhotos(listOf("content://p/1", "content://p/2", "content://p/3")) }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("create_requirement").assertDoesNotExist()
+        composeRule.onNodeWithTag("create_selection_count").assertTextEquals("3 из 4")
+
+        composeRule.onNodeWithTag("create_text_module").performClick()
+        composeRule.onNodeWithTag("create_note_input").performTextInput("Я всё ещё ношу в кармане тот камешек, который ты нашёл у моря.")
+        capture("text-sheet")
+        composeRule.onNodeWithTag("create_text_done").performClick()
+        composeRule.onNodeWithTag("create_note_input").assertDoesNotExist()
+        composeRule.onNodeWithTag("create_text_preview", useUnmergedTree = true).assertTextContains("камешек", substring = true)
+        capture("filled")
+
+        composeRule.onNodeWithTag("create_sound_row").performClick()
+        val songFrame = composeRule.onNodeWithTag("create_sound_panel").fetchSemanticsNode().boundsInRoot
+        capture("sound-song")
+        composeRule.onNodeWithTag("create_sound_voice").performClick()
+        composeRule.waitForIdle()
+        assertEquals(songFrame, composeRule.onNodeWithTag("create_sound_panel").fetchSemanticsNode().boundsInRoot)
+        capture("sound-voice")
+        composeRule.onNodeWithTag("create_sound_panel_scrim").performTouchInput { click(androidx.compose.ui.geometry.Offset(centerX, 40f)) }
+        composeRule.onNodeWithTag("create_sound_panel").assertDoesNotExist()
     }
 
     @Test

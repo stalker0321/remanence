@@ -53,11 +53,19 @@ fun MusicPickerSection(
     onSelect: (MusicTrackHit) -> Unit = state::onSelect,
     onClearSelection: () -> Unit = state::onClearSelection,
     selectedArtwork: ImageBitmap? = null,
+    /** Astra's sound sheet: search and results sit in the sheet, the song is a card. */
+    inline: Boolean = false,
 ) {
     val query by state.query.collectAsStateWithLifecycle()
     val uiState by state.uiState.collectAsStateWithLifecycle()
     val selection by state.selection.collectAsStateWithLifecycle()
     var searching by rememberSaveable { mutableStateOf(false) }
+
+    if (inline) {
+        InlineMusicPicker(query, uiState, selection, selectedArtwork, searching, { searching = it }, state,
+            onSelect = { hit -> onSelect(hit); searching = false }, onClearSelection = onClearSelection, modifier = modifier)
+        return
+    }
 
     Column(modifier.fillMaxWidth().testTag("music_section")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -143,50 +151,118 @@ private fun MusicSearchDialog(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
-                BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = HoldColors.Ink),
-                    cursorBrush = SolidColor(HoldColors.Accent),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-                    modifier = Modifier.fillMaxWidth().testTag("music_query")
-                        .semantics { contentDescription = searchLabel }
-                        .background(HoldColors.Field, RoundedCornerShape(8.dp)),
-                    decorationBox = { input ->
-                        Box(Modifier.padding(horizontal = 14.dp, vertical = 16.dp)) {
-                            if (query.isEmpty()) Text(searchLabel, style = MaterialTheme.typography.bodyLarge, color = HoldColors.Muted)
-                            input()
-                        }
-                    },
-                )
-                Spacer(Modifier.height(16.dp))
-                when (state) {
-                    MusicPickerUiState.Idle -> MusicSearchMessage(R.string.music_picker_idle, "music_idle")
-                    MusicPickerUiState.Loading -> Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.testTag("music_loading"),
-                    ) {
-                        CircularProgressIndicator(Modifier.size(18.dp), color = HoldColors.Accent, strokeWidth = 2.dp)
-                        Text(stringResource(R.string.music_picker_loading), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
-                    }
-                    is MusicPickerUiState.Results -> {
-                        Text(stringResource(R.string.music_picker_results, state.total), Modifier.testTag("music_count"), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
-                        Spacer(Modifier.height(8.dp))
-                        LazyColumn(Modifier.weight(1f).testTag("music_results"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            items(state.hits, key = { it.id }) { hit -> TrackSearchResult(hit, onSelect) }
-                        }
-                    }
-                    MusicPickerUiState.Empty -> MusicSearchMessage(R.string.music_picker_empty, "music_empty")
-                    is MusicPickerUiState.Unavailable -> MusicSearchFailure(R.string.music_picker_unavailable, "music_unavailable", onRetry.takeIf { state.retryable })
-                    MusicPickerUiState.RateLimited -> MusicSearchFailure(R.string.music_picker_rate_limited, "music_rate_limited", onRetry)
-                    MusicPickerUiState.AuthInvalid -> MusicSearchFailure(R.string.music_picker_auth_invalid, "music_auth_invalid")
-                    MusicPickerUiState.ValidationFailed -> MusicSearchFailure(R.string.music_picker_validation_failed, "music_validation_failed")
-                    MusicPickerUiState.Error -> MusicSearchFailure(R.string.music_picker_error, "music_error", onRetry)
+                MusicSearchBody(query, state, onQueryChange, onRetry, onSelect, lazy = true)
+            }
+        }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.ColumnScope.MusicSearchBody(
+    query: String,
+    state: MusicPickerUiState,
+    onQueryChange: (String) -> Unit,
+    onRetry: () -> Unit,
+    onSelect: (MusicTrackHit) -> Unit,
+    lazy: Boolean,
+) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    val searchLabel = stringResource(R.string.music_picker_search_hint)
+    BasicTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyLarge.copy(color = HoldColors.Ink),
+        cursorBrush = SolidColor(HoldColors.Accent),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+        modifier = Modifier.fillMaxWidth().testTag("music_query")
+            .semantics { contentDescription = searchLabel }
+            .background(HoldColors.Field, RoundedCornerShape(8.dp)),
+        decorationBox = { input ->
+            Box(Modifier.padding(horizontal = 14.dp, vertical = 16.dp)) {
+                if (query.isEmpty()) Text(searchLabel, style = MaterialTheme.typography.bodyLarge, color = HoldColors.Muted)
+                input()
+            }
+        },
+    )
+    Spacer(Modifier.height(16.dp))
+    when (state) {
+        MusicPickerUiState.Idle -> MusicSearchMessage(R.string.music_picker_idle, "music_idle")
+        MusicPickerUiState.Loading -> Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.testTag("music_loading"),
+        ) {
+            CircularProgressIndicator(Modifier.size(18.dp), color = HoldColors.Accent, strokeWidth = 2.dp)
+            Text(stringResource(R.string.music_picker_loading), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
+        }
+        is MusicPickerUiState.Results -> {
+            Text(stringResource(R.string.music_picker_results, state.total), Modifier.testTag("music_count"), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
+            Spacer(Modifier.height(8.dp))
+            if (lazy) {
+                LazyColumn(Modifier.weight(1f).testTag("music_results"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    items(state.hits, key = { it.id }) { hit -> TrackSearchResult(hit, onSelect) }
+                }
+            } else {
+                // Inside a scrolling sheet: a plain column, the sheet scrolls it.
+                Column(Modifier.testTag("music_results"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    state.hits.forEach { hit -> TrackSearchResult(hit, onSelect) }
                 }
             }
+        }
+        MusicPickerUiState.Empty -> MusicSearchMessage(R.string.music_picker_empty, "music_empty")
+        is MusicPickerUiState.Unavailable -> MusicSearchFailure(R.string.music_picker_unavailable, "music_unavailable", onRetry.takeIf { state.retryable })
+        MusicPickerUiState.RateLimited -> MusicSearchFailure(R.string.music_picker_rate_limited, "music_rate_limited", onRetry)
+        MusicPickerUiState.AuthInvalid -> MusicSearchFailure(R.string.music_picker_auth_invalid, "music_auth_invalid")
+        MusicPickerUiState.ValidationFailed -> MusicSearchFailure(R.string.music_picker_validation_failed, "music_validation_failed")
+        MusicPickerUiState.Error -> MusicSearchFailure(R.string.music_picker_error, "music_error", onRetry)
+    }
+}
+
+@Composable
+private fun InlineMusicPicker(
+    query: String,
+    uiState: MusicPickerUiState,
+    selection: MusicTrackHit?,
+    artwork: ImageBitmap?,
+    searching: Boolean,
+    setSearching: (Boolean) -> Unit,
+    state: MusicPickerStateMachine,
+    onSelect: (MusicTrackHit) -> Unit,
+    onClearSelection: () -> Unit,
+    modifier: Modifier,
+) {
+    Column(modifier.fillMaxWidth().testTag("music_section")) {
+        if (selection != null && !searching) {
+            dev.hryshyn.remanence.ui.create.NowCard(
+                title = selection.title, subtitle = selection.artists.joinToString(),
+                extra = stringResource(R.string.content_song_service),
+                removeLabel = stringResource(R.string.hold_remove), removeTag = "music_clear",
+                enabled = true, onRemove = onClearSelection,
+                modifier = Modifier.testTag("music_selection"),
+            ) {
+                if (artwork != null) Image(artwork, null, Modifier.fillMaxSize().testTag("music_selection_artwork"),
+                    contentScale = ContentScale.Crop)
+                else dev.hryshyn.remanence.ui.create.Glyph(dev.hryshyn.remanence.ui.create.ContentGlyph.MUSIC,
+                    size = 26.dp, color = HoldColors.Accent)
+            }
+            Spacer(Modifier.height(16.dp))
+            dev.hryshyn.remanence.ui.create.WideAction(dev.hryshyn.remanence.ui.create.ContentGlyph.MUSIC,
+                stringResource(R.string.content_song_replace), "music_change") { setSearching(true) }
+        } else {
+            if (selection != null) {
+                Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.content_song_pick), Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink)
+                    HoldTextButton(onClick = { setSearching(false) }, modifier = Modifier.testTag("music_search_close")) {
+                        Text(stringResource(R.string.content_cancel), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+                Text(stringResource(R.string.content_song_replaces), style = MaterialTheme.typography.bodySmall,
+                    color = HoldColors.Muted, modifier = Modifier.padding(bottom = 12.dp))
+            }
+            MusicSearchBody(query, uiState, state::onQueryChange, state::retry, onSelect, lazy = false)
         }
     }
 }

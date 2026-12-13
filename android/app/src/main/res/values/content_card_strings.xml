@@ -15,4 +15,30 @@
     <string name="content_letter_hint">write a letter on the back</string>
     <string name="content_choose_design">choose design</string>
     <plurals name="content_media_photos"><item quantity="one">%1$d photo</item><item quantity="other">%1$d photos</item></plurals>
+    <string name="content_title">contents</string>
+    <string name="content_tray_title">photos and video</string>
+    <string name="content_pick_photos">choose photos</string>
+    <string name="content_more_photos">add photos</string>
+    <string name="content_record_video">record video</string>
+    <string name="content_tray_full">to add another frame, remove one of the four.</string>
+    <string name="content_text_empty">note or letter</string>
+    <string name="content_text_note">note on the front</string>
+    <string name="content_text_letter">letter on the back</string>
+    <string name="content_text_add">add text</string>
+    <string name="content_text_placeholder">i want you to remember…</string>
+    <string name="content_sound_title">sound</string>
+    <string name="content_sound_caption">a song or your voice</string>
+    <string name="content_song_service">opens in a music service</string>
+    <string name="content_sound_music">music</string>
+    <string name="content_side_note">note on the front</string>
+    <string name="content_side_note_body">if a design has no room for it, the text moves to the back.</string>
+    <string name="content_side_letter_body">the front keeps the beginning and a turn sign. The whole letter is on the back.</string>
+    <plurals name="content_needs_photos"><item quantity="one">%1$d more photo needed</item><item quantity="other">%1$d more photos needed</item></plurals>
+    <string name="content_voice_title">voice recording</string>
+    <string name="content_voice_record">record voice</string>
+    <string name="content_voice_finish">finish recording</string>
+    <string name="content_song_replace">replace song</string>
+    <string name="content_song_pick">choose a song</string>
+    <string name="content_cancel">cancel</string>
+    <string name="content_song_replaces">the chosen song replaces the current sound.</string>
 </resources>

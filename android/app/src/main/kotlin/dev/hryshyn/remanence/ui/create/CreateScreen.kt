@@ -45,6 +45,11 @@ import dev.hryshyn.remanence.ui.hold.HoldButton as Button
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import dev.hryshyn.remanence.ui.hold.HoldInput as OutlinedTextField
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material3.Text
 import dev.hryshyn.remanence.ui.hold.HoldTextButton as TextButton
 import androidx.compose.runtime.Composable
@@ -591,9 +596,9 @@ private fun ContentStepContent(
     viewModel: CreateViewModel,
     preparing: Boolean = false,
     error: String? = null,
+    onOpenSheet: (ContentSheetKind) -> Unit = {},
     onContinue: () -> Unit = { viewModel.goToCompose() },
 ) {
-    val selectedIds = viewModel.photoSelection.selectedIds
     val pickedIds by viewModel.pickedPhotoIds.collectAsStateWithLifecycle()
     val video by viewModel.videoSquare.collectAsStateWithLifecycle()
     // The card holds four media slots, the video's frame included: the picker may only fill what is left.
@@ -614,121 +619,114 @@ private fun ContentStepContent(
     val voiceDraft by viewModel.voiceDraft.collectAsStateWithLifecycle()
     val activeSound by viewModel.activeSoundKind.collectAsStateWithLifecycle()
     val artwork by viewModel.musicArtworkBitmap.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val repository = remember(context) {
-        (context.applicationContext as RemanenceApplication).container.apiStack.musicSearchRepository
-    }
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
             .testTag("create_content_scroll")) {
-            recipient?.let { PersonChip(it.handle.toDisplayString()) }
-            Text(stringResource(R.string.hold_content_title), style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.testTag("create_step_label"))
-            Spacer(Modifier.height(16.dp))
+            // Astra: a small line, the title, and the stamp on the right.
+            Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(top = 4.dp, bottom = 24.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    recipient?.let {
+                        Text(stringResource(R.string.hold_for_handle, it.handle.toDisplayString()),
+                            style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
+                            modifier = Modifier.padding(bottom = 4.dp).testTag("create_content_recipient"))
+                    }
+                    Text(stringResource(R.string.content_title), style = MaterialTheme.typography.displayMedium,
+                        modifier = Modifier.testTag("create_step_label"))
+                }
+                ContentStampArt(Modifier.width(104.dp).height(69.dp))
+            }
             if (error != null) {
                 Text(error, color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(bottom = 16.dp).testTag("create_error"))
             }
             var previewVideo by remember { mutableStateOf(false) }
-            // One calm card: media tray, sound row, letter row.
-            Column(Modifier.fillMaxWidth().testTag("create_content_card")
-                .background(HoldColors.Paper, RoundedCornerShape(20.dp))
-                .border(1.dp, HoldColors.Field, RoundedCornerShape(20.dp))
-                .padding(16.dp)) {
-                val photos = pickedIds.count { it != video?.posterPickerId }
-                Text(mediaCounterText(photos, video != null, pickedIds.size),
-                    style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
-                    modifier = Modifier.padding(bottom = 10.dp).testTag("create_selection_count"))
-                if (pickedIds.isNotEmpty()) {
-                    PickedPhotoTiles(pickedIds, thumbnails, selectedIds.toSet(),
-                        onToggle = null, enabled = !preparing,
-                        videoId = video?.posterPickerId,
+            val canProceed = viewModel.photoSelection.canProceed
+            // 1 · Frames: the lilac tray.
+            TactileCard(HoldColors.Lilac, HoldColors.LilacEdge, 24.dp, Modifier.fillMaxWidth().testTag("create_content_card")) {
+                Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 16.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 3.dp).padding(bottom = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.content_tray_title), style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f))
+                        if (canProceed) { Glyph(ContentGlyph.CHECK, size = 16.dp, color = HoldColors.Accent); Spacer(Modifier.width(6.dp)) }
+                        Text(stringResource(R.string.content_media_of, pickedIds.size),
+                            style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
+                            modifier = Modifier.testTag("create_selection_count"))
+                    }
+                    FrameSlots(pickedIds, thumbnails, video?.posterPickerId,
                         videoLengthLabel = video?.let { dev.hryshyn.remanence.ui.collage.SongBand.voiceLength(it.durationMs) },
-                        onVideoClick = if (video != null) { { previewVideo = true } } else null,
+                        enabled = !preparing,
+                        onVideoClick = { previewVideo = true },
                         onRemove = { id ->
                             if (id == video?.posterPickerId) viewModel.setVideoSquare(null)
                             else viewModel.removePickedPhoto(id)
                         })
-                    Spacer(Modifier.height(10.dp))
-                }
-                // ADR-021: the video square takes one photo's place; its first frame joins the photos.
-                VideoDraft(video, onVideo = viewModel::setVideoSquare,
-                    photosFull = remaining == 0,
-                    enabled = !preparing,
-                    previewRequested = previewVideo,
-                    onPreviewDismissed = { previewVideo = false },
-                    leading = {
-                        OutlinedButton(onClick = pickPhotos, enabled = !preparing && remaining > 0,
-                            modifier = Modifier.weight(1f).testTag("create_pick_photos")) {
-                            Text(stringResource(R.string.content_add_photo))
-                        }
-                    })
-                CardDivider()
-                // ADR-021: one active sound per card; the other draft waits in memory.
-                var soundOpen by rememberSaveable { mutableStateOf(false) }
-                SoundRow(
-                    active = activeSound, song = songDraft, voice = voiceDraft, enabled = !preparing,
-                    onClick = { soundOpen = !soundOpen },
-                    onClear = {
-                        if (activeSound == CreateViewModel.SoundKind.SONG) viewModel.clearMusicSelection()
-                        else viewModel.setVoiceNote(null)
-                    },
-                )
-                if (soundOpen) {
-                    var voiceTab by rememberSaveable { mutableStateOf(activeSound == CreateViewModel.SoundKind.VOICE) }
-                    SoundTabs(voiceTab, onVoiceTab = {
-                        voiceTab = it
-                        viewModel.setActiveSound(if (it) CreateViewModel.SoundKind.VOICE else CreateViewModel.SoundKind.SONG)
-                    })
-                    // A fixed minimum height: switching tabs never resizes the panel.
-                    Box(Modifier.fillMaxWidth().heightIn(min = 300.dp).testTag("create_sound_panel")) {
-                        if (voiceTab) {
-                            VoiceDraft(voiceDraft, onVoice = viewModel::setVoiceNote, songChosen = false,
-                                enabled = !preparing)
-                        } else {
-                            MusicPickerContent(
-                                search = repository::search, vmSelection = songDraft, selectedArtwork = artwork,
-                                onSelect = viewModel::setMusicSelection, onClearSelection = viewModel::clearMusicSelection,
-                            )
-                        }
+                    Spacer(Modifier.height(16.dp))
+                    if (remaining == 0) {
+                        Text(stringResource(R.string.content_tray_full), textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 8.dp, vertical = 11.dp)
+                                .testTag("create_tray_full"))
                     }
-                    androidx.compose.material3.TextButton(onClick = { soundOpen = false },
-                        modifier = Modifier.testTag("create_sound_done")) {
-                        Text(stringResource(R.string.content_sound_done))
+                    // ADR-021: the video square takes one photo's place; its first frame joins the photos.
+                    VideoDraft(video, onVideo = viewModel::setVideoSquare,
+                        photosFull = remaining == 0,
+                        enabled = !preparing,
+                        previewRequested = previewVideo,
+                        onPreviewDismissed = { previewVideo = false },
+                        actionsVisible = remaining > 0,
+                        leading = {
+                            TrayAction(ContentGlyph.IMAGE,
+                                stringResource(if (pickedIds.isEmpty()) R.string.content_pick_photos else R.string.content_more_photos),
+                                "create_pick_photos", enabled = !preparing && remaining > 0, onClick = pickPhotos)
+                        },
+                        recordButton = { open, enabled ->
+                            TrayAction(ContentGlyph.VIDEO, stringResource(R.string.content_record_video),
+                                "video_record", enabled = enabled, onClick = open)
+                        })
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            // 2 · The text: a sand card that opens the editor.
+            val note = viewModel.noteEditor
+            val letter = note.text.isNotBlank() && viewModel.noteSides().letter != null
+            TactileCard(HoldColors.Sand, HoldColors.SandEdge, 19.dp, Modifier.fillMaxWidth().testTag("create_text_module"),
+                onClick = { onOpenSheet(ContentSheetKind.TEXT) }, enabled = !preparing) {
+                Row(Modifier.fillMaxWidth().heightIn(min = ContentCardMinHeight).padding(horizontal = 16.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    PaperSketch(ContentCardIllustration)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(when {
+                            note.text.isBlank() -> R.string.content_text_empty
+                            letter -> R.string.content_text_letter
+                            else -> R.string.content_text_note
+                        }), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("create_text_title"))
+                        Spacer(Modifier.height(6.dp))
+                        Text(note.text.ifBlank { stringResource(R.string.content_text_add) },
+                            style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("create_text_preview"))
                     }
+                    Spacer(Modifier.width(12.dp))
+                    Chevron()
                 }
-                CardDivider()
-                val note = viewModel.noteEditor
-                var noteFocused by remember { mutableStateOf(false) }
-                val expanded = noteFocused || note.text.isNotEmpty()
-                OutlinedTextField(
-                    value = note.text,
-                    onValueChange = note::onChange,
-                    label = { Text(stringResource(R.string.content_letter_hint), style = MaterialTheme.typography.bodySmall) },
-                    textStyle = MaterialTheme.typography.bodySmall,
-                    minLines = if (expanded && dev.hryshyn.remanence.BuildConfig.REMANENCE_LETTER_ENABLED) 5 else if (expanded) 3 else 1,
-                    isError = note.limitReached || !note.canIncludeInCapsule,
-                    modifier = Modifier.fillMaxWidth().testTag("create_note_input")
-                        .onFocusChanged { noteFocused = it.isFocused },
-                )
-                val left = note.charsLeft
-                if (left != null && note.chars >= LetterSplit.LETTER_COUNT_FROM) {
-                    Text(stringResource(R.string.create_note_chars_left, left), style = MaterialTheme.typography.labelSmall,
-                        color = HoldColors.Muted, textAlign = TextAlign.End,
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("create_note_count"))
-                } else if (left == null && note.text.isNotEmpty()) {
-                    Text("${note.text.length}", style = MaterialTheme.typography.labelSmall, color = HoldColors.Muted,
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("create_note_count"),
-                        textAlign = TextAlign.End)
-                }
-                if (note.limitReached || !note.canIncludeInCapsule) {
-                    Text(stringResource(R.string.create_note_too_long), color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.testTag("create_note_limit_error"))
-                }
-                if (viewModel.noteSides().letter != null) {
-                    Text(stringResource(R.string.create_letter_hint), color = HoldColors.Muted,
-                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("create_letter_hint"))
+            }
+            if (note.limitReached || !note.canIncludeInCapsule) {
+                Text(stringResource(R.string.create_note_too_long), color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp).testTag("create_note_limit_error"))
+            }
+            Spacer(Modifier.height(18.dp))
+            // 3 · The sound: one active song or voice; the other draft waits (ADR-021).
+            TactileCard(HoldColors.Field, HoldColors.LilacEdge, 19.dp, Modifier.fillMaxWidth().testTag("create_sound_row"),
+                onClick = { onOpenSheet(ContentSheetKind.SOUND) }, enabled = !preparing) {
+                Row(Modifier.fillMaxWidth().heightIn(min = ContentCardMinHeight).padding(horizontal = 16.dp, vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    SoundSummary(activeSound, songDraft, voiceDraft, artwork, module = true, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(12.dp))
+                    Chevron()
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -744,7 +742,13 @@ private fun ContentStepContent(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp).testTag("collage_notice"),
             )
         }
-        Spacer(Modifier.height(if (notice != null) 8.dp else 16.dp))
+        val needed = PhotoSelectionState.MIN_PHOTOS - viewModel.photoSelection.selectedIds.size
+        if (needed > 0) {
+            Text(pluralStringResource(R.plurals.content_needs_photos, needed, needed), textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("create_requirement"))
+        }
+        Spacer(Modifier.height(if (notice != null || needed > 0) 8.dp else 16.dp))
         ForwardAction(
             text = stringResource(if (preparing) R.string.create_preparing_expressions else R.string.content_choose_design),
             tag = "create_next", onClick = onContinue,
@@ -754,61 +758,200 @@ private fun ContentStepContent(
     }
 }
 
-@Composable
-private fun CardDivider() {
-    Spacer(Modifier.height(12.dp))
-    Box(Modifier.fillMaxWidth().height(1.dp).background(HoldColors.Field))
-    Spacer(Modifier.height(12.dp))
-}
+/** Which editor the content screen has open over itself. */
+internal enum class ContentSheetKind { TEXT, SOUND }
 
-/** "2 photos + video · 3 of 4": a quiet count of the card's media slots. */
+/** The sound as a card shows it: the active song or voice, or the empty sketch. */
 @Composable
-internal fun mediaCounterText(photos: Int, hasVideo: Boolean, slots: Int): String {
-    if (slots == 0) return stringResource(R.string.content_media_empty)
-    val parts = buildList {
-        if (photos > 0) add(androidx.compose.ui.res.pluralStringResource(R.plurals.content_media_photos, photos, photos))
-        if (hasVideo) add(stringResource(R.string.content_media_video))
-    }
-    return parts.joinToString(" + ") + " · " + stringResource(R.string.content_media_of, slots)
-}
-
-/** One calm row for the card's sound: add, or the active voice / song with a clear control. */
-@Composable
-private fun SoundRow(
+private fun SoundSummary(
     active: CreateViewModel.SoundKind,
     song: dev.hryshyn.remanence.core.data.network.MusicTrackHit?,
     voice: RecordedVoice?,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    onClear: () -> Unit,
+    artwork: androidx.compose.ui.graphics.ImageBitmap?,
+    module: Boolean,
+    modifier: Modifier = Modifier,
 ) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("create_sound_row")
-        .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically) {
-        val (title, subtitle) = when {
-            active == CreateViewModel.SoundKind.VOICE && voice != null ->
-                stringResource(R.string.content_sound_voice,
-                    dev.hryshyn.remanence.ui.collage.SongBand.voiceLength(voice.durationMs)) to null
-            active == CreateViewModel.SoundKind.SONG && song != null -> song.title to song.artists.joinToString(", ").ifEmpty { null }
-            else -> stringResource(R.string.content_sound_add) to null
-        }
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium,
-                color = if (active == CreateViewModel.SoundKind.NONE) HoldColors.Muted else HoldColors.Ink,
-                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("create_sound_title"))
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall,
-                color = HoldColors.Muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("create_sound_subtitle"))
-        }
-        if (active != CreateViewModel.SoundKind.NONE) {
-            val clearLabel = stringResource(R.string.content_sound_clear)
-            androidx.compose.material3.TextButton(onClick = onClear, enabled = enabled,
-                modifier = Modifier.testTag("create_sound_clear").semantics { contentDescription = clearLabel }) {
-                Text("×", style = MaterialTheme.typography.titleLarge, color = HoldColors.Muted)
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        val songOn = active == CreateViewModel.SoundKind.SONG && song != null
+        val voiceOn = active == CreateViewModel.SoundKind.VOICE && voice != null
+        when {
+            songOn -> TiltedCover(Modifier.size(if (module) 64.dp else 64.dp)) {
+                if (artwork != null) androidx.compose.foundation.Image(artwork, null, Modifier.fillMaxSize(),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                else Glyph(ContentGlyph.MUSIC, size = 26.dp, color = HoldColors.Accent)
             }
-        } else {
-            Text("+", style = MaterialTheme.typography.titleLarge, color = HoldColors.Muted)
+            voiceOn -> TiltedCover { Glyph(ContentGlyph.MIC, size = 26.dp, color = HoldColors.Accent) }
+            else -> RecordSketch(ContentCardIllustration)
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            val title = when {
+                songOn -> song!!.title
+                voiceOn -> stringResource(R.string.content_sound_voice,
+                    dev.hryshyn.remanence.ui.collage.SongBand.voiceLength(voice!!.durationMs))
+                else -> stringResource(R.string.content_sound_title)
+            }
+            Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("create_sound_title"))
+            Spacer(Modifier.height(6.dp))
+            when {
+                songOn -> {
+                    Text(song!!.artists.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("create_sound_subtitle"))
+                    Text(stringResource(R.string.content_song_service), style = MaterialTheme.typography.bodySmall,
+                        color = HoldColors.Muted, modifier = Modifier.padding(top = 3.dp))
+                }
+                voiceOn -> StaticWave(22, Modifier.fillMaxWidth().height(20.dp))
+                else -> Text(stringResource(R.string.content_sound_caption), style = MaterialTheme.typography.bodyMedium,
+                    color = HoldColors.Muted)
+            }
+        }
+    }
+}
+
+/** The four frame slots in one row: prints with a "×", the video with its corners, dashed blanks. */
+@Composable
+private fun FrameSlots(
+    ids: List<String>,
+    thumbnails: Map<String, androidx.compose.ui.graphics.ImageBitmap?>,
+    videoId: String?,
+    videoLengthLabel: String?,
+    enabled: Boolean,
+    onVideoClick: () -> Unit,
+    onRemove: (String) -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().testTag("create_photo_tiles"), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        repeat(PhotoSelectionState.MAX_PHOTOS) { index ->
+            val uri = ids.getOrNull(index)
+            if (uri == null) {
+                BlankSlot(index + 1, extra = index >= PhotoSelectionState.MIN_PHOTOS, modifier = Modifier.weight(1f))
+                return@repeat
+            }
+            val isVideo = uri == videoId
+            val label = stringResource(R.string.create_photo_selection_label, index + 1, ids.size)
+            Box(Modifier.weight(1f).aspectRatio(1f)) {
+                Box(Modifier.fillMaxSize().shadow(2.dp, RoundedCornerShape(8.dp)).clip(RoundedCornerShape(8.dp))
+                    .background(if (isVideo) HoldColors.Ink else HoldColors.OnAccent)
+                    .testTag("create_photo_tile_$index")
+                    .then(if (isVideo) Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onVideoClick) else Modifier)
+                    .semantics { contentDescription = label }) {
+                    val bitmap = thumbnails[uri]
+                    when {
+                        bitmap != null -> androidx.compose.foundation.Image(bitmap, null,
+                            Modifier.fillMaxSize().testTag("create_photo_tile_image_$index"),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                        !thumbnails.containsKey(uri) -> androidx.compose.material3.CircularProgressIndicator(
+                            strokeWidth = 1.dp, modifier = Modifier.size(18.dp).align(Alignment.Center)
+                                .testTag("create_photo_tile_pending_$index"))
+                        else -> Text(stringResource(R.string.create_audit_thumbnail_failed),
+                            style = MaterialTheme.typography.labelSmall, color = HoldColors.Muted, textAlign = TextAlign.Center,
+                            modifier = Modifier.align(Alignment.Center).padding(4.dp).testTag("create_photo_tile_failed_$index"))
+                    }
+                    if (isVideo) {
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize().testTag("create_photo_tile_video_$index")) {
+                            viewfinder(androidx.compose.ui.graphics.Color.White)
+                        }
+                        if (videoLengthLabel != null) Text(videoLengthLabel, color = HoldColors.OnAccent,
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp).testTag("create_video_length"))
+                    }
+                }
+                RemoveBadge(
+                    if (isVideo) stringResource(R.string.content_video_remove) else stringResource(R.string.content_photo_remove, index + 1),
+                    "create_photo_remove_$index", enabled) { onRemove(uri) }
+            }
+        }
+    }
+}
+
+/** The editor sheets of the content screen: text, or sound with its two tabs. */
+@Composable
+private fun ContentSheetHost(kind: ContentSheetKind, viewModel: CreateViewModel, onDismiss: () -> Unit) {
+    when (kind) {
+        ContentSheetKind.TEXT -> ContentSheet(onDismiss, "create_text_sheet") {
+            SheetHeading(stringResource(R.string.content_text_empty), stringResource(R.string.content_sound_done),
+                "create_text_done", onDismiss)
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                val note = viewModel.noteEditor
+                val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+                androidx.compose.material3.OutlinedTextField(
+                    value = note.text,
+                    onValueChange = note::onChange,
+                    placeholder = { Text(stringResource(R.string.content_text_placeholder), color = HoldColors.Muted) },
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    isError = note.limitReached || !note.canIncludeInCapsule,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                        unfocusedContainerColor = HoldColors.Field, focusedContainerColor = HoldColors.Field,
+                        unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                        focusedBorderColor = HoldColors.Accent),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 144.dp, max = 264.dp)
+                        .focusRequester(focus).testTag("create_note_input"),
+                )
+                LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+                val left = note.charsLeft
+                if (left != null && note.chars >= LetterSplit.LETTER_COUNT_FROM) {
+                    Text(stringResource(R.string.create_note_chars_left, left), style = MaterialTheme.typography.labelSmall,
+                        color = HoldColors.Muted, textAlign = TextAlign.End,
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("create_note_count"))
+                }
+                if (note.limitReached || !note.canIncludeInCapsule) {
+                    Text(stringResource(R.string.create_note_too_long), color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
+                }
+                if (note.text.isNotBlank()) {
+                    val letter = viewModel.noteSides().letter != null
+                    Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Glyph(if (letter) ContentGlyph.TURN else ContentGlyph.CHECK, size = 20.dp, color = HoldColors.Accent)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(if (letter) R.string.content_text_letter else R.string.content_side_note),
+                            style = MaterialTheme.typography.bodyMedium, color = HoldColors.Accent)
+                    }
+                    Text(stringResource(if (letter) R.string.content_side_letter_body else R.string.content_side_note_body),
+                        style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
+                        modifier = Modifier.padding(top = 4.dp).testTag("create_letter_hint"))
+                }
+            }
+        }
+        ContentSheetKind.SOUND -> ContentSheet(onDismiss, "create_sound_panel", fixedHeight = 496.dp) {
+            val songDraft by viewModel.songDraft.collectAsStateWithLifecycle()
+            val voiceDraft by viewModel.voiceDraft.collectAsStateWithLifecycle()
+            val activeSound by viewModel.activeSoundKind.collectAsStateWithLifecycle()
+            val artwork by viewModel.musicArtworkBitmap.collectAsStateWithLifecycle()
+            val context = LocalContext.current
+            val repository = remember(context) {
+                (context.applicationContext as RemanenceApplication).container.apiStack.musicSearchRepository
+            }
+            var voiceTab by rememberSaveable { mutableStateOf(activeSound == CreateViewModel.SoundKind.VOICE) }
+            SheetHeading(stringResource(R.string.content_sound_title), stringResource(R.string.content_sound_done),
+                "create_sound_done", onDismiss)
+            SegmentTabs(
+                listOf(
+                    Triple(stringResource(R.string.content_sound_music), "create_sound_song",
+                        activeSound == CreateViewModel.SoundKind.SONG && songDraft != null),
+                    Triple(stringResource(R.string.create_sound_voice), "create_sound_voice",
+                        activeSound == CreateViewModel.SoundKind.VOICE && voiceDraft != null),
+                ),
+                selected = if (voiceTab) 1 else 0,
+                onSelect = {
+                    voiceTab = it == 1
+                    viewModel.setActiveSound(if (voiceTab) CreateViewModel.SoundKind.VOICE else CreateViewModel.SoundKind.SONG)
+                },
+            )
+            // Only the body scrolls; the frame keeps its height across tabs.
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 18.dp, bottom = 8.dp)
+                .testTag("create_sound_body")) {
+                if (voiceTab) {
+                    VoiceDraft(voiceDraft, onVoice = viewModel::setVoiceNote, songChosen = false, enabled = true)
+                } else {
+                    MusicPickerContent(
+                        search = repository::search, vmSelection = songDraft, selectedArtwork = artwork,
+                        onSelect = viewModel::setMusicSelection, onClearSelection = viewModel::clearMusicSelection,
+                        inline = true,
+                    )
+                }
+            }
         }
     }
 }
@@ -991,7 +1134,10 @@ private fun ContentAndCompositionFlow(
         }
     }
     BackHandler(onBack = back)
-    Column(modifier.fillMaxSize().testTag("create_screen_scroll")) {
+    var contentSheet by rememberSaveable { mutableStateOf<ContentSheetKind?>(null) }
+    BackHandler(enabled = contentSheet != null && step == CreateViewModel.Step.CONTENT) { contentSheet = null }
+    Box(modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().testTag("create_screen_scroll")) {
         HoldFlowHeader(onBack = back, onClose = onExit)
         // Animation is keyed, the content is not: retain the preparer/choice
         // while the ready first sheet replaces the content form.
@@ -1002,7 +1148,8 @@ private fun ContentAndCompositionFlow(
             if (step == CreateViewModel.Step.CONTENT) {
                 ContentStepContent(viewModel, awaitingComposition,
                     if (publishError != null) stringResource(R.string.create_audit_publish_error)
-                    else if (flowError != null) stringResource(R.string.create_audit_guard) else null) { awaitingComposition = true }
+                    else if (flowError != null) stringResource(R.string.create_audit_guard) else null,
+                    onOpenSheet = { contentSheet = it }) { awaitingComposition = true }
             }
             CollageStepChooser(
                 viewModel,
@@ -1070,6 +1217,11 @@ private fun ContentAndCompositionFlow(
                 },
             )
         }
+    }
+    val openSheet = contentSheet
+    if (openSheet != null && step == CreateViewModel.Step.CONTENT) {
+        ContentSheetHost(openSheet, viewModel) { contentSheet = null }
+    }
     }
 }
 

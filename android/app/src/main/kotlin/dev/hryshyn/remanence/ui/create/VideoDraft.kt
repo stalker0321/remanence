@@ -87,6 +87,10 @@ internal fun VideoDraft(
     onPreviewDismissed: () -> Unit = {},
     /** Sits beside "+ video" in the tray's action row; hidden while the camera is open. */
     leading: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
+    /** Draws "record a video" in the caller's look; the default is the outlined button. */
+    recordButton: (@Composable androidx.compose.foundation.layout.RowScope.(open: () -> Unit, enabled: Boolean) -> Unit)? = null,
+    /** False keeps the dialogs and camera mounted but draws no action row (a full tray). */
+    actionsVisible: Boolean = true,
 ) {
     val context = LocalContext.current
     var shooting by remember { mutableStateOf(false) }
@@ -137,7 +141,12 @@ internal fun VideoDraft(
                 onCancel = { shooting = false },
             )
             // The tile in the media tray carries preview and explicit remove.
+            !actionsVisible -> Unit
             video != null -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { leading() }
+            recordButton != null -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                leading()
+                recordButton(open, enabled && !photosFull)
+            }
             else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 leading()
                 OutlinedButton(onClick = open, enabled = enabled && !photosFull,
@@ -149,8 +158,8 @@ internal fun VideoDraft(
             }
         }
         if (!shooting) {
-            Spacer(Modifier.height(6.dp))
-            val hint = failure ?: if (photosFull && video == null) R.string.video_photos_full else null
+            val hint = failure ?: if (photosFull && video == null && actionsVisible) R.string.video_photos_full else null
+            if (hint != null) Spacer(Modifier.height(6.dp))
             if (hint != null) Text(
                 stringResource(hint),
                 color = if (failure != null) MaterialTheme.colorScheme.error else HoldColors.Muted,
@@ -254,7 +263,7 @@ private fun VideoCamera(onVideo: (RecordedVideo) -> Unit, onFailure: (Int) -> Un
     }
 }
 
-private val RecordRed = Color(0xFFFF3B30)
+internal val RecordRed = Color(0xFFFF3B30)
 
 /** Whole seconds elapsed, from 0:00 (the band's length rounds up to at least 0:01). */
 private fun clock(ms: Long): String {

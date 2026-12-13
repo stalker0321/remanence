@@ -1,4 +1,5 @@
 import art from './postcardStampArt.json'
+import { SENDER_PREFIX } from './model'
 import { postmarkDate, STAMP_VARIANTS, type PostcardBackStamp } from './postcardBackStamp'
 
 /**
@@ -206,9 +207,15 @@ export function inkOf(palette: Palette, value: string | undefined): string {
   return value.startsWith('#') ? value : palette[value as InkRole] ?? value
 }
 
-/** "От @anna" written on the front's sender line → "@anna". */
+/**
+ * The front's sender line → "@anna". Sealed lines read `From anna` (the
+ * normalized handle has no `@`); older or hand-made lines may already carry
+ * one. Android `PostcardStamps.senderHandle` is the same rule.
+ */
 export function senderHandle(marks: ReadonlyArray<{ kind: string; text: string }>): string | null {
   const sender = marks.find((mark) => mark.kind === 'sender')
-  const handle = sender ? /@[\p{L}\p{N}._-]+/u.exec(sender.text) : null
-  return handle ? handle[0] : null
+  if (!sender) return null
+  const rest = sender.text.startsWith(SENDER_PREFIX) ? sender.text.slice(SENDER_PREFIX.length) : sender.text
+  const handle = /@?([\p{L}\p{N}._-]+)/u.exec(rest.trim())
+  return handle ? `@${handle[1]}` : null
 }

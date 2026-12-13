@@ -320,10 +320,21 @@ internal object PostcardStamps {
     fun frontColors(scene: CollageRenderer.Scene): List<Int> =
         listOf(scene.paper, scene.ink, scene.sound, scene.soundInk, scene.note?.color ?: 0) + scene.decor.map { it.background }
 
-    private val HANDLE = Regex("@[\\p{L}\\p{N}._-]+")
+    private val HANDLE = Regex("@?([\\p{L}\\p{N}._-]+)")
 
-    /** "От @anna" written on the front's sender line → "@anna". */
+    /**
+     * The front's sender line → "@anna". Sealed lines read `From anna`
+     * (`GeneratorExpression.senderMarkText` takes the normalized handle, no
+     * `@`); older or hand-made lines may already carry one. Web `senderHandle`
+     * is the same rule.
+     */
     fun senderHandle(scene: CollageRenderer.Scene): String? =
         scene.provenance.firstOrNull { it.kind == dev.hryshyn.remanence.core.model.GeneratorExpression.ProvenanceKind.SENDER }
-            ?.let { HANDLE.find(it.text)?.value }
+            ?.let { senderHandle(it.text) }
+
+    internal fun senderHandle(line: String): String? {
+        val prefix = dev.hryshyn.remanence.core.model.GeneratorExpression.SENDER_PREFIX
+        val rest = if (line.startsWith(prefix)) line.substring(prefix.length) else line
+        return HANDLE.find(rest.trim())?.groupValues?.get(1)?.let { "@$it" }
+    }
 }

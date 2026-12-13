@@ -279,4 +279,11 @@ describe('bundled city stamps and the V4 fallback', () => {
     expect(senderHandle([{ kind: 'brand', text: 'remanence' }, { kind: 'sender', text: 'From @anna.k' }])).toBe('@anna.k')
     expect(senderHandle([{ kind: 'brand', text: 'remanence' }])).toBeNull()
   })
+
+  it('reads the sealed sender line, whose normalized handle has no @', () => {
+    // GeneratorExpression.senderMarkText: "From " + handleNormalized.
+    expect(senderHandle([{ kind: 'sender', text: 'From vodkolyan' }])).toBe('@vodkolyan')
+    expect(senderHandle([{ kind: 'sender', text: 'From anna.k_2' }])).toBe('@anna.k_2')
+    expect(senderHandle([{ kind: 'sender', text: 'From ' }])).toBeNull()
+  })
 })

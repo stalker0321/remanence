@@ -1003,7 +1003,8 @@ private fun ContentAndCompositionFlow(
                 viewModel,
                 modifier = if (step == CreateViewModel.Step.COMPOSE) Modifier.fillMaxSize() else Modifier.size(0.dp),
                 onSlotTap = { viewModel.openCrop(it); Unit },
-                backChrome = step == CreateViewModel.Step.COMPOSE && !staged,
+                // The back, its flip and the place belong to the chosen layout's style and review, not the layout browse.
+                backChrome = step == CreateViewModel.Step.COMPOSE && !staged && frozen != null,
                 contentWrapper = { canvas, nav ->
                     if (step == CreateViewModel.Step.COMPOSE) {
                         if (staged) {

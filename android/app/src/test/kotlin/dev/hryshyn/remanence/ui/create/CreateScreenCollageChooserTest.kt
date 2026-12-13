@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -486,6 +487,11 @@ class CreateScreenCollageChooserTest {
         driveToComposeCandidates(vm)
         composeRule.waitUntil(10_000) { !vm.collageChoices.isPreparing }
         composeRule.waitForIdle()
+        // Browsing layouts shows fronts only: the back, its flip and the place come with the style step.
+        composeRule.onNodeWithTag("create_flip").assertDoesNotExist()
+        composeRule.onNodeWithTag("create_place_date").assertDoesNotExist()
+        composeRule.onNodeWithTag("collage_select").assertIsEnabled().performClick()
+        composeRule.waitForIdle()
         // No letter, still a back: the flip is chrome under the card.
         composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
         composeRule.onNodeWithTag("create_flip").assertIsDisplayed().performClick()
@@ -503,6 +509,8 @@ class CreateScreenCollageChooserTest {
         assertEquals(java.time.LocalDate.now().toString(), vm.backStamp.value?.dateIso)
         assertEquals(0, vm.backStamp.value?.variant)
         composeRule.onNodeWithTag("card_back_plate_rome").assertExists()
+        // The chip names the chosen place beside its stamp.
+        composeRule.onNodeWithTag("create_place_date").assertContentDescriptionContains("·", substring = true)
 
         // Any other place keeps the sender's words and the Remanence mark (V4).
         composeRule.onNodeWithTag("card_back_postmark_tap").performClick()

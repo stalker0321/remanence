@@ -192,18 +192,21 @@ internal fun LetterMark(scene: CollageRenderer.Scene, measurer: CollageTextMeasu
 @Composable
 internal fun PostcardFlipButton(turned: Boolean, onFlip: () -> Unit, modifier: Modifier = Modifier, tag: String = "capsule_flip") {
     val label = stringResource(if (turned) R.string.postcard_flip_to_front else R.string.postcard_flip)
+    val turn by animateFloatAsState(if (turned) 180f else 0f, tween(600), label = "flip-glyph")
     androidx.compose.material3.TextButton(onClick = onFlip, modifier = modifier.heightIn(min = 48.dp).testTag(tag)
-        .semantics { stateDescription = label }) {
-        Canvas(Modifier.size(18.dp)) {
+        .semantics { stateDescription = label },
+        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = dev.hryshyn.remanence.ui.hold.HoldColors.Ink)) {
+        Canvas(Modifier.size(19.dp).graphicsLayer { rotationZ = turn }) {
             // Two arcs chasing each other: turn the card over.
             val u = size.width / 24f
-            val ink = Color(0xFF3B3F4E)
+            val ink = dev.hryshyn.remanence.ui.hold.HoldColors.Accent
             val stroke = Stroke(1.8f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
             drawArc(ink, 200f, 140f, false, Offset(3f * u, 3f * u), Size(18f * u, 18f * u), style = stroke)
             drawArc(ink, 20f, 140f, false, Offset(3f * u, 3f * u), Size(18f * u, 18f * u), style = stroke)
             drawPath(Path().apply { moveTo(17.5f * u, 2.5f * u); lineTo(20.6f * u, 6.4f * u); lineTo(16.2f * u, 8.2f * u) }, ink, style = stroke)
             drawPath(Path().apply { moveTo(6.5f * u, 21.5f * u); lineTo(3.4f * u, 17.6f * u); lineTo(7.8f * u, 15.8f * u) }, ink, style = stroke)
         }
-        Text(stringResource(R.string.postcard_flip), modifier = Modifier.padding(start = 8.dp))
+        Text(stringResource(R.string.postcard_flip), modifier = Modifier.padding(start = 8.dp),
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
     }
 }

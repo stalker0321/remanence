@@ -4,6 +4,7 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,6 +35,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asAndroidPath
@@ -231,6 +235,51 @@ internal fun PostcardBack(
             maxLines = 1,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = (9.7f * u).dp).fillMaxWidth(),
         )
+    }
+}
+
+/** The back's current stamp as a small print, for chrome outside the card (the place chip). */
+@Composable
+internal fun PostcardStampThumb(scene: CollageRenderer.Scene, stamp: PostcardBackStamp?, modifier: Modifier = Modifier) {
+    val art = rememberPostcardStampArt() ?: return
+    val lang = StampLang.of(LocalConfiguration.current.locales[0])
+    val face = remember(art, stamp, lang) { art.backFace(stamp, lang) }
+    val palette = remember(art, scene) { art.palette(PostcardStamps.paletteFor(PostcardStamps.frontColors(scene))) }
+    val fonts = rememberBackFonts()
+    Canvas(modifier.size(15.dp, (15f * art.frame.height / art.frame.width).dp)) { drawStamp(art, face, palette, fonts) }
+}
+
+/**
+ * "Place & date" beside the flip: a quiet pill with the back's stamp and the
+ * place line once one is chosen ("Rome · 13.06.2026"), else the action's name.
+ */
+@Composable
+internal fun PostcardPlaceChip(
+    scene: CollageRenderer.Scene,
+    stamp: PostcardBackStamp?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val art = rememberPostcardStampArt()
+    val lang = StampLang.of(LocalConfiguration.current.locales[0])
+    val action = stringResource(R.string.postcard_place_date)
+    val line = remember(art, stamp, lang) { stamp?.takeUnless { it.isEmpty }?.let { art?.backFace(it, lang)?.placeLine } }
+    val ink = dev.hryshyn.remanence.ui.hold.HoldColors.Ink
+    Row(
+        modifier.heightIn(min = 48.dp).padding(vertical = 4.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+            .background(Color(0x5CFFFEF8))
+            .border(1.dp, ink.copy(alpha = 0.19f), androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+            .clickable(role = Role.Button, onClickLabel = action, onClick = onClick)
+            .semantics { contentDescription = line?.let { "$action: $it" } ?: action }
+            .padding(horizontal = 14.dp)
+            .testTag("create_place_date"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PostcardStampThumb(scene, stamp, Modifier.graphicsLayer { rotationZ = -8f })
+        Text(line ?: action, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(start = 10.dp).widthIn(max = 190.dp))
     }
 }
 

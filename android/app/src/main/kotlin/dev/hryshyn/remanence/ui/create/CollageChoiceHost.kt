@@ -274,13 +274,10 @@ internal fun CollageChoiceHost(
                                     PostcardBack(result.scene, back, backStamp, onStampTap = onStampTap, onPostmarkTap = onPlaceDate)
                                 })
                                 Row(Modifier.height(chromeHeight), verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center) {
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
                                     PostcardFlipButton(turned, onFlip = { turned = !turned }, tag = "create_flip")
                                     if (onPlaceDate != null) {
-                                        androidx.compose.material3.TextButton(onClick = onPlaceDate,
-                                            modifier = Modifier.heightIn(min = 48.dp).testTag("create_place_date")) {
-                                            Text(stringResource(R.string.postcard_place_date), color = HoldColors.Muted)
-                                        }
+                                        dev.hryshyn.remanence.ui.capsule.PostcardPlaceChip(result.scene, backStamp, onPlaceDate)
                                     }
                                 }
                             }

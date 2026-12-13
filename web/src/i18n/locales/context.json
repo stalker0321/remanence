@@ -394,5 +394,6 @@
   "giftOfflineRetry": "First gift by postcard code page: retry button shown when the app config could not be loaded (offline or service worker error).",
   "createFinishRecording": "Create page notice: shown when the person tries to go to the next step while a voice or video recording is still going or the microphone/camera permission is pending.",
   "sendDone": "Create page, after a successful send: button that clears the draft so a new postcard can be started.",
-  "sendCheckDelivery": "Create page, after an unconfirmed send: button that opens History to see whether the postcard went through."
+  "sendCheckDelivery": "Create page, after an unconfirmed send: button that opens History to see whether the postcard went through.",
+  "noteCharsLeft": "Create content step: characters left in the text field, shown near the 600-character limit; {n} is a number."
 }

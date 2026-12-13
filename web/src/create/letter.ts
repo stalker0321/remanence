@@ -17,6 +17,15 @@ export function clipLetter(text: string): string {
   return out
 }
 
+/**
+ * The most a sender writes when the text can turn over to the back (owner,
+ * 13 December 2026): a real postcard's back is finite, and 600 characters fill
+ * it at the smallest letter step. Receiving still accepts any valid letter.
+ */
+export const LETTER_MAX_CHARS = 600
+/** The field shows how much is left from this many characters on. */
+export const LETTER_COUNT_FROM = 450
+
 /** A text this short, in at most this many lines, stays whole on the front. */
 export const FRONT_WHOLE_CHARS = 240
 const FRONT_WHOLE_LINES = 4

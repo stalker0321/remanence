@@ -5,6 +5,7 @@ import { PresentationMemory } from './collage/memory'
 import { MusicDraft } from './create/music'
 import { NoteDraft } from './create/note'
 import { LETTER_MAX_UTF8_BYTES } from './collage/wire'
+import { LETTER_MAX_CHARS } from './create/letter'
 import { PhotoDraft } from './create/photos'
 import { RecipientDraft } from './create/recipient'
 import { readLanguage, type PreferencePort } from './preferences/language'
@@ -31,7 +32,7 @@ memory.attach(store)
 const recipient = new RecipientDraft()
 recipient.attach(store)
 // With the letter on, the one text field holds the whole letter; the layout takes its start.
-const note = new NoteDraft(WEB_SENDS_LETTER ? LETTER_MAX_UTF8_BYTES : undefined)
+const note = new NoteDraft(WEB_SENDS_LETTER ? LETTER_MAX_UTF8_BYTES : undefined, WEB_SENDS_LETTER ? LETTER_MAX_CHARS : undefined)
 note.attach(store)
 const photos = new PhotoDraft()
 photos.attach(store)

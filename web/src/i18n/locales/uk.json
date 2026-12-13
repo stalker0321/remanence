@@ -394,5 +394,6 @@
   "giftOfflineRetry": "потрібен інтернет · перевірити знову",
   "createFinishRecording": "спершу закінчіть запис",
   "sendDone": "готово",
-  "sendCheckDelivery": "перевірити відправлення"
+  "sendCheckDelivery": "перевірити відправлення",
+  "noteCharsLeft": "залишилось {n}"
 }

@@ -55,7 +55,7 @@ import { FrontStillError } from '../scan/frontStillError'
 import { browserPhotoCodec } from '../create/browserPhoto'
 import { PhotoIntake, PhotoNormalizer, type PhotoCodec, type IntakeFence, type IntakeOutcome } from '../create/normalize'
 import { PhotoIntakeActivity } from '../create/intakeActivity'
-import { splitLetter, type LetterSplit } from '../create/letter'
+import { LETTER_COUNT_FROM, splitLetter, type LetterSplit } from '../create/letter'
 import type { PostcardBackStamp } from '../collage/postcardBackStamp'
 import { MUSIC_QUERY_MAX_CODE_POINTS, MUSIC_SEARCH_DEBOUNCE_MS, musicLine, MusicDraft, searchMusic, trackSnapshotOf } from '../create/music'
 import type { NoteDraft } from '../create/note'
@@ -1640,6 +1640,8 @@ export function Create({
             />
           </label>
           {noteAtLimit ? <p className="field-hint">{t('noteTooLong')}</p> : null}
+          {!noteAtLimit && note.charsLeft() !== null && note.chars() >= LETTER_COUNT_FROM
+            ? <p className="field-hint" aria-live="polite">{t('noteCharsLeft').replace('{n}', String(note.charsLeft()))}</p> : null}
           {!noteAtLimit && sides(note.text()).letter !== null ? <p className="field-hint">{t('createLetterHint')}</p> : null}
           </section>
           </div>

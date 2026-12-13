@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { css } from './paint'
 import type { Scene, SceneText } from './prepare'
 import type { PostcardBackStamp } from './postcardBackStamp'
@@ -110,6 +110,34 @@ export function LetterMark({ scene, label, onTurn }: { scene: Scene; label: stri
   )
 }
 
+/**
+ * The letter's type steps, in card widths (cqw): a longer letter is set
+ * smaller, as a hand writes smaller towards the edge of a card (owner,
+ * 13 December 2026). The sender's 600 characters fit at 4 in most faces;
+ * 3.6 is the reserve for paragraphs and the wider faces. Android
+ * `PostcardBack.LETTER_STEPS` is the same.
+ */
+export const LETTER_STEPS: readonly number[] = [5, 4.5, 4, 3.6]
+
+/** The largest step at which the letter fits its box; the smallest when none does (the box then scrolls). */
+function useLetterStep(text: string | null): [RefObject<HTMLDivElement | null>, number] {
+  const ref = useRef<HTMLDivElement | null>(null)
+  const steps = LETTER_STEPS
+  const [step, setStep] = useState(steps[0]!)
+  useLayoutEffect(() => {
+    const box = ref.current
+    if (box === null || text === null) return
+    let chosen = steps[steps.length - 1]!
+    for (const size of steps) {
+      box.style.fontSize = `${size}cqw`
+      if (box.scrollHeight <= box.clientHeight + 1) { chosen = size; break }
+    }
+    box.style.fontSize = `${chosen}cqw`
+    setStep(chosen)
+  }, [text, steps])
+  return [ref, step]
+}
+
 /** The reader's copy for the back; the creator adds the two taps. */
 export interface BackCopy {
   title: string
@@ -143,6 +171,7 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   const rule = `color-mix(in srgb, ${palette.accent} 35%, transparent)`
   const stampLabel = copy.stamp(face.art.names[lang], face.variant + 1, face.count)
   const style: CSSProperties = { background: STOCK, color: BACK_TEXT }
+  const [letterBox, letterStep] = useLetterStep(letter)
   return (
     <section className="card-back" data-layout={letter ? 'letter' : 'composition-a'} data-plate={face.engraving ? face.city!.id : 'remanence'}
       style={style} aria-label={copy.title}>
@@ -169,7 +198,8 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
       )}
       {letter !== null ? (
         <>
-          <div className="card-back-text" tabIndex={0} style={{
+          <div className="card-back-text" tabIndex={0} ref={letterBox} data-step={letterStep} style={{
+            fontSize: `${letterStep}cqw`,
             fontFamily: note ? `${note.family}, serif` : 'StudySerif, serif',
             fontStyle: note?.italic ? 'italic' : 'normal',
           }}>{letter}</div>

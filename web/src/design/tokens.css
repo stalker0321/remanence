@@ -533,6 +533,8 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 }
 /* Quiet chrome outside the card: turn it over. */
 .card-flip { display: inline-flex; align-items: center; gap: .4rem; }
+/* The front shows only the start of the text: the flip leads to the rest. */
+.card-flip.continued { background: var(--lilac); color: var(--lilac-deep); border-color: var(--lilac-edge); border-radius: 999px; }
 
 .viewer {
   position: fixed;

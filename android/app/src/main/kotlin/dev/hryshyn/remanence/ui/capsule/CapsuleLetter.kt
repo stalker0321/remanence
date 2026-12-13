@@ -190,12 +190,27 @@ internal fun LetterMark(scene: CollageRenderer.Scene, measurer: CollageTextMeasu
  * white back, letter or not. The surface itself never names its side.
  */
 @Composable
-internal fun PostcardFlipButton(turned: Boolean, onFlip: () -> Unit, modifier: Modifier = Modifier, tag: String = "capsule_flip") {
+internal fun PostcardFlipButton(
+    turned: Boolean,
+    onFlip: () -> Unit,
+    modifier: Modifier = Modifier,
+    tag: String = "capsule_flip",
+    /** The front shows only the start of the text: the flip says the rest is on the back, so nothing reads as lost. */
+    continued: Boolean = false,
+) {
     val label = stringResource(if (turned) R.string.postcard_flip_to_front else R.string.postcard_flip)
     val turn by animateFloatAsState(if (turned) 180f else 0f, tween(600), label = "flip-glyph")
+    val lead = continued && !turned
     androidx.compose.material3.TextButton(onClick = onFlip, modifier = modifier.heightIn(min = 48.dp).testTag(tag)
         .semantics { stateDescription = label },
-        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = dev.hryshyn.remanence.ui.hold.HoldColors.Ink)) {
+        colors = if (lead) {
+            androidx.compose.material3.ButtonDefaults.textButtonColors(
+                containerColor = dev.hryshyn.remanence.ui.hold.HoldColors.Lilac,
+                contentColor = dev.hryshyn.remanence.ui.hold.HoldColors.Accent,
+            )
+        } else {
+            androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = dev.hryshyn.remanence.ui.hold.HoldColors.Ink)
+        }) {
         Canvas(Modifier.size(19.dp).graphicsLayer { rotationZ = turn }) {
             // Two arcs chasing each other: turn the card over.
             val u = size.width / 24f
@@ -206,7 +221,7 @@ internal fun PostcardFlipButton(turned: Boolean, onFlip: () -> Unit, modifier: M
             drawPath(Path().apply { moveTo(17.5f * u, 2.5f * u); lineTo(20.6f * u, 6.4f * u); lineTo(16.2f * u, 8.2f * u) }, ink, style = stroke)
             drawPath(Path().apply { moveTo(6.5f * u, 21.5f * u); lineTo(3.4f * u, 17.6f * u); lineTo(7.8f * u, 15.8f * u) }, ink, style = stroke)
         }
-        Text(stringResource(R.string.postcard_flip), modifier = Modifier.padding(start = 8.dp),
+        Text(stringResource(if (lead) R.string.capsule_letter_mark else R.string.postcard_flip), modifier = Modifier.padding(start = 8.dp),
             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
     }
 }

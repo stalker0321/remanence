@@ -859,8 +859,9 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       </div>
       {paintedScene !== null ? (
         <div className="creator-back-row">
-          <button type="button" className="quiet card-flip" aria-pressed={showBack} data-testid="creator-flip"
-            onClick={() => setTurned((value) => !value)}>{t.flip}</button>
+          {/* A front that shows only the start of the text says the rest is on the back (owner, 13 December 2026). */}
+          <button type="button" className={`quiet card-flip${viewLetter && !showBack ? ' continued' : ''}`} aria-pressed={showBack} data-testid="creator-flip"
+            onClick={() => setTurned((value) => !value)}>{viewLetter && !showBack ? t.letterMark : t.flip}</button>
           <button type="button" className="quiet creator-back-place" data-testid="creator-back-place" aria-haspopup="dialog"
             onClick={() => setEditing(true)}>{t.backPlace}</button>
         </div>

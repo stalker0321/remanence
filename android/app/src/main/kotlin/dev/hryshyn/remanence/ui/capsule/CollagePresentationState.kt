@@ -337,7 +337,7 @@ internal fun CollagePresentationHost(
                         actions = {
                             // Quiet chrome outside the card: every card turns over.
                             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                PostcardFlipButton(turned, onFlip = { turned = !turned })
+                                PostcardFlipButton(turned, onFlip = { turned = !turned }, continued = letter != null)
                             }
                             CapsuleListenAction(state.track, musicAction)
                         },

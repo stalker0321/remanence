@@ -79,13 +79,17 @@ class CapsuleLetterRenderTest {
         val scale = sheet.width / 360f
         val withMark = shot("letter-front")
 
-        // The letter changes the front by the arrow only: everything that
-        // differs from the same card without a letter is one small square
-        // inside the note, drawn where that card had bare paper.
+        // The letter changes the front by the arrow only: everything on the
+        // card that differs from the same card without a letter is one small
+        // square inside the note, drawn where that card had bare paper. Under
+        // the card, the flip says the rest is on the back (13 December 2026).
+        rule.onNodeWithTag("capsule_flip").assertTextEquals(rule.activity.getString(dev.hryshyn.remanence.R.string.capsule_letter_mark))
         var left = Int.MAX_VALUE; var top = Int.MAX_VALUE; var right = -1; var bottom = -1
         val under = mutableSetOf<Int>()
         var changed = 0
-        for (y in 0 until plain.height) for (x in 0 until plain.width) {
+        val rows = sheet.top.toInt().coerceAtLeast(0) until sheet.bottom.toInt().coerceAtMost(plain.height)
+        val columns = sheet.left.toInt().coerceAtLeast(0) until sheet.right.toInt().coerceAtMost(plain.width)
+        for (y in rows) for (x in columns) {
             if (plain.getPixel(x, y) == withMark.getPixel(x, y)) continue
             changed++
             under += plain.getPixel(x, y)

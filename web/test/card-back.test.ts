@@ -73,19 +73,19 @@ describe('the white back of the card', () => {
     expect(html).toContain('color:#305d99')
   })
 
-  it('Arnhem falls back to V4: the large quiet Remanence mark with no city or date on the watermark', () => {
-    const html = render(null, { cityId: null, place: 'Arnhem', dateIso: '2026-08-18', variant: 0 })
+  it('Bemmel falls back to V4: the large quiet Remanence mark with no city or date on the watermark', () => {
+    const html = render(null, { cityId: null, place: 'Bemmel', dateIso: '2026-08-18', variant: 0 })
     expect(html).toContain('data-plate="remanence"')
     const mark = /<svg class="card-back-plate card-back-mark"[^]*?<\/svg>/.exec(html)?.[0] ?? ''
     expect(mark).toContain('data-tone="0.072"')
     expect(mark).toContain('M15,14H35V47C35,57 39,61 49,61H65V81H46C25,81 15,70 15,50V14Z')
     expect(mark).toContain('M47,14H67C76,14 82,20 82,29V48H63V36C63,33 61,31 58,31H47V14Z')
     expect(mark).not.toContain('<text')
-    expect(mark).not.toMatch(/ARNHEM|Arnhem|2026/)
+    expect(mark).not.toMatch(/BEMMEL|Bemmel|2026/)
     expect(html).toContain('data-motif="LAKE"')
     // The place and date appear once on the paper and once on the postmark.
-    expect(html).toContain('<span>Arnhem · 18.08.2026</span>')
-    expect(html).toContain('ARNHEM')
+    expect(html).toContain('<span>Bemmel · 18.08.2026</span>')
+    expect(html).toContain('BEMMEL')
   })
 
   it('an older card without a stamp still opens on the plain white back with the V4 mark', () => {

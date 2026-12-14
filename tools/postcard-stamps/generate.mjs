@@ -27,6 +27,11 @@ import { fileURLToPath } from 'node:url'
 import { europeBatch1 } from './europe-batch1.mjs'
 import { europeExtra } from './europe-extra.mjs'
 import { engravings } from './engravings.mjs'
+import { world01 } from './world-01.mjs'
+import { world02 } from './world-02.mjs'
+import { world03 } from './world-03.mjs'
+import { world04 } from './world-04.mjs'
+import { world05 } from './world-05.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const n = (v) => Math.round(v * 100) / 100
@@ -430,6 +435,8 @@ const registry = {
     ...europeBatch1.map(engraved),
     // The second sheet (europe-extra.mjs).
     ...europeExtra.filter((city) => city.id !== 'amsterdam').map(engraved),
+    // The world sheets carry their plates inline (world-NN.mjs).
+    ...world01, ...world02, ...world03, ...world04, ...world05,
   ],
   neutral: [
     stamp('LAKE', names('Evening lake', 'Вечер на озере', 'Вечір на озері'), lake()),
@@ -439,8 +446,15 @@ const registry = {
   ],
 }
 
+const seen = new Map()
 for (const city of registry.cities) {
   if (!city.engraving?.layers?.length) throw new Error(`${city.id} has no engraving`)
+  // Every typed spelling must lead to exactly one city.
+  for (const key of [city.id, ...Object.values(city.names), ...city.aliases].map((k) => k.toLowerCase())) {
+    const owner = seen.get(key)
+    if (owner && owner !== city.id) throw new Error(`"${key}" names both ${owner} and ${city.id}`)
+    seen.set(key, city.id)
+  }
 }
 const json = JSON.stringify(registry) + '\n'
 for (const target of ['web/src/collage/postcardStampArt.json', 'android/app/src/main/assets/postcard/stamp_art.json']) {

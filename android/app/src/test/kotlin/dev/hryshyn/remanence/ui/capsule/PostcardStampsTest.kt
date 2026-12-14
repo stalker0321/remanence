@@ -52,8 +52,11 @@ class PostcardStampsTest {
                 // The second sheet (Amsterdam above is redrawn on it).
                 "rotterdam", "the-hague", "hamburg", "dnipro", "moscow",
             ),
-            art.cities.map { it.id },
+            art.cities.map { it.id }.take(29),
         )
+        // Then the world sheets (world-NN.mjs), ten cities each, every id once.
+        assertTrue(art.cities.size - 29 >= 50)
+        assertEquals(art.cities.size, art.cities.map { it.id }.toSet().size)
         // Every curated city has its landmark plate: open line work on the 200 x 140 plate.
         art.cities.forEach { city ->
             assertNotNull(city.id, city.engraving)
@@ -97,15 +100,15 @@ class PostcardStampsTest {
         assertEquals("ITALIA", rome.nation)
         assertEquals("Рим · 13.06.2026", rome.placeLine)
         assertEquals("COLOSSEO", rome.art.motif)
-        // Arnhem is not curated: the sender's words, neutral prints, V4 mark with no text of its own.
-        val arnhem = art.backFace(PostcardBackStamp(place = "Arnhem", dateIso = "2026-12-12", variant = 2), StampLang.EN)
-        assertNull(arnhem.city)
-        assertNull(arnhem.engraving)
-        assertEquals("ARNHEM", arnhem.inscription)
-        assertEquals("", arnhem.nation)
-        assertEquals("SAIL", arnhem.art.motif)
-        assertEquals("Arnhem · 12.12.2026", arnhem.placeLine)
-        assertEquals("REMANENCE", arnhem.stampTitle)
+        // Bemmel is not curated: the sender's words, neutral prints, V4 mark with no text of its own.
+        val bemmel = art.backFace(PostcardBackStamp(place = "Bemmel", dateIso = "2026-12-12", variant = 2), StampLang.EN)
+        assertNull(bemmel.city)
+        assertNull(bemmel.engraving)
+        assertEquals("BEMMEL", bemmel.inscription)
+        assertEquals("", bemmel.nation)
+        assertEquals("SAIL", bemmel.art.motif)
+        assertEquals("Bemmel · 12.12.2026", bemmel.placeLine)
+        assertEquals("REMANENCE", bemmel.stampTitle)
         // Every curated city engraves (Paris, Moscow); no place at all falls back to the mark.
         assertNotNull(art.backFace(PostcardBackStamp(cityId = "paris"), StampLang.EN).engraving)
         assertNotNull(art.backFace(PostcardBackStamp(cityId = "moscow"), StampLang.EN).engraving)
@@ -114,7 +117,7 @@ class PostcardStampsTest {
         assertNull(none.placeLine)
         assertEquals("REMANENCE", none.inscription)
         // A slug from a newer registry still names its place.
-        assertEquals("San Sebastian", art.backFace(PostcardBackStamp(cityId = "san-sebastian"), StampLang.EN).place)
+        assertEquals("Las Palmas", art.backFace(PostcardBackStamp(cityId = "las-palmas"), StampLang.EN).place)
     }
 
     @Test
@@ -122,7 +125,7 @@ class PostcardStampsTest {
         assertEquals("rome", art.matchCity(" Roma ")?.id)
         assertEquals("kyiv", art.matchCity("Київ")?.id)
         assertEquals("kyoto", art.matchCity("КИОТО")?.id)
-        assertNull(art.matchCity("Arnhem"))
+        assertNull(art.matchCity("Bemmel"))
         assertEquals("lviv", art.matchCity("Львов")?.id)
         assertEquals("vienna", art.matchCity("Wien")?.id)
         assertEquals("athens", art.matchCity("Αθήνα")?.id)

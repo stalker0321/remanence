@@ -179,7 +179,9 @@ describe('PostcardBackStamp on the wire (ContentManifest field 11)', () => {
 
 describe('bundled city stamps and the V4 fallback', () => {
   it('ships the curated cities with three colour stamps each and four neutral prints', () => {
-    expect(CITIES.map((city) => city.id)).toEqual([
+    const ids = CITIES.map((city) => city.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids.slice(0, 29)).toEqual([
       'rome', 'nijmegen', 'kyoto', 'paris', 'amsterdam', 'kyiv', 'tokyo', 'lisbon',
       // The first European issue.
       'london', 'barcelona', 'venice', 'florence', 'milan', 'naples', 'prague', 'vienna',
@@ -187,6 +189,8 @@ describe('bundled city stamps and the V4 fallback', () => {
       // The second sheet (Amsterdam above is redrawn on it).
       'rotterdam', 'the-hague', 'hamburg', 'dnipro', 'moscow',
     ])
+    // Then the world sheets (world-NN.mjs), ten cities each.
+    expect(ids.length - 29).toBeGreaterThanOrEqual(50)
     for (const city of CITIES) {
       expect(city.stamps.length, city.id).toBeGreaterThanOrEqual(3)
       expect(city.stamps.length, city.id).toBeLessThanOrEqual(4)
@@ -231,14 +235,14 @@ describe('bundled city stamps and the V4 fallback', () => {
     for (const layer of STAMP_ART.mark.layers) expect(favicon).toContain(`d="${layer.d}"`)
   })
 
-  it('gives Arnhem, custom places and old cards the neutral stamps and the V4 mark, with no city text on it', () => {
-    const arnhem = backFace({ cityId: null, place: 'Arnhem', dateIso: '2026-08-18', variant: 1 }, 'ru')
-    expect(arnhem.city).toBeNull()
-    expect(arnhem.engraving).toBeNull()
-    expect(arnhem.art.motif).toBe('COTTAGE')
-    expect(arnhem.inscription).toBe('ARNHEM')
-    expect(placeLine(arnhem)).toBe('Arnhem · 18.08.2026')
-    expect(matchCity('Arnhem')).toBeNull()
+  it('gives Bemmel, custom places and old cards the neutral stamps and the V4 mark, with no city text on it', () => {
+    const bemmel = backFace({ cityId: null, place: 'Bemmel', dateIso: '2026-08-18', variant: 1 }, 'ru')
+    expect(bemmel.city).toBeNull()
+    expect(bemmel.engraving).toBeNull()
+    expect(bemmel.art.motif).toBe('COTTAGE')
+    expect(bemmel.inscription).toBe('BEMMEL')
+    expect(placeLine(bemmel)).toBe('Bemmel · 18.08.2026')
+    expect(matchCity('Bemmel')).toBeNull()
     const old = backFace(null, 'en')
     expect(old.engraving).toBeNull()
     expect(old.art.motif).toBe('LAKE')

@@ -463,16 +463,16 @@ class CreateScreenCollageChooserTest {
         org.junit.Assert.assertTrue(vm.setBackStampPlaceDate(rome.copy(dateIso = "2026-06-14")))
         assertEquals(rome.copy(dateIso = "2026-06-14", variant = 1), vm.backStamp.value)
         // Another place starts at its first print.
-        val arnhem = dev.hryshyn.remanence.core.model.PostcardBackStamp(place = "Arnhem", dateIso = "2026-12-12")
-        org.junit.Assert.assertTrue(vm.setBackStampPlaceDate(arnhem))
-        assertEquals(arnhem, vm.backStamp.value)
+        val bemmel = dev.hryshyn.remanence.core.model.PostcardBackStamp(place = "Bemmel", dateIso = "2026-12-12")
+        org.junit.Assert.assertTrue(vm.setBackStampPlaceDate(bemmel))
+        assertEquals(bemmel, vm.backStamp.value)
         // Out-of-bounds input is refused and changes nothing.
-        org.junit.Assert.assertFalse(vm.setBackStampPlaceDate(arnhem.copy(dateIso = "2026-02-30")))
-        assertEquals(arnhem, vm.backStamp.value)
+        org.junit.Assert.assertFalse(vm.setBackStampPlaceDate(bemmel.copy(dateIso = "2026-02-30")))
+        assertEquals(bemmel, vm.backStamp.value)
         // Reset clears it; so does a new draft.
         org.junit.Assert.assertTrue(vm.setBackStampPlaceDate(null))
         org.junit.Assert.assertNull(vm.backStamp.value)
-        vm.setBackStampPlaceDate(arnhem)
+        vm.setBackStampPlaceDate(bemmel)
         vm.beginSession(2L, senderUserUuid.toString())
         org.junit.Assert.assertNull(vm.backStamp.value)
         vm.setBackStampPlaceDate(rome)
@@ -572,12 +572,12 @@ class CreateScreenCollageChooserTest {
 
         // Any other place keeps the sender's words and the Remanence mark (V4).
         composeRule.onNodeWithTag("card_back_postmark_tap").performClick()
-        composeRule.onNodeWithTag("place_date_input").performTextReplacement("Arnhem")
+        composeRule.onNodeWithTag("place_date_input").performTextReplacement("Bemmel")
         composeRule.onNodeWithTag("place_date_own").assertExists()
         composeRule.onNodeWithTag("place_date_done").performClick()
         composeRule.waitForIdle()
         org.junit.Assert.assertNull(vm.backStamp.value?.cityId)
-        assertEquals("Arnhem", vm.backStamp.value?.place)
+        assertEquals("Bemmel", vm.backStamp.value?.place)
         composeRule.onNodeWithTag("card_back_plate_remanence").assertExists()
 
         // Flip back to the front from the chrome.

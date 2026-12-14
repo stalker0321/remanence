@@ -190,7 +190,7 @@ describe('bundled city stamps and the V4 fallback', () => {
       'rotterdam', 'the-hague', 'hamburg', 'dnipro', 'moscow',
     ])
     // Then the world sheets (world-NN.mjs), ten cities each.
-    expect(ids.length - 29).toBeGreaterThanOrEqual(50)
+    expect(ids.length - 29).toBe(100)
     for (const city of CITIES) {
       expect(city.stamps.length, city.id).toBeGreaterThanOrEqual(3)
       expect(city.stamps.length, city.id).toBeLessThanOrEqual(4)

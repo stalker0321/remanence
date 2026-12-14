@@ -32,6 +32,11 @@ import { world02 } from './world-02.mjs'
 import { world03 } from './world-03.mjs'
 import { world04 } from './world-04.mjs'
 import { world05 } from './world-05.mjs'
+import { world06 } from './world-06.mjs'
+import { world07 } from './world-07.mjs'
+import { world08 } from './world-08.mjs'
+import { world09 } from './world-09.mjs'
+import { world10 } from './world-10.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const n = (v) => Math.round(v * 100) / 100
@@ -437,6 +442,7 @@ const registry = {
     ...europeExtra.filter((city) => city.id !== 'amsterdam').map(engraved),
     // The world sheets carry their plates inline (world-NN.mjs).
     ...world01, ...world02, ...world03, ...world04, ...world05,
+    ...world06, ...world07, ...world08, ...world09, ...world10,
   ],
   neutral: [
     stamp('LAKE', names('Evening lake', 'Вечер на озере', 'Вечір на озері'), lake()),

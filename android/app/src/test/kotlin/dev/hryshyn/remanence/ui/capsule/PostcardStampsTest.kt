@@ -55,7 +55,7 @@ class PostcardStampsTest {
             art.cities.map { it.id }.take(29),
         )
         // Then the world sheets (world-NN.mjs), ten cities each, every id once.
-        assertTrue(art.cities.size - 29 >= 50)
+        assertEquals(100, art.cities.size - 29)
         assertEquals(art.cities.size, art.cities.map { it.id }.toSet().size)
         // Every curated city has its landmark plate: open line work on the 200 x 140 plate.
         art.cities.forEach { city ->

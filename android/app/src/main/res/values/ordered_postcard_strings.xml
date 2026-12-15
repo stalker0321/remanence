@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Internal/beta lab only: no payment, no order, no print vendor. -->
-    <string name="ordered_entry">no postcard? design &amp; mail one · ~$5 (lab)</string>
+    <string name="ordered_entry">no postcard? we mail one · ~$5 (lab)</string>
     <string name="ordered_title">ordered postcard (lab)</string>
     <string name="ordered_tab_prompt">describe</string>
     <string name="ordered_tab_ready">ready-made</string>

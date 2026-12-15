@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Internal/beta lab only: no payment, no order, no print vendor. -->
-    <string name="ordered_entry">нет открытки? сделать и отправить по почте · ~$5 (тест)</string>
+    <string name="ordered_entry">нет открытки? пришлём почтой · ~$5 (тест)</string>
     <string name="ordered_title">заказная открытка (тест)</string>
     <string name="ordered_tab_prompt">придумать</string>
     <string name="ordered_tab_ready">готовые</string>

@@ -156,7 +156,7 @@ internal fun CollageChoiceHost(
                     .candidates(input, note, track, artwork)) {
                     is CollageProviderResult.Candidates -> result.candidates
                     else -> {
-                        if (BuildConfig.DEBUG) Log.d("CollagePreparation", "provider=${result::class.simpleName}")
+                        Log.i("CollagePreparation", "provider=${result::class.simpleName}")
                         emptyList()
                     }
                 }
@@ -167,12 +167,12 @@ internal fun CollageChoiceHost(
                 kotlinx.coroutines.yield()
                 // Each layout carries its own front: the note, or as much of the text as its region holds.
                 val result = CollageRenderer.prepare(candidate.expression, frontOf(candidate, noteArg), track, sizes, measurer, artwork = cover, voice = voice)
-                if (BuildConfig.DEBUG && result is CollageRenderer.SceneResult.Rejected) {
-                    Log.d("CollagePreparation", "renderer=${result.reason}")
+                if (result is CollageRenderer.SceneResult.Rejected) {
+                    Log.i("CollagePreparation", "renderer=${result.reason}")
                 }
                 result is CollageRenderer.SceneResult.Ready
             }
-            if (BuildConfig.DEBUG) Log.d("CollagePreparation", "built=${candidates.size} drawable=${drawable.size} decoded=${decoded.size}")
+            Log.i("CollagePreparation", "built=${candidates.size} drawable=${drawable.size} decoded=${decoded.size}")
             ensureActive()
             if (!session.isCurrentHost(host) || !session.isCurrentPreparation(generation)) return@LaunchedEffect
             if (drawable.isEmpty()) {
@@ -184,7 +184,7 @@ internal fun CollageChoiceHost(
                 val variants = if (retained != null && drawable.size == retained.size) retained
                     else session.arrangePreparedCandidates(drawable)
                         .partition { frontOf(it, noteArg) == noteArg }.let { (whole, cut) -> whole + cut }
-                if (BuildConfig.DEBUG) Log.d("CollagePreparation", "uniqueVariants=${variants.size}")
+                Log.i("CollagePreparation", "uniqueVariants=${variants.size}")
                 // Revalidation of unchanged inputs must not replace the
                 // cohort: that would erase its cursor, selection and crops.
                 if (variants !== retained) session.replaceCandidates(variants)
@@ -198,7 +198,7 @@ internal fun CollageChoiceHost(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            if (BuildConfig.DEBUG) Log.d("CollagePreparation", "failure=${error::class.simpleName}")
+            Log.i("CollagePreparation", "failure=${error::class.simpleName}")
             if (session.isCurrentHost(host) && session.isCurrentPreparation(generation)) session.showNotice(noFitCopy)
         }
     }

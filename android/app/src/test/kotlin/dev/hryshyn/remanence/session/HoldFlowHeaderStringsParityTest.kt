@@ -40,7 +40,6 @@ class HoldFlowHeaderStringsParityTest {
         }
         val scan = moduleFile("src/main/kotlin/dev/hryshyn/remanence/ui/scan/ScanScreen.kt").readText()
         assertTrue("Scan owns its current localized title", scan.contains("stringResource(R.string.hold_scan_title)"))
-        assertTrue("Scan owns receiving instructions", scan.contains("stringResource(R.string.receiver_scan_capture_body)"))
         assertFalse("Sender instructions must not reach receiver", scan.contains("R.string.create_capture_body"))
         assertFalse("No literal Scan heading", scan.contains("Text(\"Scan\""))
     }

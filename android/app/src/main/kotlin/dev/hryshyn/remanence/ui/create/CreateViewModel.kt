@@ -396,7 +396,7 @@ class CreateViewModel(
      * start of the text (`LetterSplit.fitFront`). Anything else stays exact.
      */
     private fun draftInputFor(expression: GeneratorExpression.ResolvedExpression?): GeneratorExpression.GeneratorInput? {
-        val input = collageChooserInput() ?: return null
+        val input = collageChooserInput() ?: return null.also { Log.i("CollagePreparation", "allFamily=none reason=input") }
         val sealed = expression?.input?.note ?: return input
         val note = input.note ?: return input
         if (sealed == note || !dev.hryshyn.remanence.BuildConfig.REMANENCE_LETTER_ENABLED) return input
@@ -752,8 +752,9 @@ class CreateViewModel(
     private fun reportArtworkOutcome(
         reason: dev.hryshyn.remanence.core.data.network.MusicArtworkReason,
     ) {
-        if (BuildConfig.DEBUG) {
-            Log.d(
+        // Content-free reason tokens only; kept in release so a tester's log shows why a cover is missing.
+        run {
+            Log.i(
                 "ArtworkResolve",
                 dev.hryshyn.remanence.core.data.network.artworkResolveDiagnostic(reason),
             )
@@ -1058,22 +1059,22 @@ class CreateViewModel(
         // Cheap non-suspending gates first: never touch the (possibly gated)
         // identity seam unless the authoritative analysis is available.
         val input = collageChooserInput() ?: return null
-        val photos = loadAllFamilyPhotos() ?: return null
-        val sender = identityProvider() ?: return null
+        val photos = loadAllFamilyPhotos() ?: return null.also { Log.i("CollagePreparation", "allFamily=none reason=photos") }
+        val sender = identityProvider() ?: return null.also { Log.i("CollagePreparation", "allFamily=none reason=identity") }
         // T186: publish-side metadata requires the handle; handleless
         // accounts never reach here (Create entry gate), this is defense in
         // depth that fails closed without a placeholder.
-        val senderHandle = sender.handle ?: return null
+        val senderHandle = sender.handle ?: return null.also { Log.i("CollagePreparation", "allFamily=none reason=handle") }
         // A voice note is planned as a song without a cover and sealed in a voice band.
         val voice = _voiceNote.value
         val artwork = if (voice != null) null else _musicArtwork.value
         val inputPhotos = when (val preview = _generatorPreview.value) {
             is GeneratorPreviewState.Ready -> preview.expression.input.photos
             is GeneratorPreviewState.NotePending -> preview.input.photos
-            else -> return null
+            else -> return null.also { Log.i("CollagePreparation", "allFamily=none reason=preview") }
         }
         val poster = posterContentId(inputPhotos)
-        if (_videoSquare.value != null && poster == null) return null
+        if (_videoSquare.value != null && poster == null) return null.also { Log.i("CollagePreparation", "allFamily=none reason=poster") }
         val familyInput = dev.hryshyn.remanence.ui.collage.AllFamilyInput(
             id = input.ownerId, sender = senderHandle, note = input.note,
             music = input.music != null || voice != null, artwork = artwork != null, photos = photos,
@@ -1100,6 +1101,7 @@ class CreateViewModel(
             ).produce(familyInput)
         }
         if (outcome !is dev.hryshyn.remanence.ui.collage.AllFamilyOutcome.Candidates) {
+            Log.i("CollagePreparation", "allFamily=none reason=outcome")
             return null
         }
         // Marks take each style's type at the largest size the renderer will accept.
@@ -1148,8 +1150,8 @@ class CreateViewModel(
             )
           }
         }
-        if (dev.hryshyn.remanence.BuildConfig.DEBUG) {
-            android.util.Log.d("CollagePreparation", "allFamily=${outcome.candidates.size} sealedStyles=${sealed.size} omissions=" +
+        run {
+            android.util.Log.i("CollagePreparation", "allFamily=${outcome.candidates.size} sealedStyles=${sealed.size} omissions=" +
                 outcome.omissions.groupingBy { it.kind }.eachCount())
         }
         return sealed.ifEmpty { null }

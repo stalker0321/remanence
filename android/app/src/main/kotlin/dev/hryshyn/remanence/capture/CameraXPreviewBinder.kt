@@ -198,7 +198,9 @@ internal class CameraXBindingController(
                 )
                 provider.bindToLifecycle(lifecycleOwner, withAnalysis.group)
                 return withAnalysis
-            } catch (_: Exception) {
+            } catch (failure: Exception) {
+                // Live hints need this stream; say why the camera refused it (class name only).
+                Log.w("RemanenceCapture", "live analysis not bound: ${failure::class.simpleName}")
                 runCatching { provider.unbindAll() }
                 imageAnalysis.clearAnalyzer()
             }

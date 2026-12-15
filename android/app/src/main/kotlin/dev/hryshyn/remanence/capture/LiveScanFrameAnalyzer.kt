@@ -30,16 +30,21 @@ internal class LiveScanFrameAnalyzer(
 
     @Volatile
     private var disabled = false
+    private var reported = false
+    private var failed = false
 
     override fun analyze(image: ImageProxy) {
         try {
             if (disabled || !throttle.tryAcquire(clockMillis())) return
             val signals = measure(image) ?: return
+            if (!reported) { reported = true; android.util.Log.i("LiveScan", "first frame: area=${signals.detectedAreaRatio}") }
             onSignals(signals)
         } catch (_: UnsatisfiedLinkError) {
+            android.util.Log.w("LiveScan", "natives unavailable")
             disabled = true // natives unavailable: stay silent, never crash the camera
-        } catch (_: Exception) {
+        } catch (failure: Exception) {
             // A bad frame is skipped; the next one is independent.
+            if (!failed) { failed = true; android.util.Log.w("LiveScan", "frame failed: ${failure::class.simpleName}") }
         } finally {
             image.close()
         }

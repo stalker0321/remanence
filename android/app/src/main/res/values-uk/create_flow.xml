@@ -1,7 +1,7 @@
 <resources>
     <string name="create_check_recipient">перевірте одержувача</string>
     <string name="create_your_postcard">ваша листівка</string>
-    <string name="create_capture_body">сфотографуйте лицьовий бік, перш ніж надіслати її</string>
+    <string name="create_capture_body">сфотографуйте лицьовий бік листівки</string>
     <string name="create_use_postcard">зняти й надіслати</string>
     <string name="create_this_one">цей</string>
     <string name="create_continue">далі</string>

@@ -281,6 +281,8 @@ fun CreateScreen(
                             previewMaxHeight = (maxHeight - 72.dp).coerceAtLeast(64.dp),
                             shutterLabel = stringResource(R.string.create_use_postcard),
                             showGuideInstruction = false,
+                            // The sender's scan gives the same live hints as the receiver's.
+                            liveGuidance = true,
                             )
                         }
                         if (dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardsFeature.enabled) {

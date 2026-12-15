@@ -1,7 +1,7 @@
 <resources>
     <string name="create_check_recipient">проверьте получателя</string>
     <string name="create_your_postcard">ваша открытка</string>
-    <string name="create_capture_body">сфотографируйте лицевую сторону, прежде чем отправить её</string>
+    <string name="create_capture_body">сфотографируйте лицевую сторону открытки</string>
     <string name="create_use_postcard">снять и отправить</string>
     <string name="create_this_one">этот</string>
     <string name="create_continue">дальше</string>

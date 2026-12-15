@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Internal/beta lab only: no payment, no order, no print vendor. -->
-    <string name="ordered_entry">немає листівки? зробити й надіслати поштою · ~$5 (тест)</string>
+    <string name="ordered_entry">немає листівки? надішлемо поштою · ~$5 (тест)</string>
     <string name="ordered_title">замовна листівка (тест)</string>
     <string name="ordered_tab_prompt">вигадати</string>
     <string name="ordered_tab_ready">готові</string>

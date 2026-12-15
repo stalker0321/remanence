@@ -1,7 +1,7 @@
 <resources>
     <string name="create_check_recipient">check the recipient</string>
     <string name="create_your_postcard">your postcard</string>
-    <string name="create_capture_body">take a photo of the picture side before you post it</string>
+    <string name="create_capture_body">photograph the picture side of the postcard</string>
     <string name="create_use_postcard">capture &amp; send</string>
     <string name="create_this_one">this one</string>
     <string name="create_continue">continue</string>

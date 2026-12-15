@@ -29,6 +29,32 @@ const ground = (y = 127) => line(`M2 ${y}H198M32 ${y + 6}H168`, 1.25)
 const river = (y = 118) =>
   line(`M3 ${y}H197M17 ${y + 6}H66M91 ${y + 6}H118M147 ${y + 6}H186M54 ${y + 12}H101M123 ${y + 12}H154M84 ${y + 18}H140`, 1.3)
 
+// ---- symmetry: draw half a figure, mirror the rest --------------------------------
+const ARITY = { M: 2, L: 2, H: 1, V: 1, Q: 4, T: 2, C: 6, S: 4, A: 7, Z: 0 }
+/** The path mirrored in the vertical x = c: absolute x goes to 2c - x, relative dx to -dx, arcs flip their sweep. */
+function mirror(d, c) {
+  const tokens = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? []
+  let out = '', cmd = 'M', i = 0
+  while (i < tokens.length) {
+    if (/^[a-zA-Z]$/.test(tokens[i])) {
+      cmd = tokens[i++]
+      out += cmd
+      if (cmd === 'Z' || cmd === 'z') continue
+    }
+    const up = cmd.toUpperCase(), abs = cmd === up
+    const a = tokens.slice(i, i + ARITY[up]).map(Number)
+    i += ARITY[up]
+    const fx = (x) => (abs ? 2 * c - x : -x)
+    const m = up === 'H' ? [fx(a[0])] : up === 'V' ? a
+      : up === 'A' ? [a[0], a[1], -a[2], a[3], 1 - a[4], fx(a[5]), a[6]]
+      : a.map((v, k) => (k % 2 === 0 ? fx(v) : v))
+    out += m.map(n).join(' ') + ' '
+  }
+  return out.trim()
+}
+/** A half figure and its mirror image in x = c. */
+const both = (d, c) => `${d}${mirror(d, c)}`
+
 // ---- shapes shared by the prints --------------------------------------------------
 /** A palm: a curved trunk from (x, y) to its crown at (x + lean, y - h), fronds drooping. */
 function palm(x, y, h, lean = 0, s = 1, color = ink) {
@@ -51,42 +77,74 @@ function oldCar(x, y, body, roof = white, s = 1) {
 }
 
 // New York • the Empire State and the Chrysler at dusk, the Brooklyn Bridge, a yellow cab on a brownstone street.
+/** The Empire State in elevation: [half-width, height] of the base, the setbacks, the shaft and the crown steps. */
+const ESB_STEPS = [[30, 10], [22, 22], [16, 28], [11.5, 76], [9, 81], [7, 85], [5.2, 88]]
+/** The right half of its outline standing on (c, y), scaled by sx, sy; mirror it for the whole. */
+function esbHalf(c, y, sx, sy) {
+  let d = ''
+  ESB_STEPS.forEach(([hw, h], i) => { const x = n(c + hw * sx); d += i ? `H${x}` : `M${x} ${y}`; d += `V${n(y - h * sy)}` })
+  return `${d}H${c}`
+}
+/** The whole outline closed along the street, for a fill. */
+function esbShape(c, y, sx, sy) {
+  const right = []
+  ESB_STEPS.forEach(([hw, h], i) => { const x = n(c + hw * sx); if (i) right.push([x, right[right.length - 1][1]]); right.push([x, i ? right[right.length - 1][1] : y], [x, n(y - h * sy)]) })
+  const pts = [...right, ...right.slice().reverse().map(([x, py]) => [n(2 * c - x), py])]
+  return `M${pts.map((p) => p.join(' ')).join('L')}Z`
+}
+/** The Chrysler's crown: arches on short legs, each tier springing from the curve of the one below. */
+function chryslerArches(y, r, k, leg, count) {
+  const arches = []
+  for (let i = 0; i < count; i++) {
+    arches.push([n(r), n(y), n(y - leg)])
+    const r2 = r - k
+    y = y - leg - Math.sqrt(r * r - r2 * r2)
+    r = r2
+  }
+  return arches
+}
+/** The arches as closed shapes about x = c. */
+const chryslerCrown = (c, arches) => arches.map(([r, y, s]) => `M${n(c - r)} ${y}V${s}A${r} ${r} 0 0 1 ${n(c + r)} ${s}V${y}Z`).join('')
+
 function empireState() {
-  const crown = repeat(5, (i) => {
-    const r = n(4.6 - i * 0.85), y = n(31 - i * 3.3)
-    return `M${n(60 - r)} ${y}V${n(y - r * 0.15)}a${r} ${r} 0 0 1 ${n(2 * r)} 0V${y}Z`
-  })
-  const sunburst = repeat(4, (i) => {
-    const r = n(4.6 - i * 0.85), y = n(31 - i * 3.3)
-    return [-0.62, 0, 0.62].map((k) => { const [px, py] = polar(60, y - 1, r * 0.62, -Math.PI / 2 + k); return `M${n(px - 0.55)} ${n(py + 0.9)}L${px} ${n(py - 0.6)}L${n(px + 0.55)} ${n(py + 0.9)}Z` }).join('')
-  })
+  const c = 38, g = 76, sx = 0.5, sy = 0.62
+  const top = (h) => n(g - h * sy)
+  const outline = both(esbHalf(c, g, sx, sy), c)
+  const arches = chryslerArches(31, 4.4, 0.8, 1.6, 5)
+  const crown = chryslerCrown(62, arches)
+  const sunburst = arches.slice(0, 4).map(([r, , y]) => [-0.6, 0, 0.6].map((k) => {
+    const [px, py] = polar(62, y, r * 0.6, -Math.PI / 2 + k)
+    return `M${n(px - 0.5)} ${n(py + 0.8)}L${px} ${n(py - 0.6)}L${n(px + 0.5)} ${n(py + 0.8)}Z`
+  }).join('')).join('')
   return flat(
-    skyPrint(17, 17, 9, 'M0 30H12M24 8H44M48 22H62'),
-    gulls(4, 6, 0.75),
+    skyPrint(14, 15, 8, 'M0 30H10M22 7H34M50 12H66M56 15H72'),
+    gulls(46, 22, 0.7),
     // midtown behind, in the evening haze
-    solid('M0 76V40H5V34H11V76ZM12 76V46H19V42H23V76ZM48 76V38H53V76ZM66 76V36H70V31H76V76Z', dusk),
-    pen('M2 42V74M7 38V74M14 50V74M50 42V74M68 40V74M73 35V74', sky, 0.6),
-    // the Empire State: mast, crown, shaft and setbacks
-    pen('M38 0V8.6', ink, 0.8),
-    solid('M36.8 8.4h2.4v5.6h-2.4Z', white),
-    solid('M35.6 14h4.8v3h-4.8ZM34.4 17h7.2v3h-7.2Z', sand),
-    solid('M32.6 20h10.8v26H32.6ZM28 46h20v10H28ZM24 56h28v20H24Z', sand),
-    solid('M40.6 20h2.8v26h-2.8ZM45 46h3v10h-3ZM48.6 56H52v20h-3.4Z', brick),
-    pen('M34.4 21.6V45M36.2 21.6V45M38 21.6V45M39.8 21.6V45M30 47.6V55M32.4 47.6V55M34.8 47.6V55M37.2 47.6V55M39.6 47.6V55M42 47.6V55', ink, 0.55),
-    pen('M32.6 20H43.4M28 46H48M24 56H52M34.4 17H41.6M35.6 14H40.4', ink, 0.8),
-    solid(windows(6, 26.4, 59, 3.8, 1.8, 3) + windows(6, 26.4, 65, 3.8, 1.8, 3) + windows(6, 26.4, 71, 3.8, 1.8, 3)),
-    // the Chrysler: stacked arches, their sunburst windows, the needle
-    solid('M55.4 76V31H64.6V76Z', white),
-    solid('M62 31h2.6v45H62Z', sky),
-    pen('M57.2 33V74M59.4 33V74M61.6 33V74', ink, 0.5),
+    solid('M0 76V40H5V34H11V76ZM11 76V48H19V76ZM55 76V44H58V76ZM67 76V36H71V30H76V76Z', dusk),
+    pen('M2.5 42V74M8 36V74M15 50V74M69 38V74M73.5 32V74', sky, 0.6),
+    // the Chrysler: its shaft, the arches stepping up and their sunburst windows, the needle
+    solid('M57.6 76V31H66.4V76Z', white),
+    pen('M57.6 76V31H66.4V76', ink, 0.6),
+    pen('M60 33V74M62 33V74M64 33V74', sky, 0.6),
     solid(crown, white),
-    pen(crown, ink, 0.6),
+    pen(crown, ink, 0.55),
     solid(sunburst),
-    pen('M60 18.4V5', ink, 0.9),
-    pen('M55 31H65', ink, 1),
+    pen(`M62 ${n(arches[4][2] - arches[4][0])}V5`, ink, 0.8),
+    pen('M56.6 31H67.4', ink, 1),
+    // the Empire State: the antenna, the mast and its cap, the crown's steps, the shaft
+    pen(`M${c} 0V${n(top(105.6) + 0.4)}`, ink, 0.8),
+    solid(both(`M${c} ${top(88)}H${n(c + 1.9)}L${n(c + 1.4)} ${top(102)}H${c}Z`, c), white),
+    solid(`M${n(c - 1.4)} ${top(102)}A1.4 1.4 0 0 1 ${n(c + 1.4)} ${top(102)}Z`, white),
+    pen(both(`M${c} ${top(88)}H${n(c + 1.9)}L${n(c + 1.4)} ${top(102)}A1.4 1.4 0 0 0 ${c} ${n(top(102) - 1.4)}`, c), ink, 0.6),
+    solid(esbShape(c, g, sx, sy), sand),
+    pen(outline, ink, 0.75),
+    pen(both([2.1, 4.2].map((k) => `M${n(c + k)} ${n(top(28) - 0.8)}V${n(top(76) + 0.8)}`).join(''), c) + `M${c} ${n(top(28) - 0.8)}V${n(top(76) + 0.8)}`, ink, 0.5),
+    pen(both(`M${n(c + 2.2)} ${n(top(76) - 0.6)}V${n(top(81) + 0.6)}`, c), ink, 0.45),
+    solid(both(windows(4, c + 1.4, 63.6, 2.5, 1.2, 1.8) + windows(4, c + 1.4, 66.6, 2.5, 1.2, 1.8) + windows(2, c + 1.4, 59.8, 2.5, 1.2, 1.6) + windows(4, c + 4, 71.6, 2.7, 1.3, 2.4), c)),
+    solid(box(c - 1.6, 71.2, 3.2, 4.8)),
     // the street at the foot of the towers, lit
-    solid('M0 76V60H8V56H20V76ZM54 76V62H76V76Z'),
-    solid(windows(3, 2, 63, 3.4, 1.4, 2) + windows(3, 10, 59, 3.4, 1.4, 2) + windows(3, 10, 66, 3.4, 1.4, 2) + windows(5, 57, 65, 3.6, 1.6, 2.2) + windows(5, 57, 71, 3.6, 1.6, 2.2), sun),
+    solid('M0 76V58H9V54H19V76ZM53 76V62H76V76Z'),
+    solid(windows(3, 1.6, 61, 3.4, 1.4, 2) + windows(3, 9.6, 57, 3.4, 1.4, 2) + windows(3, 9.6, 64, 3.4, 1.4, 2) + windows(3, 1.6, 68, 3.4, 1.4, 2) + windows(6, 55, 65, 3.6, 1.6, 2.2) + windows(6, 55, 71, 3.6, 1.6, 2.2), sun),
   )
 }
 
@@ -176,27 +234,51 @@ function yellowCab() {
 /** A point on the quadratic from p0 over c to p2 at t. */
 const quad = (p0, c, p2, t) => [0, 1].map((k) => n((1 - t) * (1 - t) * p0[k] + 2 * t * (1 - t) * c[k] + t * t * p2[k]))
 
-function brooklynPlate() {
-  const near = [72, 18], far = [182, 48], sag = [128, 106]
-  const hangers = repeat(13, (i) => { const [x, y] = quad(near, sag, far, (i + 1) / 14); return `M${x} ${y}V74` })
-  const back = repeat(4, (i) => { const [x, y] = quad([32, 18], [16, 60], [2, 70], (i + 1) / 5); return `M${x} ${y}V74` })
-  const stays = repeat(6, (i) => `M74 20L${88 + i * 14} 74`) + repeat(3, (i) => `M30 20L${n(24 - i * 8)} 74`)
+// ---- the plate: the Empire State and Midtown -------------------------------------
+/** A rooftop water tank on its legs, standing on y. */
+const tank = (x, y) => `M${x - 4} ${y}V${y - 3}M${x + 4} ${y}V${y - 3}M${x - 5} ${y - 3}H${x + 5}` + rect(x - 4, y - 10, 8, 7) + `M${x - 4.6} ${y - 10}L${x} ${y - 14}L${x + 4.6} ${y - 10}`
+
+function empirePlate() {
+  const c = 100, g = 122
+  const at = (h) => g - h
+  const piers = (hw, y0, y1, pitch = 3.8) => {
+    let d = `M${c} ${y0}V${y1}`
+    for (let k = pitch; k < hw - 1.5; k += pitch) d += both(`M${n(c + k)} ${y0}V${y1}`, c)
+    return d
+  }
+  // the Chrysler, farther off to the right
+  const cc = 160
+  const arches = chryslerArches(60, 8, 1.5, 3, 5)
+  const last = arches[arches.length - 1]
+  const needleFoot = n(last[2] - last[0])
   return [
-    // the far tower, small across the river
-    line('M174 104V48H190V104M172 48V45H192V48', 1.5),
-    line(pointed(176.5, 74, 4.6, 18) + pointed(182.9, 74, 4.6, 18), 1.15),
-    // the deck through both towers, its stays and hangers
-    line('M2 76H32M72 76H174M190 76H198M2 80H32M72 80H174M190 80H198', 1.75),
-    line('M37 76H49M55 76H67', 1.3),
-    line(hangers + back, 1),
-    line(stays, 0.9),
-    line(`M${near.join(' ')}Q${sag.join(' ')} ${far.join(' ')}M32 18Q16 60 2 70`, 1.75),
-    // the near tower: cornice, the two pointed arches, the pier in the river
-    line('M32 118V22H72V118M30 22V16H74V22'),
-    line(pointed(37, 76, 12, 44) + pointed(55, 76, 12, 44), 1.6),
-    line('M32 30H72M32 96H72M52 22V32' + pointed(41, 108, 4, 6) + pointed(59, 108, 4, 6), 1.2),
-    line('M28 118V124H76V118', 1.4),
-    line('M3 122H24M82 122H197M92 128H140M150 128H186M8 128H22M100 134H160', 1.3),
+    // the Empire State: the stepped outline, the mast and its cap, the antenna
+    line(both(esbHalf(c, g, 1, 1), c)),
+    line(both(`M${c + 3.6} ${at(88)}L${c + 2.6} ${at(102)}A2.6 2.6 0 0 0 ${c} ${at(104.6)}`, c), 1.5),
+    line(`M${c} ${at(104.6)}V2`, 1.3),
+    line(both(`M${c + 1.2} ${at(89)}L${c + 0.9} ${at(101)}`, c) + `M${c - 3.1} ${at(95)}H${c + 3.1}`, 1),
+    // the piers running up the shaft and the crown, the setbacks' window rows
+    line(piers(11.5, at(29), at(75)), 1),
+    line(piers(9, at(77), at(80), 3) + piers(7, at(82), at(84), 3), 0.9),
+    line(both(panes(4, c + 4.4, at(20), 4.4, 2, 3.4) + panes(4, c + 4.4, at(15), 4.4, 2, 3.4) + panes(2, c + 4.4, at(26.4), 4.6, 2, 3), c), 0.9),
+    // the base and its entrance
+    line(rect(c - 4.5, at(8), 9, 8) + both(panes(3, c + 9, at(7.6), 6.4, 3, 5), c), 1),
+    // the Chrysler: the setbacks, the shaft, the arches stepping up with their windows, the needle
+    line(both(`M${cc + 15} ${g}V96H${cc + 10.5}V88H${cc + 7.5}V${arches[0][1]}`, cc), 1.5),
+    line(`M${cc - 9} ${arches[0][1]}H${cc + 9}` + chryslerCrown(cc, arches), 1.25),
+    line(both(`M${cc + 1.4} ${needleFoot}L${cc} 34`, cc) + `M${cc} 34V30`, 1.1),
+    line(arches.slice(0, 4).map(([r, , y]) => [-0.62, 0, 0.62].map((k) => {
+      const [px, py] = polar(cc, y + 0.6, r * 0.58, -Math.PI / 2 + k)
+      return `M${n(px - 0.9)} ${n(py + 1.2)}L${px} ${n(py - 0.9)}L${n(px + 0.9)} ${n(py + 1.2)}`
+    }).join('')).join(''), 0.9),
+    line(`M${cc} 63V87` + both(`M${cc + 3.6} 63V87`, cc) + panes(4, cc - 12, 100, 6.4, 2.6, 4) + panes(4, cc - 12, 108, 6.4, 2.6, 4), 0.95),
+    // Midtown round their feet: blocks, a water tank, a stepped tower
+    line('M8 122V94H30V122M30 122V70H62V122', 1.5),
+    line(tank(46, 70), 1.2),
+    line(panes(3, 13, 100, 6, 2.6, 5) + panes(3, 13, 110, 6, 2.6, 5) + panes(4, 35, 78, 7, 3, 6) + panes(4, 35, 92, 7, 3, 6) + panes(4, 35, 106, 7, 3, 6), 1),
+    line('M130 122V100H145M175 122V90H196V122', 1.5),
+    line(tank(186, 90) + panes(3, 178.5, 96, 6, 2.6, 5) + panes(3, 178.5, 108, 6, 2.6, 5) + panes(2, 133, 106, 6, 2.6, 5), 1),
+    ground(g),
   ]
 }
 
@@ -432,13 +514,6 @@ function sunsetBlvd() {
       const s = n(0.32 + 0.68 * (h / 60))
       return [...palm(x, y, h, 1.2 * s, s), ...palm(76 - x, y, h, -1.2 * s, s)]
     }),
-    // a convertible heading up the boulevard
-    ...place(38, 72, flat(
-      solid('M-13 -1.4V-4.6Q-13 -6.4 -10.4 -6.6L-3 -7.2L1 -9.2H3.4L6.6 -7.2L12.6 -6.6Q15 -6.2 15 -4V-1.4Z', brick),
-      pen('M0.6 -9.2 3 -7M-12 -4.4H14', white, 0.7),
-      disc(-7.6, -1.2, 2.2, ink), disc(9.4, -1.2, 2.2, ink), disc(-7.6, -1.2, 0.8, sand), disc(9.4, -1.2, 0.8, sand),
-      disc(-1.4, -8.6, 1.3, ink), disc(4.6, -8.6, 1.3, ink),
-    ), 0.9),
   )
 }
 
@@ -460,18 +535,18 @@ function griffithPlate() {
     line('M40 104V66H160V104'),
     line('M84 104V72H116V104M82 72H118', 1.6),
     line(rect(92, 84, 16, 20) + 'M100 84V104', 1.3),
-    line(openings(3, 46, 100, 11, 6, 22) + openings(3, 125, 100, 11, 6, 22), 1.2),
+    line(both(openings(3, 46, 100, 11, 6, 22), 100), 1.2),
     ...turret(26),
     ...turret(174),
     // the terrace walls, the drive and the hillside below
     line('M2 104H198M8 110H192', 1.4),
     line('M16 110V116M60 110V116M140 110V116M184 110V116', 1.2),
-    line('M2 122Q60 114 100 118Q140 122 198 114', 1.3),
+    line('M2 120Q100 110 198 120', 1.3),
     line('M30 130H86M110 130H170', 1.2),
   ]
 }
 
-// Chicago • the Willis Tower over the lake, the 'L' on its iron trestle, the Wrigley Building on the river.
+// Chicago • the Willis Tower over the lake, the old Water Tower on Michigan Avenue, the Wrigley Building on the river.
 function willis() {
   const tube = 'M24 76V31H31V11H38V23H45V76Z'
   return flat(
@@ -481,7 +556,7 @@ function willis() {
     solid('M0 60V36H6V30H11V60ZM12 60V42H20V60ZM46 60V28H52V24H55V60ZM70 60V34H76V60Z', dusk),
     pen('M3 38V58M8 33V58M48 30V58M72 37V58', sky, 0.6),
     // the Willis: three tubes stepping up, two masts, its black bands
-    pen('M33 11V1M36 11V3', ink, 0.9),
+    pen('M33 11V2M36 11V2', ink, 0.9),
     solid(tube),
     pen('M26 33V74M28.6 33V74M33.2 13V74M35.8 13V74M40.4 25V74M43 25V74', dusk, 0.5),
     pen('M24 34H45M24 48H45M31 20H38M38 26H45', sky, 0.9),
@@ -507,39 +582,46 @@ function willis() {
   )
 }
 
-function theL() {
-  const car = (x) => flat(
-    solid(`M${x} 39V29.6Q${x} 27.4 ${x + 2.4} 27.4H${x + 29.6}Q${x + 32} 27.4 ${x + 32} 29.6V39Z`, white),
-    solid(box(x, 35, 32, 2), accent),
-    solid(windows(5, x + 3, 29.6, 5.6, 3.6, 3.6), sky),
-    pen(windows(5, x + 3, 29.6, 5.6, 3.6, 3.6), ink, 0.5),
-    pen(`M${x + 1.6} 29.4V38M${x + 30.4} 29.4V38`, ink, 0.6),
-    disc(x + 6, 40, 1.3, ink), disc(x + 26, 40, 1.3, ink),
-  )
+function waterTower() {
+  const c = 38
+  // half the stone: a corner turret, the castellated base, the central shaft's buttress and its pinnacle, the belvedere
+  const turret = `M53 66V40H61V66Z`
+  const merlons = `M53 40V37.4H55V40ZM56 40V37.4H58V40ZM59 40V37.4H61V40Z`
+  const base = `M${c} 66V47H55V66Z`
+  const baseMerlons = repeat(4, (i) => box(39.2 + i * 3.6, 44.6, 1.8, 2.4))
+  const shaft = `M${c} 47V22H46V47Z`
+  const buttress = `M44.6 47V24H46.4V47Z`
+  const pinnacle = `M44.4 24L45.5 18.6L46.6 24Z`
+  const belvedere = `M${c} 22V13.6H43.4V22Z`
+  const belMerlons = `M41.4 13.6V11.8H43.4V13.6Z`
   return flat(
-    skyPrint(14, 11, 7, 'M24 6H44M30 9H52M60 14H76'),
-    // the brick and terracotta of the Loop
-    solid('M0 64V14H24V64Z', brick),
-    solid('M24 64V8H52V64Z', sand),
-    solid('M52 64V18H76V64Z', brick),
-    solid('M-1 12H25V15H-1ZM23 6H53V9H23ZM51 16H77V19H51Z'),
-    solid(windows(4, 2.4, 18, 5.6, 3, 5) + windows(5, 26.6, 12, 5.2, 2.8, 5) + windows(4, 54.4, 22, 5.6, 3, 5)),
-    solid(windows(4, 2.4, 46, 5.6, 3, 5) + windows(5, 26.6, 46, 5.2, 2.8, 5) + windows(4, 54.4, 46, 5.6, 3, 5)),
-    // the train, two cars rounding the Loop
-    car(-14),
-    car(20),
-    car(54),
-    // the trestle: deck, girders and the columns down to the street
-    solid('M0 40H76V44H0Z'),
-    pen(repeat(19, (i) => `M${i * 4} 44l2 5 2-5`), ink, 0.7),
-    pen('M0 49H76', ink, 1),
-    pen('M12 49V76M40 49V76M68 49V76', ink, 2.2),
-    pen('M12 52 18 49M12 52 6 49M40 52 46 49M40 52 34 49M68 52 74 49M68 52 62 49', ink, 0.9),
-    // the street in the trestle's shade
-    solid('M0 64H76V76H0Z', dusk),
-    pen('M0 66H76', ink, 0.9),
-    pen('M2 70h8m6 0h8m6 0h8m6 0h8m6 0h8', white, 0.8),
-    pen('M18 41.2H76M0 41.2H8', sun, 0.5),
+    skyPrint(64, 13, 7, 'M0 8H16M4 11H22M50 26H66'),
+    gulls(8, 20, 0.7),
+    // the Magnificent Mile's towers behind
+    solid('M0 66V30H8V24H14V66ZM14 66V36H22V66ZM56 66V28H62V20H68V66ZM68 66V34H76V66Z', dusk),
+    pen('M3 32V64M10 27V64M17 39V64M58 31V64M64 23V64M71 37V64', sky, 0.6),
+    // the old Water Tower in yellow limestone: turrets, base, shaft, belvedere and cupola
+    solid(both(base + baseMerlons + shaft + belvedere + belMerlons, c), sand),
+    solid(both(turret + merlons, c), white),
+    solid(both(buttress + pinnacle, c), white),
+    pen(both(`M${c} 47H55V66M${c} 22H46V47M${c} 13.6H43.4V22` + turret + 'M44.6 47V24M44.4 24L45.5 18.6L46.6 24', c), ink, 0.7),
+    pen(both('M53 47H61M53 56H61', c), ink, 0.6),
+    // the cupola and its finial
+    solid(`M${c - 3.6} 11.8Q${c - 3.6} 7.6 ${c} 7Q${c + 3.6} 7.6 ${c + 3.6} 11.8Z`, sand),
+    pen(`M${c - 3.6} 11.8Q${c - 3.6} 7.6 ${c} 7Q${c + 3.6} 7.6 ${c + 3.6} 11.8ZM${c} 7V2.6`, ink, 0.7),
+    solid(both(`M${c} 11.8H43.4V13.6H${c}Z`, c), white),
+    pen(`M${c - 5.4} 11.8H${c + 5.4}`, ink, 0.6),
+    // its windows: lancets up the shaft and the belvedere, the doorway, the turrets' slits
+    solid(lancet(c - 1.6, 44, 3.2, 12) + lancet(c - 1.4, 29.6, 2.8, 5.6) + both(lancet(40.2, 20.4, 1.8, 4.4) + lancet(48.2, 60, 2.4, 6), c)),
+    solid(both('M54.8 50.4h1.4v4h-1.4ZM58 50.4h1.4v4H58ZM56.4 42.4h1.4v3.4h-1.4Z', c)),
+    solid(lancet(c - 3.4, 66, 6.8, 10), accent),
+    pen(`M${c} 57.4V66`, sand, 0.6),
+    // the plaza on Michigan Avenue, its lamps
+    solid('M0 66H76V76H0Z', dusk),
+    pen('M0 67H76', ink, 1),
+    pen('M4 71H30M46 71H72M14 74H62', sand, 0.9),
+    pen(both('M71 66V56', c), ink, 1),
+    ...[5, 71].map((x) => disc(x, 55, 1.4, sun)),
   )
 }
 
@@ -594,7 +676,7 @@ function willisPlate() {
     line('M96 44V112M114 30V112', 1.2),
     line('M76 56H130M76 59H130M76 84H130M76 87H130M96 24H114M96 27H114M114 40H130', 1.1),
     line(repeat(4, (i) => `M${81 + i * 4} 60V83M${81 + i * 4} 88V111`) + repeat(4, (i) => `M${99 + i * 4} 28V55M${99 + i * 4} 60V83M${99 + i * 4} 88V111`) + repeat(3, (i) => `M${118 + i * 4} 41V55M${118 + i * 4} 60V83M${118 + i * 4} 88V111`), 0.8),
-    line('M101 14V2M109 14V5', 1.4),
+    line('M101 14V3M109 14V3', 1.4),
     // the Loop round its feet
     block(40, 70, 70),
     line(panes(4, 45, 76, 6.4, 3, 6) + panes(4, 45, 90, 6.4, 3, 6), 1),
@@ -610,75 +692,88 @@ function willisPlate() {
   ]
 }
 
-// Toronto • the CN Tower from the islands, a red streetcar on Queen Street, the Gooderham Building.
+// Toronto • the CN Tower over the harbour, City Hall over Nathan Phillips Square, the Gooderham Building.
+/**
+ * The CN Tower's right half in the plate's pixels (axis x 100, foot y 114), scaled by s onto (c, g):
+ * the shaft flaring to its foot, the main pod, the upper shaft, the SkyPod, the antenna to its tip.
+ */
+function cnHalf(c, g, s) {
+  const x = (v) => n(c + (v - 100) * s), y = (v) => n(g - (114 - v) * s)
+  return `M${x(111)} ${y(114)}Q${x(105)} ${y(86)} ${x(104.2)} ${y(53)}L${x(116)} ${y(46)}L${x(117.2)} ${y(42.5)}L${x(116)} ${y(39.5)}L${x(103.2)} ${y(36)}` +
+    `V${y(26)}L${x(106)} ${y(25)}V${y(21.6)}L${x(103.2)} ${y(20.8)}V${y(19.6)}H${x(101.3)}L${c} ${y(2.4)}`
+}
+/** Closes a right half that climbs from its foot to the axis, a hair past the axis so the two fills meet without a seam. */
+const halfFill = (half, c, g) => `${half}H${n(c - 0.3)}V${g}Z`
+
 function cnTower() {
+  const c = 38, g = 57, s = 0.5
+  const x = (v) => n(c + (v - 100) * s), y = (v) => n(g - (114 - v) * s)
+  const half = cnHalf(c, g, s)
   return flat(
-    skyPrint(17, 15, 8, 'M0 26H12M50 8H74M58 11H76'),
-    gulls(58, 18, 0.7),
-    // the skyline along the harbour
-    solid('M0 56V40H6V34H12V56ZM50 56V30H55V24H60V56ZM62 56V36H68V32H76V56Z', dusk),
-    pen('M3 42V54M9 36V54M52 32V54M57 26V54M65 38V54M71 34V54', sky, 0.6),
-    solid('M14 56V44Q14 38 24 38Q34 38 34 44V56Z', white),
-    pen('M14 44Q14 38 24 38Q34 38 34 44M18 40.6V56M24 38V56M30 40.6V56', ink, 0.7),
-    // the tower: antenna, the SkyPod, the pod and its shaft
-    pen('M42 0V16', ink, 0.9),
-    pen('M42 16V11', ink, 1.8),
-    solid('M40 21.6V16.4H44V21.6Z', sand),
-    solid('M39.2 18.2h5.6v1.8h-5.6Z'),
-    solid('M39.6 58 40.6 21.6H43.4L44.4 58Z', sand),
-    solid('M42.4 21.6H43.4L44.4 58H43Z', white),
-    solid('M33.6 35.6Q33.6 30.6 42 29.6Q50.4 30.6 50.4 35.6L47 39H37Z', white),
-    solid('M34 33.4H50V35.8H34Z'),
-    pen('M33.6 35.6Q33.6 30.6 42 29.6Q50.4 30.6 50.4 35.6L47 39H37Z', ink, 0.8),
-    solid('M35.4 58 39.8 45V58ZM48.6 58 44.2 45V58Z', sand),
-    pen('M39.6 58 40.6 21.6H43.4L44.4 58M35.4 58 39.8 45M48.6 58 44.2 45M40 16.4H44V21.6H40Z', ink, 0.7),
-    // the harbour, a ferry and the island's willows in front
-    water(56),
-    solid('M0 56H76V57.6H0Z'),
-    solid('M40 64H62L59 67.6H43Z'),
-    solid('M44 64V61.4H58L60 64Z', white),
-    solid(windows(4, 46, 62.2, 3.4, 2, 1.4)),
-    pen('M48 61.4V58.6', ink, 0.9),
-    pen('M26 61H36M28 64H38M64 60H74M48 72H66', sun, 1.1),
-    solid('M13 68V58L21 68Z', white),
-    solid('M10 69H24L22.4 71.4H11.6Z'),
-    pen('M13 57V69', ink, 0.8),
+    skyPrint(14, 15, 8, 'M0 30H12M50 8H74M56 11H76'),
+    gulls(52, 17, 0.7),
+    // the skyline along the harbour: the stadium's dome on the left, the towers of the core on the right
+    solid('M0 57V44H5V40H9V57ZM46 57V34H51V28H56V57ZM56 57V22H62V57ZM62 57V36H68V31H76V57Z', dusk),
+    pen('M2.5 46V55M7 42V55M48.5 36V55M53.5 30V55M59 24V55M65 38V55M71 33V55', sky, 0.6),
+    solid('M10 57V50Q10 43 20 43Q30 43 30 50V57Z', white),
+    pen('M10 50Q10 43 20 43Q30 43 30 50V57M10 57V50M14.6 44.4Q14 50 14 57M20 43V57M25.4 44.4Q26 50 26 57M10 50H30', ink, 0.6),
+    // the tower: concrete, the dark glass of the pod and the SkyPod, the elevators up the shaft
+    solid(both(halfFill(half, c, g), c), sand),
+    solid(`M${x(84)} ${y(46)}H${x(116)}L${x(117.2)} ${y(42.5)}L${x(116)} ${y(39.5)}H${x(84)}L${x(82.8)} ${y(42.5)}Z`),
+    pen(`M${x(82.8)} ${y(42.5)}H${x(117.2)}`, sun, 0.7),
+    solid(`M${x(94)} ${y(25)}H${x(106)}V${y(21.6)}H${x(94)}Z`),
+    pen(`M${c} ${y(110)}V${y(54)}`, white, 0.7),
+    pen(both(half, c), ink, 0.7),
+    // the harbour and the tower's light on it
+    water(57),
+    solid('M0 57H76V58.4H0Z'),
+    pen('M33 61H43M35 64.4H41M36.4 67.6H39.6M10 62H22M54 63H68M20 71H30M48 70H60', sun, 1.1),
   )
 }
 
-function streetcar() {
-  const front = (x, top, wall) => flat(
-    solid(box(x, top, 15, 68 - top), wall),
-    solid(box(x - 0.6, top - 1.6, 16.2, 2)),
-    solid(arch(x + 2.4, top + 11, 3.6, 8) + arch(x + 9, top + 11, 3.6, 8), sky),
-    pen(`M${x + 2} ${top + 11.6}H${x + 6.4}M${x + 8.6} ${top + 11.6}H${x + 13}`, white, 0.9),
-    solid(box(x + 1.6, top + 14.6, 11.8, 2.4), sand),
-    solid(box(x + 1.6, 52, 11.8, 14), sun),
-    pen(`M${x + 7.5} 52V66M${x + 1.6} 52H${x + 13.4}`, ink, 0.7),
-  )
+function cityHall() {
+  // a curved tower: its ribbed concrete back on the outside, the curtain wall of the concave face within
+  const tower = (x0, x1, top, outerLeft) => {
+    const glass0 = outerLeft ? x0 + 6 : x0, glass1 = outerLeft ? x1 : x1 - 6
+    const rib0 = outerLeft ? x0 : x1 - 6
+    const sag = outerLeft ? 1.4 : -1.4
+    return flat(
+      solid(box(x0, top, x1 - x0, 52 - top), white),
+      solid(box(glass0, top + 1.6, glass1 - glass0, 50.4 - top), accent),
+      pen(repeat(Math.floor((50 - top) / 3), (i) => { const yy = n(top + 4 + i * 3); return `M${glass0} ${yy}Q${n((glass0 + glass1) / 2 - sag)} ${n(yy + 1.1)} ${glass1} ${yy}` }), sky, 0.5),
+      pen(`M${n(rib0 + 1.5)} ${top + 1}V52M${n(rib0 + 3)} ${top + 1}V52M${n(rib0 + 4.5)} ${top + 1}V52`, dusk, 0.6),
+      pen(`M${x0} 52V${top}H${x1}V52`, ink, 0.7),
+    )
+  }
   return flat(
-    skyPrint(64, 11, 7, 'M0 6H22M6 9H28M40 16H52'),
-    // Victorian shopfronts along Queen Street
-    front(0, 22, brick), front(15, 24, sand), front(30, 21, brick), front(45, 16, white), front(60, 23, brick),
-    // the overhead wire, the trolley pole reaching up to it
-    pen('M0 32H76', ink, 0.6),
-    pen('M50 43 60 32.4', ink, 1),
-    disc(60, 32.4, 0.9, ink),
-    // the red streetcar
-    solid('M6 66V47Q6 43 10 43H62Q68 43 70 49V66Z', brick),
-    solid('M8 41.6H58V43H8Z'),
-    solid('M6 54H70V57H6Z', white),
-    solid(windows(6, 9, 45.6, 8, 6, 6.4) + 'M58 45.6H63Q66.6 45.6 67.8 49.4V52H58Z', sky),
-    pen(windows(6, 9, 45.6, 8, 6, 6.4), ink, 0.6),
-    solid('M6 62H70V66H6Z'),
-    solid('M40 66V57.6H46V66Z', sand),
-    pen('M43 57.6V66', ink, 0.6),
-    disc(68, 60, 1.2, sun),
-    disc(18, 67, 2.6, ink), disc(56, 67, 2.6, ink),
-    // the street and its rails
-    solid('M0 68H76V76H0Z', dusk),
-    pen('M0 69H76', ink, 1.4),
-    pen('M0 72H76M0 74.6H76', sand, 0.6),
+    skyPrint(62, 12, 7, 'M0 8H18M4 11H24M30 6H44'),
+    gulls(30, 14, 0.7),
+    // the two towers of unequal height, curving round the council chamber
+    tower(4, 28, 24, true),
+    tower(48, 72, 11, false),
+    // the saucer of the council chamber on its stem
+    solid('M38 48.6V53', ink),
+    pen('M38 47V53', ink, 1.6),
+    solid('M25 47Q31 39.4 38 39.4Q45 39.4 51 47Q45 49 38 49Q31 49 25 47Z', white),
+    pen('M25 47Q31 39.4 38 39.4Q45 39.4 51 47Q45 49 38 49Q31 49 25 47Z', ink, 0.7),
+    pen('M28.4 45.6Q38 43.6 47.6 45.6', sand, 0.7),
+    // the podium
+    solid('M0 52H76V57H0Z', white),
+    pen('M0 52H76M0 57H76', ink, 0.8),
+    solid(windows(12, 1.4, 53.6, 6.4, 3.6, 2)),
+    // the square: the pool frozen for skating under its three arches
+    solid('M0 57H76V76H0Z', sand),
+    solid('M6 64H70V72H6Z', white),
+    pen('M6 64H70V72H6Z', dusk, 0.7),
+    pen('M10 60H66', white, 2),
+    pen('M10 60H66M10 60V72M28.7 60V72M47.3 60V72M66 60V72', ink, 0.9),
+    pen('M10 70.6Q19.35 61.6 28.7 70.6Q38 61.6 47.3 70.6Q56.65 61.6 66 70.6', ink, 0.9),
+    // skaters
+    ...[[17, 0], [36.4, 1], [56, 0]].map(([x, k]) => flat(
+      disc(x, 65.6, 0.8, ink),
+      pen(`M${x} 66.4V69M${x} 67.2L${k ? x + 1.6 : x - 1.6} 68.2M${x} 69L${n(x - 1.1)} 71M${x} 69L${n(x + 1.1)} 71`, ink, 0.6),
+    )),
+    pen('M2 74H20M30 74H46M56 74H74', white, 0.8),
   )
 }
 
@@ -713,24 +808,24 @@ function gooderham() {
 
 // ---- the plate: the CN Tower ---------------------------------------------------------
 function cnPlate() {
+  const c = 100
   return [
-    // the tower: antenna, SkyPod, the main pod and the tapering shaft on its three legs
-    line('M120 3V22', 1.4),
-    line('M116 30V22H124V30M115 26H125', 1.5),
-    line('M117 50V30H123V50'),
-    line('M102 58Q102 48 120 46Q138 48 138 58L131 64H109Z'),
-    line('M104 54H136M106 58H134', 1.15),
-    line('M115 64 113 112M125 64 127 112'),
-    line('M113 112 102 112 113 92M127 112 138 112 127 92', 1.5),
-    line('M116 78H124M115.6 96H124.4', 1.1),
-    // the dome of the stadium beside it
-    line('M38 112V96Q38 78 70 78Q102 78 102 96V112'),
-    line('M48 83Q46 94 46 112M60 79Q58 94 58 112M80 79Q82 94 82 112M92 83Q94 94 94 112M38 96H102', 1.1),
-    // the towers along the waterfront
-    line('M146 112V62H162V112M166 112V74H184V112M10 112V82H30V112', 1.5),
-    line(panes(2, 150, 68, 7, 3, 6) + panes(2, 150, 82, 7, 3, 6) + panes(2, 150, 96, 7, 3, 6) + panes(3, 169, 80, 5, 2.4, 5) + panes(3, 169, 94, 5, 2.4, 5) + panes(3, 14, 88, 5.6, 2.6, 5) + panes(3, 14, 100, 5.6, 2.6, 5), 1),
-    line('M188 112V90H198M2 112H198', 1.5),
-    river(118),
+    // the tower: shaft, main pod, upper shaft, SkyPod, antenna; the pod's bands, the elevators, the antenna's joints
+    line(both(cnHalf(c, 114, 1), c)),
+    line('M84 46H116M84 39.5H116', 1.2),
+    line('M82.8 42.5H117.2M94 25H106M94 21.6H106', 1),
+    line('M100 110V55', 1),
+    line(both('M100.9 14H101.6M100.5 8H101.1', c), 1),
+    // the stadium's dome at its foot
+    line('M30 114V99Q30 82 57 82Q84 82 84 99V114'),
+    line('M30 99H84' + both('M66 83.5Q68.6 90 68.6 99M75.6 87.5Q78 92 78 99', 57) + 'M57 82V99', 1.15),
+    line(panes(5, 37, 104, 9, 4, 6), 1),
+    // the towers of the core along the waterfront, and low blocks to the west
+    line('M4 114V92H24V114M124 114V64H140V114M140 114V50H158V114M158 114V72H176V114M176 114V86H196V114', 1.5),
+    line(panes(3, 7.4, 97, 5.6, 2.6, 5) + panes(3, 7.4, 106, 5.6, 2.6, 5), 1),
+    line(repeat(3, (i) => `M${128 + i * 4} 68V112`) + repeat(4, (i) => `M${143 + i * 4} 54V112`) + repeat(3, (i) => `M${162 + i * 5} 76V112`) + panes(3, 179.4, 91, 5.6, 2.6, 5) + panes(3, 179.4, 101, 5.6, 2.6, 5), 0.95),
+    line('M2 114H198', 1.5),
+    river(120),
   ]
 }
 
@@ -1388,7 +1483,7 @@ export const world09 = [
     latin: 'NEW YORK',
     nation: 'USA',
     value: '$1.70',
-    engraving: { width: 200, height: 140, layers: brooklynPlate() },
+    engraving: { width: 200, height: 140, layers: empirePlate() },
     stamps: [
       stamp('EMPIRE STATE', names('Empire State and Chrysler', 'Эмпайр-стейт-билдинг и Крайслер-билдинг', 'Емпайр-стейт-білдінг і Крайслер-білдінг'), empireState()),
       stamp('BROOKLYN BRIDGE', names('Brooklyn Bridge', 'Бруклинский мост', 'Бруклінський міст'), brooklyn()),
@@ -1433,7 +1528,7 @@ export const world09 = [
     engraving: { width: 200, height: 140, layers: willisPlate() },
     stamps: [
       stamp('WILLIS TOWER', names('Willis Tower over the lake', 'Уиллис-тауэр над озером', 'Вілліс-тауер над озером'), willis()),
-      stamp('THE L', names('The ‘L’ in the Loop', 'Надземка в Лупе', 'Надземка в Лупі'), theL()),
+      stamp('WATER TOWER', names('The old Water Tower on Michigan Avenue', 'Старая водонапорная башня на Мичиган-авеню', 'Стара водонапірна вежа на Мічиган-авеню'), waterTower()),
       stamp('RIVERWALK', names('Wrigley Building and Marina City on the river', 'Ригли-билдинг и Марина-Сити над рекой', 'Ріглі-білдінг і Марина-Сіті над річкою'), riverwalk()),
     ],
   },
@@ -1446,8 +1541,8 @@ export const world09 = [
     value: '$3.25',
     engraving: { width: 200, height: 140, layers: cnPlate() },
     stamps: [
-      stamp('CN TOWER', names('CN Tower from the islands', 'Си-Эн Тауэр с островов', 'Сі-Ен Тауер з островів'), cnTower()),
-      stamp('STREETCAR', names('A red streetcar on Queen Street', 'Красный трамвай на Куин-стрит', 'Червоний трамвай на Квін-стріт'), streetcar()),
+      stamp('CN TOWER', names('CN Tower over the harbour', 'Си-Эн Тауэр над гаванью', 'Сі-Ен Тауер над гаванню'), cnTower()),
+      stamp('CITY HALL', names('City Hall and Nathan Phillips Square', 'Ратуша и площадь Натана Филлипса', 'Ратуша і площа Натана Філліпса'), cityHall()),
       stamp('FLATIRON', names('The Gooderham Building', 'Здание Гудерхэм', 'Будівля Ґудергем'), gooderham()),
     ],
   },

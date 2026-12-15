@@ -1123,7 +1123,7 @@ function violettes() {
   )
 }
 
-// ---- Montpellier • the Opéra Comédie and the Three Graces, the Peyrou at sundown, the swallow tram
+// ---- Montpellier • the Opéra Comédie and the Three Graces, the Peyrou at sundown, the porch of Saint-Pierre
 
 function comedie() {
   return flat(
@@ -1142,7 +1142,7 @@ function comedie() {
     solid(repeat(5, (i) => arch(n(16.2 + i * 9.4), 56, 5.8, 12))),
     pen('M12 44H64', white, 0.9),
     // the plane trees of the square
-    solid(circle(4, 34, 7) + circle(10, 40, 6) + circle(70, 36, 7) + circle(66, 42, 5) + box(0, 40, 14, 16) + box(62, 40, 14, 16), accent),
+    solid(circle(4, 34, 7) + circle(10, 40, 6) + circle(72, 34, 7) + circle(66, 40, 6) + box(0, 40, 14, 16) + box(62, 40, 14, 16), accent),
     pen('M5 44V58M71 44V58', ink, 1.4),
     // the square and the Three Graces on their fountain
     solid('M0 56H76V76H0Z', white),
@@ -1192,33 +1192,47 @@ function peyrou() {
   )
 }
 
-/** A swallow in flight, its forked tail behind. */
-const swallow = (x, y, s = 1, color = white) => place(x, y, solid('M0 0Q3 -2 6 0.4L10.4 -2.6 8.4 1.2 11 3.4 7.2 2.2Q3 3.4 0 0ZM4 0.6 2.6 -3 6 0.4Z', color), s)
-
-function tramway() {
+function saintPierre() {
+  // a square tower of the old abbey church, x its left edge: pale stone, the shaded side, crenels and arrow slits
+  const tower = (x) => flat(
+    solid(box(x, 22, 14, 44), white),
+    solid(box(x + 10, 22, 4, 44), dusk),
+    solid(battlement(x - 0.6, x + 14.6, 22, 4, 2.4) + `V24H${n(x - 0.6)}Z`),
+    solid(box(x + 5.8, 28, 2.4, 6) + box(x + 5.8, 42, 2.4, 6)),
+  )
+  // one of the porch's two round pillars, x its axis, under its tall stone cone
+  const pillar = (x) => flat(
+    solid(box(x - 5.5, 38, 11, 28), sand),
+    solid(box(x + 2, 38, 3.5, 28), brick),
+    pen(`M${x - 5.5} 38V66M${x + 5.5} 38V66M${x - 5.5} 52H${x + 5.5}`, ink, 0.7),
+    solid(`M${n(x - 6.2)} 38.6L${x} 8L${n(x + 6.2)} 38.6Z`, sand),
+    solid(`M${x} 8L${n(x + 6.2)} 38.6H${x + 2}Z`, brick),
+    pen(`M${n(x - 6.2)} 38.6L${x} 8L${n(x + 6.2)} 38.6`, ink, 0.8),
+    pen(`M${n(x - 4.6)} 30.4H${n(x + 4.6)}M${n(x - 2.9)} 21.6H${n(x + 2.9)}`, ink, 0.5),
+    solid(box(x - 6.8, 37.4, 13.6, 2.2)),
+  )
   return flat(
-    skyPrint(62, 13, 8, 'M0 9H20M6 12H26M40 26H56'),
-    gulls(30, 8, 0.8),
-    // the classical fronts of the Comédie behind
-    solid('M0 44V18H40V44ZM40 44V22H76V44Z', sand),
-    solid('M-1 18.6 2 15H38L41 18.6ZM39 22.6 42 19H74L77 22.6Z'),
-    solid(windows(6, 3, 23, 6.4, 2.4, 6) + windows(6, 3, 33, 6.4, 2.4, 6) + windows(5, 44, 26, 6.6, 2.4, 6) + windows(5, 44, 35, 6.6, 2.4, 6)),
-    // the catenary and the tram under it
-    pen('M0 26H76', ink, 0.6),
-    pen('M30 26 34 30 38 26', ink, 0.7),
-    solid('M30 30H38V32H30Z'),
-    solid('M0 62V36Q0 33 3 33H58Q70 33 74 44Q76 50 76 56V62Z', accent),
-    solid('M2 46V38H58V46ZM60 46V38H66Q70 40 72 46Z', sky),
-    pen('M14 38V46M28 38V46M42 38V46M54 38V46', accent, 1.2),
-    pen('M0 49H76', white, 0.8),
-    swallow(4, 54, 0.9), swallow(18, 52, 0.7), swallow(30, 56, 0.9), swallow(44, 52, 0.75), swallow(56, 55, 0.9), swallow(64, 50.4, 0.6),
-    solid(box(20, 48, 5, 13) + box(48, 48, 5, 13), sky),
-    pen('M22.5 48V61M50.5 48V61', accent, 0.7),
-    // the grass track
-    solid('M0 62H76V76H0Z', dusk),
-    solid('M0 62H76V64H0Z'),
-    pen('M0 68H76M0 72H76', sand, 1),
-    pen(repeat(13, (i) => `M${2 + i * 6} 66V74`), sand, 0.6),
+    solid('M0 0H76V76H0Z', sky),
+    disc(38, 19, 7),
+    pen('M0 10H16M4 13H18M58 8H76M60 11H72', white, 0.85),
+    gulls(6, 22, 0.7),
+    // the fortress-like front behind: two towers and the crenellated wall between
+    tower(2),
+    tower(60),
+    solid('M16 66V30H60V66Z', white),
+    solid(battlement(16, 60, 30, 8, 2.4) + 'V32H16Z'),
+    // the porch: two pillars, the pointed vault between them under its little gable
+    pillar(24),
+    pillar(52),
+    solid('M29.5 66V40H46.5V66Z', sand),
+    solid('M28.4 40.6 38 31 47.6 40.6Z', brick),
+    pen('M28.4 40.6 38 31 47.6 40.6Z', ink, 0.8),
+    solid(lancet(31.5, 66, 13, 22)),
+    pen('M33.6 66V52M42.4 66V52', sand, 0.6),
+    // the square in front
+    solid('M0 66H76V76H0Z', sand),
+    pen('M0 66H76', ink, 0.9),
+    pen('M38 66V76M26 66 20 76M50 66 56 76M14 66 4 76M62 66 72 76M0 70.6H76', dusk, 0.6),
   )
 }
 
@@ -1234,57 +1248,98 @@ const panes = (count, x, y, pitch, w, h) => row(count, x, pitch, (a) => rect(a, 
 const ground = (y = 127) => line(`M2 ${y}H198M32 ${y + 6}H168`, 1.25)
 const river = (y = 118) =>
   line(`M3 ${y}H197M17 ${y + 6}H66M91 ${y + 6}H118M147 ${y + 6}H186M54 ${y + 12}H101M123 ${y + 12}H154M84 ${y + 18}H140`, 1.3)
-const merlons = (x0, x1, y, pitch = 6) => repeat(Math.floor((x1 - x0) / pitch), (i) => `M${n(x0 + i * pitch)} ${y}v-3.5h${n(pitch / 2)}v3.5`)
+
+/**
+ * Moves every point of the path d by x -> sx x + tx, y -> sy y + ty. A flip
+ * (a negative scale) mirrors relative steps too and swaps the arcs' sweep, so
+ * a half drawn once comes back as its exact mirror image.
+ */
+function affine(d, sx, tx = 0, sy = 1, ty = 0) {
+  const arity = { M: 2, L: 2, T: 2, H: 1, V: 1, Q: 4, S: 4, C: 6, A: 7, Z: 0 }
+  const tokens = d.match(/[A-Za-z]|-?(?:\d*\.\d+|\d+)/g)
+  const out = []
+  let cmd = 'M'
+  for (let i = 0; i < tokens.length;) {
+    if (/[A-Za-z]/.test(tokens[i])) {
+      cmd = tokens[i++]
+      out.push(cmd)
+      if (cmd === 'Z' || cmd === 'z') continue
+    }
+    const up = cmd.toUpperCase()
+    const rel = cmd !== up
+    const v = tokens.slice(i, i + arity[up]).map(Number)
+    i += arity[up]
+    const X = (x) => n(rel ? sx * x : sx * x + tx)
+    const Y = (y) => n(rel ? sy * y : sy * y + ty)
+    const p = up === 'H' ? [X(v[0])]
+      : up === 'V' ? [Y(v[0])]
+      : up === 'A' ? [n(Math.abs(sx) * v[0]), n(Math.abs(sy) * v[1]), v[2], v[3], sx * sy < 0 ? 1 - v[4] : v[4], X(v[5]), Y(v[6])]
+      : v.map((c, j) => (j % 2 ? Y(c) : X(c)))
+    out.push(p.join(' '))
+  }
+  return out.join(' ')
+}
+/** The path mirrored across the vertical x = c. */
+const flipX = (d, c = 100) => affine(d, -1, 2 * c)
+/** The path and its mirror image across x = c: draw the left half, get both. */
+const both = (d, c = 100) => d + flipX(d, c)
+/** A parapet from (x0, y) to (x1, y): k merlons of height h with k - 1 crenels between, merlons at both ends. */
+const battlement = (x0, x1, y, k, h = 3.5) => {
+  const u = (x1 - x0) / (2 * k - 1)
+  return `M${n(x0)} ${n(y)}` + repeat(2 * k - 1, (i) => (i % 2 ? `H${n(x0 + (i + 1) * u)}` : `V${n(y - h)}H${n(x0 + (i + 1) * u)}V${n(y)}`))
+}
 
 // Bruges: the Belfort and the Halle on the Markt
 function belfortPlate() {
   return [
     // the octagon lantern, its tall lancets and the parapet
     line('M86 52V20H114V52M83 20H117M83 20V16H117V20'),
-    line('M93 20V52M107 20V52', 1.1),
+    line(both('M93 20V52'), 1.1),
     line(pointed(96.5, 48, 7, 22) + 'M100 16V7' + ring(100, 5, 1.8), 1.3),
-    line('M84 16V10L86 5 88 10V16M112 16V10L114 5 116 10V16', 1.3),
+    line(both('M84 16V10L86 5 88 10V16'), 1.3),
     // the square stages, the turrets at their corners, the clock
     line('M80 120V52H120V120M76 52H124'),
-    line('M76 52V40L79 31 82 40V52M118 52V40L121 31 124 40V52', 1.5),
+    line(both('M76 52V40L79 31 82 40V52'), 1.5),
     line('M80 82H120', 1.4),
     line(ring(100, 66, 8) + 'M100 60V66H105', 1.3),
     line(pointed(93, 104, 14, 18) + opening(93, 120, 14, 12), 1.35),
     // the Halle's wings and their crenels
-    line('M20 120V84H80M120 84H180V120'),
-    line(merlons(20, 80, 84) + merlons(120, 180, 84), 1.2),
-    line(openings(5, 26, 114, 11, 6, 14, pointed) + openings(5, 129, 114, 11, 6, 14, pointed), 1.2),
-    line(panes(5, 26, 90, 11, 6, 6) + panes(5, 129, 90, 11, 6, 6), 1.1),
+    line(both('M20 120V84H80')),
+    line(both(battlement(20, 80, 84, 10, 3)), 1.2),
+    line(both(openings(5, 25, 114, 11, 6, 14, pointed)), 1.2),
+    line(both(panes(5, 25, 90, 11, 6, 6)), 1.1),
     // a stepped gable either side
-    line('M2 120V60h4v-6h4v-6h4v6h4v6h2V120M198 120V64h-4v-6h-4v-6h-4v6h-4v6h-2V120', 1.5),
-    line(panes(2, 5, 70, 7, 4, 8) + panes(2, 5, 90, 7, 4, 8) + panes(2, 183, 74, 7, 4, 8) + panes(2, 183, 94, 7, 4, 8), 1.1),
+    line(both('M2 120V60h3v-6h4v-6h4v6h4v6h3V120'), 1.5),
+    line(both(panes(2, 4.5, 70, 9, 4, 8) + panes(2, 4.5, 90, 9, 4, 8)), 1.1),
     ground(120),
   ]
 }
 
-// Ghent: the Gravensteen over the Lieve
+// Ghent: the Gravensteen over the Lieve: curtain wall, gatehouse and keep, a bartizan on every corner
 function gravensteenPlate() {
-  // a round corner turret rising over the wall walk at (x, y), corbelled out below
-  const turret = (x, y, r = 5) => line(`M${x - r} ${y + 8}V${y - 10}H${x + r}V${y + 8}Q${x} ${y + 15} ${x - r} ${y + 8}` + merlons(x - r, x + r + 0.1, y - 10, r), 1.35)
+  /** A round bartizan corbelled out at x: crenellated top at y, the drum down to y + 12, the corbel to a point. */
+  const bartizan = (x, y, r = 5) =>
+    `M${n(x - r)} ${n(y + 12)}V${y}` + battlement(x - r, x + r, y, 3, 3).replace(/^M[\d. ]+/, '') +
+    `V${n(y + 12)}Q${x} ${n(y + 21)} ${n(x - r)} ${n(y + 12)}M${n(x - r)} ${n(y + 12)}H${n(x + r)}`
+  const tip = 16.5 // the corbel's point under the bartizan's top
+  const base = 108, wall = 62, gate = 38, keep = 12
   return [
-    // the keep
-    line('M88 62V26H144V62'),
-    line(merlons(88, 144, 26, 7), 1.3),
-    turret(88, 26), turret(144, 26),
-    line(panes(3, 102, 36, 12, 5, 8) + pointed(107, 58, 6, 12) + pointed(121, 58, 6, 12), 1.2),
-    // the curtain wall and its turrets
-    line('M20 112V62H186V112'),
-    line(merlons(68, 186, 62, 8), 1.25),
-    turret(160, 62), turret(186, 62),
-    line('M80 82v8M96 82v8M128 84v8M170 82v8', 1.1),
-    // the gatehouse and its two turrets
-    line('M32 112V40H66V112'),
-    line(merlons(32, 66, 40, 6.8), 1.25),
-    turret(32, 44, 6), turret(66, 44, 6),
-    line(opening(41, 112, 16, 28) + panes(2, 40, 56, 12, 4, 7), 1.35),
-    // the bridge over the moat
-    line('M14 112H192', 1.4),
-    river(118),
+    // the keep behind: its parapet between two bartizans, two pairs of windows
+    line(both(`M70 ${wall + 0.5}V${keep + tip}`) + battlement(75, 125, keep + 4, 5, 3.5)),
+    line(both(bartizan(70, keep)), 1.4),
+    line(both(opening(73, wall - 4, 4, 10) + opening(90, gate - 4, 4, 10)), 1.15),
+    // the gatehouse in the middle of the wall, its own bartizans and the gate
+    line(both(`M84 ${base}V${gate + tip}`) + battlement(88.5, 111.5, gate + 4, 3, 3.5)),
+    line(both(bartizan(84, gate, 4.5)), 1.35),
+    line(opening(91, base, 18, 28) + both(rect(89, gate + 18, 3, 7)), 1.2),
+    // the curtain wall, a bartizan at each corner and two between
+    line(both(`M22 ${base}V${wall + tip}`)),
+    line(both(battlement(26.5, 49.5, wall + 4, 3, 3.5) + battlement(58.5, 84, wall + 4, 3, 3.5)), 1.4),
+    line(both(bartizan(22, wall, 4.5) + bartizan(54, wall, 4.5)), 1.35),
+    line(both(`M38 ${wall + 18}v9M70 ${wall + 18}v9`), 1.15),
+    // the quay and the Lieve
+    line(`M10 ${base}H190`, 1.6),
+    river(base + 7),
   ]
 }
 
@@ -1293,22 +1348,22 @@ function adolphePlate() {
   const inner = [[30, 118], [30, 60], [100, 60]], outer = [[20, 118], [20, 52], [100, 52]]
   const joints = repeat(11, (i) => {
     const t = (i + 1) / 12, a = quad(...inner, t), b = quad(...outer, t)
-    return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}M${n(200 - a[0])} ${a[1]}L${n(200 - b[0])} ${b[1]}`
+    return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`
   })
   const lamp = (x) => line(`M${x} 38V22M${x - 3} 22h6l-1-6h-4ZM${x - 3.4} 16 ${x} 13 ${x + 3.4} 16`, 1.2)
   return [
     // the deck, its balustrade and lamps
     line('M2 46H198M2 38H198'),
-    line(repeat(33, (i) => `M${5 + i * 6} 38V46`), 1),
+    line(repeat(33, (i) => `M${4 + i * 6} 38V46`), 1),
     line('M2 50H198', 1.3),
     lamp(44), lamp(100), lamp(156),
     // the great arch and its voussoirs, the small end arches
     line('M30 118Q30 60 100 60Q170 60 170 118'),
     line('M20 118Q20 52 100 52Q180 52 180 118', 1.4),
-    line(joints, 1),
-    line(opening(4, 100, 10, 28) + opening(186, 100, 10, 28) + 'M2 50V118M198 50V118', 1.4),
+    line(both(joints), 1),
+    line(both(opening(4, 100, 10, 28) + 'M2 50V118'), 1.4),
     // the wooded valley under it
-    line('M34 118Q38 108 46 110Q50 102 58 106Q64 100 70 106Q76 102 82 108M118 108Q124 102 130 106Q136 100 142 106Q150 102 154 110Q162 108 166 118', 1.2),
+    line(both('M34 118Q38 108 46 110Q50 102 58 106Q64 100 70 106Q76 102 82 108'), 1.2),
     ground(118),
   ]
 }
@@ -1318,24 +1373,24 @@ function fourvierePlate() {
   const tower = (x, top, w) => [
     line(`M${x} 112V${top}H${x + w}V112`),
     line(`M${n(x + w * 0.28)} ${top}V112M${n(x + w * 0.72)} ${top}V112M${x} ${top + 26}H${x + w}M${x} ${top + 52}H${x + w}`, 1.15),
-    line(`M${x - 3} ${top}H${x + w + 3}V${top - 4}H${x - 3}Z` + merlons(x - 3, x + w + 3.1, top - 4, n((w + 6) / 5)), 1.3),
+    line(`M${x - 3} ${top}H${x + w + 3}V${top - 4}H${x - 3}Z` + battlement(x - 3, x + w + 3, top - 4, 5, 3.5), 1.3),
     line(pointed(n(x + w / 2 - 2.5), top + 22, 5, 14) + pointed(n(x + w / 2 - 2.5), top + 48, 5, 14) + pointed(n(x + w / 2 - 3), top + 72, 6, 14), 1.1),
   ]
   return [
     // the rear towers over the pediment
-    line('M72 60V30H90V60M110 60V30H128V60', 1.4),
-    line('M70 30H92V26H70ZM108 30H130V26H108Z' + merlons(70, 92.1, 26, 5.5) + merlons(108, 130.1, 26, 5.5), 1.15),
+    line(both('M72 60V30H90V60'), 1.4),
+    line(both('M70 30H92V26H70Z' + battlement(70, 92, 26, 4, 3.5)), 1.15),
     // the front between its towers: pediment, the porch's columns, three doors
     line('M66 112V62H134V112M64 62 100 40 136 62'),
     line(ring(100, 53, 4) + 'M100 40V33M100 33a2 2 0 1 0 0.1 0', 1.2),
     line('M66 72H134M66 76H134', 1.3),
-    line('M78 76V108M90 76V108M110 76V108M122 76V108M68 108H132', 1.3),
-    line(opening(94, 112, 12, 18) + opening(70, 112, 6, 12) + opening(124, 112, 6, 12), 1.15),
+    line(both('M78 76V108M90 76V108') + 'M68 108H132', 1.3),
+    line(opening(94, 112, 12, 18) + both(opening(70, 112, 6, 12)), 1.15),
     ...tower(40, 38, 26),
     ...tower(134, 38, 26),
     // the hill falling to the Saône
     line('M2 124Q30 112 46 112H154Q170 112 198 124'),
-    line('M14 124Q18 116 26 118M172 118Q182 116 186 124M40 130H160', 1.15),
+    line(both('M14 124Q18 116 26 118') + 'M40 130H160', 1.15),
   ]
 }
 
@@ -1351,13 +1406,13 @@ function gardePlate() {
     // the nave, its dome on a drum
     line('M54 96V66H120'),
     line(stripes(54, 120, 70, 96), 1),
-    line(openings(4, 62, 92, 13, 6, 14), 1.2),
+    line(openings(4, 64.5, 92, 13, 6, 14), 1.2),
     line('M66 66V58H94V66M64 58H96M68 58Q68 38 80 36Q92 38 92 58'),
-    line('M80 36V30M77.6 32H82.4' + openings(3, 71, 64, 8, 3.4, 5), 1.15),
+    line('M80 36V30M77.6 32H82.4' + openings(3, 70.3, 64, 8, 3.4, 5), 1.15),
     // the old fort walls and the rock under them
     line('M40 112V96H160V112M36 96H164'),
-    line(panes(5, 50, 102, 22, 4, 5) + 'M144 112V104H152V112', 1.1),
-    line('M2 126Q18 120 28 114L40 112M160 112 176 116Q188 120 198 126M20 120 26 124M176 120 182 124', 1.4),
+    line(both(panes(2, 50, 102, 20, 4, 5)) + 'M96 112V104H104V112', 1.1),
+    line(both('M2 126Q18 120 28 114L40 112M20 120 26 124'), 1.4),
     ground(126),
   ]
 }
@@ -1366,106 +1421,192 @@ function gardePlate() {
 function negrescoPlate() {
   const palm = (x, h, lean) => line(`M${x} 120Q${x + lean * 0.3} ${120 - h * 0.6} ${x + lean} ${120 - h}` +
     [[8, -4, 14, 3], [-8, -4, -14, 3], [6, -8, 12, -8], [-6, -8, -12, -8], [4, 3, 8, 10], [-4, 3, -8, 10], [1, -6, 0, -11]].map(([cx, cy, ex, ey]) => `M${x + lean} ${120 - h}q${cx} ${cy} ${ex} ${ey}`).join(''), 1.3)
+  // the hotel drawn about its own lines, then moved so the whole front sits in the middle
+  const at = (d) => affine(d, 1, -3)
   return [
     // the rotunda and its pink dome
-    line('M38 112V62H78V112'),
-    line('M34 62Q36 30 58 22Q80 30 82 62M32 62H84'),
-    line('M58 22V62M46 60Q46 34 58 24M70 60Q70 34 58 24', 1.1),
-    line('M53 22V14H63V22M52 14 58 6 64 14M58 6V2', 1.3),
-    line(panes(2, 44, 70, 18, 8, 10) + panes(2, 44, 88, 18, 8, 10), 1.1),
+    line(at('M38 112V62H78V112')),
+    line(at('M34 62Q36 30 58 22Q80 30 82 62M32 62H84')),
+    line(at(both('M46 60Q46 34 58 24', 58) + 'M58 22V62'), 1.1),
+    line(at('M53 22V14H63V22M52 14 58 6 64 14M58 6V2'), 1.3),
+    line(at(panes(2, 45, 70, 18, 8, 10) + panes(2, 45, 88, 18, 8, 10)), 1.1),
     // the long white front and its mansard
-    line('M78 112V56H172V112M76 56 82 44H168L174 56M76 56H174'),
-    line(openings(7, 85, 54, 12.6, 6, 8), 1.1),
-    line(panes(7, 85, 64, 12.6, 6, 9) + panes(7, 85, 80, 12.6, 6, 9), 1.05),
-    line('M78 76H172M78 92H172', 1.2),
-    line(opening(119, 112, 12, 14) + panes(3, 85, 98, 10, 6, 8) + panes(3, 140, 98, 10, 6, 8), 1.1),
+    line(at('M78 112V56H172V112M76 56 82 44H168L174 56M76 56H174')),
+    line(at(openings(7, 84.2, 54, 12.6, 6, 8)), 1.1),
+    line(at(panes(7, 84.2, 64, 12.6, 6, 9) + panes(7, 84.2, 80, 12.6, 6, 9)), 1.05),
+    line(at('M78 76H172M78 92H172'), 1.2),
+    line(at(opening(119, 112, 12, 14) + both(panes(3, 84, 98, 10, 6, 8), 125)), 1.1),
     // palms on the promenade
-    palm(16, 60, 2), palm(186, 52, -2),
+    palm(14, 58, 2), palm(186, 58, -2),
     line('M2 120H198', 1.6),
     line('M12 126H70M90 126H130M150 126H188M40 132H160', 1.2),
   ]
 }
 
-// Bordeaux: the Place de la Bourse doubled in its water mirror
+// Bordeaux: the Place de la Bourse and its double in the Miroir d'eau, engraved as broken strokes on the water
 function boursePlate() {
-  const front = (y) => [
-    line(`M10 ${y + 48}V${y + 22}H190V${y + 48}M8 ${y + 22}L14 ${y + 10}H186L192 ${y + 22}`),
-    line(`M84 ${y + 10}Q84 ${y - 10} 100 ${y - 12}Q116 ${y - 10} 116 ${y + 10}M98 ${y - 12}V${y - 18}H102V${y - 12}`, 1.6),
-    line(`M86 ${y + 28}L100 ${y + 20}L114 ${y + 28}Z`, 1.3),
-    line(panes(8, 18, y + 32, 8.4, 4, 9) + panes(8, 126, y + 32, 8.4, 4, 9) + openings(3, 90, y + 46, 7.6, 4, 12), 1.05),
-    line(openings(9, 18, y + 18, 19.6, 4, 6), 1.05),
+  const base = 72, edge = 76, top = 78, k = 0.84
+  // the left half of the front, mirrored about the axis x = 100
+  const upper = [21.5, 31.5, 44.5, 54.5, 64.5, 74.5, 86, 93]
+  const dormers = [48, 57, 66, 75]
+  const half = [
+    // the long wing: its cornice, the mansard and its round dormers
+    line(`M16 ${base}V41H82M12 41H82M16 41 20 32H82`),
+    line(openings(4, dormers[0], 38, 9, 4, 5), 1.1),
+    // the end pavilion and its pediment
+    line(`M42 41V${base}M16 41L29 30 42 41`, 1.4),
+    // tall windows over the arcade
+    line(upper.map((x) => opening(x, 56, 5, 11) + opening(x, base, 5, 11)).join(''), 1.1),
+    line('M16 58H82', 1.2),
+    // the central pavilion: its cornice, the pediment and the tall rounded roof
+    line(`M82 ${base}V38H100M80 38H100`, 1.6),
+    line('M84 38L100 29', 1.4),
+    line('M80 38C80 22 87 13 100 13'),
+    line('M97 13V8H100', 1.3),
   ]
+  const front = half.map((l) => ({ ...l, d: both(l.d) }))
+  // where the front stands solid at height y, and where its windows open, on the left half
+  const roof = Array.from({ length: 61 }, (_, i) => { const t = i / 60, u = 1 - t; return [u ** 3 * 80 + 3 * u * u * t * 80 + 3 * u * t * t * 87 + t ** 3 * 100, u ** 3 * 38 + 3 * u * u * t * 22 + 3 * u * t * t * 13 + t ** 3 * 13] })
+  const solidAt = (y) => {
+    if (y >= 41) return [[16, 100]]
+    const out = []
+    if (y >= 32) out.push([16 + (41 - y) / 2.25, 82])
+    if (y >= 38) out.push([80, 100])
+    else if (y >= 13) out.push([roof.find(([, ry]) => ry <= y)[0], 100])
+    else if (y >= 8) out.push([97, 100])
+    return out
+  }
+  const holesAt = (y) => [
+    ...(y >= 45 && y <= 56) || (y >= 61 && y <= base) ? upper.map((x) => [x, x + 5]) : [],
+    ...(y >= 33 && y <= 38) ? dormers.map((x) => [x, x + 4]) : [],
+  ]
+  // the reflection: one stroke every 3 px down the water, cut where the windows are and broken by ripples
+  let strokes = ''
+  for (let j = 0; ; j++) {
+    const yr = top + 1.6 + j * 3.1
+    const y = base - (yr - top) / k
+    if (y < 8) break
+    let segs = solidAt(y)
+    for (const [h0, h1] of holesAt(y)) segs = segs.flatMap(([p, q]) => (h1 <= p || h0 >= q ? [[p, q]] : [[p, h0], [h1, q]].filter(([u, v]) => v - u > 0.8)))
+    const all = [...segs, ...segs.map(([p, q]) => [200 - q, 200 - p])].sort((u, v) => u[0] - v[0])
+    const runs = []
+    for (const seg of all) {
+      const last = runs.at(-1)
+      if (last && seg[0] <= last[1] + 0.01) last[1] = Math.max(last[1], seg[1])
+      else runs.push([...seg])
+    }
+    for (const [p, q] of runs) {
+      let x = p
+      let cut = p + 9 + ((j * 7 + Math.round(p)) % 17)
+      while (cut < q - 5) {
+        strokes += `M${n(x)} ${n(yr)}H${n(cut)}`
+        x = cut + 2.4
+        cut = x + 12 + ((j * 11 + Math.round(x)) % 15)
+      }
+      strokes += `M${n(x)} ${n(yr)}H${n(q)}`
+    }
+  }
   return [
-    ...front(32),
-    line('M2 80H198', 1.6),
-    // the mirror: the front upside down, broken by the film of water
-    line('M10 84V102M190 84V102M10 102H62M76 102H190M8 102L14 114H112M126 114H186L192 102M86 88L100 96L114 88', 1),
-    line('M84 114Q84 130 100 132Q116 130 116 114', 1),
-    line(repeat(8, (i) => `M${20 + i * 8.4} 90v5M${128 + i * 8.4} 90v5`), 0.9),
-    line('M2 108H40M150 108H198M30 122H70M136 124H176M2 134H50M150 134H198', 1.2),
+    ...front,
+    line(`M2 ${base}H198`, 1.6),
+    line(`M2 ${edge}H198`, 1.2),
+    line(strokes, 0.95),
+    line(both('M3 82H12M5 90H13M3 100H12M5 110H13M3 120H12'), 1.1),
   ]
 }
 
-// Strasbourg: the cathedral's west front and its single spire
+// Strasbourg: the west front and its one spire on the north tower
 function cathedralePlate() {
+  const north = 77 // the axis of the north tower
+  const at = (d) => both(d, north)
+  // the spire: six stepped stages of stair turrets, each a little narrower, then the lantern and the cross
+  const stages = [9, 7.6, 6.2, 4.8, 3.4, 2.2]
+  const step = 4.8
+  const spire = at(`M${north - 9} 38` + stages.map((hw, i) => `V${n(38 - step * (i + 1))}H${n(north - (stages[i + 1] ?? 1.2))}`).join('')) +
+    `M${north - 1.2} 9.2H${north + 1.2}M${north} 9.2V2.6M${north - 1.6} 4.8H${north + 1.6}`
   return [
-    // the north tower: octagon, stair turrets, the stepped spire
-    line('M62 52V30H94V52'),
-    line('M60 52V24H64V52M92 52V24H96V52M60 24 62 18 64 24M92 24 94 18 96 24', 1.3),
-    line(pointed(70, 50, 6, 16) + pointed(80, 50, 6, 16), 1.2),
-    line('M64 30V26H92V30M68 26V22H88V22V26M71 22V18H85V22M74 18V14H82V18M76 14V10H80V14M78 10 78 2', 1.4),
-    line('M66 26V30M90 26V30M70 22V26M86 22V26', 1.05),
-    // the front: platform, the rose, harp strings, three gabled portals
-    line('M56 120V52H144V120M54 52H146'),
-    line('M112 52V44H132V52', 1.3),
-    line(ring(100, 72, 13) + ring(100, 72, 4.4), 1.4),
-    line(repeat(8, (i) => { const a = (i * Math.PI) / 4; return `M${n(100 + 4.4 * Math.cos(a))} ${n(72 + 4.4 * Math.sin(a))}L${n(100 + 13 * Math.cos(a))} ${n(72 + 13 * Math.sin(a))}` }), 1),
-    line(repeat(5, (i) => `M${62 + i * 5} 58V88M${118 + i * 5} 58V88`), 1),
-    line('M56 90H144', 1.3),
-    line('M84 120V104L100 88 116 104V120M60 120V108L70 96 80 108V120M120 120V108L130 96 140 108V120', 1.4),
-    line(pointed(93, 120, 14, 18) + pointed(66, 120, 8, 12) + pointed(126, 120, 8, 12), 1.15),
-    // the houses of the old street either side
-    line('M4 120V64L24 44 44 64V120M156 120V68L174 50 192 68V120', 1.5),
-    line('M4 80H44M4 96H44M156 84H192M156 100H192M4 80 24 96 44 80M156 84 174 100 192 84', 1.1),
-    ground(120),
-  ]
+    // the north tower's octagon, its open stair turrets and the stepped spire
+    line(at('M69 66V38H77')),
+    line(at('M72.5 38V66'), 1.05),
+    line(pointed(74, 62, 6, 21) + at('M66 38H77'), 1.3),
+    line(at('M64 66V36H68V66M64 36 66 29 68 36') + at(repeat(5, (i) => `M64 ${42 + i * 4.6}H68`)), 1.2),
+    line(spire, 1.5),
+    line(at(repeat(5, (i) => `M${n(north - stages[i])} ${n(38 - step * (i + 1))}v-2.4`)), 1.1),
+    // the west front: buttresses, the platform and its balustrade
+    line(both('M66 126V66H100M64 66H100')),
+    line(both('M88 126V66') + 'M90 62H134', 1.3),
+    line(repeat(9, (i) => `M${92 + i * 5} 62V66`), 1.05),
+    // the belfry between the towers and the harp-string tracery
+    line(both('M66 75H100'), 1.2),
+    line(openings(4, 90.2, 73, 5.6, 2.8, 6, pointed), 1.05),
+    line(both(pointed(71, 73, 5, 6) + pointed(78, 73, 5, 6)), 1.05),
+    line(both(repeat(5, (i) => `M${69 + i * 4} 79V97`)), 1),
+    // the great rose
+    line(ring(100, 87, 10) + ring(100, 87, 3.4), 1.4),
+    line(repeat(12, (i) => { const a = (i * Math.PI) / 6; return `M${n(100 + 3.4 * Math.cos(a))} ${n(87 + 3.4 * Math.sin(a))}L${n(100 + 10 * Math.cos(a))} ${n(87 + 10 * Math.sin(a))}` }), 0.95),
+    // the gallery and three portals under their tall gables
+    line(both('M66 99.5H100'), 1.3),
+    line(both('M88 126V108L100 92') + both('M68 126V112L77 101 86 112V126'), 1.4),
+    line(pointed(93, 126, 14, 20) + both(pointed(73, 126, 8, 14)), 1.15),
+    // half-timbered houses down the old street either side
+    line(both('M6 126V96H32M4 96 19 76 30.5 91.3M32 126V92H58V126M30 92 45 70 60 92'), 1.4),
+    line(both('M6 106H32M6 116H32M32 102H58M32 112H58M13 96V126M25 96V126M39 92V126M51 92V126M6 96 13 106M32 96 25 106M32 92 39 102M58 92 51 102'), 1),
+    line(both(panes(2, 15, 108, 5, 3, 5) + panes(2, 41, 104, 5, 3, 5) + rect(17.5, 84, 3, 4) + rect(43.5, 78, 3, 4)), 1),
+    ground(126),
+  ].map((l) => ({ ...l, d: affine(l.d, 1, 0, 1, 2) }))
 }
 
 // Toulouse: the octagonal tower of Saint-Sernin over its chevet
 function sterninPlate() {
   const tiers = [[86, 70, 26, 'round'], [70, 58, 23, 'round'], [58, 48, 20, 'round'], [48, 39, 17, 'mitre'], [39, 31, 14, 'mitre']]
   const mitre = (x, y, w, h) => `M${n(x)} ${n(y)}V${n(y - h + w / 2)}L${n(x + w / 2)} ${n(y - h)}L${n(x + w)} ${n(y - h + w / 2)}V${n(y)}`
+  const chapels = [[28, 44], [56, 76], [88, 112], [124, 144], [156, 172]]
   return [
-    ...tiers.map(([b, t, hw, kind]) => line(`M${100 - hw} ${b}V${t}H${100 + hw}V${b}M${100 - hw - 2} ${t}H${100 + hw + 2}`, b === 86 ? 1.75 : 1.5)),
+    ...tiers.map(([b, t, hw]) => line(`M${100 - hw} ${b}V${t}H${100 + hw}V${b}M${100 - hw - 2} ${t}H${100 + hw + 2}`, b === 86 ? 1.75 : 1.5)),
     ...tiers.map(([b, t, hw, kind]) => line(openings(3, n(100 - hw * 0.72), b - 2, n(hw * 0.56), n(hw * 0.32), n((b - t) * 0.66), kind === 'round' ? opening : mitre), 1.1)),
     line('M86 31 100 4 114 31M100 4V1', 1.5),
     // the transept roofs and the chevet's ring of chapels
-    line('M20 120V96L46 86H154L180 96V120M46 86 74 76M154 86 126 76'),
-    line('M60 104H140M60 104V96M140 104V96', 1.3),
-    line(openings(4, 64, 102, 20, 6, 4) + ring(100, 96, 3.6), 1.1),
+    line(both('M20 120V96L46 86H100M46 86 74 76')),
+    line(both('M60 104H100M60 104V96'), 1.3),
+    line(both(openings(2, 65, 102, 22, 6, 4)) + ring(100, 96, 3.6), 1.1),
     line('M28 120V110Q36 102 44 110V120M56 120V108Q66 98 76 108V120M88 120V106Q100 96 112 106V120M124 120V108Q134 98 144 108V120M156 120V110Q164 102 172 110V120', 1.4),
-    line(openings(5, 34, 118, 32, 4, 7), 1),
+    line(chapels.map(([a, b]) => opening(n((a + b) / 2 - 2), 118, 4, 7)).join(''), 1),
     ground(120),
   ]
 }
 
-// Montpellier: the Peyrou water tower and the Saint-Clément aqueduct
+// Montpellier: the Peyrou's water tower in the middle of its terrace, the Saint-Clément aqueduct running off behind
 function peyrouPlate() {
+  /** A clipped plane tree: a lobed crown on a short trunk standing on y. */
+  const tree = (x, y, r) => {
+    const lobes = 7
+    const pts = Array.from({ length: lobes }, (_, i) => {
+      const a = Math.PI + (i * Math.PI) / (lobes - 1)
+      return [n(x + r * Math.cos(a)), n(y - r * 1.2 + r * 0.9 * Math.sin(a))]
+    })
+    const crown = `M${pts[0][0]} ${pts[0][1]}` + pts.slice(1).map(([px, py]) => `A${n(r * 0.42)} ${n(r * 0.42)} 0 0 1 ${px} ${py}`).join('') +
+      `Q${x} ${n(y - r * 0.2)} ${pts[0][0]} ${pts[0][1]}`
+    return crown + `M${n(x - 1)} ${n(y - r * 0.7)}V${y}M${n(x + 1)} ${n(y - r * 0.7)}V${y}`
+  }
   return [
-    // the pavilion: podium, paired columns, entablature, the low dome
-    line('M24 104V96H96V104M20 104H100'),
-    line('M30 96V66M36 96V66M54 96V66M60 96V66M66 96V66M84 96V66M90 96V66', 1.4),
-    line('M26 66H94V58H26ZM24 58H96', 1.6),
-    line('M30 58Q60 36 90 58M57 44V40H63V44M58 40Q60 34 62 40', 1.5),
-    line(opening(42, 96, 8, 16) + opening(72, 96, 8, 16), 1.1),
-    // the aqueduct: big arches below, small arches above, running off right
-    line('M96 74H198M96 80H198M96 98H198', 1.5),
-    line(openings(7, 101, 120, 14, 10, 22), 1.35),
-    line(openings(14, 99, 96, 7, 5, 14), 1.1),
-    // the terrace, its balustrade and steps
-    line('M2 112H96M2 106H96', 1.4),
-    line(repeat(16, (i) => `M${4 + i * 6} 106V112`), 1),
-    ground(120),
+    // the pavilion: paired columns round six faces, the entablature, the attic and its low dome
+    line('M2 102H138M138 102V118'),
+    line(both('M66 102V94H100')),
+    line(both('M69 94V54M72 94V54M79 94V54M82 94V54M85 94V54M88 94V54'), 1.2),
+    line(both('M64 54H100M64 54V46H100M61 46H100'), 1.6),
+    line(both('M68 46V40H100M70 40Q84 29 100 28'), 1.4),
+    line('M97 28V24H103V28M100 24V19', 1.3),
+    line(opening(89, 94, 22, 28) + both(opening(73, 94, 6, 22)), 1.1),
+    // the balustrade along the promenade
+    line('M2 96H62', 1.3),
+    line(repeat(11, (i) => `M${4 + i * 5.6} 96V102`), 1),
+    // the aqueduct: big arches below, small ones above, the channel on top
+    line('M138 50H198M138 56H198M138 78H198'),
+    line(openings(8, 141.1, 78, 7.4, 4.4, 17), 1.1),
+    line(openings(4, 142, 118, 14.8, 10, 34), 1.35),
+    // plane trees behind the balustrade
+    line(tree(15, 96, 13) + tree(42, 96, 12), 1.2),
+    ground(118),
   ]
 }
 
@@ -1607,7 +1748,7 @@ export const world02 = [
     stamps: [
       stamp('COMÉDIE', names('Opéra Comédie & the Three Graces', 'Опера Комеди и Три грации', 'Опера Комеді й Три грації'), comedie()),
       stamp('PEYROU', names('Peyrou water tower & aqueduct', 'Водонапорная башня Пейру и акведук', 'Водонапірна вежа Пейру й акведук'), peyrou()),
-      stamp('TRAMWAY', names('The swallow tram', 'Трамвай с ласточками', 'Трамвай із ластівками'), tramway()),
+      stamp('SAINT-PIERRE', names('Porch of Saint-Pierre Cathedral', 'Портик собора Святого Петра', 'Портик собору Святого Петра'), saintPierre()),
     ],
   },
 ]

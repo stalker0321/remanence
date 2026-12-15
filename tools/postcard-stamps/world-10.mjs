@@ -58,6 +58,65 @@ const ground = (y = 127) => line(`M2 ${y}H198M32 ${y + 6}H168`, 1.25)
 const river = (y = 118) =>
   line(`M3 ${y}H197M17 ${y + 6}H66M91 ${y + 6}H118M147 ${y + 6}H186M54 ${y + 12}H101M123 ${y + 12}H154M84 ${y + 18}H140`, 1.3)
 
+// ---- symmetry and hidden lines ----------------------------------------------------
+/** The path d mirrored around the vertical x = c: absolute and relative commands, arcs too. */
+function mirror(d, c) {
+  const arity = { M: 2, L: 2, H: 1, V: 1, Q: 4, T: 2, C: 6, S: 4, A: 7, Z: 0 }
+  const tokens = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g) ?? []
+  let out = '', cmd = 'M', i = 0
+  while (i < tokens.length) {
+    if (/[a-zA-Z]/.test(tokens[i])) { cmd = tokens[i++]; out += cmd; if (cmd.toUpperCase() === 'Z') continue }
+    const up = cmd.toUpperCase(), rel = cmd !== up
+    const a = tokens.slice(i, i + arity[up]).map(Number)
+    i += arity[up]
+    const fx = (x) => (rel ? -x : 2 * c - x)
+    const b = up === 'H' ? [fx(a[0])] : up === 'V' ? a : up === 'A' ? [a[0], a[1], -a[2], a[3], 1 - a[4], fx(a[5]), a[6]] : a.map((v, j) => (j % 2 ? v : fx(v)))
+    out += `${b.map(n).join(' ')} `
+  }
+  return out.trim().replace(/ (?=[a-zA-Z])/g, '')
+}
+/** d and its mirror image around x = c: draw one half of a symmetric thing, get both. */
+const sym = (d, c) => d + mirror(d, c)
+/** A setback tower standing on base around cx: steps are [half-width, top] going up; open at the foot. */
+function stepped(cx, base, steps, crown = []) {
+  const right = [[steps[0][0], base]]
+  steps.forEach(([w, top], i) => { right.push([w, top]); if (steps[i + 1]) right.push([steps[i + 1][0], top]) })
+  right.push(...crown)
+  return poly([...right.map(([w, y]) => [cx - w, y]), ...right.slice().reverse().map(([w, y]) => [cx + w, y])])
+}
+const bez = (a, c, b, t) => [0, 1].map((k) => (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * c[k] + t ** 2 * b[k])
+/** Points along quadratics [[a, c, b], ...] (c null for a straight run): the outline of a shape in front. */
+const outline = (segments, k = 24) => segments.flatMap(([a, c, b]) => Array.from({ length: k }, (_, i) => bez(a, c ?? a, b, i / k)))
+function within([x, y], pts) {
+  let inside = false
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j]
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+/** What the outlines in front leave visible of the quadratic a-c-b (a straight line when c is null). */
+function unhidden(a, c, b, front = []) {
+  const k = c ?? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+  const hid = (t) => front.some((pts) => within(bez(a, k, b, t), pts))
+  const runs = []
+  let start = hid(0) ? null : 0
+  for (let i = 1; i <= 240; i++) {
+    let t0 = (i - 1) / 240, t1 = i / 240
+    const h0 = hid(t0)
+    if (h0 === hid(t1)) continue
+    for (let j = 0; j < 24; j++) { const m = (t0 + t1) / 2; if (hid(m) === h0) t0 = m; else t1 = m }
+    if (start === null) start = t1
+    else { runs.push([start, t0]); start = null }
+  }
+  if (start !== null) runs.push([start, 1])
+  return runs.map(([s, e]) => [s, e, bez(a, k, b, s), bez(a, k, b, e)]).filter(([, , p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]) > 2.5).map(([s, e, p, q]) => {
+    if (!c) return `M${n(p[0])} ${n(p[1])}L${n(q[0])} ${n(q[1])}`
+    const m = [0, 1].map((j) => (1 - s) * (1 - e) * a[j] + ((1 - s) * e + s * (1 - e)) * k[j] + s * e * b[j])
+    return `M${n(p[0])} ${n(p[1])}Q${n(m[0])} ${n(m[1])} ${n(q[0])} ${n(q[1])}`
+  }).join('')
+}
+
 // Seoul • Gyeonghoeru on its lotus pond, hanok roofs in Bukchon, the rainbow fountain on the Han.
 function gyeonghoeru() {
   return flat(
@@ -189,7 +248,7 @@ function sungnyemun() {
     line(tiles(74, 62, 23, 36, 10), 1.05),
     line('M68 22Q100 25.5 132 22M68 22l-3-4.5M132 22l3-4.5', 2),
     line('M84 23 89 30H111L116 23', 1.2),
-    ground(126),
+    ground(124),
   ]
 }
 
@@ -322,26 +381,28 @@ function qiniandian() {
     line(`M${100 - top} ${y}Q${n(100 - w * 0.6)} ${n(y + h * 0.75)} ${100 - w} ${y + h}M${100 + top} ${y}Q${n(100 + w * 0.6)} ${n(y + h * 0.75)} ${100 + w} ${y + h}M${100 - w - 2} ${y + h}H${100 + w + 2}`),
     line(repeat(9, (i) => { const t = (i + 1) / 10 - 0.5; return `M${n(100 + t * 2 * top)} ${n(y + 1.5)}Q${n(100 + t * 2 * w * 0.64)} ${n(y + h * 0.75)} ${n(100 + t * 2 * w)} ${n(y + h - 1.5)}` }), 1.05),
   ]
-  const drum = (y, w, h) => line(`M${100 - w} ${y}V${y + h}M${100 + w} ${y}V${y + h}` + panes(Math.round(w / 6), n(100 - w + 3), y + 2, n((2 * w - 6) / Math.round(w / 6)), n((2 * w - 6) / Math.round(w / 6) - 3), h - 4), 1.2)
-  const balustrade = (y, x0, x1) => line(`M${x0} ${y - 3.5}H${x1}` + row(Math.floor((x1 - x0) / 9) + 1, x0, 9, (x) => `M${x} ${y}v-5`), 1.05)
+  /** A drum: k panes spread evenly between its walls, 3 apart. */
+  const drum = (y, w, h, k) => {
+    const pane = (2 * w - 6 - (k - 1) * 3) / k
+    return line(`M${100 - w} ${y}V${y + h}M${100 + w} ${y}V${y + h}` + panes(k, 100 - w + 3, y + 2, pane + 3, pane, h - 4), 1.2)
+  }
+  /** One flight's balustrade from x0 towards the axis, and its mirror image. */
+  const balustrade = (y, x0, x1) => line(sym(`M${x0} ${y - 3.5}H${x1}` + row(Math.floor((x1 - x0) / 9) + 1, x0, 9, (x) => `M${x} ${y}v-5`), 100), 1.05)
   return [
     line(circle(100, 7.5, 2.6) + 'M100 4.9V1.5', 1.4),
     ...roof(10, 3, 18, 14),
-    drum(24, 15, 8),
+    drum(24, 15, 8, 3),
     ...roof(32, 12, 32, 14),
-    drum(46, 24, 9),
+    drum(46, 24, 9, 4),
     ...roof(55, 20, 46, 15),
     // the hall's columns and lattice doors
     line('M58 70V94M142 70V94M54 70H146', 1.6),
-    line(row(7, 63, 11.6, (x) => rect(x, 74, 8, 18)) + row(7, 63, 11.6, (x) => `M${n(x + 4)} 74V92M${x} 80h8M${x} 86h8`), 1.1),
+    line(row(7, 61.2, 11.6, (x) => rect(x, 74, 8, 18)) + row(7, 61.2, 11.6, (x) => `M${n(x + 4)} 74V92M${x} 80h8M${x} 86h8`), 1.1),
     // three marble terraces with their balustrades and the central stair
     line('M48 94H152M36 101H48V94M152 94V101H164M24 108H36V101M164 101V108H176M12 115H24V108M176 108V115H188', 1.6),
     balustrade(101, 38, 86),
-    balustrade(101, 114, 162),
     balustrade(108, 26, 84),
-    balustrade(108, 116, 174),
     balustrade(115, 14, 82),
-    balustrade(115, 118, 186),
     line('M90 94 86 115M110 94 114 115M89 101H111M88 108H112', 1.2),
     ground(120),
   ]
@@ -470,28 +531,31 @@ function yuyuan() {
   )
 }
 
-/** Shanghai's plate: the Oriental Pearl and the Lujiazui towers over the Huangpu. */
+/** Shanghai's plate: the Oriental Pearl and the three Lujiazui towers on one quay over the Huangpu. */
 function lujiazui() {
+  const p = 50, jm = 96, wf = 126, st = 158
+  // the Shanghai Tower's convex sides: half-width at y, read off the quadratic
+  const edge = [[11, 114], [10.6, 52], [4.2, 6]]
+  const half = (y) => { let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (bez(...edge, m)[1] > y) lo = m; else hi = m } return bez(...edge, lo)[0] }
   return [
-    // the Oriental Pearl: three legs, the spheres and the needle
-    line('M38 114 50 89M82 114 70 89M60 114V91', 1.6),
-    line(circle(60, 77, 14) + circle(60, 36, 9) + circle(60, 14, 4), 1.75),
-    line('M56 63V45M64 63V45M57.5 27V18M62.5 27V18M60 10V1.5', 1.5),
-    line('M47 72Q60 67 73 72M46.4 82Q60 87 73.6 82M52 33Q60 30 68 33M52 39.5Q60 42.5 68 39.5', 1.1),
-    line(circle(46, 104, 3.6) + circle(74, 104, 3.6), 1.2),
-    // Jin Mao's stepped tiers
-    line('M98 114V54H112V114M99 54V44H111V54M100 44V36H110V36M100 36V44M110 36V44M101 36V30H109V36M102 30V25H108V30M103 25V21H107V25M105 21V8', 1.4),
-    line('M102 60V110M105 60V110M108 60V110', 1.05),
-    // the World Financial Center and its opening
-    line('M122 114 125 22H133L136 114'),
-    line('M126 26H132L132.6 34H125.4Z', 1.3),
-    line('M124 50H134M123.4 74H134.6M122.8 98H135.2', 1.05),
-    // the Shanghai Tower, turning as it climbs
-    line('M146 114Q149 62 153 10L156 6 160 10Q163 62 168 114'),
-    line('M156 8Q147 60 151 114M158 20Q166 62 164 114', 1.1),
-    // lower towers and the river front
-    line('M10 114V82H24V114M24 114V92H32V114M178 114V70H190V114M184 70V62', 1.4),
-    line(panes(2, 13, 86, 6, 3, 4) + panes(2, 13, 96, 6, 3, 4) + panes(2, 181, 76, 5, 2.5, 4) + panes(2, 181, 88, 5, 2.5, 4), 1.05),
+    // the Oriental Pearl: three legs, the two great spheres on their columns, the top sphere and the mast
+    line(sym(`M${p - 22} 114L${p - 9} 86.6`, p) + `M${p} 114V90`, 1.6),
+    line(circle(p, 76, 14) + circle(p, 38, 9) + circle(p, 15, 3.6), 1.75),
+    line(sym(`M${p - 4.5} 62.7V45.8M${p - 2.4} 29.3V17.7`, p) + `M${p} 11.4V2`, 1.5),
+    line(sym(`M${p - 13} 72Q${p - 6} 68.4 ${p} 68.4M${p - 13.4} 80Q${p - 6} 84 ${p} 84M${p - 8} 34.4Q${p - 4} 32.2 ${p} 32.2M${p - 8} 41.6Q${p - 4} 43.8 ${p} 43.8`, p), 1.1),
+    line(sym(circle(p - 15.5, 101, 2.8), p), 1.2),
+    // Jin Mao, stepping in like a pagoda, its spire
+    line(stepped(jm, 114, [[8, 58], [7, 48], [6, 40], [5, 33.5], [4.2, 28], [3.4, 24], [2.4, 21]]), 1.5),
+    line(`M${jm} 21V8` + sym(`M${jm - 3} 62V110`, jm) + `M${jm} 62V110`, 1.05),
+    // the World Financial Center and the trapezoid cut through its top
+    line(sym(`M${wf - 8} 114L${wf - 4.6} 22H${wf}`, wf), 1.6),
+    line(sym(`M${wf} 25.5H${wf - 3.2}L${wf - 2.2} 33H${wf}`, wf) + `M${wf} 38V110`, 1.2),
+    // the Shanghai Tower, its sides drawn in as it climbs, the refuge floors banding it
+    line(sym(`M${st - 11} 114Q${st - 10.6} 52 ${st - 4.2} 6H${st}`, st), 1.6),
+    line([92, 70, 48, 28].map((y) => sym(`M${n(st - half(y))} ${y}H${st}`, st)).join(''), 1.05),
+    // low blocks at either end of the quay
+    line('M4 114V84H18V114M18 114V96H24V114' + sym('M178 114V74H186', 186) + 'M186 74V66', 1.4),
+    line(panes(2, 7, 88, 6, 3, 4) + panes(2, 7, 98, 6, 3, 4) + panes(2, 180.5, 80, 7, 3, 4) + panes(2, 180.5, 92, 7, 3, 4), 1.05),
     line('M2 114H198', 1.6),
     river(120),
   ]
@@ -626,32 +690,48 @@ function dimSum() {
   )
 }
 
-/** Hong Kong's plate: a junk under sail in Victoria Harbour, the Peak and Central behind. */
+/** Hong Kong's plate: a junk under sail in Victoria Harbour, Central on its quay and the Peak behind. */
 function junkPlate() {
-  const sail = (mast, foot, head, reach, k) => {
-    const out = `M${mast} ${foot}V${head}Q${n(mast + reach * 0.6)} ${n(head + 2)} ${n(mast + reach)} ${n(head + (foot - head) * 0.35)}Q${n(mast + reach * 1.15)} ${n(head + (foot - head) * 0.7)} ${n(mast + reach * 0.9)} ${foot}Z`
-    const battens = repeat(k, (i) => {
-      const t = (i + 1) / (k + 1), y = n(head + (foot - head) * t)
-      return `M${mast} ${y}Q${n(mast + reach * 0.55)} ${n(y - 2.5)} ${n(mast + reach * (t < 0.35 ? 0.6 + t * 1.15 : 1.05 - (t - 0.35) * 0.25))} ${n(y + 1.5)}`
+  const quay = 104, water = 112
+  /** A battened lug sail: straight luff ahead of the mast, the yard rising aft to the peak, the leech fanning out. */
+  const sail = (mx, foot, head, fore, aft, k) => {
+    const luff = [mx + fore, foot], throat = [mx + fore, head + 9], peak = [mx - aft * 0.72, head], clew = [mx - aft, foot]
+    const leech = [peak, [n(mx - aft * 1.26), n(head + (foot - head) * 0.42)], clew]
+    const edges = [[luff, null, throat], [throat, null, peak], leech, [clew, null, luff]]
+    const battens = Array.from({ length: k }, (_, i) => {
+      const t = (i + 1) / (k + 1), [x, y] = bez(...leech, t)
+      return [[luff[0], n(throat[1] + (foot - throat[1]) * t)], null, [n(x + 1), n(y)]]
     })
-    return [line(out, 1.6), line(battens, 1.05)]
+    return { edges, battens, shape: outline(edges) }
   }
+  const draw = (segments, front = []) => segments.map(([a, c, b]) => unhidden(a, c, b, front)).join('')
+  const mizzen = sail(24, 90, 46, 4, 12, 3), main = sail(58, 98, 14, 6, 30, 6), fore = sail(86, 96, 36, 5, 19, 4)
+  // Central's towers on the quay: [left, right, top], the Peak's ridge passing behind them
+  const blocks = [[104, 116, 68], [116, 128, 30], [132, 144, 76], [174, 186, 52]]
+  const behind = [...blocks.map(([x0, x1, top]) => [[x0, quay], [x0, top], [x1, top], [x1, quay]]), [[148, quay], [148, 48], [170, 24], [170, quay]]]
+  const ridge = [[[100, 68], [116, 54], [134, 52]], [[134, 52], [148, 50], [160, 42]], [[160, 42], [172, 34], [182, 42]], [[182, 42], [188, 47], [194, 48]]]
   return [
-    // Central: IFC, the Bank of China and lesser towers
-    line('M120 104V34L122 26H134L136 34V104M124 26V20H132V26M128 20V14', 1.6),
-    line('M124 40V100M128 40V100M132 40V100', 1.05),
-    line('M146 104V48L158 36L168 24V104M168 24V12M164 28V18', 1.6),
-    line('M146 104 168 82M146 82 168 104M146 82 168 60M146 60 168 82M146 60 168 40M147 48 168 30', 1.05),
-    line('M104 104V62H116V104M172 104V58H184V104M186 104V70H196V104M92 104V74H102V104', 1.4),
-    line(panes(2, 106, 68, 5, 2.5, 4) + panes(2, 106, 80, 5, 2.5, 4) + panes(2, 174, 64, 5, 2.5, 4) + panes(2, 174, 76, 5, 2.5, 4) + panes(2, 187.5, 76, 4.4, 2.5, 4), 1.05),
-    // the junk: high stern, three battened sails
-    line('M10 98Q14 112 34 114H74Q90 112 96 100L84 103H26L18 94Z'),
-    line('M26 103V96M84 103V97M30 108H80', 1.2),
-    ...sail(46, 100, 18, 28, 6),
-    ...sail(70, 100, 36, 18, 4),
-    ...sail(24, 96, 42, 14, 4),
-    line('M46 18V12M70 36V32', 1.2),
-    river(120),
+    line(draw(ridge, behind), 1.3),
+    // IFC with its crown of fins
+    line(stepped(122, quay, [[6, 30], [4.6, 24], [3.2, 19]]) + 'M122 19V11', 1.6),
+    line(sym('M119.6 34V100', 122) + 'M122 34V100', 1.05),
+    // the Bank of China: its prisms rising to the slanted top, the bracing crossed on its face
+    line('M148 104V48L159 37L170 24V104M170 24V12M166 28V18', 1.6),
+    line('M148 104 170 82M148 82 170 104M148 82 170 60M148 60 170 82M148 60 170 40M149 48 170 32', 1.05),
+    // Central Plaza's pointed crown, and plain blocks
+    line(sym('M174 104V52L180 46V38', 180), 1.5),
+    line('M104 104V68H116M132 104V76H144V104', 1.4),
+    line(panes(2, 106, 72, 5, 2.6, 4) + panes(2, 106, 84, 5, 2.6, 4) + panes(2, 134.4, 82, 4.6, 2.6, 4) + panes(2, 134.4, 94, 4.6, 2.6, 4) + sym('M177.6 60V98', 180), 1.05),
+    line(`M100 ${quay}H192`, 1.4),
+    // the junk: the high stern on the left, the sheer dipping and rising to the bow
+    line(`M10 92Q52 112 100 94Q96 108 84 ${water}H34Q18 110 14 98Z`, 1.75),
+    line('M16 101Q52 114 96 101', 1.1),
+    // its masts and the three sails, the mizzen behind the main and the main behind the foresail
+    line(draw([[[24, 90], null, [24, 40]]], [main.shape]) + 'M58 98V8M86 96V30', 1.3),
+    line(draw(fore.edges) + draw(main.edges, [fore.shape]) + draw(mizzen.edges, [main.shape]), 1.6),
+    line(draw(fore.battens) + draw(main.battens, [fore.shape]) + draw(mizzen.battens, [main.shape]), 1.05),
+    // the harbour
+    line(`M3 ${water}H197M17 ${water + 6}H66M91 ${water + 6}H118M147 ${water + 6}H186M54 ${water + 12}H101M123 ${water + 12}H154M84 ${water + 18}H140`, 1.3),
   ]
 }
 
@@ -785,7 +865,7 @@ function cavenaghPlate() {
     ...chain(46, 154, 42, 24),
     line('M46 42Q30 66 10 94M154 42Q170 66 190 94', 1.6),
     line('M30 68V92M170 68V92M20 82V92M180 82V92', 1.05),
-    line(row(20, 8, 9.6, (x) => `M${x} 96V92`) + 'M4 92H196', 1.05),
+    line(row(20, 8.8, 9.6, (x) => `M${x} 96V92`) + 'M4 92H196', 1.05),
     line('M2 112H198', 1.4),
     river(118),
   ]
@@ -1032,16 +1112,29 @@ function dunes() {
   )
 }
 
-/** Dubai's plate: the Burj Khalifa over Downtown and the fountain. */
+/** Dubai's plate: the Burj Khalifa's stepped needle over Downtown, on the lake's edge. */
 function burjPlate() {
+  const c = 100
+  const tiers = [[14, 96], [12, 80], [10, 66], [8.2, 54], [6.6, 44], [5, 36], [3.4, 28], [2.2, 21]]
+  /** A tower of Downtown: a shaft of half-width w up to top, its crown, two mullions. */
+  const tower = (x, w, top, crown) => [
+    line(sym(`M${x - w} 114V${top}${crown}`, x), 1.4),
+    line(sym(`M${n(x - w / 2.6)} ${top + 6}V110`, x), 1.05),
+  ]
   return [
-    line(burjOutline(100, 112, 2, 26)),
-    line('M100 10V112M92 40V112M108 30V112', 1.05),
-    // Downtown either side
-    line('M14 112V70H30V112M34 112V84H48V112M56 112V60H68V112M136 112V64H148V112M154 112V78H170V112M174 112V88H188V112', 1.5),
-    line(panes(2, 17, 76, 7, 3, 5) + panes(2, 17, 88, 7, 3, 5) + panes(2, 37, 90, 6, 3, 5) + panes(2, 59, 66, 5, 3, 5) + panes(2, 59, 78, 5, 3, 5) + panes(2, 139, 70, 5, 3, 5) + panes(2, 139, 82, 5, 3, 5) + panes(2, 157, 84, 7, 3, 5) + panes(2, 177, 94, 6, 3, 5), 1.05),
-    line('M2 112H198', 1.6),
-    river(118),
+    // the Burj: setbacks stepping in evenly either side, the needle above
+    line(stepped(c, 114, tiers, [[1.2, 21], [0, 2]]), 1.6),
+    // the core and the wings, rising from the podium to their setbacks
+    line(sym(`M${c - 3.4} 36V112M${c - 8.2} 66V112`, c), 1.05),
+    // Downtown either side, lower and plainer
+    ...tower(20, 9, 96, `H20`),
+    ...tower(42, 8, 82, `H37V77H42`),
+    ...tower(62, 6, 66, `Q56 58 62 58`),
+    ...tower(138, 6, 60, `L138 46`),
+    ...tower(156, 5, 74, `L156 64`),
+    ...tower(180, 9, 88, `H175V83H180`),
+    line('M2 114H198', 1.6),
+    river(120),
   ]
 }
 
@@ -1144,23 +1237,36 @@ function khanElKhalili() {
   )
 }
 
-/** Cairo's plate: the pyramids of Giza and the Sphinx before them. */
+/** Cairo's plate: the three pyramids of Giza on one level desert, Khafre's cap still cased. */
 function gizaPlate() {
-  const pyramid = (cx, base, hw, h) => [
-    line(`M${cx - hw} ${base}L${cx} ${base - h}L${cx + hw} ${base}M${cx} ${base - h}L${n(cx + hw * 0.22)} ${base}`),
-    line(repeat(4, (i) => { const t = (i + 1) / 5; return `M${n(cx + hw * 0.22 * t + 3)} ${n(base - h + h * t)}L${n(cx + hw * t - 3)} ${n(base - h + h * t)}` }), 1.05),
-  ]
+  const desert = 110
+  // [centre, half-base, height]: Menkaure, Khafre, Khufu, all at the true slope of about 52 degrees
+  const menkaure = [30, 26, 33], khafre = [98, 56, 71], khufu = [154, 40, 51]
+  const tri = ([cx, w, h]) => [[cx - w, desert], [cx, desert - h], [cx + w, desert]]
+  /** A pyramid's lit edge, its far edge, the arris between its faces and the shaded face hatched; front hides it. */
+  const pyramid = (p, front = [], cap = 0) => {
+    const [cx, w, h] = p, top = [cx, desert - h], foot = [n(cx + w * 0.3), desert]
+    const hatch = []
+    for (let y = desert - h + 6 + cap * h; y < desert - 1; y += 5.4) {
+      const t = (y - (desert - h)) / h
+      hatch.push(unhidden([n(cx + w * 0.3 * t + 1.6), n(y)], null, [n(cx + w * t - 1.6), n(y)], front))
+    }
+    return [
+      line(unhidden([cx - w, desert], null, top, front) + unhidden(top, null, [cx + w, desert], front), 1.75),
+      line(unhidden(top, null, foot, front), 1.4),
+      line(hatch.join(''), 1.05),
+    ]
+  }
+  const [kx, kw, kh] = khafre, capY = desert - kh * 0.78
   return [
-    ...pyramid(40, 88, 27, 40),
-    ...pyramid(104, 88, 37, 70),
-    line('M98 26Q104 22 110 26', 1.1),
-    ...pyramid(168, 88, 27, 42),
-    line('M2 88H13M195 88H198M2 96Q16 93 32 96M130 96Q160 92 198 95', 1.2),
-    // the Sphinx before them
-    line('M38 124H124V114Q122 106 110 105H84L81 102Q81 90 73 87Q65 86 62 93L60 101Q59 106 62 110H50Q46 110 46 116V124'),
-    line('M62.6 93H75M62 97H74M60 101Q66 104 71 110M38 124H62M97 105Q105 112 103 124M110 105Q120 107 124 114', 1.15),
-    line('M144 110Q160 104 178 108M150 116Q170 112 192 116', 1.1),
-    ground(128),
+    ...pyramid(menkaure, [tri(khafre)]),
+    ...pyramid(khufu, [tri(khafre)]),
+    ...pyramid(khafre, [], 0.24),
+    // the casing left on Khafre's top
+    line(`M${n(kx - kw * 0.22)} ${n(capY)}L${n(kx + kw * 0.22)} ${n(capY)}`, 1.2),
+    // the desert, level to the horizon, a few drifts in it
+    line(`M2 ${desert}H198`, 1.6),
+    line('M22 118H82M112 118H178M46 126H96M120 126H158M78 134H124', 1.2),
   ]
 }
 
@@ -1415,21 +1521,39 @@ function bondi() {
   )
 }
 
-/** Sydney's plate: the Opera House's shells on their podium over the harbour. */
+/** Sydney's plate: the Opera House's shells, nested and pointing to the harbour, on their podium. */
 function operaPlate() {
-  const shells = [
-    [22, 70, 92, 62, 36], [44, 92, 92, 86, 26], [66, 108, 92, 102, 38],
-    [104, 140, 92, 134, 46], [122, 156, 92, 150, 52], [140, 168, 92, 164, 62],
+  const base = 94
+  // [back foot, front foot, tip x, tip y], back to front within each group: the restaurant, the two halls
+  const groups = [
+    [[22, 46, 50, 66], [32, 54, 58, 76]],
+    [[110, 152, 158, 42], [124, 162, 168, 56], [138, 172, 177, 68]],
+    [[48, 98, 106, 26], [64, 110, 118, 40], [80, 120, 127, 54]],
   ]
+  /** A shell's two edges as quadratics: the long back rising to the tip, the front falling under it. */
+  const edges = ([bx, fx, tx, ty]) => [
+    [[bx, base], [n(bx + (tx - bx) * 0.12), n(ty + (base - ty) * 0.08)], [tx, ty]],
+    [[tx, ty], [n(fx + 0.5), n(ty + (base - ty) * 0.4)], [fx, base]],
+  ]
+  /** Its rib, from the middle of its foot towards the tip. */
+  const rib = ([bx, fx, tx, ty]) => [[n((bx + fx) / 2 + 2), base], [n(bx + (tx - bx) * 0.42), n(ty + (base - ty) * 0.2)], [n(tx - 3), n(ty + 4)]]
+  const shells = groups.flat()
+  // each shell is hidden by the shells after it in this list
+  const shapes = shells.map((s) => outline(edges(s)))
+  const lines = [], ribs = []
+  shells.forEach((s, i) => {
+    const front = shapes.slice(i + 1)
+    for (const [a, c, b] of edges(s)) lines.push(unhidden(a, c, b, front))
+    const [a, c, b] = rib(s)
+    ribs.push(unhidden(a, c, b, front))
+  })
   return [
-    ...shells.map(([bx, fx, base, tx, ty]) => line(sail(bx, fx, base, tx, ty))),
-    // each shell's rib, from the middle of its foot up to the tip
-    line(shells.map(([bx, fx, base, tx, ty]) => `M${n((bx + fx) / 2 - 2)} ${base}Q${n((bx + fx) / 2 + (tx - fx) * 0.2)} ${n(ty + (base - ty) * 0.4)} ${n(tx - 1)} ${n(ty + 4)}`).join(''), 1.1),
-    // the podium and its broad stair
-    line('M10 92H186M10 92V104H186V92', 1.6),
-    line('M16 98H180M180 92V104', 1.05),
-    line('M2 108H198', 1.6),
-    river(114),
+    line(lines.join('')),
+    line(ribs.join(''), 1.1),
+    // the podium and its broad stair, down to the harbour
+    line(`M8 ${base}H192M8 ${base}V106M192 ${base}V106M8 ${base + 4}H192`, 1.6),
+    line('M2 106H198', 1.6),
+    river(112),
   ]
 }
 

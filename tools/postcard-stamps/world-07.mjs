@@ -10,6 +10,34 @@ import {
   n, names, pen, place, repeat, row, sand, sky, skyPrint, solid, stamp, sun, water, white, windows,
 } from './kit.mjs'
 
+// ---- symmetry ---------------------------------------------------------------------
+/**
+ * Rewrites path data with every absolute x through fx; relative x steps are
+ * negated when the map flips, and an arc's sweep flips with it.
+ */
+function remapX(d, fx, flip) {
+  const dx = (v) => (flip ? n(-v) : v)
+  return [...d.matchAll(/([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g)].map(([, cmd, args]) => {
+    const v = (args.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number)
+    const abs = cmd === cmd.toUpperCase()
+    const x = (a) => (abs ? n(fx(a)) : dx(a))
+    const k = cmd.toUpperCase()
+    const out = k === 'H' ? v.map(x)
+      : k === 'V' || k === 'Z' ? v
+        : k === 'A' ? v.map((a, i) => [a, a, flip ? n(-a) : a, a, flip ? 1 - a : a, x(a), a][i % 7])
+          : v.map((a, i) => (i % 2 ? a : x(a)))
+    return cmd + out.join(' ')
+  }).join('')
+}
+/** Path data reflected across the vertical x = c. */
+const mirror = (d, c) => remapX(d, (x) => 2 * c - x, true)
+/** One side drawn and its reflection across x = c: symmetric things are drawn this way only. */
+const sym = (d, c) => d + mirror(d, c)
+/** Plate layers moved sideways by dx. */
+const shift = (layers, dx) => layers.map((l) => ({ ...l, d: remapX(l.d, (x) => x + dx, false) }))
+/** Plate layers drawn on one side, each completed by its reflection across x = c. */
+const both = (layers, c = 100) => layers.map((l) => ({ ...l, d: sym(l.d, c) }))
+
 // ---- plate helpers (strokes only, as engravings.mjs draws them) ---------------
 const line = (d, w = 1.75) => ({ d, w })
 /** A round-headed opening standing on y, open at the sill. */
@@ -209,37 +237,38 @@ function lazienki() {
 // Gdańsk • the Crane on the Motława, Neptune on the Long Market, amber on the Baltic shore.
 // ============================================================================
 function zuraw() {
-  const planks = 'M33.4 21V46M36.6 21V46M47.4 21V46M50.6 21V46M39.8 32V46M44.2 32V46'
+  // drawn about the axis x = 38: the brick towers mirror each other, the timber house sits between them
+  const c = 38
   return flat(
-    skyPrint(13, 14, 8, 'M0 27H18M30 6H48M58 22H76'),
-    gulls(56, 9, 0.8),
-    // the waterfront houses either side
-    tenement(-3, 13, 20, 'step', sand, ink, 56, 2),
-    tenement(10, 12, 27, 'pediment', white, ink, 56, 2),
-    tenement(62, 11, 24, 'scroll', white, ink, 56, 2),
-    tenement(73, 10, 18, 'step', brick, white, 56, 2),
-    // the two brick towers and their caps
-    solid('M21 56V27Q26.5 24.6 32 27V56ZM52 56V27Q57.5 24.6 63 27V56Z', brick),
-    solid('M20 27.5 26.5 17 33 27.5ZM51 27.5 57.5 17 64 27.5Z'),
-    pen('M21 37H32M52 37H63M21 47H32M52 47H63', sand, 0.9),
-    solid(box(25.6, 30, 1.8, 4) + box(25.6, 40, 1.8, 4) + box(56.6, 30, 1.8, 4) + box(56.6, 40, 1.8, 4)),
-    // the timber crane between them under its steep roof
-    solid('M30 46V20H54V46Z'),
-    pen(planks, dusk, 0.7),
-    solid('M27 20.6 42 3 57 20.6Z'),
-    pen('M27 20.6H57', sand, 0.9),
-    solid('M38.4 23H45.6V31H38.4Z', sun),
-    pen('M42 24V41.6M42 41.6q-1.6 0-1.6 1.4t1.6 1.4', white, 0.8),
-    pen('M30 46H54', sand, 1.1),
+    skyPrint(12, 10, 6, 'M0 22H8M44 4H58M50 7H66'),
+    gulls(56, 12, 0.75),
+    // the two brick towers under their low roofs
+    solid(sym(box(3, 27, 18, 30), c), brick),
+    solid(sym('M1.4 27.6 12 19.4 22.6 27.6Z', c)),
+    pen(sym('M3 36.6H21M3 46.6H21', c), sand, 0.9),
+    solid(sym(arch(10.8, 34.6, 2.4, 5) + arch(10.8, 44.6, 2.4, 5) + arch(10.4, 55, 3.2, 5.4), c)),
+    // the dark timber crane house between them, its plank walls and beams, the steep roof
+    solid('M21 47V19.6H55V47Z'),
+    pen(sym('M24.4 20V46.6M27.8 20V46.6M31.2 20V46.6', c), dusk, 0.6),
+    pen('M21 30.4H55M21 40H55', sand, 0.9),
+    solid('M17.4 20.2 38 0.6 58.6 20.2Z'),
+    pen('M17.4 20.2H58.6', sand, 1.1),
+    solid(box(36.4, 8.6, 3.2, 4.4), sun),
+    // the hoist door, the rope and a barrel on the hook
+    solid(box(32.4, 22.4, 11.2, 13.6), sun),
+    pen('M32.4 22.4H43.6', ink, 1.2),
+    pen('M38 23V48', white, 0.8),
+    solid('M34.8 48.2Q34 51 34.8 53.8H41.2Q42 51 41.2 48.2Z', sand),
+    pen('M34.4 50.2H41.6M34.4 51.8H41.6', brick, 0.7),
     // the gate under it
-    solid('M31 56V46.6H53V56Z', brick),
-    solid(arch(36, 56, 12, 8.4)),
-    // the quay and the Motława
-    solid('M0 55H76V58H0Z'),
-    water(58),
-    pen('M30 61H54M34 64H50M38 67H46', sun, 1.2),
-    boat(8, 68, 18, white, brick),
-    boat(56, 71, 14, sand, accent),
+    solid(box(21, 47, 34, 10), brick),
+    pen('M21 47.2H55', ink, 0.8),
+    solid(arch(31, 57, 14, 7.6)),
+    // the quay and the Motława, the towers in it
+    solid('M0 57H76V60H0Z'),
+    water(60),
+    pen(sym('M4 63.4H20M6 67H18', c), brick, 1.3),
+    pen('M24 63.4H52M28 67H48', ink, 1.3),
   )
 }
 
@@ -1005,7 +1034,7 @@ function zmajskiMost() {
 }
 
 // ============================================================================
-// Zagreb • St Mark's and its tiled roof, Dolac market under the cathedral, the funicular.
+// Zagreb • St Mark's and its tiled roof, Dolac market under the cathedral, a licitar heart.
 // ============================================================================
 function svMarko() {
   // the long roof as a parallelogram, its tiles a lattice of diamonds
@@ -1095,41 +1124,43 @@ function dolac() {
   )
 }
 
-function uspinjaca() {
-  // the track climbs at 0.875 from the lower station (64, 70) to the upper one (18, 30)
-  const k = 0.875
-  const car = place(41, n(30 + 23 * k), flat(
-    solid('M-8-7L8 7V-2.4L-8-16.4Z', accent),
-    pen('M-8.8-17.1L8.8-1.7', ink, 1.6),
-    solid([-6.2, -1.6, 3].map((x) => box(x, n(-16.4 + (x + 8) * k + 2.2), 3, 3.4)).join(''), white),
-    pen('M-8-7L8 7M-8-16.4V-7M8-2.4V7', ink, 0.8),
-  ))
+/** The classic heart curve centred on (x, y), s units to the curve's 16. */
+function heartAt(x, y, s, steps = 72) {
+  const pts = Array.from({ length: steps }, (_, i) => {
+    const t = (i / steps) * 2 * Math.PI
+    return [n(x + s * 16 * Math.sin(t) ** 3), n(y - s * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)))]
+  })
+  return { d: `M${pts.map((p) => p.join(' ')).join('L')}Z`, pts }
+}
+
+function licitar() {
+  const c = 38
+  const big = heartAt(c, 41, 1.32)
+  const beads = heartAt(c, 41.6, 1.1, 30).pts.filter((_, i) => i % 15).map(([x, y]) => circle(x, y, 0.85)).join('')
+  const flower = (x, y, r, petals = sun) => flat(
+    solid([0, 1, 2, 3, 4].map((i) => circle(n(x + r * Math.sin((i * 2 * Math.PI) / 5)), n(y - r * Math.cos((i * 2 * Math.PI) / 5)), n(r * 0.62))).join(''), petals),
+    disc(x, y, n(r * 0.5), white),
+  )
   return flat(
-    skyPrint(60, 12, 7, 'M24 8H40M30 11H46M50 26H76'),
-    gulls(62, 26, 0.7),
-    // the lower town on the right, behind the track
-    roofHouse(44, 16, 44, 38, 76, white, brick, ink, 3),
-    roofHouse(60, 17, 40, 33, 76, sun, brick, ink, 4),
-    // Lotrščak tower and the upper town
-    roofHouse(-2, 8, 24, 18, 40, sand, brick, ink, 2),
-    solid('M5 34V12H17V34Z', white),
-    solid('M4 12.6 6.4 6H15.6L18 12.6Z', brick),
-    pen('M4 12.6H18M5 12V34M17 12V34M5 20H17', ink, 0.8),
-    solid(windows(3, 6.6, 14.4, 3.6, 1.8, 3.2) + arch(9.4, 31, 3.2, 6)),
-    roofHouse(17, 12, 26, 20, 32, sand, brick, ink, 1),
-    // the green slope with its trees
-    solid('M0 34H18L64 74.25V76H0Z', dusk),
-    tree(8, 52, 4.4), tree(20, 62, 4.8), tree(8, 74, 4), tree(34, 76, 4.4),
-    // the stairway under the track, the rail and its cable
-    solid('M18 30L64 70.25V74.6L18 34.4Z', sand),
-    pen(repeat(11, (i) => { const x = 21 + i * 4; return `M${x} ${n(30 + (x - 18) * k + 0.6)}v3.4` }), ink, 0.6),
-    pen('M17 29.1L65 71.1', ink, 1.2),
-    car,
-    // the lower station
-    solid('M60 76V64H76V76Z', white),
-    solid('M59 64.6 62 60H76V64.6Z', brick),
-    pen('M59 64.6H76', ink, 0.8),
-    solid(arch(66, 76, 4.4, 7) + box(72, 67, 2.4, 4)),
+    skyPrint(64, 11, 6, 'M0 9H14M4 12H20M50 26H76'),
+    // the upper town behind: Lotrščak tower, roofs and the cathedral spires
+    solid('M0 76V66L5 61L10 66V58H20V64L26 59L32 64H44L50 59L56 64V60L59 52L62 60V64L65 52L68 60V64L72 61L76 64V76Z', dusk),
+    solid('M10 58V52.4H20V58ZM9.4 52.6V50.6H11.4V51.6H13.4V50.6H15.4V51.6H17.4V50.6H20.6V52.6Z', dusk),
+    // the ribbon it hangs by
+    pen('M33.6 0 38 31M42.4 0 38 31', sun, 1.3),
+    // the red honey-dough heart, its white icing and the little mirror
+    solid(big.d, brick),
+    pen(heartAt(c, 41.3, 1.18).d, white, 0.9),
+    solid(beads, white),
+    solid(sym('M38 31.4Q33.6 27 31 29.6Q30.2 31.8 34 32.6Z', c), accent),
+    disc(c, 31.6, 1.4, sun),
+    disc(c, 43, 6.2, white),
+    disc(c, 43, 5, sky),
+    pen('M35.2 41.6Q36 39.4 38.4 39', white, 0.9),
+    flower(26.6, 41, 2.4), flower(49.4, 41, 2.4),
+    flower(c, 54.2, 2, white),
+    solid(sym('M29.6 47.4Q31.6 46.4 33.6 48.6Q31.4 49.4 29.6 47.4ZM27.8 35.2Q29.4 33.6 31.8 34.6Q30.2 36.4 27.8 35.2Z', c), accent),
+    pen(sym('M23.6 47.4Q25.4 50.6 29 50.8', c), white, 0.7),
   )
 }
 
@@ -1265,46 +1296,55 @@ function staraLuka() {
 // ============================================================================
 
 // Warsaw: the Royal Castle, its clock tower and the Władysław tower at the corner.
+// The wings mirror each other about the clock tower's axis (x = 109); the
+// Władysław tower at the left end brings the whole front to the plate's centre.
 function zamekPlate() {
-  const dormers = [42, 58, 74, 126, 142, 158].map((x) => `M${x} 66l3.5-6 3.5 6`).join('')
+  const c = 109
+  const dormers = [51, 67, 83].map((x) => `M${n(x - 3.5)} 66l3.5-6 3.5 6`).join('')
   return [
+    // the wings, their hipped roof, dormers and two floors of windows
+    ...both([
+      line('M39 120V68L47 56H95M39 68H95'),
+      line(dormers, 1.2),
+      line(panes(4, 46.5, 76, 12, 5, 10) + panes(4, 46.5, 98, 12, 5, 10), 1.1),
+      line('M39 92H95', 1.15),
+    ], c),
     // the clock tower and its helm
-    line('M86 120V40H114V120M84 40H116'),
-    line('M86 40Q87 24 100 21Q113 24 114 40', 1.6),
-    line('M94 21V13H106V21M93 13Q100 2 107 13M100 4.5V1.5', 1.45),
-    line(circle(100, 54, 7.5) + 'M100 49V54L104 56', 1.35),
-    line(opening(94.5, 86, 11, 16) + opening(91, 120, 18, 20) + 'M86 68H114M86 94H114', 1.3),
-    // the wings, their roof and dormers
-    line('M32 120V68H86M114 68H176V120M28 68L36 56H86M114 56H170L178 68'),
-    line(dormers, 1.2),
-    line(panes(4, 38, 76, 12, 5, 10) + panes(4, 122, 76, 12, 5, 10) + panes(4, 38, 98, 12, 5, 10) + panes(4, 122, 98, 12, 5, 10), 1.1),
-    line('M32 92H86M114 92H176', 1.15),
+    line('M95 120V40H123V120M93 40H125'),
+    line(sym('M95 40Q96 24 109 21', c), 1.6),
+    line(sym('M103 21V13H109M102 13Q104 6 109 3.4', c) + 'M109 3.4V0.8', 1.45),
+    line(circle(c, 54, 7.5) + 'M109 49V54L113 56', 1.35),
+    line(opening(103.5, 86, 11, 16) + opening(100, 120, 18, 20) + 'M95 68H123M95 94H123', 1.3),
     // the Władysław tower and its needle
-    line('M12 120V48H32V120M10 48H34'),
-    line('M12 48Q12 36 22 33Q32 36 32 48M18 33V27H26V33M19 27 22 12 25 27', 1.45),
-    line(opening(18.5, 70, 7, 12) + opening(18.5, 100, 7, 12), 1.2),
+    line('M21 120V48H39V120M19 48H41'),
+    line(sym('M21 48Q21 36 30 33M26 33V27H30M27 27 30 12', 30), 1.45),
+    line(opening(26.5, 70, 7, 12) + opening(26.5, 100, 7, 12), 1.2),
     ground(120),
   ]
 }
 
-// Gdańsk: the Crane between its two brick towers, the timber housing and its roof.
+// Gdańsk: the Crane between its two brick towers, the timber housing and its roof,
+// drawn on one side and mirrored about the plate's axis.
 function zurawPlate() {
   const house = (x, w, top) => [
     line(`M${x} 108V${top + 12}h${n(w * 0.2)}v-4h${n(w * 0.2)}v-4h${n(w * 0.2)}v4h${n(w * 0.2)}v4h${n(w * 0.2)}V108`, 1.5),
     line(panes(2, n(x + w * 0.22), top + 18, n(w * 0.36), n(w * 0.2), 7) + panes(2, n(x + w * 0.22), top + 32, n(w * 0.36), n(w * 0.2), 7) + panes(2, n(x + w * 0.22), top + 46, n(w * 0.36), n(w * 0.2), 7), 1.1),
   ]
   return [
-    ...house(6, 22, 38), ...house(28, 20, 46), ...house(152, 20, 44), ...house(172, 22, 36),
-    // the brick towers and their caps
-    line('M50 108V52H76V108M124 108V52H150V108M48 52 63 30 78 52M122 52 137 30 152 52'),
-    line('M50 72H76M124 72H150M50 90H76M124 90H150' + panes(1, 61, 60, 0, 4, 8) + panes(1, 135, 60, 0, 4, 8) + panes(1, 61, 78, 0, 4, 8) + panes(1, 135, 78, 0, 4, 8), 1.15),
-    // the timber housing under its steep roof
-    line('M76 90V36H124V90'),
-    line('M70 38 100 4 130 38'),
-    line('M82 40V88M88 40V88M112 40V88M118 40V88M94 64V88M106 64V88', 1),
-    line(box(90, 44, 20, 16) + 'M100 46V78M100 78q-4 0-4 3.5t4 3.5', 1.3),
-    // the gate under it
-    line('M76 90H124M76 108H124' + opening(88, 108, 24, 16), 1.5),
+    ...both([
+      ...house(4, 22, 40), ...house(26, 20, 48),
+      // the brick tower under its low roof, its slits
+      line('M46 108V56H76M44 56 61 43 76 54.47'),
+      line('M46 74H76M46 92H76' + panes(1, 59, 61, 0, 4, 8) + panes(1, 59, 79, 0, 4, 8) + panes(1, 59, 96, 0, 4, 8), 1.15),
+      // the timber housing, its boards and the steep roof
+      line('M76 90V36M70 36H100L70 36 100 3'),
+      line('M82 38V88M88 38V88M94 62V88', 1),
+      line('M76 90H100', 1.5),
+    ]),
+    // the hoist door, the rope and its hook
+    line(panes(1, 90, 42, 0, 20, 18) + 'M100 44V80M100 80q-4 0-4 3.5t4 3.5', 1.3),
+    // the gate, the quay and the Motława
+    line(opening(88, 108, 24, 16), 1.5),
     line('M2 108H198', 1.6),
     river(114),
   ]
@@ -1313,24 +1353,25 @@ function zurawPlate() {
 // Wrocław: the Old Town Hall's east gable, its clock, and the tower behind.
 function ratuszPlate() {
   const edge = (x) => n(14 + Math.abs(x - 100) * 1.3)
-  const spikes = [64, 76, 88, 112, 124, 136].map((x) => `M${n(x - 2.4)} ${n(edge(x) + 2)}L${x} ${n(edge(x) - 11)}L${n(x + 2.4)} ${n(edge(x) + 2)}`).join('')
-  const ribs = [66, 74, 82, 118, 126, 134].map((x) => pointed(x - 2, 70, 4, n(70 - edge(x) - 6))).join('')
+  const spikes = [64, 76, 88].map((x) => `M${n(x - 2.4)} ${n(edge(x) + 2)}L${x} ${n(edge(x) - 11)}L${n(x + 2.4)} ${n(edge(x) + 2)}`).join('')
+  const ribs = [66, 74, 82].map((x) => pointed(x - 2, 70, 4, n(70 - edge(x) - 6))).join('')
   return [
     // the tower and its two lanterns
     line('M20 120V42H40V120M18 42H42'),
     line(bulb(20, 40, 42, 13) + 'M26 29V22H34V29' + bulb(25, 35, 22, 9) + 'M30 13V4', 1.45),
     line(circle(30, 56, 5) + pointed(26, 86, 8, 16) + pointed(26, 112, 8, 16), 1.2),
-    // the gable, its pinnacles, ribs and clock
-    line('M52 70L100 14L148 70'),
-    line(spikes + 'M100 14V4', 1.3),
-    line(ribs, 1.1),
+    // the gable, its pinnacles, ribs and clock, mirrored about the hall's axis
+    line(sym('M52 70L100 14', 100)),
+    line(sym(spikes, 100) + 'M100 14V4', 1.3),
+    line(sym(ribs, 100), 1.1),
     line(circle(100, 46, 10) + circle(100, 46, 6.5), 1.45),
     line('M100 39.5V46L105 49', 1.2),
-    // the hall under it
+    // the hall under it and the corner pinnacles
     line('M40 120V70H160V120M38 70H162'),
-    line(pointed(52, 112, 14, 32) + pointed(93, 112, 14, 32) + pointed(134, 112, 14, 32), 1.4),
-    line('M59 84V112M100 84V112M141 84V112', 1.05),
-    line('M154 70V56L157 44L160 56V70M44 70V56L47 44L50 56V70', 1.3),
+    line(sym(pointed(52, 112, 14, 32), 100) + pointed(93, 112, 14, 32), 1.4),
+    line(sym('M59 84V112', 100) + 'M100 84V112', 1.05),
+    line(sym('M44 70V56L47 44L50 56V70', 100), 1.3),
+    // a house of the square to the right
     line('M160 120V88H184V120M158 88L172 74L186 88' + pointed(168, 114, 8, 16), 1.3),
     ground(120),
   ]
@@ -1360,47 +1401,46 @@ function onosPlate() {
   ]
 }
 
-// Riga: the House of the Blackheads' tiered gable and clock, the Schwab House beside it.
+// Riga: the House of the Blackheads' tiered gable and clock, the Schwab House
+// beside it; each front symmetric about its own axis, the pair centred.
 function melngalvjiPlate() {
-  const pins = [[36, 66], [124, 66], [48, 52], [112, 52], [60, 40], [100, 40]].map(([x, y]) => `M${x} ${y}V${y - 8}`).join('')
-  return [
+  const pins = [[36, 66], [48, 52], [60, 40]].map(([x, y]) => `M${x} ${y}V${y - 8}`).join('')
+  const schwab = 'M126 120V62H132V52H138V42H144V32H150V24H152'
+  return shift([
     // the Blackheads: four tiers of gable over the front
     line('M34 120V66H126V120M32 66H128'),
-    line('M36 66Q36 54 48 54V52H112V54Q124 54 124 66', 1.6),
-    line('M48 52Q48 42 58 42V40H102V42Q112 42 112 52', 1.6),
-    line('M60 40Q60 30 68 30V28H92V30Q100 30 100 40', 1.6),
-    line('M70 28V20L80 10L90 20V28M80 10V3', 1.5),
-    line(pins + circle(80, 3, 1.6), 1.2),
+    line(sym('M36 66Q36 54 48 54V52H80M48 52Q48 42 58 42V40H80M60 40Q60 30 68 30V28H80', 80), 1.6),
+    line(sym('M70 28V20L80 10', 80) + 'M80 10V3', 1.5),
+    line(sym(pins, 80) + circle(80, 3, 1.6), 1.2),
     line(circle(80, 45, 5.5) + 'M80 42V45L83 47', 1.3),
-    line(opening(52, 64, 6, 9) + opening(102, 64, 6, 9) + opening(66, 50, 5, 8) + opening(89, 50, 5, 8) + opening(76, 26, 8, 10), 1.1),
+    line(sym(opening(52, 64, 6, 9) + opening(66, 50, 5, 8), 80) + opening(76, 26, 8, 10), 1.1),
     line(panes(4, 42, 72, 22, 10, 14) + panes(4, 42, 94, 22, 10, 12), 1.15),
     line(opening(74, 120, 12, 14), 1.4),
     // the Schwab House's stepped gable
-    line('M126 120V62H132V52H138V42H144V32H150V24H154V32H160V42H166V52H172V62H178V120', 1.6),
-    line(panes(3, 133, 72, 14, 7, 12) + panes(3, 133, 94, 14, 7, 12) + panes(2, 140, 50, 14, 6, 8), 1.1),
-    line('M178 120V76H196V120', 1.3),
-    ground(120),
-  ]
+    line(sym(schwab, 152), 1.6),
+    line(panes(3, 134.5, 72, 14, 7, 12) + panes(3, 134.5, 94, 14, 7, 12) + panes(2, 142, 50, 14, 6, 8), 1.1),
+  ], -5).concat([ground(120)])
 }
 
 // Tallinn: the Town Hall, its arcade and battlements, the tower with Old Thomas.
+// The hall is symmetric about x = 85; the tower at its east end; all moved
+// so the whole stands in the middle of the plate.
 function raekodaPlate() {
-  const merlons = repeat(15, (i) => `M${n(22 + i * 8.6)} 66v-6h4.4v6`)
-  return [
+  const merlons = repeat(15, (i) => `M${n(22.6 + i * 8.6)} 66v-6h4.4v6`)
+  return shift([
     // the hall: arcade, the gothic upper floor, battlements and roof
     line('M20 120V66H150V120M18 66H152'),
     line(merlons, 1.25),
-    line('M22 60 34 34H138L148 60', 1.6),
-    line(openings(8, 26, 120, 15.6, 10, 22, pointed), 1.4),
+    line(sym('M22 60 34 34H85', 85), 1.6),
+    line(openings(8, 25.4, 120, 15.6, 10, 22, pointed), 1.4),
     line('M20 96H150', 1.2),
-    line(repeat(7, (i) => pointed(n(30 + i * 16.6), 90, 4, 16) + pointed(n(36 + i * 16.6), 90, 4, 16)), 1.1),
+    line(repeat(7, (i) => pointed(n(30.2 + i * 16.6), 90, 4, 16) + pointed(n(36.2 + i * 16.6), 90, 4, 16)), 1.1),
     // the octagonal tower and its needle
     line('M150 120V40H168V120M147 40H171'),
     line(bulb(150, 168, 40, 11) + 'M155 29V23H163V29' + bulb(155, 163, 23, 7) + 'M159 16L159 4', 1.45),
     line('M150 62H168M150 88H168', 1.2),
     line(pointed(156, 58, 6, 12) + pointed(156, 84, 6, 14) + pointed(156, 114, 6, 16), 1.15),
-    ground(120),
-  ]
+  ], 5.5).concat([ground(120)])
 }
 
 // Bratislava: the castle's four towers on its hill over the Danube.
@@ -1425,93 +1465,91 @@ function hradPlate() {
   ]
 }
 
-// Ljubljana: the Franciscan church over the Triple Bridge.
+// Ljubljana: the Franciscan church over the Triple Bridge, front-on: the pink
+// front and its houses mirrored about the plate's axis, the bridge level.
 function franciskaniPlate() {
-  const balusters = (x0, x1, y) => repeat(Math.floor((x1 - x0) / 5), (i) => `M${n(x0 + 2.5 + i * 5)} ${y}v6`)
   return [
-    // the front: two storeys, the volutes, the pediment
-    line('M64 104V56H136V104M62 56H138'),
-    line('M78 56Q74 50 78 44V30H122V44Q126 50 122 56', 1.6),
-    line('M76 30H124M80 30 100 14 120 30M100 14V6M96 9H104', 1.5),
-    line('M74 56V104M126 56V104M86 30V56M114 30V56M64 78H136', 1.15),
-    line(opening(94, 52, 12, 18) + opening(90, 104, 20, 30) + opening(68, 98, 5, 12) + opening(127, 98, 5, 12) + opening(68, 74, 5, 12) + opening(127, 74, 5, 12), 1.3),
-    // the houses either side
-    line('M8 104V54L16 44H62M138 44H184L192 54V104M8 54H62M138 54H192', 1.45),
-    line(panes(3, 14, 62, 16, 6, 10) + panes(3, 144, 62, 16, 6, 10) + panes(3, 14, 82, 16, 6, 10) + panes(3, 144, 82, 16, 6, 10), 1.1),
-    // the bridges: balustrades, the stone arch, the footbridges fanning out
-    line('M2 104H198M2 110H198', 1.5),
-    line(balusters(2, 198, 104), 1),
-    line('M60 130Q100 108 140 130', 1.6),
-    line('M2 124L50 112M198 124L150 112', 1.45),
-    line('M2 130H54M146 130H198M74 136H126', 1.2),
+    ...both([
+      // the front's lower storey, pilasters, a niche in each side bay
+      line('M64 98V60M62 60H100'),
+      line('M72 60V98M86 60V98', 1.15),
+      line(opening(75.5, 92, 7, 18), 1.2),
+      // the upper storey, its volutes, the pediment
+      line('M80 60V34M76 34H100M80 34 100 19', 1.5),
+      line('M80 40Q80 48 73.4 50Q66 52.4 66 57Q66 60 69 60Q71.6 60 71.6 57.6Q71.6 55.6 69.6 55.6', 1.3),
+      // the houses either side
+      line('M8 98V54L16 44H64M8 54H64', 1.45),
+      line(panes(3, 17, 62, 16, 6, 10) + panes(3, 17, 80, 16, 6, 10), 1.1),
+      // a lamp post on the parapet
+      line('M28 98V80M25 80H31' + circle(28, 76.6, 3), 1.2),
+    ]),
+    line(opening(92, 56, 16, 18) + opening(90, 98, 20, 26), 1.3),
+    line('M100 19V9M96.4 12H103.6', 1.35),
+    // the bridge: parapet, balusters, the stone arch and the Ljubljanica
+    line('M2 98H198M2 108H198', 1.5),
+    line(repeat(39, (i) => `M${5 + i * 5} 100v6`), 1),
+    line('M54 132Q100 102 146 132', 1.6),
+    line('M2 132H54M146 132H198M24 137H76M124 137H176M88 137H112', 1.2),
   ]
 }
 
-// Zagreb: St Mark's, the diamond-tiled roof and the bell tower.
+// Zagreb: St Mark's from the south, front-on: the tiled roof's diamond lattice,
+// the portal under its gable, the bell tower at the east end. The nave is
+// symmetric about x = 90; the tower brings the whole to the plate's centre.
 function markoPlate() {
-  const top = 40, eave = 80
-  const lx = (y) => 66 + ((y - top) * 22) / (eave - top)
-  const rx = (y) => 150 + ((y - top) * 16) / (eave - top)
-  // two families of diagonals, each clipped to the roof inside a 3-unit margin
-  const clipped = []
-  for (const s of [0.6, -0.6]) {
-    for (let c = 20; c < 200; c += 12) {
-      const inside = []
-      for (let y = top + 3; y <= eave - 3; y += 0.5) {
-        const x = c + s * (y - top)
-        if (x >= lx(y) + 3 && x <= rx(y) - 3) inside.push([x, y])
-      }
-      if (inside.length > 6) clipped.push(`M${n(inside[0][0])} ${n(inside[0][1])}L${n(inside.at(-1)[0])} ${n(inside.at(-1)[1])}`)
-    }
+  const c = 90, x0 = 30, x1 = 150, top = 38, eave = 80
+  const slope = 0.9, pitch = 14, m = 3.4
+  // two families of diagonals x = c + o +- slope (y - top), cut to the roof inside the margin m
+  const cut = (o, s) => {
+    const ya = top + m, yb = eave - m
+    const y0 = Math.max(ya, top + (s > 0 ? x0 + m - c - o : c + o - x1 + m) / Math.abs(slope))
+    const y1 = Math.min(yb, top + (s > 0 ? x1 - m - c - o : c + o - x0 - m) / Math.abs(slope))
+    if (y1 - y0 < 4) return ''
+    const x = (y) => c + o + s * slope * (y - top)
+    return `M${n(x(y0))} ${n(y0)}L${n(x(y1))} ${n(y1)}`
   }
+  const lattice = []
+  for (let o = -pitch * 8.5; o <= pitch * 8.5; o += pitch) lattice.push(cut(o, 1), cut(o, -1))
   return [
-    // the roof
-    line(`M66 ${top}H150L166 ${eave}H88Z`),
-    line(clipped.join(''), 1.05),
-    // the west gable and its portal
-    line(`M44 120V${eave}L66 ${top}L88 ${eave}V120`),
-    line(circle(66, 66, 6) + pointed(56, 120, 20, 30), 1.4),
-    line('M60 120V104H72V120', 1.1),
-    // the long wall, its buttresses and windows
-    line(`M88 120V${eave}H166V120`),
-    line('M104 80V120M126 80V120M148 80V120', 1.4),
-    line(pointed(93, 112, 6, 18) + pointed(113, 112, 6, 18) + pointed(135, 112, 6, 18) + pointed(154, 112, 6, 18), 1.15),
+    // the roof: its eave, the west gable's end, the lattice of tiles
+    line(`M26 ${eave}H150M${x0} ${eave}V${top}H${x1}`),
+    line(lattice.join(''), 1.05),
+    // the long south wall: buttresses, windows, the portal under its gable
+    line(`M${x0} 120V${eave}`),
+    line(sym(`M48 120V84H52V120M68 120V84H72V120` + pointed(37, 112, 6, 20) + pointed(57, 112, 6, 20) + `M77 120V88L75.6 84.6 77 81.6 78.4 84.6 77 88`, c), 1.2),
+    line(sym('M78 93 90 82.4', c) + pointed(81, 120, 18, 26), 1.4),
+    line(pointed(85, 120, 10, 18), 1.05),
     // the bell tower
-    line('M166 120V34H188V120M164 34L177 10L190 34'),
-    line(circle(177, 46, 5) + opening(173, 74, 8, 14) + opening(173, 102, 8, 14) + 'M177 10V4', 1.25),
+    line('M150 120V34H172V120M148 34L161 8L174 34'),
+    line(circle(161, 46, 5) + opening(157, 74, 8, 14) + opening(157, 102, 8, 14) + 'M161 8V2', 1.25),
     ground(120),
   ]
 }
 
-// Dubrovnik: Minčeta over the walls, the town and the bell tower behind.
+// Dubrovnik: Minčeta over the walls, front-on: the round tower, its corbelled
+// crown and turret, the walls level either side with a tower at each end, the
+// town's roofs, the cathedral dome and the bell tower over them, the sea below.
 function zidinePlate() {
-  const merlons = (x0, x1, y0, y1) => {
-    const k = Math.floor((x1 - x0) / 9)
-    return repeat(k, (i) => {
-      const x = x0 + 2 + i * 9, y = n(y0 + ((y1 - y0) * (x - x0)) / (x1 - x0))
-      return `M${x} ${y}v-5h4.4v5`
-    })
-  }
+  const merlons = (x0, count, pitch, y) => repeat(count, (i) => `M${n(x0 + i * pitch)} ${y}v-5h4.4v5`)
   return [
-    // Minčeta: the round tower, its crown and the turret on it
-    line('M136 104V44H180V104M132 110 136 104M184 110 180 104'),
-    line('M132 44V36H184V44M132 36H184', 1.6),
-    line(merlons(132, 184, 36, 36) + repeat(6, (i) => `M${136 + i * 8} 44q2 4 4 0`), 1.2),
-    line('M146 36V24H170V36M146 24H170' + merlons(146, 170, 24, 24), 1.4),
-    line('M150 44V104', 1.05),
-    line(panes(1, 157, 60, 0, 3, 8) + panes(1, 157, 82, 0, 3, 8), 1.1),
-    // the walls climbing to it
-    line('M2 104L136 92M2 110L132 110', 1.75),
-    line(merlons(4, 134, 104, 92), 1.15),
-    // the town behind: roofs, the dome and the bell tower
-    line('M10 102V86L20 78L30 86V100M34 98V84L46 76L58 84V96M100 94V82L110 74L120 82V92', 1.3),
-    line('M62 96V78H86V94M60 78H88M62 78Q62 62 74 60Q86 62 86 78M74 60V54', 1.4),
-    line('M88 94V40H100V94M86 40H102M88 40Q88 30 94 28Q100 30 100 40M94 28V22', 1.45),
-    line(circle(94, 50, 3.5) + opening(91, 70, 6, 10), 1.1),
+    ...both([
+      // Minčeta: the battered foot, the shaft, the crown, the turret
+      line('M70 112L78 94V52M76 94H100M72 50V38H100M72 50H100M88 38V24H100'),
+      // the wall running out to a square tower at the end
+      line('M26 74H78M8 112V60H26V112', 1.6),
+      line(merlons(31, 5, 9, 74) + merlons(9.5, 2, 10.6, 60), 1.2),
+      line(panes(1, 15.5, 72, 0, 3, 8) + 'M26 84H78', 1.1),
+      // a house over the wall
+      line('M30 74V68L37 62L44 68V74', 1.2),
+    ]),
+    line(repeat(8, (i) => `M${n(73.5 + i * 7)} 50q2 4 4 0`) + merlons(74.3, 6, 9.4, 38) + merlons(90.2, 3, 7.6, 24), 1.2),
+    line(panes(1, 98.5, 60, 0, 3, 9) + panes(1, 98.5, 78, 0, 3, 8), 1.1),
+    // the cathedral's dome on the left, the bell tower on the right
+    line('M48 74V64H60V74M48 64Q48 53 54 51Q60 53 60 64M54 51V46', 1.25),
+    line('M140 74V46H150V74M140 46Q140 38 145 36Q150 38 150 46M145 36V31' + opening(142.8, 66, 4.4, 9), 1.25),
     // the rocks and the sea
-    line('M2 116Q20 110 36 114T70 112T104 116T140 112T198 114', 1.4),
-    line('M180 104H198M184 98H198', 1.2),
-    river(122),
+    line('M2 112H198', 1.6),
+    river(118),
   ]
 }
 
@@ -1639,7 +1677,7 @@ export const world07 = [
     stamps: [
       stamp('SV. MARKO', names('St Mark’s Church', 'Церковь Святого Марка', 'Церква Святого Марка'), svMarko()),
       stamp('DOLAC', names('Dolac market', 'Рынок Долац', 'Ринок Долац'), dolac()),
-      stamp('USPINJAČA', names('Funicular & Lotrščak Tower', 'Фуникулёр и башня Лотршчак', 'Фунікулер і вежа Лотрщак'), uspinjaca()),
+      stamp('LICITAR', names('Licitar heart', 'Лицитарское сердце', 'Ліцитарське серце'), licitar()),
     ],
   },
   {

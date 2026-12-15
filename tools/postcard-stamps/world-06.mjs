@@ -34,6 +34,40 @@ const trace = (f, x0, x1, step = 4) => {
   return xs.map((x, i) => `${i ? 'L' : 'M'}${n(x)} ${n(f(x))}`).join('')
 }
 
+// ---- symmetry: draw one half, mirror it in code -------------------------------------
+const ARITY = { M: 2, L: 2, T: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, A: 7, Z: 0 }
+/** Maps a path through x' = s * x + dx, y' = y + dy, where s is 1 or -1; relative steps follow. */
+function remap(d, s, dx, dy = 0) {
+  const tokens = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)/g)
+  const out = []
+  let cmd = ''
+  for (let i = 0; i < tokens.length;) {
+    if (/[a-zA-Z]/.test(tokens[i])) {
+      cmd = tokens[i++]
+      out.push(cmd)
+      if (cmd === 'Z' || cmd === 'z') continue
+    }
+    const up = cmd.toUpperCase()
+    const rel = cmd !== up
+    const v = tokens.slice(i, i + ARITY[up]).map(Number)
+    i += ARITY[up]
+    const X = (x) => n(s * x + (rel ? 0 : dx))
+    const Y = (y) => n(y + (rel ? 0 : dy))
+    let w
+    if (up === 'H') w = [X(v[0])]
+    else if (up === 'V') w = [Y(v[0])]
+    else if (up === 'A') w = [v[0], v[1], s < 0 ? -v[2] : v[2], v[3], s < 0 ? 1 - v[4] : v[4], X(v[5]), Y(v[6])]
+    else w = v.map((value, k) => (k % 2 ? Y(value) : X(value)))
+    out.push(w.join(' '))
+  }
+  return out.join(' ').replace(/ ([a-zA-Z])/g, '$1').replace(/([a-zA-Z]) /g, '$1')
+}
+/** The path reflected in the vertical line x = c. */
+const mirror = (d, c = 100) => remap(d, -1, 2 * c)
+/** A half drawing and its reflection in x = c: one path, exactly symmetric. */
+const both = (d, c = 100) => d + mirror(d, c)
+const shift = (d, dx, dy = 0) => remap(d, 1, dx, dy)
+
 // ---- stamp helpers ---------------------------------------------------------------
 /** A deciduous tree: a round crown on a short trunk, its foot at (x, y). */
 function tree(x, y, r, color = accent) {
@@ -724,54 +758,78 @@ function punts() {
 }
 
 function bridgeOfSighs() {
+  // Hertford Bridge face on: a closed stone room on a shallow arch between the two quads,
+  // a tall arched window between two square ones, the lane running on beneath it
+  const half = (d, color) => solid(both(d, 38), color)
   return flat(
     solid('M0 0H76V76H0Z', sky),
-    disc(38, 11, 7),
-    pen('M0 6H20M52 8H76M58 11H72', white, 0.85),
-    // the college walls either side of the lane
-    solid('M0 76V12H18V76Z', sand),
-    solid('M58 76V10H76V76Z', sand),
-    solid('M0 12 9 4 18 12ZM58 10 67 2 76 10Z', sand),
-    pen('M0 12 9 4 18 12M58 10 67 2 76 10', ink, 0.8),
-    solid(lancet(4, 26, 4, 8) + lancet(11, 26, 4, 8) + lancet(62, 24, 4, 8) + lancet(69, 24, 4, 8)),
-    solid('M18 76V40H22V76ZM54 76V40H58V76Z', brick),
-    // the bridge: a closed room on a low arch, a row of arched windows
-    solid('M18 22V40H58V22Z', white),
-    solid('M18 40H58V44Q38 50 18 44Z', sand),
-    pen('M18 44Q38 50 58 44', ink, 0.9),
-    solid(arcade(5, 21.4, 36, 7, 4, 9)),
-    pen(repeat(5, (i) => `M${n(23.4 + i * 7)} 28V36M${n(21.4 + i * 7)} 31.4h4`), white, 0.6),
-    solid('M17 22H59V19.6H17Z', sand),
-    pen(repeat(10, (i) => `M${n(19 + i * 4.2)} 19.6V17.2`) + 'M17 17.2H59', sand, 1),
-    pen('M18 22H58', ink, 0.8),
-    // the lane receding under it
-    solid('M22 76 34 50H42L54 76Z', dusk),
-    solid('M22 50V42H54V50Z', sand),
-    solid(windows(4, 24.6, 44, 7.6, 2.6, 4)),
-    pen('M30 58H46M28 64H48M26 70H50', sand, 0.8),
-    // a bicycle against the wall
-    pen(circle(8, 70, 3) + circle(16, 70, 3), ink, 0.8),
-    pen('M8 70 11 65H15L16 70M11 65 12 70 15 65M10 64H12.4M14.6 63.6H16.6', ink, 0.9),
+    disc(38, 8, 5.5),
+    pen('M0 5H14M2 8H12M62 5H76M64 8H74', white, 0.85),
+    // the lane beneath: its far wall in light, the shadow under the bridge
+    solid('M17 66V50Q38 34 59 50V66Z', dusk),
+    solid('M27 66V50H49V66Z', sand),
+    solid(arch(35.4, 66, 5.2, 8.4) + windows(2, 29.4, 54, 13.2, 4, 4.4)),
+    pen('M27 50H49', ink, 0.8),
+    // the two college ranges either side, gabled, with mullioned windows
+    half('M0 76V10H17V76Z', sand),
+    half('M2 10 8.5 3 15 10Z', sand),
+    pen(both('M2 10 8.5 3 15 10M0 10H17M8.5 3V1', 38), ink, 0.8),
+    half(box(5.5, 5.8, 6, 3.4), ink),
+    half(box(3, 15, 11, 9) + box(3, 30, 11, 9) + box(3, 47, 11, 9), ink),
+    pen(both('M8.5 15V24M3 18.6H14M8.5 30V39M3 33.6H14M8.5 47V56M3 50.6H14', 38), white, 0.6),
+    pen(both('M0 27H17M0 43.5H17', 38), brick, 0.8),
+    // the bridge: balustrade, cornice, three windows between pilasters, the arch under it
+    solid('M17 15H59V50Q38 34 17 50Z', white),
+    solid('M16 15H60V12.6H16Z', sand),
+    half(repeat(5, (i) => box(n(18.4 + i * 3.8), 9.4, 1.6, 3.2)), sand),
+    solid('M15.6 9.4H60.4V8.2H15.6Z', ink),
+    solid(box(36.4, 9.4, 3.2, 3.2), sand),
+    pen('M16 15H60M17 18H59', ink, 0.8),
+    solid(arch(33, 36, 10, 15)),
+    half(box(21, 23, 7, 10), ink),
+    pen('M38 36V22M33 29H43' + both('M24.5 23V33M21 28H28', 38), white, 0.6),
+    pen(both('M19.5 19V37M30.5 19V37', 38), sand, 1.2),
+    pen('M17 38H59', ink, 0.8),
+    solid('M36.4 38H39.6L39.1 42.4H36.9Z', sand),
+    pen('M17 50Q38 34 59 50', ink, 1.1),
+    pen(both('M17 15V66', 38), ink, 0.8),
+    // lamps on brackets either side of the arch
+    pen(both('M17 44H14V45.4', 38), ink, 0.8),
+    half(circle(14, 47, 1.4), sun),
+    // the cobbles of New College Lane
+    solid('M0 66H76V76H0Z', sand),
+    pen('M0 66H76', ink, 0.9),
+    pen('M3 69h8m5 0h9m6 0h9m6 0h8m5 0h9M8 72h9m5 0h8m7 0h8m6 0h10M2 75h10m5 0h9m6 0h8m6 0h9', dusk, 0.8),
   )
 }
 
 function radCamPlate() {
-  const pairs = repeat(6, (i) => { const x = 54 + i * 18.4; return `M${n(x)} 88V54M${n(x + 4)} 88V54` })
+  // the rotunda as an elevation: bays crowd towards the edges as the drum turns away
+  const rad = Math.PI / 180
+  const at = (r, deg) => 100 + r * Math.sin(deg * rad)
+  const wide = (w, deg) => w * Math.cos(deg * rad)
+  const bays = (degs, draw) => degs.flatMap((a) => (a ? [-a, a] : [0])).map(draw).join('')
+  const ribs = [25, 55].map((a) => { const r = n(40 * Math.sin(a * rad)); return `M${n(100 + r)} 46A${r} 30 0 0 0 100 16` }).join('')
   return [
-    // the rusticated base and its arches
-    line('M40 120V88H160V120M38 88H162'),
-    line('M40 96H160M40 104H160', 1.05),
-    line(openings(5, 46, 120, 23.6, 12, 16), 1.3),
-    // the drum, paired columns, balustrade
-    line('M48 88V54H152V88'),
-    line(pairs, 1.25),
-    line(openings(5, 63, 82, 18.4, 7, 18), 1.15),
-    line('M44 54H156M44 50H156M44 50V54M156 50V54', 1.5),
-    line(repeat(14, (i) => `M${50 + i * 7.6} 50.6v3`), 1),
-    // the lead dome, its ribs and the lantern
-    line('M54 50Q54 18 100 16Q146 18 146 50'),
-    line('M72 50Q74 26 100 17M128 50Q126 26 100 17M88 50Q89 24 100 16.6M112 50Q111 24 100 16.6', 1.15),
-    line('M90 16V7H110V16M90 11H110M92 7Q100 0.6 108 7M100 3.4V1.4', 1.35),
+    // the rusticated ground storey and its open arches
+    line('M50 120V95H150V120M46 92H154M46 92V95H154V92'),
+    line('M50 101H150', 1.05),
+    line(bays([0, 22.5, 45, 67.5], (a) => { const w = wide(11, a); return opening(at(50, a) - w / 2, 120, w, 15) }), 1.3),
+    // the drum: paired columns, round-headed windows between them
+    line('M54 92V60M146 92V60', 1.6),
+    line(bays([11.25, 33.75, 56.25], (a) => { const x = at(46, a), g = wide(2.2, a); return `M${n(x - g)} 91V61M${n(x + g)} 91V61` }), 1.2),
+    line(bays([0, 22.5, 45, 67.5], (a) => { const w = wide(6, a); return opening(at(46, a) - w / 2, 86, w, 19) }), 1.1),
+    // entablature and balustrade
+    line('M52 60H148M50 57H150M50 57V60M150 57V60M50 51H150', 1.5),
+    line(bays(Array.from({ length: 13 }, (_, k) => k), (k) => `M${n(100 + k * 3.8)} 51.6V56.4`), 0.95),
+    // the attic with its buttresses, the lead dome and its ribs
+    line('M60 51V46H140V51', 1.4),
+    line(bays([15, 40, 65], (a) => `M${n(at(40, a))} 50.4V46.6`), 1),
+    line('M60 46A40 30 0 0 1 140 46'),
+    line(both(ribs), 1.15),
+    // the lantern
+    line('M92 17H108M93 17V9H107V17M92 9H108M96 16V10M100 16V10M104 16V10', 1.3),
+    line('M94 9A6 4.6 0 0 1 106 9M100 4.4V1.4', 1.3),
     ground(120),
   ]
 }
@@ -780,6 +838,31 @@ function radCamPlate() {
 // Copenhagen • ships along Nyhavn, the corkscrew spire of Vor Frelsers Kirke over a
 // Christianshavn canal, the Round Tower on Købmagergade.
 // =====================================================================================
+/** Vor Frelsers' outer stair winding anticlockwise round its cone: the runs that show, front first. */
+function helix({ cx, yb, yt, tip, core, reach, turns }) {
+  const steps = turns * 96
+  const runs = []
+  let run = null
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps
+    const y = yb - u * (yb - yt)
+    const rc = (core * (y - tip)) / (yb - tip)
+    const rs = rc + reach * (1 - 0.55 * u)
+    const th = -Math.PI / 2 + u * turns * 2 * Math.PI
+    const x = cx + rs * Math.sin(th)
+    const front = Math.cos(th) > 0
+    if (front || Math.abs(x - cx) > rc) {
+      if (!run || run.front !== front) runs.push((run = { front, pts: run && run.front !== front ? [run.pts[run.pts.length - 1]] : [] }))
+      run.pts.push([x, y])
+    } else run = null
+  }
+  return runs
+}
+
+function polyline(pts, dy = 0) {
+  return pts.map(([x, y], i) => `${i ? 'L' : 'M'}${n(x)} ${n(y + dy)}`).join('')
+}
+
 function nyhavn() {
   // broad harbour houses, roofs to the quay, a dormer or a gable each, cafés below
   const house = (x, w, top, wall, roof, kind) => {
@@ -827,39 +910,39 @@ function nyhavn() {
 }
 
 function vorFrelsers() {
-  // the black spire winds its golden stair four times round to the globe
-  const turns = repeat(4, (i) => {
-    const y0 = 34 - i * 6.4, y1 = y0 - 6.4
-    const h0 = (y0 - 4) * 0.2, h1 = (y1 - 4) * 0.2
-    return `M${n(38 - h0)} ${n(y0)}L${n(38 + h1)} ${n(y1)}`
-  })
+  // the black spire and its golden stair, four turns round to the globe, over Christianshavn
+  const stair = helix({ cx: 38, yb: 33, yt: 11, tip: 6, core: 6.8, reach: 2.6, turns: 3.5 })
+  const house = (x, w, top, wall) => flat(
+    solid(both(box(x, top, w, 62 - top), 38), wall),
+    solid(both(`M${x - 0.6} ${top}L${n(x + w / 2)} ${top - 5.4}L${x + w + 0.6} ${top}Z`, 38), brick),
+    solid(both(repeat(Math.floor((58 - top) / 6), (j) => windows(2, n(x + w * 0.2), top + 3 + j * 6, n(w * 0.38), n(w * 0.22), 3.4)), 38)),
+  )
   return flat(
-    skyPrint(60, 15, 8, 'M0 10H20M4 13H26M44 30H66'),
-    gulls(10, 22, 0.75),
-    // the brick tower and its clock
-    solid('M30 76V38H46V76Z', brick),
-    solid('M28 38V35H48V38Z'),
-    solid(arch(34.6, 52, 6.8, 9) + arch(34.6, 68, 6.8, 9)),
-    clockFace(38, 43.4, 2.6),
-    pen('M30 56H46', sand, 1),
-    // the spire's drum, gallery and the twisting cone
-    solid('M32 35V31H44V35Z', sand),
-    pen('M31 31H45M31 28.6H45' + repeat(7, (i) => `M${31 + i * 2.33} 28.6V31`), sun, 0.6),
-    solid('M32 31 38 4 44 31Z'),
-    pen(turns, sun, 1.3),
-    pen('M38 4V1', ink, 0.8),
-    disc(38, 2.6, 1.5, sun),
-    // the Christianshavn houses and the canal
-    solid('M0 60V44H14V60ZM16 60V48H28V60ZM48 60V46H60V60ZM62 60V42H76V60Z', sand),
-    solid('M-0.5 44 7 39 14.5 44ZM15.5 48 22 43 28.5 48ZM47.5 46 54 41 60.5 46ZM61.5 42 69 37 76.5 42Z', brick),
-    solid(windows(2, 2.4, 47, 5.4, 2.2, 3.4) + windows(2, 2.4, 53, 5.4, 2.2, 3.4) + windows(2, 18.4, 51, 5, 2.2, 3.4) + windows(2, 50.4, 49, 5, 2.2, 3.4) + windows(2, 64.4, 45, 6, 2.2, 3.4) + windows(2, 64.4, 51, 6, 2.2, 3.4)),
-    solid('M14 60V46H16V60ZM28 60V50H30V60ZM46 60V48H48V60ZM60 60V44H62V60Z', white),
-    solid('M0 60H76V62H0Z'),
-    water(62),
-    solid('M10 68H32L29 72H13Z', white),
-    solid('M16 68V65H26L28 68Z', accent),
-    pen('M38 64v3m0 3v3', sun, 1.2),
-    pen('M44 66H66M50 70H60', white, 0.9),
+    skyPrint(63, 13, 7, 'M0 10H20M4 13H24M50 28H70'),
+    gulls(6, 20, 0.75),
+    // the houses along the canal, two each side
+    house(0, 13, 42, sun),
+    house(13, 17, 47, white),
+    // the brick tower, its clock and the tall arched opening
+    solid('M30 62V40H46V62Z', brick),
+    pen('M30 52.6H46', sand, 1),
+    clockFace(38, 46, 2.8),
+    solid(arch(34.6, 62, 6.8, 8.4)),
+    solid('M28.6 40V37.8H47.4V40Z', sand),
+    // the gallery and the dark lantern stage
+    pen('M29 37.8V35.2H47V37.8' + repeat(7, (i) => `M${n(31.6 + i * 2.13)} 35.2V37.8`), sun, 0.6),
+    solid('M32 35.2V31H44V35.2Z'),
+    solid(arch(34.4, 34.4, 1.8, 3) + arch(39.8, 34.4, 1.8, 3), sun),
+    // the cone and its golden stair, the globe on top
+    solid('M31.4 32 38 5.6 44.6 32Z'),
+    pen(stair.map((r) => polyline(r.pts)).join(''), sun, 1.25),
+    pen(stair.filter((r) => r.front).map((r) => polyline(r.pts, -1.6)).join(''), sun, 0.5),
+    pen('M38 6V1', ink, 0.8),
+    disc(38, 4.4, 1.6, sun),
+    // the canal
+    solid('M0 62H76V64H0Z'),
+    water(64),
+    pen('M38 66v3m0 3v3', sun, 1.2),
   )
 }
 
@@ -905,31 +988,28 @@ function rundetaarn() {
 }
 
 function frelsersPlate() {
-  // four turns of the outer stair round the cone, the globe on top
-  const cone = (y) => (y - 14) * 0.27
-  const stair = repeat(4, (i) => {
-    const y0 = 66 - i * 11, y1 = y0 - 11
-    return `M${n(100 - cone(y0))} ${y0}L${n(100 + cone(y1))} ${y1}`
-  })
-  const posts = repeat(4, (i) => {
-    const y0 = 66 - i * 11
-    return repeat(4, (k) => { const t = (k + 1) / 5, y = y0 - 11 * t, x = 100 - cone(y0) + (cone(y0) + cone(y0 - 11)) * t; return `M${n(x)} ${n(y)}v-4` })
-  })
+  // the tower face on between the church's two arms, the cone wound four times by its stair
+  const stair = helix({ cx: 100, yb: 55, yt: 14, tip: 7, core: 9.6, reach: 5.6, turns: 3.5 })
+  const front = stair.filter((r) => r.front)
+  const posts = front.map((r) => r.pts.filter((_, i) => i % 6 === 3).map(([x, y]) => `M${n(x)} ${n(y)}V${n(y - 3.4)}`).join('')).join('')
   return [
-    // the church below
-    line('M24 120V82H78M122 82H176V120M20 82 34 66H78M122 66H166L180 82', 1.6),
-    line(openings(3, 32, 112, 14, 7, 20) + openings(3, 140, 112, 14, 7, 20), 1.2),
-    // the tower, its clock and bell openings
-    line('M78 120V70H122V120M76 70H124'),
-    line(opening(92, 120, 16, 22) + circle(100, 84, 6.4) + 'M100 80V84L103 86' + openings(2, 84, 106, 26, 6, 12), 1.2),
-    // the gallery and the drum
-    line('M80 70V64H120V70M78 64H122M84 64V56H116V64', 1.4),
-    line(repeat(9, (i) => `M${n(81 + i * 4.75)} 64v-4`) + 'M80 60H120', 1),
-    // the cone and its winding stair
-    line(`M84 56 100 14 116 56`, 1.6),
-    line(stair, 1.4),
-    line(posts, 0.95),
-    line('M100 14V9.4' + circle(100, 6.4, 3) + 'M100 3.4V1.4', 1.3),
+    // the church's arms either side, hipped roofs, three tall windows each
+    line(both('M28 120V92H84M24 92 36 80H84'), 1.6),
+    line(both(openings(3, 40, 115, 13, 7, 17)), 1.2),
+    // the tower: door, clock, bell openings, cornice
+    line('M84 120V70H116V120M82 70H118'),
+    line(opening(94, 120, 12, 18) + 'M84 98H116' + circle(100, 86, 6.4) + 'M100 82V86L103 88' + both(opening(88.6, 80, 4, 6)), 1.2),
+    // the gallery on the tower and the lantern stage
+    line('M83 70V65H117V70' + both(repeat(4, (i) => `M${87 + i * 3.6} 65.6V69.4`)), 1.2),
+    line('M88 65V56H112V65M86 56H114', 1.4),
+    line(both(opening(92, 63, 4.4, 5.6)), 1.05),
+    // the cone and the stair: tread, handrail and posts on the turns in front
+    line('M90 56 100 7 110 56', 1.6),
+    line(stair.map((r) => polyline(r.pts)).join(''), 1.5),
+    line(front.map((r) => polyline(r.pts, -3.4)).join(''), 1.05),
+    line(posts, 0.9),
+    // the globe and its staff
+    line(circle(100, 4.6, 2.4) + 'M100 2.2V0.6', 1.3),
     ground(120),
   ]
 }
@@ -1103,7 +1183,7 @@ function tuomiokirkko() {
     solid('M24 37H52V56H24Z', sky),
     solid(repeat(6, (i) => box(24.6 + i * 5, 37, 2.4, 19)), white),
     pen('M22 36H54M24 37H52', ink, 0.7),
-    solid(windows(2, 9, 43, 5, 2.4, 6) + windows(2, 58.6, 43, 5, 2.4, 6)),
+    solid(both(windows(2, 9, 43, 5, 2.4, 6), 38)),
     pen('M6 34H70M6 58H70', ink, 0.9),
     disc(22, 34, 1.2, ink),
     disc(54, 34, 1.2, ink),
@@ -1162,65 +1242,68 @@ function kauppatori() {
 }
 
 function rautatieasema() {
-  // the granite lantern bearers hold their globes before them
+  // the main portal face on: the great arched window under its copper hood, and the two
+  // pairs of granite lantern bearers holding their globes either side
   const bearer = (x) => flat(
-    solid(box(x - 3.6, 52, 7.2, 6), sand),
-    pen(`M${x - 3.6} 52H${x + 3.6}`, ink, 0.6),
-    solid(`M${x - 3} 52L${x - 2.4} 40Q${x - 2.2} 37.6 ${x} 37.4Q${x + 2.2} 37.6 ${x + 2.4} 40L${x + 3} 52Z`, dusk),
-    disc(x, 35.4, 1.8, dusk),
-    pen(`M${x - 2.2} 40.6 ${x - 0.8} 44M${x + 2.2} 40.6 ${x + 0.8} 44`, ink, 0.6),
-    disc(x, 45.8, 2.4, sun),
-    pen(circle(x, 45.8, 2.4), ink, 0.6),
+    solid(box(x - 3.3, 57, 6.6, 9), sand),
+    pen(`M${n(x - 3.3)} 57H${n(x + 3.3)}`, ink, 0.6),
+    solid(`M${n(x - 2.6)} 57L${n(x - 2.4)} 40Q${n(x - 2.3)} 37.4 ${x} 37.2Q${n(x + 2.3)} 37.4 ${n(x + 2.4)} 40L${n(x + 2.6)} 57Z`, dusk),
+    pen(`M${x} 50V57`, ink, 0.5),
+    disc(x, 35.2, 1.8, dusk),
+    pen(`M${n(x - 2.3)} 41 ${n(x - 1)} 45.4M${n(x + 2.3)} 41 ${n(x + 1)} 45.4`, ink, 0.6),
+    disc(x, 47, 2.3, sun),
+    pen(circle(x, 47, 2.3), ink, 0.6),
   )
+  const mullion = (x) => `M${x} 58V${n(40 - Math.sqrt(256 - (x - 38) ** 2))}`
   return flat(
-    skyPrint(16, 12, 7, 'M0 22H18M28 6H46M34 9H50'),
-    gulls(36, 12, 0.7),
-    // the clock tower and its stepped crown
-    solid('M54 58V14H66V58Z', sand),
-    solid('M55.6 14V9H64.4V14ZM57.4 9V5H62.6V9Z', sand),
-    pen('M54 14H66M55.6 9H64.4M57.4 5H62.6M60 5V1.4', ink, 0.9),
-    clockFace(60, 19.6, 3.6),
-    pen(repeat(3, (i) => `M${56.4 + i * 3.6} 28V52`), dusk, 1),
-    // the great arched hall window between the lantern bearers
-    solid('M0 58V30H54V58Z', sand),
-    solid('M12 58V42Q12 22 27 22Q42 22 42 42V58Z', dusk),
-    solid('M14 58V42Q14 25 27 25Q40 25 40 42V58Z', sky),
-    pen('M19 58V31M27 58V25M35 58V31M14 44H40M14 51H40', white, 0.9),
-    pen('M12 42Q12 22 27 22Q42 22 42 42', ink, 0.9),
-    pen('M0 30H54M0 33H12M42 33H54', ink, 0.8),
-    bearer(6),
-    bearer(48),
-    // the tram on the square
-    pen('M0 53.6H76', ink, 0.5),
-    pen('M30 57 33 53.6 28.6 53.6', ink, 0.8),
-    solid('M2 70V60Q2 57 5 57H56Q60 57 62 61L64 66V70Z', accent),
-    solid('M2 63H64V65H2Z', white),
-    solid(windows(5, 5, 58.6, 10, 7, 3.6), sky),
-    solid('M58 58.6H60.6L62.6 62H58Z', sky),
-    solid('M0 70H76V76H0Z'),
-    pen('M0 73H76', dusk, 0.8),
+    skyPrint(64, 11, 6.5, 'M0 9H16M2 12H20M54 26H76'),
+    gulls(8, 18, 0.7),
+    // the granite front either side and the copper hood over the arch
+    solid('M0 66V36H76V66Z', sand),
+    pen('M0 36H76M0 39H76', ink, 0.8),
+    solid('M13 66V40A25 25 0 0 1 63 40V66Z', accent),
+    pen('M13 40A25 25 0 0 1 63 40', ink, 0.9),
+    solid('M16.4 66V40A21.6 21.6 0 0 1 59.6 40V66Z', sand),
+    pen(both('M19.2 40A18.8 18.8 0 0 1 38 21.2', 38), white, 0.7),
+    // the arched window, its glazing bars and the doors beneath
+    solid('M22 66V40A16 16 0 0 1 54 40V66Z', sky),
+    pen(mullion(30) + mullion(38) + mullion(46) + 'M23.2 34H52.8M22 44H54M22 51H54' + 'M27 40A11 11 0 0 1 49 40', white, 0.75),
+    solid('M22 58H54V66H22Z'),
+    pen('M30 59V66M38 59V66M46 59V66', sand, 0.6),
+    pen('M22 66V40A16 16 0 0 1 54 40V66', ink, 0.8),
+    // the lantern bearers
+    bearer(5.6),
+    bearer(12.6),
+    bearer(63.4),
+    bearer(70.4),
+    // the square
+    solid('M0 66H76V76H0Z', dusk),
+    pen('M0 66H76', ink, 0.9),
+    pen('M4 70h12m6 0h14m6 0h12m6 0h12M0 73.6h8m6 0h14m6 0h12m6 0h14m6 0h4', sand, 0.8),
   )
 }
 
 function cathedralPlate() {
-  const dome = (cx, y, r) => `M${n(cx - r)} ${y}Q${n(cx - r)} ${n(y - r * 1.3)} ${cx} ${n(y - r * 1.3)}Q${n(cx + r)} ${n(y - r * 1.3)} ${n(cx + r)} ${y}`
+  // Senate Square front: steps, the six-column portico, the drum and great dome, a small
+  // domed belfry on each front corner. Drawn as the left half and its mirror image.
+  const rake = (x) => 63 - (19 / 42) * (x - 58)
   return [
-    // the drum, its columns, the dome and lantern
-    line('M78 54V36H122V54M74 36H126'),
-    line(repeat(8, (i) => `M${n(82.5 + i * 5)} 38V52`), 1.1),
-    line(dome(100, 36, 21), 1.75),
-    line('M96 8.7V3.6H104V8.7M100 3.6V1.4', 1.25),
-    // corner towers with their small domes
-    line('M28 74V48H44V74M156 74V48H172V74' + dome(36, 48, 8) + dome(164, 48, 8) + 'M36 37.6V34M164 37.6V34', 1.5),
-    line(opening(33, 66, 6, 12) + opening(161, 66, 6, 12), 1.15),
-    // the body and the portico
-    line('M20 104V60H180V104M18 60H182'),
-    line('M60 62 100 44 140 62', 1.6),
-    line(repeat(6, (i) => `M${n(66 + i * 13.6)} 64V102M${n(70 + i * 13.6)} 64V102`) + 'M62 64H138', 1.25),
-    line(panes(2, 26, 76, 14, 6, 14) + panes(2, 148, 76, 14, 6, 14), 1.1),
     // the great flight of steps
     line('M20 104H180M14 109H186M8 114H192M2 119H198', 1.4),
     line('M2 126H198M32 132H168', 1.25),
+    // the body, its cornice and the tall windows under each belfry
+    line(both('M20 104V60H58M18 60H58'), 1.75),
+    line(both(panes(2, 27, 72, 13, 5, 18)), 1.1),
+    // the belfries: drum, cornice, small dome and finial
+    line(both('M28 60V48H44V60M26 48H46M28 48Q28 37 36 37Q44 37 44 48M36 37V32.6' + opening(33.4, 58, 5.2, 8)), 1.5),
+    // the portico: pediment, entablature and six columns
+    line('M58 63 100 44 142 63ZM60 66H140', 1.6),
+    line(both([65, 79, 93].map((c) => `M${c - 2} 66V102M${c + 2} 66V102`).join('')), 1.25),
+    // the drum rising behind the pediment, its columns, the dome and lantern
+    line(both('M78 54V36H100M74 36H100'), 1.75),
+    line(both([82.5, 87.5, 92.5, 97.5].map((x) => `M${x} 38.4V${n(rake(x) - 0.8)}`).join('')), 1.1),
+    line('M79 36A21 26 0 0 1 121 36', 1.75),
+    line('M96 10.6V5.4H104V10.6M95 5.4H105M97 5.4Q100 2.4 103 5.4M100 3.6V1.2', 1.25),
   ]
 }
 

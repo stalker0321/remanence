@@ -22,6 +22,28 @@ function helm(cx, y, r) {
   return `M${n(cx - r)} ${n(y)}C${n(cx - r * 1.25)} ${n(y - r * 0.95)} ${n(cx - r * 0.55)} ${n(y - r * 1.55)} ${n(cx - r * 0.2)} ${n(y - r * 2)}H${n(cx + r * 0.2)}C${n(cx + r * 0.55)} ${n(y - r * 1.55)} ${n(cx + r * 1.25)} ${n(y - r * 0.95)} ${n(cx + r)} ${n(y)}Z`
 }
 
+// ---- symmetry: draw the left half, mirror it -----------------------------------
+/** Rewrites every x of a path: absolute x through f, relative dx through g (arcs flip their sweep when g flips). */
+function mapX(d, f, g) {
+  const flip = g(1) < 0
+  return d.replace(/([MLHVCSQTAZmlhvcsqtaz])([^MLHVCSQTAZmlhvcsqtaz]*)/g, (_, cmd, args) => {
+    const v = (args.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number)
+    const x = cmd === cmd.toUpperCase() ? f : g
+    const k = cmd.toUpperCase()
+    const out = k === 'V' || k === 'Z' ? v
+      : k === 'H' ? v.map(x)
+      : k === 'A' ? v.map((a, i) => (i % 7 === 5 ? x(a) : flip && i % 7 === 4 ? 1 - a : flip && i % 7 === 2 ? -a : a))
+      : v.map((a, i) => (i % 2 === 0 ? x(a) : a))
+    return cmd + out.map(n).join(' ')
+  })
+}
+/** The path's mirror image across the vertical line x = c. */
+const mirror = (d, c) => mapX(d, (x) => 2 * c - x, (x) => -x)
+/** The path moved sideways by dx. */
+const shift = (d, dx) => mapX(d, (x) => x + dx, (x) => x)
+/** A left half and its mirror image across x = c, as one path. Fills: only for shapes that don't cross the axis. */
+const both = (d, c = 100) => d + mirror(d, c)
+
 // ---- plate helpers (engravings.mjs keeps its own; the plates share its manner) --
 const line = (d, w = 1.75) => ({ d, w })
 const rect = (x, y, w, h) => `M${n(x)} ${n(y)}h${n(w)}v${n(h)}h${n(-w)}Z`
@@ -463,9 +485,9 @@ function zwinger() {
     // the long galleries and the statues on their balustrade
     solid('M0 56V38H25V56ZM51 56V38H76V56Z', sand),
     solid('M0 38V35.6H25V38ZM51 38V35.6H76V38Z', accent),
-    solid(repeat(5, (i) => box(1.4 + i * 5, 32, 1.2, 3.6) + box(52.4 + i * 5, 32, 1.2, 3.6))),
-    disc(2, 31.4, 0.9, ink), disc(72, 31.4, 0.9, ink),
-    solid(arcade(4, 2.2, 54, 6, 3.4, 12) + arcade(4, 53.2, 54, 6, 3.4, 12)),
+    solid(both(repeat(5, (i) => box(1.4 + i * 5, 32, 1.2, 3.6)), 38)),
+    disc(2, 31.4, 0.9, ink), disc(74, 31.4, 0.9, ink),
+    solid(both(arcade(4, 2.2, 54, 6, 3.4, 12), 38)),
     pen('M0 42H25M51 42H76', white, 0.8),
     // the Kronentor, its swelling copper roof and the crown
     solid(box(26, 29, 24, 27), sand),
@@ -481,6 +503,64 @@ function zwinger() {
     water(56),
     solid('M28 56H48V59.4H28Z', sand),
     pen('M32 63h12M35 66h6M6 61h12M58 61h12M10 66h6M62 66h6', sun, 1.2),
+  )
+}
+
+/** Canaletto's view from the Neustadt meadows: the academy's glass dome, the Frauenkirche, the Hofkirche, the Augustus Bridge. */
+function elbwiesen() {
+  const fk = 38
+  return flat(
+    skyPrint(55, 9, 6, 'M0 7H14M4 10H20M40 22H50', sky),
+    gulls(20, 14, 0.6),
+    // the Kunstakademie and its ribbed glass dome under the gilded Fama
+    solid('M0 46V34H20V46Z', sand),
+    pen('M0 34H20M0 38H20', ink, 0.8),
+    solid(windows(4, 1.6, 40, 5, 2, 3.4)),
+    solid(box(5.6, 30, 8.8, 4), sand),
+    pen(box(5.6, 30, 8.8, 4), ink, 0.7),
+    solid('M5 30.4Q5 22.6 10 20.6Q15 22.6 15 30.4Z', white),
+    pen('M5 30.4Q5 22.6 10 20.6Q15 22.6 15 30.4ZM7.4 30.4Q7.6 23.4 10 20.6Q12.4 23.4 12.6 30.4M10 20.6V30.4M5.6 26.4H14.4', ink, 0.6),
+    pen('M10 20.6V17.4M8 17.6 10 18.8 12 17.6', sun, 1),
+    disc(10, 16.6, 0.9, sun),
+    // the Frauenkirche: the stone bell over its body, the four stair towers, the lantern
+    solid(box(fk - 11, 34, 22, 12), sand),
+    solid(`M${fk - 11.6} 34.6C${fk - 7} 34 ${fk - 5} 30.6 ${fk - 4.8} 25.6C${fk - 4.6} 19.4 ${fk - 2.4} 16 ${fk} 15.8C${fk + 2.4} 16 ${fk + 4.6} 19.4 ${fk + 4.8} 25.6C${fk + 5} 30.6 ${fk + 7} 34 ${fk + 11.6} 34.6Z`, sand),
+    pen(`M${fk - 11.6} 34.6C${fk - 7} 34 ${fk - 5} 30.6 ${fk - 4.8} 25.6C${fk - 4.6} 19.4 ${fk - 2.4} 16 ${fk} 15.8C${fk + 2.4} 16 ${fk + 4.6} 19.4 ${fk + 4.8} 25.6C${fk + 5} 30.6 ${fk + 7} 34 ${fk + 11.6} 34.6M${fk - 12} 34.4H${fk + 12}M${fk - 4.6} 24.6Q${fk} 23.6 ${fk + 4.6} 24.6`, ink, 0.8),
+    solid(box(fk - 1.8, 11.8, 3.6, 4.2), sand),
+    pen(box(fk - 1.8, 11.8, 3.6, 4.2), ink, 0.6),
+    solid(`M${fk - 2} 12Q${fk} 8.6 ${fk + 2} 12Z`),
+    pen(`M${fk} 9.4V5.6M${fk - 1.2} 6.8H${fk + 1.2}`, ink, 0.7),
+    solid(box(fk - 15, 31, 3.6, 15) + box(fk + 11.4, 31, 3.6, 15), sand),
+    solid(`M${fk - 15.2} 31.2Q${fk - 15.2} 28 ${fk - 13.2} 27.4Q${fk - 11.2} 28 ${fk - 11.2} 31.2ZM${fk + 11.2} 31.2Q${fk + 11.2} 28 ${fk + 13.2} 27.4Q${fk + 15.2} 28 ${fk + 15.2} 31.2Z`),
+    pen(`M${fk - 13.2} 27.4V25.4M${fk + 13.2} 27.4V25.4`, ink, 0.7),
+    solid(arch(fk - 6.4, 44, 2.6, 5) + arch(fk + 3.8, 44, 2.6, 5) + arch(fk - 1.6, 46, 3.2, 7) + arch(fk - 14, 40, 1.6, 3.4) + arch(fk + 12.4, 40, 1.6, 3.4)),
+    // the Hofkirche: its nave with the saints on the balustrade, the openwork tower
+    solid('M54 46V34H76V46Z', sand),
+    pen('M54 34H76', ink, 0.9),
+    solid(repeat(5, (i) => box(55 + i * 4.6, 31, 1.2, 3) + circle(55.6 + i * 4.6, 30.4, 0.8))),
+    solid(lancet(56, 44, 2.2, 6) + lancet(72, 44, 2.2, 6)),
+    solid(box(62, 22, 10, 24), sand),
+    solid(box(63, 14.6, 8, 7.6) + box(64.2, 9, 5.6, 5.8), sand),
+    pen('M62 22H72M62 46V22M72 46V22M63 22V14.6H71V22M62.6 14.6H71.4M64.2 14.6V9H69.8V14.6M63.8 9H70.2', ink, 0.8),
+    solid(arch(64.6, 20.6, 1.8, 4.4) + arch(67.6, 20.6, 1.8, 4.4) + arch(66.1, 13.4, 1.8, 3.4) + arch(65.4, 38, 3.2, 7)),
+    solid('M64.6 9.2Q64.6 6.4 67 5.4Q69.4 6.4 69.4 9.2Z'),
+    pen('M67 5.4V2.4', ink, 0.8),
+    clock(67, 27, 2),
+    // the Augustus Bridge's sandstone arches across the Elbe
+    water(52),
+    solid('M0 44.6H76V54H0Z', sand),
+    solid(row(6, -4, 14, (x) => `M${x} 54V51.4Q${x} 47.6 ${n(x + 5)} 47.4Q${n(x + 10)} 47.6 ${n(x + 10)} 51.4V54Z`), accent),
+    pen(row(6, -4, 14, (x) => `M${x} 54V51.4Q${x} 47.6 ${n(x + 5)} 47.4Q${n(x + 10)} 47.6 ${n(x + 10)} 51.4V54`), ink, 0.6),
+    solid(row(5, 6, 14, (x) => `M${n(x - 0.6)} 54h5.2l-2.6 2.6Z`), sand),
+    pen('M0 44.6H76M0 46.2H76', ink, 0.8),
+    pen('M10 58h10M30 59h14M54 58h10M2 61h6', sun, 1.1),
+    pen('M24 57h4M46 61h6M66 61h6', sky, 0.9),
+    // the meadows on the near bank and the path down to the water
+    solid('M0 76V64Q20 61 40 62.6Q60 64 76 61V76Z', dusk),
+    pen('M0 64Q20 61 40 62.6Q60 64 76 61', accent, 1.2),
+    solid('M30 76Q32 69 42 66Q48 64.2 52 63.6L55 63.8Q46 66 41 69.4Q37 72.4 38 76Z', sand),
+    pen('M8 70v-2.4M12 73v-2.4M18 68v-2.4M22 74v-2.4M62 70v-2.4M66 74v-2.4M70 67v-2.4M58 74v-2.4M4 66v-2', accent, 0.9),
+    disc(10, 67.4, 0.8, white), disc(20, 71, 0.8, sun), disc(64, 67.4, 0.8, white), disc(69, 71.6, 0.8, sun), disc(14, 75, 0.8, white), disc(60, 72, 0.8, white),
   )
 }
 
@@ -540,7 +620,7 @@ function semperoper() {
     solid('M2 64V38Q16 32 28 32H48Q60 32 74 38V64Z', sand),
     solid('M2 38Q16 32 28 32V29.6Q15 30 2 35.6ZM74 38Q60 32 48 32V29.6Q61 30 74 35.6Z', accent),
     pen('M2 38Q16 32 28 32M48 32Q60 32 74 38M2 49H28M48 49H74', ink, 0.9),
-    solid(arcade(4, 4.4, 47, 6, 3, 7) + arcade(4, 51.4, 47, 6, 3, 7) + arcade(4, 4, 63, 6, 3.8, 9) + arcade(4, 51, 63, 6, 3.8, 9)),
+    solid(both(arcade(4, 4.4, 47, 6, 3, 7) + arcade(4, 4, 63, 6, 3.8, 9), 38)),
     // the exedra and the panther quadriga on top
     solid(box(28, 22, 20, 42), sand),
     pen('M28 22V64M48 22V64M27 22H49', ink, 1),
@@ -548,7 +628,7 @@ function semperoper() {
     pen('M33.4 50V32M38 50V27M42.6 50V32M31 40H45', sand, 0.9),
     solid(arch(33.4, 64, 9, 12)),
     solid('M30 21.6V19.6H46V21.6Z'),
-    solid('M31 19.6Q31 16.6 33.6 16L35 14.4 35.6 16.6Q37 17 37 19.6ZM39 19.6Q39 17 41 16.6L41.6 14.4 43 16Q45 16.6 45 19.6Z'),
+    solid(both('M31 19.6Q31 16.6 33.6 16L35 14.4 35.6 16.6Q37 17 37 19.6Z', 38)),
     pen('M38 19.6V13.6M36.4 15.6 38 14.6 39.6 15.6', ink, 1),
     disc(38, 12.6, 1.1, ink),
     // Theaterplatz
@@ -559,22 +639,23 @@ function semperoper() {
   )
 }
 
+/** The Frauenkirche front-on, every part drawn as its left half and mirrored about x = 100. */
 function frauenkircheDresden() {
-  const corner = (x) => [
-    line(`M${x} 120V60H${x + 16}V120`, 1.6),
-    line(`M${x - 1} 60Q${x + 8} 46 ${x + 17} 60M${x + 8} 50V42` + circle(x + 8, 40.4, 1.6) + opening(x + 5, 84, 6, 12) + opening(x + 5, 106, 6, 12), 1.25),
-  ]
   return [
-    // the stone bell and its lantern
-    line('M58 78Q76 72 78 52Q80 26 100 22Q120 26 122 52Q124 72 142 78'),
-    line('M79 50H121M82 40Q90 34 100 34Q110 34 118 40', 1.2),
-    line('M91 22V10H109V22M90 10H110M92 10Q100 2 108 10', 1.5),
-    line(openings(3, 93.4, 20, 5, 3, 7) + 'M100 5V1M97.6 2.6H102.4', 1.1),
-    // the body and the four stair towers at its corners
-    line('M56 120V78H144V120M56 78H144'),
-    ...corner(40), ...corner(144),
-    line(openings(3, 61, 112, 9, 6, 18) + openings(3, 121, 112, 9, 6, 18) + openings(3, 61, 92, 9, 6, 8) + openings(3, 121, 92, 9, 6, 8), 1.2),
-    line(opening(90, 120, 20, 30) + 'M86 84 100 79 114 84', 1.4),
+    // the stone bell: the skirt flaring out over the cornice, the shoulder, the gallery under the lantern
+    line(both('M61 76C72 74.6 78 67 79 54C80 37 88 27.6 100 27')),
+    line(both('M79.4 52Q90 49.6 100 49.6M85.4 37Q92 34.6 100 34.6'), 1.2),
+    // the lantern, its cupola, the orb and cross
+    line(both('M91.6 27V15H100M89.6 15H100M91.6 15Q93 8.6 100 7.6'), 1.5),
+    line(openings(3, 93.5, 25, 5, 3, 8) + 'M100 7.6V.8M98 2.6H102', 1.1),
+    // the body, its cornice and its portal under a curved pediment
+    line(both('M60 120V80H100M57.6 80H100M59.4 76H100')),
+    line(both(opening(66, 114, 6, 18) + opening(78, 114, 6, 18) + opening(66, 91, 6, 8) + opening(78, 91, 6, 8)), 1.2),
+    line(opening(92, 120, 16, 24) + both('M87 92H100M87 92Q92 85.6 100 85.2'), 1.4),
+    // the four stair towers at the corners, each with its cupola and spike
+    line(both('M44 120V64H60M42.6 64H60'), 1.6),
+    line(both('M45 64Q45 54.6 52 53Q59 54.6 59 64M50 53V48.4H54V53M49.2 48.4H54.8M52 48.4V43.6' + circle(52, 42.2, 1.4)), 1.25),
+    line(both(opening(49, 88, 6, 12) + opening(49, 110, 6, 14)), 1.2),
     ground(120),
   ]
 }
@@ -961,31 +1042,34 @@ function grossmuensterPlate() {
 }
 
 // Geneva • the Jet d'Eau, the flower clock in the Jardin Anglais, St-Pierre over the old town.
+/** The Jet d'Eau filling the frame: a white column off the end of the jetty, its crown bent over by the wind and the spray falling away downwind. */
 function jetDeau() {
+  const column = 'M33 57.4 32 12Q32.2 5.6 35.4 4.6Q38.8 5 39.6 10.4Q39.8 13.6 38 16.4L36 57.4Z'
+  const veil = 'M37.4 5.6Q42.6 6.6 45 14Q47.4 22 51.6 30Q56 38 58.6 45Q61 51 64 57.4H43Q41.4 48 40.4 38Q39.4 26 38.4 16Z'
   return flat(
-    skyPrint(62, 13, 7, 'M0 8H20M4 11H24M46 26H62'),
-    gulls(46, 18, 0.7),
-    // Mont Blanc far off, the Salève closer
-    solid('M0 44V36L6 31 10 33 16 25 22 32 26 30 32 37V44Z', dusk),
-    solid('M13.4 28 16 25 18.8 28.4 16.4 29.4ZM4 32.6 6 31 8 32.4 6 33.4ZM24.6 31 26 30 27.6 31.6 26 32Z', white),
-    solid('M30 44V40Q42 32 54 33Q66 34 76 39V44Z', dusk),
-    water(44),
-    // the jet and its falling plume
-    solid('M31.6 52 32.6 9Q33.2 3.6 35.8 3.4Q38.8 3.6 39.8 9Q42.8 24 50.4 44Q44.4 38 40.6 28Q38.6 21 37.2 14L35.4 52Z', white),
-    pen('M35.6 50 36.2 13M39.8 12Q41.6 24 46 36', sky, 0.7),
-    pen('M44.4 26l1.4.2M47.2 33l1.4.2M50.6 40l1.2.4M45.6 41l1 .8M52 45l1.2.4', white, 1),
-    // the jetty and its little lighthouse
-    solid('M0 52H37V54.4H0Z'),
-    solid('M26 52V44.6H29V52Z', white),
-    solid('M25.4 44.8 27.5 41.6 29.6 44.8Z', brick),
-    pen('M26 47.6H29', brick, 1),
-    pen(repeat(9, (i) => `M${2 + i * 4} 54.4V57`), ink, 0.9),
-    // the jet's reflection, a mouette crossing
-    pen('M33.6 58V63M32.6 65h3', white, 1),
-    solid('M48 64H68L65 68H51Z', sun),
-    solid('M52 64V61H63L64.6 64Z', white),
-    solid(windows(3, 54, 62, 3.4, 2, 1.6)),
-    pen('M50 70H66M54 73H62M6 62H20M10 66H18', sun, 1.2),
+    solid('M0 0H76V76H0Z', dusk),
+    disc(61, 14, 7.4, sun),
+    pen('M0 9H14M4 12H22M50 27H64M58 30H76', sky, 0.85),
+    // the Salève across the lake, the Eaux-Vives shore at its foot
+    solid('M0 57V48Q8 44 18 44.6Q24 45 28 47V57ZM40 57V44Q48 38 60 37.6Q70 37.4 76 39V57Z', sky),
+    solid('M0 57V51H4V49H9V51.4H14V48.6H18V51H23V50H27V57ZM44 57V50H48V48H53V50.4H58V49H63V51H68V48.4H76V57Z', accent),
+    water(56),
+    // the plume: the spray blown off downwind, the column, its crown and the foam at its foot
+    { d: veil, fill: white, o: 0.5 },
+    { d: 'M39.6 10Q43.6 19 46.4 28Q49 34.6 52 40Q47.6 36 45 29Q42.6 22 40 15Z', fill: white, o: 0.85 },
+    solid(column, white),
+    pen('M34.5 54V15', sky, 0.7),
+    solid(circle(50.4, 24.6, 0.7) + circle(54.6, 32.4, 0.7) + circle(58.2, 39.6, 0.7) + circle(61.4, 46.6, 0.7) + circle(64.6, 52.6, 0.7) + circle(47.6, 17.6, 0.6) + circle(56, 47, 0.6) + circle(52, 41.4, 0.6), white),
+    solid('M27.6 57.6Q29.4 53.4 32.4 54.2Q34 50.6 35.8 54Q39 53 41.4 57.6Z', white),
+    // the jetty from the shore and its little lighthouse; the jet's reflection
+    solid('M0 56.6H28V59.6H0Z'),
+    pen(repeat(7, (i) => `M${2 + i * 4.2} 59.6V62`), ink, 0.9),
+    solid(box(19, 49, 3.6, 7.6), white),
+    pen(box(19, 49, 3.6, 7.6), ink, 0.6),
+    solid('M18.4 49.2 20.8 45.6 23.2 49.2Z', brick),
+    pen('M19 52.6H22.6', brick, 0.9),
+    pen('M34.4 61V66M33.2 68.4H36M34 70.6h1.4', white, 1.1),
+    pen('M42 64H58M46 67H54M6 66H18M10 69H16M50 72H64', sun, 1.1),
   )
 }
 
@@ -1051,22 +1135,25 @@ function stPierre() {
   )
 }
 
-function jetPlate() {
+/** St-Pierre from the Cour Saint-Pierre: Alfieri's columned portico and its dome, the two transept towers either side, the copper spire behind; mirrored about x = 100. */
+function stPierrePlate() {
+  const column = (x) => `M${n(x - 2.2)} 112V81M${n(x + 2.2)} 112V81M${n(x - 3.4)} 81H${n(x + 3.4)}M${n(x - 3)} 78.6H${n(x + 3)}M${n(x - 3.2)} 112H${n(x + 3.2)}`
   return [
-    // the mountains across the lake
-    line('M2 94 16 82 24 86 36 72 48 84 56 80 70 94', 1.3),
-    line('M33.4 76 36 72 38.6 75.6M14 84 16 82 18.4 84', 1.1),
-    line('M146 94Q162 78 176 78Q190 78 198 84', 1.4),
-    line('M2 98H198', 1.3),
-    // the jet and its plume falling away downwind
-    line('M94 106 96.6 16Q97.8 4.6 102 4.6Q106.4 4.6 108.2 15Q111.8 36 118.6 56'),
-    line('M100.2 106 101.4 20M104.6 14Q107.6 34 112 52M106.6 11Q112 28 121 48', 1.15),
-    line('M121 63l1.4 3.6M124.4 72l1.4 3.6M127.6 81l1.4 3.6M130.4 90l1.2 3.4M115 60l1 3.4M118 69l1 3.4M126 55l2.4 2.4M130 64l2.4 2.4', 1.1),
-    // the jetty and its little lighthouse
-    line('M2 106H104M2 110H104'),
-    line('M84 106V90H91V106M83 90 87.5 84 92 90M84 96H91', 1.4),
-    line(repeat(10, (i) => `M${8 + i * 10} 110V114`), 1.1),
-    river(118),
+    // the spire rising behind the dome, the dome on its drum, the lantern
+    line('M97.4 20 100 1.4 102.6 20', 1.3),
+    line(both('M83 60.8V42M81 42H100M82 42Q83.6 27.4 100 26.4'), 1.6),
+    line(both('M84.4 38H100' + opening(86.4, 53, 3, 7.5) + opening(93, 53, 3, 7.5)), 1.15),
+    line(both('M96 26.4V20H100M95 20H100'), 1.3),
+    // the portico: steps, six columns, the entablature and the pediment
+    line(both('M60 120V116H100M62.6 116V112H100M61 78.6H100M61 72H100M61 72V78.6M58.4 72 100 53')),
+    line(both(column(70) + column(82) + column(94)), 1.2),
+    line(opening(96.6, 112, 6.8, 18), 1.15),
+    // the transept towers either side, their belfries and low pyramid roofs
+    line(both('M30 120V30H56V120M28 30H58M29.6 30 43 20.4 56.4 30M43 20.4V16.6')),
+    line(both(opening(35.4, 50, 6, 13) + opening(44.6, 50, 6, 13) + 'M30 54H56' + opening(40, 82, 6, 14) + opening(40, 112, 6, 14)), 1.2),
+    // the old town's roofs at the foot of the hill
+    line(both('M2 120V98L12 90 22 98V120M2 98H22' + panes(2, 5.6, 103, 9, 3.8, 5.6) + panes(2, 5.6, 112, 9, 3.8, 5.6)), 1.25),
+    ground(120),
   ]
 }
 
@@ -1374,7 +1461,7 @@ export const world03 = [
     engraving: { width: 200, height: 140, layers: frauenkircheDresden() },
     stamps: [
       stamp('ZWINGER', names('The Zwinger’s Crown Gate', 'Коронные ворота Цвингера', 'Коронна брама Цвінгера'), zwinger()),
-      stamp('DAMPFER', names('Paddle steamer on the Elbe', 'Колёсный пароход на Эльбе', 'Колісний пароплав на Ельбі'), dampfer()),
+      stamp('ELBWIESEN', names('The old town from the Elbe meadows', 'Старый город с лугов на Эльбе', 'Старе місто з лук над Ельбою'), elbwiesen()),
       stamp('OPER', names('Semperoper', 'Земперопер', 'Земперопер'), semperoper()),
     ],
   },
@@ -1427,7 +1514,7 @@ export const world03 = [
     latin: 'GENÈVE',
     nation: 'HELVETIA',
     value: 'Fr. 1.20',
-    engraving: { width: 200, height: 140, layers: jetPlate() },
+    engraving: { width: 200, height: 140, layers: stPierrePlate() },
     stamps: [
       stamp('JET D’EAU', names('The Jet d’Eau', 'Женевский фонтан', 'Женевський фонтан'), jetDeau()),
       stamp('HORLOGE', names('The flower clock', 'Цветочные часы', 'Квітковий годинник'), horloge()),

@@ -95,12 +95,59 @@ const crenel = (x0, x1, y, w = 4, h = 4, gap = 3) => {
     return `H${x}v${-h}h${w}v${h}`
   }) + `H${x1}`
 }
-const forkTop = (x0, x1, y, w = 4, h = 5, gap = 3) => {
-  const count = Math.floor((x1 - x0 + gap) / (w + gap))
-  return `M${x0} ${y}` + repeat(count, (i) => {
-    const x = n(x0 + i * (w + gap))
-    return `H${x}v${-h}l${n(w / 2)} ${n(w * 0.55)} ${n(w / 2)} ${n(-w * 0.55)}v${h}`
-  }) + `H${x1}`
+/** count merlons along y from x0 to x1, one flush with each end, gaps between: an open path along the top. */
+function battlement(x0, x1, y, count, h = 4, fill = 0.55) {
+  const pitch = (x1 - x0) / (count - 1 + fill)
+  const w = pitch * fill
+  return `M${n(x0)} ${n(y)}` + repeat(count, (i) => `H${n(x0 + i * pitch)}v${n(-h)}h${n(w)}v${n(h)}`)
+}
+/** The same merlons as solid blocks, for the colour prints. */
+function blocks(x0, x1, y, count, h = 2, fill = 0.55) {
+  const pitch = (x1 - x0) / (count - 1 + fill)
+  return repeat(count, (i) => box(n(x0 + i * pitch), n(y - h), n(pitch * fill), h))
+}
+
+/** Path data d mirrored about the vertical x = c; absolute and relative commands, arcs included. */
+function mirror(d, c) {
+  const arity = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 }
+  const tokens = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g)
+  let out = ''
+  let cmd = ''
+  for (let i = 0; i < tokens.length;) {
+    if (/[a-zA-Z]/.test(tokens[i])) {
+      cmd = tokens[i++]
+      out += cmd
+      if (cmd === 'Z' || cmd === 'z') continue
+    }
+    const up = cmd.toUpperCase()
+    const a = tokens.slice(i, i + arity[up]).map(Number)
+    i += arity[up]
+    const fx = (x) => (cmd === up ? 2 * c - x : -x)
+    const v = up === 'H' ? [fx(a[0])]
+      : up === 'V' ? a
+        : up === 'A' ? [a[0], a[1], -a[2], a[3], 1 - a[4], fx(a[5]), a[6]]
+          : a.map((x, j) => (j % 2 ? x : fx(x)))
+    out += v.map(n).join(' ') + ' '
+  }
+  return out.trim()
+}
+/** d together with its mirror image about x = c: draw one half of a symmetric front, get the whole. */
+const sym = (d, c) => d + mirror(d, c)
+
+/**
+ * A tower leaning deg degrees (positive: top to the right) about the middle of its foot at
+ * (cx, base). at(u, v) is the point u off the axis and v up it; side(u, y) the height at which
+ * the face u meets the level line y, so the faces can stand exactly on the ground or a roof.
+ * t is the same rotation as a layer matrix, for the details drawn upright about (cx, base).
+ */
+function leaning(cx, base, deg) {
+  const a = (deg * Math.PI) / 180
+  const s = Math.sin(a)
+  const c = Math.cos(a)
+  const at = (u, v) => [n(cx + u * c + v * s), n(base + u * s - v * c)]
+  const path = (points) => points.map(([u, v], i) => `${i ? 'L' : 'M'}${at(u, v).join(' ')}`).join('')
+  const side = (u, y = base) => (base + u * s - y) / c
+  return { at, path, side, t: tilt(cx, base, deg) }
 }
 
 // ---- Pisa • the leaning tower, the Baptistery's split dome, Santa Maria della Spina on the Arno.
@@ -221,42 +268,44 @@ function lungarno() {
 
 // ---- Bologna • the two towers, a street of porticoes, the arcade climbing to San Luca.
 function dueTorri() {
-  const shutters = (x, y) => solid(`${box(x, y, 1.2, 3.6)}${box(x + 3.4, y, 1.2, 3.6)}`, accent)
   const house = (x, w, top, c, cols) => flat(
     solid(box(x, top, w, 70 - top), c),
-    solid(repeat(2, (r) => windows(cols, n(x + 2.6), n(top + 4 + r * 7), n((w - 4) / cols), 2.2, 3.6))),
-    ...Array.from({ length: cols * 2 }, (_, k) => shutters(n(x + 1.4 + (k % cols) * ((w - 4) / cols)), n(top + 4 + Math.floor(k / cols) * 7))),
-    solid(arcade(Math.floor(w / 6), n(x + 1.4), 70, 6, 4.2, 7.5)),
-    pen(`M${x - 0.6} ${top}H${x + w + 0.6}`, ink, 1.3),
+    solid(windows(cols, n(x + (w - (cols - 1) * 6 - 2.2) / 2), n(top + 3), 6, 2.2, 3.4)),
+    solid(arcade(cols, n(x + (w - (cols - 1) * 6 - 4.2) / 2), 70, 6, 4.2, 6.5)),
+    pen(`M${x - 0.6} ${top}H${x + w + 0.6}`, ink, 1.2),
+  )
+  // each tower drawn upright, then leaned about the middle of its foot: the Garisenda 4° toward
+  // its neighbour, the Asinelli, twice as tall, 1.3° back toward it; everything else stands level
+  const asinelli = flat(
+    solid(box(42, 10, 9, 60), brick),
+    solid(box(48.8, 10, 2.2, 60), ink),
+    solid(box(42, 10, 1.3, 60), sand),
+    solid(repeat(6, (i) => box(45.8, 15 + i * 6.6, 1.4, 3)), ink),
+    solid('M40.8 10.6V8.4H52.2V10.6Z'),
+    solid(blocks(40.8, 52.2, 8.4, 4, 1.6, 0.5)),
+    solid(box(44.6, 3.6, 3.8, 3.4), sand),
+    solid('M44.2 3.8 46.5 1.4 48.8 3.8Z'),
+  )
+  const garisenda = flat(
+    solid(box(24, 40, 9, 30), brick),
+    solid(box(30.8, 40, 2.2, 30), ink),
+    solid(box(24, 40, 1.3, 30), sand),
+    solid(box(27.3, 45, 1.4, 3) + box(27.3, 51, 1.4, 3), ink),
+    pen('M23.6 40.2H33.4', ink, 1),
   )
   return flat(
-    skyPrint(16, 15, 9, 'M0 27H26M48 12H76M56 15H70'),
-    gulls(56, 22, 0.8),
-    // the Asinelli: tall and plain, a little turret on its terrace
-    solid(box(40, 9, 9, 60), brick),
-    solid(box(46.4, 9, 2.6, 60), ink),
-    solid(box(40, 9, 1.4, 60), sand),
-    solid(repeat(6, (i) => box(43, 15 + i * 7.5, 1.4, 3)), ink),
-    solid('M39 9.4V7H50V9.4Z'),
-    solid(merlons(39, 50, 7, 1.6, 1.8, 1.4)),
-    solid('M42.6 7V3.4H46.4V7Z', sand),
-    solid('M42 3.6 44.5 0.6 47 3.6Z'),
-    // the Garisenda, half the height, leaning away
-    group(tilt(31, 66, -5), flat(
-      solid(box(26, 30, 10, 40), brick),
-      solid(box(26, 30, 3, 40), sand),
-      solid(box(33.6, 30, 2.4, 40), ink),
-      solid(repeat(3, (i) => box(30, 35 + i * 8, 1.4, 3))),
-      pen('M25.6 30.2H36.4', ink, 1),
-    )),
-    // porticoed houses round their feet
-    house(0, 24, 46, sun, 3),
-    house(54, 22, 44, sand, 3),
+    skyPrint(64, 15, 8, 'M0 24H20M54 30H76M58 33H72'),
+    gulls(8, 12, 0.8),
+    group(tilt(46.5, 70, -1.3), asinelli),
+    group(tilt(28.5, 70, 4), garisenda),
+    // porticoed houses and the rocchetta at their feet
+    house(0, 22, 55, sun, 3),
+    house(55, 21, 53, sand, 3),
     flat(
-      solid('M24 70V54H54V70Z', brick),
-      solid(merlons(24, 54, 54, 2, 2, 1.4), brick),
-      solid(arcade(4, 26, 70, 7, 4.6, 8.5) + windows(4, 27.2, 57, 7, 2.2, 3.4)),
-      pen('M23.4 54H54.6', ink, 1),
+      solid(box(21, 59, 35, 11), brick),
+      solid(blocks(21, 56, 59, 8, 2, 0.5), brick),
+      solid(arcade(4, 24.4, 70, 7.8, 4.6, 7.4)),
+      pen('M20.4 59H56.6', ink, 1),
     ),
     solid('M0 70H76V76H0Z'),
     pen('M3 73H30M38 73H72', sand, 1),
@@ -1266,99 +1315,112 @@ function luzzu() {
 
 // ---- Plates ----------------------------------------------------------------------
 function pisaPlate() {
-  const cx = 152
+  // the tower: leaning 4° to the right about the middle of its foot, its faces standing on the ground
+  const cx = 158
+  const tw = leaning(cx, 120, 4)
+  const up = (layer) => ({ ...layer, t: tw.t })
   const tower = [
-    line(`M${cx - 17} 120V34H${cx + 17}V120M${cx - 11} 34V20H${cx + 11}V34M${cx - 12} 20H${cx + 12}M${cx - 8} 20V17H${cx + 8}V20`),
-    line(repeat(7, (g) => `M${cx - 19} ${100 - g * 11}H${cx + 19}`) + `M${cx - 13} 34H${cx + 13}`, 1.4),
-    line(repeat(6, (g) => openings(5, cx - 14.2, 99 - g * 11, 6.4, 3.6, 8.4)), 1.1),
-    line(openings(4, cx - 13.6, 119, 7.6, 4.4, 15) + openings(3, cx - 8.4, 33, 6.4, 4, 9), 1.15),
-  ].map((l) => ({ ...l, t: tilt(cx, 120, 5) }))
+    line(tw.path([[-15, tw.side(-15)], [-15, 84]]) + tw.path([[15, tw.side(15)], [15, 84]])),
+    up(line(`M${cx - 10} ${120 - 84}V${120 - 97}H${cx + 10}V${120 - 84}M${cx - 11} ${120 - 97}H${cx + 11}M${cx - 6} ${120 - 97}V${120 - 100}H${cx + 6}V${120 - 97}`)),
+    up(line(repeat(7, (g) => `M${cx - 17} ${120 - 24 - g * 10}H${cx + 17}`), 1.4)),
+    up(line(repeat(6, (g) => openings(5, cx - 13.4, 120 - 25 - g * 10, 5.8, 3.6, 7.6)), 1.1)),
+    up(line(openings(4, cx - 12.7, 118, 7, 4.4, 17) + openings(3, cx - 7.8, 120 - 85, 6, 3.6, 9), 1.15)),
+  ]
+  const d = 56
   return [
     // the Duomo's front: blind arches, two loggias of little arcades, the pediment
-    line('M14 120V86H88V120'),
-    line(openings(7, 17.4, 120, 10, 7, 26) + rect(47.6, 104, 6.8, 16), 1.25),
-    line('M14 76H88M14 86V76M88 86V76M30 66H72M30 76V66M72 76V66', 1.5),
-    line(openings(11, 17.6, 85.5, 6.4, 3.4, 7.6) + openings(6, 34.6, 75.5, 6.4, 3.4, 7.6), 1.15),
-    line('M14 76 30 66M88 76 72 66M28 66 51 50 74 66', 1.5),
-    line(ring(51, 59, 3.2) + 'M51 50V45' + ring(51, 43.2, 1.6), 1.2),
-    // the nave running back to the transept
-    line('M88 92H122M122 86V120M88 98H122', 1.5),
-    line(openings(4, 92, 116, 7.6, 3.4, 12), 1.1),
+    line(sym(`M${d - 37} 120V86H${d}`, d)),
+    line(openings(7, d - 33.5, 120, 10, 7, 26) + rect(d - 3.4, 104, 6.8, 16), 1.25),
+    line(sym(`M${d - 37} 76H${d}M${d - 37} 86V76M${d - 21} 66H${d}M${d - 21} 76V66`, d), 1.5),
+    line(openings(11, d - 33.7, 85.5, 6.4, 3.4, 7.6) + openings(6, d - 17.7, 75.5, 6.4, 3.4, 7.6), 1.15),
+    line(sym(`M${d - 37} 76 ${d - 21} 66M${d - 23} 66 ${d} 50`, d), 1.5),
+    line(ring(d, 59, 3.2) + `M${d} 50V45` + ring(d, 43.2, 1.6), 1.2),
+    // the nave's flank running back toward the tower
+    line(`M${d + 37} 96H${d + 66}V120M${d + 37} 102H${d + 66}`, 1.5),
+    line(openings(3, d + 42, 117, 8.6, 3.4, 11), 1.1),
     ...tower,
     ground(120),
   ]
 }
 
 function bolognaPlate() {
-  const portico = (x0, x1, top, bays) => {
-    const pitch = (x1 - x0) / bays
-    return [
-      line(`M${x0} 120V${top}H${x1}V120M${x0 - 3} ${top}H${x1 + 3}`, 1.5),
-      line(openings(bays, n(x0 + pitch * 0.18), 120, n(pitch), n(pitch * 0.64), 18) + `M${x0} 98H${x1}`, 1.25),
-      line(panes(bays, n(x0 + pitch * 0.34), top + 5, n(pitch), n(pitch * 0.32), 7) + panes(bays, n(x0 + pitch * 0.34), top + 15, n(pitch), n(pitch * 0.32), 7), 1.05),
-    ]
-  }
+  // the Garisenda: half the height, leaning 4° toward the Asinelli; its faces stand on the ground
+  const g = leaning(83, 120, 4)
+  const garisenda = [
+    line(g.path([[-5.5, g.side(-5.5)], [-5.5, 50], [5.5, 50], [5.5, g.side(5.5)]])),
+    { ...line('M77.5 108H88.5', 1.2), t: g.t },
+    { ...line(rect(81.7, 78, 2.6, 6) + rect(81.7, 92, 2.6, 6), 1.05), t: g.t },
+  ]
+  // the Asinelli: twice as tall, 1.3° the other way, rising out of the rocchetta at its foot;
+  // on top the terrace on its corbels and the little lantern
+  const a = leaning(111, 120, -1.3)
+  const asinelli = [
+    line(a.path([[-6, a.side(-6, 101)], [-6, 100]]) + a.path([[6, a.side(6, 101)], [6, 100]])),
+    { ...line('M103 20H119M103 20V16H119V20M105 22H117', 1.4), t: a.t },
+    { ...line(battlement(103, 119, 16, 4, 2.6, 0.5) + 'M108.4 13.4V8.4H113.6V13.4M107.6 8.4 111 5.4 114.4 8.4', 1.15), t: a.t },
+    { ...line(repeat(5, (i) => rect(109.7, 30 + i * 14, 2.6, 6)), 1.05), t: a.t },
+  ]
+  const rocchetta = [
+    line('M99 120V101H123V120M97 101H125', 1.5),
+    line(battlement(99, 105, 101, 2, 3, 0.5) + battlement(117, 123, 101, 2, 3, 0.5) + opening(105, 120, 12, 13), 1.15),
+  ]
+  // a porticoed palazzo either side, one the mirror of the other
   return [
-    // the Asinelli, tall, plain, its little turret on top
-    line('M96 98V12H110V98'),
-    line('M94 12H112M94 12V8H112V12M99 8V3H107V8M98 3H108', 1.4),
-    line(panes(5, 101.6, 24, 0, 2.8, 6) + rect(101.6, 40, 2.8, 6) + rect(101.6, 58, 2.8, 6) + rect(101.6, 76, 2.8, 6), 1.05),
-    // the rocchetta round its foot
-    line('M86 120V98H120V120M84 98H122', 1.5),
-    line(crenel(86, 120, 98, 3.2, 3.4, 2.4) + opening(97, 120, 12, 14), 1.15),
-    // the Garisenda, half as high, leaning away
-    ...[
-      line('M66 120V64H84V120'),
-      line('M65 64H85M66 70H84', 1.2),
-      line(rect(73.6, 80, 2.8, 6) + rect(73.6, 98, 2.8, 6), 1.05),
-    ].map((l) => ({ ...l, t: tilt(75, 120, -4) })),
-    ...portico(4, 52, 72, 4),
-    ...portico(128, 194, 72, 5),
+    ...garisenda,
+    ...asinelli,
+    ...rocchetta,
+    line(sym('M6 120V72H64V120', 100)),
+    line(sym('M3 72H67', 100), 1.5),
+    line(sym('M6 98H64' + openings(5, 9.2, 120, 11.6, 8, 18), 100), 1.25),
+    line(sym(panes(5, 11.2, 78, 11.6, 4, 7) + panes(5, 11.2, 88, 11.6, 4, 6), 100), 1.05),
     ground(120),
   ]
 }
 
 function veronaPlate() {
-  // seen from the piazza the rim rises toward the middle, the ground line stays straight
-  const rise = (x, y0, k) => n(y0 - k * (1 - ((x - 120) / 76) ** 2))
-  const arches = (y0, k, h) => repeat(11, (i) => {
-    const x = 53 + i * 12.6
-    return opening(x, rise(x + 3.6, y0, k), 7.2, h)
-  })
-  const curve = (y0, k) => `M46 ${rise(46, y0, k)}Q120 ${n(y0 - 2 * k)} 194 ${rise(194, y0, k)}`
+  // the inner ring in plain elevation: its levels run straight, its arches narrow toward the ends
+  // where the oval turns away; the Ala, four bays of the lost outer ring, stands in front of it
+  const cx = 100
+  const r = 88
+  const ala = [29.5, 73.5]
+  const behind = (x, w) => x + w / 2 > ala[0] - 1 && x - w / 2 < ala[1] + 1
+  const bays = Array.from({ length: 13 }, (_, i) => {
+    const a = ((-72 + i * 12) * Math.PI) / 180
+    return [cx + r * Math.sin(a), 10 * Math.cos(a)]
+  }).filter(([x, w]) => !behind(x, w))
+  const arches = (sill, h) => bays.map(([x, w]) => opening(x - w / 2, sill, w, Math.max(h, w / 2 + 2))).join('')
+  const level = (y) => `M${cx - r} ${y}H${ala[0]}M${ala[1]} ${y}H${cx + r}`
   return [
-    // the inner ring: two tiers of arches round the oval
-    line(`M46 120V${rise(46, 64, 6)}M194 120V${rise(194, 64, 6)}` + curve(64, 6)),
-    line(curve(92, 3) + curve(68, 5.4), 1.4),
-    line(arches(119.5, 0, 21) + arches(91, 3, 18), 1.2),
-    // the Ala: four bays of the outer ring standing to the attic, broken at its top
-    line('M6 120V42L12 36H30L34 30H46V120'),
-    line('M4 92H48M4 66H48', 1.5),
-    line(openings(4, 8.6, 120, 9.6, 6, 22) + openings(4, 8.6, 91.5, 9.6, 6, 20) + panes(4, 9.4, 46, 9.6, 4.4, 9), 1.2),
+    line(`M${cx - r} 120V64M${cx + r} 120V64` + level(64)),
+    line(level(94) + level(68), 1.5),
+    line(arches(120, 20) + arches(92, 18), 1.2),
+    // the Ala: three storeys, broken off at the top
+    line(`M${ala[0]} 120V46L36 40H58V34H${ala[1]}V120`),
+    line(`M${ala[0] - 2} 94H${ala[1] + 2}M${ala[0] - 2} 68H${ala[1] + 2}`, 1.5),
+    line(openings(4, 31.7, 120, 11, 6.6, 20) + openings(4, 31.7, 92, 11, 6.6, 18) + openings(4, 32.8, 64, 11, 4.4, 14), 1.2),
     ground(120),
   ]
 }
 
 function turinPlate() {
+  const c = 100
   return [
-    // the Alps behind the city, either side
-    line('M2 96 12 86 18 90 30 74 38 82 46 78 54 86M146 80 156 72 164 78 176 62 186 74 192 70 198 74', 1.15),
-    line('M26 79 30 74 34 79M172 67 176 62 180 67', 1.05),
-    // the Mole: podium, peristyle, the square dome, two lanterns and the needle
-    line('M64 120V98H136V120M62 98H138'),
-    line(panes(3, 71, 104, 8.4, 4, 7) + panes(3, 112, 104, 8.4, 4, 7) + opening(95, 120, 10, 12), 1.15),
-    line('M66 98V84H134V84M66 84V98M134 84V98M62 84H138M64 81H136', 1.5),
-    line(repeat(11, (i) => `M${n(71 + i * 5.8)} 96V86`), 1.1),
-    line('M66 81Q74 58 86 40H114Q126 58 134 81'),
-    line('M100 40V81M93 40.6Q84 58 80 81M107 40.6Q116 58 120 81', 1.15),
-    line(panes(5, 80.6, 68, 9.4, 3, 6), 1.05),
-    line('M88 40V30H112V40M86 30H114M92 30V23H108V30M90 23H110', 1.5),
-    line(repeat(5, (i) => `M${n(91.6 + i * 4.2)} 38V32`) + repeat(3, (i) => `M${n(96 + i * 4)} 28.6V24.6`), 1.05),
-    line('M97.6 23 100 5 102.4 23', 1.4),
-    line(ring(100, 3, 1.8), 1.1),
+    // the Alps along the horizon, either side
+    line('M2 92 10 86 16 89 28 76 36 83 44 79 56 88M144 88 154 80 162 84 174 72 184 82 190 78 198 82', 1.15),
+    line('M24 80.6 28 76 32 80.6M170 76.6 174 72 178 76.6', 1.05),
+    // the Mole: the block, the peristyle, the tall square dome, the two-storey lantern and the needle
+    line(sym(`M${c - 26} 120V94H${c}M${c - 28} 94H${c}M${c - 24} 94V82H${c}M${c - 26} 82H${c}M${c - 24} 79H${c}`, c)),
+    line(sym(repeat(4, (i) => `M${n(c - 20 + i * 5)} 92V84`) + panes(3, c - 22, 100, 6.4, 3.4, 8) + `M${c - 13} 120V110`, c) + opening(c - 5, 120, 10, 13) + `M${c} 92V84`, 1.15),
+    line(sym(`M${c - 23} 79Q${c - 18} 56 ${c - 8} 50H${c}`, c)),
+    line(sym(`M${c - 4} 50.6Q${c - 12} 64 ${c - 14} 79`, c) + `M${c} 50V79`, 1.15),
+    line(panes(4, c - 12.5, 66, 7, 2.6, 5), 1.05),
+    line(sym(`M${c - 8} 50V38H${c}M${c - 10} 38H${c}M${c - 6} 38V30H${c}M${c - 8} 30H${c}`, c), 1.5),
+    line(sym(`M${c - 4} 48V40M${c - 2.4} 36V32`, c) + `M${c} 48V40`, 1.05),
+    line(sym(`M${c - 2.6} 30 ${c} 7`, c), 1.4),
+    line(ring(c, 5, 1.7), 1.1),
     // the low city round its foot
-    line('M4 120V104H22V108H40V120M44 120V110H58V120M142 120V108H160V104H178V120M182 120V110H196V120', 1.3),
-    line(panes(2, 8, 110, 6, 3, 4) + panes(2, 26, 112, 6, 3, 4) + panes(2, 146, 112, 6, 3, 4) + panes(2, 164, 108, 6, 3, 4), 1),
+    line(sym('M4 120V104H24V108H44V120M50 120V110H66V120', c), 1.3),
+    line(sym(panes(2, 8, 110, 7, 3, 4) + panes(2, 29, 113, 7, 3, 4) + rect(55.5, 114, 5, 6), c), 1),
     ground(120),
   ]
 }

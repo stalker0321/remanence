@@ -1138,30 +1138,63 @@ function operaYerevan() {
 // =================================================================================
 // Plates (200 x 140)
 
+/**
+ * Mirrors path data across the vertical axis x = c: absolute x becomes 2c - x,
+ * relative dx becomes -dx, and arcs swap their sweep. Symmetric buildings are
+ * drawn as their left half and mirrored, so both sides match exactly.
+ */
+function mirror(d, c = 100) {
+  const arity = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 }
+  const tokens = d.match(/[A-Za-z]|-?(?:\d+\.?\d*|\.\d+)/g) ?? []
+  const out = []
+  let cmd = 'M'
+  for (let i = 0; i < tokens.length;) {
+    if (/[A-Za-z]/.test(tokens[i])) {
+      cmd = tokens[i++]
+      out.push(cmd)
+      if (/z/i.test(cmd)) continue
+    }
+    const k = arity[cmd.toUpperCase()]
+    const a = tokens.slice(i, i + k).map(Number)
+    i += k
+    const fx = (v) => (cmd === cmd.toUpperCase() ? 2 * c - v : -v)
+    if (/h/i.test(cmd)) a[0] = fx(a[0])
+    else if (/a/i.test(cmd)) { a[4] = 1 - a[4]; a[5] = fx(a[5]) }
+    else if (!/v/i.test(cmd)) for (let j = 0; j < k; j += 2) a[j] = fx(a[j])
+    out.push(...a.map(n))
+  }
+  return out.join(' ').replace(/ ([A-Za-z])/g, '$1').replace(/([A-Za-z]) /g, '$1')
+}
+/** The path and its mirror image across x = c. */
+const sym = (d, c = 100) => d + mirror(d, c)
+/** Window panes / round-headed openings in a row centred on cx. */
+const panesAt = (count, cx, y, pitch, w, h) => panes(count, n(cx - ((count - 1) * pitch + w) / 2), y, pitch, w, h)
+const openingsAt = (count, cx, y, pitch, w, h, shape = opening) => openings(count, n(cx - ((count - 1) * pitch + w) / 2), y, pitch, w, h, shape)
+
 // ---- Odesa: the Steps from below, the Duke between the half-round houses ------------
 function skhodyPlate() {
   const top = 60, bottom = 126
-  const L = (y) => n(84 - (y - top) * (52 / 66)), R = (y) => n(116 + (y - top) * (52 / 66))
+  const L = (y) => n(84 - (y - top) * (52 / 66)), R = (y) => n(200 - L(y))
   const at = (t) => n(top + (bottom - top) * t ** 1.45)
   const treads = Array.from({ length: 24 }, (_, k) => at((k + 1) / 25))
   const landings = [0.16, 0.32, 0.48, 0.64, 0.8].map((t) => at(t))
-  const lampAt = (y, side) => { const k = 0.5 + (y - top) / (bottom - top) * 0.7, x = side < 0 ? n(L(y) - 6 * k) : n(R(y) + 6 * k); return `M${x} ${y}v${n(-12 * k)}` + circle(x, n(y - 12 * k - 2 * k), n(2 * k)) }
+  const lampAt = (y) => { const k = 0.5 + ((y - top) / (bottom - top)) * 0.7, x = n(L(y) - 6 * k); return `M${x} ${y}v${n(-12 * k)}` + circle(x, n(y - 14 * k), n(2 * k)) }
   return [
-    // the half-round houses on the boulevard
-    line('M6 60V30H80V60M4 30H82M120 60V30H194V60M118 30H196'),
-    line('M6 30V25H80V30M120 30V25H194V30', 1.4),
-    line(row(8, 10, 9.6, (x) => `M${x} 34V58`) + row(8, 124, 9.6, (x) => `M${x} 34V58`), 1),
-    line(panes(7, 13.2, 38, 9.6, 3.6, 7) + panes(7, 127.2, 38, 9.6, 3.6, 7) + panes(7, 13.2, 49, 9.6, 3.6, 7) + panes(7, 127.2, 49, 9.6, 3.6, 7), 1.05),
+    // the half-round houses on the boulevard, each centred on its own front
+    line(sym('M6 60V30H80V60M4 30H82')),
+    line(sym('M6 30V25H80V30'), 1.4),
+    line(sym(row(8, 9.4, 9.6, (x) => `M${x} 34V58`)), 1),
+    line(sym(panesAt(7, 43, 38, 9.6, 3.6, 7) + panesAt(7, 43, 49, 9.6, 3.6, 7)), 1.05),
     // the Duke on his pedestal
     line('M93 60V44H107V60M91 44H109', 1.5),
     line('M96.5 44 97.4 33Q96.6 29.6 100 28.6Q103.4 29.6 102.6 33L103.5 44M102.4 33.4 107.6 30.4M97.4 34 95.6 40' + circle(100, 25.4, 2.6), 1.3),
-    // the flights
-    line(`M84 ${top}L${L(bottom)} ${bottom}M116 ${top}L${R(bottom)} ${bottom}M80 ${top}L${n(L(bottom) - 8)} ${bottom}M120 ${top}L${n(R(bottom) + 8)} ${bottom}`),
+    // the flights, their treads and landings
+    line(sym(`M84 ${top}L${L(bottom)} ${bottom}M80 ${top}L${n(L(bottom) - 8)} ${bottom}`)),
     line(treads.map((y) => `M${L(y)} ${y}H${R(y)}`).join(''), 0.95),
     line(landings.map((y) => `M${L(y)} ${n(y + 1.6)}H${R(y)}`).join(''), 1.45),
-    line(lampAt(80, -1) + lampAt(80, 1) + lampAt(102, -1) + lampAt(102, 1) + lampAt(122, -1) + lampAt(122, 1), 1.1),
+    line(sym(lampAt(80) + lampAt(102) + lampAt(122)), 1.1),
     // trees down the slopes
-    line(plateTree(16, 126, 10) + plateTree(184, 126, 10) + plateTree(40, 100, 7) + plateTree(160, 100, 7), 1.3),
+    line(sym(plateTree(12, 126, 8.5) + plateTree(31, 100, 6.5)), 1.3),
     line('M2 126H198M32 132H168', 1.25),
   ]
 }
@@ -1191,76 +1224,82 @@ function derzhpromPlate() {
   ]
 }
 
-// ---- Zaporizhzhia: the arched dam of DniproHES and its powerhouse ---------------------
+// ---- Zaporizhzhia: DniproHES face-on, its arches, the spillways and the powerhouse ----
 function dniproPlate() {
-  const bays = []
-  for (let x = 150, w = 15; x > 0; x -= w, w *= 0.92) bays.push([n(x - w), n(w)])
-  const k = (x) => 0.5 + 0.5 * Math.max(0, Math.min(1, x / 150))
-  const foot = (x) => n(98 + 14 * Math.max(0, Math.min(1, x / 150)))
-  const head = (x) => n(foot(x) - 50 * k(x))
-  const deck = (x) => n(head(x) - 12 * k(x))
-  const xs = [150, ...bays.map(([x]) => x)].filter((x) => x >= 2)
-  const trace = (f) => xs.map((x, i) => `${i ? 'L' : 'M'}${n(x)} ${f(x)}`).join('') + `L2 ${f(2)}`
+  const x0 = 4, pitch = 16, bays = 9
+  const piers = Array.from({ length: bays + 1 }, (_, i) => x0 + i * pitch)
+  const mids = piers.slice(0, -1).map((x) => x + pitch / 2)
   return [
-    line(trace(deck) + trace(head) + trace(foot)),
-    line(bays.filter(([x]) => x > 2).map(([x, w]) => { const c = n(x + w / 2), ow = n(w * 0.56); return opening(n(c - ow / 2), foot(c), ow, n(foot(c) - head(c) - 3 * k(c))) }).join(''), 1.3),
-    line(xs.map((x, i) => `${i ? 'L' : 'M'}${n(x)} ${n(foot(x) + 5 * k(x))}`).join(''), 1.1),
-    line(xs.map((x) => `M${n(x)} ${deck(x)}V${head(x)}`).join(''), 1.05),
-    // a gantry crane on the deck
-    line(`M68 ${deck(68)}L72 ${n(deck(70) - 18)}M94 ${deck(94)}L90 ${n(deck(70) - 18)}M64 ${n(deck(70) - 18)}H98M77 ${n(deck(70) - 18)}v6h8v-6M70 ${n(deck(70) - 6)}H92`, 1.4),
-    // the powerhouse
-    line('M150 112V42H196V112M148 42H198'),
-    line(openings(4, 156, 104, 10, 5, 54), 1.25),
-    line('M150 50H196M150 104H196', 1.2),
+    // the crest road, its railing and the deck
+    line('M2 56H150M2 61H150'),
+    line('M2 50H150' + row(19, 4, 8, (x) => `M${x} 50V56`), 1.05),
+    // the piers and the arches between them under the road
+    line(piers.map((x) => `M${x} 61V112`).join(''), 1.5),
+    line(mids.map((c) => opening(n(c - 5.5), 82, 11, 18)).join('') + 'M2 82H150', 1.3),
+    // the water pouring off the spillways, foam along the foot
+    line(mids.map((c) => `M${n(c - 2.6)} 86q1.2 4 0 8t0 8M${n(c + 2.6)} 86q1.2 4 0 8t0 8`).join(''), 1.05),
+    line(mids.map((c) => `M${n(c - 6)} 109q3-3.4 6 0q3-3.4 6 0`).join(''), 1.1),
+    // a gantry crane on the road
+    line('M54 50 58 32M74 50 70 32M52 32H76M60 32V26H68V32M56 41H72', 1.4),
+    // the powerhouse at the near end
+    line('M150 112V40H196V112M148 40H198'),
+    line(openingsAt(4, 173, 104, 10, 5, 54), 1.25),
+    line('M150 48H196M150 104H196', 1.2),
     line('M2 112H198', 1.6),
-    river(118),
+    line('M3 120H197M17 126H66M91 126H118M147 126H186M54 132H101M123 132H154', 1.3),
   ]
 }
 
 // ---- Chernivtsi: the Residence, its gate tower and patterned roofs --------------------
 function rezydentsiiaPlate() {
   const zig = (x0, x1, y, step = 8, h = 4) => `M${n(x0)} ${y}` + repeat(Math.floor((x1 - x0) / step), () => `l${step / 2} ${-h}l${step / 2} ${h}`)
-  const twin = (x, y) => opening(x, y, 4, 11) + opening(x + 6, y, 4, 11)
+  const twin = (cx, y, h) => opening(n(cx - 5), y, 4, h) + opening(n(cx + 1), y, 4, h)
   return [
-    // the wings and their roofs
-    line('M18 118V70H86M114 70H182V118M16 70 30 48H86M184 70 170 48H114'),
-    line(zig(26, 82, 64) + zig(118, 174, 64) + zig(32, 80, 56) + zig(120, 168, 56), 1.1),
-    line('M18 84H86M114 84H182', 1.2),
-    line([26, 44, 62, 122, 140, 158].map((x) => twin(x, 110) + twin(x, 80)).join(''), 1.2),
-    // the corner turrets
-    line('M6 118V62H18M182 62H194V118M5 62Q12 48 19 62M181 62Q188 48 195 62M12 54V47M188 54V47', 1.5),
+    // the wings under their patterned roofs (left half, mirrored)
+    line(sym('M18 120V70H86M16 70 30 48H86')),
+    line(sym(zig(26, 82, 64) + zig(34, 82, 56)), 1.1),
+    line(sym('M18 86H86'), 1.2),
+    line(sym([31, 52, 73].map((cx) => twin(cx, 82, 9) + twin(cx, 112, 16)).join('')), 1.2),
+    // the corner turrets and their domes
+    line(sym('M6 120V62H18M5 62Q5 50 12 50Q19 50 19 62M12 50V44'), 1.5),
+    line(sym('M12 74v8M12 96v10'), 1.2),
     // the gate tower, its tiled roof, lantern and gate
-    line('M86 118V48H114V118M82 48 92 20H108L118 48'),
-    line('M88 42 96 26M94 46 100 22M100 22 106 46M104 26 112 42M88 34H112', 1.1),
-    line('M93 20V12H107V20M91 12Q100 2 109 12M100 5V1.5', 1.45),
-    line(twin(89, 70) + twin(102, 70) + opening(92, 118, 16, 30), 1.3),
-    line('M86 58H114', 1.2),
+    line(sym('M86 120V48H100M82 48 92 20H100')),
+    line(sym('M88 42 96 26M94 46 100 22M88 34H100'), 1.1),
+    line(sym('M93 20V12H100M91 12Q91 5 100 4.5'), 1.45),
+    line('M100 4.5V1.5', 1.45),
+    line(twin(100, 82, 9) + opening(92, 120, 16, 30) + circle(100, 65, 3.4), 1.3),
+    line('M86 58H114M86 86H114', 1.2),
     ground(120),
   ]
 }
 
 // ---- Kamianets-Podilskyi: the Old Fortress on its rock, the bridge to the town ----------
 function fortetsiaPlate() {
-  const base = 104
-  const tower = (x, w, top, cone) => line(`M${x} ${base}V${top}H${x + w}V${base}M${n(x - w * 0.12)} ${top}L${n(x + w / 2)} ${top - cone}L${n(x + w * 1.12)} ${top}M${n(x + w / 2)} ${top - cone}v-5`)
-  const slits = (x, w, top) => repeat(Math.floor((base - top - 10) / 14), (i) => `M${n(x + w / 2)} ${top + 8 + i * 14}v6`)
+  const base = 96
+  // a round tower seen face-on: straight sides, a cornice, the tall cone and its spike
+  const tower = (cx, hw, top, apex, floor = base - 6) => [
+    line(`M${cx - hw} ${base}V${top}M${cx + hw} ${base}V${top}M${n(cx - hw - 2.6)} ${top}L${cx} ${apex}L${n(cx + hw + 2.6)} ${top}Z`),
+    line(`M${cx} ${apex}v-5M${cx - hw} ${top + 5}H${cx + hw}` + repeat(Math.floor((floor - top - 12) / 13) + 1, (i) => `M${cx} ${top + 12 + i * 13}v6`), 1.2),
+  ]
+  // the curtain wall between two towers and the covered gallery along its top
+  const wall = (x0, x1) => line(`M${x0} 70H${x1}M${x0} 76H${x1}` + repeat(Math.round((x1 - x0) / 4) - 1, (i) => `M${n(x0 + ((x1 - x0) * (i + 1)) / Math.round((x1 - x0) / 4))} 70V76`) + `M${n((x0 + x1) / 2)} 84v5`, 1.2)
   return [
-    // the rock and its ledges
-    line('M2 134V108L18 104 48 106 78 104 110 107 132 112 140 134', 1.6),
-    line('M10 116q16-4 30 0t30 0 24 2M14 127q16-4 30 0t34 0 20 3', 1.1),
-    // the curtain wall with its covered gallery
-    line(`M8 ${base}V84H130V${base}M6 84 10 78H128L132 84`),
-    line(row(10, 14, 11.6, (x) => `M${x} 90v5`), 1.15),
-    tower(14, 20, 64, 22),
-    tower(48, 24, 56, 26),
-    tower(90, 28, 46, 30),
-    tower(120, 18, 66, 18),
-    line(slits(14, 20, 64) + slits(48, 24, 56) + slits(90, 28, 46) + slits(120, 18, 66), 1.15),
+    ...tower(22, 9, 62, 38),
+    ...tower(58, 11, 54, 24),
+    ...tower(98, 12, 44, 10),
+    ...tower(135, 9, 60, 36, 78),
+    wall(31, 47), wall(69, 86), wall(110, 126),
+    line(opening(130, base, 10, 15), 1.3),
+    // the rock under the walls, level on top, its ledges
+    line(`M6 ${base}H144M6 ${base}L2 126M144 ${base}L148 126`, 1.6),
+    line('M12 105H50M64 105H112M124 105H140M8 115H36M50 115H96M110 115H142', 1.1),
     // the bridge across the gorge to the town
-    line('M130 104H198M130 110H198M130 110V134M198 110V134'),
-    line(opening(138, 134, 22, 20) + opening(168, 134, 22, 20), 1.4),
-    line('M134 100V104M146 100V104M158 100V104M170 100V104M182 100V104M194 100V104M130 100H198', 1.1),
-    line('M142 130H156M172 130H186', 1.2),
+    line('M144 90H198M144 96H198M144 101H198'),
+    line(row(7, 148, 8, (x) => `M${x} 90V96`), 1.1),
+    line(opening(150, 126, 20, 22) + opening(176, 126, 20, 22), 1.4),
+    line('M2 126H198', 1.4),
+    line('M18 132H70M96 132H140M160 132H190', 1.2),
   ]
 }
 
@@ -1268,17 +1307,17 @@ function fortetsiaPlate() {
 function zamokPlate() {
   return [
     // the palace and its high roof
-    line('M42 82V54H158V82M36 54 54 30H146L164 54'),
-    line(panes(3, 50, 60, 10.6, 5, 8) + panes(3, 129.2, 60, 10.6, 5, 8) + panes(3, 50, 71, 10.6, 5, 7) + panes(3, 129.2, 71, 10.6, 5, 7), 1.1),
-    line('M72 46 76 38 80 46ZM96 46 100 38 104 46ZM120 46 124 38 128 46Z', 1.1),
+    line(sym('M42 82V54H100M36 54 54 30H100')),
+    line(sym(panesAt(3, 61, 60, 10.6, 5, 8) + panesAt(3, 61, 71, 10.6, 5, 7)), 1.1),
+    line(sym('M72 46 76 38 80 46Z') + 'M96 46 100 38 104 46Z', 1.1),
     // the bastions
-    line('M2 128 24 82H82M118 82H176L198 128'),
-    line([30, 48, 66, 134, 152, 170].map((x) => `M${x} 92v6`).join(''), 1.1),
+    line(sym('M2 128 24 82H82')),
+    line(sym('M30 92v6M48 92v6M66 92v6'), 1.1),
     // the gate and its bridge
-    line('M82 112V74H118V112M78 74 100 60 122 74'),
+    line(sym('M82 112V74H100M78 74 100 60')),
     line(opening(90, 112, 20, 24) + 'M95 78h10v7H95Z', 1.3),
-    line('M68 112H90M110 112H132M68 118H132M68 118V128M132 118V128', 1.5),
-    line(opening(76, 128, 18, 8) + opening(106, 128, 18, 8), 1.2),
+    line(sym('M68 112H90M68 118H100M68 118V128'), 1.5),
+    line(sym(opening(76, 128, 18, 8)), 1.2),
     line('M2 128H198M32 134H168', 1.25),
   ]
 }
@@ -1288,69 +1327,67 @@ function ratushaPlate() {
   const tier = (x, y, w, h) => `M${x} ${y + h}V${y}H${x + w}V${y + h}M${x - 2} ${y}H${x + w + 2}`
   return [
     line(tier(50, 92, 100, 28) + tier(64, 68, 72, 24) + tier(76, 46, 48, 22) + tier(86, 26, 28, 20)),
-    line(panes(4, 55, 99, 9.4, 5, 11) + panes(4, 117, 99, 9.4, 5, 11) + panes(6, 70, 74, 10.8, 5, 11) + panes(4, 84, 51, 9.6, 4, 10), 1.1),
+    line(sym(panesAt(4, 72, 99, 9.4, 5, 11)) + panesAt(6, 100, 74, 10.8, 5, 11) + panesAt(4, 100, 51, 9.6, 4, 10), 1.1),
     line(circle(100, 36, 6) + 'M100 32V36H103', 1.3),
     line('M92 26V16H108V26M90 16H110', 1.5),
-    line(openings(3, 94, 25, 4.6, 3, 7), 1.1),
-    line('M90 16Q100 2 110 16M100 9V1.5', 1.5),
+    line(openingsAt(3, 100, 25, 4.6, 3, 7), 1.1),
+    line(sym('M90 16Q90 6 100 5') + 'M100 5V1.5', 1.5),
     line(opening(92, 120, 16, 18), 1.3),
     // the Rynok houses either side
-    line('M4 120V78L18 62 32 78V120M32 120V90L40 80 48 90', 1.5),
-    line('M196 120V78L182 62 168 78V120M168 120V90L160 80 152 90', 1.5),
-    line(panes(2, 10, 84, 10, 5, 8) + panes(2, 10, 100, 10, 5, 8) + panes(2, 176, 84, 10, 5, 8) + panes(2, 176, 100, 10, 5, 8), 1.05),
+    line(sym('M4 120V78L18 62 32 78V120M32 120V90L40 80 48 90'), 1.5),
+    line(sym(panesAt(2, 18, 84, 9, 5, 8) + panesAt(2, 18, 100, 9, 5, 8) + panesAt(1, 40, 96, 0, 4, 8)), 1.05),
     ground(120),
   ]
 }
 
-// ---- Tbilisi: Metekhi on its cliff over the Mtkvari, Narikala on the ridge -------------
+// ---- Tbilisi: Metekhi on its cliff over the Mtkvari, Narikala on the ridge behind ------
 function metekhiPlate() {
-  const house = (x, w, top, base = 104) => [
-    line(`M${x} ${base}V${top}H${x + w}V${base}M${x - 2} ${top}L${n(x + w / 2)} ${top - 6}L${x + w + 2} ${top}`, 1.5),
-    line(`M${x - 3} ${top + 6}H${x + w + 3}V${top + 16}H${x - 3}Z` + repeat(Math.floor((w + 6) / 5), (i) => `M${n(x - 3 + 5 * (i + 0.5))} ${top + 6}v10`), 1),
-    line(panes(Math.floor(w / 10), x + 3, top + 22, 10, 4, 7), 1),
-  ]
+  // the church face-on: the gable of the west arm, the lower corner bays, the faceted drum and its cone
+  const gable = (x) => n(70 - ((x - 78) * 14) / 22)
   return [
-    // Narikala on the ridge behind
-    line('M90 70Q120 34 160 26Q180 22 198 22', 1.3),
-    line('M126 44V32H134V40M170 26V14H178V24M146 34V26H152V32', 1.3),
-    line('M126 32v-3h2.6v3M131.4 32v-3H134v3M170 14v-3h2.6v3M175.4 14v-3H178v3', 1),
-    // the cliff and the church on it
-    line('M2 132V78H74L82 92 86 108 96 132'),
-    line('M8 92q12-3 24 0t24 0M6 106q14-3 28 0t28 1M10 120q14-3 28 0t26 2', 1.1),
-    line('M10 78V52H68V78M8 52 24 42 40 52M40 52 54 42 70 52'),
-    line('M32 52V30H46V52M30 30 39 14 48 30M39 14V9', 1.6),
-    line(pointed(36.6, 46, 4.8, 12) + pointed(18, 72, 5, 14) + pointed(56, 72, 5, 14) + opening(34, 78, 10, 14), 1.25),
-    // balconied houses over the far bank
-    ...house(108, 24, 66),
-    ...house(138, 22, 58),
-    ...house(166, 26, 70),
-    line('M100 104H198', 1.6),
-    line('M104 112H196M118 118H180M96 124H150M160 124H190M126 130H170', 1.3),
+    line(sym(`M58 96V78L78 71M78 96V70M75.6 71.5L100 56M87 ${gable(87)}V38M84.4 38.4L100 22M84.4 38.4H100`)),
+    line('M100 22V15M97.6 17.4H102.4', 1.3),
+    line(sym(`M95.6 ${gable(95.6)}V39`) + openingsAt(3, 100, 56, 8.7, 3, 11) + 'M87 42H113', 1.1),
+    line(sym(opening(65.5, 91, 5, 11)) + opening(94, 96, 12, 14) + opening(97, 78, 6, 8) + 'M100 60.6v6.4M97.4 63H102.6', 1.25),
+    // the cliff under it, level on top, its rock falling away to the river
+    line('M52 96H148M52 96 46 102 48 108 38 114 40 120 32 126M148 96 155 103 152 109 162 115 160 121 168 126', 1.6),
+    line('M56 102 52 110M66 100v9M76 100l-2 14M88 100v7M98 100l1 18M112 100v8M124 100l2 13M136 100v9M146 102l4 8M48 116l-4 6M60 114l-2 8M84 112l-1 8M118 114l1 7M140 116l2 6M156 116l3 6', 1.1),
+    // old balconied houses at the water's edge, to the left
+    line('M4 126V98H24V126M2 98 14 90 26 98', 1.4),
+    line('M2 104H26V110H2ZM6 104V110M10 104V110M14 104V110M18 104V110M22 104V110', 1.05),
+    line(panes(2, 8, 114, 8, 4, 6), 1.05),
+    // Narikala's wall and towers on the ridge behind, to the right
+    line('M142 76 160 64 178 56 198 52', 1.3),
+    line('M156 66V52H164V61M180 55V40H188V53M164 58 180 51M156 52v-3h2.6v3M161.4 52v-3H164v3M180 40v-3h2.6v3M185.4 40v-3H188v3', 1.2),
+    line('M2 126H198', 1.4),
+    line('M10 132H70M92 132H118M134 132H190', 1.2),
   ]
 }
 
-// ---- Batumi: the old lighthouse on the seafront, palms and the mountains ---------------
+// ---- Batumi: the old lighthouse on the seafront, palms and the sea ---------------------
 function shukuraPlate() {
   const palmLine = (x, y, h, lean) => {
     const tx = x + lean, ty = y - h
     return `M${x} ${y}Q${n(x + lean * 0.2)} ${n(y - h * 0.55)} ${tx} ${ty}` +
       [[-22, 8], [-18, -6], [-8, -14], [6, -15], [17, -7], [22, 7], [12, 16], [-12, 15]].map(([dx, dy]) => `M${tx} ${ty}q${n(dx * 0.5)} ${n(dy * 0.3 - 6)} ${dx} ${dy}`).join('')
   }
+  const side = (y) => n(136 + ((112 - y) * 4) / 80)
+  const band = (y) => `M${side(y)} ${y}H${n(296 - side(y))}`
   return [
-    // the mountains round the bay
-    line('M2 84 22 70 38 74 58 56 78 68 96 62 116 76', 1.3),
-    line('M2 88H196', 1.3),
-    // the lighthouse on its quay
-    line('M136 104 140 32H156L160 104'),
-    line('M134 32H162M136 32V26H160V32M139 26V14H157V26M137 14Q148 2 159 14M148 6V1.5', 1.5),
+    // the lighthouse on its plinth: the tapering tower, gallery, lantern and cap
+    line('M136 112 140 32H156L160 112'),
+    line('M134 32H162M136 32V26H160V32M139 26V14H157V26M137 14Q137 6 148 5Q159 6 159 14M148 5V1.5', 1.5),
     line('M144 14V26M152 14V26', 1.1),
-    line('M138.8 52H157.2M139.6 62H156.4M137.8 78H158.2M138.4 88H157.6', 1.2),
+    line(band(52) + band(62) + band(78) + band(88), 1.2),
     line(opening(144, 104, 8, 12) + 'M146 40h4v6h-4Z', 1.2),
-    line('M126 104H170V110H126Z', 1.4),
-    // palms on the boulevard
-    line(palmLine(30, 120, 64, -4) + palmLine(76, 120, 50, 6), 1.5),
-    line('M110 120V100' + circle(110, 97, 3), 1.3),
-    line('M2 96H120M172 96H198M14 102H60M88 102H118M30 108H100', 1.2),
+    line('M130 120V112H166V120', 1.4),
+    // palms and a lamp on the boulevard
+    line(palmLine(32, 120, 64, -4) + palmLine(82, 120, 50, 6), 1.5),
+    line('M112 120V100' + circle(112, 97, 3), 1.3),
+    // the sea, broken where the trunks and the tower stand in front of it, the hills beyond
+    line('M2 88H26M36 88H78M88 88H134M162 88H198', 1.3),
+    line('M162 88 172 80 180 83 190 75 198 79', 1.2),
+    line('M8 96H24M40 96H76M90 96H108M116 96H132M166 96H194M14 104H26M38 104H58M92 104H108M116 104H128M170 104H190M44 112H72M118 112H128', 1.15),
     ground(120),
   ]
 }
@@ -1359,17 +1396,17 @@ function shukuraPlate() {
 function hraparakPlate() {
   return [
     // the tower, its clock and belvedere
-    line('M60 70V22H92V70'),
-    line(circle(76, 40, 8) + 'M76 34V40H81', 1.4),
-    line('M58 22H94M58 54H94', 1.5),
-    line('M62 22V10H90V22M60 10H92', 1.5),
-    line(openings(3, 65, 20, 8.6, 4.6, 9), 1.2),
-    line('M60 10 76 1.5 92 10', 1.4),
+    line(sym('M84 70V22H100')),
+    line(circle(100, 40, 8) + 'M100 34V40H105', 1.4),
+    line(sym('M82 22H100M82 54H100'), 1.5),
+    line(sym('M86 22V10H100M84 10H100'), 1.5),
+    line(openingsAt(3, 100, 20, 8.6, 4.6, 9), 1.2),
+    line(sym('M84 10 100 1.5'), 1.4),
     // the long front, its windows and arcade
-    line('M2 118V70H198V118M2 70H198'),
+    line('M2 118V70H198V118'),
     line('M2 76H198M2 92H198', 1.2),
-    line(panes(14, 8, 80, 14, 5, 8), 1.05),
-    line(openings(14, 6, 118, 14, 8, 22), 1.3),
+    line(panesAt(14, 100, 80, 14, 5, 8), 1.05),
+    line(openingsAt(14, 100, 118, 14, 8, 22), 1.3),
     ground(118),
   ]
 }

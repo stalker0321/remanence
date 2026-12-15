@@ -24,6 +24,29 @@ const ground = (y = 120) => line(`M2 ${y}H198M32 ${y + 6}H168`, 1.25)
 const river = (y = 118) =>
   line(`M3 ${y}H197M17 ${y + 6}H66M91 ${y + 6}H118M147 ${y + 6}H186M54 ${y + 12}H101M123 ${y + 12}H154`, 1.3)
 
+// ---- symmetry: draw one half, mirror it -------------------------------------
+const NUM = /[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi
+/** The path d reflected in the vertical line x = c: absolute and relative commands, arcs included. */
+function mirror(d, c) {
+  let out = ''
+  for (const [, cmd, args] of d.matchAll(/([MLHVCSQTAZmlhvcsqtaz])([^MLHVCSQTAZmlhvcsqtaz]*)/g)) {
+    const v = (args.match(NUM) ?? []).map(Number)
+    const X = (x) => (cmd === cmd.toUpperCase() ? 2 * c - x : -x)
+    const k = cmd.toUpperCase()
+    const w = k === 'H' ? v.map(X)
+      : k === 'V' || k === 'Z' ? v
+        : k === 'A' ? v.map((a, i) => [a, a, -a, a, 1 - a, X(a), a][i % 7])
+          : v.map((a, i) => (i % 2 === 0 ? X(a) : a))
+    out += cmd + w.map(n).join(' ')
+  }
+  return out
+}
+/** A half drawing and its mirror image about x = c, as one path. Start the half with an absolute M. */
+const sym = (d, c = 100) => d + mirror(d, c)
+/** A plate tree: a round crown on its trunk, symmetric about x, standing on y. */
+const plateTree = (x, y, h = 30, r = 9) =>
+  line(sym(`M${x} ${y}V${y - h * 0.4}M${x} ${y - h * 0.4}Q${x - r * 1.1} ${y - h * 0.46} ${x - r * 0.9} ${y - h * 0.72}Q${x - r * 0.9} ${y - h} ${x} ${y - h}`, x), 1.3)
+
 /** A gabled town house for the plates: step, spout or bell gable, windows in two columns. */
 function plateHouse(x, w, top, kind, base = 112, floors = 3) {
   const m = n(x + w / 2)
@@ -330,26 +353,28 @@ function trolleybus() {
 }
 
 function eusebiusPlate() {
+  // the tower stands on x = 48, the nave and the apse run east of it; the group is centred on the plate
+  const t = 48
   return [
-    // the tower: shaft, belfry with its clock, the crown of pinnacles and the spire
-    line('M34 112V44H62V112M32 44H64'),
-    line('M36 44V24H60V44M34 24H62'),
-    line(pointed(41, 112, 14, 22) + pointed(40, 88, 5, 18) + pointed(51, 88, 5, 18) + 'M34 66H62', 1.3),
-    line(circle(48, 34, 5) + 'M48 30.6V34H51', 1.2),
-    line('M36 24V16L38 10 40 16V24M56 24V16L58 10 60 16V24', 1.35),
-    line('M42 24V14H54V24M41 14H55', 1.5),
-    line(pointed(45, 22, 2.6, 6) + pointed(48.4, 22, 2.6, 6), 1.05),
-    line('M41.6 14 48 2.5 54.4 14', 1.6),
-    // the nave under its steep roof, the apse at the east end
-    line('M62 112V60H158V112'),
-    line('M62 60 72 40H150L158 60', 1.6),
-    line(openings(5, 69, 106, 18, 8, 34, pointed), 1.25),
-    line('M84 112V60M102 112V60M120 112V60M138 112V60', 1.1),
-    line('M158 112V64L170 58 182 64V112M156 62 169 42 184 62', 1.5),
-    line(pointed(166, 104, 7, 28), 1.2),
-    // the quay, trees and the Rhine
+    // the tower: shaft, belfry with its clock, the pinnacled octagon and the spire
+    line(sym('M34 112V50M32 50H48', t)),
+    line(sym('M36 50V28M34 28H48', t)),
+    line(sym('M34 80H48', t) + pointed(41, 112, 14, 22) + pointed(41, 76, 5, 20) + pointed(50, 76, 5, 20), 1.3),
+    line(circle(t, 39, 5) + 'M48 35.4V39H51', 1.2),
+    line(sym('M36 28V20L38 14 40 20V28', t), 1.35),
+    line(sym('M41 28V16M40 16H48', t), 1.5),
+    line(pointed(44, 26, 2.6, 7) + pointed(49.4, 26, 2.6, 7), 1.05),
+    line(sym('M41.5 16 48 3V0.8', t), 1.6),
+    // the nave under its steep roof, four bays of tall windows
+    line(sym('M62 112V70L72 50H104', 104) + 'M62 70H146'),
+    line(openings(4, 68.5, 104, 21, 8, 28, pointed) + 'M83 112V70M104 112V70M125 112V70', 1.1),
+    // the apse at the east end
+    line(sym('M146 112V76M144 76 156 58', 156), 1.5),
+    line(pointed(152, 104, 8, 22), 1.2),
+    // the quay, its trees and the Rhine
     line('M2 112H198', 1.6),
-    line('M10 112V100M10 100Q2 98 4 90Q4 82 12 82Q20 82 20 90Q22 98 10 100M188 112V100M188 100Q180 98 182 90Q182 82 190 82Q198 82 198 90Q198 98 188 100', 1.3),
+    plateTree(14, 112),
+    plateTree(186, 112),
     river(118),
   ]
 }
@@ -457,7 +482,7 @@ function evoluonPlate() {
     line('M56 68Q64 42 100 38Q136 42 144 68M78 68Q82 48 100 46Q118 48 122 68M100 30V68', 1.05),
     // the window ring and the bowl under it
     line('M26 70Q100 82 174 70M26 76Q100 88 174 76M26 70V76M174 70V76'),
-    line(row(17, 34, 8.4, (x) => { const t = (x - 26) / 148; return `M${x} ${n(70 + 24 * t * (1 - t) + 1.6)}v3` }), 1),
+    line(row(17, 32.8, 8.4, (x) => { const t = (x - 26) / 148; return `M${x} ${n(70 + 24 * t * (1 - t) + 1.6)}v3` }), 1),
     line('M28 77Q48 98 70 100H130Q152 98 172 77'),
     // the V-shaped legs and the glass foyer
     line('M60 98 50 118M60 98 70 118M100 100 90 118M100 100 110 118M140 98 130 118M140 98 150 118', 1.6),
@@ -589,19 +614,19 @@ function helpoort() {
 function servaasPlate() {
   return [
     // the old town on the far bank: houses, St John's spire, St Servatius
-    line('M2 84V66L10 58 18 66V84M18 84V62h5v-4h5v-4h4v4h5v4h3V84M40 84V70H54V84', 1.3),
+    line('M2 84V66L10 58 18 66V84M18 84V62h4v-4h4v-4h6v4h4v4h4V84M40 84V70H54V84', 1.3),
     line('M62 84V30H76V84M60 30H78', 1.6),
     line('M61 30 69 6 77 30M69 6V2M60 30V24L62 18 64 24M74 24 76 18 78 24V30', 1.35),
-    line(pointed(65.5, 56, 3, 12) + pointed(70.5, 56, 3, 12) + pointed(66, 80, 6, 12), 1.1),
+    line(pointed(65, 56, 3, 12) + pointed(70, 56, 3, 12) + pointed(66, 80, 6, 12), 1.1),
     line('M86 84V66H100V84M100 84V60L108 54 116 60V84', 1.3),
     line('M120 84V42H130V84M150 84V42H160V84M130 84V56H150V84M119 42 125 20 131 42M149 42 155 20 161 42M130 56 140 46 150 56', 1.5),
     line(opening(136, 84, 8, 14) + opening(122.5, 62, 5, 9) + opening(152.5, 62, 5, 9), 1.15),
     line('M164 84V64L172 56 180 64V84M180 84V68H196V84', 1.3),
     // the bridge: parapet, deck, five arches and their cutwaters
     line('M2 84H198M2 90H198', 1.75),
-    line(row(9, 14, 22, (x) => `M${x} 84v-5`), 1.1),
-    line(openings(5, 8, 118, 38, 30, 24), 1.75),
-    line(row(4, 38, 38, (x) => `M${x} 118l4-7 4 7`), 1.2),
+    line(row(9, 12, 22, (x) => `M${x} 84v-5`), 1.1),
+    line(openings(5, 9, 118, 38, 30, 24), 1.75),
+    line(row(4, 39, 38, (x) => `M${x} 118l4-7 4 7`), 1.2),
     line('M2 90V118M198 90V118', 1.3),
     river(120),
   ]
@@ -723,12 +748,12 @@ function noorderhaven() {
 function martiniPlate() {
   return [
     // houses round the Grote Markt
-    ...plateHouse(10, 24, 72, 'step'),
-    ...plateHouse(34, 22, 80, 'bell'),
-    ...plateHouse(56, 22, 70, 'spout'),
+    ...plateHouse(6, 24, 72, 'step'),
+    ...plateHouse(30, 22, 80, 'bell'),
+    ...plateHouse(52, 22, 70, 'spout'),
     // the tower, stage on stage
     line('M84 112V70H116V112M82 70H118'),
-    line('M86 70V48H114V48V70M84 48H116'),
+    line('M86 70V48H114V70M84 48H116'),
     line('M89 48V32H111V48M87 32H113', 1.6),
     line('M93 32V20H107V32M91 20H109', 1.5),
     line('M93 20Q93 11 100 8Q107 11 107 20', 1.5),
@@ -739,8 +764,8 @@ function martiniPlate() {
     line(pointed(93, 112, 14, 22) + pointed(89, 90, 4, 14) + pointed(107, 90, 4, 14) + 'M84 92H116', 1.25),
     // the Martinikerk behind
     line('M116 112V74H178V112'),
-    line('M116 74 124 58H172L178 74', 1.6),
-    line(openings(4, 124, 106, 14, 7, 24, pointed), 1.2),
+    line(sym('M116 74 124 58H147', 147), 1.6),
+    line(openings(4, 122.5, 106, 14, 7, 24, pointed), 1.2),
     line('M178 112V80L186 74 194 80V112', 1.4),
     line('M2 112H198', 1.6),
     line('M24 120H176M56 126H144', 1.2),
@@ -863,20 +888,20 @@ function bavoPlate() {
   return [
     // the Vleeshal, its stepped and scrolled gable
     line('M4 112V70h4v-8h4v-8h4v-8h6v-6h4v6h6v8h4v8h4v8h4V112', 1.5),
-    line(panes(3, 10, 76, 10, 6, 8) + panes(3, 10, 92, 10, 6, 8) + opening(19, 112, 8, 12) + 'M4 86H44M12 54H36', 1.1),
+    line(panes(3, 11, 76, 10, 6, 8) + panes(3, 11, 92, 10, 6, 8) + opening(20, 112, 8, 12) + 'M4 86H44M12 54H36', 1.1),
     line('M4 70V66M12 54V50M36 54V50M44 70V66M24 40V36', 1.1),
     // St Bavo: the long body under its great roof
-    line('M50 112V70H194V112'),
-    line('M50 70 64 42H184L194 70', 1.6),
-    line(openings(3, 144, 106, 16, 8, 30, pointed) + openings(2, 56, 106, 14, 7, 30, pointed), 1.2),
+    line('M50 112V72H194V112'),
+    line(sym('M50 72 62 48H122', 122), 1.6),
+    line(openings(4, 132, 106, 16, 8, 30, pointed) + openings(2, 56.5, 106, 14, 7, 30, pointed), 1.2),
     // the transept front and its great window
-    line('M84 112V64L105 40 126 64V112'),
-    line(pointed(94, 104, 22, 46) + 'M105 104V64M94 82H116', 1.3),
-    // the wooden lantern on the crossing
-    line('M97 42V28H113V42M95 28H115', 1.5),
-    line('M99 28V18H111V28M98 18H112', 1.4),
-    line('M101 18V11H109V18M100 11H110M101 11Q101 6 105 4.5Q109 6 109 11M105 4.5V1.5', 1.3),
-    line(pointed(100, 40, 3, 9) + pointed(107, 40, 3, 9) + pointed(102, 27, 2.4, 7) + pointed(105.6, 27, 2.4, 7), 1.05),
+    line(sym('M84 112V66L105 50', 105)),
+    line(pointed(94, 104, 22, 42) + 'M105 104V66M94 84H116', 1.3),
+    // the slender wooden lantern on the crossing, standing on the ridge
+    line(sym('M96 48V30M94 30H105', 105), 1.5),
+    line(sym('M98 30V18M97 18H105', 105), 1.4),
+    line(sym('M100 18V10M99 10H105M100 10Q100 4 105 2.5V0.6', 105), 1.3),
+    line(pointed(99.5, 45, 4, 12) + pointed(106.5, 45, 4, 12) + pointed(101, 28, 3, 8) + pointed(106, 28, 3, 8) + pointed(103.5, 16.5, 3, 5), 1.05),
     line('M2 112H198', 1.6),
     line('M24 120H176M56 126H144', 1.2),
   ]
@@ -1008,15 +1033,13 @@ function oostpoortPlate() {
     ...tower(68),
     ...tower(132),
     // the inner gate house to the left
-    line('M8 104V70H58V104M6 70 14 58H52L60 70', 1.5),
-    line(panes(4, 14, 78, 11, 6, 8) + panes(4, 14, 90, 11, 6, 8), 1.05),
-    // the white drawbridge
-    line('M142 98H198M142 102H198', 1.5),
-    line('M160 98V64M168 98V64M156 64H172', 1.5),
-    line('M158 66 198 78M158 70 198 82', 1.2),
-    line('M150 98V104M190 98V104', 1.2),
+    line(sym('M6 104V70H31M4 70 12 58H31', 31), 1.5),
+    line(panes(4, 11.5, 78, 11, 6, 8) + panes(4, 11.5, 90, 11, 6, 8), 1.05),
+    // the trees of the park along the Kolk
+    plateTree(164, 104, 34, 10),
+    plateTree(186, 104, 28, 8),
     // the canal and its reflections
-    line('M2 104H142', 1.6),
+    line('M2 104H198', 1.6),
     river(110),
     line('M84 116H116M88 122H112', 1.1),
   ]
@@ -1127,12 +1150,13 @@ function burcht() {
 }
 
 function valkPlate() {
-  const rot = (cx, cy, a, pts) => pts.map(([x, y]) => [n(cx + x * Math.cos(a) - y * Math.sin(a)), n(cy + x * Math.sin(a) + y * Math.cos(a))])
+  // the hub on the mill's axis x = 100; the sails stand in a calm X
+  const hub = [100, 36], L = 38
+  const rot = (a, pts) => pts.map(([x, y]) => [n(hub[0] + x * Math.cos(a) - y * Math.sin(a)), n(hub[1] + x * Math.sin(a) + y * Math.cos(a))])
   const sailLines = (a) => {
-    const L = 36
-    const frame = rot(100, 42, a, [[2, -7], [10, -7], [10, -L], [2, -L]])
-    const whip = rot(100, 42, a, [[0, 0], [0, -L - 2]])
-    const bars = Array.from({ length: 6 }, (_, i) => rot(100, 42, a, [[2, -11.4 - i * 4.6], [10, -11.4 - i * 4.6]]))
+    const frame = rot(a, [[1.5, -7], [8.5, -7], [8.5, -L], [1.5, -L]])
+    const whip = rot(a, [[0, 0], [0, -L - 2]])
+    const bars = Array.from({ length: 7 }, (_, i) => rot(a, [[1.5, -11.2 - i * 4.2], [8.5, -11.2 - i * 4.2]]))
     return [
       line(`M${whip[0].join(' ')}L${whip[1].join(' ')}`, 1.6),
       line(`M${frame.map((p) => p.join(' ')).join('L')}Z`, 1.2),
@@ -1140,18 +1164,21 @@ function valkPlate() {
     ]
   }
   return [
-    // the tapering body, its windows, the stage
-    line('M78 110 88 46H112L122 110'),
-    line(panes(1, 112.5, 56, 0, 5, 8) + panes(1, 84, 90, 0, 8, 9) + opening(106, 110, 10, 16), 1.15),
-    line('M60 80H140M60 74H140M60 80V74M72 80V74M128 80V74M140 80V74', 1.3),
-    line('M64 80 82 92M136 80 118 92', 1.3),
-    // the cap and the four sails
-    line('M87 46Q88 34 100 32Q112 34 113 46'),
-    ...[0, 1, 2, 3].flatMap((k) => sailLines(0.32 + (k * Math.PI) / 2)),
-    line(circle(100, 42, 3), 1.4),
-    // the bastion and the Singel
+    // the tall tapering body, broken by the stage that runs round it
+    line(sym('M80 110 83.8 85M84.5 80 90 44H100', 100)),
+    line(sym('M93 44 89.2 80', 100), 1.05),
+    line(opening(94, 110, 12, 16) + 'M97 52h6v9h-6ZM86 98h6v8h-6ZM108 98h6v8h-6Z', 1.15),
+    // the stage on its struts, its rail
+    line(sym('M60 80H100M60 85H100M60 80V85M60 80V73H100M72 80V73M64 85 82 97', 100), 1.3),
+    // the cap
+    line(sym('M88 44Q89 31 100 28.5', 100)),
+    // the four sails and the hub
+    ...[1, 3, 5, 7].flatMap((k) => sailLines((k * Math.PI) / 4)),
+    line(circle(hub[0], hub[1], 3), 1.4),
+    // the bastion, its trees and the Singel
     line('M2 110H198', 1.6),
-    line('M14 110V96Q6 94 8 86Q8 78 16 78Q24 78 24 86Q26 94 14 96M184 110V96Q176 94 178 86Q178 78 186 78Q194 78 194 86Q196 94 184 96', 1.3),
+    plateTree(18, 110),
+    plateTree(182, 110),
     river(116),
   ]
 }
@@ -1291,23 +1318,24 @@ function galeries() {
 }
 
 function hotelDeVillePlate() {
+  // the wings mirror each other about the tower on x = 100
   return [
     // the long front, its roof and dormers
-    line('M8 112V72H192V112'),
-    line('M8 72 16 56H184L192 72', 1.6),
-    line(row(8, 26, 22, (x) => `M${x} 68l3-6 3 6`) + row(4, 130, 18, (x) => `M${x} 68l3-6 3 6`), 1.05),
-    line(openings(7, 12, 112, 10.8, 6.6, 14, pointed) + openings(7, 115.4, 112, 10.8, 6.6, 14, pointed), 1.2),
-    line(openings(7, 12.6, 94, 10.8, 5.4, 12, pointed) + openings(7, 116, 94, 10.8, 5.4, 12, pointed) + 'M8 82H88M112 82H192M8 98H88M112 98H192', 1.05),
+    line(sym('M8 112V72H100M8 72 16 56H100')),
+    line(sym(row(4, 25, 16, (x) => `M${x} 68l3-6 3 6`)), 1.05),
+    // the arcade on the ground floor, two rows of windows over it
+    line(sym(openings(7, 11.7, 112, 11, 6.6, 14, pointed)), 1.2),
+    line(sym(openings(7, 12.3, 94, 11, 5.4, 12, pointed) + 'M8 82H88M8 98H88'), 1.05),
     // the tower: square shaft, three openwork stages, the spire and St Michael
-    line('M88 112V44H112V112M86 44H114'),
+    line(sym('M88 112V44H100M86 44H100')),
     line(pointed(94, 112, 12, 20) + pointed(93, 76, 5, 16) + pointed(102, 76, 5, 16) + pointed(94, 56, 4, 10) + pointed(102, 56, 4, 10), 1.2),
-    line('M90 44V32H110V44M89 32H111', 1.5),
-    line('M93 32V22H107V32M92 22H108', 1.4),
-    line('M96 22V14H104V22M95 14H105', 1.3),
-    line('M96 14 100 5 104 14', 1.3),
-    line(openings(3, 92.5, 42, 5.5, 3, 8, pointed) + openings(2, 96, 30, 5, 3, 7, pointed) + 'M100 18v3', 1.05),
-    line('M88 44V38L89.5 34 91 38V44M109 44V38L110.5 34 112 38V44M92.5 32V27.5L93.6 24.5 94.7 27.5V32M105.3 32V27.5L106.4 24.5 107.5 27.5V32', 1.05),
-    line('M100 5V3M98.4 2.6 101.6 0.6M100 3.6 98 1.6', 1.05),
+    line(sym('M90 44V32H100M89 32H100'), 1.5),
+    line(sym('M93 32V22H100M92 22H100'), 1.4),
+    line(sym('M96 22V14H100M95 14H100'), 1.3),
+    line(sym('M96 14 100 5'), 1.3),
+    line(openings(3, 93, 42, 5.5, 3, 8, pointed) + openings(2, 96, 30, 5, 3, 7, pointed) + 'M100 18v3', 1.05),
+    line(sym('M88 44V38L89.5 34 91 38V44M92.5 32V27.5L93.6 24.5 94.7 27.5V32'), 1.05),
+    line('M100 5V0.8M98.8 2.6 100 1.4 101.2 2.6 100 3.8Z', 1.05),
     line('M2 112H198', 1.6),
     line('M24 120H176M56 126H144', 1.2),
   ]
@@ -1438,31 +1466,37 @@ function centraal() {
 }
 
 function kathedraalPlate() {
-  const pins = (pairs, w = 1.1) => line(pairs.map(([x, y, h]) => `M${x - 1.4} ${y}L${x} ${y - h}L${x + 1.4} ${y}`).join(''), w)
+  // the west front on x = 100 between the slender north tower (x = 78) and the stub of the south one (x = 122)
+  const N = 78, S = 122
   return [
-    // the guild houses either side of the square
-    ...plateHouse(6, 22, 66, 'step'),
-    ...plateHouse(28, 22, 74, 'bell'),
-    ...plateHouse(172, 22, 70, 'step'),
-    // the north tower: stage on stage to the needle
-    line('M60 112V64H94V112M58 64H96'),
-    line('M62 64V42H92V64M60 42H94', 1.6),
-    line('M66 42V26H88V42M64 26H90', 1.5),
-    line('M70 26V16H84V26M69 16H85', 1.4),
-    line('M72 16 77 3 82 16M77 3V1', 1.35),
-    line(pointed(70, 112, 14, 28) + pointed(64, 98, 4, 14) + pointed(86, 98, 4, 14) + pointed(67, 60, 4, 14) + pointed(75, 60, 4, 14) + pointed(83, 60, 4, 14), 1.2),
-    line(openings(4, 68.5, 40, 4.6, 2.8, 10, pointed) + openings(3, 72, 24, 3.8, 2.4, 7, pointed) + openings(2, 74.2, 14.6, 3.4, 2, 5, pointed), 1),
-    line(circle(77, 78, 5) + 'M77 74.6V78H79.6', 1.1),
-    pins([[60, 64, 8], [94, 64, 8], [62, 42, 7], [92, 42, 7], [66, 26, 6], [88, 26, 6], [70, 16, 4], [84, 16, 4]]),
+    // the guild houses either side of the square, the right pair mirroring the left
+    ...plateHouse(6, 26, 72, 'step'),
+    ...plateHouse(32, 26, 80, 'bell'),
+    ...plateHouse(142, 26, 80, 'bell'),
+    ...plateHouse(168, 26, 72, 'step'),
+    // the north tower: the square foot with its portal and clock
+    line(sym('M68 112V74M66 74H78', N)),
+    line(pointed(73, 112, 10, 22) + circle(N, 82, 4) + 'M78 79.4V82H80', 1.15),
+    // the belfry, its tall lancets and corner pinnacles
+    line(sym('M70 74V50M68 50H78', N), 1.6),
+    line(pointed(72.5, 70, 4, 16) + pointed(79.5, 70, 4, 16), 1.1),
+    line(sym('M68 50V44L70 37 72 44V50', N), 1.1),
+    // the lace octagon, its pinnacles, the lantern and the needle
+    line(sym('M72 50V32M71 32H78', N), 1.5),
+    line(pointed(74, 47, 3, 12) + pointed(79, 47, 3, 12), 1),
+    line(sym('M71 32V28L72.5 23 74 28V32', N), 1),
+    line(sym('M74.5 32V20M74 20H78', N), 1.35),
+    line(pointed(76.5, 30, 3, 7), 1),
+    line(sym('M75 20 78 3.5V1', N), 1.35),
     // the west front and its great window
-    line('M94 112V72L108 60 122 72V112'),
-    line(pointed(100, 104, 16, 30) + 'M108 104V76M100 90H116', 1.25),
-    // the stub of the south tower under its small cap
-    line('M122 112V58H150V112M120 58H152'),
-    line('M126 58Q126 44 136 41Q146 44 146 58M133 41V36H139V41M134 36 136 30 138 36', 1.4),
-    line(pointed(129, 104, 6, 22) + pointed(137, 104, 6, 22) + pointed(130, 84, 4, 14) + pointed(138, 84, 4, 14), 1.15),
-    // the nave behind, to the right
-    line('M150 112V80H172M150 80 158 70H172', 1.3),
+    line(sym('M88 112V80L100 70')),
+    line(pointed(93, 104, 14, 26) + 'M100 104V82M93 92H107', 1.2),
+    // the south tower, left unfinished under its small cap
+    line(sym('M112 112V66M110 66H122', S)),
+    line(sym('M114 66V58M113 58H122', S), 1.4),
+    line(sym('M116 58Q116 50 122 47.5M120.4 47.8V44H122M121 44 122 40.4V39', S), 1.3),
+    line(sym('M112 66V61L114 56 116 61V66', S), 1.05),
+    line(pointed(115, 104, 5, 20) + pointed(124, 104, 5, 20) + pointed(116, 84, 4, 14) + pointed(124, 84, 4, 14) + pointed(117, 64.5, 3, 5.5) + pointed(124, 64.5, 3, 5.5), 1.1),
     line('M2 112H198', 1.6),
     line('M24 120H176M56 126H144', 1.2),
   ]

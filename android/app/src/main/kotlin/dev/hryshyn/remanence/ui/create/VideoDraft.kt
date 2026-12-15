@@ -127,19 +127,39 @@ internal fun VideoDraft(
         )
     }
 
+    // The square is shot in its own sheet, like the text and the sound (owner, 15 December 2026).
+    if (shooting) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { shooting = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        ) {
+            // The sheet brings its own scrim.
+            (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)
+                ?.window?.setDimAmount(0f)
+            ContentSheet(onDismiss = { shooting = false }, tag = "video_sheet") {
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.content_record_video), style = MaterialTheme.typography.headlineSmall,
+                        color = HoldColors.Ink, modifier = Modifier.weight(1f))
+                    dev.hryshyn.remanence.ui.hold.HoldIconButton(R.drawable.ic_close, stringResource(R.string.hold_close),
+                        { shooting = false }, Modifier.testTag("video_sheet_close"))
+                }
+                VideoCamera(
+                    onVideo = { taken ->
+                        shooting = false
+                        onVideo(taken)
+                    },
+                    onFailure = { reason ->
+                        shooting = false
+                        failure = reason
+                    },
+                    onCancel = { shooting = false },
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+        }
+    }
     Column(Modifier.fillMaxWidth().testTag("video_draft")) {
         when {
-            shooting -> VideoCamera(
-                onVideo = { taken ->
-                    shooting = false
-                    onVideo(taken)
-                },
-                onFailure = { reason ->
-                    shooting = false
-                    failure = reason
-                },
-                onCancel = { shooting = false },
-            )
             // The tile in the media tray carries preview and explicit remove.
             !actionsVisible -> Unit
             video != null -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { leading() }
@@ -157,7 +177,7 @@ internal fun VideoDraft(
                 }
             }
         }
-        if (!shooting) {
+        run {
             val hint = failure ?: if (photosFull && video == null && actionsVisible) R.string.video_photos_full else null
             if (hint != null) Spacer(Modifier.height(6.dp))
             if (hint != null) Text(

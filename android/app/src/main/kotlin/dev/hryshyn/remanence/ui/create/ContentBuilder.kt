@@ -396,8 +396,8 @@ internal fun StaticWave(bars: Int, modifier: Modifier = Modifier, color: Color =
     }
 }
 
-internal val ContentCardMinHeight = 120.dp
-internal val ContentCardIllustration = Modifier.width(70.dp).height(72.dp)
+internal val ContentCardMinHeight = 92.dp
+internal val ContentCardIllustration = Modifier.width(58.dp).height(60.dp)
 
 /** What the card holds now: a cover, two lines and a trash can (Astra's `.now`). */
 @Composable

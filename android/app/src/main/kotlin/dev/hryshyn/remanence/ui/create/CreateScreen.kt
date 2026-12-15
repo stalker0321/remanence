@@ -626,7 +626,7 @@ private fun ContentStepContent(
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
             .testTag("create_content_scroll")) {
             // Astra: a small line, the title, and the stamp on the right.
-            Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(top = 4.dp, bottom = 24.dp),
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(top = 0.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     recipient?.let {
@@ -638,7 +638,7 @@ private fun ContentStepContent(
                     Text(stringResource(R.string.content_title), style = MaterialTheme.typography.displayMedium, color = HoldColors.Ink,
                         modifier = Modifier.testTag("create_step_label"))
                 }
-                ContentStampArt(Modifier.width(104.dp).height(69.dp))
+                ContentStampArt(Modifier.width(88.dp).height(58.dp))
             }
             if (error != null) {
                 Text(error, color = MaterialTheme.colorScheme.error,
@@ -649,8 +649,8 @@ private fun ContentStepContent(
             val canProceed = viewModel.photoSelection.canProceed
             // 1 · Frames: the lilac tray.
             TactileCard(HoldColors.Lilac, HoldColors.LilacEdge, 24.dp, Modifier.fillMaxWidth().testTag("create_content_card")) {
-                Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 16.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 3.dp).padding(bottom = 16.dp),
+                Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 3.dp).padding(bottom = 12.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.content_tray_title), style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink,
                             modifier = Modifier.weight(1f))
@@ -663,11 +663,12 @@ private fun ContentStepContent(
                         videoLengthLabel = video?.let { dev.hryshyn.remanence.ui.collage.SongBand.voiceLength(it.durationMs) },
                         enabled = !preparing,
                         onVideoClick = { previewVideo = true },
+                        onAddPhotos = if (remaining > 0) pickPhotos else null,
                         onRemove = { id ->
                             if (id == video?.posterPickerId) viewModel.setVideoSquare(null)
                             else viewModel.removePickedPhoto(id)
                         })
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(12.dp))
                     if (remaining == 0) {
                         Text(stringResource(R.string.content_tray_full), textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
@@ -692,13 +693,13 @@ private fun ContentStepContent(
                         })
                 }
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(12.dp))
             // 2 · The text: a sand card that opens the editor.
             val note = viewModel.noteEditor
             val letter = note.text.isNotBlank() && viewModel.noteSides().letter != null
             TactileCard(HoldColors.Sand, HoldColors.SandEdge, 19.dp, Modifier.fillMaxWidth().testTag("create_text_module"),
                 onClick = { onOpenSheet(ContentSheetKind.TEXT) }, enabled = !preparing) {
-                Row(Modifier.fillMaxWidth().heightIn(min = ContentCardMinHeight).padding(horizontal = 16.dp, vertical = 18.dp),
+                Row(Modifier.fillMaxWidth().heightIn(min = ContentCardMinHeight).padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     PaperSketch(ContentCardIllustration)
                     Spacer(Modifier.width(12.dp))
@@ -722,11 +723,11 @@ private fun ContentStepContent(
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 4.dp).testTag("create_note_limit_error"))
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(12.dp))
             // 3 · The sound: one active song or voice; the other draft waits (ADR-021).
             TactileCard(HoldColors.Field, HoldColors.LilacEdge, 19.dp, Modifier.fillMaxWidth().testTag("create_sound_row"),
                 onClick = { onOpenSheet(ContentSheetKind.SOUND) }, enabled = !preparing) {
-                Row(Modifier.fillMaxWidth().heightIn(min = ContentCardMinHeight).padding(horizontal = 16.dp, vertical = 18.dp),
+                Row(Modifier.fillMaxWidth().heightIn(min = ContentCardMinHeight).padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     SoundSummary(activeSound, songDraft, voiceDraft, artwork, module = true, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(12.dp))
@@ -823,13 +824,20 @@ private fun FrameSlots(
     enabled: Boolean,
     onVideoClick: () -> Unit,
     onRemove: (String) -> Unit,
+    /** An empty slot opens the gallery, like "+ photos". */
+    onAddPhotos: (() -> Unit)? = null,
 ) {
+    val addPhotosLabel = stringResource(R.string.content_pick_photos)
     Row(Modifier.fillMaxWidth().testTag("create_photo_tiles"), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         repeat(PhotoSelectionState.MAX_PHOTOS) { index ->
             val uri = ids.getOrNull(index)
             if (uri == null) {
-                BlankSlot(index + 1, extra = index >= PhotoSelectionState.MIN_PHOTOS, modifier = Modifier.weight(1f))
+                BlankSlot(index + 1, extra = index >= PhotoSelectionState.MIN_PHOTOS,
+                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                        .clickable(enabled = enabled && onAddPhotos != null, role = Role.Button,
+                            onClickLabel = addPhotosLabel) { onAddPhotos?.invoke() }
+                        .testTag("create_blank_slot_$index"))
                 return@repeat
             }
             val isVideo = uri == videoId

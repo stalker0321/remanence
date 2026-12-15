@@ -286,11 +286,13 @@ internal fun CollageChoiceHost(
                                     PostcardBack(result.scene, back, backStamp, onStampTap = onStampTap, onPostmarkTap = onPlaceDate,
                                         selfAddressed = selfAddressed)
                                 }, onSwipe = { turned = !turned })
-                                Row(Modifier.height(chromeHeight), verticalAlignment = Alignment.CenterVertically,
+                                // The flip and the place are equals: half the card's width each.
+                                Row(Modifier.width(width).height(chromeHeight), verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
-                                    PostcardFlipButton(turned, onFlip = { turned = !turned }, tag = "create_flip", continued = back != null)
+                                    val half = if (onPlaceDate != null) Modifier.weight(1f) else Modifier
+                                    PostcardFlipButton(turned, onFlip = { turned = !turned }, modifier = half, tag = "create_flip", continued = back != null)
                                     if (onPlaceDate != null) {
-                                        dev.hryshyn.remanence.ui.capsule.PostcardPlaceChip(result.scene, backStamp, onPlaceDate)
+                                        dev.hryshyn.remanence.ui.capsule.PostcardPlaceChip(result.scene, backStamp, onPlaceDate, half)
                                     }
                                 }
                             }

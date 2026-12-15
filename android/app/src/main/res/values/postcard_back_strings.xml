@@ -7,6 +7,7 @@
     <string name="postcard_back_stamp_change">stamp “%1$s”, %2$d of %3$d. tap to change</string>
     <string name="postcard_back_postmark">change place and date</string>
     <string name="postcard_flip">turn over</string>
+    <string name="postcard_flip_continued">the back</string>
     <string name="postcard_flip_to_front">turn to the front</string>
     <string name="postcard_place_date">place &amp; date</string>
     <string name="place_date_title">place and date</string>

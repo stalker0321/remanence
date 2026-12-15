@@ -291,11 +291,12 @@ internal fun PostcardPlaceChip(
             .padding(horizontal = 14.dp)
             .testTag("create_place_date"),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
     ) {
         PostcardStampThumb(scene, stamp, Modifier.graphicsLayer { rotationZ = -8f })
         Text(line ?: action, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(start = 10.dp).widthIn(max = 190.dp))
+            modifier = Modifier.padding(start = 10.dp).weight(1f, fill = false))
     }
 }
 

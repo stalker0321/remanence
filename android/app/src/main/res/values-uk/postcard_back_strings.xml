@@ -7,6 +7,7 @@
     <string name="postcard_back_stamp_change">марка «%1$s», %2$d з %3$d. натисніть, щоб змінити</string>
     <string name="postcard_back_postmark">змінити місце й дату</string>
     <string name="postcard_flip">перевернути</string>
+    <string name="postcard_flip_continued">зворот</string>
     <string name="postcard_flip_to_front">перевернути назад</string>
     <string name="postcard_place_date">місце й дата</string>
     <string name="place_date_title">місце й дата</string>

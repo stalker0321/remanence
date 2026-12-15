@@ -233,7 +233,9 @@ internal fun PostcardFlipButton(
             drawPath(Path().apply { moveTo(17.5f * u, 2.5f * u); lineTo(20.6f * u, 6.4f * u); lineTo(16.2f * u, 8.2f * u) }, ink, style = stroke)
             drawPath(Path().apply { moveTo(6.5f * u, 21.5f * u); lineTo(3.4f * u, 17.6f * u); lineTo(7.8f * u, 15.8f * u) }, ink, style = stroke)
         }
-        Text(stringResource(if (lead) R.string.capsule_letter_mark else R.string.postcard_flip), modifier = Modifier.padding(start = 8.dp),
+        // Short either way: the flip shares its row with the place chip as an equal.
+        Text(stringResource(if (lead) R.string.postcard_flip_continued else R.string.postcard_flip), modifier = Modifier.padding(start = 8.dp),
+            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
     }
 }

@@ -29,6 +29,8 @@ internal fun CapsuleSheetFrame(export: CapsuleImageExport, enabled: Boolean, rat
     extras: (() -> List<Pair<String, ByteArray>>)? = null,
     extraNames: List<String> = emptyList(),
     actions: @Composable () -> Unit = {},
+    /** False when the sheet draws its own shadow (a card that turns over). */
+    cardShadow: Boolean = true,
     overlay: @Composable BoxScope.() -> Unit = {},
     sheet: @Composable (Modifier) -> Unit) {
     Column(modifier.fillMaxSize().background(HoldColors.Field)) {
@@ -41,13 +43,15 @@ internal fun CapsuleSheetFrame(export: CapsuleImageExport, enabled: Boolean, rat
             contentAlignment = Alignment.Center) {
             if (maxWidth > 0.dp && maxHeight > 0.dp) {
                 val (width, height) = capsuleSheetSize(maxWidth, maxHeight, ratio)
-                Box(Modifier.size(width, height).shadow(8.dp, RoundedCornerShape(2.dp), clip = false)
+                Box(Modifier.size(width, height).then(if (cardShadow) Modifier.shadow(8.dp, RoundedCornerShape(2.dp), clip = false) else Modifier)
                     .testTag("capsule_sheet")) {
                     sheet(Modifier.fillMaxSize().then(export.contentModifier))
                     overlay()
                 }
             }
         }
-        actions()
+        // The actions keep clear of the screen's bottom edge and the gesture bar.
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally) { actions() }
     }
 }

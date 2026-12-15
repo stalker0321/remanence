@@ -79,6 +79,8 @@ internal fun CardSides(
     back: @Composable () -> Unit,
     /** A horizontal swipe across the card turns it over, either way (owner, 12 December 2026). */
     onSwipe: (() -> Unit)? = null,
+    /** The card's shadow turns with it, so no flat rectangle stays behind while it is edge-on. */
+    shadow: Boolean = false,
 ) {
     val angle by animateFloatAsState(if (turned) 180f else 0f, tween(600), label = "card-turn")
     val density = LocalDensity.current.density
@@ -91,7 +93,10 @@ internal fun CardSides(
             onDragCancel = { travel = 0f },
         ) { change, dx -> travel += dx; change.consume() }
     }
-    Box(modifier.then(swipe).testTag("card_sides").graphicsLayer { rotationY = angle; cameraDistance = 16f * density }) {
+    Box(modifier.then(swipe).testTag("card_sides").graphicsLayer {
+        rotationY = angle; cameraDistance = 16f * density
+        if (shadow) { shadowElevation = 8f * density; shape = androidx.compose.foundation.shape.RoundedCornerShape(2f * density) }
+    }) {
         // The front stays composed (hidden past halfway) so "save picture" still captures it.
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (angle <= 90f) 1f else 0f }) { front() }
         if (angle > 90f) {

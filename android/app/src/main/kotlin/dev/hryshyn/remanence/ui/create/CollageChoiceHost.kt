@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.draw.drawWithContent
@@ -281,7 +282,10 @@ internal fun CollageChoiceHost(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 CardSides(turned, Modifier.size(width, width / ratio), front = {
                                     front()
-                                    if (!turned && back != null) LetterMark(result.scene, measurer, onTurn = { turned = true })
+                                    // The arrow is part of the front and turns with it.
+                                    if (back != null) Box(Modifier.fillMaxSize().then(if (turned) Modifier.clearAndSetSemantics {} else Modifier)) {
+                                        LetterMark(result.scene, measurer, onTurn = { turned = true })
+                                    }
                                 }, back = {
                                     PostcardBack(result.scene, back, backStamp, onStampTap = onStampTap, onPostmarkTap = onPlaceDate,
                                         selfAddressed = selfAddressed)

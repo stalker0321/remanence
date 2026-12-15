@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -320,7 +321,7 @@ internal fun CollagePresentationHost(
                         result.scene.copy(music = result.scene.music?.copy(playRegion = null))
                     }
                     CapsuleSheetFrame(export, enabled = state.status is CollagePresentationState.Status.Ready,
-                        ratio = result.scene.canvasWidth.toFloat() / result.scene.canvasHeight,
+                        ratio = result.scene.canvasWidth.toFloat() / result.scene.canvasHeight, cardShadow = false,
                         onClose = { state.close(); onClose() }, modifier = modifier, closeTag = "capsule_collage_close",
                         extraNames = listOfNotNull(
                             letter?.let { "letter.txt" },
@@ -342,22 +343,11 @@ internal fun CollagePresentationHost(
                                 PostcardFlipButton(turned, onFlip = { turned = !turned }, continued = letter != null)
                             }
                             CapsuleListenAction(state.track, musicAction)
-                        },
-                        overlay = {
-                            if (!turned) {
-                                CapsuleMusicCue(result.scene, images)
-                                if (letter != null) LetterMark(result.scene, measurer, onTurn = { turned = true })
-                                if (voicePlayer != null) VoiceBand(result.scene, voicePlayer)
-                                val film = status.film
-                                if (video != null && film != null && posterSide != null) {
-                                    VideoSquare(result.scene, video, posterSide, rememberVideoPlayer(film, cardSound))
-                                }
-                            }
                         }) { sheetModifier ->
                     // System Back from the back turns the card to its front
                     // first; only the next Back leaves the postcard.
                     LetterBackHandler(turned = turned, onTurnBack = { turned = false })
-                    CardSides(turned, Modifier.fillMaxSize(), front = {
+                    CardSides(turned, Modifier.fillMaxSize(), shadow = true, front = {
                     CollageCanvas(
                         scene = contentScene,
                         images = images,
@@ -376,6 +366,17 @@ internal fun CollagePresentationHost(
                         },
                         photoActionLabel = photoLabel,
                     )
+                    // Cues, the letter's arrow and the video square belong to the front: they turn with it,
+                    // and leave the semantics tree while the back is up.
+                    Box(Modifier.fillMaxSize().then(if (turned) Modifier.clearAndSetSemantics {} else Modifier)) {
+                        CapsuleMusicCue(result.scene, images)
+                        if (letter != null) LetterMark(result.scene, measurer, onTurn = { turned = true })
+                        if (voicePlayer != null) VoiceBand(result.scene, voicePlayer)
+                        val film = status.film
+                        if (video != null && film != null && posterSide != null) {
+                            VideoSquare(result.scene, video, posterSide, rememberVideoPlayer(film, cardSound))
+                        }
+                    }
                     }, back = {
                         PostcardBack(result.scene, letter, state.backStamp, selfAddressed = state.selfAddressed)
                     }, onSwipe = { turned = !turned })

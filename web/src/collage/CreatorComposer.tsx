@@ -105,6 +105,7 @@ interface Copy {
   noteMissing: string
   noFit: string
   letterMark: string
+  flipContinued: string
   letterTitle: string
   flip: string
   backPlace: string
@@ -145,6 +146,7 @@ const copy: Record<CreatorLang, Copy> = {
     noteMissing: 'Add a note for this layout, or choose one without text.',
     noFit: 'No layout fits these words and photos. Shorten the note or change the photos.',
     letterMark: 'continued on the back',
+    flipContinued: 'the back',
     letterTitle: 'the back of the postcard',
     flip: 'turn over',
     backPlace: 'back: place & date',
@@ -194,6 +196,7 @@ const copy: Record<CreatorLang, Copy> = {
     noteMissing: 'Добавьте заметку для этой композиции или выберите вариант без текста.',
     noFit: 'Ни один вариант не вмещает этот текст и фото. Сократите заметку или поменяйте фото.',
     letterMark: 'продолжение на обороте',
+    flipContinued: 'оборот',
     letterTitle: 'оборот открытки',
     flip: 'перевернуть',
     backPlace: 'оборот: дата и место',
@@ -243,6 +246,7 @@ const copy: Record<CreatorLang, Copy> = {
     noteMissing: 'Додайте нотатку для цієї композиції або виберіть варіант без тексту.',
     noFit: 'Жоден варіант не вміщує цей текст і фото. Скоротіть нотатку або змініть фото.',
     letterMark: 'продовження на звороті',
+    flipContinued: 'зворот',
     letterTitle: 'зворот листівки',
     flip: 'перевернути',
     backPlace: 'зворот: дата й місце',
@@ -869,7 +873,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
         <div className="creator-back-row">
           {/* A front that shows only the start of the text says the rest is on the back (owner, 13 December 2026). */}
           <button type="button" className={`quiet card-flip${viewLetter && !showBack ? ' continued' : ''}`} aria-pressed={showBack} data-testid="creator-flip"
-            onClick={() => setTurned((value) => !value)}>{viewLetter && !showBack ? t.letterMark : t.flip}</button>
+            onClick={() => setTurned((value) => !value)}>{viewLetter && !showBack ? t.flipContinued : t.flip}</button>
           <button type="button" className="quiet creator-back-place" data-testid="creator-back-place" aria-haspopup="dialog"
             onClick={() => setEditing(true)}>{t.backPlace}</button>
         </div>

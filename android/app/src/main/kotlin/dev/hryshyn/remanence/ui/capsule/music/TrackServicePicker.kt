@@ -1,5 +1,9 @@
 package dev.hryshyn.remanence.ui.capsule.music
 
+import dev.hryshyn.remanence.ui.capsule.ActionSheet
+import dev.hryshyn.remanence.ui.capsule.ActionRow
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -54,25 +58,17 @@ internal fun TrackServicePicker(
     onOpenService: (StreamingService) -> Boolean,
     onResult: (Boolean) -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("capsule_track_service_picker"),
-        title = { Text(stringResource(R.string.track_service_title)) },
-        text = {
-            Column {
-                StreamingService.entries.forEach { service ->
-                    HoldTextButton(
-                        onClick = { onResult(runCatching { onOpenService(service) }.getOrDefault(false)) },
-                        modifier = Modifier.testTag(service.testTag),
-                    ) { Text(service.displayName, style = MaterialTheme.typography.bodyMedium) }
-                }
+    ActionSheet(stringResource(R.string.track_service_title), onDismiss = onDismiss, tag = "capsule_track_service_picker") {
+        StreamingService.entries.forEach { service ->
+            ActionRow(service.displayName, service.testTag,
+                { onResult(runCatching { onOpenService(service) }.getOrDefault(false)) }) {
+                // Each service's own mark, unchanged, only as a link to the track there.
+                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(when (service) {
+                    StreamingService.SPOTIFY -> R.drawable.ic_service_spotify
+                    StreamingService.APPLE_MUSIC -> R.drawable.ic_service_apple_music
+                    StreamingService.YOUTUBE_MUSIC -> R.drawable.ic_service_youtube_music
+                }), null, Modifier.size(26.dp))
             }
-        },
-        confirmButton = {},
-        dismissButton = {
-            HoldTextButton(onClick = onDismiss, modifier = Modifier.testTag("capsule_track_open_dismiss")) {
-                Text(stringResource(R.string.hold_close))
-            }
-        },
-    )
+        }
+    }
 }

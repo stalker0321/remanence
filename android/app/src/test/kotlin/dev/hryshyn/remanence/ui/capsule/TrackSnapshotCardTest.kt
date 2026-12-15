@@ -321,7 +321,7 @@ class TrackSnapshotCardTest {
         }
 
         composeRule.onNodeWithTag("capsule_track_open").performClick()
-        composeRule.onNodeWithTag("capsule_track_open_dismiss").performClick()
+        composeRule.onNodeWithTag("capsule_track_service_picker_close").performClick()
 
         assertEquals(0, calls)
         composeRule.onNodeWithTag("capsule_track_card").assertIsDisplayed()

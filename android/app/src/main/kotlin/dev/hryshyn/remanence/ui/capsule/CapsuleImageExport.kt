@@ -267,36 +267,34 @@ internal fun CapsuleImageExportButton(
         .semantics { contentDescription = working }, contentAlignment = Alignment.Center) {
         CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
     } else HoldIconButton(R.drawable.ic_share, title, { menu = true }, modifier.testTag("capsule_share"), enabled = enabled)
-    if (menu) AlertDialog(onDismissRequest = { menu = false },
-        title = { Text(title) },
-        text = { Column {
-            Text(stringResource(R.string.capsule_export_warning))
-            HoldTextButton(onClick = { perform(false) }, modifier = Modifier.testTag("capsule_export_apps")) {
-                Text(stringResource(R.string.capsule_export_apps))
+    if (menu) ActionSheet(title, onDismiss = { menu = false }, tag = "capsule_share_sheet",
+        note = stringResource(R.string.capsule_export_warning)) {
+        val ink = dev.hryshyn.remanence.ui.hold.HoldColors.Accent
+        ActionRow(stringResource(R.string.capsule_export_apps), "capsule_export_apps", { perform(false) }) {
+            androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_share), null,
+                tint = ink, modifier = Modifier.size(22.dp))
+        }
+        ActionRow(stringResource(R.string.capsule_export_file), "capsule_export_file", { perform(true) }) {
+            dev.hryshyn.remanence.ui.create.Glyph(dev.hryshyn.remanence.ui.create.ContentGlyph.IMAGE, color = ink)
+        }
+        if (extras != null) {
+            val wholeItems = capsuleExportSummary(
+                items = capsuleExportItems(extraNames),
+                label = { item ->
+                    context.getString(when (item) {
+                        CapsuleExportItem.PICTURE -> R.string.capsule_export_item_picture
+                        CapsuleExportItem.LETTER -> R.string.capsule_export_item_letter
+                        CapsuleExportItem.VOICE -> R.string.capsule_export_item_voice
+                        CapsuleExportItem.VIDEO -> R.string.capsule_export_item_video
+                    })
+                },
+                and = { head, last -> context.getString(R.string.capsule_export_item_and, head, last) },
+            )
+            ActionRow(stringResource(R.string.capsule_export_whole, wholeItems), "capsule_export_whole", ::performWhole) {
+                dev.hryshyn.remanence.ui.create.Glyph(dev.hryshyn.remanence.ui.create.ContentGlyph.FOLDER, color = ink)
             }
-            HoldTextButton(onClick = { perform(true) }, modifier = Modifier.testTag("capsule_export_file")) {
-                Text(stringResource(R.string.capsule_export_file))
-            }
-            if (extras != null) {
-                HoldTextButton(onClick = ::performWhole, modifier = Modifier.testTag("capsule_export_whole")) {
-                    val wholeItems = capsuleExportSummary(
-                        items = capsuleExportItems(extraNames),
-                        label = { item ->
-                            context.getString(when (item) {
-                                CapsuleExportItem.PICTURE -> R.string.capsule_export_item_picture
-                                CapsuleExportItem.LETTER -> R.string.capsule_export_item_letter
-                                CapsuleExportItem.VOICE -> R.string.capsule_export_item_voice
-                                CapsuleExportItem.VIDEO -> R.string.capsule_export_item_video
-                            })
-                        },
-                        and = { head, last -> context.getString(R.string.capsule_export_item_and, head, last) },
-                    )
-                    Text(stringResource(R.string.capsule_export_whole, wholeItems))
-                }
-            }
-        } }, confirmButton = {}, dismissButton = {
-            HoldTextButton(onClick = { menu = false }) { Text(stringResource(R.string.hold_close)) }
-        })
+        }
+    }
     if (failed || interrupted) AlertDialog(onDismissRequest = { failed = false; interrupted = false },
         text = { Text(stringResource(if (interrupted) R.string.media_export_interrupted else R.string.capsule_export_failed)) },
         confirmButton = { HoldTextButton(onClick = { failed = false; interrupted = false }) { Text(stringResource(R.string.hold_close)) } })

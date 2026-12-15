@@ -370,7 +370,7 @@ class CollagePresentationHostTest {
             CollagePresentationHost(state, "collage", onClose = {}, openTrackUrl = { launches += 1; false })
         }
         composeRule.onNodeWithTag("capsule_music_region").performClick()
-        composeRule.onNodeWithTag("capsule_track_open_dismiss").performClick()
+        composeRule.onNodeWithTag("capsule_track_service_picker_close").performClick()
         assertEquals(0, launches)
         composeRule.onNodeWithTag("capsule_music_region").performClick()
         composeRule.onNodeWithTag(StreamingService.SPOTIFY.testTag).performClick()

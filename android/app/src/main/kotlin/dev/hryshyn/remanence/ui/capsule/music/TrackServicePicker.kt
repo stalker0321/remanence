@@ -2,8 +2,6 @@ package dev.hryshyn.remanence.ui.capsule.music
 
 import dev.hryshyn.remanence.ui.capsule.ActionSheet
 import dev.hryshyn.remanence.ui.capsule.ActionRow
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -62,12 +60,10 @@ internal fun TrackServicePicker(
         StreamingService.entries.forEach { service ->
             ActionRow(service.displayName, service.testTag,
                 { onResult(runCatching { onOpenService(service) }.getOrDefault(false)) }) {
-                // Each service's own mark, unchanged, only as a link to the track there.
-                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(when (service) {
-                    StreamingService.SPOTIFY -> R.drawable.ic_service_spotify
-                    StreamingService.APPLE_MUSIC -> R.drawable.ic_service_apple_music
-                    StreamingService.YOUTUBE_MUSIC -> R.drawable.ic_service_youtube_music
-                }), null, Modifier.size(26.dp))
+                // Names only: the services' marks come with rules (their own artwork,
+                // fixed colours and backgrounds, set link wording) we don't meet here.
+                dev.hryshyn.remanence.ui.create.Glyph(dev.hryshyn.remanence.ui.create.ContentGlyph.MUSIC,
+                    color = dev.hryshyn.remanence.ui.hold.HoldColors.Accent)
             }
         }
     }

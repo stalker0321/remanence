@@ -1,5 +1,6 @@
 package dev.hryshyn.remanence.ui.capsule
 
+import kotlin.math.pow
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -95,7 +96,15 @@ internal fun CardSides(
     }
     Box(modifier.then(swipe).testTag("card_sides").graphicsLayer {
         rotationY = angle; cameraDistance = 16f * density
-        if (shadow) { shadowElevation = 8f * density; shape = androidx.compose.foundation.shape.RoundedCornerShape(2f * density) }
+        // The platform casts an elevation shadow from a light above the screen, so a
+        // card turned in depth throws a skewed wedge and a stem under itself. The
+        // shadow is there only while the card lies (nearly) flat: it fades out within
+        // the first ~25 degrees of a turn and back in as the card settles.
+        if (shadow) {
+            val flat = kotlin.math.abs(kotlin.math.cos(Math.toRadians(angle.toDouble()))).toFloat()
+            shadowElevation = 8f * density * flat.pow(24)
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(2f * density)
+        }
     }) {
         // The front stays composed (hidden past halfway) so "save picture" still captures it.
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (angle <= 90f) 1f else 0f }) { front() }

@@ -83,7 +83,7 @@ class CapsuleLetterRenderTest {
         // card that differs from the same card without a letter is one small
         // square inside the note, drawn where that card had bare paper. Under
         // the card, the flip says the rest is on the back (13 December 2026).
-        rule.onNodeWithTag("capsule_flip").assertTextEquals(rule.activity.getString(dev.hryshyn.remanence.R.string.capsule_letter_mark))
+        rule.onNodeWithTag("capsule_flip").assertTextEquals(rule.activity.getString(dev.hryshyn.remanence.R.string.postcard_flip_continued))
         var left = Int.MAX_VALUE; var top = Int.MAX_VALUE; var right = -1; var bottom = -1
         val under = mutableSetOf<Int>()
         var changed = 0

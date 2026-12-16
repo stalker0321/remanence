@@ -8,6 +8,8 @@ enum class LiveScanGuidance {
     /** Nothing credible in frame yet: ask for the whole postcard. */
     SEARCHING,
     TOO_FAR,
+    /** The postcard runs off the frame: a corner sits on the frame's edge. */
+    TOO_CLOSE,
     HOLD_STEADY,
     GLARE,
     /** The postcard sits well in frame: calm confirmation. */
@@ -24,6 +26,8 @@ data class LiveScanFrameSignals(
     val detectedAreaRatio: Double?,
     val laplacianVariance: Double,
     val largestGlareFraction: Double,
+    /** A corner of the detected postcard lies on the frame's edge, so part of it is cut off. */
+    val touchesEdge: Boolean = false,
 )
 
 /** Thresholds for the live hint; derived from the recognition profile gates. */
@@ -34,11 +38,13 @@ data class LiveScanThresholds(
 ) {
     companion object {
         /**
-         * The live frame is a small downscale, so the blur floor is deliberately
-         * half the capture gate: the line only asks for a pause on clear motion
-         * blur, never on ordinary softness the real capture would accept.
+         * Sharpness is read on a crop of the analysis frame at its own
+         * resolution (a downscale hides blur), against the capture gate.
          */
-        const val LIVE_BLUR_FACTOR = 0.5
+        const val LIVE_BLUR_FACTOR = 1.0
+
+        /** Above this share of the frame the postcard is too close even when its corners are inside. */
+        const val MAX_AREA_RATIO = 0.85
 
         fun fromGates(
             minCardAreaRatio: Double,
@@ -53,9 +59,10 @@ data class LiveScanThresholds(
 }
 
 /**
- * Pure per-frame classification. Priority (most actionable first):
- * glare, blur/motion, too far, then ready; with no postcard-shaped region
- * the line stays on the default "frame the whole postcard".
+ * Pure per-frame classification. Framing comes first, since glare and
+ * sharpness only mean something on a card that is wholly in view: no card
+ * (frame the whole postcard), cut off by the edge or filling the frame (too
+ * close), too small (closer), then glare, blur, and ready.
  */
 fun classifyLiveScanFrame(
     signals: LiveScanFrameSignals,
@@ -63,11 +70,11 @@ fun classifyLiveScanFrame(
 ): LiveScanGuidance {
     val area = signals.detectedAreaRatio?.takeIf { it.isFinite() }
     return when {
-        signals.largestGlareFraction > thresholds.maxGlareFraction -> LiveScanGuidance.GLARE
-        area != null && signals.laplacianVariance < thresholds.minLaplacianVariance ->
-            LiveScanGuidance.HOLD_STEADY
         area == null -> LiveScanGuidance.SEARCHING
+        signals.touchesEdge || area > LiveScanThresholds.MAX_AREA_RATIO -> LiveScanGuidance.TOO_CLOSE
         area < thresholds.minAreaRatio -> LiveScanGuidance.TOO_FAR
+        signals.largestGlareFraction > thresholds.maxGlareFraction -> LiveScanGuidance.GLARE
+        signals.laplacianVariance < thresholds.minLaplacianVariance -> LiveScanGuidance.HOLD_STEADY
         else -> LiveScanGuidance.READY
     }
 }

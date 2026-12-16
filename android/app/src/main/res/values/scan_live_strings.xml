@@ -2,6 +2,7 @@
 <resources>
     <string name="scan_live_hint_searching">frame the whole postcard</string>
     <string name="scan_live_hint_closer">a little closer</string>
+    <string name="scan_live_hint_farther">a little farther</string>
     <string name="scan_live_hint_steady">hold steady for a second</string>
     <string name="scan_live_hint_glare">tilt slightly — glare</string>
     <string name="scan_live_hint_ready">ready to scan</string>

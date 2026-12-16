@@ -402,16 +402,20 @@ private fun LivePreviewContent(
             // Content-free census for testers' logs: how often each raw state
             // came up, every 20 frames, for the first few minutes of a camera.
             val census = IntArray(LiveScanGuidance.entries.size)
+            val sharpness = ArrayList<Double>(20)
             var frames = 0
             adapter.enableLiveGuidance { signals ->
                 val raw = classifyLiveScanFrame(signals, thresholds)
                 hint = stabilizer.offer(raw, android.os.SystemClock.elapsedRealtime())
                 census[raw.ordinal]++
+                if (signals.detectedAreaRatio != null) sharpness += signals.laplacianVariance
                 if (++frames % 20 == 0 && frames <= 400) {
                     android.util.Log.i("LiveScan", "raw " + LiveScanGuidance.entries.joinToString(" ") {
                         "${it.name.lowercase()}=${census[it.ordinal]}"
-                    } + " shown=${hint.name.lowercase()}")
+                    } + " shown=${hint.name.lowercase()} sharp=" +
+                        (sharpness.sorted().getOrNull(sharpness.size / 2)?.toInt() ?: "-"))
                     census.fill(0)
+                    sharpness.clear()
                 }
             }
         }
@@ -626,6 +630,7 @@ private fun LiveGuidanceLine(hint: LiveScanGuidance, modifier: Modifier = Modifi
         when (hint) {
             LiveScanGuidance.SEARCHING -> R.string.scan_live_hint_searching
             LiveScanGuidance.TOO_FAR -> R.string.scan_live_hint_closer
+            LiveScanGuidance.TOO_CLOSE -> R.string.scan_live_hint_farther
             LiveScanGuidance.HOLD_STEADY -> R.string.scan_live_hint_steady
             LiveScanGuidance.GLARE -> R.string.scan_live_hint_glare
             LiveScanGuidance.READY -> R.string.scan_live_hint_ready
@@ -677,6 +682,8 @@ private fun LiveHintGlyph(hint: LiveScanGuidance) {
                     line(8f + 5.2f * c, 8f + 5.2f * s2, 8f + 7f * c, 8f + 7f * s2)
                 }
             }
+            LiveScanGuidance.TOO_CLOSE -> { line(6.5f, 6.5f, 2f, 2f); line(2f, 5.5f, 2f, 2f, 5.5f, 2f)
+                line(9.5f, 9.5f, 14f, 14f); line(14f, 10.5f, 14f, 14f, 10.5f, 14f) }
             LiveScanGuidance.HOLD_STEADY -> { line(5.5f, 3f, 5.5f, 13f); line(10.5f, 3f, 10.5f, 13f) }
         }
     }

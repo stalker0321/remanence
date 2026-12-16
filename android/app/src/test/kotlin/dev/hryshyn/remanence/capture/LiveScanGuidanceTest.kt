@@ -28,27 +28,25 @@ class LiveScanGuidanceTest {
     @Test fun lowSharpnessIsHoldSteady() =
         assertEquals(LiveScanGuidance.HOLD_STEADY, classifyLiveScanFrame(signals(blur = 10.0), thresholds))
 
-    @Test fun liveBlurFloorIsHalfTheCaptureGate() {
-        // 50 is below the capture gate (80) but not clear motion blur live.
-        assertEquals(LiveScanGuidance.READY, classifyLiveScanFrame(signals(blur = 50.0), thresholds))
+    @Test fun liveBlurFloorIsTheCaptureGate() {
+        // Sharpness is read at the frame's own resolution, so the capture gate applies as is.
+        assertEquals(LiveScanGuidance.HOLD_STEADY, classifyLiveScanFrame(signals(blur = 79.0), thresholds))
+        assertEquals(LiveScanGuidance.READY, classifyLiveScanFrame(signals(blur = 80.0), thresholds))
     }
 
-    @Test fun glareBeatsEverythingElse() {
-        assertEquals(
-            LiveScanGuidance.GLARE,
-            classifyLiveScanFrame(signals(area = 0.2, blur = 10.0, glare = 0.3), thresholds),
-        )
-        assertEquals(
-            LiveScanGuidance.GLARE,
-            classifyLiveScanFrame(signals(area = null, glare = 0.3), thresholds),
-        )
-    }
+    @Test fun aCardCutByTheEdgeIsTooCloseHoweverSharp() =
+        assertEquals(LiveScanGuidance.TOO_CLOSE,
+            classifyLiveScanFrame(LiveScanFrameSignals(0.6, 500.0, 0.0, touchesEdge = true), thresholds))
 
-    @Test fun blurBeatsTooFar() =
-        assertEquals(
-            LiveScanGuidance.HOLD_STEADY,
-            classifyLiveScanFrame(signals(area = 0.2, blur = 10.0), thresholds),
-        )
+    @Test fun aCardFillingTheFrameIsTooClose() =
+        assertEquals(LiveScanGuidance.TOO_CLOSE, classifyLiveScanFrame(signals(area = 0.9), thresholds))
+
+    @Test fun framingComesBeforeGlareAndBlur() {
+        // Glare or blur on a card that is not wholly in view says nothing useful yet.
+        assertEquals(LiveScanGuidance.SEARCHING, classifyLiveScanFrame(signals(area = null, glare = 0.3), thresholds))
+        assertEquals(LiveScanGuidance.TOO_FAR, classifyLiveScanFrame(signals(area = 0.2, blur = 10.0, glare = 0.3), thresholds))
+        assertEquals(LiveScanGuidance.GLARE, classifyLiveScanFrame(signals(blur = 10.0, glare = 0.3), thresholds))
+    }
 
     @Test fun nonFiniteAreaIsTreatedAsNothingFound() =
         assertEquals(

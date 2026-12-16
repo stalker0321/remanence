@@ -2,6 +2,7 @@
 <resources>
     <string name="scan_live_hint_searching">наведіть на листівку цілком</string>
     <string name="scan_live_hint_closer">трохи ближче</string>
+    <string name="scan_live_hint_farther">трохи далі</string>
     <string name="scan_live_hint_steady">замріть на секунду</string>
     <string name="scan_live_hint_glare">злегка нахиліть — відблиск</string>
     <string name="scan_live_hint_ready">можна знімати</string>

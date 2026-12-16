@@ -2,6 +2,7 @@
 <resources>
     <string name="scan_live_hint_searching">наведите на открытку целиком</string>
     <string name="scan_live_hint_closer">чуть ближе</string>
+    <string name="scan_live_hint_farther">чуть дальше</string>
     <string name="scan_live_hint_steady">замрите на секунду</string>
     <string name="scan_live_hint_glare">слегка наклоните — блик</string>
     <string name="scan_live_hint_ready">можно снимать</string>

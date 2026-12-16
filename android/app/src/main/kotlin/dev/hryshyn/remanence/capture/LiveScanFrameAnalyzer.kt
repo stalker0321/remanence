@@ -69,12 +69,21 @@ internal class LiveScanFrameAnalyzer(
             val height = small.height
             val pixels = IntArray(width * height)
             small.getPixels(pixels, 0, width, 0, 0, width, height)
-            val quality = meter.measure(pixels, width, height)
-            val area = detector.detect(pixels, width, height).firstOrNull()?.areaRatio
+            val glare = meter.measure(pixels, width, height).largestGlareFraction
+            val quad = detector.detect(pixels, width, height).firstOrNull()
+            val margin = EDGE_MARGIN * maxOf(width, height)
+            val touches = quad != null && quad.corners.any {
+                it.x <= margin || it.y <= margin || it.x >= width - 1 - margin || it.y >= height - 1 - margin
+            }
+            // Sharpness on the frame's centre at its own resolution: a downscale hides blur.
+            val side = (minOf(full.width, full.height) / 2).coerceAtLeast(1)
+            val crop = IntArray(side * side)
+            full.getPixels(crop, 0, side, (full.width - side) / 2, (full.height - side) / 2, side, side)
             return LiveScanFrameSignals(
-                detectedAreaRatio = area,
-                laplacianVariance = quality.laplacianVariance,
-                largestGlareFraction = quality.largestGlareFraction,
+                detectedAreaRatio = quad?.areaRatio,
+                laplacianVariance = meter.measure(crop, side, side).laplacianVariance,
+                largestGlareFraction = glare,
+                touchesEdge = touches,
             )
         } finally {
             if (small != null && small !== full) small.recycle()
@@ -84,6 +93,8 @@ internal class LiveScanFrameAnalyzer(
 
     internal companion object {
         const val ANALYSIS_LONG_EDGE = 320
+        /** A corner closer than this share of the long edge to the border counts as on it. */
+        const val EDGE_MARGIN = 0.015
 
         fun thresholds(profile: RecognitionProfile = RecognitionProfile.postcardSiftRootSiftV1()) =
             LiveScanThresholds.fromGates(

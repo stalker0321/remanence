@@ -82,6 +82,11 @@ internal sealed interface AllFamilyOutcome {
         val attempted: Set<Int>,
         /** Branches dropped before becoming candidates, each with a typed cause. */
         val omissions: List<AllFamilyOmission> = emptyList(),
+        /**
+         * Content-free census per medium, by position: shape, faces, objects,
+         * and how many layout tiles it can take, with why the rest refused it.
+         */
+        val media: String = "",
     ) : AllFamilyOutcome
 
     data class Unavailable(val reason: String) : AllFamilyOutcome
@@ -186,6 +191,27 @@ internal class AllFamilyCandidateProducer(
 
         val cells = cropMatrix.matrix(matrixPhotos, requests.toList())
             ?: return AllFamilyOutcome.Unavailable(NO_ANALYSIS)
+
+        val media = input.photos.mapIndexed { i, photo ->
+            var ok = 0; var total = 0; var video = 0; var role = 0
+            val reasons = HashMap<String, Int>()
+            for ((_, plans) in plansByGrammar) for (plan in plans) for (tile in plan.tiles) {
+                total++
+                val cell = cells[CropMatrixRequest(photo.contentId, tile.rect.w, tile.rect.h, tile.shape, tile.zooms, tile.assignmentRole)]
+                when {
+                    photo.contentId == input.posterContentId && !videoTile(tile.rect.w, tile.rect.h) -> video++
+                    cell?.feasible == true -> ok++
+                    cell?.reason != null -> reasons.merge(cell.reason.name, 1, Int::plus)
+                    else -> role++
+                }
+            }
+            val a = photo.analysis
+            "m$i(ar=${"%.2f".format(java.util.Locale.ROOT, photo.widthPx.toDouble() / photo.heightPx)}" +
+                "${if (photo.contentId == input.posterContentId) " poster" else ""}" +
+                " faces=${a?.faces?.count { it.box.width * it.box.height > 0.003 } ?: -1} objects=${a?.objects?.size ?: -1}" +
+                " ok=$ok/$total video=$video role=$role crop=$reasons)"
+        }.joinToString(" ") + " roles=" + plansByGrammar.values.flatten().flatMap { it.tiles }
+            .groupingBy { it.assignmentRole ?: "-" }.eachCount()
 
         // Phase 2 — complete-safe assignment + validate, first-valid order, up to
         // two geometrically distinct layouts per grammar.
@@ -297,6 +323,7 @@ internal class AllFamilyCandidateProducer(
             selectedPerGrammar.mapValues { (_, v) -> v.map { it.plan.branch } },
             plansByGrammar.keys.toSet(),
             omissions,
+            media,
         )
     }
 

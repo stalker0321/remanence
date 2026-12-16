@@ -1152,7 +1152,7 @@ class CreateViewModel(
         }
         run {
             android.util.Log.i("CollagePreparation", "allFamily=${outcome.candidates.size} sealedStyles=${sealed.size} omissions=" +
-                outcome.omissions.groupingBy { it.kind }.eachCount())
+                outcome.omissions.groupingBy { it.kind }.eachCount() + " " + outcome.media)
         }
         return sealed.ifEmpty { null }
     }

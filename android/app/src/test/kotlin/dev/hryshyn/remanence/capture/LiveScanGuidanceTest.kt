@@ -87,6 +87,13 @@ class LiveScanGuidanceTest {
         assertEquals(LiveScanGuidance.READY, s.offer(LiveScanGuidance.READY, 570))
     }
 
+    @Test fun aCardFoundOnEveryOtherFrameHoldsReady() {
+        val s = LiveScanGuidanceStabilizer(400)
+        var t = 0L
+        repeat(20) { i -> s.offer(if (i % 2 == 0) LiveScanGuidance.READY else LiveScanGuidance.SEARCHING, t); t += 300 }
+        assertEquals(LiveScanGuidance.READY, s.shown)
+    }
+
     @Test fun mostlyMissedFramesFallBackToSearching() {
         val s = LiveScanGuidanceStabilizer(400)
         s.offer(LiveScanGuidance.READY, 0)

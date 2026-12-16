@@ -75,8 +75,9 @@ fun classifyLiveScanFrame(
 /**
  * Calms raw per-frame guidance. The detector misses the card on some frames
  * even while it is in view, so one reading never decides the line: the
- * readings of the last [windowMillis] vote. When at least half of them found
- * the card, its most frequent state wins (ties go to the newest); otherwise
+ * readings of the last [windowMillis] vote. When at least a third of them found
+ * the card (on a phone it finds a card in view on about half the frames and
+ * almost never finds one that is not there), its most frequent state wins (ties go to the newest); otherwise
  * the winner is [LiveScanGuidance.SEARCHING]. A new winner must then hold for
  * [holdMillis] before it replaces the shown line, so alternating readings
  * never flicker it. Not thread safe; drive from one thread (main).
@@ -114,7 +115,7 @@ class LiveScanGuidanceStabilizer(
 
     private fun winner(): LiveScanGuidance {
         val found = readings.filter { it.second != LiveScanGuidance.SEARCHING }
-        if (found.size * 2 < readings.size) return LiveScanGuidance.SEARCHING
+        if (found.size * 3 < readings.size) return LiveScanGuidance.SEARCHING
         val counts = found.groupingBy { it.second }.eachCount()
         val top = counts.values.max()
         return found.last { counts[it.second] == top }.second

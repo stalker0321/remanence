@@ -79,13 +79,22 @@ class LiveScanGuidanceTest {
         }
     }
 
-    @Test fun interruptedCandidateRestartsItsClock() {
-        val s = LiveScanGuidanceStabilizer(500)
-        s.offer(LiveScanGuidance.GLARE, 0)
-        s.offer(LiveScanGuidance.SEARCHING, 300) // back to shown: candidate dropped
-        assertEquals(LiveScanGuidance.SEARCHING, s.offer(LiveScanGuidance.GLARE, 400))
-        assertEquals(LiveScanGuidance.SEARCHING, s.offer(LiveScanGuidance.GLARE, 800))
-        assertEquals(LiveScanGuidance.GLARE, s.offer(LiveScanGuidance.GLARE, 900))
+    @Test fun aMissedFrameDoesNotRestartTheClock() {
+        // The detector loses the card for one frame: the card is still the majority.
+        val s = LiveScanGuidanceStabilizer(400)
+        s.offer(LiveScanGuidance.READY, 0)
+        s.offer(LiveScanGuidance.SEARCHING, 285)
+        assertEquals(LiveScanGuidance.READY, s.offer(LiveScanGuidance.READY, 570))
+    }
+
+    @Test fun mostlyMissedFramesFallBackToSearching() {
+        val s = LiveScanGuidanceStabilizer(400)
+        s.offer(LiveScanGuidance.READY, 0)
+        s.offer(LiveScanGuidance.READY, 500)
+        assertEquals(LiveScanGuidance.READY, s.shown)
+        var t = 500L
+        repeat(4) { t += 285; s.offer(LiveScanGuidance.SEARCHING, t) }
+        assertEquals(LiveScanGuidance.SEARCHING, s.offer(LiveScanGuidance.SEARCHING, t + 285))
     }
 
     @Test fun changingCandidateRestartsTheClock() {

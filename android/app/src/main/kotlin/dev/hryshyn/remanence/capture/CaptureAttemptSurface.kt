@@ -399,11 +399,20 @@ private fun LivePreviewContent(
         if (!allowAlreadyReady && phaseAtBind !is CaptureAttemptPhase.Binding) return@LaunchedEffect
         val callbackToken = controller.currentBindingCallbackToken()
         if (liveGuidance) {
+            // Content-free census for testers' logs: how often each raw state
+            // came up, every 20 frames, for the first few minutes of a camera.
+            val census = IntArray(LiveScanGuidance.entries.size)
+            var frames = 0
             adapter.enableLiveGuidance { signals ->
-                hint = stabilizer.offer(
-                    classifyLiveScanFrame(signals, thresholds),
-                    android.os.SystemClock.elapsedRealtime(),
-                )
+                val raw = classifyLiveScanFrame(signals, thresholds)
+                hint = stabilizer.offer(raw, android.os.SystemClock.elapsedRealtime())
+                census[raw.ordinal]++
+                if (++frames % 20 == 0 && frames <= 400) {
+                    android.util.Log.i("LiveScan", "raw " + LiveScanGuidance.entries.joinToString(" ") {
+                        "${it.name.lowercase()}=${census[it.ordinal]}"
+                    } + " shown=${hint.name.lowercase()}")
+                    census.fill(0)
+                }
             }
         }
         adapter.bind(

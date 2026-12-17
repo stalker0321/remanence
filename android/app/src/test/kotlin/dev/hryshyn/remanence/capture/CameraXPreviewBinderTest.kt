@@ -198,6 +198,42 @@ class CameraXPreviewBinderTest {
     }
 
     @Test
+    fun analysisIsUnboundWithPreviewAndCaptureOnStopAndRebind() {
+        val view = measuredView(1080, 1920)
+        CameraXPreviewBinder.configurePreviewView(view)
+        val owner = TestLifecycleOwner()
+        val provider = RecordingProvider()
+        val capture = CameraXPreviewBinder.createImageCapture()
+        val analysis = androidx.camera.core.ImageAnalysis.Builder().build()
+        var rotation = Surface.ROTATION_0
+        val controller = CameraXBindingController(
+            previewView = view,
+            lifecycleOwner = owner,
+            imageCapture = capture,
+            onBound = {},
+            onError = { errorMessage -> throw AssertionError("unexpected camera error: $errorMessage") },
+            imageAnalysis = analysis,
+            rotationProvider = { rotation },
+            viewPortProvider = { view.getViewPort(rotation) },
+        )
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        controller.attach(provider)
+        assertEquals(1, provider.groups.size)
+        assertTrue(analysis in provider.groups.single().useCases)
+
+        rotation = Surface.ROTATION_90
+        controller.refresh()
+        assertEquals(2, provider.groups.size)
+        assertEquals(listOf(provider.groups[0].useCases[0], capture, analysis), provider.unbound.single())
+
+        owner.registry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        controller.onLifecycleStop()
+        assertEquals(2, provider.unbound.size)
+        assertTrue(analysis in provider.unbound.last())
+    }
+
+    @Test
     fun inFlightCaptureFencesRefreshesAndReleaseUntilLatestCompletion() {
         val view = measuredView(1080, 1920)
         CameraXPreviewBinder.configurePreviewView(view)

@@ -408,7 +408,8 @@ private fun LivePreviewContent(
                 val raw = classifyLiveScanFrame(signals, thresholds)
                 hint = stabilizer.offer(raw, android.os.SystemClock.elapsedRealtime())
                 census[raw.ordinal]++
-                if (signals.detectedAreaRatio != null) sharpness += signals.laplacianVariance
+                // The census stops logging after 400 frames; stop collecting with it.
+                if (frames < 400 && signals.detectedAreaRatio != null) sharpness += signals.laplacianVariance
                 if (++frames % 20 == 0 && frames <= 400) {
                     android.util.Log.i("LiveScan", "raw " + LiveScanGuidance.entries.joinToString(" ") {
                         "${it.name.lowercase()}=${census[it.ordinal]}"

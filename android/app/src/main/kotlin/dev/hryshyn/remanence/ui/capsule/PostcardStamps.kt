@@ -17,10 +17,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * The bundled postage for the white back: the curated cities with three
- * colour stamps and a landmark engraving each (the study's eight and the
- * European issues), four neutral stamps for every other place and the
- * large Remanence mark (V4). Drawn once by
+ * The bundled postage for the white back: the curated cities (the study's
+ * eight, the European sheets and the world sheets, about 130 in all) with
+ * three colour stamps and a landmark engraving each, four neutral stamps for
+ * every other place and the large Remanence mark (V4). Drawn once by
  * `tools/postcard-stamps/generate.mjs` into `assets/postcard/stamp_art.json`,
  * byte-for-byte the site's `postcardStampArt.json`; the rules below are the
  * site's `postcardStamps.ts`.
@@ -267,7 +267,9 @@ internal fun parseHex(value: String): Int {
 }
 
 /**
- * The cached registry. The app reads the asset once; JVM tests (and anything
+ * The cached registry. The asset is 1.3 MB of JSON, so the UI reads it off the
+ * main thread ([art] from a background dispatcher, `rememberPostcardStampArt`)
+ * and takes [cachedArt] synchronously once it is there. JVM tests (and anything
  * without a context) can [install] a parsed copy, e.g. from the source tree.
  */
 internal object PostcardStamps {
@@ -275,12 +277,20 @@ internal object PostcardStamps {
 
     @Volatile private var cached: PostcardStampArt? = null
 
+    /** The registry if it is already parsed, else null; never reads the asset. */
+    fun cachedArt(): PostcardStampArt? = cached
+
+    /** Parses the asset on first use, blocking the caller: call it off the main thread. */
     fun art(assets: AssetManager): PostcardStampArt = cached ?: synchronized(this) {
         cached ?: PostcardStampArt.parse(assets.open(ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() })
             .also { cached = it }
     }
 
     fun install(art: PostcardStampArt) { synchronized(this) { cached = art } }
+
+    /** Drops the cached registry, so a test can watch the first read again. */
+    @androidx.annotation.VisibleForTesting
+    internal fun forget() { synchronized(this) { cached = null } }
 
     /**
      * The front's style echoed in the back's inks: the most colourful of the
@@ -322,18 +332,22 @@ internal object PostcardStamps {
         listOf(scene.paper, scene.ink, scene.sound, scene.soundInk, scene.note?.color ?: 0) + scene.decor.map { it.background }
 
     private val HANDLE = Regex("@?([\\p{L}\\p{N}._-]+)")
+    /** An `@handle` token: the `@` opens the line or follows white space. */
+    private val AT_HANDLE = Regex("(?:^|[\\s\\p{Z}])@([\\p{L}\\p{N}._-]+)")
 
     /**
      * The front's sender line → "@anna". Sealed lines read `From anna`
      * (`GeneratorExpression.senderMarkText` takes the normalized handle, no
-     * `@`); older or hand-made lines may already carry one. Web `senderHandle`
-     * is the same rule.
+     * `@`); older, translated or hand-made lines may already carry one
+     * ("from @anna", "От @anna"), and then that `@handle` wins over the
+     * line's first word. Web `senderHandle` is the same rule.
      */
     fun senderHandle(scene: CollageRenderer.Scene): String? =
         scene.provenance.firstOrNull { it.kind == dev.hryshyn.remanence.core.model.GeneratorExpression.ProvenanceKind.SENDER }
             ?.let { senderHandle(it.text) }
 
     internal fun senderHandle(line: String): String? {
+        AT_HANDLE.find(line)?.let { return "@" + it.groupValues[1] }
         val prefix = dev.hryshyn.remanence.core.model.GeneratorExpression.SENDER_PREFIX
         val rest = if (line.startsWith(prefix)) line.substring(prefix.length) else line
         return HANDLE.find(rest.trim())?.groupValues?.get(1)?.let { "@$it" }

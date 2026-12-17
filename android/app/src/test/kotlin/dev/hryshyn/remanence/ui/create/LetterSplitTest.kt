@@ -1,6 +1,7 @@
 package dev.hryshyn.remanence.ui.create
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -69,5 +70,60 @@ class LetterSplitTest {
         assertEquals(3, LetterSplit.MIN_LEAD_WORDS)
         assertEquals(LetterSplit.Fitted("Мы шли, шли…", true), LetterSplit.fitFront("Мы шли, шли и шли по берегу без конца", room(12)))
         assertNull(LetterSplit.fitFront("   ", room(10)))
+    }
+
+    @Test
+    fun fitFrontWordCutOfTextWithDoubleSpacesTabsAndNbspIsReadBackAsItsFront() {
+        val typed = "Мы  шли,\tшли\u00A0и шли по берегу без конца"
+        val fitted = requireNotNull(LetterSplit.fitFront(typed, room(12)))
+        assertEquals(LetterSplit.Fitted("Мы шли, шли…", true), fitted)
+        assertTrue(LetterSplit.isFrontOf(fitted.front, typed))
+        assertTrue(LetterSplit.isFrontOf(fitted.front, "  $typed\n"))
+    }
+
+    @Test
+    fun fitFrontWordCutDroppingTrailingPunctuationIsReadBackAsItsFront() {
+        val typed = "Мы шли,  шли — и шли по берегу без конца"
+        val fitted = requireNotNull(LetterSplit.fitFront(typed, room(14)))
+        assertEquals("Мы шли, шли…", fitted.front)
+        assertTrue(LetterSplit.isFrontOf(fitted.front, typed))
+    }
+
+    @Test
+    fun fitFrontNeverCutsAfterTheLastWordOfTheText() {
+        // "word word word." + "…" fits where the text does not: no ellipsis for nothing more.
+        val typed = "Пишу тебе это письмо."
+        assertEquals(
+            LetterSplit.Fitted("Пишу тебе это…", true),
+            LetterSplit.fitFront(typed) { it != typed && it.codePointCount(0, it.length) <= 30 },
+        )
+        assertNull(LetterSplit.fitFront("один два три") { it.endsWith("…") })
+    }
+
+    @Test
+    fun fitFrontSentenceCutWithDoubleSpacesIsReadBackAsItsFront() {
+        val typed = "Утро.  Море тёплое.\u00A0Завтра домой, если поезд придёт."
+        val fitted = requireNotNull(LetterSplit.fitFront(typed, room(20)))
+        assertEquals("Утро.  Море тёплое.", fitted.front)
+        assertTrue(LetterSplit.isFrontOf(fitted.front, typed))
+    }
+
+    @Test
+    fun isFrontOfRejectsAnotherTextOrTheWholeText() {
+        assertFalse(LetterSplit.isFrontOf("Другое начало…", text))
+        assertFalse(LetterSplit.isFrontOf(text, text))
+        assertFalse(LetterSplit.isFrontOf("$text…", text))
+        assertFalse(LetterSplit.isFrontOf("…", text))
+    }
+
+    @Test
+    fun fitFrontCountsLettersOutsideTheBasicPlaneWhenChoosingTheLastWord() {
+        // Three letters from the supplementary plane: not a short word.
+        val astral = "\uD840\uDC00\uD840\uDC01\uD840\uDC02"
+        val typed = "раз два $astral четыре пять шесть"
+        assertEquals(
+            LetterSplit.Fitted("раз два $astral…", true),
+            LetterSplit.fitFront(typed, room(12)),
+        )
     }
 }

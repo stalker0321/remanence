@@ -1,6 +1,7 @@
 package dev.hryshyn.remanence.capture
 
 import android.graphics.Bitmap
+import android.graphics.Matrix
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import dev.hryshyn.remanence.core.recognition.CaptureQualityMeter
@@ -51,37 +52,51 @@ internal class LiveScanFrameAnalyzer(
     }
 
     private fun measure(image: ImageProxy): LiveScanFrameSignals? {
+        // toBitmap() returns the whole sensor buffer, ignoring cropRect and rotation. The
+        // viewport's cropRect (buffer coordinates) is what the preview and the still show, so
+        // framing is read inside it. Rotation is left alone: the area ratio and the edge test
+        // below treat both axes alike, so they do not change when the frame is turned.
         val full = image.toBitmap()
         var small: Bitmap? = null
         try {
-            val scale = ANALYSIS_LONG_EDGE.toFloat() / maxOf(full.width, full.height)
-            small = if (scale < 1f) {
-                Bitmap.createScaledBitmap(
-                    full,
-                    (full.width * scale).toInt().coerceAtLeast(1),
-                    (full.height * scale).toInt().coerceAtLeast(1),
-                    true,
-                )
-            } else {
-                full
-            }
+            val visible = liveScanVisibleWindow(
+                image.cropRect.let { PixelWindow(it.left, it.top, it.width(), it.height()) },
+                full.width,
+                full.height,
+            )
+            val scale = liveScanDownscale(visible.width, visible.height)
+            small = Bitmap.createBitmap(
+                full,
+                visible.left,
+                visible.top,
+                visible.width,
+                visible.height,
+                if (scale < 1f) Matrix().apply { setScale(scale, scale) } else null,
+                true,
+            )
             val width = small.width
             val height = small.height
             val pixels = IntArray(width * height)
             small.getPixels(pixels, 0, width, 0, 0, width, height)
             val glare = meter.measure(pixels, width, height).largestGlareFraction
             val quad = detector.detect(pixels, width, height).firstOrNull()
+                // No card: the frame reads SEARCHING whatever its sharpness, so skip that work.
+                ?: return LiveScanFrameSignals(
+                    detectedAreaRatio = null,
+                    laplacianVariance = 0.0,
+                    largestGlareFraction = glare,
+                )
             val margin = EDGE_MARGIN * maxOf(width, height)
-            val touches = quad != null && quad.corners.any {
+            val touches = quad.corners.any {
                 it.x <= margin || it.y <= margin || it.x >= width - 1 - margin || it.y >= height - 1 - margin
             }
-            // Sharpness on the frame's centre at its own resolution: a downscale hides blur.
-            val side = (minOf(full.width, full.height) / 2).coerceAtLeast(1)
-            val crop = IntArray(side * side)
-            full.getPixels(crop, 0, side, (full.width - side) / 2, (full.height - side) / 2, side, side)
+            // Sharpness on the visible frame's centre at its own resolution: a downscale hides blur.
+            val centre = liveScanCentreSquare(visible)
+            val crop = IntArray(centre.width * centre.height)
+            full.getPixels(crop, 0, centre.width, centre.left, centre.top, centre.width, centre.height)
             return LiveScanFrameSignals(
-                detectedAreaRatio = quad?.areaRatio,
-                laplacianVariance = meter.measure(crop, side, side).laplacianVariance,
+                detectedAreaRatio = quad.areaRatio,
+                laplacianVariance = meter.measure(crop, centre.width, centre.height).laplacianVariance,
                 largestGlareFraction = glare,
                 touchesEdge = touches,
             )
@@ -103,4 +118,35 @@ internal class LiveScanFrameAnalyzer(
                 maxGlareRegionFraction = profile.capture.maxGlareRegionFraction,
             )
     }
+}
+
+/** An axis-aligned pixel window in buffer coordinates. */
+internal data class PixelWindow(val left: Int, val top: Int, val width: Int, val height: Int)
+
+/**
+ * The part of a [bufferWidth] x [bufferHeight] analysis buffer the viewport shows: [cropRect]
+ * clamped to the buffer, or the whole buffer when the crop is empty or outside it.
+ */
+internal fun liveScanVisibleWindow(cropRect: PixelWindow, bufferWidth: Int, bufferHeight: Int): PixelWindow {
+    val left = cropRect.left.coerceIn(0, bufferWidth)
+    val top = cropRect.top.coerceIn(0, bufferHeight)
+    val right = (cropRect.left + cropRect.width).coerceIn(0, bufferWidth)
+    val bottom = (cropRect.top + cropRect.height).coerceIn(0, bufferHeight)
+    if (right - left <= 0 || bottom - top <= 0) return PixelWindow(0, 0, bufferWidth, bufferHeight)
+    return PixelWindow(left, top, right - left, bottom - top)
+}
+
+/** Scale that brings the long edge down to [LiveScanFrameAnalyzer.ANALYSIS_LONG_EDGE]; 1 when already small. */
+internal fun liveScanDownscale(width: Int, height: Int): Float =
+    (LiveScanFrameAnalyzer.ANALYSIS_LONG_EDGE.toFloat() / maxOf(width, height, 1)).coerceAtMost(1f)
+
+/** Centre square of [window], half its short edge on a side, for the full-resolution sharpness read. */
+internal fun liveScanCentreSquare(window: PixelWindow): PixelWindow {
+    val side = (minOf(window.width, window.height) / 2).coerceAtLeast(1)
+    return PixelWindow(
+        left = window.left + (window.width - side) / 2,
+        top = window.top + (window.height - side) / 2,
+        width = side,
+        height = side,
+    )
 }

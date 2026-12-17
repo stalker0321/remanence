@@ -26,6 +26,7 @@ internal object LetterSplit {
     // on every device). [\\s\\p{Z}] is Unicode white space on the JVM and ICU alike.
     private val SENTENCE = Regex("[^.!?…]+(?:[.!?…]+[\"»”)]*|$)[\\s\\p{Z}]*")
     private val TRAILING = Regex("[\\s\\p{Z},;:—–-]+$")
+    private val SPACE = Regex("[\\s\\p{Z}]+")
 
     fun split(text: String): Sides {
         val whole = text.trim()
@@ -51,6 +52,8 @@ internal object LetterSplit {
      * never ending on a one- or two-letter word. Null when even that does not
      * fit: the layout is not offered for this text. [fits] measures a candidate
      * front in the layout's region. The site's `fitFront` is the same rule.
+     * A word cut joins the words with one space and drops trailing punctuation
+     * before the ellipsis; [isFrontOf] reads it back against the text.
      */
     fun fitFront(text: String, fits: (String) -> Boolean): Fitted? {
         val whole = text.trim()
@@ -67,21 +70,46 @@ internal object LetterSplit {
             out += sentence
         }
         if (best != null) return Fitted(best, true)
-        val words = paragraph.split(Regex("[\\s\\p{Z}]+")).filter { it.isNotEmpty() }
+        val words = paragraph.split(SPACE).filter { it.isNotEmpty() }
         var kept = ""
         for ((index, word) in words.withIndex()) {
+            // Every word of the text is no cut: an ellipsis would promise more than there is.
+            if (index == words.lastIndex && paragraph == whole) break
             val next = if (kept.isEmpty()) word else "$kept $word"
             val candidate = next.replace(TRAILING, "") + "…"
             if (!fits(candidate)) break
             // Never end on a one- or two-letter word ("и…", "на…", "to…"): the cut reads as a slip.
-            val last = word.filter { it.isLetterOrDigit() }
-            if (index + 1 >= MIN_LEAD_WORDS && chars(last) > 2) best = candidate
+            if (index + 1 >= MIN_LEAD_WORDS && lettersOrDigits(word) > 2) best = candidate
             kept = next
         }
         return best?.let { Fitted(it, true) }
     }
 
+    /**
+     * Whether [front], a layout's sealed note, is a [fitFront] cut of [text]: whole
+     * sentences from its start, or whole words and an ellipsis. White space runs read as
+     * one space on both sides, since the word cut rejoins words with single spaces, so a
+     * text typed with double spaces, tabs or no-break spaces still matches its front.
+     */
+    fun isFrontOf(front: String, text: String): Boolean {
+        val whole = text.trim().replace(SPACE, " ")
+        val start = front.removeSuffix("…").trim().replace(SPACE, " ")
+        return start.isNotEmpty() && start.length < whole.length && whole.startsWith(start)
+    }
+
     private fun chars(text: String): Int = text.codePointCount(0, text.length)
+
+    /** Letters and digits in [word], by code point, so letters outside the BMP count too. */
+    private fun lettersOrDigits(word: String): Int {
+        var count = 0
+        var i = 0
+        while (i < word.length) {
+            val codePoint = word.codePointAt(i)
+            if (Character.isLetterOrDigit(codePoint)) count++
+            i += Character.charCount(codePoint)
+        }
+        return count
+    }
 
     private fun lead(whole: String): String {
         // The first paragraph is the most the front takes.
@@ -95,7 +123,7 @@ internal object LetterSplit {
         out = out.trimEnd()
         if (out.isNotEmpty()) return out
         // The first sentence alone is too long: whole words, then an ellipsis.
-        for (word in paragraph.split(Regex("[\\s\\p{Z}]+"))) {
+        for (word in paragraph.split(SPACE)) {
             val next = if (out.isEmpty()) word else "$out $word"
             if (chars(next) > FRONT_LEAD_CHARS - 1) break
             out = next

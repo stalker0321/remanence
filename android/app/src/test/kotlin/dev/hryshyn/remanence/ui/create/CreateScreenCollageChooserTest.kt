@@ -140,6 +140,8 @@ class CreateScreenCollageChooserTest {
         testWrapper = SenderRetryKeysetWrapper(testKekBoundary)
         Dispatchers.setMain(testDispatcher)
         val context = ApplicationProvider.getApplicationContext<Context>()
+        // The back reads its stamps off the main thread; have them parsed before it is first shown.
+        dev.hryshyn.remanence.ui.capsule.PostcardStamps.art(context.assets)
         database = Room.inMemoryDatabaseBuilder(context, RemanenceLocalDatabase::class.java)
             .allowMainThreadQueries()
             .build()
@@ -1354,6 +1356,41 @@ class CreateScreenCollageChooserTest {
         vm.endSession()
     }
 
+    /**
+     * Selects a layout and opens the crop of a photo whose approved window leaves room to
+     * pan at base zoom. The variant order is seeded by the session's random capsule id, so
+     * the first layout and its first slot change from run to run; on the square test
+     * sources a nearly square slot keeps almost the whole photo and less than a pixel to
+     * pan, and the movement checks then met the clamp instead of the renderer.
+     */
+    private fun openCropWithRoomToPan(vm: CreateViewModel, minRoom: Double = 0.04) {
+        repeat(vm.collageChoices.candidates.size) {
+            // The nav row scrolls horizontally on narrow screens (native
+            // overflow adaptation): reveal Select before clicking it.
+            composeRule.onNodeWithTag("collage_select").performClick()
+            composeRule.waitForIdle()
+            var slot = 0
+            while (composeRule.onAllNodesWithTag("crop_hotspot_$slot").fetchSemanticsNodes().isNotEmpty()) {
+                composeRule.onNodeWithTag("crop_hotspot_$slot").performClick()
+                composeRule.waitForIdle()
+                val contentId = vm.cropSlot.value
+                val base = contentId?.let { id ->
+                    vm.cropSlotGeometry(id)?.baseCrop?.let { FixedFrameCropCorrection.normalizedCrop(it) }
+                }
+                val window = base?.let { CropEditorGeometry.window(it, CropTransform(1.0, 0.0, 0.0)) }
+                if (window != null && 1.0 - minOf(window.width, window.height) >= minRoom) return
+                vm.closeCrop()
+                composeRule.waitForIdle()
+                slot++
+            }
+            composeRule.runOnIdle { vm.clearFrozenCollageSelection() }
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("collage_next").performClick()
+            composeRule.waitForIdle()
+        }
+        throw AssertionError("no layout offers a photo with room to pan at base zoom")
+    }
+
     @Test
     fun movementAtBaseZoomMovesFrameAndResetRestoresIt() {
         val ids = listOf("u1", "u2", "u3")
@@ -1376,12 +1413,7 @@ class CreateScreenCollageChooserTest {
             vm.collageChoices.candidates.isNotEmpty()
         }
         composeRule.waitForIdle()
-        // The nav row scrolls horizontally on narrow screens (native
-        // overflow adaptation): reveal Select before clicking it.
-        composeRule.onNodeWithTag("collage_select").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
-        composeRule.waitForIdle()
+        openCropWithRoomToPan(vm)
 
         fun windowState(): String =
             composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode()

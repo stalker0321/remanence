@@ -273,7 +273,10 @@ internal class CameraXBindingController(
         active = null
         activeKey = null
         activeCameraControl = null
-        runCatching { provider?.unbind(current.preview, imageCapture) }
+        // The analysis stream is unbound with the preview and still; leaving it bound made the
+        // next bind fail over to unbindAll() + clearAnalyzer(), dropping live hints.
+        val useCases = listOfNotNull(current.preview, imageCapture, imageAnalysis)
+        runCatching { provider?.unbind(*useCases.toTypedArray()) }
     }
 }
 

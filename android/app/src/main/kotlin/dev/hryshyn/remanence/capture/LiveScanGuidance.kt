@@ -82,12 +82,15 @@ fun classifyLiveScanFrame(
 /**
  * Calms raw per-frame guidance. The detector misses the card on some frames
  * even while it is in view, so one reading never decides the line: the
- * readings of the last [windowMillis] vote. When at least a third of them found
- * the card (on a phone it finds a card in view on about half the frames and
- * almost never finds one that is not there), its most frequent state wins (ties go to the newest); otherwise
- * the winner is [LiveScanGuidance.SEARCHING]. A new winner must then hold for
- * [holdMillis] before it replaces the shown line, so alternating readings
- * never flicker it. Not thread safe; drive from one thread (main).
+ * readings of the last [windowMillis] vote. When at least two of them, and at
+ * least a third, found the card (on a phone it finds a card in view on about
+ * half the frames and almost never finds one that is not there, so a lone
+ * false find never decides), its most frequent state wins (ties go to the
+ * newest); otherwise the winner is [LiveScanGuidance.SEARCHING]. A new winner
+ * must then hold for [holdMillis] before it replaces the shown line, so
+ * alternating readings never flicker it. When the card first turns up, that
+ * clock starts at the first find still in the window, so waiting for the
+ * second find costs no extra time. Not thread safe; drive from one thread (main).
  */
 class LiveScanGuidanceStabilizer(
     private val holdMillis: Long = DEFAULT_HOLD_MILLIS,
@@ -99,19 +102,22 @@ class LiveScanGuidanceStabilizer(
     private val readings = ArrayDeque<Pair<Long, LiveScanGuidance>>()
     private var candidate: LiveScanGuidance? = null
     private var candidateSince = 0L
+    private var lastWinner = LiveScanGuidance.SEARCHING
 
     /** Feeds one raw reading at [nowMillis]; returns the line to show. */
     fun offer(raw: LiveScanGuidance, nowMillis: Long): LiveScanGuidance {
         readings.addLast(nowMillis to raw)
         while (readings.isNotEmpty() && nowMillis - readings.first().first > windowMillis) readings.removeFirst()
         val winner = winner()
+        val cardTurnedUp = lastWinner == LiveScanGuidance.SEARCHING && winner != LiveScanGuidance.SEARCHING
+        lastWinner = winner
         if (winner == shown) {
             candidate = null
             return shown
         }
         if (candidate != winner) {
             candidate = winner
-            candidateSince = nowMillis
+            candidateSince = if (cardTurnedUp) readings.first { it.second == winner }.first else nowMillis
         }
         if (nowMillis - candidateSince >= holdMillis) {
             shown = winner
@@ -122,7 +128,7 @@ class LiveScanGuidanceStabilizer(
 
     private fun winner(): LiveScanGuidance {
         val found = readings.filter { it.second != LiveScanGuidance.SEARCHING }
-        if (found.size * 3 < readings.size) return LiveScanGuidance.SEARCHING
+        if (found.size < MIN_FOUND_READINGS || found.size * 3 < readings.size) return LiveScanGuidance.SEARCHING
         val counts = found.groupingBy { it.second }.eachCount()
         val top = counts.values.max()
         return found.last { counts[it.second] == top }.second
@@ -134,11 +140,15 @@ class LiveScanGuidanceStabilizer(
         readings.clear()
         candidate = null
         candidateSince = 0L
+        lastWinner = LiveScanGuidance.SEARCHING
     }
 
     companion object {
         const val DEFAULT_HOLD_MILLIS = 400L
         const val DEFAULT_WINDOW_MILLIS = 1000L
+
+        /** Finds in the window needed before the card's state can win the vote. */
+        const val MIN_FOUND_READINGS = 2
     }
 }
 

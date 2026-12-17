@@ -102,6 +102,29 @@ class LiveScanGuidanceTest {
         assertEquals(LiveScanGuidance.SEARCHING, s.offer(LiveScanGuidance.SEARCHING, t + 285))
     }
 
+    @Test fun aSingleFalseFindNeverShowsACardState() {
+        // One stray find among misses: one in three readings used to win the vote for the whole window.
+        val s = LiveScanGuidanceStabilizer(400)
+        var t = 0L
+        listOf(LiveScanGuidance.SEARCHING, LiveScanGuidance.READY, LiveScanGuidance.SEARCHING).forEach {
+            s.offer(it, t); t += 285
+        }
+        repeat(8) { assertEquals(LiveScanGuidance.SEARCHING, s.offer(LiveScanGuidance.SEARCHING, t)); t += 285 }
+        val lone = LiveScanGuidanceStabilizer(400)
+        assertEquals(LiveScanGuidance.SEARCHING, lone.offer(LiveScanGuidance.READY, 0))
+        assertEquals(LiveScanGuidance.SEARCHING, lone.offer(LiveScanGuidance.SEARCHING, 285))
+        assertEquals(LiveScanGuidance.SEARCHING, lone.offer(LiveScanGuidance.SEARCHING, 570))
+        assertEquals(LiveScanGuidance.SEARCHING, lone.offer(LiveScanGuidance.SEARCHING, 855))
+    }
+
+    @Test fun aRealCardShowsOnItsSecondFindWhenTheFirstWasLongEnoughAgo() {
+        // The two-find quorum does not delay a card that keeps being found: the clock started at the first find.
+        val s = LiveScanGuidanceStabilizer(400)
+        assertEquals(LiveScanGuidance.SEARCHING, s.offer(LiveScanGuidance.READY, 0))
+        assertEquals(LiveScanGuidance.SEARCHING, s.offer(LiveScanGuidance.READY, 285))
+        assertEquals(LiveScanGuidance.READY, s.offer(LiveScanGuidance.READY, 570))
+    }
+
     @Test fun changingCandidateRestartsTheClock() {
         val s = LiveScanGuidanceStabilizer(500)
         s.offer(LiveScanGuidance.GLARE, 0)

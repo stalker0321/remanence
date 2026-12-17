@@ -26,7 +26,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,6 +75,8 @@ import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.core.model.PostcardBackStamp
 import dev.hryshyn.remanence.ui.collage.CollageRenderer
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * The back of the card. Every postcard has one: crisp matte white cardstock
@@ -116,6 +122,8 @@ internal fun PostcardBack(
     BoxWithConstraints(
         modifier.fillMaxSize().background(stock).semantics { contentDescription = title }.testTag("capsule_card_back"),
     ) {
+        // Not measured yet (or collapsed): nothing to draw, and u = 0 would turn heightU into NaN.
+        if (maxWidth <= 0.dp || maxHeight <= 0.dp) return@BoxWithConstraints
         val u = maxWidth.value / 100f
         val heightU = maxHeight.value / u
         // Frame and, without a letter, the quiet plate under everything else.
@@ -324,10 +332,21 @@ internal const val PLATE_MARK_TONE = 0.072f
 private const val STOCK = 0xFFFAFAF8.toInt()
 private const val BACK_TEXT = 0xFF2B3044.toInt()
 
+/**
+ * The stamp registry, or null until it is read. The first caller reads the 1.3 MB
+ * asset on [Dispatchers.IO] and the back draws its stamp a moment later; once it
+ * is cached every composition gets it at once, with no empty first frame.
+ */
 @Composable
 internal fun rememberPostcardStampArt(): PostcardStampArt? {
     val assets = LocalContext.current.assets
-    return remember(assets) { runCatching { PostcardStamps.art(assets) }.getOrNull() }
+    var art by remember(assets) { mutableStateOf(PostcardStamps.cachedArt()) }
+    if (art == null) {
+        LaunchedEffect(assets) {
+            art = withContext(Dispatchers.IO) { runCatching { PostcardStamps.art(assets) }.getOrNull() }
+        }
+    }
+    return art
 }
 
 internal class BackFonts(val serifBold: Typeface, val sans: Typeface, val sansBold: Typeface)
@@ -373,20 +392,27 @@ private fun DrawScope.drawLayers(layers: List<ArtLayer>, palette: StampPalette) 
     }
 }
 
+private fun textPaint(typeface: Typeface, size: Float, tracking: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    this.typeface = typeface
+    textSize = size
+    letterSpacing = if (size > 0f) tracking / size else 0f
+    isSubpixelText = true
+    isLinearText = true
+}
+
+/** The advance of [text] as [svgText] sets it. */
+private fun textWidth(text: String, size: Float, typeface: Typeface, tracking: Float = 0f): Float =
+    if (text.isEmpty()) 0f else textPaint(typeface, size, tracking).measureText(text)
+
 private fun DrawScope.svgText(
     text: String, x: Float, y: Float, size: Float, typeface: Typeface, color: Color,
     tracking: Float = 0f, align: Paint.Align = Paint.Align.LEFT,
 ) {
     if (text.isEmpty()) return
     drawIntoCanvas { canvas ->
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.typeface = typeface
-            textSize = size
-            letterSpacing = if (size > 0f) tracking / size else 0f
+        val paint = textPaint(typeface, size, tracking).apply {
             textAlign = align
             this.color = color.toArgb()
-            isSubpixelText = true
-            isLinearText = true
         }
         canvas.nativeCanvas.drawText(text, x, y, paint)
     }
@@ -413,8 +439,14 @@ private fun DrawScope.drawStamp(art: PostcardStampArt, face: BackFace, palette: 
             }
             drawRect(ink, Offset.Zero, Size(ww, wh), style = Stroke(0.85f))
         }
-        svgText(face.stampTitle, 7.5f, 93.8f, stampTitleSize(face.stampTitle), fonts.serifBold, ink, 0.6f)
-        svgText(face.stampValue, 82.5f, 93.8f, 8.5f, fonts.serifBold, accent, align = Paint.Align.RIGHT)
+        val footer = stampFooter(
+            face.stampTitle,
+            face.stampValue,
+            titleWidth = { size, tracking -> textWidth(face.stampTitle, size, fonts.serifBold, tracking) },
+            valueWidth = { size -> textWidth(face.stampValue, size, fonts.serifBold) },
+        )
+        svgText(face.stampTitle, STAMP_FOOTER_LEFT, 93.8f, footer.titleSize, fonts.serifBold, ink, footer.titleTracking)
+        svgText(face.stampValue, STAMP_FOOTER_RIGHT, 93.8f, footer.valueSize, fonts.serifBold, accent, align = Paint.Align.RIGHT)
         svgText(face.stampLine, 7.5f, 100f, 4.15f, fonts.sans, ink, 0.65f)
     }
 }
@@ -434,7 +466,83 @@ internal fun stampTitleSize(title: String): Float {
     }
 }
 
+private const val STAMP_FOOTER_LEFT = 7.5f
+private const val STAMP_FOOTER_RIGHT = 82.5f
+/** The stamp's title and value share this run, title from the left, value from the right. */
+internal const val STAMP_FOOTER_SPAN = STAMP_FOOTER_RIGHT - STAMP_FOOTER_LEFT
+/** The least space between the two. */
+internal const val STAMP_FOOTER_GAP = 2.5f
+internal const val STAMP_VALUE_SIZE = 8.5f
+private const val STAMP_TITLE_TRACKING = 0.6f
+private const val STAMP_VALUE_MIN_SIZE = 5f
+private const val STAMP_TITLE_MIN_SIZE = 3.6f
+/**
+ * Advance per character in em, a little over the widest the faces set:
+ * Nimbus Roman Bold caps run 0.59 to 0.76 (WARSZAWA), its prices 0.39 to 0.5.
+ */
+internal const val STAMP_TITLE_EM = 0.78f
+internal const val STAMP_VALUE_EM = 0.52f
+
+internal data class StampFooter(val titleSize: Float, val titleTracking: Float, val valueSize: Float)
+
+/** Estimated width of [text] at [size] with [tracking] per character, [em] the advance per character. */
+internal fun estimatedWidth(text: String, size: Float, tracking: Float, em: Float): Float =
+    text.codePointCount(0, text.length) * (size * em + tracking)
+
+/**
+ * The stamp's footer: the title at [stampTitleSize] and the value at 8.5 when both
+ * fit the 75-unit run. Else the title gives way to the value first, its tracking
+ * shrinking with it, down to the title's 3.6 floor; then the value gives way too
+ * (not below 5), so a short city with a long price (ZÜRICH, Fr. 1.20) or a long
+ * city with any price (KAMIANETS-PODILSKYI, 23,00) never runs one into the other.
+ * [titleWidth] and [valueWidth] measure a line at a size (and tracking); the
+ * drawing passes the real faces, the defaults estimate them.
+ */
+internal fun stampFooter(
+    title: String,
+    value: String,
+    titleWidth: (size: Float, tracking: Float) -> Float = { size, tracking -> estimatedWidth(title, size, tracking, STAMP_TITLE_EM) },
+    valueWidth: (size: Float) -> Float = { size -> estimatedWidth(value, size, 0f, STAMP_VALUE_EM) },
+): StampFooter {
+    val base = stampTitleSize(title)
+    val baseValue = if (value.isEmpty()) 0f else valueWidth(STAMP_VALUE_SIZE)
+    val baseTitle = if (title.isEmpty()) 0f else titleWidth(base, STAMP_TITLE_TRACKING)
+    val room = STAMP_FOOTER_SPAN - STAMP_FOOTER_GAP
+    if (baseTitle + baseValue <= room) return StampFooter(base, STAMP_TITLE_TRACKING, STAMP_VALUE_SIZE)
+    // Size and tracking shrink together, so the title's width scales with its size.
+    val fitted = if (baseTitle <= 0f) base else (room - baseValue) / baseTitle * base
+    val titleSize = fitted.coerceIn(minOf(base, STAMP_TITLE_MIN_SIZE), base)
+    val titleTracking = STAMP_TITLE_TRACKING * titleSize / base
+    val titleRun = baseTitle * titleSize / base
+    val valueSize = if (baseValue <= 0f) STAMP_VALUE_SIZE else {
+        ((room - titleRun) / baseValue * STAMP_VALUE_SIZE).coerceIn(STAMP_VALUE_MIN_SIZE, STAMP_VALUE_SIZE)
+    }
+    return StampFooter(titleSize, titleTracking, valueSize)
+}
+
 internal data class Inscription(val text: String, val size: Float, val tracking: Float)
+
+/** Room for the postmark's bottom line: the inner ring's chord at its baseline (y 75.6) is about 60. */
+internal const val NATION_MAX_WIDTH = 55f
+/** Nimbus Sans caps run 0.5 to 0.71 em a letter (MAGYARORSZÁG); this sits just past the wide end. */
+internal const val NATION_EM = 0.72f
+
+/** Estimated width of the postmark's bottom line. */
+internal fun Inscription.estimatedWidth(): Float = estimatedWidth(text, size, tracking, NATION_EM)
+
+/**
+ * The postmark's bottom line: 8.6 with wide tracking up to six letters, else 7.3;
+ * a longer country (UNITED KINGDOM, MAGYARORSZÁG) shrinks, tracking with it, until
+ * its estimated width is [NATION_MAX_WIDTH], inside the inner ring.
+ */
+internal fun nationSize(nation: String): Inscription {
+    val length = nation.codePointCount(0, nation.length)
+    val base = if (length > 6) Inscription(nation, 7.3f, 1f) else Inscription(nation, 8.6f, 1.75f)
+    if (length == 0 || base.estimatedWidth() <= NATION_MAX_WIDTH) return base
+    val ratio = base.tracking / base.size
+    val size = NATION_MAX_WIDTH / (length * (NATION_EM + ratio))
+    return Inscription(nation, size, size * ratio)
+}
 
 /** The postmark's top line shrinks to its ring; very long places end in an ellipsis (the site's `inscriptionSize`). */
 internal fun inscriptionSize(text: String): Inscription {
@@ -462,8 +570,8 @@ private fun DrawScope.drawPostmark(art: PostcardStampArt, face: BackFace, color:
         svgText(top.text, 46f, 31.7f, top.size, fonts.sansBold, color, top.tracking, Paint.Align.CENTER)
         svgText(face.date, 46f, 54f, 11.4f, fonts.sans, color, 1f, Paint.Align.CENTER)
         if (face.nation.isNotEmpty()) {
-            val long = face.nation.length > 6
-            svgText(face.nation, 46f, 75.6f, if (long) 7.3f else 8.6f, fonts.sans, color, if (long) 1f else 1.75f, Paint.Align.CENTER)
+            val bottom = nationSize(face.nation)
+            svgText(bottom.text, 46f, 75.6f, bottom.size, fonts.sans, color, bottom.tracking, Paint.Align.CENTER)
         }
     }
 }

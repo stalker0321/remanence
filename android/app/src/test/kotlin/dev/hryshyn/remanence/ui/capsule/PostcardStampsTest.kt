@@ -182,4 +182,106 @@ class PostcardStampsTest {
         assertEquals("@anna", PostcardStamps.senderHandle("From @anna"))
         assertNull(PostcardStamps.senderHandle("From "))
     }
+
+    @Test
+    fun senderHandlePrefersAnAtHandleOverTheLinesFirstWord() {
+        assertEquals("@anna", PostcardStamps.senderHandle("От @anna"))
+        assertEquals("@anna", PostcardStamps.senderHandle("from @anna"))
+        assertEquals("@anna", PostcardStamps.senderHandle("Від\u00A0@anna"))
+        assertEquals("@anna", PostcardStamps.senderHandle("@anna"))
+        // No @: the sealed "From " line, as before.
+        assertEquals("@anna", PostcardStamps.senderHandle("From anna"))
+        // An @ inside a word is not a handle.
+        assertEquals("@anna", PostcardStamps.senderHandle("From anna@example"))
+    }
+
+    @Test
+    fun cachedArtIsTheInstalledRegistryWithoutReadingTheAsset() {
+        PostcardStamps.install(art)
+        assertSame(art, PostcardStamps.cachedArt())
+        val assets = ApplicationProvider.getApplicationContext<android.content.Context>().assets
+        assertSame(art, PostcardStamps.art(assets))
+    }
+
+    // Nimbus Roman Bold and Nimbus Sans advances (em) for the characters the registry prints.
+    private val serifBoldEm: Map<Char, Float> = metrics(
+        " $,-.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZhkrstz¢£¥ÁÈÉËÍÓÖØÜčĪİŁłŃ€",
+        "0.250,0.500,0.250,0.333,0.250,0.500,0.500,0.500,0.500,0.500,0.500,0.500,0.500,0.500,0.500,0.722," +
+            "0.667,0.722,0.722,0.667,0.611,0.778,0.778,0.389,0.500,0.778,0.667,0.944,0.722,0.778,0.611,0.778," +
+            "0.722,0.556,0.667,0.722,0.722,1.000,0.722,0.722,0.667,0.556,0.556,0.444,0.389,0.333,0.444,0.500," +
+            "0.500,0.500,0.722,0.667,0.667,0.667,0.389,0.778,0.778,0.778,0.722,0.444,0.389,0.389,0.667,0.278," +
+            "0.722,0.500",
+    )
+    private val sansEm: Map<Char, Float> = metrics(
+        " ABCDEFGHIJKLMNOPQRSTUVXYZÁÉËÍÑÖÜČİЇ",
+        "0.278,0.667,0.667,0.722,0.722,0.667,0.611,0.778,0.722,0.278,0.500,0.667,0.556,0.833,0.722,0.778," +
+            "0.667,0.778,0.722,0.667,0.611,0.722,0.667,0.667,0.667,0.611,0.667,0.667,0.667,0.278,0.722,0.778," +
+            "0.722,0.722,0.278,0.278",
+    )
+
+    private fun metrics(chars: String, widths: String): Map<Char, Float> {
+        val values = widths.split(',').map { it.toFloat() }
+        assertEquals(chars.length, values.size)
+        return chars.toList().zip(values).toMap()
+    }
+
+    /** A line's real advance: glyphs at [size] plus [tracking] per character (unknown glyphs at 0.6 em). */
+    private fun realWidth(em: Map<Char, Float>, text: String, size: Float, tracking: Float) =
+        text.sumOf { ((em[it] ?: 0.6f) * size + tracking).toDouble() }.toFloat()
+
+    @Test
+    fun longCountryNamesShrinkInsideThePostmarksInnerRing() {
+        for (nation in listOf("UNITED KINGDOM", "MAGYARORSZÁG", "DEUTSCHLAND", "PRATHET THAI", "ÖSTERREICH")) {
+            val line = nationSize(nation)
+            assertTrue("$nation estimate ${line.estimatedWidth()}", line.estimatedWidth() <= NATION_MAX_WIDTH + 1e-3f)
+            assertTrue("$nation shrinks", line.size < 7.3f && line.tracking < 1f)
+            assertTrue("$nation drawn ${realWidth(sansEm, nation, line.size, line.tracking)}",
+                realWidth(sansEm, nation, line.size, line.tracking) <= NATION_MAX_WIDTH)
+        }
+        // Short and middling names keep the designed sizes.
+        assertEquals(Inscription("ITALIA", 8.6f, 1.75f), nationSize("ITALIA"))
+        assertEquals(Inscription("PORTUGAL", 7.3f, 1f), nationSize("PORTUGAL"))
+        // Every country in the registry fits.
+        for (city in art.cities) {
+            val line = nationSize(city.nation)
+            assertTrue("${city.nation} ${line.estimatedWidth()}", line.estimatedWidth() <= NATION_MAX_WIDTH + 1e-3f)
+        }
+    }
+
+    @Test
+    fun stampTitleAndValueNeverMeetInTheFooter() {
+        val room = STAMP_FOOTER_SPAN - STAMP_FOOTER_GAP
+        fun drawn(title: String, value: String): Float {
+            val footer = stampFooter(
+                title, value,
+                titleWidth = { size, tracking -> realWidth(serifBoldEm, title, size, tracking) },
+                valueWidth = { size -> realWidth(serifBoldEm, value, size, 0f) },
+            )
+            return realWidth(serifBoldEm, title, footer.titleSize, footer.titleTracking) +
+                realWidth(serifBoldEm, value, footer.valueSize, 0f)
+        }
+        for ((title, value) in listOf("ZÜRICH" to "Fr. 1.20", "WARSZAWA" to "4,90 zł", "KAMIANETS-PODILSKYI" to "23,00")) {
+            assertTrue("$title $value ${drawn(title, value)}", drawn(title, value) <= room + 1e-3f)
+        }
+        for (city in art.cities) {
+            assertTrue("${city.latin} ${city.value}", drawn(city.latin, city.value) <= room + 1e-3f)
+        }
+        // A footer that fits is left as designed.
+        assertEquals(StampFooter(9.5f, 0.6f, STAMP_VALUE_SIZE), stampFooter("ROMA", "€1,30"))
+        // The estimate alone also keeps them apart for a short city and a long price.
+        val zurich = stampFooter("ZÜRICH", "Fr. 1.20")
+        assertTrue(zurich.titleSize < 9.5f)
+        assertTrue(
+            estimatedWidth("ZÜRICH", zurich.titleSize, zurich.titleTracking, STAMP_TITLE_EM) +
+                estimatedWidth("Fr. 1.20", zurich.valueSize, 0f, STAMP_VALUE_EM) <= room + 1e-3f,
+        )
+        // The title gives way first, to its floor, then the value.
+        val kamianets = stampFooter(
+            "KAMIANETS-PODILSKYI", "23,00",
+            titleWidth = { size, tracking -> realWidth(serifBoldEm, "KAMIANETS-PODILSKYI", size, tracking) },
+            valueWidth = { size -> realWidth(serifBoldEm, "23,00", size, 0f) },
+        )
+        assertEquals(3.6f, kamianets.titleSize)
+        assertTrue(kamianets.valueSize < STAMP_VALUE_SIZE)
+    }
 }

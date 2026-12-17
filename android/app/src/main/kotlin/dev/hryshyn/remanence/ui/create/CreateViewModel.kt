@@ -396,13 +396,12 @@ class CreateViewModel(
      * start of the text (`LetterSplit.fitFront`). Anything else stays exact.
      */
     private fun draftInputFor(expression: GeneratorExpression.ResolvedExpression?): GeneratorExpression.GeneratorInput? {
-        val input = collageChooserInput() ?: return null.also { Log.i("CollagePreparation", "allFamily=none reason=input") }
+        val input = collageChooserInput() ?: return null.also { Log.i("CollagePreparation", "draftInput=none reason=chooser-input") }
         val sealed = expression?.input?.note ?: return input
         val note = input.note ?: return input
         if (sealed == note || !dev.hryshyn.remanence.BuildConfig.REMANENCE_LETTER_ENABLED) return input
         val whole = noteSides().let { it.letter ?: it.front }
-        val start = sealed.removeSuffix("…")
-        return if (start.isNotBlank() && sealed.length < whole.length && whole.startsWith(start)) input.copy(note = sealed) else input
+        return if (LetterSplit.isFrontOf(sealed, whole)) input.copy(note = sealed) else input
     }
 
     /** The front the frozen layout prints: its sealed note, or the draft's when nothing is frozen. */
@@ -1391,7 +1390,7 @@ class CreateViewModel(
                 check != null && owner != null && recipient != null &&
                 runCatching { kotlinx.coroutines.runBlocking { check(owner, recipient, result.serializedBytes) } }.getOrDefault(false)
             if (duplicate) {
-                (result as dev.hryshyn.remanence.capture.ProcessedStill.Accepted).serializedBytes.fill(0)
+                result.serializedBytes.fill(0)
                 dev.hryshyn.remanence.capture.ProcessedStill.Rejected(
                     setOf(dev.hryshyn.remanence.core.recognition.QualityReason.ALREADY_SENT_TO_RECIPIENT),
                 )

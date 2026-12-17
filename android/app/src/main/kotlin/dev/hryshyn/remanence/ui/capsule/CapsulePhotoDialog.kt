@@ -5,6 +5,7 @@ import android.media.MediaDataSource
 import android.media.MediaPlayer
 import android.view.Surface
 import android.view.TextureView
+import android.view.ViewGroup
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -146,6 +147,10 @@ private fun OriginalPhotoWindow(
             val window = (view.parent as? DialogWindowProvider)?.window
             val previous = window?.attributes?.windowAnimations
             window?.setWindowAnimations(0)
+            // The viewer fills the screen from its first frame. Left wrap-content, Compose
+            // measures it one pixel taller than the window to see that it overflows, then
+            // makes the window full height: the stage stood one pixel off until the next layout.
+            window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             onDispose { if (previous != null) window?.setWindowAnimations(previous) }
         }
         val inputMode = LocalInputModeManager.current.inputMode

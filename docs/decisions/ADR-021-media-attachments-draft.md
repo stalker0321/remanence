@@ -35,12 +35,13 @@ One text field. The front shows what fits in the layout's note region, with a
 small "continued on the back" mark. Turning the card over shows the back with
 the whole text in the handwriting font.
 
-- Wire: `ContentManifest.letter = 8`, v2 only, 1..8000 UTF-8 bytes, not blank.
+- Wire: `ContentManifest.letter = 8`, v2 only, 1..600 Unicode code points
+  (at most 2400 UTF-8 bytes; 8000 bytes before 13 December 2026), not blank.
   It rides inside the AEAD-sealed manifest, so there is no new artifact kind
   and no server change. This part is built.
 - Built (9 November, evening): the separate letter field and the "read the
   letter" button are gone. The note field is the one text field, up to the
-  letter's 8000 bytes. A text up to 240 characters in up to 4 lines (and
+  letter's limit (600 code points since 13 December 2026; 8000 bytes then). A text up to 240 characters in up to 4 lines (and
   within the note's 1000 bytes) is just the note. A longer one is sealed whole
   as the letter, and the note (the front) is its start: whole sentences of the
   first paragraph up to 160 characters, or whole words and an ellipsis when

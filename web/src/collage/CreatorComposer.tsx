@@ -15,7 +15,7 @@ import type { CollageAnalysis } from './analysis/cropSolver'
 import type { ArtworkRef } from './model'
 import { bytesToHex } from '../protocol/bytes'
 import { paintScene, type PaintImage } from './paint'
-import { CardBack, LetterMark, swipeFlip } from './CardBack'
+import { CardBack, LetterMark, useSwipeFlip } from './CardBack'
 import { PlaceDateEditor, type PlaceDateCopy } from './PlaceDateEditor'
 import { nextVariant } from './postcardStamps'
 import { EMPTY_BACK_STAMP, type PostcardBackStamp } from './postcardBackStamp'
@@ -308,6 +308,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
   const [activeSlot, setActiveSlot] = useState(0)
   const [paintedScene, setPaintedScene] = useState<Scene | null>(null)
   const [turned, setTurned] = useState(false)
+  const swipe = useSwipeFlip(() => setTurned((value) => !value))
   const [transforms, setTransforms] = useState<Record<string, CropTransform>>({})
   const [fontsReady, setFontsReady] = useState(false)
   const [fontsError, setFontsError] = useState<string | null>(null)
@@ -854,7 +855,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
         {t.branch(view.branch)}
       </p>
       <div className="card-sides creator-sides" data-turned={showBack ? 'true' : undefined}
-        {...swipeFlip(() => setTurned((value) => !value))}>
+        {...swipe}>
         <div className="sheet-front" inert={showBack}>
           <canvas ref={canvasRef} data-testid="creator-canvas" role="img" aria-label={t.preview} width={360} height={640} />
           {viewLetter && paintedScene !== null ? <LetterMark scene={paintedScene} label={t.letterMark} onTurn={() => setTurned(true)} /> : null}

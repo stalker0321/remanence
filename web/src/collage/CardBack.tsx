@@ -4,7 +4,7 @@ import type { Scene, SceneText } from './prepare'
 import type { PostcardBackStamp } from './postcardBackStamp'
 import {
   BACK_TEXT,
-  STAMP_ART,
+  STAMP_INDEX,
   STOCK,
   backFace,
   inkOf,
@@ -12,6 +12,7 @@ import {
   paletteOf,
   placeLine,
   senderHandle,
+  useStampArt,
   type ArtLayer,
   type BackFace,
   type Lang,
@@ -131,13 +132,28 @@ function useLetterStep(text: string | null): [RefObject<HTMLDivElement | null>, 
   useLayoutEffect(() => {
     const box = ref.current
     if (box === null || text === null) return
-    let chosen = steps[steps.length - 1]!
-    for (const size of steps) {
-      box.style.fontSize = `${size}cqw`
-      if (box.scrollHeight <= box.clientHeight + 1) { chosen = size; break }
+    let measured = ''
+    const measure = () => {
+      measured = `${box.clientWidth}x${box.clientHeight}`
+      let chosen = steps[steps.length - 1]!
+      for (const size of steps) {
+        box.style.fontSize = `${size}cqw`
+        if (box.scrollHeight <= box.clientHeight + 1) { chosen = size; break }
+      }
+      box.style.fontSize = `${chosen}cqw`
+      setStep(chosen)
     }
-    box.style.fontSize = `${chosen}cqw`
-    setStep(chosen)
+    measure()
+    // The card resizes with the window, and StudySerif may land after the first
+    // measure with other metrics: both change what fits. Only a new box size
+    // re-measures, so the trial sizes above never loop the observer.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+      if (`${box.clientWidth}x${box.clientHeight}` !== measured) measure()
+    })
+    observer?.observe(box)
+    let live = true
+    void (typeof document === 'undefined' ? undefined : document.fonts?.ready)?.then(() => { if (live) measure() })
+    return () => { live = false; observer?.disconnect() }
   }, [text, steps])
   return [ref, step]
 }
@@ -147,19 +163,55 @@ export function isFlipSwipe(dx: number, dy: number): boolean {
   return Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5
 }
 
-/** Pointer handlers that call [onSwipe] for a sideways swipe across the card, either way. */
-export function swipeFlip(onSwipe: () => void) {
-  let start: { x: number; y: number; id: number } | null = null
+export interface SwipePointer {
+  clientX: number
+  clientY: number
+  pointerId: number
+  /** 'mouse' | 'pen' | 'touch'; absent reads as touch. */
+  pointerType?: string
+  target?: EventTarget | null
+}
+
+type SwipeStart = { x: number; y: number; id: number } | null
+
+/** The letter's text is for reading and selecting: a mouse drag there selects, it never turns the card. */
+export function startsSwipe(event: SwipePointer): boolean {
+  if (event.pointerType !== 'mouse') return true
+  const target = event.target as { closest?: (selector: string) => unknown } | null | undefined
+  return typeof target?.closest !== 'function' || target.closest('.card-back-text') === null
+}
+
+/**
+ * Pointer handlers that call [onSwipe] for a sideways swipe across the card,
+ * either way. The start lives in [start] (a ref in `useSwipeFlip`), so a
+ * re-render between the press and the release keeps it. Touch and pen swipe
+ * anywhere; a mouse drag that begins in the letter, or ends with text
+ * selected, is a selection.
+ */
+export function swipeFlipHandlers(start: { current: SwipeStart }, onSwipe: () => void) {
   return {
-    onPointerDown: (event: { clientX: number; clientY: number; pointerId: number }) => {
-      start = { x: event.clientX, y: event.clientY, id: event.pointerId }
+    onPointerDown: (event: SwipePointer) => {
+      start.current = startsSwipe(event) ? { x: event.clientX, y: event.clientY, id: event.pointerId } : null
     },
-    onPointerUp: (event: { clientX: number; clientY: number; pointerId: number }) => {
-      if (start !== null && start.id === event.pointerId && isFlipSwipe(event.clientX - start.x, event.clientY - start.y)) onSwipe()
-      start = null
+    onPointerUp: (event: SwipePointer) => {
+      const from = start.current
+      start.current = null
+      if (from === null || from.id !== event.pointerId) return
+      if (event.pointerType === 'mouse' && typeof window !== 'undefined' && (window.getSelection?.()?.toString() ?? '') !== '') return
+      if (isFlipSwipe(event.clientX - from.x, event.clientY - from.y)) onSwipe()
     },
-    onPointerCancel: () => { start = null },
+    onPointerCancel: () => { start.current = null },
   }
+}
+
+/** `swipeFlipHandlers` for a component: the start survives re-renders, [onSwipe] is always the latest. */
+export function useSwipeFlip(onSwipe: () => void) {
+  const start = useRef<SwipeStart>(null)
+  const latest = useRef(onSwipe)
+  latest.current = onSwipe
+  const handlers = useRef<ReturnType<typeof swipeFlipHandlers> | null>(null)
+  handlers.current ??= swipeFlipHandlers(start, () => latest.current())
+  return handlers.current
 }
 
 /** The reader's copy for the back; the creator adds the two taps. */
@@ -191,7 +243,8 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   /** Sent to oneself: "to myself" in the sender's place, never "from @me". */
   selfAddressed?: boolean
 }) {
-  const face = backFace(stamp, lang)
+  const art = useStampArt(stamp?.cityId != null)
+  const face = backFace(stamp, lang, art)
   const palette = paletteOf(paletteFor(frontColors(scene)))
   const handle = senderHandle(scene.provenance)
   const where = placeLine(face)
@@ -200,13 +253,16 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   const style: CSSProperties = { background: STOCK, color: BACK_TEXT }
   const [letterBox, letterStep] = useLetterStep(letter)
   return (
-    <section className="card-back" data-layout={letter ? 'letter' : 'composition-a'} data-plate={face.engraving ? face.city!.id : 'remanence'}
+    <section className="card-back" data-layout={letter ? 'letter' : 'composition-a'}
+      data-plate={face.engraving || face.plateLoading ? face.city!.id : 'remanence'} data-art={face.layers === null ? 'loading' : undefined}
       style={style} aria-label={copy.title}>
       <div className="card-back-frame" style={{ borderColor: rule }} aria-hidden="true"><span style={{ borderColor: rule }} /></div>
       {/* Every back carries its plate in one place, letter or not, at one quiet tone (owner, 13 December 2026). */}
+      {/* A city's plate that is still on its way leaves the paper blank rather than flash the mark. */}
       {face.engraving
         ? <Engraving plate={face.engraving} ink={palette.ink} className="card-back-plate card-back-engraving" tone={PLATE_TONE} />
-        : <Engraving plate={STAMP_ART.mark} ink="#323536" depth="#212322" className="card-back-plate card-back-mark" tone={PLATE_MARK_TONE} mark />}
+        : face.plateLoading ? null
+        : <Engraving plate={STAMP_INDEX.mark} ink="#323536" depth="#212322" className="card-back-plate card-back-mark" tone={PLATE_MARK_TONE} mark />}
       {onStampTap ? (
         <button type="button" className="card-back-stamp" aria-label={stampLabel} title={stampLabel} onClick={onStampTap}>
           <StampPrint face={face} palette={palette} />
@@ -268,7 +324,8 @@ function Layers({ layers, palette }: { layers: readonly ArtLayer[]; palette: Pal
 /** One small colour print in its perforated frame, the study's 90 x 108 stamp. */
 export function StampPrint({ face, palette }: { face: BackFace; palette: Palette }) {
   const id = useId().replace(/:/g, '')
-  const frame = STAMP_ART.frame
+  const frame = STAMP_INDEX.frame
+  const footer = stampFooter(face.stampTitle, face.stampValue)
   const [wx, wy, ww, wh] = frame.window as [number, number, number, number]
   return (
     <svg viewBox={`0 0 ${frame.width} ${frame.height}`} aria-hidden="true" data-motif={face.art.motif}>
@@ -277,14 +334,16 @@ export function StampPrint({ face, palette }: { face: BackFace; palette: Palette
       <rect x={4.3} y={4.3} width={81.4} height={99.4} fill="none" stroke={palette.accent} strokeOpacity={0.53} strokeWidth={0.6} />
       <g transform={`translate(${wx} ${wy})`}>
         <g clipPath={`url(#${id}-w)`}>
-          <Layers layers={face.art.layers} palette={palette} />
+          {/* While a city's print loads the window shows its sky, then the drawing. */}
+          {face.layers !== null ? <Layers layers={face.layers} palette={palette} />
+            : <rect width={ww} height={wh} fill={palette.sky} opacity={0.35} />}
           <path d={frame.screen} stroke={palette.ink} strokeWidth={0.55} opacity={0.3} fill="none" />
         </g>
         <rect width={ww} height={wh} fill="none" stroke={palette.ink} strokeWidth={0.85} />
       </g>
       <g fill={palette.ink} fontFamily="StudySerif, serif" fontWeight={700}>
-        <text x={7.5} y={93.8} fontSize={stampTitleSize(face.stampTitle)} letterSpacing={0.6}>{face.stampTitle}</text>
-        <text x={82.5} y={93.8} textAnchor="end" fill={palette.accent} fontSize={8.5}>{face.stampValue}</text>
+        <text x={7.5} y={93.8} fontSize={footer.titleSize} letterSpacing={footer.titleTracking}>{face.stampTitle}</text>
+        <text x={82.5} y={93.8} textAnchor="end" fill={palette.accent} fontSize={footer.valueSize}>{face.stampValue}</text>
       </g>
       <text x={7.5} y={100} fill={palette.ink} fontFamily="StudySans, sans-serif" letterSpacing={0.65} fontSize={4.15}>{face.stampLine}</text>
     </svg>
@@ -302,6 +361,60 @@ export function stampTitleSize(title: string): number {
   if (length <= 8) return 8
   if (length <= 9) return 6.8
   return Math.max(3.6, Math.round((64 / length) * 10) / 10)
+}
+
+/** The stamp's footer, x 7.5 to 82.5; widths are estimated per character of the bold serif. */
+export const STAMP_FOOTER = 75
+const FOOTER_GAP = 3
+export const TITLE_EM = 0.68
+export const VALUE_EM = 0.6
+const round1 = (value: number) => Math.floor(value * 10 + 1e-9) / 10
+
+export function footerWidths(title: string, value: string, sizes: StampFooterSizes): { title: number; value: number } {
+  return {
+    title: [...title].length * (sizes.titleSize * TITLE_EM + sizes.titleTracking),
+    value: [...value].length * sizes.valueSize * VALUE_EM,
+  }
+}
+
+export interface StampFooterSizes { titleSize: number; titleTracking: number; valueSize: number }
+
+/**
+ * The stamp's name and its value share one line: the name keeps its
+ * `stampTitleSize` step when the pair fits, else it tightens its tracking and
+ * shrinks into the room the value leaves (ZÜRICH beside Fr. 1.20). A value
+ * longer than five characters is set a little smaller, and the smallest
+ * value size makes room for the longest names (KAMIANETS-PODILSKYI, 23,00).
+ */
+export function stampFooter(title: string, value: string): StampFooterSizes {
+  const length = [...title].length
+  const values = [...value].length
+  const base = stampTitleSize(title)
+  const fit = (valueSize: number): StampFooterSizes => {
+    const room = STAMP_FOOTER - values * valueSize * VALUE_EM - (values > 0 ? FOOTER_GAP : 0)
+    if (length === 0 || length * (base * TITLE_EM + 0.6) <= room) return { titleSize: base, titleTracking: 0.6, valueSize }
+    return { titleSize: Math.min(base, round1((room / length - 0.3) / TITLE_EM)), titleTracking: 0.3, valueSize }
+  }
+  const first = fit(values <= 5 ? 8.5 : Math.max(6.5, round1(40 / values)))
+  return first.titleSize >= 4 ? first : fit(6)
+}
+
+/**
+ * The postmark's bottom line (the nation) inside the inner ring: at y 75.6 the
+ * ring leaves a chord of about 58 units, so the line keeps to 55. Up to six
+ * letters it is set at 8.6 with 1.2 tracking; longer names tighten the
+ * tracking towards 0.45 (fourteen letters) and shrink, never below 4.5.
+ */
+export const NATION_WIDTH = 55
+/** Sans caps run up to 0.71 em a letter (MAGYARORSZÁG); Android `NATION_EM` is the same factor. */
+export const NATION_EM = 0.72
+export function nationSize(nation: string): { size: number; tracking: number } {
+  const length = [...nation].length
+  if (length <= 6) return { size: 8.6, tracking: 1.2 }
+  const tracking = Math.max(0.45, Math.round((1.2 - (length - 6) * 0.09375) * 100) / 100)
+  // Rounded down, so the estimate never ends up past NATION_WIDTH.
+  const size = Math.floor(((NATION_WIDTH / length - tracking) / NATION_EM) * 10) / 10
+  return { size: Math.max(4.5, Math.min(8.6, size)), tracking }
 }
 
 /**
@@ -322,7 +435,8 @@ export function inscriptionSize(text: string): { text: string; size: number; tra
 export function Postmark({ face }: { face: BackFace }) {
   const id = useId().replace(/:/g, '')
   const top = inscriptionSize(face.inscription)
-  const post = STAMP_ART.postmark
+  const post = STAMP_INDEX.postmark
+  const bottom = nationSize(face.nation)
   return (
     <svg viewBox={`0 0 ${post.width} ${post.height}`} aria-hidden="true">
       <defs>
@@ -344,7 +458,7 @@ export function Postmark({ face }: { face: BackFace }) {
           <text x={46} y={31.7} letterSpacing={top.tracking} fontSize={top.size} fontWeight={700}>{top.text}</text>
           {face.date !== '' ? <text x={46} y={54} letterSpacing={1} fontSize={11.4}>{face.date}</text> : null}
           {face.nation !== '' ? (
-            <text x={46} y={75.6} fontSize={face.nation.length > 6 ? 7.3 : 8.6} letterSpacing={face.nation.length > 6 ? 1 : 1.75}>{face.nation}</text>
+            <text x={46} y={75.6} fontSize={bottom.size} letterSpacing={bottom.tracking}>{face.nation}</text>
           ) : null}
         </g>
       </g>

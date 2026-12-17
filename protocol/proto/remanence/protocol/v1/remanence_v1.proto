@@ -122,8 +122,9 @@ message ContentManifest {
   // never set or read it. Optional even in v2 (expression stays required).
   optional CapsuleTrackSnapshotV1 track_snapshot = 7;
   // Long note ("letter"): v2-only, read beside the sheet rather than drawn on
-  // it, 1..8000 UTF-8 bytes when present. Rides inside the authenticated
-  // manifest like the track snapshot; no new artifact kind. Older Android
+  // it, 1..600 Unicode code points (so at most 2400 UTF-8 bytes) when
+  // present. Rides inside the authenticated manifest like the track
+  // snapshot; no new artifact kind. Older Android
   // builds skip the unknown field and still open the sheet.
   optional string letter = 8;
   // ADR-021: v2-only media in the card, at most one. A VOICE note plays in the

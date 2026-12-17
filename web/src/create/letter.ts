@@ -112,6 +112,8 @@ export function fitFront(text: string, fits: (front: string) => boolean): Fitted
   const words = paragraph.split(/\s+/u).filter((word) => word !== '')
   let kept = ''
   for (let count = 1; count <= words.length; count++) {
+    // Every word of the text is no cut: an ellipsis would promise more than there is.
+    if (count === words.length && paragraph === whole) break
     const next = kept === '' ? words[count - 1]! : `${kept} ${words[count - 1]}`
     const candidate = `${next.replace(/[\s,;:—–-]+$/u, '')}…`
     if (!fits(candidate)) break

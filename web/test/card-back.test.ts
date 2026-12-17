@@ -1,9 +1,14 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
-import { CardBack, stampTitleSize, type BackCopy } from '../src/collage/CardBack'
+import { beforeAll, describe, expect, it } from 'vitest'
+import artJson from '../src/collage/postcardStampArt.json'
+import {
+  CardBack, NATION_EM, NATION_WIDTH, STAMP_FOOTER, footerWidths, isFlipSwipe, nationSize, stampFooter, stampTitleSize, startsSwipe,
+  swipeFlipHandlers, type BackCopy,
+} from '../src/collage/CardBack'
 import type { Scene } from '../src/collage/prepare'
 import type { PostcardBackStamp } from '../src/collage/postcardBackStamp'
+import { CITIES, installStampArt, stampArt } from '../src/collage/postcardStamps'
 
 const argb = (rgb: number) => (0xff000000 | rgb) >>> 0
 
@@ -29,7 +34,32 @@ function render(letter: string | null, stamp: PostcardBackStamp | null, taps = f
   }))
 }
 
+// Runs first: the module has not been handed the drawing yet, as in a browser before the fetch lands.
+describe('the back while the city drawing is on its way', () => {
+  it('prints names, postmark and an empty stamp window; no plate and never the V4 mark in its place', () => {
+    expect(stampArt()).toBeNull()
+    const html = render('Привет из Рима.', { cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 0 })
+    expect(html).toContain('data-art="loading"')
+    expect(html).toContain('data-plate="rome"')
+    expect(html).not.toContain('card-back-plate')
+    expect(html).toContain('data-motif="COLOSSEO"')
+    expect(html).toContain('ROMA')
+    expect(html).toContain('ITALIA')
+    expect(html).toContain('13.06.2026')
+    expect(html).toContain('Привет из Рима.')
+  })
+
+  it('a back without a city needs no drawing: the neutral print and the V4 mark at once', () => {
+    const html = render(null, { cityId: null, place: 'Bemmel', dateIso: '2026-08-18', variant: 0 })
+    expect(html).not.toContain('data-art="loading"')
+    expect(html).toContain('card-back-mark')
+    expect(html).toContain('data-motif="LAKE"')
+  })
+})
+
 describe('the white back of the card', () => {
+  beforeAll(() => { installStampArt(artJson) })
+
   it('a card to oneself reads "to myself" in the sender\'s place, letter or not', () => {
     for (const letter of [null, 'Привет из Рима.']) {
       const html = render(letter, null, false, true)
@@ -107,19 +137,111 @@ describe('the white back of the card', () => {
 })
 
 describe('swiping the card over', () => {
-  it('a clearly sideways swipe of 48 px or more turns the card, either way; short or vertical ones do not', async () => {
-    const { isFlipSwipe, swipeFlip } = await import('../src/collage/CardBack')
+  it('a clearly sideways swipe of 48 px or more turns the card, either way; short or vertical ones do not', () => {
     expect(isFlipSwipe(-60, 5)).toBe(true)
     expect(isFlipSwipe(80, -20)).toBe(true)
     expect(isFlipSwipe(40, 0)).toBe(false)
     expect(isFlipSwipe(60, 50)).toBe(false)
     let flips = 0
-    const handlers = swipeFlip(() => { flips++ })
+    const handlers = swipeFlipHandlers({ current: null }, () => { flips++ })
     handlers.onPointerDown({ clientX: 200, clientY: 300, pointerId: 1 })
     handlers.onPointerUp({ clientX: 100, clientY: 310, pointerId: 1 })
     handlers.onPointerDown({ clientX: 200, clientY: 300, pointerId: 1 })
     handlers.onPointerUp({ clientX: 205, clientY: 100, pointerId: 1 })
     expect(flips).toBe(1)
+  })
+
+  it('keeps the press across a re-render: the start lives in the ref, not in the handlers', () => {
+    let flips = 0
+    const start = { current: null }
+    // Each render used to build fresh handlers with start = null; a re-render mid-swipe lost the press.
+    swipeFlipHandlers(start, () => { flips++ }).onPointerDown({ clientX: 300, clientY: 200, pointerId: 7, pointerType: 'touch' })
+    swipeFlipHandlers(start, () => { flips++ }).onPointerUp({ clientX: 180, clientY: 205, pointerId: 7, pointerType: 'touch' })
+    expect(flips).toBe(1)
+    expect(start.current).toBeNull()
+  })
+
+  it('a mouse drag in the letter selects text and never turns the card; touch there still swipes', () => {
+    const inLetter = { closest: (selector: string) => (selector === '.card-back-text' ? {} : null) }
+    const elsewhere = { closest: () => null }
+    expect(startsSwipe({ clientX: 0, clientY: 0, pointerId: 1, pointerType: 'mouse', target: inLetter as unknown as EventTarget })).toBe(false)
+    expect(startsSwipe({ clientX: 0, clientY: 0, pointerId: 1, pointerType: 'mouse', target: elsewhere as unknown as EventTarget })).toBe(true)
+    expect(startsSwipe({ clientX: 0, clientY: 0, pointerId: 1, pointerType: 'touch', target: inLetter as unknown as EventTarget })).toBe(true)
+    expect(startsSwipe({ clientX: 0, clientY: 0, pointerId: 1, pointerType: 'pen', target: inLetter as unknown as EventTarget })).toBe(true)
+    let flips = 0
+    const handlers = swipeFlipHandlers({ current: null }, () => { flips++ })
+    handlers.onPointerDown({ clientX: 300, clientY: 200, pointerId: 1, pointerType: 'mouse', target: inLetter as unknown as EventTarget })
+    handlers.onPointerUp({ clientX: 100, clientY: 200, pointerId: 1, pointerType: 'mouse' })
+    expect(flips).toBe(0)
+    handlers.onPointerDown({ clientX: 300, clientY: 200, pointerId: 2, pointerType: 'touch', target: inLetter as unknown as EventTarget })
+    handlers.onPointerUp({ clientX: 100, clientY: 200, pointerId: 2, pointerType: 'touch' })
+    expect(flips).toBe(1)
+  })
+
+  it('a mouse drag that ends with text selected is a selection, not a flip', () => {
+    const globals = globalThis as { window?: unknown }
+    const before = globals.window
+    globals.window = { getSelection: () => ({ toString: () => 'из Рима' }) }
+    try {
+      let flips = 0
+      const handlers = swipeFlipHandlers({ current: null }, () => { flips++ })
+      handlers.onPointerDown({ clientX: 300, clientY: 200, pointerId: 1, pointerType: 'mouse', target: null })
+      handlers.onPointerUp({ clientX: 100, clientY: 200, pointerId: 1, pointerType: 'mouse' })
+      expect(flips).toBe(0)
+    } finally {
+      globals.window = before
+    }
+  })
+})
+
+describe('the postmark nation and the stamp footer fit their space', () => {
+  const nationWidth = (nation: string) => {
+    const { size, tracking } = nationSize(nation)
+    return [...nation].length * (size * NATION_EM + tracking)
+  }
+
+  it('sets short nations at 8.6 / 1.2 and shrinks long ones smoothly inside the inner ring', () => {
+    expect(nationSize('ITALIA')).toEqual({ size: 8.6, tracking: 1.2 })
+    expect(nationSize('NIPPON')).toEqual({ size: 8.6, tracking: 1.2 })
+    const long = ['UNITED KINGDOM', 'MAGYARORSZÁG', 'DEUTSCHLAND', 'PRATHET THAI', 'ÖSTERREICH', 'LUXEMBOURG', 'SAKARTVELO', 'AL MAGHRIB', 'NEDERLAND']
+    for (const nation of long) expect(nationWidth(nation), nation).toBeLessThanOrEqual(NATION_WIDTH)
+    const kingdom = nationSize('UNITED KINGDOM')
+    expect(kingdom.tracking).toBe(0.45)
+    expect(kingdom.size).toBeGreaterThanOrEqual(4.5)
+    expect(kingdom.size).toBeLessThan(5)
+    expect(NATION_EM).toBe(0.72)
+    // Longer names never get larger type or looser tracking.
+    let last = nationSize('ABCDEF')
+    for (let length = 7; length <= 16; length++) {
+      const next = nationSize('A'.repeat(length))
+      expect(next.size).toBeLessThanOrEqual(last.size)
+      expect(next.tracking).toBeLessThanOrEqual(last.tracking)
+      last = next
+    }
+    for (const city of CITIES) expect(nationWidth(city.nation), city.nation).toBeLessThanOrEqual(NATION_WIDTH)
+  })
+
+  it('sizes the stamp name with its value so the pair never collides', () => {
+    const pairs: Array<[string, string]> = [
+      ['ZÜRICH', 'Fr. 1.20'], ['WARSZAWA', '4,90 zł'], ['KAMIANETS-PODILSKYI', '23,00'], ['RIO DE JANEIRO', 'R$4,50'],
+      ['CIUDAD DE MÉXICO', '$18'], ['BUENOS AIRES', '$1500'], ['MONTPELLIER', '€1,39'], ['REMANENCE', '2026'],
+      ...CITIES.map((city): [string, string] => [city.latin, city.value]),
+    ]
+    for (const [title, value] of pairs) {
+      const sizes = stampFooter(title, value)
+      const widths = footerWidths(title, value, sizes)
+      expect(widths.title + widths.value + 3, `${title} ${value}`).toBeLessThanOrEqual(STAMP_FOOTER + 1e-9)
+      expect(sizes.titleSize, title).toBeGreaterThanOrEqual(3.6)
+      expect(sizes.titleSize, title).toBeLessThanOrEqual(stampTitleSize(title))
+    }
+    // Pairs that always fit keep their step and full tracking.
+    expect(stampFooter('ROMA', '€1,25')).toEqual({ titleSize: 9.5, titleTracking: 0.6, valueSize: 8.5 })
+    // ZÜRICH gives way to its long value: tighter tracking, and the value is set a little smaller.
+    expect(stampFooter('ZÜRICH', 'Fr. 1.20')).toEqual({ titleSize: 9.5, titleTracking: 0.3, valueSize: 6.5 })
+    // The longest name shrinks below its own step and takes the smallest value size.
+    const kamianets = stampFooter('KAMIANETS-PODILSKYI', '23,00')
+    expect(kamianets.valueSize).toBe(6)
+    expect(kamianets.titleTracking).toBe(0.3)
   })
 })
 

@@ -1,7 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import artJson from '../src/collage/postcardStampArt.json'
+import indexJson from '../src/collage/postcardStampIndex.json'
+import { stampIndexOf } from '../tools/stamp-index.mjs'
 import { layoutCreatorNote } from '../src/collage/creatorNote'
 import { creatorScene, plannerFromTextMeasurer, previewCandidates } from '../src/collage/creatorPreview'
 import { captureFrozenRenderedPlan } from '../src/collage/frozenRenderedPlan'
@@ -28,9 +31,12 @@ import {
   BACK_TEXT,
   CITIES,
   NEUTRAL_STAMPS,
-  STAMP_ART,
+  STAMP_INDEX,
   STOCK,
   backFace,
+  fold as stampFold,
+  installStampArt,
+  stampArt,
   matchCity,
   nextVariant,
   paletteFor,
@@ -40,6 +46,9 @@ import {
   stampsFor,
   type PaletteId,
 } from '../src/collage/postcardStamps'
+
+// The full drawing, as the browser fetches it once; names and search never need it.
+const STAMP_ART = installStampArt(artJson)
 
 const CAPSULE = Uint8Array.from({ length: 16 }, (_value, index) => 0xa0 + index)
 const CANDIDATE = 'cand-1'
@@ -191,7 +200,7 @@ describe('bundled city stamps and the V4 fallback', () => {
     ])
     // Then the world sheets (world-NN.mjs), ten cities each.
     expect(ids.length - 29).toBe(100)
-    for (const city of CITIES) {
+    for (const city of STAMP_ART.cities) {
       expect(city.stamps.length, city.id).toBeGreaterThanOrEqual(3)
       expect(city.stamps.length, city.id).toBeLessThanOrEqual(4)
       for (const stamp of city.stamps) {
@@ -200,7 +209,7 @@ describe('bundled city stamps and the V4 fallback', () => {
       }
     }
     // Every curated city has its landmark plate: open line work on the 200 x 140 plate, no fills.
-    for (const city of CITIES) {
+    for (const city of STAMP_ART.cities) {
       expect(city.engraving, city.id).toBeDefined()
       expect([city.engraving!.width, city.engraving!.height], city.id).toEqual([200, 140])
       expect(city.engraving!.layers.length, city.id).toBeGreaterThan(3)
@@ -211,7 +220,7 @@ describe('bundled city stamps and the V4 fallback', () => {
 
   it('lets every spelling name exactly one city and keeps every stamp line short', () => {
     const owner = new Map<string, string>()
-    const fold = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase().trim()
+    const fold = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim()
     for (const city of CITIES) {
       for (const key of new Set([city.id, city.latin, ...city.aliases, ...Object.values(city.names)].map(fold))) {
         expect(owner.get(key) ?? city.id, key).toBe(city.id)
@@ -232,7 +241,60 @@ describe('bundled city stamps and the V4 fallback', () => {
 
   it('draws the exact Remanence mark (favicon paths) for the V4 watermark', () => {
     const favicon = readFileSync(resolve(__dirname, '../public/favicon.svg'), 'utf8')
-    for (const layer of STAMP_ART.mark.layers) expect(favicon).toContain(`d="${layer.d}"`)
+    for (const layer of STAMP_INDEX.mark.layers) expect(favicon).toContain(`d="${layer.d}"`)
+  })
+
+  it('bundles only an index of the art: every name and spelling, no city drawing (node tools/stamp-index.mjs)', () => {
+    // Drift guard: regenerate the index whenever the art is redrawn.
+    expect(indexJson).toEqual(stampIndexOf(artJson))
+    expect(CITIES.map((city) => city.id)).toEqual(STAMP_ART.cities.map((city) => city.id))
+    for (const city of CITIES) {
+      expect(city.engraved, city.id).toBe(true)
+      expect('engraving' in city, city.id).toBe(false)
+      for (const stamp of city.stamps) expect('layers' in stamp, `${city.id}/${stamp.motif}`).toBe(false)
+    }
+    // The neutral prints, frame, postmark and mark are whole: a back without a city never waits.
+    expect(STAMP_INDEX.neutral).toEqual(STAMP_ART.neutral)
+    expect(STAMP_INDEX.frame).toEqual(STAMP_ART.frame)
+    expect(STAMP_INDEX.postmark).toEqual(STAMP_ART.postmark)
+    expect(STAMP_INDEX.mark).toEqual(STAMP_ART.mark)
+    expect(JSON.stringify(indexJson).length).toBeLessThan(JSON.stringify(artJson).length / 10)
+  })
+
+  it('names a city and its print before the drawing arrives, then draws it', () => {
+    expect(stampArt()).toBe(STAMP_ART)
+    const stamp: PostcardBackStamp = { cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 1 }
+    const waiting = backFace(stamp, 'en', null)
+    expect(waiting.art).toEqual({ motif: 'PANTHEON', names: STAMP_ART.cities[0]!.stamps[1]!.names })
+    expect(waiting.layers).toBeNull()
+    expect(waiting.engraving).toBeNull()
+    expect(waiting.plateLoading).toBe(true)
+    expect(waiting.inscription).toBe('ROMA')
+    expect(waiting.stampLine).toBe('ITALIA · PANTHEON')
+    const drawn = backFace(stamp, 'en', STAMP_ART)
+    expect(drawn.layers).toBe(STAMP_ART.cities[0]!.stamps[1]!.layers)
+    expect(drawn.engraving).toBe(STAMP_ART.cities[0]!.engraving)
+    expect(drawn.plateLoading).toBe(false)
+    // Neutral prints are in the index: no wait, no placeholder.
+    const bemmel = backFace({ cityId: null, place: 'Bemmel', dateIso: null, variant: 2 }, 'en', null)
+    expect(bemmel.layers).toBe(NEUTRAL_STAMPS[2]!.layers)
+    expect(bemmel.plateLoading).toBe(false)
+  })
+
+  it('matches ISTANBUL in a Turkish locale (dotless ı never folds in)', () => {
+    const turkish = vi.spyOn(String.prototype, 'toLocaleLowerCase').mockImplementation(function (this: string) {
+      return this.replace(/I/g, 'ı').toLowerCase()
+    })
+    try {
+      expect(stampFold('ISTANBUL')).toBe('istanbul')
+      expect(matchCity('ISTANBUL')?.id).toBe('istanbul')
+      // Without an alias spelled with ı: PARIS must not fold to parıs.
+      expect(matchCity('PARIS')?.id).toBe('paris')
+      expect(matchCity('MILANO')?.id).toBe('milan')
+      expect(searchCities('PARI').map((city) => city.id)).toContain('paris')
+    } finally {
+      turkish.mockRestore()
+    }
   })
 
   it('gives Bemmel, custom places and old cards the neutral stamps and the V4 mark, with no city text on it', () => {
@@ -312,8 +374,8 @@ describe('bundled city stamps and the V4 fallback', () => {
     }
     expect(STOCK).toBe('#FAFAF8')
     expect(contrast(BACK_TEXT, STOCK)).toBeGreaterThan(12)
-    for (const id of Object.keys(STAMP_ART.palettes) as PaletteId[]) {
-      const palette = STAMP_ART.palettes[id]
+    for (const id of Object.keys(STAMP_INDEX.palettes) as PaletteId[]) {
+      const palette = STAMP_INDEX.palettes[id]
       expect(contrast(palette.ink, STOCK), `${id} ink`).toBeGreaterThanOrEqual(7)
       expect(contrast(palette.accent, STOCK), `${id} accent`).toBeGreaterThanOrEqual(4.5)
     }
@@ -322,6 +384,16 @@ describe('bundled city stamps and the V4 fallback', () => {
   it('reads the handle from the front sender line', () => {
     expect(senderHandle([{ kind: 'brand', text: 'remanence' }, { kind: 'sender', text: 'From @anna.k' }])).toBe('@anna.k')
     expect(senderHandle([{ kind: 'brand', text: 'remanence' }])).toBeNull()
+  })
+
+  it('prefers an explicit @handle over the line\'s first word', () => {
+    const read = (text: string) => senderHandle([{ kind: 'sender', text }])
+    expect(read('От @anna')).toBe('@anna')
+    expect(read('from @anna')).toBe('@anna')
+    expect(read('Від\u00A0@anna')).toBe('@anna')
+    expect(read('@anna')).toBe('@anna')
+    // An @ inside a word is not a handle token.
+    expect(read('From anna@example')).toBe('@anna')
   })
 
   it('reads the sealed sender line, whose normalized handle has no @', () => {

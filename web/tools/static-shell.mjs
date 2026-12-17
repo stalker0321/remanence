@@ -138,6 +138,22 @@ export function shellArtifacts(base, files) {
   return { manifest, worker: `(${program})(${JSON.stringify(manifest)});\n` }
 }
 
+/**
+ * The emitted files the worker precaches: every JS chunk (dynamic imports
+ * included) and the static assets of a shell MIME type. Anything else stays
+ * out of the install: the 1.3 MB postcard stamp art (`postcardStampArt-*.json`)
+ * is fetched online when a city's back is first shown, so a first visit never
+ * downloads and hashes it.
+ */
+export function shellBundleFiles(bundle) {
+  const files = new Map()
+  for (const output of Object.values(bundle)) {
+    if (output.type === 'chunk') files.set(output.fileName, output.code)
+    else if (types[extname(output.fileName)]) files.set(output.fileName, output.source)
+  }
+  return files
+}
+
 export function staticShell() {
   let config
   return {
@@ -149,13 +165,9 @@ export function staticShell() {
       order: 'post',
       async handler(_options, bundle) {
         const base = shellBase(config.base)
-        const files = new Map()
         // Consume every emitted JS chunk, including dynamic imports and their
         // shared dependencies. Static assets come from the emitted graph.
-        for (const output of Object.values(bundle)) {
-          if (output.type === 'chunk') files.set(output.fileName, output.code)
-          else if (types[extname(output.fileName)]) files.set(output.fileName, output.source)
-        }
+        const files = shellBundleFiles(bundle)
         for (const name of publicShell) files.set(name, await readFile(join(config.publicDir, name)))
         // Vite public font URLs remain external to the module graph. Resolve
         // only the exact font references emitted in the built CSS.

@@ -6,7 +6,7 @@ import { paintScene, type PaintImage } from './paint'
 import type { HeldSheet } from './memory'
 import type { Scene } from './prepare'
 import { PhotoViewer } from './PhotoViewer'
-import { CardBack, LetterMark, swipeFlip, type BackCopy } from './CardBack'
+import { CardBack, LetterMark, useSwipeFlip, type BackCopy } from './CardBack'
 import type { Lang } from './postcardStamps'
 import { VoiceBand } from './VoiceBand'
 import { VideoSquare } from './VideoSquare'
@@ -68,6 +68,8 @@ export function CollageStage({
   // Every card has a back, with or without a letter.
   const [turnedOwner, setTurnedOwner] = useState<HeldSheet | null>(null)
   const turned = turnedOwner === held
+  const continued = held.letter !== null && !turned
+  const swipe = useSwipeFlip(() => setTurnedOwner(turned ? null : held))
   const backCopy: BackCopy = {
     title: t('letterTitle'),
     from: t('backFrom'),
@@ -239,7 +241,7 @@ export function CollageStage({
       <div className="stage-main" inert={viewerOpen}>
         <div className="stage-viewport">
           <div className="sheet card-sides" data-turned={turned ? 'true' : undefined}
-            {...swipeFlip(() => setTurnedOwner(turned ? null : held))}>
+            {...swipe}>
             <div className="sheet-front" inert={turned}>
             <canvas ref={canvas} width={held.scene.canvasWidth} height={held.scene.canvasHeight} />
             {held.scene.photos.map((item, index) => (
@@ -273,8 +275,9 @@ export function CollageStage({
         <div className="stage-chrome">
           <p className="status" role="status" aria-live="polite">{status}</p>
           <div className="actions">
-            <button type="button" className="quiet card-flip" aria-pressed={turned} data-testid="card-flip"
-              onClick={() => setTurnedOwner(turned ? null : held)}><Icon name="flip" /><span>{t('backFlip')}</span></button>
+            {/* A front that shows only the start of the letter says the rest is on the back, like the creator and Android. */}
+            <button type="button" className={`quiet card-flip${continued ? ' continued' : ''}`} aria-pressed={turned} data-testid="card-flip"
+              onClick={() => setTurnedOwner(turned ? null : held)}><Icon name="flip" /><span>{t(continued ? 'backFlipContinued' : 'backFlip')}</span></button>
             <button type="button" className="icon-action" aria-label={t('exportComposition')} title={t('exportComposition')}
               disabled={paintState !== 'ready' || exporting} onClick={() => { void exportSheet() }}><Icon name="download" /></button>
             {held.letter !== null || held.sound !== null || held.film !== null ? (

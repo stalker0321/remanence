@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { runInNewContext } from 'node:vm'
 import { webcrypto } from 'node:crypto'
-import { shellArtifacts, shellBase } from '../tools/static-shell.mjs'
+import { shellArtifacts, shellBase, shellBundleFiles } from '../tools/static-shell.mjs'
 
 const files = () => new Map([['index.html', '<p>public</p>'], ['assets/lazy.js', 'export default 1']])
 function rig(base = '/', options = {}) {
@@ -55,6 +55,15 @@ function rig(base = '/', options = {}) {
 }
 
 describe('static shell safety', () => {
+  it('precaches chunks and shell assets but leaves the postcard stamp art to an online fetch', () => {
+    const files = shellBundleFiles({
+      'assets/index-a.js': { type: 'chunk', fileName: 'assets/index-a.js', code: 'x' },
+      'assets/CardBack-b.js': { type: 'chunk', fileName: 'assets/CardBack-b.js', code: 'y' },
+      'assets/index-c.css': { type: 'asset', fileName: 'assets/index-c.css', source: 'z' },
+      'assets/postcardStampArt-d.json': { type: 'asset', fileName: 'assets/postcardStampArt-d.json', source: '{}' },
+    })
+    expect([...files.keys()].sort()).toEqual(['assets/CardBack-b.js', 'assets/index-a.js', 'assets/index-c.css'])
+  })
   it('versions bytes and the static base deterministically, regardless of map order', () => {
     expect(shellArtifacts('/', files())).toEqual(shellArtifacts('/', new Map([...files()].reverse())))
     const changed = files()

@@ -30,6 +30,14 @@ describe('fitFront (Android LetterSplitTest.fitFront mirrors these cases)', () =
     expect(fitFront('Мы шли, шли и шли по берегу без конца', room(12))).toEqual({ front: 'Мы шли, шли…', truncated: true })
   })
 
+  it('never cuts after the last word of the text', () => {
+    const typed = 'Пишу тебе это письмо.'
+    expect(fitFront(typed, (front) => front !== typed && [...front].length <= 30)).toEqual({ front: 'Пишу тебе это…', truncated: true })
+    expect(fitFront('aaa bbb ccc.', (front) => front.endsWith('…'))).toBeNull()
+    // With more text in a later paragraph the first one's last word is a real cut.
+    expect(fitFront('aaa bbb ccc.\nddd', (front) => front.endsWith('…'))).toEqual({ front: 'aaa bbb ccc.…', truncated: true })
+  })
+
   it('has nothing to fit for an empty text', () => {
     expect(fitFront('   ', room(10))).toBeNull()
   })

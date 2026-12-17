@@ -355,6 +355,7 @@
   "createLetterHint": "початок буде на листівці, весь текст — на звороті",
   "letterMark": "продовження на звороті",
   "backFlip": "перевернути",
+  "backFlipContinued": "зворот",
   "backFrom": "від",
   "backSelf": "собі на згадку",
   "backStamp": "марка «{name}», {index} з {count}",

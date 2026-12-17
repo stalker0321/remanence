@@ -355,6 +355,7 @@
   "createLetterHint": "Create content step: hint under the text field once the text is long enough to go on the back of the card.",
   "letterMark": "Postcard viewer: the accessible name and tooltip of the note when its text continues on the back (a small arrow is drawn after the last word); tapping the note turns the card over.",
   "backFlip": "Postcard viewer and composer: quiet button beside the card (outside it) that turns the postcard over to its white back and back again. Verb, lowercase.",
+  "backFlipContinued": "Postcard viewer: the flip button beside the card (outside it) while the front shows only the start of a letter whose rest is on the back; styled as a lilac pill. A noun naming the back of the postcard, lowercase. Tapping it turns the card over.",
   "backFrom": "White back of the postcard: small uppercase label before the sender handle, like the printed “From” line on a real postcard. One short word.",
   "backSelf": "White back of a postcard the sender sent to themselves: replaces the “From @handle” line. A short, warm keepsake phrase, lowercase.",
   "backStamp": "Screen-reader label of the postage stamp on the back of the postcard. {name} is the stamp picture (e.g. Colosseum), {index} and {count} its number in the set.",

@@ -1,14 +1,22 @@
-import art from './postcardStampArt.json'
+import { useEffect, useSyncExternalStore } from 'react'
+import artUrl from './postcardStampArt.json?url'
+import index from './postcardStampIndex.json'
 import { SENDER_PREFIX } from './model'
 import { postmarkDate, STAMP_VARIANTS, type PostcardBackStamp } from './postcardBackStamp'
 
 /**
- * The bundled postage: the curated cities with three colour stamps and a
- * landmark engraving each (the study's eight and the European issues), and
- * four neutral stamps and the Remanence mark for every other place. Drawn
- * once (tools/postcard-stamps/generate.mjs) and shipped byte-for-byte to
- * Android as `assets/postcard/stamp_art.json`; the Android `PostcardStamps`
- * reads the same file and keeps these rules.
+ * The bundled postage: 129 curated cities (the study's eight, the European
+ * sheets and the world sheets) with three or four colour stamps and a
+ * landmark engraving each, and four neutral stamps and the Remanence mark for
+ * every other place. Drawn once (tools/postcard-stamps/generate.mjs) and
+ * shipped byte-for-byte to Android as `assets/postcard/stamp_art.json`; the
+ * Android `PostcardStamps` reads the same file and keeps these rules.
+ *
+ * The web bundle carries only `postcardStampIndex.json` (web/tools/stamp-index.mjs:
+ * every name and spelling, the neutral prints, frame, postmark and mark, no
+ * city drawing), so search, matching and labels stay synchronous. The 1.3 MB
+ * drawing is a hashed asset outside the offline shell, fetched once when a
+ * city's back is first shown and kept in memory (`useStampArt`).
  */
 
 export type InkRole = 'ink' | 'accent' | 'sky' | 'dusk' | 'sun' | 'brick' | 'sand' | 'white'
@@ -25,9 +33,13 @@ export interface ArtLayer {
   t?: number[]
 }
 
-export interface StampArt {
+/** A print's name; its drawing lives in the full art. */
+export interface StampInfo {
   motif: string
   names: Record<Lang, string>
+}
+
+export interface StampArt extends StampInfo {
   layers: ArtLayer[]
 }
 
@@ -37,6 +49,7 @@ export interface Plate {
   layers: ArtLayer[]
 }
 
+/** A curated city as the index knows it: names, spellings, postage, no drawing. */
 export interface StampCity {
   id: string
   names: Record<Lang, string>
@@ -44,11 +57,18 @@ export interface StampCity {
   latin: string
   nation: string
   value: string
+  /** The full art has a landmark plate for it. */
+  engraved: boolean
+  stamps: StampInfo[]
+}
+
+/** A city in the full art (`postcardStampArt.json`). */
+export interface ArtCity extends Omit<StampCity, 'engraved' | 'stamps'> {
   engraving?: Plate
   stamps: StampArt[]
 }
 
-interface Registry {
+interface Shared {
   version: number
   stock: string
   text: string
@@ -56,25 +76,83 @@ interface Registry {
   frame: { width: number; height: number; window: number[]; edge: string; screen: string }
   postmark: { width: number; height: number; waves: string }
   mark: Plate
-  cities: StampCity[]
   neutral: StampArt[]
 }
 
-export const STAMP_ART = art as unknown as Registry
+/** The whole registry, Android's `stamp_art.json`. */
+export interface Registry extends Shared {
+  cities: ArtCity[]
+}
+
+export interface StampIndex extends Shared {
+  cities: StampCity[]
+}
+
+export const STAMP_INDEX = index as unknown as StampIndex
 /** Crisp matte white cardstock; never the front's colour, never parchment. */
-export const STOCK = STAMP_ART.stock
+export const STOCK = STAMP_INDEX.stock
 /** Body ink on the stock: 12.5:1, legible whatever the front looks like. */
-export const BACK_TEXT = STAMP_ART.text
-export const CITIES: readonly StampCity[] = STAMP_ART.cities
-export const NEUTRAL_STAMPS: readonly StampArt[] = STAMP_ART.neutral
+export const BACK_TEXT = STAMP_INDEX.text
+export const CITIES: readonly StampCity[] = STAMP_INDEX.cities
+export const NEUTRAL_STAMPS: readonly StampArt[] = STAMP_INDEX.neutral
+
+let loadedArt: Registry | null = null
+let pendingArt: Promise<Registry> | null = null
+const artListeners = new Set<() => void>()
+
+/** The full art once it has arrived, else null. */
+export function stampArt(): Registry | null {
+  return loadedArt
+}
+
+/** Hands over the full art (the fetch below, or a test reading the file). */
+export function installStampArt(art: unknown): Registry {
+  loadedArt = art as Registry
+  for (const listener of [...artListeners]) listener()
+  return loadedArt
+}
+
+/** Fetches the full art once; a failed fetch (offline) is tried again on the next call. */
+export function loadStampArt(): Promise<Registry> {
+  if (loadedArt !== null) return Promise.resolve(loadedArt)
+  pendingArt ??= fetch(artUrl, { credentials: 'omit' })
+    .then((response) => {
+      if (!response.ok) throw new Error(`stamp art ${response.status}`)
+      return response.json() as Promise<unknown>
+    })
+    .then((art) => installStampArt(art))
+    .catch((error: unknown) => {
+      pendingArt = null
+      throw error
+    })
+  return pendingArt
+}
+
+function subscribeArt(listener: () => void): () => void {
+  artListeners.add(listener)
+  return () => { artListeners.delete(listener) }
+}
+
+/**
+ * The full art for a component, null until it arrives; asks for it only when
+ * [wanted] (a curated city is on the back). Re-renders when it arrives.
+ */
+export function useStampArt(wanted = true): Registry | null {
+  const art = useSyncExternalStore(subscribeArt, stampArt, stampArt)
+  useEffect(() => {
+    if (wanted && art === null) loadStampArt().catch(() => {})
+  }, [wanted, art])
+  return art
+}
 
 export function cityById(id: string | null | undefined): StampCity | null {
   if (!id) return null
   return CITIES.find((city) => city.id === id) ?? null
 }
 
-function fold(value: string): string {
-  return value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase().trim()
+/** Locale-independent: a Turkish browser must still read ISTANBUL as istanbul, not ıstanbul. */
+export function fold(value: string): string {
+  return value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim()
 }
 
 /** A typed place that names a curated city (any language, a few spellings), or null. */
@@ -98,7 +176,7 @@ export function searchCities(query: string): StampCity[] {
 }
 
 /** The stamps a back can cycle through: the city's own, or the neutral prints. */
-export function stampsFor(stamp: PostcardBackStamp | null | undefined): readonly StampArt[] {
+export function stampsFor(stamp: PostcardBackStamp | null | undefined): readonly StampInfo[] {
   return cityById(stamp?.cityId)?.stamps ?? NEUTRAL_STAMPS
 }
 
@@ -111,11 +189,15 @@ export function nextVariant(stamp: PostcardBackStamp | null | undefined): number
 /** What the back prints, resolved once for both layouts. */
 export interface BackFace {
   city: StampCity | null
-  art: StampArt
+  art: StampInfo
+  /** The print's drawing; null while a city's art is still on its way. */
+  layers: readonly ArtLayer[] | null
   variant: number
   count: number
-  /** The landmark plate for top cities; null draws the large quiet Remanence mark (V4). */
+  /** The landmark plate for top cities; null draws the large quiet Remanence mark (V4), or nothing while it loads. */
   engraving: Plate | null
+  /** A curated city whose plate is coming: the back keeps its place blank rather than flash the mark. */
+  plateLoading: boolean
   /** "Rome" / "Дача у озера" in the reader's language, or null. */
   place: string | null
   /** dd.mm.yyyy, or '' when no date was chosen. */
@@ -129,11 +211,14 @@ export interface BackFace {
   stampLine: string
 }
 
-export function backFace(stamp: PostcardBackStamp | null | undefined, lang: Lang): BackFace {
+/** [art] is the full drawing (`stampArt()`), null while it loads: names and labels never wait for it. */
+export function backFace(stamp: PostcardBackStamp | null | undefined, lang: Lang, art: Registry | null = loadedArt): BackFace {
   const city = cityById(stamp?.cityId)
-  const stamps = city?.stamps ?? NEUTRAL_STAMPS
+  const stamps: readonly StampInfo[] = city?.stamps ?? NEUTRAL_STAMPS
   const variant = Math.min(stamp?.variant ?? 0, STAMP_VARIANTS - 1) % stamps.length
-  const art = stamps[variant]!
+  const info = stamps[variant]!
+  const drawn = city === null ? null : art?.cities.find((entry) => entry.id === city.id) ?? null
+  const layers = city === null ? NEUTRAL_STAMPS[variant]!.layers : drawn?.stamps[variant]?.layers ?? null
   const custom = stamp?.place ?? null
   // A slug from a newer registry still names the place, set in title case.
   const unknownSlug = city === null && stamp?.cityId ? titleSlug(stamp.cityId) : null
@@ -142,17 +227,19 @@ export function backFace(stamp: PostcardBackStamp | null | undefined, lang: Lang
   const inscription = city && custom === null ? city.latin : place !== null ? place.toLocaleUpperCase(lang) : 'REMANENCE'
   return {
     city,
-    art,
+    art: { motif: info.motif, names: info.names },
+    layers,
     variant,
     count: stamps.length,
-    engraving: city?.engraving ?? null,
+    engraving: drawn?.engraving ?? null,
+    plateLoading: city !== null && city.engraved && drawn === null,
     place,
     date,
     inscription,
     nation: city?.nation ?? '',
     stampTitle: city ? city.latin : 'REMANENCE',
     stampValue: city ? city.value : (stamp?.dateIso?.slice(0, 4) ?? ''),
-    stampLine: city ? `${city.nation} · ${art.motif}` : art.motif,
+    stampLine: city ? `${city.nation} · ${info.motif}` : info.motif,
   }
 }
 
@@ -199,7 +286,7 @@ export function paletteFor(colors: readonly number[]): PaletteId {
 }
 
 export function paletteOf(id: PaletteId): Palette {
-  return STAMP_ART.palettes[id]
+  return STAMP_INDEX.palettes[id]
 }
 
 /** A role name or a literal colour from the drawing, in this palette. */
@@ -211,11 +298,15 @@ export function inkOf(palette: Palette, value: string | undefined): string {
 /**
  * The front's sender line → "@anna". Sealed lines read `From anna` (the
  * normalized handle has no `@`); older or hand-made lines may already carry
- * one. Android `PostcardStamps.senderHandle` is the same rule.
+ * one ("from @anna", "От @anna"), and then that `@handle` wins over the line's
+ * first word. Android `PostcardStamps.senderHandle` is the same rule.
  */
 export function senderHandle(marks: ReadonlyArray<{ kind: string; text: string }>): string | null {
   const sender = marks.find((mark) => mark.kind === 'sender')
   if (!sender) return null
+  // An `@handle` token: the `@` opens the line or follows white space.
+  const at = /(?:^|[\s\p{Z}])@([\p{L}\p{N}._-]+)/u.exec(sender.text)
+  if (at) return `@${at[1]}`
   const rest = sender.text.startsWith(SENDER_PREFIX) ? sender.text.slice(SENDER_PREFIX.length) : sender.text
   const handle = /@?([\p{L}\p{N}._-]+)/u.exec(rest.trim())
   return handle ? `@${handle[1]}` : null

@@ -355,6 +355,7 @@
   "createLetterHint": "начало будет на открытке, весь текст — на обороте",
   "letterMark": "продолжение на обороте",
   "backFlip": "перевернуть",
+  "backFlipContinued": "оборот",
   "backFrom": "от",
   "backSelf": "себе на память",
   "backStamp": "марка «{name}», {index} из {count}",

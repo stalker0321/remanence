@@ -355,6 +355,7 @@
   "createLetterHint": "the start goes on the postcard, the whole text on its back",
   "letterMark": "continued on the back",
   "backFlip": "turn over",
+  "backFlipContinued": "the back",
   "backFrom": "from",
   "backSelf": "to myself",
   "backStamp": "stamp “{name}”, {index} of {count}",

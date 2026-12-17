@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import dev.hryshyn.remanence.ui.collage.CollageTextMeasurer
@@ -107,10 +108,13 @@ internal fun CardSides(
         }
     }) {
         // The front stays composed (hidden past halfway) so "save picture" still captures it.
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (angle <= 90f) 1f else 0f }) { front() }
+        // Only the side the card is turned to is in the semantics tree, for the whole turn.
+        Box(Modifier.fillMaxSize().then(if (turned) Modifier.clearAndSetSemantics {} else Modifier)
+            .graphicsLayer { alpha = if (angle <= 90f) 1f else 0f }) { front() }
         if (angle > 90f) {
             // Taps on the back never reach the hidden front's photos.
-            Box(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }.pointerInput(Unit) { detectTapGestures { } }) { back() }
+            Box(Modifier.fillMaxSize().then(if (!turned) Modifier.clearAndSetSemantics {} else Modifier)
+                .graphicsLayer { rotationY = 180f }.pointerInput(Unit) { detectTapGestures { } }) { back() }
         }
     }
 }

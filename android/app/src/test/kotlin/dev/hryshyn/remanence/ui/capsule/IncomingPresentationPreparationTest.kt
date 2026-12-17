@@ -120,6 +120,9 @@ class IncomingPresentationPreparationTest {
     private lateinit var roots: AccountScopedFileRoots
     private lateinit var fixture: Fixture
 
+    /** The fixture's sender; a self-addressed capsule rebuilds it as [OWNER]. */
+    private var sender: UserId = SENDER
+
     @Before
     fun setUp() {
         TinkPrimitives.ensureRegistered()
@@ -164,6 +167,29 @@ class IncomingPresentationPreparationTest {
             closed = true
         }
         assertTrue(closed)
+    }
+
+    @Test
+    fun capsuleFromSomeoneElseIsNotSelfAddressed() = runBlocking {
+        requireType<IncomingPresentationPreparationResult.Prepared>(
+            preparation().prepare(OWNER, CAPSULE),
+        ).presentation.use { prepared ->
+            assertFalse(IncomingPresentationContentSource(prepared).selfAddressed(CAPSULE.toRestString()))
+        }
+    }
+
+    @Test
+    fun capsuleSentToOneselfIsSelfAddressedForTheBack() = runBlocking {
+        database.clearAllTables()
+        check(filesDir.deleteRecursively() && filesDir.mkdirs())
+        sender = OWNER
+        fixture = buildFixture()
+        installFixture(fixture)
+        requireType<IncomingPresentationPreparationResult.Prepared>(
+            preparation().prepare(OWNER, CAPSULE),
+        ).presentation.use { prepared ->
+            assertTrue(IncomingPresentationContentSource(prepared).selfAddressed(CAPSULE.toRestString()))
+        }
     }
 
     @Test
@@ -828,7 +854,7 @@ class IncomingPresentationPreparationTest {
                 IncomingCapsuleEntity(
                     capsuleId = CAPSULE.toRestString(),
                     ownerUserId = OWNER.toRestString(),
-                    senderUserId = SENDER.toRestString(),
+                    senderUserId = sender.toRestString(),
                     recipientUserId = OWNER.toRestString(),
                     senderSigningKeyBundleId = SENDER_BUNDLE.toRestString(),
                     recipientEncryptionKeyBundleId = RECIPIENT_BUNDLE.toRestString(),
@@ -901,7 +927,7 @@ class IncomingPresentationPreparationTest {
             routingContext = RecognitionManifestCodec.RoutingContext(
                 CAPSULE,
                 RECOGNITION_BLOB,
-                SENDER,
+                sender,
                 OWNER,
             ),
             senderHandleSnapshot = recognition.senderHandleSnapshot,
@@ -916,7 +942,7 @@ class IncomingPresentationPreparationTest {
                 routingContext = RecognitionManifestCodec.RoutingContext(
                     CAPSULE,
                     blobId,
-                    SENDER,
+                    sender,
                     OWNER,
                 ),
                 ordinal = ordinal,
@@ -928,7 +954,7 @@ class IncomingPresentationPreparationTest {
             routingContext = RecognitionManifestCodec.RoutingContext(
                 CAPSULE,
                 CONTENT_BLOB,
-                SENDER,
+                sender,
                 OWNER,
             ),
             photos = photoIds.mapIndexed { ordinal, blobId ->
@@ -945,7 +971,7 @@ class IncomingPresentationPreparationTest {
         val statement = PublishStatementBuilder.build(
             PublishStatementInput(
                 capsuleId = CAPSULE,
-                senderUserId = SENDER,
+                senderUserId = sender,
                 recipientUserId = OWNER,
                 senderKeyBundleId = SENDER_BUNDLE,
                 recipientKeyBundleId = RECIPIENT_BUNDLE,
@@ -963,7 +989,7 @@ class IncomingPresentationPreparationTest {
         val envelopePlaintext = RecipientEnvelopePlaintext.newBuilder()
             .setProtocolVersion(ProtocolV1Limits.PROTOCOL_VERSION)
             .setCapsuleId(CAPSULE.toProtoBytes())
-            .setSenderUserId(SENDER.toProtoBytes())
+            .setSenderUserId(sender.toProtoBytes())
             .setRecipientUserId(OWNER.toProtoBytes())
             .setSenderKeyBundleId(SENDER_BUNDLE.toProtoBytes())
             .setRecipientKeyBundleId(RECIPIENT_BUNDLE.toProtoBytes())
@@ -980,7 +1006,7 @@ class IncomingPresentationPreparationTest {
             .toByteArray()
         val envelopeCiphertext = RecipientEnvelopeCryptor().seal(
             TinkProtoKeysetFormat.parseKeysetWithoutSecret(recipientIdentity.encryptionPublicKeyset),
-            RecipientEnvelopeContextInput(CAPSULE, SENDER, OWNER, RECIPIENT_BUNDLE),
+            RecipientEnvelopeContextInput(CAPSULE, sender, OWNER, RECIPIENT_BUNDLE),
             envelopePlaintext,
         )
         envelopePlaintext.fill(0)
@@ -990,7 +1016,7 @@ class IncomingPresentationPreparationTest {
             sealer = AesGcmSealer(),
             recognition = recognition,
             senderVerification = SenderIndexBundleSenderVerification.fromTrusted(
-                SENDER,
+                sender,
                 SENDER_BUNDLE,
                 TinkProtoKeysetFormat.parseKeysetWithoutSecret(senderIdentity.signingPublicKeyset),
             ),

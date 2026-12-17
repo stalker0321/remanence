@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.draw.drawWithContent
@@ -139,6 +138,9 @@ internal fun CollageChoiceHost(
     val currentOnPrepared by rememberUpdatedState(onPrepared)
     val preparationInputs = CollagePreparationInputs(input, sources, note, track, cropSource, artwork, artworkBitmap, voice)
     val host = remember(session) { Any() }
+    // Held here, not in the canvas parcel: the parcel leaves composition for Crop,
+    // and coming back must not replay a [showBack] that was already honoured.
+    var handledShowBack by remember { mutableIntStateOf(showBack) }
     DisposableEffect(session, preparationInputs, measurer) {
         session.attachHost(host)
         onDispose { session.detachHost(host) }
@@ -163,15 +165,17 @@ internal fun CollageChoiceHost(
             }
             val sizes = decoded.mapValues { CollageRenderer.SourcePhoto(it.value.width, it.value.height) }
             val cover = artworkBitmap?.let { CollageRenderer.SourcePhoto(it.width, it.height) }
+            val rejections = LinkedHashMap<String, Int>()
             val drawable = candidates.filter { candidate ->
                 kotlinx.coroutines.yield()
                 // Each layout carries its own front: the note, or as much of the text as its region holds.
                 val result = CollageRenderer.prepare(candidate.expression, frontOf(candidate, noteArg), track, sizes, measurer, artwork = cover, voice = voice)
                 if (result is CollageRenderer.SceneResult.Rejected) {
-                    Log.i("CollagePreparation", "renderer=${result.reason}")
+                    rejections[result.reason] = (rejections[result.reason] ?: 0) + 1
                 }
                 result is CollageRenderer.SceneResult.Ready
             }
+            if (rejections.isNotEmpty()) Log.d("CollagePreparation", "renderer rejections=$rejections")
             Log.i("CollagePreparation", "built=${candidates.size} drawable=${drawable.size} decoded=${decoded.size}")
             ensureActive()
             if (!session.isCurrentHost(host) || !session.isCurrentPreparation(generation)) return@LaunchedEffect
@@ -237,7 +241,7 @@ internal fun CollageChoiceHost(
                     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         val ratio = CollageRenderer.CANVAS_WIDTH.toFloat() / CollageRenderer.CANVAS_HEIGHT
                         // The letter: the text's own, or the whole text when this layout prints only its start.
-                        val cut = displayed != null && frontOf(displayed, noteArg) != noteArg
+                        val cut = frontOf(displayed, noteArg) != noteArg
                         val back = (letter ?: wholeText.takeIf { cut })?.takeIf { it.isNotBlank() && result.scene.note != null }
                         // Every card has a white back; the flip is chrome under the card, never on it.
                         val chrome = backChrome || back != null
@@ -276,14 +280,17 @@ internal fun CollageChoiceHost(
                         } else {
                             // Another layout, another crop or style is another front: it is shown first.
                             var turned by remember(renderedBuild, renderedIndex, displayed) { mutableStateOf(false) }
-                            LaunchedEffect(showBack) { if (showBack > 0) turned = true }
+                            LaunchedEffect(showBack) {
+                                if (showBack > handledShowBack) turned = true
+                                handledShowBack = showBack
+                            }
                             // Back on the white back turns the preview to its front first.
-                            dev.hryshyn.remanence.ui.capsule.LetterBackHandler(turned = turned && backChrome, onTurnBack = { turned = false })
+                            dev.hryshyn.remanence.ui.capsule.LetterBackHandler(turned = turned && chrome, onTurnBack = { turned = false })
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 CardSides(turned, Modifier.size(width, width / ratio), front = {
                                     front()
                                     // The arrow is part of the front and turns with it.
-                                    if (back != null) Box(Modifier.fillMaxSize().then(if (turned) Modifier.clearAndSetSemantics {} else Modifier)) {
+                                    if (back != null) Box(Modifier.fillMaxSize()) {
                                         LetterMark(result.scene, measurer, onTurn = { turned = true })
                                     }
                                 }, back = {

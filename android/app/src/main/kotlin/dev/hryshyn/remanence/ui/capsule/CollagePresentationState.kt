@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -366,15 +365,16 @@ internal fun CollagePresentationHost(
                         },
                         photoActionLabel = photoLabel,
                     )
-                    // Cues, the letter's arrow and the video square belong to the front: they turn with it,
-                    // and leave the semantics tree while the back is up.
-                    Box(Modifier.fillMaxSize().then(if (turned) Modifier.clearAndSetSemantics {} else Modifier)) {
+                    // Cues, the letter's arrow and the video square belong to the front: they turn with it.
+                    Box(Modifier.fillMaxSize()) {
                         CapsuleMusicCue(result.scene, images)
                         if (letter != null) LetterMark(result.scene, measurer, onTurn = { turned = true })
                         if (voicePlayer != null) VoiceBand(result.scene, voicePlayer)
                         val film = status.film
                         if (video != null && film != null && posterSide != null) {
-                            VideoSquare(result.scene, video, posterSide, rememberVideoPlayer(film, cardSound))
+                            val videoPlayer = rememberVideoPlayer(film, cardSound)
+                            LaunchedEffect(videoPlayer, turned) { videoPlayer.setHidden(turned) }
+                            VideoSquare(result.scene, video, posterSide, videoPlayer)
                         }
                     }
                     }, back = {

@@ -42,6 +42,11 @@ internal class IncomingPresentationContentSource(
         return prepared.backStamp()
     }
 
+    override suspend fun selfAddressed(capsuleId: String): Boolean {
+        require(capsuleId == prepared.capsuleId.toRestString()) { "capsule binding mismatch" }
+        return prepared.selfAddressed
+    }
+
     override suspend fun voice(capsuleId: String): dev.hryshyn.remanence.core.crypto.ManifestVoice? {
         require(capsuleId == prepared.capsuleId.toRestString()) { "capsule binding mismatch" }
         return prepared.voice()

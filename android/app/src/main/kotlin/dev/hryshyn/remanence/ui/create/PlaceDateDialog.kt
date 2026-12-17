@@ -1,6 +1,8 @@
 package dev.hryshyn.remanence.ui.create
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.widthIn
@@ -105,6 +107,7 @@ internal fun PlaceDateDialog(
     Dialog(onDismissRequest = onCancel) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(HoldColors.Paper)
+                .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 20.dp).testTag("place_date_dialog"),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -151,7 +154,7 @@ internal fun PlaceDateDialog(
                 }
                 Text(stringResource(R.string.place_date_date), style = MaterialTheme.typography.bodySmall,
                     color = HoldColors.Ink, modifier = Modifier.padding(top = 8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = dateIso == today, onClick = { dateIso = today },
                         label = { Text(stringResource(R.string.place_date_today)) }, modifier = Modifier.testTag("place_date_today"))
                     FilterChip(selected = dateIso != today, onClick = { picking = true },

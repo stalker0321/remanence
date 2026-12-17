@@ -89,8 +89,8 @@ internal object ContentGlyph {
     const val TURN = "M3 11V6q0-2 2-2h14q2 0 2 2v12q0 2-2 2h-4m-1-8H6q-3 0-3 3t3 3h5m-4-4 4 4-4 4"
 }
 
-private val pathCache = HashMap<String, androidx.compose.ui.graphics.Path>()
-private fun svg(d: String) = pathCache.getOrPut(d) { PathParser().parsePathString(d).toPath() }
+private val pathCache = java.util.concurrent.ConcurrentHashMap<String, androidx.compose.ui.graphics.Path>()
+private fun svg(d: String): androidx.compose.ui.graphics.Path = pathCache.computeIfAbsent(d) { PathParser().parsePathString(d).toPath() }
 
 /** One of Astra's 24-unit line glyphs. */
 @Composable

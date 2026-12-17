@@ -729,7 +729,7 @@ private fun ContentStepContent(
                 onClick = { onOpenSheet(ContentSheetKind.SOUND) }, enabled = !preparing) {
                 Row(Modifier.fillMaxWidth().heightIn(min = ContentCardMinHeight).padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    SoundSummary(activeSound, songDraft, voiceDraft, artwork, module = true, modifier = Modifier.weight(1f))
+                    SoundSummary(activeSound, songDraft, voiceDraft, artwork, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(12.dp))
                     Chevron()
                 }
@@ -773,14 +773,13 @@ private fun SoundSummary(
     song: dev.hryshyn.remanence.core.data.network.MusicTrackHit?,
     voice: RecordedVoice?,
     artwork: androidx.compose.ui.graphics.ImageBitmap?,
-    module: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         val songOn = active == CreateViewModel.SoundKind.SONG && song != null
         val voiceOn = active == CreateViewModel.SoundKind.VOICE && voice != null
         when {
-            songOn -> TiltedCover(Modifier.size(if (module) 64.dp else 64.dp)) {
+            songOn -> TiltedCover {
                 if (artwork != null) androidx.compose.foundation.Image(artwork, null, Modifier.fillMaxSize(),
                     contentScale = androidx.compose.ui.layout.ContentScale.Crop)
                 else Glyph(ContentGlyph.MUSIC, size = 26.dp, color = HoldColors.Accent)
@@ -791,9 +790,9 @@ private fun SoundSummary(
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             val title = when {
-                songOn -> song!!.title
+                songOn -> song.title
                 voiceOn -> stringResource(R.string.content_sound_voice,
-                    dev.hryshyn.remanence.ui.collage.SongBand.voiceLength(voice!!.durationMs))
+                    dev.hryshyn.remanence.ui.collage.SongBand.voiceLength(voice.durationMs))
                 else -> stringResource(R.string.content_sound_title)
             }
             Text(title, style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -801,7 +800,7 @@ private fun SoundSummary(
             Spacer(Modifier.height(6.dp))
             when {
                 songOn -> {
-                    Text(song!!.artists.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
+                    Text(song.artists.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("create_sound_subtitle"))
                     Text(stringResource(R.string.content_song_service), style = MaterialTheme.typography.bodySmall,
                         color = HoldColors.Muted, modifier = Modifier.padding(top = 3.dp))
@@ -952,7 +951,7 @@ private fun ContentSheetHost(kind: ContentSheetKind, viewModel: CreateViewModel,
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 18.dp, bottom = 8.dp)
                 .testTag("create_sound_body")) {
                 if (voiceTab) {
-                    VoiceDraft(voiceDraft, onVoice = viewModel::setVoiceNote, songChosen = false, enabled = true)
+                    VoiceDraft(voiceDraft, onVoice = viewModel::setVoiceNote, songChosen = songDraft != null, enabled = true)
                 } else {
                     MusicPickerContent(
                         search = repository::search, vmSelection = songDraft, selectedArtwork = artwork,
@@ -1163,7 +1162,7 @@ private fun ContentAndCompositionFlow(
             CollageStepChooser(
                 viewModel,
                 modifier = if (step == CreateViewModel.Step.COMPOSE) Modifier.fillMaxSize() else Modifier.size(0.dp),
-                onSlotTap = { viewModel.openCrop(it); Unit },
+                onSlotTap = { viewModel.openCrop(it) },
                 // The back, its flip and the place belong to the chosen layout's style and review, not the layout browse.
                 backChrome = step == CreateViewModel.Step.COMPOSE && !staged && frozen != null,
                 contentWrapper = { canvas, nav ->

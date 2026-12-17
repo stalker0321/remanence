@@ -103,6 +103,8 @@ private class PreparedIncomingPresentationReady : IncomingPresentationPreparatio
 internal class PreparedIncomingPresentation internal constructor(
     val ownerUserId: UserId,
     val capsuleId: CapsuleId,
+    /** Sender and recipient are the same account: the back reads "to myself". */
+    val selfAddressed: Boolean,
     private val material: PreparedPresentationMaterial,
     private val admissionIdentity: CurrentRecipientEncryptionIdentity,
     private val openAdmission: suspend () -> Boolean,
@@ -514,6 +516,7 @@ internal class IncomingPresentationPreparation(
             val presentation = PreparedIncomingPresentation(
                 ownerUserId = ownerUserId,
                 capsuleId = capsuleId,
+                selfAddressed = senderUserId == ownerUserId,
                 material = accepted,
                 admissionIdentity = presentationIdentity,
                 openAdmission = {

@@ -732,7 +732,7 @@ object CollageRenderer {
                 val type = SongBand.Face(musicType.family, musicType.size, musicType.weight, musicType.italic, musicType.line)
                 val words = SongBand.Words(snapshot.title, snapshot.artistDisplay)
                 val widths = runWidth(measurer)
-                val cover = verified && descriptor != null
+                val cover = verified
                 val band = SongBand.layout(regionRect, musicRegion.mode, type, words, widths, cover)
                     ?: (if (musicRegion.mode == "caption") SongBand.layout(regionRect, "plate", type, words, widths, cover) else null)
                     ?: return SceneResult.Rejected("music does not fit its sealed region")

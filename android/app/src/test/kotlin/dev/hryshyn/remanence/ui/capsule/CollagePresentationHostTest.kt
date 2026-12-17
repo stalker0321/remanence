@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import dev.hryshyn.remanence.ui.capsule.music.StreamingService
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.hryshyn.remanence.core.data.network.ArtworkFetchResult
 import dev.hryshyn.remanence.core.data.network.ArtworkFetcher
@@ -27,6 +28,7 @@ import dev.hryshyn.remanence.ui.collage.StyleRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,6 +52,12 @@ class CollagePresentationHostTest {
 
     @get:Rule
     val composeRule = createComposeRule()
+
+    @Before
+    fun preloadStampArt() {
+        // The back reads its stamps off the main thread; have them parsed before it is first shown.
+        PostcardStamps.art(ApplicationProvider.getApplicationContext<android.content.Context>().assets)
+    }
 
     private val contentIds = listOf("p0", "p1", "p2")
 
@@ -194,8 +202,10 @@ class CollagePresentationHostTest {
         composeRule.onNodeWithTag("capsule_letter_mark").performClick()
         composeRule.onNodeWithTag("capsule_letter_text").assertTextEquals(whole)
         composeRule.onNodeWithTag("capsule_letter_mark").assertDoesNotExist()
-        // The front stays composed under the back, so "save picture" still has it.
-        composeRule.onNodeWithTag("collage_canvas").assertExists()
+        // The front stays composed under the back, so "save picture" still has it,
+        // but TalkBack does not reach it there.
+        composeRule.onNodeWithTag("collage_canvas", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithTag("collage_canvas").assertDoesNotExist()
         // The flip lives in the chrome outside the card, never on its surface.
         composeRule.onNodeWithTag("capsule_flip").performClick()
         composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
@@ -245,7 +255,8 @@ class CollagePresentationHostTest {
         composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
         composeRule.onNodeWithTag("card_back_plate_remanence").assertExists()
         composeRule.onNodeWithTag("card_back_stamp").assertExists()
-        composeRule.onNodeWithTag("collage_canvas").assertExists()
+        composeRule.onNodeWithTag("collage_canvas", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithTag("collage_canvas").assertDoesNotExist()
         composeRule.runOnIdle { dispatcher!!.onBackPressed() }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()

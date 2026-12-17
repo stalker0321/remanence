@@ -2,6 +2,8 @@ package dev.hryshyn.remanence.ui.capsule
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,7 +62,8 @@ internal fun ActionSheet(
             } else {
                 Spacer(Modifier.size(8.dp))
             }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = rows)
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp), content = rows)
             Spacer(Modifier.size(4.dp))
         }
     }

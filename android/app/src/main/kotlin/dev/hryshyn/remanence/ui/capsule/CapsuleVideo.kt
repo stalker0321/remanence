@@ -103,6 +103,13 @@ interface VideoPlayer {
 
     fun pauseForBackground() {}
 
+    /**
+     * The square is out of sight (the card shows its back): nothing plays. A
+     * film that was sounding waits paused in place; the silent loop resumes
+     * when the square is back.
+     */
+    fun setHidden(hidden: Boolean) {}
+
     fun release()
 }
 
@@ -129,6 +136,7 @@ internal class MediaVideoPlayer(
 
     private var player: MediaPlayer? = null
     private var prepared = false
+    private var hidden = false
 
     override fun attach(surface: Surface?) {
         if (surface == null) {
@@ -159,7 +167,7 @@ internal class MediaVideoPlayer(
         }
         created.setOnPreparedListener {
             prepared = true
-            if (!still) it.start()
+            if (!still && !hidden) it.start()
         }
         created.setOnCompletionListener { quiet() }
         created.setOnErrorListener { _, _, _ ->
@@ -174,7 +182,7 @@ internal class MediaVideoPlayer(
 
     override fun press() {
         val current = player ?: return
-        if (!prepared) return
+        if (!prepared || hidden) return
         if (sounding) {
             runCatching {
                 if (current.isPlaying) current.pause()
@@ -233,10 +241,30 @@ internal class MediaVideoPlayer(
             if (still) {
                 if (current.isPlaying) current.pause()
                 current.seekTo(0)
-            } else if (!current.isPlaying) {
+            } else if (!hidden && !current.isPlaying) {
                 current.seekTo(0)
                 current.start()
             }
+        }
+    }
+
+    override fun setHidden(hidden: Boolean) {
+        if (this.hidden == hidden) return
+        this.hidden = hidden
+        val current = player ?: return
+        if (!prepared) return
+        if (hidden) {
+            runCatching {
+                if (current.isPlaying) current.pause()
+                if (sounding) elapsedMs = current.currentPosition
+            }
+            if (sounding) {
+                card.release(this)
+                sounding = false
+                paused = true
+            }
+        } else if (!paused && !still) {
+            runCatching { current.start() }
         }
     }
 

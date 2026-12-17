@@ -199,6 +199,63 @@ class CollageChoiceHostTest {
     }
 
     @Test
+    fun systemBackFromTheBackDuringLayoutBrowseTurnsToTheFrontFirst() {
+        val front = "Mum, we made it to the sea at last."
+        val session = CollageChoiceSession()
+        val input = input().copy(note = front)
+        val sources = sources()
+        val crops = cropSource()
+        val layouts: suspend (CollageTextMeasurer) -> List<CollageCandidate>? = { measurer ->
+            (CollageCandidateProvider(crops, measurer).candidates(input, front, null, null)
+                as? CollageProviderResult.Candidates)?.candidates
+        }
+        var left = 0
+        composeRule.setContent {
+            androidx.activity.compose.BackHandler { left++ }
+            CollageChoiceHost(session, input, sources, front, null, crops, candidateBuilder = layouts,
+                letter = "$front\n\nThe rest of it.", backChrome = false)
+        }
+        awaitCandidates(session)
+
+        composeRule.onNodeWithTag("capsule_letter_mark").performClick()
+        composeRule.onNodeWithTag("capsule_letter_back").assertExists()
+        composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
+        assertEquals(0, left)
+        composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        assertEquals(1, left)
+    }
+
+    @Test
+    fun onlyANewShowBackTurnsTheCardNotReturningFromCrop() {
+        val session = CollageChoiceSession()
+        val input = input()
+        val sources = sources()
+        val crops = cropSource()
+        var showBack by mutableStateOf(0)
+        var cropping by mutableStateOf(false)
+        composeRule.setContent {
+            CollageChoiceHost(session, input, sources, null, null, crops, backChrome = true, showBack = showBack,
+                contentWrapper = { canvas, _ -> if (!cropping) canvas() })
+        }
+        awaitCandidates(session)
+        composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
+
+        composeRule.runOnIdle { showBack = 1 }
+        composeRule.onNodeWithTag("capsule_card_back").assertExists()
+
+        composeRule.runOnIdle { cropping = true }
+        composeRule.onNodeWithTag("create_flip").assertDoesNotExist()
+        composeRule.runOnIdle { cropping = false }
+        composeRule.onNodeWithTag("create_flip").assertExists()
+        composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
+
+        composeRule.runOnIdle { showBack = 2 }
+        composeRule.onNodeWithTag("capsule_card_back").assertExists()
+    }
+
+    @Test
     fun explicitSelectionShowsSharedCanvas() {
         val session = CollageChoiceSession()
         val input = input()

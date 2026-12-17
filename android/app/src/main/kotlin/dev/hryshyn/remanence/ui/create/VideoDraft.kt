@@ -68,6 +68,7 @@ import dev.hryshyn.remanence.core.crypto.ManifestVideo
 import dev.hryshyn.remanence.ui.capsule.VoiceSound
 import dev.hryshyn.remanence.ui.collage.SongBand
 import dev.hryshyn.remanence.ui.hold.HoldColors
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -209,6 +210,8 @@ private fun VideoCamera(onVideo: (RecordedVideo) -> Unit, onFailure: (Int) -> Un
         scope.launch {
             try {
                 onVideo(recorder.finish())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: VideoSquareRecorder.VideoTooLarge) {
                 onFailure(R.string.video_too_large)
             } catch (_: VideoSquareRecorder.VideoTooShort) {
@@ -225,6 +228,8 @@ private fun VideoCamera(onVideo: (RecordedVideo) -> Unit, onFailure: (Int) -> Un
         try {
             recorder.open(owner, view.surfaceProvider, VideoSquareRecorder.rotationOf(context))
             ready = true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (_: Exception) {
             onFailure(R.string.video_failed)
         }
@@ -239,9 +244,12 @@ private fun VideoCamera(onVideo: (RecordedVideo) -> Unit, onFailure: (Int) -> Un
     DisposableEffect(Unit) { onDispose { recorder.close() } }
 
     Column(Modifier.fillMaxWidth().testTag("video_camera"), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth(.82f).aspectRatio(1f).clip(RoundedCornerShape(8.dp)).background(Color(0xFF1E2130))) {
-            AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
-            Canvas(Modifier.fillMaxSize()) { viewfinder(if (recording) RecordRed else Color.White) }
+        // The viewfinder takes what the controls leave: on a short or landscape screen it shrinks.
+        Box(Modifier.weight(1f, fill = false).fillMaxWidth(.82f), contentAlignment = Alignment.Center) {
+            Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(8.dp)).background(Color(0xFF1E2130))) {
+                AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
+                Canvas(Modifier.fillMaxSize()) { viewfinder(if (recording) RecordRed else Color.White) }
+            }
         }
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -706,19 +706,115 @@ button.google-button { gap:10px; min-height:44px; padding:0 14px; border:1px sol
 button.google-button:not(:disabled):not([aria-disabled="true"]):hover { background:#f7f8f8; border-color:#747775; }
 .google-button .google-g { width:20px; height:20px; flex:none; }
 
-/* First gift page: the recipient picker's column, steps like sign-up. */
-.gift-step { margin:0 0 .6rem; font-size:.8rem; color:var(--muted); }
-.gift-page .page-heading { margin-bottom:.4rem; }
-.gift-page .handle-form .primary { width:100%; }
-.gift-page .quiet { align-self:flex-start; }
-.gift-code-input,.gift-sms-input { font-family:StudyMono,ui-monospace,monospace; font-size:1.5rem !important; letter-spacing:.12em; text-transform:uppercase; }
-.gift-phone { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:.7rem; }
-.gift-phone select { width:100%; min-height:var(--touch); padding:.8rem; border:1px solid #33395140; border-radius:.5rem; background:var(--surface); }
-@media (max-width:700px) { .gift-phone { grid-template-columns:minmax(0,1fr); } }
-.gift-opening { display:grid; justify-items:start; gap:1rem; }
-.gift-spinner { width:1.6rem; height:1.6rem; border:2px solid var(--lilac); border-top-color:var(--lilac-deep); border-radius:50%; animation:gift-spin 900ms linear infinite; }
-@keyframes gift-spin { to { transform:rotate(360deg); } }
-@media (prefers-reduced-motion:reduce) { .gift-spinner { animation:none; } }
+/*
+ * First gift (/c, /claim, /gift): one paper postcard stays on the page while
+ * the steps change beside it, and settles as the person gets closer:
+ * -8deg (code), -5deg (sign-in, number), -3deg (text code), -2deg (opening).
+ * Phones stack the paper over the form; from 840px they sit side by side.
+ */
+.gift-claim { --gift-ease:cubic-bezier(.26,.65,.16,1); --gift-error:#983e37; --gift-field:#fdfcf8;
+  display:grid; gap:1.1rem; width:100%; max-width:426px; margin:0 auto; animation:gift-enter 290ms var(--gift-ease) both; }
+@keyframes gift-enter { from { opacity:0; transform:translateY(25px); } }
+.gift-claim-stage { display:grid; place-items:center; height:clamp(11rem,32vh,17rem); min-width:0; }
+.gift-claim-panel { display:flex; flex-direction:column; min-width:0; }
+@media (min-width:840px) {
+  .gift-claim { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:center; column-gap:clamp(2rem,5vw,5rem); max-width:1140px; min-height:min(34rem,68vh); }
+  .gift-claim-stage { height:min(31rem,64vh); }
+  .gift-claim-panel { max-width:426px; }
+}
+
+/* The paper: the back in front (frame, stamp, postmark, rules, the code line), the sealed front behind. */
+.claim-paper { --tilt:-8deg; --lift:0px; position:relative; height:100%; aspect-ratio:.86; max-width:100%; }
+.claim-paper[data-stage="phone"] { --tilt:-5deg; }
+.claim-paper[data-stage="sms"] { --tilt:-3deg; }
+.claim-paper[data-stage="open"] { --tilt:-2deg; --lift:-6px; }
+.claim-paper-tilt { position:absolute; inset:0; transform:translateY(var(--lift)) rotate(var(--tilt)); transition:transform 700ms var(--gift-ease); }
+.claim-paper-sheet { position:absolute; height:90%; aspect-ratio:9/16; container-type:inline-size; border-radius:3px; background:#fafaf8;
+  box-shadow:inset 0 0 0 1px #ffffffb3, 0 1px 2px #24273d1f, 0 22px 40px -22px #24273d66; }
+.claim-paper-front { right:4%; top:1%; transform:rotate(9deg); background:#f6f4ee; }
+.claim-paper-print { position:absolute; inset:5cqw 5cqw 22cqw; border-radius:.8cqw;
+  background:radial-gradient(circle at 70% 26%, #f3e6c9 0 9cqw, transparent 9.4cqw), linear-gradient(172deg, #dcd9ee 0 52%, #cfc8de 52% 60%, #e9dfca 60%, #c7bda8); opacity:.85; }
+.claim-paper-back { left:6%; top:6%; color:#2b3044; z-index:1; transition:box-shadow 700ms var(--gift-ease); }
+.claim-paper[data-stage="open"] .claim-paper-back { box-shadow:inset 0 0 0 1px #ffffffb3, 0 2px 4px #24273d1f, 0 34px 54px -26px #24273d70; }
+.claim-paper-back .card-back-frame { color:color-mix(in srgb, #535e94 35%, transparent); }
+.claim-paper-back .card-back-imprint { color:color-mix(in srgb, #fafaf8 61%, #535e94); }
+.claim-paper-stamp { position:absolute; right:9.45cqw; top:9.45cqw; width:24.5cqw; aspect-ratio:90/108; padding:2cqw; z-index:2;
+  background:radial-gradient(circle, transparent 0 .75cqw, #fffdf8 .85cqw) -1.2cqw -1.2cqw / 2.4cqw 2.4cqw; filter:drop-shadow(0 .38cqw .48cqw #14203033); }
+.claim-paper-stamp span { display:block; height:100%;
+  background:radial-gradient(circle at 68% 30%, #f1d9a7 0 3.2cqw, transparent 3.4cqw), linear-gradient(180deg, #b0acc8 0 58%, #7f88b5 58% 70%, #535e94 70%); }
+.claim-paper-post { position:absolute; left:10.2cqw; top:11.2cqw; width:23.2cqw; aspect-ratio:1; border-radius:50%; z-index:3;
+  border:.45cqw solid color-mix(in srgb, #535e94 55%, transparent); opacity:.8; mix-blend-mode:multiply; }
+.claim-paper-post::after { content:""; position:absolute; left:100%; top:30%; width:38cqw; height:40%;
+  background:repeating-linear-gradient(180deg, color-mix(in srgb, #535e94 55%, transparent) 0 .45cqw, transparent .45cqw 3cqw); }
+.claim-paper-lines { position:absolute; left:11cqw; right:11cqw; top:84cqw; display:grid; }
+.claim-paper-lines i { display:block; height:15cqw; border-bottom:.22cqw solid color-mix(in srgb, #535e94 35%, transparent); }
+.claim-paper-code { position:absolute; right:9cqw; top:139cqw; display:flex; gap:1.3cqw; padding:2cqw 2.4cqw; border-radius:1.6cqw; transition:background-color 700ms var(--gift-ease); }
+.claim-paper[data-stage="code"] .claim-paper-code { background:color-mix(in srgb, var(--lilac) 75%, transparent); }
+.claim-paper-code i { position:relative; width:4.6cqw; height:7cqw; border-bottom:.45cqw solid #2b304466; }
+.claim-paper-code i[data-gap] { margin-left:2.6cqw; }
+.claim-paper-code i[data-inked] { border-bottom-color:#2b3044; }
+.claim-paper-code i[data-inked]::before { content:""; position:absolute; left:.7cqw; right:.7cqw; bottom:1.3cqw; height:4.2cqw; border-radius:.7cqw; background:#2b3044b8; }
+.claim-paper[data-stage="open"] .claim-paper-back::after { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(105deg, transparent 35%, #ffffff8c 50%, transparent 65%) -100% 0 / 200% 100% no-repeat; animation:gift-glint 2200ms ease-in infinite; }
+@keyframes gift-glint { to { background-position:200% 0; } }
+
+/* The form column: step line, serif title with one italic accent, the field, one big button. */
+.gift-step { display:flex; align-items:center; gap:.7rem; margin:0 0 1rem; font-size:.74rem; color:var(--muted); }
+.gift-dashes { display:inline-flex; gap:4px; }
+.gift-dashes i { width:18px; height:3px; border-radius:2px; background:#33395126; transition:background-color 290ms var(--gift-ease); }
+.gift-dashes i[data-on] { background:var(--lilac-deep); }
+.gift-form { display:flex; flex-direction:column; gap:.8rem; }
+.gift-form label { display:flex; flex-direction:column; }
+.gift-heading { margin:0 0 .4rem; }
+.gift-heading h1,.route-content .gift-heading h1 { margin:0 0 .7rem; font:400 clamp(2.15rem,10.5vw,2.5rem)/1.07 StudySerif,serif; letter-spacing:-.012em; }
+.gift-heading h1 em { font-style:italic; color:var(--lilac-deep); }
+.gift-heading .page-lead { font-size:.89rem; line-height:1.5; }
+.gift-code { display:grid; grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr); align-items:center; }
+.gift-code-dash { height:1px; margin:0 6px; background:#33395166; }
+.gift-code input,.gift-sms-input,.gift-phone select,.gift-phone input {
+  width:100%; min-width:0; height:60px; padding:0 .8rem; border:1px solid #33395133; border-radius:12px; background:var(--gift-field);
+  transition:border-color 150ms ease,box-shadow 150ms ease; }
+.gift-code input { padding:0 0 0 .2em; text-align:center; font:400 26px/1 StudyMono,ui-monospace,monospace; letter-spacing:.2em; text-transform:uppercase; }
+.gift-code input::placeholder,.gift-sms-input::placeholder { color:#33395155; letter-spacing:.2em; }
+.gift-sms-input { text-align:center; font:400 26px/1 StudyMono,ui-monospace,monospace; letter-spacing:.32em; padding-left:.32em; }
+.gift-phone { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr); gap:.5rem; }
+.gift-phone input { font-size:1.1rem; }
+.gift-phone select { font-size:.86rem; text-overflow:ellipsis; }
+.gift-code input:focus-visible,.gift-sms-input:focus-visible,.gift-phone select:focus-visible,.gift-phone input:focus-visible {
+  outline:none; border-color:var(--lilac-deep); box-shadow:0 0 0 3px var(--lilac); }
+.gift-code[data-invalid] input,.gift-form input[aria-invalid="true"] { border-color:var(--gift-error); }
+.gift-error { margin:0; color:var(--gift-error); font-size:.83rem; line-height:1.45; }
+.gift-claim .actions { margin-top:.4rem; }
+.gift-claim .actions .primary { width:100%; min-height:54px; border-radius:32px; }
+.gift-quiet,.gift-claim button.quiet { align-self:center; min-height:44px; gap:.45rem; color:var(--lilac-deep); font-size:.83rem; text-decoration:none; }
+.gift-claim button.quiet:not(:disabled):not([aria-disabled="true"]):hover { background:transparent; border-color:transparent; text-decoration:underline; }
+.gift-quiet .ui-icon { width:1.05rem; height:1.05rem; }
+.gift-where { align-self:center; text-align:center; font-size:.83rem; }
+.gift-where summary { display:inline-flex; align-items:center; min-height:44px; padding:0 .5rem; color:var(--lilac-deep); cursor:pointer; list-style:none; }
+.gift-where summary::-webkit-details-marker { display:none; }
+.gift-where p { max-width:22rem; margin:0 auto .4rem; color:var(--muted); }
+.gift-nosms { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 .2rem; font-size:.83rem; color:var(--muted); }
+.gift-nosms p { margin:0 .3rem 0 0; }
+.gift-opening .gift-progress { display:block; height:3px; max-width:342px; border-radius:2px; background:#33395120; overflow:hidden; }
+.gift-progress i { display:block; width:34%; height:100%; border-radius:inherit; background:var(--lilac-deep); animation:gift-progress 6s var(--gift-ease) forwards; }
+@keyframes gift-progress { to { width:72%; } }
+@media (min-width:840px) {
+  .gift-code input,.gift-sms-input,.gift-phone select,.gift-phone input { height:66px; }
+  .gift-claim .actions .primary { min-height:56px; }
+}
+@media (max-height:740px) {
+  .gift-claim-stage { height:clamp(9rem,27vh,13rem); }
+  .gift-code input,.gift-sms-input,.gift-phone select,.gift-phone input { height:54px; }
+  .gift-claim .actions .primary { min-height:50px; }
+}
+@media (max-height:530px) and (max-width:839px) {
+  .gift-claim-stage,.gift-dashes { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gift-claim,.gift-progress i,.claim-paper[data-stage="open"] .claim-paper-back::after { animation:none; }
+  .claim-paper-tilt,.claim-paper-back,.claim-paper-code,.gift-dashes i { transition:none; }
+  .gift-progress i { width:50%; }
+}
 
 /* The sign-in card holds one action: let Google's button fill it. */
 .atomic-account .actions .google-button,.legacy-account .actions .google-button { width:100%; }

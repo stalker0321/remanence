@@ -11,6 +11,8 @@ describe('routes', () => {
     expect(parseRoute('/history')).toBe('history')
     expect(parseRoute('/c')).toBe('gift')
     expect(parseRoute('/gift')).toBe('gift')
+    expect(parseRoute('/claim')).toBe('gift')
+    expect(parseRoute('/claim/')).toBe('gift')
     expect(parseRoute('/scan/../account')).toBe('home')
     expect(parseRoute('/legal/privacy')).toBe('home')
   })

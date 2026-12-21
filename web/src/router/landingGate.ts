@@ -4,7 +4,7 @@ import { isAppPath } from './route'
  * Who sees the public landing page. Only a cold visitor in a normal browser
  * tab, on the bare root URL, who is not signed in on this device. Everything
  * else opens the app directly: an installed PWA or TWA, a signed-in device,
- * and any deep link (/c, /scan, /create, /@nick, ?query, #fragment).
+ * and any deep link (/c, /claim, /gift, /scan, /create, /@nick, ?query, #fragment).
  *
  * This module is part of the main bundle; the landing UI itself is a lazy
  * chunk that is imported only once `landingCandidate` and the saved-session

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ClipboardEvent, type KeyboardEvent } from 'react'
 import type { ApiTransport } from '../auth/http'
 import type { MemoryKeys } from '../auth/memoryKeys'
 import type { MessageKey } from '../i18n/catalog'
@@ -7,14 +7,20 @@ import type { SessionStore } from '../session/session'
 import { Icon } from '../ui/Primitives'
 import { claimCardGift, type GiftDto, type ServicePin } from './claim'
 import { parseCode, type ParsedCode } from './cardSeal'
+import { ClaimPaper } from './ClaimPaper'
+import {
+  GROUPS, accentParts, backspaceGroup, displayPhone, editGroup, formatCode, isCodeComplete, joinedCode, pasteIntoGroup,
+  phoneMatchesCode, resendWait, splitGroups, stageOf, stepNumber, type ClaimStep, type CodeEdit,
+} from './claimFlow'
 import { clearHeldGiftCode, heldGift } from './heldCode'
 import { DIAL_CODES, defaultCountry, toE164 } from './phone'
 
-type Step = 'code' | 'phone' | 'sms' | 'opening' | 'wrong-code' | 'done' | 'failed' | 'none'
-
 export { clearHeldGiftCode }
 
-/** ADR-020: one enters the code from the postcard, then proves the number. */
+/** After this long the opening says, calmly, that the connection is slow. */
+const SLOW_AFTER_MS = 2300
+
+/** ADR-020: one enters the code from the postcard, signs in, then proves the number. */
 export function GiftPage({ t, store, keys, transport, pin, language }: {
   t: (key: MessageKey) => string
   store: SessionStore
@@ -23,23 +29,30 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
   pin: ServicePin
   language: string
 }) {
-  const view = useSyncExternalStore(store.subscribe, store.getSnapshot)
+  const view = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
   const held = heldGift.code
   const initialCode = held !== null && (held.ownerAccountId === null || held.ownerAccountId === view.accountId)
     ? held.parsed
     : null
-  const [typed, setTyped] = useState('')
+  const [groups, setGroups] = useState<string[]>(() => splitGroups(initialCode ? initialCode.secret + initialCode.hintDigits : ''))
   const [code, setCode] = useState<ParsedCode | null>(initialCode)
-  const [step, setStep] = useState<Step>(initialCode ? 'phone' : 'code')
+  const [step, setStep] = useState<ClaimStep>(initialCode ? 'phone' : 'code')
   const [phone, setPhone] = useState('')
   const [country, setCountry] = useState(() => defaultCountry(navigator.language))
   const [sms, setSms] = useState('')
   const [proofId, setProofId] = useState<string | null>(null)
+  const [sentTo, setSentTo] = useState<string | null>(null)
+  const [sentAt, setSentAt] = useState<number | null>(null)
+  const [now, setNow] = useState(() => Date.now())
   const [gifts, setGifts] = useState<GiftDto[]>([])
   const [invalid, setInvalid] = useState<MessageKey | null>(null)
   const [busy, setBusy] = useState(false)
+  const [slow, setSlow] = useState(false)
   const abort = useRef<AbortController | null>(null)
   const prevAccountRef = useRef<string | null>(view.accountId)
+  const boxes = useRef<(HTMLInputElement | null)[]>([])
+  const pendingFocus = useRef<number | null>(null)
+  const ids = useId()
   useEffect(() => () => abort.current?.abort(), [])
   useEffect(() => {
     const prev = prevAccountRef.current
@@ -48,9 +61,11 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
     if (prev !== null && prev !== view.accountId) {
       heldGift.code = null
       setCode(null)
+      setGroups(splitGroups(''))
       setPhone('')
       setSms('')
       setProofId(null)
+      setSentAt(null)
       setGifts([])
       setStep('code')
     } else if (heldGift.code !== null && heldGift.code.ownerAccountId === null && view.accountId !== null) {
@@ -58,6 +73,26 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
       heldGift.code = { parsed: heldGift.code.parsed, ownerAccountId: view.accountId }
     }
   }, [view.accountId])
+  // The resend countdown reads the clock; the tick only repaints it.
+  useEffect(() => {
+    if (step !== 'sms' || sentAt === null) return
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [step, sentAt])
+  useEffect(() => {
+    if (step !== 'opening') { setSlow(false); return }
+    const timer = window.setTimeout(() => setSlow(true), SLOW_AFTER_MS)
+    return () => window.clearTimeout(timer)
+  }, [step])
+  useEffect(() => {
+    const target = pendingFocus.current
+    pendingFocus.current = null
+    if (target === null) return
+    const box = boxes.current[target]
+    if (!box) return
+    box.focus()
+    box.setSelectionRange(box.value.length, box.value.length)
+  }, [groups])
   const countries = useMemo(() => {
     const names = new Intl.DisplayNames([language], { type: 'region' })
     return Object.keys(DIAL_CODES).map((id) => ({ id, name: names.of(id) ?? id })).sort((a, b) => a.name.localeCompare(b.name, language))
@@ -66,8 +101,14 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
 
   const token = (): string | null => store.secretsFor(store.getSnapshot().generation)?.accessToken ?? null
 
+  function applyEdit(edit: CodeEdit) {
+    pendingFocus.current = edit.focus
+    setGroups(edit.groups)
+    setInvalid(null)
+  }
+
   function takeCode() {
-    const parsed = parseCode(typed)
+    const parsed = parseCode(joinedCode(groups))
     if (!parsed) { setInvalid('giftCodeInvalid'); return }
     heldGift.code = { parsed, ownerAccountId: view.accountId }
     setCode(parsed)
@@ -90,8 +131,11 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
   }
 
   async function askSms() {
+    if (!code) return
     const number = toE164(phone, country)
     if (!number) { setInvalid('giftPhoneInvalid'); return }
+    // The code's last two symbols end the number it was sent to: no text for a number that cannot fit.
+    if (!phoneMatchesCode(number, code.hintDigits)) { setInvalid('giftPhoneMismatch'); return }
     const bearer = token()
     if (!bearer) return
     setBusy(true)
@@ -102,6 +146,9 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
       })
       if (started.status === 200) {
         setProofId((started.body as { proof_id: string }).proof_id)
+        setSentTo(displayPhone(number, DIAL_CODES[country]))
+        setSentAt(Date.now())
+        setNow(Date.now())
         setSms('')
         setStep('sms')
       } else setInvalid(started.status === 429 ? 'giftRateLimited' : 'giftPhoneInvalid')
@@ -122,76 +169,137 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
         setGifts(found)
         if (found.length === 0) setStep('none')
         else await open(code.secret, found)
-      } else setInvalid('giftSmsWrong')
+      } else setInvalid(checked.status === 429 ? 'giftRateLimited' : 'giftSmsWrong')
     } catch { setInvalid('giftNetwork') } finally { setBusy(false) }
   }
 
-  const error = invalid ? <p role="alert" className="error">{t(invalid)}</p> : null
-  // The same three steps as the app: code from the card, number, code from the SMS.
-  const stepNumber = step === 'code' || step === 'wrong-code' ? 1 : step === 'phone' && unlocked ? 2 : step === 'sms' ? 3 : null
-  const heading = (title: string, lead?: string) => <header className="page-heading">
-    {stepNumber ? <p className="gift-step">{t('giftStep').replace('{n}', String(stepNumber))}</p> : null}
-    <h1>{title}</h1>{lead ? <p className="page-lead">{lead}</p> : null}
+  function toPhone() {
+    setInvalid(null)
+    setStep('phone')
+  }
+
+  function onBoxKey(index: number, event: KeyboardEvent<HTMLInputElement>) {
+    const box = event.currentTarget
+    const atStart = box.selectionStart === 0 && box.selectionEnd === 0
+    const atEnd = box.selectionStart === box.value.length
+    if (event.key === 'Backspace' && box.value === '' && index > 0) {
+      event.preventDefault()
+      applyEdit(backspaceGroup(groups, index))
+    } else if (event.key === 'ArrowLeft' && atStart && index > 0) {
+      event.preventDefault()
+      boxes.current[index - 1]?.focus()
+    } else if (event.key === 'ArrowRight' && atEnd && index < GROUPS - 1) {
+      event.preventDefault()
+      const next = boxes.current[index + 1]
+      next?.focus()
+      next?.setSelectionRange(0, 0)
+    }
+  }
+
+  function onBoxPaste(index: number, event: ClipboardEvent<HTMLInputElement>) {
+    event.preventDefault()
+    applyEdit(pasteIntoGroup(groups, index, event.clipboardData.getData('text')))
+  }
+
+  const stage = stageOf(step)
+  const number = stepNumber(step === 'phone' && !unlocked ? 'phone' : step)
+  const wait = resendWait(sentAt, now)
+  const error = invalid ? <p role="alert" className="gift-error">{t(invalid)}</p> : null
+  const heading = (title: MessageKey, lead?: string) => <header className="page-heading gift-heading">
+    <h1>{accentParts(t(title)).map((part, index) => part.accent ? <em key={index}>{part.text}</em> : <span key={index}>{part.text}</span>)}</h1>
+    {lead ? <p className="page-lead">{lead}</p> : null}
   </header>
   const primary = (label: MessageKey, disabled: boolean) => <div className="actions">
     <button type="submit" className="primary" disabled={disabled} aria-disabled={busy || undefined}>{t(label)}<Icon name="arrow" /></button>
   </div>
+  const filled = stage === 'code' ? joinedCode(groups).length : 9
 
-  return <section className="card gift-page recipient-picker">
-    {step === 'code' || step === 'wrong-code' ? <form className="handle-form" onSubmit={async (event) => {
-      event.preventDefault()
-      const parsed = takeCode()
-      if (!parsed) return
-      if (step === 'wrong-code') await open(parsed.secret, gifts)
-      else setStep('phone')
-    }}>
-      {heading(t(step === 'code' ? 'giftCodeTitle' : 'giftWrongCodeTitle'), t(step === 'code' ? 'giftCodeBody' : 'giftWrongCodeBody'))}
-      <label>{t('giftCodeLabel')}
-        <input className="gift-code-input" value={typed} onChange={(event) => { setTyped(groupCode(event.target.value)); setInvalid(null) }}
-          autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} inputMode="text" placeholder="XXX-XXX-XXX" />
-      </label>
-      {error}
-      {primary('giftContinue', typed.replace(/-/g, '').length !== 9)}
-    </form> : null}
-    {step === 'phone' && code ? (!unlocked
-      ? <div className="handle-form">{heading(t('giftSignInTitle'), t('giftSignInBody'))}
-        <div className="actions"><a className="button primary" href={href('account')}>{t('giftSignIn')}<Icon name="arrow" /></a></div></div>
-      : <form className="handle-form" onSubmit={(event) => { event.preventDefault(); void askSms() }}>
-        {heading(t('giftPhoneTitle').replace('{digits}', code.hintDigits), t('giftPhoneBody'))}
-        <div className="gift-phone">
-          <label>{t('giftCountryLabel')}
-            <select value={country} onChange={(event) => setCountry(event.target.value)}>
-              {countries.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-          </label>
-          <label>{t('giftPhoneLabel')}
-            <input value={phone} onChange={(event) => { setPhone(event.target.value); setInvalid(null) }} type="tel" autoComplete="tel" inputMode="tel" />
-          </label>
+  return <section className="gift-claim" data-stage={stage}>
+    <div className="gift-claim-stage"><ClaimPaper stage={stage} filled={filled} /></div>
+    <div className="gift-claim-panel">
+      {number ? <p className="gift-step">
+        <span className="gift-dashes" aria-hidden="true">{[1, 2, 3].map((dash) => <i key={dash} data-on={dash <= number || undefined} />)}</span>
+        {t('giftStep').replace('{n}', String(number))}
+      </p> : null}
+      {step === 'code' || step === 'wrong-code' ? <form className="gift-form" noValidate onSubmit={async (event) => {
+        event.preventDefault()
+        const parsed = takeCode()
+        if (!parsed) return
+        if (step === 'wrong-code') await open(parsed.secret, gifts)
+        else setStep('phone')
+      }}>
+        {heading(step === 'code' ? 'giftCodeTitle' : 'giftWrongCodeTitle', t(step === 'code' ? 'giftCodeBody' : 'giftWrongCodeBody'))}
+        <div className="gift-code" role="group" aria-labelledby={`${ids}-code`} data-invalid={invalid ? true : undefined}>
+          <span id={`${ids}-code`} className="visually-hidden">{t('giftCodeLabel')}</span>
+          {groups.map((group, index) => <Fragment key={index}>
+            {index > 0 ? <span className="gift-code-dash" aria-hidden="true" /> : null}
+            <input ref={(element) => { boxes.current[index] = element }} value={group}
+              aria-label={t('giftCodePart').replace('{n}', String(index + 1))} aria-invalid={invalid ? true : undefined}
+              onChange={(event) => applyEdit(editGroup(groups, index, event.target.value))}
+              onKeyDown={(event) => onBoxKey(index, event)} onPaste={(event) => onBoxPaste(index, event)}
+              autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} inputMode="text"
+              enterKeyHint={index === GROUPS - 1 ? 'go' : 'next'} placeholder="···" />
+          </Fragment>)}
         </div>
         {error}
-        {primary('giftSendSms', busy || phone.trim() === '')}
-      </form>) : null}
-    {step === 'sms' ? <form className="handle-form" onSubmit={(event) => { event.preventDefault(); void checkSms() }}>
-      {heading(t('giftSmsTitle'), t('giftSmsBody'))}
-      <label>{t('giftSmsLabel')}
-        <input className="gift-sms-input" value={sms} onChange={(event) => { setSms(event.target.value.replace(/\D/g, '').slice(0, 8)); setInvalid(null) }} autoComplete="one-time-code" inputMode="numeric" />
-      </label>
-      {error}
-      {primary('giftContinue', busy || sms.trim() === '')}
-      <button type="button" className="quiet" onClick={() => setStep('phone')}>{t('giftChangeNumber')}</button>
-    </form> : null}
-    {step === 'opening' ? <div role="status" className="gift-opening">{heading(t('giftOpening'))}<span className="gift-spinner" aria-hidden="true" /></div> : null}
-    {step === 'done' ? <div className="handle-form">{heading(t('giftDoneTitle'), t('giftDoneBody'))}
-      <div className="actions"><a className="button primary" href={href('scan')}>{t('scan')}<Icon name="arrow" /></a></div></div> : null}
-    {step === 'none' ? <div className="handle-form">{heading(t('giftNoneTitle'), t('giftNoneBody'))}
-      <div className="actions"><button type="button" className="primary" onClick={() => setStep('phone')}>{t('giftChangeNumber')}</button></div></div> : null}
-    {step === 'failed' ? <div className="handle-form">{heading(t('giftFailedTitle'), t('giftFailedBody'))}
-      <div className="actions"><button type="button" className="primary" onClick={() => setStep('phone')}>{t('giftTryAgain')}</button></div></div> : null}
+        {primary('giftContinue', !isCodeComplete(groups))}
+        {step === 'code' ? <details className="gift-where">
+          <summary>{t('giftCodeWhere')}</summary>
+          <p>{t('giftCodeWhereBody')}</p>
+        </details> : null}
+      </form> : null}
+      {step === 'phone' && code ? (!unlocked
+        ? <div className="gift-form">{heading('giftSignInTitle', t('giftSignInBody'))}
+          <div className="actions"><a className="button primary" href={href('account')}>{t('giftSignIn')}<Icon name="arrow" /></a></div>
+          <button type="button" className="quiet gift-quiet" onClick={() => setStep('code')}><Icon name="back" />{t('giftChangeCode')}</button></div>
+        : <form className="gift-form" noValidate onSubmit={(event) => { event.preventDefault(); void askSms() }}>
+          {heading('giftPhoneTitle', t('giftPhoneBody'))}
+          <div className="gift-phone">
+            <label className="gift-country">
+              <span className="visually-hidden">{t('giftCountryLabel')}</span>
+              <select value={country} onChange={(event) => { setCountry(event.target.value); setInvalid(null) }}>
+                {countries.map((item) => <option key={item.id} value={item.id}>+{DIAL_CODES[item.id]} · {item.name}</option>)}
+              </select>
+            </label>
+            <label className="gift-number">
+              <span className="visually-hidden">{t('giftPhoneLabel')}</span>
+              <input value={phone} onChange={(event) => { setPhone(event.target.value); setInvalid(null) }} type="tel" autoComplete="tel" inputMode="tel"
+                placeholder={t('giftPhoneLabel')} aria-invalid={invalid ? true : undefined} />
+            </label>
+          </div>
+          {error}
+          {primary('giftSendSms', busy || phone.trim() === '')}
+          <button type="button" className="quiet gift-quiet" onClick={() => { setInvalid(null); setStep('code') }}><Icon name="back" />{t('giftChangeCode')}</button>
+        </form>) : null}
+      {step === 'sms' ? <form className="gift-form" noValidate onSubmit={(event) => { event.preventDefault(); void checkSms() }}>
+        {heading('giftSmsTitle', t('giftSmsBody').replace('{tel}', sentTo ?? ''))}
+        <label>
+          <span className="visually-hidden">{t('giftSmsLabel')}</span>
+          <input className="gift-sms-input" value={sms} onChange={(event) => { setSms(event.target.value.replace(/\D/g, '').slice(0, 8)); setInvalid(null) }}
+            autoComplete="one-time-code" inputMode="numeric" placeholder="······" aria-invalid={invalid ? true : undefined} autoFocus />
+        </label>
+        {error}
+        {primary('giftOpenPostcard', busy || sms.trim() === '')}
+        <div className="gift-nosms">
+          <p>{t('giftNoSms')}</p>
+          <button type="button" className="quiet gift-quiet" disabled={busy || wait > 0} onClick={() => void askSms()}>
+            {wait > 0 ? t('giftResendIn').replace('{s}', String(wait)) : t('giftResend')}
+          </button>
+          <button type="button" className="quiet gift-quiet" onClick={toPhone}>{t('giftChangeNumber')}</button>
+        </div>
+      </form> : null}
+      {step === 'opening' ? <div role="status" className="gift-form gift-opening">{heading('giftOpening')}
+        <span className="gift-progress" aria-hidden="true"><i /></span>
+        {slow ? <p className="page-lead">{t('giftSlow')}</p> : null}</div> : null}
+      {step === 'done' ? <div className="gift-form">{heading('giftDoneTitle', t('giftDoneBody'))}
+        <div className="actions"><a className="button primary" href={href('scan')}>{t('scan')}<Icon name="arrow" /></a></div></div> : null}
+      {step === 'none' ? <div className="gift-form">{heading('giftNoneTitle', t('giftNoneBody'))}
+        <div className="actions"><button type="button" className="primary" onClick={toPhone}>{t('giftChangeNumber')}</button></div></div> : null}
+      {step === 'failed' ? <div className="gift-form">{heading('giftFailedTitle', t('giftFailedBody'))}
+        <div className="actions"><button type="button" className="primary" onClick={toPhone}>{t('giftTryAgain')}</button></div></div> : null}
+    </div>
   </section>
 }
 
 /** X4T-P9R-K12, as written on the card: capitals, dashes after every three. */
-export function groupCode(raw: string): string {
-  const plain = raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 9)
-  return plain.replace(/(.{3})(?=.)/g, '$1-')
-}
+export const groupCode = formatCode

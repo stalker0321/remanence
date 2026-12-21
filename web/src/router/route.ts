@@ -21,6 +21,9 @@ const PATHS: Record<string, RouteName> = {
   '/settings': 'settings',
   '/history': 'history',
   '/c': 'gift',
+  // First gift: /claim reads as a word; /c and /gift keep working. All three open the code step.
+  '/claim': 'gift',
+  '/gift': 'gift',
 }
 // Handles are 3 to 30 of [a-z0-9_.]; the server keeps app words out of them.
 const HANDLE_PATH = /^\/@?([A-Za-z0-9_.]{3,30})$/
@@ -36,7 +39,6 @@ export function parseLocation(pathname: string, hash = ''): AppLocation {
   const path = (legacy ?? pathname).replace(/\/+$/, '') || '/'
   const named = PATHS[path]
   if (named) return { route: named, recipient: null }
-  if (path === '/gift') return { route: 'gift', recipient: null }
   if (path === '/me') return { route: 'create', recipient: { kind: 'self' } }
   const handle = legacy === null ? HANDLE_PATH.exec(path)?.[1] : undefined
   if (handle && !handle.startsWith('.')) return { route: 'create', recipient: { kind: 'named', handle: handle.toLowerCase() } }
@@ -65,7 +67,7 @@ export function href(route: RouteName): string {
 export function isAppPath(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (SERVER_PAGES.has(path)) return false
-  return path in PATHS || path === '/gift' || path === '/me' || HANDLE_PATH.test(path)
+  return path in PATHS || path === '/me' || HANDLE_PATH.test(path)
 }
 
 export function navigate(path: string, mode: 'push' | 'replace' = 'push'): void {

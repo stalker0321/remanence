@@ -2,14 +2,44 @@
 from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-STYLES = {
-    "g5": {"press", "blue-letter", "poster"}, "g6": {"signal", "night-air"},
-    "g11": {"plum", "construction", "pool"}, "g12": {"telemetry", "folio"},
-    "g17": {"espresso", "aubergine", "lacquer"}, "g18": {"proof", "ochre"},
-    "g20": {"evergreen", "studio"}, "g21": {"ink-letter", "correspondence"},
-    "g22": {"apricot", "mineral", "brass"}, "g23": {"glacier", "ultraviolet"},
-    "g24": {"orchid", "ember"}, "g25": {"darkroom", "rose-stock", "registration"},
-    "g26": {"saffron", "blue-hour"}, "g27": {"nocturne", "porcelain"},
+# Every bundled style, keyed by its grammar: the 33 frozen treatments, their
+# refinements, the character styles and the postcard-pack styles (grammars 28-45).
+# Mirrors protocol/fixtures/style-digests-v1.json and web/src/collage/styles.json;
+# tests/test_anonymous_telemetry.py fails if they drift apart.
+STYLES: dict[str, frozenset[str]] = {
+    "g5": frozenset({"press", "blue-letter", "poster", "kiosk", "late-edition", "blue-letter-sound"}),
+    "g6": frozenset({"signal", "night-air", "tape", "cassis"}),
+    "g11": frozenset({"plum", "construction", "pool", "night-signal", "linen"}),
+    "g12": frozenset({"telemetry", "folio", "blueprint", "rust-film", "tracing-paper"}),
+    "g17": frozenset({"espresso", "aubergine", "lacquer", "citrus", "cobalt", "aubergine-r2", "lacquer-r2"}),
+    "g18": frozenset({"proof", "ochre", "gallery", "mint-mount"}),
+    "g20": frozenset({"evergreen", "studio", "record-shop", "midnight-sleeve"}),
+    "g21": frozenset({"ink-letter", "correspondence", "typewriter", "sage-letter", "correspondence-r2"}),
+    "g22": frozenset({"apricot", "mineral", "brass", "marquee", "peony", "brass-r2"}),
+    "g23": frozenset({"glacier", "ultraviolet", "traffic", "sea-glass", "ultraviolet-r2"}),
+    "g24": frozenset({"orchid", "ember", "lime-pulse", "coral-pulse", "amaranth-ink"}),
+    "g25": frozenset({"darkroom", "rose-stock", "registration", "contact-sheet", "night-print",
+                     "rose-stock-r2", "registration-r2"}),
+    "g26": frozenset({"saffron", "blue-hour", "seam", "dusk", "saffron-r2", "tidal-light"}),
+    "g27": frozenset({"nocturne", "porcelain", "museum", "ember-hero", "nocturne-r2"}),
+    "g28": frozenset({"salt-linen", "aegean", "carbon-print"}),
+    "g29": frozenset({"celadon-mist", "clay-veil"}),
+    "g30": frozenset({"kyoto-cedar", "violet-fog"}),
+    "g31": frozenset({"red-sun", "silver-tide", "fig-leaf"}),
+    "g32": frozenset({"olive-stone", "persimmon"}),
+    "g33": frozenset({"porto-petrol", "turmeric-reel", "daylight-blue"}),
+    "g34": frozenset({"reflex-blue", "pink-guava"}),
+    "g35": frozenset({"opera-wine", "apricot-press"}),
+    "g36": frozenset({"willow-chalk", "sunlit-travertine", "pine-velvet"}),
+    "g37": frozenset({"coffee-flash", "violet-smoke"}),
+    "g38": frozenset({"lacquer-cut", "polar-cut", "sumi-cut"}),
+    "g39": frozenset({"celluloid-ink", "neon-reel"}),
+    "g40": frozenset({"pool-step", "pistachio-step"}),
+    "g41": frozenset({"radio-iris", "mint-vinyl", "rose-vinyl"}),
+    "g42": frozenset({"volcanic-proof", "iris-proof"}),
+    "g43": frozenset({"amalfi-spritz", "marina-signal", "fondente"}),
+    "g44": frozenset({"dusk-orchid", "camellia-screen", "station-sodium"}),
+    "g45": frozenset({"arnica-lens", "glacier-rust"}),
 }
 Index = Annotated[int, Field(ge=0, le=127)]
 FaceCoordinate = Annotated[int, Field(ge=0, le=16)]
@@ -24,7 +54,7 @@ class StrictModel(BaseModel):
 
 class Variant(StrictModel):
     grammar: str = Field(max_length=3)
-    style: str = Field(max_length=16)
+    style: str = Field(max_length=32)
 
     @model_validator(mode="after")
     def allowlisted_pair(self):

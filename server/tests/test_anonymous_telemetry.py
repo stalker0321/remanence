@@ -264,9 +264,65 @@ def test_global_limiter_refills_without_peer_state():
     assert not any("ip" in field or "account" in field for field in vars(limit))
 
 
+REPO = Path(__file__).resolve().parents[2]
+
+
 def test_public_allowlist_matches_current_styles():
-    assert len(STYLES) == 14
-    assert sum(len(styles) for styles in STYLES.values()) == 33
+    # 33 frozen treatments + refinements + character styles in 14 groups,
+    # plus the postcard-pack styles of grammars 28-45.
+    assert len(STYLES) == 32
+    assert sum(len(styles) for styles in STYLES.values()) == 118
+    assert {"press", "signal", "telemetry", "nocturne"} <= set().union(*STYLES.values())
+
+
+def test_public_allowlist_matches_protocol_style_registry():
+    digests = json.loads((REPO / "protocol/fixtures/style-digests-v1.json").read_text())["digests"]
+    flat = [style for styles in STYLES.values() for style in styles]
+    assert len(flat) == len(set(flat)), "a style id may belong to one grammar only"
+    assert set(flat) == set(digests)
+
+
+def test_public_allowlist_matches_bundled_style_grammars():
+    registry = REPO / "web/src/collage/styles.json"
+    if not registry.exists():
+        pytest.skip("web/ is not checked out")
+    bundled: dict[str, set[str]] = {}
+    for style in json.loads(registry.read_text()):
+        bundled.setdefault(f"g{style['grammar']}", set()).add(style["id"])
+    assert {grammar: set(styles) for grammar, styles in STYLES.items()} == bundled
+
+
+@pytest.mark.parametrize("grammar,style", [
+    ("g27", "ember-hero"),           # character style
+    ("g45", "glacier-rust"),         # postcard pack
+    ("g25", "registration-r2"),      # edition-2 refinement
+    ("g21", "correspondence-r2"),    # 17 characters, the longest ids
+    ("g5", "blue-letter-sound"),
+    ("g36", "sunlit-travertine"),
+])
+def test_newer_styles_are_accepted(env, grammar, style):
+    client, _, factory, _ = env
+    payload = report()
+    payload["design"]["available"][0] = {"grammar": grammar, "style": style}
+    payload["crops"][0].update(grammar=grammar, style=style)
+    assert client.post(PATH, json=payload).status_code == 202
+    with factory() as session:
+        stored = session.scalars(select(AnonymousTelemetryReport)).one().payload
+    assert stored["design"]["available"][0] == {"grammar": grammar, "style": style}
+
+
+@pytest.mark.parametrize("grammar,style", [
+    ("g27", "glacier-rust"),         # real style, wrong grammar
+    ("g46", "glacier-rust"),
+    ("g45", "x" * 33),
+])
+def test_mismatched_or_unknown_newer_pairs_are_rejected(env, grammar, style):
+    client, _, factory, _ = env
+    payload = report("design")
+    payload["design"]["available"][0] = {"grammar": grammar, "style": style}
+    assert client.post(PATH, json=payload).status_code == 422
+    with factory() as session:
+        assert session.scalars(select(AnonymousTelemetryReport)).all() == []
 
 
 def test_isolated_migration_forward_backward_preserves_other_tables(tmp_path):

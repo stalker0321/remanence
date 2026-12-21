@@ -439,6 +439,9 @@ private fun RootSurface(
             // shift the action cards after first paint.
             val showRecoveryNote = authState == AuthUiState.RecoveryRequired ||
                 accountCapability == AccountCapabilityState.RecoveryRequired
+            val postcardBilling = container.postcardBilling
+            val printedBalance = postcardBilling?.state?.collectAsStateWithLifecycle()?.value
+            var counterOpen by rememberSaveable { mutableStateOf(false) }
             val home: @Composable () -> Unit = {
                 HomeScreen(
                     state = healthMonitor.state, accountCapability = accountCapability,
@@ -449,9 +452,14 @@ private fun RootSurface(
                     onLocaleSelected = onLocaleSelected,
                     showLanguageSwitch = authenticated == null,
                     showRecoveryNote = showRecoveryNote,
+                    printedBalance = printedBalance?.printedBalance?.takeIf { authenticated != null },
+                    onPrintedCounter = { counterOpen = true },
                 )
             }
             home()
+            if (counterOpen && postcardBilling != null) {
+                dev.hryshyn.remanence.ui.create.ordered.PrintedCounterSheet(postcardBilling) { counterOpen = false }
+            }
         },
         historyContent = {
             val owner = (authState as? AuthUiState.Authenticated)?.userId
@@ -491,6 +499,11 @@ private fun RootSurface(
                     dev.hryshyn.remanence.ui.settings.SendAccessSettings(
                         signedIn.userId, container.apiStack.captureSessionRequestLease(),
                         sendAccessViewModel, rootViewModel::returnToHome)
+                },
+                labContent = {
+                    (container.postcardBilling as? dev.hryshyn.remanence.billing.PostcardBillingLabControls)?.let { controls ->
+                        dev.hryshyn.remanence.ui.settings.PostcardBillingLabSection(container.postcardBilling!!, controls)
+                    }
                 }, showHeader = false)
             }
         },
@@ -553,6 +566,7 @@ private fun RootSurface(
                         )
                     },
                     onExit = rootViewModel::returnToHome,
+                    billing = container.postcardBilling,
                     // Activity recreation disposes Compose while the root
                     // remains on Create. Only a stable route exit owns the
                     // Create session teardown; this preserves same-epoch

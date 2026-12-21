@@ -1,6 +1,9 @@
 package dev.hryshyn.remanence.ui.create.ordered
 
+import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,6 +12,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -16,18 +20,25 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,21 +46,35 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hryshyn.remanence.R
+import dev.hryshyn.remanence.billing.PostcardBilling
+import dev.hryshyn.remanence.billing.PostcardEntitlements
+import dev.hryshyn.remanence.billing.PrintOrderRequest
+import dev.hryshyn.remanence.billing.PrintOrderResult
+import dev.hryshyn.remanence.billing.PrintedPack
 import dev.hryshyn.remanence.core.model.PostcardBackStamp
 import dev.hryshyn.remanence.ui.hold.HoldButton
 import dev.hryshyn.remanence.ui.hold.HoldColors
 import dev.hryshyn.remanence.ui.hold.HoldInput
 import dev.hryshyn.remanence.ui.hold.HoldTextButton
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 data class PostalAddress(
     val name: String = "", val street: String = "", val city: String = "",
@@ -69,223 +94,431 @@ object OrderedPostmark {
     }
 }
 
-enum class OrderedStage { COVER, ADDRESS, RENDERING, DONE }
+/** Screens after a cover is chosen. The cover picker itself is a bottom sheet over the "order delivery" tab. */
+enum class OrderedStage { PREVIEW, ADDRESS, REVIEW, RENDERING, DONE }
 
 /** Plain state holder so the journey is unit-testable without Compose. */
-class OrderedPostcardState(val generator: PostcardCoverGenerator, val backStamp: PostcardBackStamp?) {
-    var stage by mutableStateOf(OrderedStage.COVER)
+class OrderedPostcardState(
+    val generator: PostcardCoverGenerator,
+    backStamp: PostcardBackStamp?,
+    private val ownPhotos: () -> List<Bitmap> = { emptyList() },
+) {
+    /** Kept current by the host: the Design step's place, date and stamp. */
+    var backStamp by mutableStateOf(backStamp)
+    /** Which tab the attach step shows. */
+    var attachMode by mutableStateOf(AttachMode.OWN)
+    /** True while the full-screen ordered flow (preview onwards) is shown. */
+    var active by mutableStateOf(false)
+    var stage by mutableStateOf(OrderedStage.PREVIEW)
+    var sheetOpen by mutableStateOf(false)
     var readyTab by mutableStateOf(false)
     var prompt by mutableStateOf("")
     var style by mutableStateOf(CoverArtStyle.WATERCOLOR)
-    var round by mutableStateOf(0)
+    var round by mutableIntStateOf(0)
     var variants by mutableStateOf<List<CoverVariant>>(emptyList())
     var generating by mutableStateOf(false)
-    var sheetOpen by mutableStateOf(false)
-    var inspected by mutableStateOf<CoverVariant?>(null)
+    var picked by mutableStateOf<CoverVariant?>(null)
     var chosen by mutableStateOf<CoverVariant?>(null)
+    var showBack by mutableStateOf(false)
     var address by mutableStateOf(PostalAddress())
     var result by mutableStateOf<PrintMasterResult?>(null)
     var textureFailed by mutableStateOf(false)
-    val catalog: List<CoverVariant> by lazy { generator.readyCatalog() }
+    /** 0 = not started, 1..3 = rendering steps done. */
+    var renderStep by mutableIntStateOf(0)
+    var receipt by mutableStateOf<PrintOrderResult.Placed?>(null)
+    var orderFailed by mutableStateOf(false)
+
+    /** "Your collage" first (when there are photos), then the curated covers. */
+    val catalog: List<CoverVariant> by lazy { listOfNotNull(generator.ownCollageCover(ownPhotos())) + generator.readyCatalog() }
     val postmark: String? get() = OrderedPostmark.line(backStamp)
 
+    fun openSheet() { sheetOpen = true; picked = null }
+
+    fun closeSheet() { sheetOpen = false; picked = null }
+
+    fun selectTab(ready: Boolean) { readyTab = ready; picked = null }
+
     suspend fun generate() {
-        generating = true; sheetOpen = true; inspected = null
+        generating = true; picked = null
         variants = generator.generatePreviews(prompt.trim(), style, round++)
         generating = false
     }
 
-    fun choose(v: CoverVariant) { chosen = v; sheetOpen = false; inspected = null; stage = OrderedStage.ADDRESS }
+    /** Confirms [picked] (or [v]) as the cover and enters the preview screen. */
+    fun choose(v: CoverVariant? = picked) {
+        chosen = v ?: return
+        sheetOpen = false; picked = null; showBack = false; textureFailed = false
+        active = true; stage = OrderedStage.PREVIEW
+    }
 
-    suspend fun submit() {
+    /** One step back; false when the flow itself is left (back to the tab). */
+    fun back(): Boolean = when (stage) {
+        OrderedStage.PREVIEW -> { active = false; false }
+        OrderedStage.ADDRESS -> { stage = OrderedStage.PREVIEW; true }
+        OrderedStage.REVIEW -> { stage = OrderedStage.ADDRESS; true }
+        OrderedStage.RENDERING, OrderedStage.DONE -> true
+    }
+
+    suspend fun submit(billing: PostcardBilling?, stepDelayMs: Long = 0) {
         val v = chosen ?: return
-        textureFailed = false; stage = OrderedStage.RENDERING
+        textureFailed = false; orderFailed = false; renderStep = 0; stage = OrderedStage.RENDERING
+        delay(stepDelayMs)
         val r = generator.renderPrintMaster(v)
-        if (!r.textureOk) { textureFailed = true; stage = OrderedStage.COVER; return }
-        result = r; stage = OrderedStage.DONE
+        renderStep = 1; delay(stepDelayMs)
+        if (!r.textureOk) { textureFailed = true; stage = OrderedStage.PREVIEW; return }
+        renderStep = 2; delay(stepDelayMs)
+        val a = address
+        val placed = billing?.placePrintOrder(PrintOrderRequest(UUID.randomUUID().toString(), v.id, a.name, a.street, a.city, a.postalCode, a.country))
+        if (placed is PrintOrderResult.Failed) { orderFailed = true; stage = OrderedStage.REVIEW; return }
+        receipt = placed as? PrintOrderResult.Placed
+        result = r; renderStep = 3; delay(stepDelayMs)
+        stage = OrderedStage.DONE
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+private val StepDelayMs = 650L
+
 @Composable
 fun OrderedPostcardFlow(
-    backStamp: PostcardBackStamp?,
-    onExit: () -> Unit,
+    state: OrderedPostcardState,
+    billing: PostcardBilling?,
+    recipientLabel: String?,
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
-    generator: PostcardCoverGenerator = remember { PlaceholderPostcardCoverGenerator() },
 ) {
-    val state = remember(generator) { OrderedPostcardState(generator, backStamp) }
     val scope = rememberCoroutineScope()
+    var counterOpen by remember { mutableStateOf(false) }
     BackHandler {
         when (state.stage) {
-            OrderedStage.COVER -> onExit()
-            OrderedStage.ADDRESS -> state.stage = OrderedStage.COVER
-            OrderedStage.RENDERING -> Unit
             OrderedStage.DONE -> onHome()
+            else -> state.back()
         }
     }
     Column(modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp).testTag("ordered_flow")) {
-        Text(stringResource(R.string.ordered_title), style = MaterialTheme.typography.titleLarge, color = HoldColors.Ink)
-        Spacer(Modifier.height(12.dp))
+        if (state.stage != OrderedStage.RENDERING && state.stage != OrderedStage.DONE) {
+            Text(recipientLabel?.let { stringResource(R.string.ordered_preview_kicker, it) } ?: stringResource(R.string.ordered_preview_kicker_plain),
+                style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
+            Spacer(Modifier.height(10.dp))
+        }
         when (state.stage) {
-            OrderedStage.COVER -> CoverStep(state, onExit, scope)
-            OrderedStage.ADDRESS -> AddressStep(state, scope)
-            OrderedStage.RENDERING -> Column(Modifier.fillMaxSize().testTag("ordered_rendering"),
-                verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                CircularProgressIndicator(strokeWidth = 2.dp)
-                Spacer(Modifier.height(12.dp))
-                Text(stringResource(R.string.ordered_rendering), color = HoldColors.Muted)
+            OrderedStage.PREVIEW -> PreviewStep(state)
+            OrderedStage.ADDRESS -> AddressStep(state)
+            OrderedStage.REVIEW -> ReviewStep(state, billing, recipientLabel, onTopUp = { counterOpen = true }) {
+                scope.launch { state.submit(billing, StepDelayMs) }
             }
-            OrderedStage.DONE -> DoneStep(state, onHome)
+            OrderedStage.RENDERING -> RenderingStep(state)
+            OrderedStage.DONE -> DoneStep(state, billing, onHome)
         }
     }
-    if (state.sheetOpen && state.stage == OrderedStage.COVER) {
-        ModalBottomSheet(
-            onDismissRequest = { state.sheetOpen = false; state.inspected = null },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            modifier = Modifier.testTag("ordered_sheet"),
-        ) { VariantsSheet(state, scope) }
-    }
+    if (state.sheetOpen) CoverPickerSheet(state, scope)
+    if (counterOpen && billing != null) PrintedCounterSheet(billing) { counterOpen = false }
+}
+
+/** Bottom sheet cover picker: "describe" (4 drafts per round) and "ready-made" (your collage + curated). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CoverPickerSheet(state: OrderedPostcardState, scope: CoroutineScope) {
+    ModalBottomSheet(
+        onDismissRequest = state::closeSheet,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = HoldColors.Paper,
+        modifier = Modifier.testTag("ordered_sheet"),
+    ) { CoverPickerContent(state, scope) }
 }
 
 @Composable
-private fun CoverStep(state: OrderedPostcardState, onExit: () -> Unit, scope: kotlinx.coroutines.CoroutineScope) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+internal fun CoverPickerContent(state: OrderedPostcardState, scope: CoroutineScope) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.ordered_sheet_title), style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink, modifier = Modifier.weight(1f))
+            val close = stringResource(R.string.ordered_sheet_close)
+            IconButton(state::closeSheet, Modifier.size(40.dp).semantics { contentDescription = close }.testTag("ordered_sheet_close")) {
+                Icon(painterResource(R.drawable.ic_close), null, Modifier.size(20.dp), tint = HoldColors.Muted)
+            }
+        }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(HoldColors.Field).padding(3.dp)) {
             listOf(false to R.string.ordered_tab_prompt, true to R.string.ordered_tab_ready).forEach { (ready, label) ->
                 val on = state.readyTab == ready
                 Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                    .background(if (on) HoldColors.Paper else Color.Transparent)
-                    .clickable { state.readyTab = ready }.padding(vertical = 12.dp)
+                    .background(if (on) Color.White else Color.Transparent)
+                    .selectable(on, role = Role.Tab) { state.selectTab(ready) }.padding(vertical = 10.dp)
                     .testTag(if (ready) "ordered_tab_ready" else "ordered_tab_prompt"), contentAlignment = Alignment.Center) {
                     Text(stringResource(label), color = if (on) HoldColors.Ink else HoldColors.Muted)
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
-        if (state.textureFailed) {
-            Text(stringResource(R.string.ordered_texture_failed), color = HoldColors.Error, modifier = Modifier.testTag("ordered_texture_failed"))
-            Spacer(Modifier.height(12.dp))
-        }
-        if (!state.readyTab) {
-            HoldInput(state.prompt, { state.prompt = it.take(200) }, Modifier.fillMaxWidth().testTag("ordered_prompt"),
-                label = { Text(stringResource(R.string.ordered_prompt_label)) }, minLines = 3)
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CoverArtStyle.values().forEach { s ->
-                    val on = state.style == s
-                    Text(stringResource(styleLabel(s)), color = if (on) HoldColors.OnAccent else HoldColors.Ink,
-                        modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) HoldColors.Accent else HoldColors.Field)
-                            .clickable { state.style = s }.padding(horizontal = 14.dp, vertical = 10.dp).testTag("ordered_style_${s.name}"))
+        Spacer(Modifier.height(14.dp))
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            if (!state.readyTab) {
+                if (state.generating) {
+                    Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(strokeWidth = 2.dp) }
+                    Spacer(Modifier.height(12.dp))
+                } else if (state.variants.isNotEmpty()) {
+                    CoverGrid(state.variants, state.picked, null) { state.picked = it }
+                    Spacer(Modifier.height(6.dp))
                 }
+                HoldInput(state.prompt, { state.prompt = it.take(200) }, Modifier.fillMaxWidth().testTag("ordered_prompt"),
+                    label = { Text(stringResource(R.string.ordered_prompt_label)) }, minLines = 2)
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CoverArtStyle.entries.forEach { s ->
+                        val on = state.style == s
+                        Text(stringResource(styleLabel(s)), color = if (on) HoldColors.OnAccent else HoldColors.Ink,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) HoldColors.Accent else HoldColors.Field)
+                                .selectable(on, role = Role.RadioButton) { state.style = s }.padding(horizontal = 14.dp, vertical = 9.dp)
+                                .testTag("ordered_style_${s.name}"))
+                    }
+                }
+            } else {
+                Text(stringResource(R.string.ordered_ready_hint), color = HoldColors.Muted, style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(10.dp))
+                val own = state.catalog.firstOrNull { it.id.startsWith(PlaceholderPostcardCoverGenerator.OWN_COLLAGE_ID) }
+                CoverGrid(state.catalog, state.picked, own) { state.picked = it }
             }
-            Spacer(Modifier.height(20.dp))
+        }
+        Spacer(Modifier.height(12.dp))
+        val picked = state.picked
+        if (!state.readyTab && state.variants.isEmpty() && picked == null) {
             HoldButton({ scope.launch { state.generate() } }, Modifier.fillMaxWidth().testTag("ordered_generate"),
                 enabled = state.prompt.isNotBlank() && !state.generating) { Text(stringResource(R.string.ordered_generate)) }
         } else {
-            Text(stringResource(R.string.ordered_ready_hint), color = HoldColors.Muted)
-            Spacer(Modifier.height(12.dp))
-            state.catalog.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { v -> CoverTile(v, Modifier.weight(1f).testTag("ordered_ready_${v.id}")) { state.sheetOpen = true; state.variants = listOf(v); state.inspected = v } }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
-                }
+            HoldButton({ state.choose() }, Modifier.fillMaxWidth().testTag("ordered_choose"), enabled = picked != null) {
+                Text(stringResource(if (picked != null) R.string.ordered_choose else R.string.ordered_pick_variant))
             }
-        }
-        Spacer(Modifier.height(8.dp))
-        HoldTextButton(onExit, Modifier.fillMaxWidth().testTag("ordered_close")) { Text(stringResource(R.string.ordered_close), color = HoldColors.Muted) }
-    }
-}
-
-@Composable
-private fun CoverTile(v: CoverVariant, modifier: Modifier, onClick: () -> Unit) {
-    Image(v.preview.asImageBitmap(), null, modifier.aspectRatio(1.5f).clip(RoundedCornerShape(10.dp))
-        .border(1.dp, HoldColors.LilacEdge, RoundedCornerShape(10.dp)).clickable(onClick = onClick), contentScale = ContentScale.Crop)
-}
-
-@Composable
-private fun VariantsSheet(state: OrderedPostcardState, scope: kotlinx.coroutines.CoroutineScope) {
-    val picked = state.inspected
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState())) {
-        if (picked == null) {
-            if (state.generating) {
-                Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(strokeWidth = 2.dp) }
-            } else {
-                state.variants.chunked(2).forEach { row ->
-                    Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        row.forEach { v -> CoverTile(v, Modifier.weight(1f).testTag("ordered_variant_${v.id}")) { state.inspected = v } }
-                    }
-                }
-                HoldTextButton({ scope.launch { state.generate() } }, Modifier.fillMaxWidth().testTag("ordered_regenerate")) {
-                    Text(stringResource(R.string.ordered_regenerate))
-                }
-            }
-        } else {
-            Text(stringResource(R.string.ordered_preview_front), color = HoldColors.Muted, style = MaterialTheme.typography.labelMedium)
-            Image(picked.preview.asImageBitmap(), null, Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
-            Spacer(Modifier.height(12.dp))
-            Text(stringResource(R.string.ordered_preview_back), color = HoldColors.Muted, style = MaterialTheme.typography.labelMedium)
-            PhysicalBack(state.postmark, state.address.takeIf { it.isComplete }, Modifier.fillMaxWidth().aspectRatio(1.5f))
-            Spacer(Modifier.height(16.dp))
-            HoldButton({ state.choose(picked) }, Modifier.fillMaxWidth().testTag("ordered_choose")) { Text(stringResource(R.string.ordered_choose)) }
-            HoldTextButton({ state.inspected = null }, Modifier.fillMaxWidth().testTag("ordered_inspect_back")) {
-                Text(stringResource(R.string.ordered_back_to_options), color = HoldColors.Muted)
-            }
+            if (!state.readyTab) HoldTextButton({ scope.launch { state.generate() } }, Modifier.fillMaxWidth().testTag("ordered_regenerate"),
+                enabled = state.prompt.isNotBlank() && !state.generating) { Text(stringResource(R.string.ordered_regenerate)) }
         }
     }
 }
 
-/** White cardstock back: postmark top right (from the Design step), address block on the right half. */
+@Composable
+private fun CoverGrid(items: List<CoverVariant>, picked: CoverVariant?, own: CoverVariant?, onPick: (CoverVariant) -> Unit) {
+    items.chunked(2).forEach { row ->
+        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            row.forEach { v ->
+                val on = v == picked
+                Box(Modifier.weight(1f).aspectRatio(1.5f).clip(RoundedCornerShape(10.dp))
+                    .border(if (on) 2.dp else 1.dp, if (on) HoldColors.Accent else HoldColors.LilacEdge, RoundedCornerShape(10.dp))
+                    .selectable(on, role = Role.RadioButton) { onPick(v) }
+                    .testTag(if (v == own) "ordered_own_collage" else "ordered_option_${v.id}")) {
+                    Image(v.preview.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    if (v == own) Text(stringResource(R.string.ordered_own_collage), style = MaterialTheme.typography.labelSmall, color = HoldColors.Ink,
+                        modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).clip(RoundedCornerShape(50)).background(Color.White)
+                            .padding(horizontal = 8.dp, vertical = 2.dp))
+                    if (on) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).clip(RoundedCornerShape(50)).background(HoldColors.Accent),
+                        contentAlignment = Alignment.Center) { Text("✓", color = HoldColors.OnAccent, style = MaterialTheme.typography.labelSmall) }
+                }
+            }
+            if (row.size == 1) Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+/** White cardstock back: message and wordmark left, postmark and address right. */
 @Composable
 internal fun PhysicalBack(postmark: String?, address: PostalAddress?, modifier: Modifier = Modifier) {
-    Box(modifier.clip(RoundedCornerShape(6.dp)).background(Color.White).border(1.dp, HoldColors.LilacEdge, RoundedCornerShape(6.dp)).padding(12.dp).testTag("ordered_physical_back")) {
-        Text(postmark ?: stringResource(R.string.ordered_postmark_empty), color = HoldColors.Accent, style = MaterialTheme.typography.labelMedium,
-            textAlign = TextAlign.End, modifier = Modifier.align(Alignment.TopEnd).testTag("ordered_back_postmark"))
-        Column(Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.5f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (address != null) {
-                Text(address.name, color = HoldColors.Ink, style = MaterialTheme.typography.bodySmall)
-                Text(address.street, color = HoldColors.Ink, style = MaterialTheme.typography.bodySmall)
-                Text("${address.postalCode} ${address.city}", color = HoldColors.Ink, style = MaterialTheme.typography.bodySmall)
-                Text(address.country, color = HoldColors.Ink, style = MaterialTheme.typography.bodySmall)
-            } else repeat(3) { Box(Modifier.fillMaxWidth().height(1.dp).background(HoldColors.LilacEdge)) }
+    Row(modifier.clip(RoundedCornerShape(6.dp)).background(Color.White).border(1.dp, HoldColors.LilacEdge, RoundedCornerShape(6.dp))
+        .padding(12.dp).testTag("ordered_physical_back")) {
+        Column(Modifier.weight(1f).fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.ordered_back_message), style = MaterialTheme.typography.labelSmall, color = HoldColors.Muted)
+            Text("remanence", style = MaterialTheme.typography.labelSmall, color = HoldColors.Ink)
+        }
+        Box(Modifier.padding(horizontal = 8.dp).width(1.dp).fillMaxSize().background(HoldColors.LilacEdge))
+        Column(Modifier.weight(1f).fillMaxSize()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.Top) {
+                Text(postmark ?: stringResource(R.string.ordered_postmark_empty), color = HoldColors.Accent, style = MaterialTheme.typography.labelSmall,
+                    textAlign = TextAlign.End, modifier = Modifier.weight(1f).padding(end = 6.dp).testTag("ordered_back_postmark"))
+                Box(Modifier.size(width = 22.dp, height = 26.dp).border(1.dp, HoldColors.LilacEdge, RoundedCornerShape(2.dp)))
+            }
+            Spacer(Modifier.weight(1f))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (address != null && address.isComplete) {
+                    Text(address.name, color = HoldColors.Ink, style = MaterialTheme.typography.labelSmall)
+                    Text(address.street, color = HoldColors.Ink, style = MaterialTheme.typography.labelSmall)
+                    Text("${address.postalCode} ${address.city}", color = HoldColors.Ink, style = MaterialTheme.typography.labelSmall)
+                    Text(address.country, color = HoldColors.Ink, style = MaterialTheme.typography.labelSmall)
+                } else repeat(3) { Box(Modifier.padding(vertical = 5.dp).fillMaxWidth().height(1.dp).background(HoldColors.LilacEdge)) }
+            }
         }
     }
 }
 
 @Composable
-private fun AddressStep(state: OrderedPostcardState, scope: kotlinx.coroutines.CoroutineScope) {
+private fun FlipCard(state: OrderedPostcardState, modifier: Modifier = Modifier) {
+    val angle by animateFloatAsState(if (state.showBack) 180f else 0f, tween(450), label = "flip")
+    val cover = state.chosen ?: return
+    Box(modifier.fillMaxWidth().aspectRatio(1.48f)
+        .graphicsLayer { rotationY = angle; cameraDistance = 12f * density }
+        .clickable(role = Role.Button) { state.showBack = !state.showBack }.testTag("ordered_flip_card")) {
+        if (angle <= 90f) {
+            Image(cover.preview.asImageBitmap(), null, Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)), contentScale = ContentScale.Crop)
+        } else {
+            PhysicalBack(state.postmark, state.address, Modifier.fillMaxSize().graphicsLayer { rotationY = 180f })
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.PreviewStep(state: OrderedPostcardState) {
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("ordered_preview")) {
+        Text(stringResource(R.string.ordered_preview_title), style = MaterialTheme.typography.headlineSmall, color = HoldColors.Ink)
+        Spacer(Modifier.height(16.dp))
+        if (state.textureFailed) {
+            Text(stringResource(R.string.ordered_texture_failed), color = HoldColors.Error, modifier = Modifier.testTag("ordered_texture_failed"))
+            Spacer(Modifier.height(10.dp))
+        }
+        FlipCard(state)
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(12.dp)).background(HoldColors.Field).padding(3.dp)) {
+            listOf(false to R.string.ordered_preview_front, true to R.string.ordered_preview_back).forEach { (back, label) ->
+                val on = state.showBack == back
+                Text(stringResource(label), color = if (on) HoldColors.Ink else HoldColors.Muted,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (on) Color.White else Color.Transparent)
+                        .selectable(on, role = Role.Tab) { state.showBack = back }.padding(horizontal = 18.dp, vertical = 8.dp)
+                        .testTag(if (back) "ordered_face_back" else "ordered_face_front"))
+            }
+        }
+        Text(stringResource(R.string.ordered_flip_hint), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.ordered_preview_2k), style = MaterialTheme.typography.labelSmall, color = HoldColors.Ink,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(HoldColors.Lilac).padding(horizontal = 10.dp, vertical = 4.dp))
+            Text(stringResource(R.string.ordered_fact_size), style = MaterialTheme.typography.labelSmall, color = HoldColors.Muted,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(HoldColors.Field).padding(horizontal = 10.dp, vertical = 4.dp))
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.ordered_preview_inside), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    }
+    HoldButton({ state.stage = OrderedStage.ADDRESS }, Modifier.fillMaxWidth().padding(top = 10.dp).testTag("ordered_next_address")) {
+        Text(stringResource(R.string.ordered_next_address))
+    }
+    HoldTextButton(state::openSheet, Modifier.fillMaxWidth().testTag("ordered_other_cover")) {
+        Text(stringResource(R.string.ordered_other_cover), color = HoldColors.Muted)
+    }
+}
+
+@Composable
+private fun ColumnScope.AddressStep(state: OrderedPostcardState) {
     val a = state.address
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(stringResource(R.string.ordered_address_title), style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink)
-        fun field(label: Int, value: String, tag: String, set: (String) -> Unit): @Composable () -> Unit = {
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("ordered_address"),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(R.string.ordered_address_title), style = MaterialTheme.typography.headlineSmall, color = HoldColors.Ink)
+        Text(stringResource(R.string.ordered_address_lede), style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted)
+        @Composable fun field(label: Int, value: String, tag: String, set: (String) -> Unit) =
             HoldInput(value, { set(it.take(80)) }, Modifier.fillMaxWidth().testTag(tag), label = { Text(stringResource(label)) }, singleLine = true)
+        field(R.string.ordered_address_name, a.name, "ordered_addr_name") { state.address = state.address.copy(name = it) }
+        field(R.string.ordered_address_street, a.street, "ordered_addr_street") { state.address = state.address.copy(street = it) }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.weight(1f)) { field(R.string.ordered_address_postal, a.postalCode, "ordered_addr_postal") { state.address = state.address.copy(postalCode = it) } }
+            Box(Modifier.weight(1.4f)) { field(R.string.ordered_address_city, a.city, "ordered_addr_city") { state.address = state.address.copy(city = it) } }
         }
-        field(R.string.ordered_address_name, a.name, "ordered_addr_name") { state.address = a.copy(name = it) }()
-        field(R.string.ordered_address_street, a.street, "ordered_addr_street") { state.address = a.copy(street = it) }()
-        field(R.string.ordered_address_city, a.city, "ordered_addr_city") { state.address = a.copy(city = it) }()
-        field(R.string.ordered_address_postal, a.postalCode, "ordered_addr_postal") { state.address = a.copy(postalCode = it) }()
-        field(R.string.ordered_address_country, a.country, "ordered_addr_country") { state.address = a.copy(country = it) }()
-        Spacer(Modifier.height(6.dp))
-        HoldButton({ scope.launch { delay(700); state.submit() } }, Modifier.fillMaxWidth().testTag("ordered_submit"), enabled = a.isComplete) {
-            Text(stringResource(R.string.ordered_submit))
+        field(R.string.ordered_address_country, a.country, "ordered_addr_country") { state.address = state.address.copy(country = it) }
+    }
+    HoldButton({ state.stage = OrderedStage.REVIEW }, Modifier.fillMaxWidth().padding(top = 10.dp).testTag("ordered_to_review"), enabled = a.isComplete) {
+        Text(stringResource(R.string.ordered_review_cta))
+    }
+}
+
+@Composable
+private fun ColumnScope.ReviewStep(state: OrderedPostcardState, billing: PostcardBilling?, recipientLabel: String?, onTopUp: () -> Unit, onSubmit: () -> Unit) {
+    val ent = billing?.state?.collectAsStateWithLifecycle()?.value ?: PostcardEntitlements()
+    val fromBalance = ent.printedBalance >= 1
+    val lab = billing?.isLab != false
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("ordered_review")) {
+        Text(stringResource(R.string.ordered_review_title), style = MaterialTheme.typography.headlineSmall, color = HoldColors.Ink)
+        Spacer(Modifier.height(14.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 6.dp)) {
+            LedgerRow(stringResource(R.string.ordered_review_cover), trailing = {
+                state.chosen?.let { Image(it.preview.asImageBitmap(), null, Modifier.size(width = 54.dp, height = 36.dp).clip(RoundedCornerShape(4.dp)), contentScale = ContentScale.Crop) }
+            })
+            LedgerRow(stringResource(R.string.ordered_review_address), "${state.address.name}, ${state.address.city}")
+            LedgerRow(stringResource(R.string.ordered_review_transit), stringResource(R.string.ordered_review_transit_value))
         }
-        HoldTextButton({ state.stage = OrderedStage.COVER }, Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.ordered_back_to_options), color = HoldColors.Muted)
+        Spacer(Modifier.height(12.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 6.dp).testTag("ordered_ledger")) {
+            LedgerRow(recipientLabel?.let { "${stringResource(R.string.ordered_review_card)} · $it" } ?: stringResource(R.string.ordered_review_card),
+                if (fromBalance) stringResource(R.string.ordered_review_from_balance) else PrintedPack.ONE.priceLabel, tag = "ordered_ledger_card")
+            if (fromBalance) LedgerRow(stringResource(R.string.ordered_review_spend),
+                stringResource(R.string.ordered_review_spend_value, ent.printedBalance - 1), tag = "ordered_ledger_spend")
+            LedgerRow(stringResource(R.string.ordered_review_pay),
+                if (fromBalance) stringResource(R.string.ordered_review_pay_none) else PrintedPack.ONE.priceLabel, tag = "ordered_ledger_pay")
+        }
+        if (!fromBalance) {
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (lab) Text(stringResource(R.string.ordered_review_pay_lab), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
+                else Spacer(Modifier.weight(1f))
+                if (billing != null) HoldTextButton(onTopUp, Modifier.testTag("ordered_topup")) {
+                    Text(stringResource(R.string.ordered_review_topup), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+    HoldButton(onSubmit, Modifier.fillMaxWidth().padding(top = 10.dp).testTag("ordered_submit")) {
+        Text(stringResource(R.string.ordered_submit) + if (!fromBalance) " · " + PrintedPack.ONE.priceLabel else "")
+    }
+}
+
+@Composable
+private fun LedgerRow(label: String, value: String? = null, tag: String? = null, trailing: (@Composable () -> Unit)? = null) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(vertical = 6.dp).then(tag?.let { Modifier.testTag(it) } ?: Modifier),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted)
+        if (value != null) Text(value, style = MaterialTheme.typography.bodyMedium, color = HoldColors.Ink, textAlign = TextAlign.End)
+        trailing?.invoke()
+    }
+}
+
+@Composable
+private fun RenderingStep(state: OrderedPostcardState) {
+    Column(Modifier.fillMaxSize().testTag("ordered_rendering"), verticalArrangement = Arrangement.Center) {
+        Text(stringResource(R.string.ordered_rendering_title), style = MaterialTheme.typography.headlineSmall, color = HoldColors.Ink)
+        Text(stringResource(R.string.ordered_rendering_lede), style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted)
+        Spacer(Modifier.height(20.dp))
+        listOf(R.string.ordered_rendering_step_redraw, R.string.ordered_rendering_step_check, R.string.ordered_rendering_step_print).forEachIndexed { i, label ->
+            val done = i < state.renderStep
+            val now = i == state.renderStep
+            Row(Modifier.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(22.dp).clip(RoundedCornerShape(50)).background(if (done) HoldColors.Accent else HoldColors.Field), contentAlignment = Alignment.Center) {
+                    if (done) Text("✓", color = HoldColors.OnAccent, style = MaterialTheme.typography.labelSmall)
+                    else if (now) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 1.5.dp)
+                }
+                Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, color = if (done || now) HoldColors.Ink else HoldColors.Muted)
+            }
         }
     }
 }
 
 @Composable
-private fun DoneStep(state: OrderedPostcardState, onHome: () -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("ordered_done"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.ordered_done_title), style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink)
-        state.chosen?.let { Image(it.preview.asImageBitmap(), null, Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop) }
-        PhysicalBack(state.postmark, state.address, Modifier.fillMaxWidth().aspectRatio(1.5f))
-        Text(stringResource(R.string.ordered_done_badge), color = HoldColors.Muted, style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(HoldColors.Sand).padding(10.dp).testTag("ordered_lab_badge"))
-        HoldButton(onHome, Modifier.fillMaxWidth().testTag("ordered_home")) { Text(stringResource(R.string.ordered_home)) }
+private fun ColumnScope.DoneStep(state: OrderedPostcardState, billing: PostcardBilling?, onHome: () -> Unit) {
+    val ent = billing?.state?.collectAsStateWithLifecycle()?.value
+    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("ordered_done"),
+        horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.height(16.dp))
+        state.chosen?.let {
+            Image(it.preview.asImageBitmap(), null, Modifier.fillMaxWidth(0.88f).aspectRatio(1.48f).rotate(-2f).clip(RoundedCornerShape(6.dp)),
+                contentScale = ContentScale.Crop)
+        }
+        Spacer(Modifier.height(24.dp))
+        Text(stringResource(R.string.ordered_done_kicker), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
+        Text(stringResource(R.string.ordered_done_title), style = MaterialTheme.typography.headlineSmall, color = HoldColors.Ink, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(8.dp))
+        Text(stringResource(R.string.ordered_done_body), style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(16.dp))
+        val lines = buildList {
+            if (state.receipt?.paidFromBalance == true) add(stringResource(R.string.ordered_done_spent, state.receipt!!.entitlements.printedBalance) to "ordered_done_spent")
+            if (ent != null && !ent.fullVersion) add(
+                (if (ent.ownCardTrialRemaining > 0) stringResource(R.string.ordered_done_trial_untouched, ent.ownCardTrialRemaining, PostcardEntitlements.OWN_CARD_TRIAL_SENDS)
+                else stringResource(R.string.ordered_done_trial_separate)) to "ordered_done_trial")
+            if (billing?.isLab != false) add(stringResource(R.string.ordered_done_lab) to "ordered_lab_badge")
+        }
+        lines.forEach { (text, tag) ->
+            Text(text, style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(vertical = 2.dp).testTag(tag))
+        }
     }
+    HoldButton(onHome, Modifier.fillMaxWidth().padding(top = 10.dp).testTag("ordered_home")) { Text(stringResource(R.string.ordered_home)) }
 }
 
 private fun styleLabel(s: CoverArtStyle) = when (s) {

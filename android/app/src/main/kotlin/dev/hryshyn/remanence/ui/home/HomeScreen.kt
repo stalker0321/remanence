@@ -4,6 +4,9 @@ import androidx.compose.ui.res.stringResource
 import dev.hryshyn.remanence.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import dev.hryshyn.remanence.ui.create.ordered.PrintedPostcardPill
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -76,6 +79,13 @@ fun HomeScreen(
      * a frame later and shifting the action cards.
      */
     showRecoveryNote: Boolean = accountCapability == AccountCapabilityState.RecoveryRequired,
+    /**
+     * Printed-postcard balance for the quiet "postcard N +" pill beside the
+     * wordmark; null hides it (feature off). Shown at 0 too. Nothing else of
+     * the feature ever appears on Home.
+     */
+    printedBalance: Int? = null,
+    onPrintedCounter: () -> Unit = {},
 ) {
     val enabled = accountCapability.actionsEnabled ||
         (publicEntry && accountCapability == AccountCapabilityState.NotAuthenticated)
@@ -93,7 +103,7 @@ fun HomeScreen(
                 .padding(horizontal = gutter, vertical = HoldSpace.Gutter),
             verticalArrangement = Arrangement.spacedBy(HoldSpace.Group),
         ) {
-            HomeBrand(recoveryRequired = recoveryRequired)
+            HomeBrand(recoveryRequired, printedBalance, onPrintedCounter)
             HomeScanCard(
                 enabled = enabled, onScan = onScan,
                 minSurfaceHeight = scanFloor, compact = true, tag = "scan_action",
@@ -130,7 +140,7 @@ fun HomeScreen(
         val maxW = constraints.maxWidth
         val wrap = Constraints(maxWidth = maxW)
         val gapPx = HoldSpace.Group.toPx().toInt()
-        val brandPlaceables = subcompose("homeBrand") { HomeBrand(recoveryRequired = recoveryRequired) }
+        val brandPlaceables = subcompose("homeBrand") { HomeBrand(recoveryRequired, printedBalance, onPrintedCounter) }
             .map { it.measure(wrap) }
         val langPlaceables = subcompose("homeLang") {
             if (showLanguageSwitch) {
@@ -184,9 +194,12 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeBrand(recoveryRequired: Boolean) {
+private fun HomeBrand(recoveryRequired: Boolean, printedBalance: Int?, onPrintedCounter: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(HoldSpace.Group)) {
-        Text("remanence", style = MaterialTheme.typography.titleLarge)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("remanence", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            if (printedBalance != null) PrintedPostcardPill(printedBalance, onPrintedCounter)
+        }
         if (recoveryRequired) {
             Text(
                 stringResource(R.string.home_audit_recovery_required),

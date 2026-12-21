@@ -82,6 +82,7 @@ import dev.hryshyn.remanence.ui.create.music.MusicPickerContent
 import dev.hryshyn.remanence.ui.capsule.music.rememberTrackServiceAction
 import dev.hryshyn.remanence.ui.motion.AstraStepArrival
 import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
+import dev.hryshyn.remanence.ui.create.ordered.AttachStep
 
 /**
  * FIX-M1-007-11: the production Create surface. Every control is bound to the
@@ -108,13 +109,25 @@ fun CreateScreen(
     onScreenDispose: () -> Unit = {},
     onExit: () -> Unit = {},
     recentRecipientsContent: @Composable () -> Unit = {},
+    /**
+     * Own-card trial + printed balance. Non-null only in debug/beta (lab);
+     * null keeps the plain camera step with no trial and no ordered path.
+     */
+    billing: dev.hryshyn.remanence.billing.PostcardBilling? = null,
 ) {
     val step by viewModel.step.collectAsStateWithLifecycle()
     // Once a postcard has a recipient and a picture, leaving asks first:
     // one stray Back used to drop the whole draft.
     var confirmDiscard by remember { mutableStateOf(false) }
-    // Internal/beta lab only (OrderedPostcardsFeature); the default capture path is untouched.
-    var showOrdered by rememberSaveable { mutableStateOf(false) }
+    // Debug/beta only: "your own card | order delivery" after attach. Release passes no billing.
+    val postcardBilling = billing?.takeIf { dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardsFeature.enabled }
+    val ordered = if (postcardBilling != null) remember {
+        dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardState(
+            dev.hryshyn.remanence.ui.create.ordered.PlaceholderPostcardCoverGenerator(), viewModel.backStamp.value,
+            ownPhotos = { orderedOwnPhotos(viewModel.generatorPreview.value) },
+        )
+    } else null
+    val orderedScope = rememberCoroutineScope()
     val drafting = step == CreateViewModel.Step.FRONT || step == CreateViewModel.Step.CONTENT ||
         step == CreateViewModel.Step.COMPOSE
     val exitRequested: () -> Unit = { if (drafting) confirmDiscard = true else onExit() }
@@ -151,15 +164,39 @@ fun CreateScreen(
         onDispose(onScreenDispose)
     }
 
-    if (showOrdered && step == CreateViewModel.Step.FRONT && dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardsFeature.enabled) {
+    if (ordered != null) {
         val orderedStamp by viewModel.backStamp.collectAsStateWithLifecycle()
-        dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardFlow(
-            backStamp = orderedStamp,
-            onExit = { showOrdered = false },
-            onHome = { showOrdered = false; onExit() },
-            modifier = modifier,
-        )
+        LaunchedEffect(orderedStamp) { ordered.backStamp = orderedStamp }
+        // Each arrival at the attach step starts on "your own card".
+        LaunchedEffect(step) { if (step != CreateViewModel.Step.FRONT) { ordered.attachMode = dev.hryshyn.remanence.ui.create.ordered.AttachMode.OWN; ordered.active = false } }
+    }
+    if (ordered != null && ordered.active && step == CreateViewModel.Step.FRONT) {
+        val orderedRecipient by viewModel.confirmedRecipient.collectAsStateWithLifecycle()
+        Column(modifier.fillMaxSize()) {
+            HoldFlowHeader(onBack = { ordered.back() }, onClose = exitRequested)
+            dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardFlow(
+                state = ordered, billing = postcardBilling,
+                recipientLabel = orderedRecipient?.handle?.toDisplayString(),
+                onHome = onExit,
+                modifier = Modifier.weight(1f),
+            )
+        }
         return
+    }
+    if (ordered != null && ordered.sheetOpen && step == CreateViewModel.Step.FRONT) {
+        dev.hryshyn.remanence.ui.create.ordered.CoverPickerSheet(ordered, orderedScope)
+    }
+    // A real own-card send: one trial send is spent (idempotent per capsule).
+    var sentTrial by remember { mutableStateOf<dev.hryshyn.remanence.billing.PostcardEntitlements?>(null) }
+    if (postcardBilling != null) {
+        // Shown only in the not-cancelled "done" branch below.
+        LaunchedEffect(step, viewModel.capsuleId) {
+            if (step == CreateViewModel.Step.PUBLISHED) {
+                val before = postcardBilling.state.value
+                val after = postcardBilling.recordOwnCardSend(viewModel.capsuleId)
+                sentTrial = after.takeIf { !before.fullVersion && !after.fullVersion }
+            } else sentTrial = null
+        }
     }
 
     if (step == CreateViewModel.Step.CONTENT || step == CreateViewModel.Step.COMPOSE) {
@@ -244,7 +281,7 @@ fun CreateScreen(
                     modifier = Modifier.testTag("create_step_label"),
                 )
                 Spacer(Modifier.height(16.dp))
-                if (introductory) {
+                if (introductory && !(step == CreateViewModel.Step.FRONT && postcardBilling != null)) {
                     Text(stringResource(when (step) {
                         CreateViewModel.Step.RECIPIENT_LOOKUP -> if (dev.hryshyn.remanence.pending.PendingFeatureGate.isEnabled())
                             R.string.pending_recipient_body else R.string.hold_recipient_body
@@ -268,7 +305,8 @@ fun CreateScreen(
                                     style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
                                     modifier = Modifier.padding(bottom = 10.dp).testTag("create_front_recipient"))
                             }
-                        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                        val camera: @Composable (Modifier) -> Unit = { cameraModifier ->
+                        BoxWithConstraints(cameraModifier) {
                             CaptureAttemptSurface(
                             controller = viewModel.frontAttempt,
                             shutterTag = "capture_shutter_front",
@@ -285,12 +323,14 @@ fun CreateScreen(
                             liveGuidance = true,
                             )
                         }
-                        if (dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardsFeature.enabled) {
-                            TextButton({ showOrdered = true }, Modifier.fillMaxWidth().testTag("create_ordered_entry")) {
-                                Text(stringResource(R.string.ordered_entry), color = HoldColors.Muted,
-                                    style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
-                            }
                         }
+                        if (postcardBilling != null && ordered != null) {
+                            AttachStep(
+                                billing = postcardBilling, ordered = ordered,
+                                onUnlock = { orderedScope.launch { postcardBilling.unlockFullVersion() } },
+                                camera = camera,
+                            )
+                        } else camera(Modifier.weight(1f).fillMaxWidth())
                     }
 
                     CreateViewModel.Step.CONTENT, CreateViewModel.Step.COMPOSE -> Unit
@@ -380,6 +420,10 @@ fun CreateScreen(
                         if (pendingCode != null) {
                             Spacer(Modifier.height(20.dp))
                             PostcardBackCode(pendingCode!!.locatorCode)
+                        }
+                        sentTrial?.let {
+                            Spacer(Modifier.height(20.dp))
+                            dev.hryshyn.remanence.ui.create.ordered.SentTrialFooter(it.ownCardTrialRemaining)
                         }
                         Spacer(Modifier.height(28.dp))
                         ForwardAction(stringResource(R.string.create_audit_return_home), "create_published_home", onExit)
@@ -1428,3 +1472,19 @@ internal fun createRevokeCopy(status: CreateViewModel.CapsuleRevokeStatus.Failed
 /** Calm recipient line above the viewfinder: a handle wins, else the frozen phone/email target. */
 internal fun frontRecipientLabel(handle: String?, destination: String?): String? =
     handle?.takeIf { it.isNotBlank() } ?: destination?.takeIf { it.isNotBlank() }
+
+/** The sender's picked photos, downsampled, for the "your collage" cover tile. */
+private fun orderedOwnPhotos(preview: GeneratorPreviewState): List<android.graphics.Bitmap> {
+    val sources = when (preview) {
+        is GeneratorPreviewState.Ready -> preview.sources
+        is GeneratorPreviewState.NotePending -> preview.sources
+        else -> emptyList()
+    }
+    return sources.take(3).mapNotNull { src ->
+        val longest = maxOf(src.widthPx, src.heightPx).coerceAtLeast(1)
+        var sample = 1
+        while (longest / (sample * 2) >= 720) sample *= 2
+        android.graphics.BitmapFactory.decodeByteArray(src.jpegBytes, 0, src.jpegBytes.size,
+            android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+    }
+}

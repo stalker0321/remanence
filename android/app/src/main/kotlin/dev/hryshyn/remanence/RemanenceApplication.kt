@@ -202,6 +202,10 @@ class AppContainer private constructor(
     }
 
     val recoveryReadiness by lazy { dev.hryshyn.remanence.recovery.RecoveryReadinessStore(appContext) }
+    /** Postcard trial + printed balance. Debug/beta: free local lab; release: null (feature absent). */
+    val postcardBilling: dev.hryshyn.remanence.billing.PostcardBilling? by lazy {
+        dev.hryshyn.remanence.billing.PostcardBillingProvider.forBuild(appContext)
+    }
     // Public creation proof only: survives screen/Activity recreation, never persisted to disk.
     internal val recoveryProtectCeremony by lazy { dev.hryshyn.remanence.recovery.ProtectCeremony() }
 

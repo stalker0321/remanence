@@ -55,13 +55,63 @@ class OrderedPostcardFlowTest {
         assertEquals("Roma · 13.06.2026", OrderedPostcardState(gen, stamp).postmark)
     }
 
+    private fun labBilling(): dev.hryshyn.remanence.billing.LocalLabPostcardBilling {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val prefs = ctx.getSharedPreferences(dev.hryshyn.remanence.billing.LocalLabPostcardBilling.PREFS_NAME, android.content.Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+        return dev.hryshyn.remanence.billing.LocalLabPostcardBilling(prefs)
+    }
+
     @Test fun journeyReachesDoneWithChosenCoverAndAddress() = runTest {
+        val billing = labBilling().apply { setPrintedBalance(1) }
         val s = OrderedPostcardState(gen, PostcardBackStamp(place = "Kyiv", dateIso = "2026-12-01"))
+        assertFalse(s.sheetOpen); assertFalse(s.active)
+        s.openSheet(); assertTrue(s.sheetOpen)
         s.prompt = "lake"; s.generate()
-        assertEquals(4, s.variants.size); assertTrue(s.sheetOpen)
-        s.choose(s.variants[1]); assertEquals(OrderedStage.ADDRESS, s.stage); assertFalse(s.sheetOpen)
+        assertEquals(4, s.variants.size); assertTrue(s.sheetOpen); assertNull(s.picked)
+        s.picked = s.variants[1]; s.choose()
+        assertTrue(s.active); assertFalse(s.sheetOpen); assertEquals(OrderedStage.PREVIEW, s.stage); assertEquals(s.variants[1], s.chosen)
+        s.stage = OrderedStage.ADDRESS
         s.address = PostalAddress("A", "B 1", "Kyiv", "01001", "UA"); assertTrue(s.address.isComplete)
-        s.submit()
+        s.stage = OrderedStage.REVIEW
+        s.submit(billing)
         assertEquals(OrderedStage.DONE, s.stage); assertNotNull(s.result); assertEquals("Kyiv · 01.12.2026", s.postmark)
+        assertTrue(s.receipt!!.paidFromBalance)
+        assertEquals(0, billing.state.value.printedBalance)
+        assertEquals(3, billing.state.value.ownCardTrialRemaining) // own-card trial untouched
+    }
+
+    @Test fun orderWorksWithTrialExhaustedAndZeroBalance() = runTest {
+        val billing = labBilling().apply { setOwnCardTrial(0) }
+        val s = OrderedPostcardState(gen, null)
+        s.choose(gen.readyCatalog().first())
+        s.address = PostalAddress("A", "B 1", "Kyiv", "01001", "UA")
+        s.submit(billing)
+        assertEquals(OrderedStage.DONE, s.stage)
+        assertFalse(s.receipt!!.paidFromBalance)
+        assertEquals(0, billing.state.value.printedBalance)
+        assertEquals(0, billing.state.value.ownCardTrialRemaining)
+    }
+
+    @Test fun backWalksTheStagesAndLeavesTheFlowFromPreview() {
+        val s = OrderedPostcardState(gen, null)
+        s.choose(gen.readyCatalog()[2])
+        s.stage = OrderedStage.REVIEW
+        assertTrue(s.back()); assertEquals(OrderedStage.ADDRESS, s.stage)
+        assertTrue(s.back()); assertEquals(OrderedStage.PREVIEW, s.stage)
+        assertFalse(s.back()); assertFalse(s.active)
+        assertNotNull(s.chosen) // the intro keeps showing the chosen cover
+    }
+
+    @Test fun readyCatalogLeadsWithTheOwnCollageWhenThereArePhotos() {
+        val photo = android.graphics.Bitmap.createBitmap(300, 200, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.RED) }
+        val s = OrderedPostcardState(gen, null, ownPhotos = { listOf(photo, photo, photo) })
+        val own = s.catalog.first()
+        assertTrue(own.id.startsWith(PlaceholderPostcardCoverGenerator.OWN_COLLAGE_ID))
+        assertEquals(gen.readyCatalog().size + 1, s.catalog.size)
+        assertEquals(PlaceholderPostcardCoverGenerator.PREVIEW_W, own.preview.width)
+        assertEquals(gen.readyCatalog().size, OrderedPostcardState(gen, null).catalog.size)
+        val master = kotlinx.coroutines.runBlocking { gen.renderPrintMaster(own) }
+        assertEquals(2048, master.width)
     }
 }

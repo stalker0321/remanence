@@ -30,7 +30,9 @@ fun SettingsScreen(handle: String?, locale: AppLocale, onLocale: (AppLocale) -> 
                    recoveryReady: Boolean, onBack: () -> Unit, onLogout: () -> Unit,
                    telemetryContent: @Composable () -> Unit = {},
                    safetyContent: @Composable () -> Unit = {},
-                   sendAccessContent: @Composable () -> Unit = {}, showHeader: Boolean = true) {
+                   sendAccessContent: @Composable () -> Unit = {}, showHeader: Boolean = true,
+                   /** Debug/beta QA controls (postcard billing lab); empty in release. */
+                   labContent: @Composable () -> Unit = {}) {
     val gutter = HoldSpace.pageGutter()
     var languages by rememberSaveable { mutableStateOf(false) }
     var access by rememberSaveable { mutableStateOf(false) }
@@ -97,6 +99,7 @@ fun SettingsScreen(handle: String?, locale: AppLocale, onLocale: (AppLocale) -> 
                 SettingsActionRow(stringResource(R.string.settings_design_logout), onClick = { logoutConfirmation = true },
                     modifier = Modifier.testTag("settings_logout"), destructive = true)
             }
+            labContent()
             Text("Remanence " + BuildConfig.VERSION_NAME, style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
         }
     }

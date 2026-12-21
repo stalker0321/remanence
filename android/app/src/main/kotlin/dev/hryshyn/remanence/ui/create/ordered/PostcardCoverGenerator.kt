@@ -47,6 +47,9 @@ interface PostcardCoverGenerator {
     suspend fun generatePreviews(prompt: String, style: CoverArtStyle, seed: Int): List<CoverVariant>
     suspend fun renderPrintMaster(variant: CoverVariant): PrintMasterResult
     fun readyCatalog(): List<CoverVariant>
+
+    /** The sender's own photos as a cover (the "your collage" tile); null when there is nothing to show. */
+    fun ownCollageCover(photos: List<Bitmap>): CoverVariant? = null
 }
 
 /** Deterministic, offline, painterly procedural covers. Zero network. */
@@ -57,7 +60,8 @@ class PlaceholderPostcardCoverGenerator : PostcardCoverGenerator {
         }
 
     override suspend fun renderPrintMaster(variant: CoverVariant): PrintMasterResult = withContext(Dispatchers.Default) {
-        val bmp = render(PRINT_W, PRINT_H, variant.style, variant.seed)
+        val bmp = if (variant.id.startsWith(OWN_COLLAGE_ID)) Bitmap.createScaledBitmap(variant.preview, PRINT_W, PRINT_H, true)
+            else render(PRINT_W, PRINT_H, variant.style, variant.seed)
         val (score, fp) = analyse(bmp)
         PrintMasterResult(bmp, PRINT_W, PRINT_H, score >= MIN_TEXTURE, score, fp)
     }
@@ -65,6 +69,33 @@ class PlaceholderPostcardCoverGenerator : PostcardCoverGenerator {
     override fun readyCatalog(): List<CoverVariant> {
         val styles = CoverArtStyle.values()
         return List(6) { i -> variant("ready-$i", styles[i % styles.size], 9000 + i * 17, "") }
+    }
+
+    override fun ownCollageCover(photos: List<Bitmap>): CoverVariant? {
+        val shots = photos.take(3).ifEmpty { return null }
+        val bmp = Bitmap.createBitmap(PREVIEW_W, PREVIEW_H, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawColor(Color.WHITE)
+        val pad = PREVIEW_W * 0.04f
+        val gap = pad / 2f
+        // One large frame on the left, the rest stacked on the right: a quiet three-up on white card.
+        val frames = when (shots.size) {
+            1 -> listOf(android.graphics.RectF(pad, pad, PREVIEW_W - pad, PREVIEW_H - pad))
+            2 -> listOf(android.graphics.RectF(pad, pad, PREVIEW_W / 2f - gap / 2, PREVIEW_H - pad),
+                android.graphics.RectF(PREVIEW_W / 2f + gap / 2, pad, PREVIEW_W - pad, PREVIEW_H - pad))
+            else -> listOf(android.graphics.RectF(pad, pad, PREVIEW_W * 0.6f - gap / 2, PREVIEW_H - pad),
+                android.graphics.RectF(PREVIEW_W * 0.6f + gap / 2, pad, PREVIEW_W - pad, PREVIEW_H / 2f - gap / 2),
+                android.graphics.RectF(PREVIEW_W * 0.6f + gap / 2, PREVIEW_H / 2f + gap / 2, PREVIEW_W - pad, PREVIEW_H - pad))
+        }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        shots.zip(frames).forEach { (photo, dst) ->
+            // Centre-crop each photo into its frame.
+            val scale = maxOf(dst.width() / photo.width, dst.height() / photo.height)
+            val sw = dst.width() / scale; val sh = dst.height() / scale
+            val sx = (photo.width - sw) / 2f; val sy = (photo.height - sh) / 2f
+            c.drawBitmap(photo, android.graphics.Rect(sx.toInt(), sy.toInt(), (sx + sw).toInt(), (sy + sh).toInt()), dst, paint)
+        }
+        return CoverVariant("$OWN_COLLAGE_ID-${shots.size}", CoverArtStyle.FILM, 0, "", bmp)
     }
 
     private fun variant(id: String, style: CoverArtStyle, seed: Int, prompt: String) =
@@ -76,6 +107,7 @@ class PlaceholderPostcardCoverGenerator : PostcardCoverGenerator {
         const val PRINT_W = 2048
         const val PRINT_H = 1366
         const val MIN_TEXTURE = 4.0
+        const val OWN_COLLAGE_ID = "own-collage"
 
         private fun mix(a: Int, b: Int, c: Int): Int = ((a * 31 + b) * 31 + c) * 0x2545F491 xor (a shl 7)
 

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Printed postcard: outline, stamp corner, two address lines. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="14dp"
+    android:viewportWidth="20"
+    android:viewportHeight="14">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.4"
+        android:pathData="M2.3,0.7L17.7,0.7A1.6,1.6 0,0 1,19.3 2.3L19.3,11.7A1.6,1.6 0,0 1,17.7 13.3L2.3,13.3A1.6,1.6 0,0 1,0.7 11.7L0.7,2.3A1.6,1.6 0,0 1,2.3 0.7Z" />
+    <path
+        android:fillColor="#8C000000"
+        android:pathData="M13.6,3L16.4,3A0.6,0.6 0,0 1,17 3.6L17,7A0.6,0.6 0,0 1,16.4 7.6L13.6,7.6A0.6,0.6 0,0 1,13 7L13,3.6A0.6,0.6 0,0 1,13.6 3Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:pathData="M3,9.5L10,9.5M3,7L8,7" />
+</vector>

@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -97,11 +98,21 @@ object OrderedPostmark {
 /** Screens after a cover is chosen. The cover picker itself is a bottom sheet over the "order delivery" tab. */
 enum class OrderedStage { PREVIEW, ADDRESS, REVIEW, RENDERING, DONE }
 
-/** Plain state holder so the journey is unit-testable without Compose. */
+/**
+ * Plain state holder so the journey is unit-testable without Compose.
+ *
+ * Production keeps one instance per draft in the Create view model
+ * ([dev.hryshyn.remanence.ui.create.CreateViewModel.orderedPostcardState]),
+ * so rotation keeps the tab, prompt, drafts, choice and address, and the
+ * bitmaps never go near a saved-state Bundle. [scope] is that view model's
+ * scope: drafting and the order run there, so recreation cannot cancel them
+ * half way (a composition scope would leave "generating" or RENDERING stuck).
+ */
 class OrderedPostcardState(
     val generator: PostcardCoverGenerator,
     backStamp: PostcardBackStamp?,
     private val ownPhotos: () -> List<Bitmap> = { emptyList() },
+    private val scope: CoroutineScope? = null,
 ) {
     /** Kept current by the host: the Design step's place, date and stamp. */
     var backStamp by mutableStateOf(backStamp)
@@ -128,9 +139,29 @@ class OrderedPostcardState(
     var receipt by mutableStateOf<PrintOrderResult.Placed?>(null)
     var orderFailed by mutableStateOf(false)
 
-    /** "Your collage" first (when there are photos), then the curated covers. */
-    val catalog: List<CoverVariant> by lazy { listOfNotNull(generator.ownCollageCover(ownPhotos())) + generator.readyCatalog() }
+    /** The real render of the sender's chosen collage, once [offerOwnCollage] delivered it. */
+    var ownCollage by mutableStateOf<CoverVariant?>(null)
+        private set
+    /** Which frozen collage [ownCollage] shows; the host skips re-rendering the same one. */
+    var ownCollageKey: String? = null
+        private set
+    private val ownFallback: CoverVariant? by lazy { generator.ownCollageCover(ownPhotos()) }
+    private val ready: List<CoverVariant> by lazy { generator.readyCatalog() }
+
+    /** "Your collage" first (the real render, else the photo fallback), then the curated covers. */
+    val catalog: List<CoverVariant> get() = listOfNotNull(ownCollage ?: ownFallback) + ready
     val postmark: String? get() = OrderedPostmark.line(backStamp)
+
+    /**
+     * The real collage arrived (or changed): it replaces the fallback tile,
+     * and a pick or choice of "your collage" follows it, so the preview,
+     * review and print all show the actual design.
+     */
+    fun offerOwnCollage(variant: CoverVariant, key: String) {
+        ownCollage = variant; ownCollageKey = key
+        if (OwnCollageCover.isOwn(picked)) picked = variant
+        if (OwnCollageCover.isOwn(chosen) && stage != OrderedStage.RENDERING && stage != OrderedStage.DONE) chosen = variant
+    }
 
     fun openSheet() { sheetOpen = true; picked = null }
 
@@ -140,8 +171,19 @@ class OrderedPostcardState(
 
     suspend fun generate() {
         generating = true; picked = null
-        variants = generator.generatePreviews(prompt.trim(), style, round++)
-        generating = false
+        try {
+            variants = generator.generatePreviews(prompt.trim(), style, round++)
+        } finally {
+            generating = false
+        }
+    }
+
+    /** [generate] in the state's own scope (else [fallback]). */
+    fun launchGenerate(fallback: CoroutineScope) { (scope ?: fallback).launch { generate() } }
+
+    /** [submit] in the state's own scope (else [fallback]). */
+    fun launchSubmit(billing: PostcardBilling?, stepDelayMs: Long, fallback: CoroutineScope) {
+        (scope ?: fallback).launch { submit(billing, stepDelayMs) }
     }
 
     /** Confirms [picked] (or [v]) as the cover and enters the preview screen. */
@@ -187,7 +229,7 @@ fun OrderedPostcardFlow(
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
-    var counterOpen by remember { mutableStateOf(false) }
+    var counterOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler {
         when (state.stage) {
             OrderedStage.DONE -> onHome()
@@ -204,7 +246,7 @@ fun OrderedPostcardFlow(
             OrderedStage.PREVIEW -> PreviewStep(state)
             OrderedStage.ADDRESS -> AddressStep(state)
             OrderedStage.REVIEW -> ReviewStep(state, billing, recipientLabel, onTopUp = { counterOpen = true }) {
-                scope.launch { state.submit(billing, StepDelayMs) }
+                state.launchSubmit(billing, StepDelayMs, scope)
             }
             OrderedStage.RENDERING -> RenderingStep(state)
             OrderedStage.DONE -> DoneStep(state, billing, onHome)
@@ -272,20 +314,20 @@ internal fun CoverPickerContent(state: OrderedPostcardState, scope: CoroutineSco
             } else {
                 Text(stringResource(R.string.ordered_ready_hint), color = HoldColors.Muted, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(10.dp))
-                val own = state.catalog.firstOrNull { it.id.startsWith(PlaceholderPostcardCoverGenerator.OWN_COLLAGE_ID) }
+                val own = state.catalog.firstOrNull(OwnCollageCover::isOwn)
                 CoverGrid(state.catalog, state.picked, own) { state.picked = it }
             }
         }
         Spacer(Modifier.height(12.dp))
         val picked = state.picked
         if (!state.readyTab && state.variants.isEmpty() && picked == null) {
-            HoldButton({ scope.launch { state.generate() } }, Modifier.fillMaxWidth().testTag("ordered_generate"),
+            HoldButton({ state.launchGenerate(scope) }, Modifier.fillMaxWidth().testTag("ordered_generate"),
                 enabled = state.prompt.isNotBlank() && !state.generating) { Text(stringResource(R.string.ordered_generate)) }
         } else {
             HoldButton({ state.choose() }, Modifier.fillMaxWidth().testTag("ordered_choose"), enabled = picked != null) {
                 Text(stringResource(if (picked != null) R.string.ordered_choose else R.string.ordered_pick_variant))
             }
-            if (!state.readyTab) HoldTextButton({ scope.launch { state.generate() } }, Modifier.fillMaxWidth().testTag("ordered_regenerate"),
+            if (!state.readyTab) HoldTextButton({ state.launchGenerate(scope) }, Modifier.fillMaxWidth().testTag("ordered_regenerate"),
                 enabled = state.prompt.isNotBlank() && !state.generating) { Text(stringResource(R.string.ordered_regenerate)) }
         }
     }
@@ -301,7 +343,7 @@ private fun CoverGrid(items: List<CoverVariant>, picked: CoverVariant?, own: Cov
                     .border(if (on) 2.dp else 1.dp, if (on) HoldColors.Accent else HoldColors.LilacEdge, RoundedCornerShape(10.dp))
                     .selectable(on, role = Role.RadioButton) { onPick(v) }
                     .testTag(if (v == own) "ordered_own_collage" else "ordered_option_${v.id}")) {
-                    Image(v.preview.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    CoverImage(v, Modifier.fillMaxSize())
                     if (v == own) Text(stringResource(R.string.ordered_own_collage), style = MaterialTheme.typography.labelSmall, color = HoldColors.Ink,
                         modifier = Modifier.align(Alignment.BottomStart).padding(6.dp).clip(RoundedCornerShape(50)).background(Color.White)
                             .padding(horizontal = 8.dp, vertical = 2.dp))
@@ -312,6 +354,19 @@ private fun CoverGrid(items: List<CoverVariant>, picked: CoverVariant?, own: Cov
             if (row.size == 1) Spacer(Modifier.weight(1f))
         }
     }
+}
+
+/**
+ * A cover's front. The real "your collage" front is already composed at 3:2,
+ * so it is fitted whole (the note and band are never cut); art is cropped.
+ */
+@Composable
+internal fun CoverImage(v: CoverVariant, modifier: Modifier) {
+    val real = OwnCollageCover.isReal(v)
+    // Remembered per bitmap: asImageBitmap is a wrapper, but recomposition should not re-wrap.
+    val image = remember(v.preview) { v.preview.asImageBitmap() }
+    Image(image, null, modifier.testTag("ordered_cover_image_${v.id}"),
+        contentScale = if (real) ContentScale.Fit else ContentScale.Crop)
 }
 
 /** White cardstock back: message and wordmark left, postmark and address right. */
@@ -351,7 +406,7 @@ private fun FlipCard(state: OrderedPostcardState, modifier: Modifier = Modifier)
         .graphicsLayer { rotationY = angle; cameraDistance = 12f * density }
         .clickable(role = Role.Button) { state.showBack = !state.showBack }.testTag("ordered_flip_card")) {
         if (angle <= 90f) {
-            Image(cover.preview.asImageBitmap(), null, Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)), contentScale = ContentScale.Crop)
+            CoverImage(cover, Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)))
         } else {
             PhysicalBack(state.postmark, state.address, Modifier.fillMaxSize().graphicsLayer { rotationY = 180f })
         }
@@ -431,7 +486,7 @@ private fun ColumnScope.ReviewStep(state: OrderedPostcardState, billing: Postcar
         Spacer(Modifier.height(14.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 6.dp)) {
             LedgerRow(stringResource(R.string.ordered_review_cover), trailing = {
-                state.chosen?.let { Image(it.preview.asImageBitmap(), null, Modifier.size(width = 54.dp, height = 36.dp).clip(RoundedCornerShape(4.dp)), contentScale = ContentScale.Crop) }
+                state.chosen?.let { CoverImage(it, Modifier.size(width = 54.dp, height = 36.dp).clip(RoundedCornerShape(4.dp))) }
             })
             LedgerRow(stringResource(R.string.ordered_review_address), "${state.address.name}, ${state.address.city}")
             LedgerRow(stringResource(R.string.ordered_review_transit), stringResource(R.string.ordered_review_transit_value))
@@ -497,8 +552,7 @@ private fun ColumnScope.DoneStep(state: OrderedPostcardState, billing: PostcardB
         horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(16.dp))
         state.chosen?.let {
-            Image(it.preview.asImageBitmap(), null, Modifier.fillMaxWidth(0.88f).aspectRatio(1.48f).rotate(-2f).clip(RoundedCornerShape(6.dp)),
-                contentScale = ContentScale.Crop)
+            CoverImage(it, Modifier.fillMaxWidth(0.88f).aspectRatio(1.48f).rotate(-2f).clip(RoundedCornerShape(6.dp)))
         }
         Spacer(Modifier.height(24.dp))
         Text(stringResource(R.string.ordered_done_kicker), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)

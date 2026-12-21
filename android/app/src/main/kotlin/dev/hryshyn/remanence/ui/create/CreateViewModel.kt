@@ -328,6 +328,20 @@ class CreateViewModel(
     val capsuleId: String get() = _capsuleId
 
     /**
+     * The ordered-postcard flow of this draft. Held here, not in composition,
+     * so rotation keeps its tab, prompt, drafts, choice, address and step;
+     * drafts and the real collage cover are bitmaps and stay in memory only
+     * (never in a saved-state Bundle). A new draft (capsule id) starts fresh.
+     */
+    private var orderedPostcard: Pair<String, dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardState>? = null
+
+    internal fun orderedPostcardState(
+        create: () -> dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardState,
+    ): dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardState =
+        orderedPostcard?.takeIf { it.first == _capsuleId }?.second
+            ?: create().also { orderedPostcard = _capsuleId to it }
+
+    /**
      * FIX-REVIEW-02: epoch of the session this ViewModel currently holds.
      * beginSession(epoch) performs the full reset only when [epoch] differs,
      * so re-entry after leaving is always a NEW session while rotation (same
@@ -3654,6 +3668,7 @@ class CreateViewModel(
         resetGeneratorPreview()
         _uploadStatus.value = CreateUploadStatus.NotStarted
         _revokeStatus.value = CapsuleRevokeStatus.Idle
+        orderedPostcard = null
     }
 
     override fun onCleared() {

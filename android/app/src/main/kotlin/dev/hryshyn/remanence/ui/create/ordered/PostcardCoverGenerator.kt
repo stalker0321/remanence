@@ -26,6 +26,8 @@ class CoverVariant(
     val seed: Int,
     val prompt: String,
     val preview: Bitmap,
+    /** A ready print-size front (the real "your collage" render); null for generated art. Kept in memory only. */
+    val printSource: Bitmap? = null,
 ) {
     override fun equals(other: Any?) = other is CoverVariant && other.id == id
     override fun hashCode() = id.hashCode()
@@ -48,7 +50,11 @@ interface PostcardCoverGenerator {
     suspend fun renderPrintMaster(variant: CoverVariant): PrintMasterResult
     fun readyCatalog(): List<CoverVariant>
 
-    /** The sender's own photos as a cover (the "your collage" tile); null when there is nothing to show. */
+    /**
+     * Fallback for the "your collage" tile while the real collage render is
+     * not ready (or cannot be drawn): the sender's photos as a quiet
+     * three-up; null when there is nothing to show.
+     */
     fun ownCollageCover(photos: List<Bitmap>): CoverVariant? = null
 }
 
@@ -60,8 +66,13 @@ class PlaceholderPostcardCoverGenerator : PostcardCoverGenerator {
         }
 
     override suspend fun renderPrintMaster(variant: CoverVariant): PrintMasterResult = withContext(Dispatchers.Default) {
-        val bmp = if (variant.id.startsWith(OWN_COLLAGE_ID)) Bitmap.createScaledBitmap(variant.preview, PRINT_W, PRINT_H, true)
-            else render(PRINT_W, PRINT_H, variant.style, variant.seed)
+        val source = variant.printSource
+        val bmp = when {
+            source != null && source.width == PRINT_W && source.height == PRINT_H -> source
+            source != null -> Bitmap.createScaledBitmap(source, PRINT_W, PRINT_H, true)
+            variant.id.startsWith(OWN_COLLAGE_ID) -> Bitmap.createScaledBitmap(variant.preview, PRINT_W, PRINT_H, true)
+            else -> render(PRINT_W, PRINT_H, variant.style, variant.seed)
+        }
         val (score, fp) = analyse(bmp)
         PrintMasterResult(bmp, PRINT_W, PRINT_H, score >= MIN_TEXTURE, score, fp)
     }

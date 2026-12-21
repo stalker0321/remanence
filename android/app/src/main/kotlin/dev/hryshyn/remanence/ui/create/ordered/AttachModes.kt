@@ -1,7 +1,5 @@
 package dev.hryshyn.remanence.ui.create.ordered
 
-import android.graphics.Bitmap
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,8 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -171,7 +167,7 @@ fun ColumnScope.OwnCardTab(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ColumnScope.OrderIntroTab(printedBalance: Int, cover: Bitmap?, onPickCover: () -> Unit) {
+fun ColumnScope.OrderIntroTab(printedBalance: Int, cover: CoverVariant?, onPickCover: () -> Unit) {
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("order_intro")) {
         Box(
             Modifier.fillMaxWidth().aspectRatio(1.48f).clip(RoundedCornerShape(12.dp))
@@ -179,7 +175,7 @@ fun ColumnScope.OrderIntroTab(printedBalance: Int, cover: Bitmap?, onPickCover: 
                 .border(1.dp, PostcardLine, RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            if (cover != null) Image(cover.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            if (cover != null) CoverImage(cover, Modifier.fillMaxSize())
             else Text(stringResource(R.string.ordered_cover_placeholder), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
         }
         Spacer(Modifier.height(14.dp))
@@ -229,7 +225,7 @@ fun ColumnScope.AttachStep(
     Spacer(Modifier.height(12.dp))
     when (ordered.attachMode) {
         AttachMode.OWN -> OwnCardTab(ent, billing.isLab, onUnlock, { ordered.attachMode = AttachMode.ORDER }, camera)
-        AttachMode.ORDER -> OrderIntroTab(ent.printedBalance, ordered.chosen?.preview, ordered::openSheet)
+        AttachMode.ORDER -> OrderIntroTab(ent.printedBalance, ordered.chosen, ordered::openSheet)
     }
 }
 

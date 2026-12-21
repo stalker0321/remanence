@@ -181,4 +181,35 @@ class CreateSessionReentryTest {
         assertEquals(CreateViewModel.Step.CONTENT, vm.step.value)
         assertTrue(vm.photoSelection.canProceed)
     }
+
+    /** Rotation keeps the ordered-postcard flow: it is view-model held per draft, and a new draft starts it fresh. */
+    @Test
+    fun orderedPostcardStateIsHeldPerDraftAndDroppedWithTheSession() {
+        val vm = viewModel()
+        vm.beginSession(epoch = 1L)
+        val gen = dev.hryshyn.remanence.ui.create.ordered.PlaceholderPostcardCoverGenerator()
+        var created = 0
+        val make = { created++; dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardState(gen, null) }
+        val first = vm.orderedPostcardState(make)
+        first.prompt = "sea"
+        first.address = dev.hryshyn.remanence.ui.create.ordered.PostalAddress("A", "B 1", "Kyiv", "01001", "UA")
+        first.stage = dev.hryshyn.remanence.ui.create.ordered.OrderedStage.REVIEW
+
+        // Activity recreation: the screen asks again, same draft, same instance.
+        vm.beginSession(epoch = 1L) // same-epoch re-entry is the rotation no-op
+        val again = vm.orderedPostcardState(make)
+        assertTrue(first === again)
+        assertEquals("sea", again.prompt)
+        assertEquals("Kyiv", again.address.city)
+        assertEquals(1, created)
+
+        // A new draft starts clean; leaving Create drops it.
+        vm.beginSession(epoch = 2L)
+        val next = vm.orderedPostcardState(make)
+        assertFalse(first === next)
+        assertEquals("", next.prompt)
+        vm.endSession()
+        assertFalse(next === vm.orderedPostcardState(make))
+        assertEquals(3, created)
+    }
 }

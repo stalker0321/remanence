@@ -1695,4 +1695,60 @@ class CreateScreenCollageChooserTest {
         assertTrue(vm.collageChoices.candidates.isNotEmpty())
         vm.endSession()
     }
+
+    /**
+     * Ordered postcards at the attach step: the "your collage" cover is the
+     * real render of the frozen layout, and recreating the screen (rotation)
+     * keeps the same view-model held flow state, cover bitmaps included.
+     */
+    @Test
+    fun orderedCoverIsTheFrozenCollageAndSurvivesRecreation() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.getSharedPreferences(dev.hryshyn.remanence.billing.LocalLabPostcardBilling.PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().clear().commit()
+        val billing = dev.hryshyn.remanence.billing.LocalLabPostcardBilling.create(context)
+        val vm = fixtureVm()
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            dev.hryshyn.remanence.ui.hold.HoldTheme {
+                CreateScreen(vm, adapterFactory = null, requestPermissionOnAttach = false, billing = billing)
+            }
+        }
+        driveToComposeCandidates(vm)
+        composeRule.waitUntil(10_000) { !vm.collageChoices.isPreparing }
+        composeRule.runOnIdle {
+            assertTrue(vm.selectCollageCandidate(0))
+            assertTrue(vm.freezeCollageSelection())
+        }
+        composeRule.waitUntil(10_000) { vm.isFrozenCollageDrawable }
+        composeRule.runOnIdle { vm.attach() }
+        composeRule.waitUntil(10_000) { vm.step.value == CreateViewModel.Step.FRONT }
+        val state = vm.orderedPostcardState { error("the attach step creates the ordered state") }
+        composeRule.waitUntil(10_000) { state.ownCollage != null }
+        val real = state.ownCollage!!
+        assertTrue(dev.hryshyn.remanence.ui.create.ordered.OwnCollageCover.isReal(real))
+        assertTrue(real.id.contains(vm.frozenCollageSelection!!.candidateId.take(12)))
+        assertSame(real, state.catalog.first())
+        assertEquals(720, real.preview.width)
+        assertEquals(2048, real.printSource!!.width)
+
+        composeRule.onNodeWithTag("attach_mode_order").performClick()
+        composeRule.onNodeWithTag("order_pick_cover").performClick()
+        composeRule.runOnIdle { state.selectTab(true) }
+        composeRule.onNodeWithTag("ordered_cover_image_${real.id}", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithTag("ordered_own_collage").performClick()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertSame(state, vm.orderedPostcardState { error("recreation must reuse the draft's state") })
+        assertSame(real, state.ownCollage)
+        assertSame(real, state.picked)
+        assertTrue(state.sheetOpen && state.readyTab)
+        composeRule.onNodeWithTag("ordered_sheet").assertExists()
+        composeRule.onNodeWithTag("ordered_cover_image_${real.id}", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithTag("ordered_choose").performClick()
+        composeRule.onNodeWithTag("ordered_flow").assertExists()
+        composeRule.onNodeWithTag("ordered_cover_image_${real.id}", useUnmergedTree = true).assertExists()
+        vm.endSession()
+    }
 }

@@ -76,6 +76,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.compose.ui.graphics.asImageBitmap
 import dev.hryshyn.remanence.RemanenceApplication
 import dev.hryshyn.remanence.capture.CaptureAttemptSurface
 import dev.hryshyn.remanence.ui.create.music.MusicPickerContent
@@ -121,11 +123,15 @@ fun CreateScreen(
     var confirmDiscard by remember { mutableStateOf(false) }
     // Debug/beta only: "your own card | order delivery" after attach. Release passes no billing.
     val postcardBilling = billing?.takeIf { dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardsFeature.enabled }
-    val ordered = if (postcardBilling != null) remember {
-        dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardState(
-            dev.hryshyn.remanence.ui.create.ordered.PlaceholderPostcardCoverGenerator(), viewModel.backStamp.value,
-            ownPhotos = { orderedOwnPhotos(viewModel.generatorPreview.value) },
-        )
+    // View-model held: rotation keeps the ordered flow (tab, prompt, drafts, cover, address, step).
+    val ordered = if (postcardBilling != null) remember(viewModel, viewModel.capsuleId) {
+        viewModel.orderedPostcardState {
+            dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardState(
+                dev.hryshyn.remanence.ui.create.ordered.PlaceholderPostcardCoverGenerator(), viewModel.backStamp.value,
+                ownPhotos = { orderedOwnPhotos(viewModel.generatorPreview.value) },
+                scope = viewModel.viewModelScope,
+            )
+        }
     } else null
     val orderedScope = rememberCoroutineScope()
     val drafting = step == CreateViewModel.Step.FRONT || step == CreateViewModel.Step.CONTENT ||
@@ -169,6 +175,7 @@ fun CreateScreen(
         LaunchedEffect(orderedStamp) { ordered.backStamp = orderedStamp }
         // Each arrival at the attach step starts on "your own card".
         LaunchedEffect(step) { if (step != CreateViewModel.Step.FRONT) { ordered.attachMode = dev.hryshyn.remanence.ui.create.ordered.AttachMode.OWN; ordered.active = false } }
+        if (step == CreateViewModel.Step.FRONT) OrderedOwnCollageRender(viewModel, ordered)
     }
     if (ordered != null && ordered.active && step == CreateViewModel.Step.FRONT) {
         val orderedRecipient by viewModel.confirmedRecipient.collectAsStateWithLifecycle()
@@ -1474,6 +1481,46 @@ internal fun frontRecipientLabel(handle: String?, destination: String?): String?
     handle?.takeIf { it.isNotBlank() } ?: destination?.takeIf { it.isNotBlank() }
 
 /** The sender's picked photos, downsampled, for the "your collage" cover tile. */
+/**
+ * Draws the frozen collage for the "your collage" cover: the same expression,
+ * front text, track, cover art and voice the composed postcard shows, through
+ * the real collage paint pass. Once per frozen choice; the photo three-up
+ * stays as the tile when the collage cannot be drawn.
+ */
+@Composable
+private fun OrderedOwnCollageRender(viewModel: CreateViewModel, ordered: dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardState) {
+    val frozen = viewModel.frozenCollageSelection ?: return
+    val preview by viewModel.generatorPreview.collectAsStateWithLifecycle()
+    val musicSelection by viewModel.musicSelection.collectAsStateWithLifecycle()
+    val artworkBitmap by viewModel.musicArtworkBitmap.collectAsStateWithLifecycle()
+    val voice by viewModel.voiceNote.collectAsStateWithLifecycle()
+    val measurer = dev.hryshyn.remanence.ui.collage.rememberCollageTextMeasurer()
+    val track = viewModel.collageChooserTrackFor(musicSelection)
+    // As the chooser prints it: the layout's sealed front, else the field's front.
+    val noteArg = viewModel.noteSides().front.takeIf { it.isNotBlank() }
+    val note = if (noteArg == null) null else frozen.expression.input.note?.takeIf { it.isNotBlank() } ?: noteArg
+    val key = frozen.candidateId.take(12) + "-" + Integer.toHexString(listOf(note, track?.trackId, artworkBitmap != null, voice?.let { it.durationMs to it.words.peaks.contentHashCode() }).hashCode())
+    val sources = when (val current = preview) {
+        is GeneratorPreviewState.Ready -> current.sources
+        is GeneratorPreviewState.NotePending -> current.sources
+        else -> emptyList()
+    }
+    LaunchedEffect(key, sources, measurer) {
+        if (ordered.ownCollageKey == key || sources.isEmpty()) return@LaunchedEffect
+        val images = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            sources.mapNotNull { source ->
+                android.graphics.BitmapFactory.decodeByteArray(source.jpegBytes, 0, source.jpegBytes.size)
+                    ?.asImageBitmap()?.let { source.contentId to it }
+            }.toMap()
+        }
+        // Text layout uses the shared measurer, so prepare and paint stay on the main thread.
+        val front = dev.hryshyn.remanence.ui.create.ordered.OwnCollageCover.render(
+            frozen.expression, note, track, images, measurer, artworkBitmap, voice?.words,
+        ) ?: return@LaunchedEffect
+        ordered.offerOwnCollage(dev.hryshyn.remanence.ui.create.ordered.OwnCollageCover.variant(front, key), key)
+    }
+}
+
 private fun orderedOwnPhotos(preview: GeneratorPreviewState): List<android.graphics.Bitmap> {
     val sources = when (preview) {
         is GeneratorPreviewState.Ready -> preview.sources

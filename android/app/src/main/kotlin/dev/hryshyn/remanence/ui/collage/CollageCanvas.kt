@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import kotlin.math.min
@@ -312,18 +315,7 @@ fun CollageCanvas(
         scene.provenance.map { textMeasurer.layoutProvenance(it) }
     }
 
-    val musicFits = when {
-        music == null -> true
-        // Prepare already placed every run; long titles were cut to fit.
-        music.band != null -> true
-        music.vertical -> spineLayouts?.let { fitsSpine(music, scene.grammarId, it) } == true
-        else -> musicLayout?.fitsRegion(music.copyRegion) == true
-    }
-    val drawable = drawOps != null &&
-        (note == null || noteLayout?.fitsRegion(note.region) == true) &&
-        musicFits &&
-        (scene.artwork == null || artwork != null) &&
-        scene.provenance.zip(provenanceLayouts).all { (mark, layout) -> layout.fitsProvenance(mark) }
+    val drawable = drawOps != null && fitsScene(scene, noteLayout, musicLayout, spineLayouts, provenanceLayouts, artwork)
 
     Box(
         modifier = modifier
@@ -341,457 +333,7 @@ fun CollageCanvas(
                     .fillMaxSize()
                     .testTag("collage_canvas_content"),
             ) {
-                val transform = CollagePainter.transform(
-                    viewportWidth = size.width,
-                    viewportHeight = size.height,
-                    canvasWidth = scene.canvasWidth,
-                    canvasHeight = scene.canvasHeight,
-                ) ?: return@Canvas
-                withTransform({
-                    translate(transform.dx, transform.dy)
-                    scale(transform.scale, transform.scale, pivot = Offset.Zero)
-                }) {
-                    renderOps.forEach { op ->
-                        when (op) {
-                            is CollagePainter.Op.Paper -> drawRect(
-                                color = Color(op.color),
-                                topLeft = Offset(op.rect.x.toFloat(), op.rect.y.toFloat()),
-                                size = Size(op.rect.width.toFloat(), op.rect.height.toFloat()),
-                            )
-
-                            is CollagePainter.Op.Decor -> {
-                                val decor = scene.decor[op.index]
-                                // NOTE: `decor.shadow` (exact 2/4/8px
-                                // `#151f2330` print-plane shadow) is carried
-                                // on the op but not painted here: the public
-                                // Compose `Canvas` in this BOM has no shadow
-                                // API (`nativeCanvas` is absent), and
-                                // framework shadow layers are ignored on
-                                // hardware canvases. Fill + edge border below
-                                // are exact.
-                                drawRect(
-                                    color = Color(decor.background),
-                                    topLeft = Offset(decor.region.x.toFloat(), decor.region.y.toFloat()),
-                                    size = Size(decor.region.width.toFloat(), decor.region.height.toFloat()),
-                                )
-                                if (decor.border != null) {
-                                    drawRect(
-                                        color = Color(decor.border),
-                                        topLeft = Offset(decor.region.x.toFloat(), decor.region.y.toFloat()),
-                                        size = Size(decor.region.width.toFloat(), decor.region.height.toFloat()),
-                                        style = Stroke(width = decor.borderWidth.toFloat()),
-                                    )
-                                }
-                            }
-
-                            is CollagePainter.Op.Photo -> {
-                                val image = images.getValue(op.contentId)
-                                val dst = op.destination
-                                when (op.shape) {
-                                    dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape.RECT ->
-                                        drawImage(
-                                            image = image,
-                                            srcOffset = IntOffset(op.source.x, op.source.y),
-                                            srcSize = IntSize(op.source.width, op.source.height),
-                                            dstOffset = IntOffset(dst.x, dst.y),
-                                            dstSize = IntSize(dst.width, dst.height),
-                                            filterQuality = FilterQuality.High,
-                                        )
-                                    dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape.ROUND -> {
-                                        // g11 interlock uses the asymmetric
-                                        // 4/26/4/4 radii; every other grammar
-                                        // uses 12% per axis (== the frozen
-                                        // safety mask, so clip and crop agree).
-                                        val radii = V5Decor.roundRadiiPx(scene.grammarId, dst.width, dst.height)
-                                        val path = Path().apply {
-                                            addRoundRect(
-                                                RoundRect(
-                                                    left = dst.x.toFloat(),
-                                                    top = dst.y.toFloat(),
-                                                    right = (dst.x + dst.width).toFloat(),
-                                                    bottom = (dst.y + dst.height).toFloat(),
-                                                    topLeftCornerRadius = CornerRadius(radii[0], radii[1]),
-                                                    topRightCornerRadius = CornerRadius(radii[2], radii[3]),
-                                                    bottomRightCornerRadius = CornerRadius(radii[4], radii[5]),
-                                                    bottomLeftCornerRadius = CornerRadius(radii[6], radii[7]),
-                                                ),
-                                            )
-                                        }
-                                        clipPath(path) {
-                                            drawImage(
-                                                image = image,
-                                                srcOffset = IntOffset(op.source.x, op.source.y),
-                                                srcSize = IntSize(op.source.width, op.source.height),
-                                                dstOffset = IntOffset(dst.x, dst.y),
-                                                dstSize = IntSize(dst.width, dst.height),
-                                                filterQuality = FilterQuality.High,
-                                            )
-                                        }
-                                    }
-                                    dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape.ELLIPSE -> {
-                                        val path = Path().apply {
-                                            addOval(
-                                                Rect(
-                                                    left = dst.x.toFloat(),
-                                                    top = dst.y.toFloat(),
-                                                    right = (dst.x + dst.width).toFloat(),
-                                                    bottom = (dst.y + dst.height).toFloat(),
-                                                ),
-                                            )
-                                        }
-                                        clipPath(path) {
-                                            drawImage(
-                                                image = image,
-                                                srcOffset = IntOffset(op.source.x, op.source.y),
-                                                srcSize = IntSize(op.source.width, op.source.height),
-                                                dstOffset = IntOffset(dst.x, dst.y),
-                                                dstSize = IntSize(dst.width, dst.height),
-                                                filterQuality = FilterQuality.High,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            is CollagePainter.Op.Note -> {
-                                val layout = noteLayout ?: return@Canvas
-                                clipRect(
-                                    left = op.region.x.toFloat(),
-                                    top = op.region.y.toFloat(),
-                                    right = (op.region.x + op.region.width).toFloat(),
-                                    bottom = (op.region.y + op.region.height).toFloat(),
-                                ) {
-                                    drawText(
-                                        textLayoutResult = layout,
-                                        color = Color(op.color),
-                                        topLeft = Offset(op.region.x.toFloat(), op.region.y.toFloat()),
-                                    )
-                                }
-                            }
-
-                            is CollagePainter.Op.MusicBackground -> if (op.transparent) {
-                                drawLine(
-                                    color = Color(op.ink),
-                                    start = Offset(op.region.x.toFloat(), op.region.y.toFloat()),
-                                    end = Offset(
-                                        (op.region.x + op.region.width).toFloat(),
-                                        op.region.y.toFloat(),
-                                    ),
-                                    strokeWidth = 1f,
-                                )
-                            } else {
-                                drawRect(
-                                    color = Color(op.color),
-                                    topLeft = Offset(op.region.x.toFloat(), op.region.y.toFloat()),
-                                    size = Size(op.region.width.toFloat(), op.region.height.toFloat()),
-                                )
-                            }
-
-                            is CollagePainter.Op.MusicText -> {
-                                val track = scene.music
-                                val songBand = track?.band
-                                if (songBand != null) {
-                                    val ink = Color(op.color)
-                                    songBand.divider?.let {
-                                        drawRect(ink, Offset(it.x.toFloat(), it.y.toFloat()), Size(it.width.toFloat(), it.height.toFloat()))
-                                    }
-                                    songBand.runs.zip(bandLayouts.orEmpty()).forEach { (run, layout) ->
-                                        if (run.vertical) {
-                                            // Reads bottom to top: the line box spans x .. x + line, the run ends at y.
-                                            withTransform({
-                                                translate(run.x.toFloat(), run.y.toFloat())
-                                                rotate(-90f, pivot = Offset.Zero)
-                                            }) {
-                                                drawText(
-                                                    textLayoutResult = layout,
-                                                    color = Color(op.color),
-                                                    topLeft = Offset.Zero,
-                                                )
-                                            }
-                                        } else {
-                                            drawText(
-                                                textLayoutResult = layout,
-                                                color = Color(op.color),
-                                                topLeft = Offset(run.x.toFloat(), run.y.toFloat()),
-                                            )
-                                        }
-                                    }
-                                    // A voice note: one bar per peak with fully rounded ends, the microphone beside the length.
-                                    songBand.bars.forEach { bar ->
-                                        drawRoundRect(
-                                            ink,
-                                            Offset(bar.x.toFloat(), bar.y.toFloat()),
-                                            Size(bar.width.toFloat(), bar.height.toFloat()),
-                                            androidx.compose.ui.geometry.CornerRadius(min(bar.width, bar.height) / 2f),
-                                        )
-                                    }
-                                    songBand.mic?.let { box ->
-                                        // The app's microphone (24-unit grid) at the box's size.
-                                        val unit = box.width / 24f
-                                        fun at(x: Float, y: Float) = Offset(box.x + x * unit, box.y + y * unit)
-                                        val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
-                                            width = maxOf(1f, 2.2f * unit),
-                                            cap = androidx.compose.ui.graphics.StrokeCap.Round,
-                                        )
-                                        drawRoundRect(
-                                            ink,
-                                            at(9f, 3f),
-                                            Size(6f * unit, 11f * unit),
-                                            androidx.compose.ui.geometry.CornerRadius(3f * unit),
-                                            style = stroke,
-                                        )
-                                        drawArc(ink, 0f, 180f, false, at(5f, 4f), Size(14f * unit, 14f * unit), style = stroke)
-                                        drawLine(ink, at(12f, 18f), at(12f, 21f), strokeWidth = stroke.width, cap = stroke.cap)
-                                    }
-                                    val play = songBand.play
-                                    val center = Offset(play.x + play.width / 2f, play.y + play.height / 2f)
-                                    val radius = min(play.width, play.height) / 2f
-                                    fun triangle(size: Float, color: Color) = drawPath(
-                                        Path().apply {
-                                            moveTo(center.x - size * .36f, center.y - size * .5f)
-                                            lineTo(center.x + size * .5f, center.y)
-                                            lineTo(center.x - size * .36f, center.y + size * .5f)
-                                            close()
-                                        },
-                                        color,
-                                    )
-                                    when (songBand.playStyle) {
-                                        SongBand.PlayStyle.GLYPH -> triangle(min(play.width, play.height).toFloat(), ink)
-                                        SongBand.PlayStyle.RING -> {
-                                            drawCircle(ink, radius - 1f, center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))
-                                            triangle(radius * .7f, ink)
-                                        }
-                                        SongBand.PlayStyle.CIRCLE -> {
-                                            drawCircle(ink, radius, center)
-                                            triangle(radius * .7f, Color(track.background))
-                                        }
-                                    }
-                                    return@forEach
-                                }
-                                if (track?.vertical == true) {
-                                    // Spine copy reads vertically
-                                    // (`.g6 .music-spine .music-copy{
-                                    // writing-mode:vertical-rl}`): each
-                                    // nowrap run gets its own +90° pass at
-                                    // the shared [CollageRenderer.spineCopyPlacements]
-                                    // anchors (title, 6px copy gap, artist),
-                                    // so prepare, the canvas fit gate, and
-                                    // these pixels use one geometry.
-                                    val runs = spineLayouts ?: return@Canvas
-                                    val title = runs.title
-                                    val artist = runs.artist
-                                    if (title == null && artist == null) return@Canvas
-                                    val band = V5Decor.bandLayout(
-                                        scene.grammarId,
-                                        track.mode,
-                                        track.region.height,
-                                    )
-                                    val place = CollageRenderer.spineCopyPlacements(
-                                        region = track.region,
-                                        band = band,
-                                        titleAdvance = title?.size?.width ?: 0,
-                                        titleLineBox = title?.size?.height ?: 0,
-                                        artistLineBox = artist?.size?.height ?: 0,
-                                    )
-                                    for ((run, at) in listOfNotNull(
-                                        title?.let { it to place.title },
-                                        artist?.let { it to place.artist },
-                                    )) {
-                                        val layout = run
-                                        withTransform({
-                                            translate(at.right.toFloat(), at.top.toFloat())
-                                            rotate(90f, pivot = Offset.Zero)
-                                        }) {
-                                            drawText(
-                                                textLayoutResult = layout,
-                                                color = Color(op.color),
-                                                topLeft = Offset.Zero,
-                                            )
-                                        }
-                                    }
-                                    return@forEach
-                                }
-                                val layout = musicLayout ?: return@Canvas
-                                val text = scene.music?.copyRegion ?: op.region
-                                clipRect(
-                                    left = text.x.toFloat(),
-                                    top = text.y.toFloat(),
-                                    right = (text.x + text.width).toFloat(),
-                                    bottom = (text.y + text.height).toFloat(),
-                                ) {
-                                    drawText(
-                                        textLayoutResult = layout,
-                                        color = Color(op.color),
-                                        topLeft = Offset(text.x.toFloat(), text.y.toFloat()),
-                                    )
-                                }
-                            }
-
-                            is CollagePainter.Op.MusicArtwork -> {
-                                val coverRegion = op.region
-                                val track = scene.music
-                                if (track == null) {
-                                    drawRect(
-                                        color = Color(op.background),
-                                        topLeft = Offset(coverRegion.x.toFloat(), coverRegion.y.toFloat()),
-                                        size = Size(coverRegion.width.toFloat(), coverRegion.height.toFloat()),
-                                    )
-                                    val image = artwork ?: return@Canvas
-                                    val scale = min(
-                                        coverRegion.width.toFloat() / image.width,
-                                        coverRegion.height.toFloat() / image.height,
-                                    )
-                                    val width = (image.width * scale).roundToInt()
-                                    val height = (image.height * scale).roundToInt()
-                                    if (width < 1 || height < 1) return@Canvas
-                                    drawImage(
-                                        image = image,
-                                        srcOffset = IntOffset.Zero,
-                                        srcSize = IntSize(image.width, image.height),
-                                        dstOffset = IntOffset(
-                                            coverRegion.x + (coverRegion.width - width) / 2,
-                                            coverRegion.y + (coverRegion.height - height) / 2,
-                                        ),
-                                        dstSize = IntSize(width, height),
-                                        filterQuality = FilterQuality.High,
-                                    )
-                                } else if (track.band != null) {
-                                    val image = artwork ?: return@Canvas
-                                    val box = track.band.cover ?: return@Canvas
-                                    val scale = maxOf(box.width.toFloat() / image.width, box.height.toFloat() / image.height)
-                                    val srcW = (box.width / scale).roundToInt().coerceAtMost(image.width)
-                                    val srcH = (box.height / scale).roundToInt().coerceAtMost(image.height)
-                                    if (srcW < 1 || srcH < 1) return@Canvas
-                                    drawImage(
-                                        image = image,
-                                        srcOffset = IntOffset((image.width - srcW) / 2, (image.height - srcH) / 2),
-                                        srcSize = IntSize(srcW, srcH),
-                                        dstOffset = IntOffset(box.x, box.y),
-                                        dstSize = IntSize(box.width, box.height),
-                                        filterQuality = FilterQuality.High,
-                                    )
-                                } else {
-                                    val image = artwork ?: return@Canvas
-                                    val placement = V5Decor.placeCover(
-                                        coverRegion.x, coverRegion.y,
-                                        coverRegion.width, coverRegion.height,
-                                        scene.grammarId, track.mode,
-                                    ) ?: return@Canvas
-                                    val box = placement.cover
-                                    if (placement.fit == V5Decor.CoverFit.COVER) {
-                                        val scale = maxOf(
-                                            box.width.toFloat() / image.width,
-                                            box.height.toFloat() / image.height,
-                                        )
-                                        val srcW = (box.width / scale).roundToInt().coerceAtMost(image.width)
-                                        val srcH = (box.height / scale).roundToInt().coerceAtMost(image.height)
-                                        if (srcW < 1 || srcH < 1) return@Canvas
-                                        drawImage(
-                                            image = image,
-                                            srcOffset = IntOffset(
-                                                (image.width - srcW) / 2,
-                                                (image.height - srcH) / 2,
-                                            ),
-                                            srcSize = IntSize(srcW, srcH),
-                                            dstOffset = IntOffset(box.x, box.y),
-                                            dstSize = IntSize(box.width, box.height),
-                                            filterQuality = FilterQuality.High,
-                                        )
-                                    } else {
-                                        val scale = min(
-                                            box.width.toFloat() / image.width,
-                                            box.height.toFloat() / image.height,
-                                        )
-                                        val width = (image.width * scale).roundToInt()
-                                        val height = (image.height * scale).roundToInt()
-                                        if (width < 1 || height < 1) return@Canvas
-                                        drawImage(
-                                            image = image,
-                                            srcOffset = IntOffset.Zero,
-                                            srcSize = IntSize(image.width, image.height),
-                                            dstOffset = IntOffset(
-                                                box.x + (box.width - width) / 2,
-                                                box.y + (box.height - height) / 2,
-                                            ),
-                                            dstSize = IntSize(width, height),
-                                            filterQuality = FilterQuality.High,
-                                        )
-                                    }
-                                }
-                            }
-
-                            is CollagePainter.Op.MusicPlay -> {
-                                val bounds = op.region
-                                val center = Offset(bounds.x + bounds.width / 2f, bounds.y + bounds.height / 2f)
-                                val radius = min(bounds.width, bounds.height) / 2f
-                                op.background?.let { drawCircle(Color(it), radius, center) }
-                                val triangle = Path().apply {
-                                    moveTo(center.x - radius * .25f, center.y - radius * .43f)
-                                    lineTo(center.x + radius * .47f, center.y)
-                                    lineTo(center.x - radius * .25f, center.y + radius * .43f)
-                                    close()
-                                }
-                                drawPath(triangle, Color(op.foreground))
-                            }
-
-                            is CollagePainter.Op.Provenance -> {
-                                val mark = scene.provenance[op.index]
-                                val layout = provenanceLayouts[op.index]
-                                // Exact port of `grammars.js` render:
-                                // vertical-up lays (h × w) switched, origin
-                                // translated down by h, rotated -90°;
-                                // vertical-down lays switched, origin
-                                // translated right by w, rotated +90°.
-                                when (mark.orientation) {
-                                    dev.hryshyn.remanence.core.model.GeneratorExpression.MarkOrientation.HORIZONTAL ->
-                                        clipRect(
-                                            left = mark.region.x.toFloat(),
-                                            top = mark.region.y.toFloat(),
-                                            right = (mark.region.x + mark.region.width).toFloat(),
-                                            bottom = (mark.region.y + mark.region.height).toFloat(),
-                                        ) {
-                                            drawText(
-                                                textLayoutResult = layout,
-                                                color = Color(mark.color),
-                                                topLeft = Offset(
-                                                    mark.region.x + markLead(mark, layout.size.width),
-                                                    mark.region.y.toFloat(),
-                                                ),
-                                            )
-                                        }
-                                    dev.hryshyn.remanence.core.model.GeneratorExpression.MarkOrientation.VERTICAL_UP ->
-                                        withTransform({
-                                            translate(
-                                                mark.region.x.toFloat(),
-                                                (mark.region.y + mark.region.height).toFloat(),
-                                            )
-                                            rotate(-90f, pivot = Offset.Zero)
-                                        }) {
-                                            drawText(
-                                                textLayoutResult = layout,
-                                                color = Color(mark.color),
-                                                topLeft = Offset(markLead(mark, layout.size.width), 0f),
-                                            )
-                                        }
-                                    dev.hryshyn.remanence.core.model.GeneratorExpression.MarkOrientation.VERTICAL_DOWN ->
-                                        withTransform({
-                                            translate(
-                                                (mark.region.x + mark.region.width).toFloat(),
-                                                mark.region.y.toFloat(),
-                                            )
-                                            rotate(90f, pivot = Offset.Zero)
-                                        }) {
-                                            drawText(
-                                                textLayoutResult = layout,
-                                                color = Color(mark.color),
-                                                topLeft = Offset(markLead(mark, layout.size.width), 0f),
-                                            )
-                                        }
-                                }
-                            }
-                        }
-                    }
-                }
+                paintCollageScene(scene, images, renderOps, artwork, noteLayout, musicLayout, spineLayouts, bandLayouts, provenanceLayouts)
             }
             val region = scene.music?.region ?: scene.artwork?.region
             val cue = renderOps.filterIsInstance<CollagePainter.Op.MusicPlay>().firstOrNull()?.region
@@ -822,6 +364,531 @@ fun CollageCanvas(
             }
         }
     }
+}
+
+/**
+ * The [CollageCanvas] paint pass on any [DrawScope]: the scene uniformly
+ * scaled and centred in [DrawScope.size]. Shared by the on-screen canvas and
+ * [renderCollageBitmap], so an off-screen render is the same pixels.
+ */
+internal fun DrawScope.paintCollageScene(
+    scene: CollageRenderer.Scene,
+    images: Map<String, ImageBitmap>,
+    renderOps: List<CollagePainter.Op>,
+    artwork: ImageBitmap?,
+    noteLayout: TextLayoutResult?,
+    musicLayout: TextLayoutResult?,
+    spineLayouts: CollageTextMeasurer.SpineCopyLayouts?,
+    bandLayouts: List<TextLayoutResult>?,
+    provenanceLayouts: List<TextLayoutResult>,
+) {
+    val transform = CollagePainter.transform(
+        viewportWidth = size.width,
+        viewportHeight = size.height,
+        canvasWidth = scene.canvasWidth,
+        canvasHeight = scene.canvasHeight,
+    ) ?: return
+    withTransform({
+        translate(transform.dx, transform.dy)
+        scale(transform.scale, transform.scale, pivot = Offset.Zero)
+    }) {
+        renderOps.forEach { op ->
+            when (op) {
+                is CollagePainter.Op.Paper -> drawRect(
+                    color = Color(op.color),
+                    topLeft = Offset(op.rect.x.toFloat(), op.rect.y.toFloat()),
+                    size = Size(op.rect.width.toFloat(), op.rect.height.toFloat()),
+                )
+
+                is CollagePainter.Op.Decor -> {
+                    val decor = scene.decor[op.index]
+                    // NOTE: `decor.shadow` (exact 2/4/8px
+                    // `#151f2330` print-plane shadow) is carried
+                    // on the op but not painted here: the public
+                    // Compose `Canvas` in this BOM has no shadow
+                    // API (`nativeCanvas` is absent), and
+                    // framework shadow layers are ignored on
+                    // hardware canvases. Fill + edge border below
+                    // are exact.
+                    drawRect(
+                        color = Color(decor.background),
+                        topLeft = Offset(decor.region.x.toFloat(), decor.region.y.toFloat()),
+                        size = Size(decor.region.width.toFloat(), decor.region.height.toFloat()),
+                    )
+                    if (decor.border != null) {
+                        drawRect(
+                            color = Color(decor.border),
+                            topLeft = Offset(decor.region.x.toFloat(), decor.region.y.toFloat()),
+                            size = Size(decor.region.width.toFloat(), decor.region.height.toFloat()),
+                            style = Stroke(width = decor.borderWidth.toFloat()),
+                        )
+                    }
+                }
+
+                is CollagePainter.Op.Photo -> {
+                    val image = images.getValue(op.contentId)
+                    val dst = op.destination
+                    when (op.shape) {
+                        dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape.RECT ->
+                            drawImage(
+                                image = image,
+                                srcOffset = IntOffset(op.source.x, op.source.y),
+                                srcSize = IntSize(op.source.width, op.source.height),
+                                dstOffset = IntOffset(dst.x, dst.y),
+                                dstSize = IntSize(dst.width, dst.height),
+                                filterQuality = FilterQuality.High,
+                            )
+                        dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape.ROUND -> {
+                            // g11 interlock uses the asymmetric
+                            // 4/26/4/4 radii; every other grammar
+                            // uses 12% per axis (== the frozen
+                            // safety mask, so clip and crop agree).
+                            val radii = V5Decor.roundRadiiPx(scene.grammarId, dst.width, dst.height)
+                            val path = Path().apply {
+                                addRoundRect(
+                                    RoundRect(
+                                        left = dst.x.toFloat(),
+                                        top = dst.y.toFloat(),
+                                        right = (dst.x + dst.width).toFloat(),
+                                        bottom = (dst.y + dst.height).toFloat(),
+                                        topLeftCornerRadius = CornerRadius(radii[0], radii[1]),
+                                        topRightCornerRadius = CornerRadius(radii[2], radii[3]),
+                                        bottomRightCornerRadius = CornerRadius(radii[4], radii[5]),
+                                        bottomLeftCornerRadius = CornerRadius(radii[6], radii[7]),
+                                    ),
+                                )
+                            }
+                            clipPath(path) {
+                                drawImage(
+                                    image = image,
+                                    srcOffset = IntOffset(op.source.x, op.source.y),
+                                    srcSize = IntSize(op.source.width, op.source.height),
+                                    dstOffset = IntOffset(dst.x, dst.y),
+                                    dstSize = IntSize(dst.width, dst.height),
+                                    filterQuality = FilterQuality.High,
+                                )
+                            }
+                        }
+                        dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape.ELLIPSE -> {
+                            val path = Path().apply {
+                                addOval(
+                                    Rect(
+                                        left = dst.x.toFloat(),
+                                        top = dst.y.toFloat(),
+                                        right = (dst.x + dst.width).toFloat(),
+                                        bottom = (dst.y + dst.height).toFloat(),
+                                    ),
+                                )
+                            }
+                            clipPath(path) {
+                                drawImage(
+                                    image = image,
+                                    srcOffset = IntOffset(op.source.x, op.source.y),
+                                    srcSize = IntSize(op.source.width, op.source.height),
+                                    dstOffset = IntOffset(dst.x, dst.y),
+                                    dstSize = IntSize(dst.width, dst.height),
+                                    filterQuality = FilterQuality.High,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                is CollagePainter.Op.Note -> {
+                    val layout = noteLayout ?: return
+                    clipRect(
+                        left = op.region.x.toFloat(),
+                        top = op.region.y.toFloat(),
+                        right = (op.region.x + op.region.width).toFloat(),
+                        bottom = (op.region.y + op.region.height).toFloat(),
+                    ) {
+                        drawText(
+                            textLayoutResult = layout,
+                            color = Color(op.color),
+                            topLeft = Offset(op.region.x.toFloat(), op.region.y.toFloat()),
+                        )
+                    }
+                }
+
+                is CollagePainter.Op.MusicBackground -> if (op.transparent) {
+                    drawLine(
+                        color = Color(op.ink),
+                        start = Offset(op.region.x.toFloat(), op.region.y.toFloat()),
+                        end = Offset(
+                            (op.region.x + op.region.width).toFloat(),
+                            op.region.y.toFloat(),
+                        ),
+                        strokeWidth = 1f,
+                    )
+                } else {
+                    drawRect(
+                        color = Color(op.color),
+                        topLeft = Offset(op.region.x.toFloat(), op.region.y.toFloat()),
+                        size = Size(op.region.width.toFloat(), op.region.height.toFloat()),
+                    )
+                }
+
+                is CollagePainter.Op.MusicText -> {
+                    val track = scene.music
+                    val songBand = track?.band
+                    if (songBand != null) {
+                        val ink = Color(op.color)
+                        songBand.divider?.let {
+                            drawRect(ink, Offset(it.x.toFloat(), it.y.toFloat()), Size(it.width.toFloat(), it.height.toFloat()))
+                        }
+                        songBand.runs.zip(bandLayouts.orEmpty()).forEach { (run, layout) ->
+                            if (run.vertical) {
+                                // Reads bottom to top: the line box spans x .. x + line, the run ends at y.
+                                withTransform({
+                                    translate(run.x.toFloat(), run.y.toFloat())
+                                    rotate(-90f, pivot = Offset.Zero)
+                                }) {
+                                    drawText(
+                                        textLayoutResult = layout,
+                                        color = Color(op.color),
+                                        topLeft = Offset.Zero,
+                                    )
+                                }
+                            } else {
+                                drawText(
+                                    textLayoutResult = layout,
+                                    color = Color(op.color),
+                                    topLeft = Offset(run.x.toFloat(), run.y.toFloat()),
+                                )
+                            }
+                        }
+                        // A voice note: one bar per peak with fully rounded ends, the microphone beside the length.
+                        songBand.bars.forEach { bar ->
+                            drawRoundRect(
+                                ink,
+                                Offset(bar.x.toFloat(), bar.y.toFloat()),
+                                Size(bar.width.toFloat(), bar.height.toFloat()),
+                                androidx.compose.ui.geometry.CornerRadius(min(bar.width, bar.height) / 2f),
+                            )
+                        }
+                        songBand.mic?.let { box ->
+                            // The app's microphone (24-unit grid) at the box's size.
+                            val unit = box.width / 24f
+                            fun at(x: Float, y: Float) = Offset(box.x + x * unit, box.y + y * unit)
+                            val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
+                                width = maxOf(1f, 2.2f * unit),
+                                cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                            )
+                            drawRoundRect(
+                                ink,
+                                at(9f, 3f),
+                                Size(6f * unit, 11f * unit),
+                                androidx.compose.ui.geometry.CornerRadius(3f * unit),
+                                style = stroke,
+                            )
+                            drawArc(ink, 0f, 180f, false, at(5f, 4f), Size(14f * unit, 14f * unit), style = stroke)
+                            drawLine(ink, at(12f, 18f), at(12f, 21f), strokeWidth = stroke.width, cap = stroke.cap)
+                        }
+                        val play = songBand.play
+                        val center = Offset(play.x + play.width / 2f, play.y + play.height / 2f)
+                        val radius = min(play.width, play.height) / 2f
+                        fun triangle(size: Float, color: Color) = drawPath(
+                            Path().apply {
+                                moveTo(center.x - size * .36f, center.y - size * .5f)
+                                lineTo(center.x + size * .5f, center.y)
+                                lineTo(center.x - size * .36f, center.y + size * .5f)
+                                close()
+                            },
+                            color,
+                        )
+                        when (songBand.playStyle) {
+                            SongBand.PlayStyle.GLYPH -> triangle(min(play.width, play.height).toFloat(), ink)
+                            SongBand.PlayStyle.RING -> {
+                                drawCircle(ink, radius - 1f, center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))
+                                triangle(radius * .7f, ink)
+                            }
+                            SongBand.PlayStyle.CIRCLE -> {
+                                drawCircle(ink, radius, center)
+                                triangle(radius * .7f, Color(track.background))
+                            }
+                        }
+                        return@forEach
+                    }
+                    if (track?.vertical == true) {
+                        // Spine copy reads vertically
+                        // (`.g6 .music-spine .music-copy{
+                        // writing-mode:vertical-rl}`): each
+                        // nowrap run gets its own +90° pass at
+                        // the shared [CollageRenderer.spineCopyPlacements]
+                        // anchors (title, 6px copy gap, artist),
+                        // so prepare, the canvas fit gate, and
+                        // these pixels use one geometry.
+                        val runs = spineLayouts ?: return
+                        val title = runs.title
+                        val artist = runs.artist
+                        if (title == null && artist == null) return
+                        val band = V5Decor.bandLayout(
+                            scene.grammarId,
+                            track.mode,
+                            track.region.height,
+                        )
+                        val place = CollageRenderer.spineCopyPlacements(
+                            region = track.region,
+                            band = band,
+                            titleAdvance = title?.size?.width ?: 0,
+                            titleLineBox = title?.size?.height ?: 0,
+                            artistLineBox = artist?.size?.height ?: 0,
+                        )
+                        for ((run, at) in listOfNotNull(
+                            title?.let { it to place.title },
+                            artist?.let { it to place.artist },
+                        )) {
+                            val layout = run
+                            withTransform({
+                                translate(at.right.toFloat(), at.top.toFloat())
+                                rotate(90f, pivot = Offset.Zero)
+                            }) {
+                                drawText(
+                                    textLayoutResult = layout,
+                                    color = Color(op.color),
+                                    topLeft = Offset.Zero,
+                                )
+                            }
+                        }
+                        return@forEach
+                    }
+                    val layout = musicLayout ?: return
+                    val text = scene.music?.copyRegion ?: op.region
+                    clipRect(
+                        left = text.x.toFloat(),
+                        top = text.y.toFloat(),
+                        right = (text.x + text.width).toFloat(),
+                        bottom = (text.y + text.height).toFloat(),
+                    ) {
+                        drawText(
+                            textLayoutResult = layout,
+                            color = Color(op.color),
+                            topLeft = Offset(text.x.toFloat(), text.y.toFloat()),
+                        )
+                    }
+                }
+
+                is CollagePainter.Op.MusicArtwork -> {
+                    val coverRegion = op.region
+                    val track = scene.music
+                    if (track == null) {
+                        drawRect(
+                            color = Color(op.background),
+                            topLeft = Offset(coverRegion.x.toFloat(), coverRegion.y.toFloat()),
+                            size = Size(coverRegion.width.toFloat(), coverRegion.height.toFloat()),
+                        )
+                        val image = artwork ?: return
+                        val scale = min(
+                            coverRegion.width.toFloat() / image.width,
+                            coverRegion.height.toFloat() / image.height,
+                        )
+                        val width = (image.width * scale).roundToInt()
+                        val height = (image.height * scale).roundToInt()
+                        if (width < 1 || height < 1) return
+                        drawImage(
+                            image = image,
+                            srcOffset = IntOffset.Zero,
+                            srcSize = IntSize(image.width, image.height),
+                            dstOffset = IntOffset(
+                                coverRegion.x + (coverRegion.width - width) / 2,
+                                coverRegion.y + (coverRegion.height - height) / 2,
+                            ),
+                            dstSize = IntSize(width, height),
+                            filterQuality = FilterQuality.High,
+                        )
+                    } else if (track.band != null) {
+                        val image = artwork ?: return
+                        val box = track.band.cover ?: return
+                        val scale = maxOf(box.width.toFloat() / image.width, box.height.toFloat() / image.height)
+                        val srcW = (box.width / scale).roundToInt().coerceAtMost(image.width)
+                        val srcH = (box.height / scale).roundToInt().coerceAtMost(image.height)
+                        if (srcW < 1 || srcH < 1) return
+                        drawImage(
+                            image = image,
+                            srcOffset = IntOffset((image.width - srcW) / 2, (image.height - srcH) / 2),
+                            srcSize = IntSize(srcW, srcH),
+                            dstOffset = IntOffset(box.x, box.y),
+                            dstSize = IntSize(box.width, box.height),
+                            filterQuality = FilterQuality.High,
+                        )
+                    } else {
+                        val image = artwork ?: return
+                        val placement = V5Decor.placeCover(
+                            coverRegion.x, coverRegion.y,
+                            coverRegion.width, coverRegion.height,
+                            scene.grammarId, track.mode,
+                        ) ?: return
+                        val box = placement.cover
+                        if (placement.fit == V5Decor.CoverFit.COVER) {
+                            val scale = maxOf(
+                                box.width.toFloat() / image.width,
+                                box.height.toFloat() / image.height,
+                            )
+                            val srcW = (box.width / scale).roundToInt().coerceAtMost(image.width)
+                            val srcH = (box.height / scale).roundToInt().coerceAtMost(image.height)
+                            if (srcW < 1 || srcH < 1) return
+                            drawImage(
+                                image = image,
+                                srcOffset = IntOffset(
+                                    (image.width - srcW) / 2,
+                                    (image.height - srcH) / 2,
+                                ),
+                                srcSize = IntSize(srcW, srcH),
+                                dstOffset = IntOffset(box.x, box.y),
+                                dstSize = IntSize(box.width, box.height),
+                                filterQuality = FilterQuality.High,
+                            )
+                        } else {
+                            val scale = min(
+                                box.width.toFloat() / image.width,
+                                box.height.toFloat() / image.height,
+                            )
+                            val width = (image.width * scale).roundToInt()
+                            val height = (image.height * scale).roundToInt()
+                            if (width < 1 || height < 1) return
+                            drawImage(
+                                image = image,
+                                srcOffset = IntOffset.Zero,
+                                srcSize = IntSize(image.width, image.height),
+                                dstOffset = IntOffset(
+                                    box.x + (box.width - width) / 2,
+                                    box.y + (box.height - height) / 2,
+                                ),
+                                dstSize = IntSize(width, height),
+                                filterQuality = FilterQuality.High,
+                            )
+                        }
+                    }
+                }
+
+                is CollagePainter.Op.MusicPlay -> {
+                    val bounds = op.region
+                    val center = Offset(bounds.x + bounds.width / 2f, bounds.y + bounds.height / 2f)
+                    val radius = min(bounds.width, bounds.height) / 2f
+                    op.background?.let { drawCircle(Color(it), radius, center) }
+                    val triangle = Path().apply {
+                        moveTo(center.x - radius * .25f, center.y - radius * .43f)
+                        lineTo(center.x + radius * .47f, center.y)
+                        lineTo(center.x - radius * .25f, center.y + radius * .43f)
+                        close()
+                    }
+                    drawPath(triangle, Color(op.foreground))
+                }
+
+                is CollagePainter.Op.Provenance -> {
+                    val mark = scene.provenance[op.index]
+                    val layout = provenanceLayouts[op.index]
+                    // Exact port of `grammars.js` render:
+                    // vertical-up lays (h × w) switched, origin
+                    // translated down by h, rotated -90°;
+                    // vertical-down lays switched, origin
+                    // translated right by w, rotated +90°.
+                    when (mark.orientation) {
+                        dev.hryshyn.remanence.core.model.GeneratorExpression.MarkOrientation.HORIZONTAL ->
+                            clipRect(
+                                left = mark.region.x.toFloat(),
+                                top = mark.region.y.toFloat(),
+                                right = (mark.region.x + mark.region.width).toFloat(),
+                                bottom = (mark.region.y + mark.region.height).toFloat(),
+                            ) {
+                                drawText(
+                                    textLayoutResult = layout,
+                                    color = Color(mark.color),
+                                    topLeft = Offset(
+                                        mark.region.x + markLead(mark, layout.size.width),
+                                        mark.region.y.toFloat(),
+                                    ),
+                                )
+                            }
+                        dev.hryshyn.remanence.core.model.GeneratorExpression.MarkOrientation.VERTICAL_UP ->
+                            withTransform({
+                                translate(
+                                    mark.region.x.toFloat(),
+                                    (mark.region.y + mark.region.height).toFloat(),
+                                )
+                                rotate(-90f, pivot = Offset.Zero)
+                            }) {
+                                drawText(
+                                    textLayoutResult = layout,
+                                    color = Color(mark.color),
+                                    topLeft = Offset(markLead(mark, layout.size.width), 0f),
+                                )
+                            }
+                        dev.hryshyn.remanence.core.model.GeneratorExpression.MarkOrientation.VERTICAL_DOWN ->
+                            withTransform({
+                                translate(
+                                    (mark.region.x + mark.region.width).toFloat(),
+                                    mark.region.y.toFloat(),
+                                )
+                                rotate(90f, pivot = Offset.Zero)
+                            }) {
+                                drawText(
+                                    textLayoutResult = layout,
+                                    color = Color(mark.color),
+                                    topLeft = Offset(markLead(mark, layout.size.width), 0f),
+                                )
+                            }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The canvas fit gate: every text layout fits its sealed region and a sealed cover is present. */
+private fun fitsScene(
+    scene: CollageRenderer.Scene,
+    noteLayout: TextLayoutResult?,
+    musicLayout: TextLayoutResult?,
+    spineLayouts: CollageTextMeasurer.SpineCopyLayouts?,
+    provenanceLayouts: List<TextLayoutResult>,
+    artwork: ImageBitmap?,
+): Boolean {
+    val note = scene.note
+    val music = scene.music
+    val musicFits = when {
+        music == null -> true
+        // Prepare already placed every run; long titles were cut to fit.
+        music.band != null -> true
+        music.vertical -> spineLayouts?.let { fitsSpine(music, scene.grammarId, it) } == true
+        else -> musicLayout?.fitsRegion(music.copyRegion) == true
+    }
+    return (note == null || noteLayout?.fitsRegion(note.region) == true) &&
+        musicFits &&
+        (scene.artwork == null || artwork != null) &&
+        scene.provenance.zip(provenanceLayouts).all { (mark, layout) -> layout.fitsProvenance(mark) }
+}
+
+/**
+ * Off-screen render of a Ready [scene] into a [widthPx] x [heightPx] bitmap,
+ * through the same paint pass and the same fail-closed fit gate as
+ * [CollageCanvas] (scene scaled uniformly and centred, transparent outside).
+ * Null when the canvas would draw nothing.
+ */
+fun renderCollageBitmap(
+    scene: CollageRenderer.Scene,
+    images: Map<String, ImageBitmap>,
+    textMeasurer: CollageTextMeasurer,
+    widthPx: Int,
+    heightPx: Int,
+    artwork: ImageBitmap? = null,
+): ImageBitmap? {
+    if (widthPx < 1 || heightPx < 1) return null
+    val sizes = images.mapValues { CollageRenderer.SourcePhoto(it.value.width, it.value.height) }
+    val ops = CollagePainter.drawList(scene, sizes) ?: return null
+    val music = scene.music
+    val noteLayout = scene.note?.let { textMeasurer.layout(it.toMeasureRequest()) }
+    val musicLayout = music?.takeIf { !it.vertical && it.band == null }?.let { textMeasurer.layout(it.toMeasureRequest()) }
+    val spineLayouts = music?.takeIf { it.vertical && it.band == null }?.let { textMeasurer.layoutSpine(it, scene.grammarId) }
+    val bandLayouts = music?.band?.let { band -> band.runs.map { textMeasurer.layoutRun(it) } }
+    val provenanceLayouts = scene.provenance.map { textMeasurer.layoutProvenance(it) }
+    if (!fitsScene(scene, noteLayout, musicLayout, spineLayouts, provenanceLayouts, artwork)) return null
+    val bitmap = ImageBitmap(widthPx, heightPx)
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(bitmap),
+        Size(widthPx.toFloat(), heightPx.toFloat())) {
+        paintCollageScene(scene, images, ops, artwork, noteLayout, musicLayout, spineLayouts, bandLayouts, provenanceLayouts)
+    }
+    return bitmap
 }
 
 private fun TextLayoutResult.fitsRegion(region: CollageRenderer.RectI): Boolean =

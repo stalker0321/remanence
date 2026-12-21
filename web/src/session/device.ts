@@ -53,6 +53,18 @@ export function indexedDbSession(factory: IDBFactory = indexedDB): DeviceSession
   }
 }
 
+/**
+ * True when this device holds a saved, unexpired sign-in. Local only (no
+ * network), so the landing gate can tell a returning signed-in browser from a
+ * cold visitor before any landing code is fetched, even offline.
+ */
+export async function hasSavedDeviceSession(port?: DeviceSessionPort, now: () => number = Date.now): Promise<boolean> {
+  try {
+    const saved = await (port ?? indexedDbSession()).load()
+    return saved !== null && Date.parse(saved.secrets.refreshExpiresAt) > now()
+  } catch { return false }
+}
+
 interface RefreshReply {
   access_token: string
   refresh_token: string

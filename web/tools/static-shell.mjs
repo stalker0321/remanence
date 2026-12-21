@@ -139,15 +139,23 @@ export function shellArtifacts(base, files) {
 }
 
 /**
+ * The public landing page: its lazy chunk, CSS and media are all emitted as
+ * `assets/landing-*`. Only cold browser visitors on `/` load them, online;
+ * installed and signed-in users never do, so the worker never precaches them.
+ */
+export const isLandingOutput = (fileName) => /^assets\/landing-/.test(fileName)
+
+/**
  * The emitted files the worker precaches: every JS chunk (dynamic imports
  * included) and the static assets of a shell MIME type. Anything else stays
  * out of the install: the 1.3 MB postcard stamp art (`postcardStampArt-*.json`)
  * is fetched online when a city's back is first shown, so a first visit never
- * downloads and hashes it.
+ * downloads and hashes it; the landing (`isLandingOutput`) likewise.
  */
 export function shellBundleFiles(bundle) {
   const files = new Map()
   for (const output of Object.values(bundle)) {
+    if (isLandingOutput(output.fileName)) continue
     if (output.type === 'chunk') files.set(output.fileName, output.code)
     else if (types[extname(output.fileName)]) files.set(output.fileName, output.source)
   }

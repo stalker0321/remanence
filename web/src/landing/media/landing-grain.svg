@@ -1,0 +1,1 @@
+<svg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'><filter id='t'><feTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><path fill='#000' filter='url(#t)' d='M0 0h170v170H0z'/></svg>

@@ -38,6 +38,8 @@ export default defineConfig({
   },
   build: {
     sourcemap: false,
+    // Landing art stays a real same-origin file (CSP img-src 'self', no data: URIs).
+    assetsInlineLimit: (file: string) => /[\\/]src[\\/]landing[\\/]media[\\/]/.test(file) ? false : undefined,
     rolldownOptions: {
       output: {
         // React + ReactDOM change far less often than app code: a stable, separately

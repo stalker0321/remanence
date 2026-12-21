@@ -226,30 +226,20 @@ Photo ordinal is 0–4. Non-photo ordinal is JSON `null` and canonical protobuf 
 
 ## 5. Authentication endpoints
 
-### `POST /v1/auth/register`
+### Account creation and sign-in
 
-Atomic creation of user, credentials, initial active public key bundle, and session.
+Accounts are created only through Google sign-in plus passkey atomic
+registration (`/v1/auth/google/*`, `/v2/registration/reservations/*`), and
+signed-in again through Google or passkey recovery. Each returns the shared
+session shape: user summary, active public key-bundle metadata, `session_id`,
+a `pm_at_...` access token and a `pm_rt_...` refresh token with expiries. The
+client must durably wrap its private keysets before registration. If local
+private key material for the active bundle is absent after sign-in, crypto
+state is `RECOVERY_REQUIRED`; the client must not generate a replacement
+bundle silently.
 
-```json
-{
-  "email": "private@example.com",
-  "password": "user supplied secret",
-  "handle": "mykola",
-  "key_bundle": {
-    "key_bundle_id": "client-generated uuid",
-    "suite": "HPKE_X25519_HKDF_SHA256_AES256GCM__ED25519",
-    "protocol_version": 1,
-    "encryption_public_keyset": "...",
-    "signing_public_keyset": "..."
-  }
-}
-```
-
-Response `201` contains user summary/email, active key-bundle ID, a `pm_at_...` access token with expiry, and a `pm_rt_...` refresh token with expiry. The client must durably wrap its private keysets before registration. A failed registration leaves only local orphan key material, which may be reused for a corrected retry or deleted.
-
-### `POST /v1/auth/login`
-
-Request: email and password. Response: same session/user shape plus active public key-bundle metadata. If local private key material for that bundle is absent, authentication succeeds but crypto state is `RECOVERY_REQUIRED`; the client must not generate a replacement bundle silently.
+The original email + password routes, `POST /v1/auth/register` and
+`POST /v1/auth/login`, are removed and return `404 ROUTE_NOT_FOUND`.
 
 ### `POST /v1/auth/refresh`
 
@@ -456,7 +446,7 @@ M2 access-token failures emit `AUTH_INVALID` for expired and unknown tokens alik
 | Item | Limit |
 | --- | --- |
 | Email | 254 UTF-8 bytes after normalization |
-| Password | 12–128 Unicode code points; no silent truncation |
+| Password | Unused: password sign-in was removed (the v1 limits fixture keeps the old 12–128 code-point bound) |
 | Handle | 3–30 ASCII characters |
 | Note | 1,000 UTF-8 bytes |
 | Optional place label | 120 UTF-8 bytes |

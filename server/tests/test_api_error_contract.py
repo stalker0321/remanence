@@ -22,9 +22,10 @@ from remanence.api.problems import (
 from remanence.main import create_app
 from remanence.settings import AppMode, Settings
 
-pytest_plugins = ("test_registration_endpoint",)
+pytest_plugins = ("account_seed",)
 
-from test_registration_endpoint import _valid_payload
+from account_seed import seed_account, valid_account_payload as _valid_payload
+from remanence.auth.tokens import generate_refresh_token
 
 _CANONICAL_UUID = "00000000-0000-4000-8000-000000000001"
 
@@ -196,8 +197,8 @@ def test_success_and_error_share_server_request_id_and_ignore_client_header() ->
     assert body["code"] != "AUTH_EXPIRED"
 
     unavailable = client.post(
-        "/v1/auth/login",
-        json={"email": "alice@example.com", "password": "correct horse battery staple"},
+        "/v1/auth/refresh",
+        json={"refresh_token": generate_refresh_token()},
         headers={"X-Request-ID": client_header},
     )
     unavailable_body = assert_problem(unavailable, "INTERNAL_UNAVAILABLE")
@@ -237,16 +238,14 @@ def test_validation_problem_is_fixed_and_redacts_input() -> None:
         session_factory=lambda: _Session(),
     )
     client = TestClient(app)
-    password = "short-secret"
-    email = "not-an-email"
+    token = "short-secret"
     response = client.post(
-        "/v1/auth/login",
-        json={"email": email, "password": password, "extra": "leak-me"},
+        "/v1/auth/refresh",
+        json={"refresh_token": token, "extra": "leak-me"},
     )
     body = assert_problem(response, "VALIDATION_FAILED", www_authenticate=False)
     serialized = json.dumps(body)
-    assert email not in serialized
-    assert password not in serialized
+    assert token not in serialized
     assert "leak-me" not in serialized
     assert "msg" not in body
     assert "loc" not in serialized
@@ -254,32 +253,11 @@ def test_validation_problem_is_fixed_and_redacts_input() -> None:
     assert body["detail"] == PROBLEM_CATALOG["VALIDATION_FAILED"].detail
 
 
-def test_registration_conflicts_and_directory_codes(client_factory) -> None:
+def test_directory_and_session_codes(client_factory) -> None:
     client, _factory = client_factory
-    first = client.post("/v1/auth/register", json=_valid_payload())
-    assert first.status_code == 201
-    _assert_request_id(first.headers["x-request-id"])
+    first = seed_account(client, _valid_payload())
 
-    email_dup = _valid_payload()
-    email_dup["handle"] = "bob"
-    email_conflict = client.post("/v1/auth/register", json=email_dup)
-    assert_problem(email_conflict, "EMAIL_UNAVAILABLE")
-    assert "alice@example.com" not in email_conflict.text
-    assert "bob" not in json.dumps(email_conflict.json())
-
-    handle_dup = _valid_payload()
-    handle_dup["email"] = "bob@example.com"
-    handle_conflict = client.post("/v1/auth/register", json=handle_dup)
-    assert_problem(handle_conflict, "HANDLE_UNAVAILABLE")
-    assert "bob@example.com" not in handle_conflict.text
-
-    key_dup = _valid_payload()
-    key_dup["email"] = "carol@example.com"
-    key_dup["handle"] = "carol"
-    key_conflict = client.post("/v1/auth/register", json=key_dup)
-    assert_problem(key_conflict, "KEY_BUNDLE_INVALID")
-
-    token = first.json()["access_token"]
+    token = first["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
     absent = client.get("/v1/directory/handles/nobody", headers=headers)
     assert_problem(absent, "HANDLE_NOT_FOUND")
@@ -288,15 +266,6 @@ def test_registration_conflicts_and_directory_codes(client_factory) -> None:
     assert "ab" not in invalid_body["detail"]
     assert "ab" not in invalid_body["title"]
     assert "ab" not in invalid_body["code"]
-
-    login = client.post(
-        "/v1/auth/login",
-        json={"email": "nobody@example.com", "password": "wrong-password-here"},
-    )
-    login_body = assert_problem(login, "AUTH_INVALID", www_authenticate=False)
-    assert login_body["code"] != "AUTH_EXPIRED"
-    assert "nobody@example.com" not in login.text
-    assert "wrong-password-here" not in login.text
 
     refresh = client.post("/v1/auth/refresh", json={"refresh_token": "pm_rt_" + "A" * 43})
     assert_problem(refresh, "AUTH_INVALID", www_authenticate=False)

@@ -26,11 +26,11 @@ from remanence.db.session import build_engine, build_session_factory
 from remanence.main import create_app
 from remanence.settings import AppMode, Settings
 from remanence.users.models import User
+from account_seed import seed_account
 
 _ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 _HPKE_KEY = bytes(range(32))
 _ED_KEY = bytes(range(32, 64))
-_PASSWORD = "correct horse battery staple"
 _DISABLE_NOW = datetime(2029, 6, 1, 12, 0, tzinfo=timezone.utc)
 
 
@@ -80,7 +80,6 @@ def _registration_payload() -> dict:
     signing = _keyset(_key_data("type.googleapis.com/google.crypto.tink.Ed25519PublicKey", _ed25519_public_key().SerializeToString()))
     return {
         "email": "alice@example.com",
-        "password": _PASSWORD,
         "handle": "alice",
         "key_bundle": {
             "key_bundle_id": "00010203-0405-0607-0809-0a0b0c0d0e0f",
@@ -134,9 +133,7 @@ def refresh_env(monkeypatch: pytest.MonkeyPatch):
 
 
 def _seed(client: TestClient) -> dict:
-    response = client.post("/v1/auth/register", json=_registration_payload())
-    assert response.status_code == 201, response.text
-    return response.json()
+    return seed_account(client, _registration_payload())
 
 
 def test_refresh_creates_child_and_rotates_old(refresh_env) -> None:

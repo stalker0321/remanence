@@ -32,17 +32,11 @@ try {
   },{token:input.token});
   // Output captured ONLY by the Python synthetic test, never printed as evidence.
   process.stdout.write(JSON.stringify(enrolled)+'\n');
-  const continuation=JSON.parse((await lines.next()).value);
+  await lines.next(); // Python signals the record is stored.
   await page.goto(input.url + '/recovery-test/');
   await page.locator('#passkey').click();
   await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('"status"'));
   assert.equal(JSON.parse(await page.locator('#result').textContent()).status,'PASS');
-  await page.locator('summary').click();
-  await page.locator('#email').fill(input.email); await page.locator('#password').fill(input.password);
-  await page.locator('#code').fill(continuation.code); await page.locator('#recover').click();
-  await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('"status"'));
-  assert.equal(JSON.parse(await page.locator('#result').textContent()).status,'PASS');
-  assert.equal(await page.locator('#code').inputValue(),''); assert.equal(await page.locator('#password').inputValue(),'');
   const {credentials}=await cdp.send('WebAuthn.getCredentials',{authenticatorId});
   await cdp.send('WebAuthn.removeVirtualAuthenticator',{authenticatorId});
   const unsupported=await cdp.send('WebAuthn.addVirtualAuthenticator',{options:{...options,hasPrf:false}});
@@ -53,5 +47,5 @@ try {
   assert.equal(requests.filter(r=>r.path.endsWith('/login/verify')).length,before);
   assert.deepEqual(errors,[]);
   for(const request of requests) assert.ok(!/"(prf|plaintext|first|recovery_code)"/.test(request.body));
-  process.stdout.write(JSON.stringify({status:'PASS',evidenceClass:'CHROMIUM_VIRTUAL_AUTHENTICATOR_REAL_PRODUCT_API',passkeyIdentityOpen:true,codeIdentityOpen:true,missingPrfNoLoginSession:true,secretTransportFieldsAbsent:true,realProviderSync:'NOT_TESTED'})+'\n');
+  process.stdout.write(JSON.stringify({status:'PASS',evidenceClass:'CHROMIUM_VIRTUAL_AUTHENTICATOR_REAL_PRODUCT_API',passkeyIdentityOpen:true,missingPrfNoLoginSession:true,secretTransportFieldsAbsent:true,realProviderSync:'NOT_TESTED'})+'\n');
 } finally {await browser.close();}

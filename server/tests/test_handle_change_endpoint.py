@@ -16,17 +16,17 @@ from sqlalchemy.engine import make_url
 from tink.proto import ed25519_pb2, hpke_pb2, tink_pb2
 
 from remanence.api.problems import problem_payload
-from remanence.auth.models import AuthCredential, AuthSession
+from remanence.auth.models import AuthSession
 from remanence.db.session import build_engine, build_session_factory
 from remanence.main import create_app
 from remanence.settings import AppMode, Settings
 from remanence.users.key_models import UserKeyBundle
 from remanence.users.models import User
+from account_seed import seed_account
 
 _ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 _HPKE_KEY = bytes(range(32))
 _ED_KEY = bytes(range(32, 64))
-_PASSWORD = "correct horse battery staple"
 
 
 def _hpke_public_key() -> hpke_pb2.HpkePublicKey:
@@ -56,7 +56,6 @@ def _registration_payload(email="alice@example.com", handle="alice") -> dict:
     signing = _keyset(_key_data("type.googleapis.com/google.crypto.tink.Ed25519PublicKey", _ed25519_public_key().SerializeToString()))
     return {
         "email": email,
-        "password": _PASSWORD,
         "handle": handle,
         "key_bundle": {
             "key_bundle_id": str(uuid4()),
@@ -110,9 +109,7 @@ def handle_env(monkeypatch: pytest.MonkeyPatch):
 
 
 def _seed(client: TestClient, **kwargs) -> dict:
-    response = client.post("/v1/auth/register", json=_registration_payload(**kwargs))
-    assert response.status_code == 201, response.text
-    return response.json()
+    return seed_account(client, _registration_payload(**kwargs))
 
 
 def test_change_handle_and_me_reflects(handle_env) -> None:
@@ -200,7 +197,6 @@ def test_immutable_ids_across_handle_change(handle_env) -> None:
     with factory() as session:
         before = {
             "user_id": session.scalars(select(User)).one().id,
-            "cred_user_id": session.scalars(select(AuthCredential)).one().user_id,
             "bundle_user_id": session.scalars(select(UserKeyBundle)).one().user_id,
             "sessions": [(row.id, row.user_id, row.lineage_id) for row in session.scalars(select(AuthSession)).all()],
         }
@@ -208,7 +204,6 @@ def test_immutable_ids_across_handle_change(handle_env) -> None:
     assert response.status_code == 200
     with factory() as session:
         assert session.scalars(select(User)).one().id == before["user_id"]
-        assert session.scalars(select(AuthCredential)).one().user_id == before["cred_user_id"]
         assert session.scalars(select(UserKeyBundle)).one().user_id == before["bundle_user_id"]
         after_sessions = [(row.id, row.user_id, row.lineage_id) for row in session.scalars(select(AuthSession)).all()]
         assert after_sessions == before["sessions"]

@@ -1,4 +1,4 @@
-"""Tests for registration request/response schemas and redacted validation problem."""
+"""Tests for the key bundle request, session response schemas and redacted validation problem."""
 
 import base64
 import uuid
@@ -10,12 +10,13 @@ from tink.proto import ed25519_pb2, hpke_pb2, tink_pb2
 
 from remanence.api.auth_schemas import (
     ProblemDetail,
+    LoginResponse,
     RegistrationKeyBundleRequest,
-    RegistrationRequest,
-    RegistrationResponse,
     RegistrationUserResponse,
+    normalize_email,
 )
 from remanence.api.problems import PROBLEM_BODY_FIELDS, PROBLEM_CATALOG, ProblemDetail as CanonicalProblemDetail
+from remanence.users.handles import normalize_handle
 from remanence.users.key_bundle_validation import (
     ED25519_PUBLIC_KEY_TYPE_URL,
     HPKE_PUBLIC_KEY_TYPE_URL,
@@ -90,17 +91,6 @@ def _key_bundle_payload(**overrides) -> dict:
     return payload
 
 
-def _registration_payload(**overrides) -> dict:
-    payload = {
-        "email": "  Alice@Example.COM  ",
-        "password": "correct horse battery staple",
-        "handle": "@Bob",
-        "key_bundle": _key_bundle_payload(),
-    }
-    payload.update(overrides)
-    return payload
-
-
 def _response_payload(**overrides) -> dict:
     payload = {
         "user": {
@@ -109,7 +99,13 @@ def _response_payload(**overrides) -> dict:
             "handle": "bob",
             "created_at": _NOW.isoformat(),
         },
-        "active_key_bundle_id": "00010203-0405-0607-0809-0a0b0c0d0e0f",
+        "active_key_bundle": {
+            "key_bundle_id": "00010203-0405-0607-0809-0a0b0c0d0e0f",
+            "suite": SUPPORTED_KEY_BUNDLE_SUITE,
+            "protocol_version": SUPPORTED_KEY_BUNDLE_PROTOCOL_VERSION,
+            "status": "ACTIVE",
+        },
+        "session_id": "00010203-0405-0607-0809-0a0b0c0d0e10",
         "access_token": _ACCESS_TOKEN,
         "access_expires_at": _NOW.isoformat(),
         "refresh_token": _REFRESH_TOKEN,
@@ -119,21 +115,24 @@ def _response_payload(**overrides) -> dict:
     return payload
 
 
-def test_valid_registration_normalizes_email_handle_and_decodes_keysets() -> None:
-    request = RegistrationRequest.model_validate(_registration_payload())
-    assert request.email == "alice@example.com"
-    assert request.handle == "bob"
-    assert request.key_bundle.key_bundle_id == uuid.UUID("00010203-0405-0607-0809-0a0b0c0d0e0f")
-    assert request.key_bundle.encryption_public_keyset == _keyset(
+def test_email_and_handle_normalize() -> None:
+    assert normalize_email("  Alice@Example.COM  ") == "alice@example.com"
+    assert normalize_handle("@Bob") == "bob"
+
+
+def test_valid_key_bundle_decodes_keysets() -> None:
+    bundle = RegistrationKeyBundleRequest.model_validate(_key_bundle_payload())
+    assert bundle.key_bundle_id == uuid.UUID("00010203-0405-0607-0809-0a0b0c0d0e0f")
+    assert bundle.encryption_public_keyset == _keyset(
         _key_data(HPKE_PUBLIC_KEY_TYPE_URL, _hpke_public_key().SerializeToString())
     ).SerializeToString()
-    assert request.key_bundle.signing_public_keyset == _keyset(
+    assert bundle.signing_public_keyset == _keyset(
         _key_data(ED25519_PUBLIC_KEY_TYPE_URL, _ed25519_public_key().SerializeToString())
     ).SerializeToString()
 
 
 def test_valid_response_roundtrip() -> None:
-    response = RegistrationResponse.model_validate(_response_payload())
+    response = LoginResponse.model_validate(_response_payload())
     assert response.user.email == "alice@example.com"
     assert response.access_token == _ACCESS_TOKEN
     assert response.refresh_token == _REFRESH_TOKEN
@@ -141,80 +140,48 @@ def test_valid_response_roundtrip() -> None:
 
 def test_extra_field_rejected() -> None:
     with pytest.raises(ValidationError):
-        RegistrationRequest.model_validate(_registration_payload(extra_field="x"))
+        RegistrationKeyBundleRequest.model_validate(_key_bundle_payload(extra_field="x"))
 
 
 def test_invalid_email_rejected() -> None:
-    with pytest.raises(ValidationError):
-        RegistrationRequest.model_validate(_registration_payload(email="not-an-email"))
-
-
-def test_password_too_short_rejected() -> None:
-    with pytest.raises(ValidationError):
-        RegistrationRequest.model_validate(_registration_payload(password="short"))
-
-
-def test_password_below_canonical_minimum_rejected() -> None:
-    with pytest.raises(ValidationError):
-        RegistrationRequest.model_validate(_registration_payload(password="x" * 11))
-
-
-def test_password_at_canonical_minimum_accepted() -> None:
-    request = RegistrationRequest.model_validate(_registration_payload(password="x" * 12))
-    assert request.password.get_secret_value() == "x" * 12
-
-
-def test_password_too_long_rejected() -> None:
-    with pytest.raises(ValidationError):
-        RegistrationRequest.model_validate(_registration_payload(password="x" * 129))
-
-
-def test_password_unicode_chars_counted() -> None:
-    request = RegistrationRequest.model_validate(_registration_payload(password="пароль-пароль"))
-    assert request.password.get_secret_value() == "пароль-пароль"
+    with pytest.raises(ValueError):
+        normalize_email("not-an-email")
 
 
 def test_noncanonical_uuid_rejected() -> None:
     with pytest.raises(ValidationError):
-        RegistrationRequest.model_validate(_registration_payload(key_bundle=_key_bundle_payload(key_bundle_id="00010203-0405-0607-0809-0A0B0C0D0E0F")))
+        RegistrationKeyBundleRequest.model_validate(_key_bundle_payload(key_bundle_id="00010203-0405-0607-0809-0A0B0C0D0E0F"))
 
 
 def test_padded_base64_rejected() -> None:
     encryption, _ = _valid_bundle()
     payload = _key_bundle_payload(encryption_public_keyset=encryption + "=")
     with pytest.raises(ValidationError):
-        RegistrationRequest.model_validate(_registration_payload(key_bundle=payload))
+        RegistrationKeyBundleRequest.model_validate(payload)
 
 
 def test_invalid_base64_rejected() -> None:
     payload = _key_bundle_payload(encryption_public_keyset="!!!not-base64url!!!")
     with pytest.raises(ValidationError):
-        RegistrationRequest.model_validate(_registration_payload(key_bundle=payload))
+        RegistrationKeyBundleRequest.model_validate(payload)
 
 
 def test_oversize_base64_rejected() -> None:
     payload = _key_bundle_payload(encryption_public_keyset="A" * 6000)
     with pytest.raises(ValidationError):
-        RegistrationRequest.model_validate(_registration_payload(key_bundle=payload))
+        RegistrationKeyBundleRequest.model_validate(payload)
 
 
 def test_invalid_bundle_rejected() -> None:
     payload = _key_bundle_payload(suite="WRONG_SUITE")
     with pytest.raises(ValidationError):
-        RegistrationRequest.model_validate(_registration_payload(key_bundle=payload))
+        RegistrationKeyBundleRequest.model_validate(payload)
 
 
-def test_repr_and_error_str_omit_password_and_keysets() -> None:
-    request = RegistrationRequest.model_validate(_registration_payload())
-    rendered = repr(request)
-    assert "correct horse battery staple" not in rendered
-    assert "correct horse battery staple" not in str(request)
-    encryption, signing = _valid_bundle()
-    assert encryption not in rendered
-    assert signing not in rendered
+def test_validation_error_str_omits_input() -> None:
     with pytest.raises(ValidationError) as excinfo:
-        RegistrationRequest.model_validate(_registration_payload(password="short"))
-    assert "short" not in str(excinfo.value)
+        RegistrationKeyBundleRequest.model_validate(_key_bundle_payload(encryption_public_keyset="!!!leak-me!!!"))
+    assert "leak-me" not in str(excinfo.value)
 
 
 def test_fixed_problem_identical_for_distinct_failures() -> None:
@@ -252,7 +219,7 @@ def test_fixed_problem_identical_for_distinct_failures() -> None:
 
 
 def test_response_repr_hides_tokens_but_dump_includes() -> None:
-    response = RegistrationResponse.model_validate(_response_payload())
+    response = LoginResponse.model_validate(_response_payload())
     rendered = repr(response)
     assert _ACCESS_TOKEN not in rendered
     assert _REFRESH_TOKEN not in rendered
@@ -263,18 +230,18 @@ def test_response_repr_hides_tokens_but_dump_includes() -> None:
 
 def test_naive_datetime_rejected() -> None:
     with pytest.raises(ValidationError):
-        RegistrationResponse.model_validate(_response_payload(user={"user_id": "00010203-0405-0607-0809-0a0b0c0d0e0f", "email": "alice@example.com", "handle": "bob", "created_at": "2030-01-01T12:00:00"}))
+        LoginResponse.model_validate(_response_payload(user={"user_id": "00010203-0405-0607-0809-0a0b0c0d0e0f", "email": "alice@example.com", "handle": "bob", "created_at": "2030-01-01T12:00:00"}))
 
 
 def test_non_utc_datetime_rejected() -> None:
     offset = timezone(timedelta(hours=2))
     naive = datetime(2030, 1, 1, 12, 0, 0, tzinfo=offset)
     with pytest.raises(ValidationError):
-        RegistrationResponse.model_validate(_response_payload(user={"user_id": "00010203-0405-0607-0809-0a0b0c0d0e0f", "email": "alice@example.com", "handle": "bob", "created_at": naive.isoformat()}))
+        LoginResponse.model_validate(_response_payload(user={"user_id": "00010203-0405-0607-0809-0a0b0c0d0e0f", "email": "alice@example.com", "handle": "bob", "created_at": naive.isoformat()}))
 
 
 def test_bad_token_prefixes_rejected() -> None:
     with pytest.raises(ValidationError):
-        RegistrationResponse.model_validate(_response_payload(access_token="bad_" + "A" * 43))
+        LoginResponse.model_validate(_response_payload(access_token="bad_" + "A" * 43))
     with pytest.raises(ValidationError):
-        RegistrationResponse.model_validate(_response_payload(refresh_token="bad_" + "B" * 43))
+        LoginResponse.model_validate(_response_payload(refresh_token="bad_" + "B" * 43))

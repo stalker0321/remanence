@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 
-pytest_plugins = ("test_registration_endpoint",)
+pytest_plugins = ("account_seed",)
 
 from remanence.api.capsules import CapsuleRevokeResponse, revoke_capsule
 from remanence.api.dependencies import (

@@ -18,11 +18,11 @@ from remanence.db.session import build_engine, build_session_factory
 from remanence.main import create_app
 from remanence.settings import AppMode, Settings
 from remanence.users.key_models import KeyBundleStatus, UserKeyBundle
+from account_seed import seed_account
 
 _ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 _HPKE_KEY = bytes(range(32))
 _ED_KEY = bytes(range(32, 64))
-_PASSWORD = "correct horse battery staple"
 
 
 def _hpke_public_key() -> hpke_pb2.HpkePublicKey:
@@ -52,7 +52,6 @@ def _registration_payload(email="alice@example.com", handle="alice") -> dict:
     signing = _keyset(_key_data("type.googleapis.com/google.crypto.tink.Ed25519PublicKey", _ed25519_public_key().SerializeToString()))
     return {
         "email": email,
-        "password": _PASSWORD,
         "handle": handle,
         "key_bundle": {
             "key_bundle_id": str(uuid4()),
@@ -106,9 +105,7 @@ def directory_env(monkeypatch: pytest.MonkeyPatch):
 
 
 def _seed(client: TestClient, **kwargs) -> dict:
-    response = client.post("/v1/auth/register", json=_registration_payload(**kwargs))
-    assert response.status_code == 201, response.text
-    return response.json()
+    return seed_account(client, _registration_payload(**kwargs))
 
 
 def test_lookup_returns_user_and_active_bundle_without_email(directory_env) -> None:
@@ -145,9 +142,8 @@ def test_lookup_returns_user_and_active_bundle_without_email(directory_env) -> N
 def test_lookup_returns_exact_stored_public_keysets(directory_env) -> None:
     client, _ = directory_env
     payload = _registration_payload()
-    response = client.post("/v1/auth/register", json=payload)
-    assert response.status_code == 201, response.text
-    headers = {"Authorization": f"Bearer {response.json()['access_token']}"}
+    seed = seed_account(client, payload)
+    headers = {"Authorization": f"Bearer {seed['access_token']}"}
     body = client.get("/v1/directory/handles/alice", headers=headers).json()
     assert body["key_bundle"]["encryption_public_keyset"] == payload["key_bundle"]["encryption_public_keyset"]
     assert body["key_bundle"]["signing_public_keyset"] == payload["key_bundle"]["signing_public_keyset"]

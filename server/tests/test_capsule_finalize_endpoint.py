@@ -21,7 +21,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from tink import tink_config
 
-pytest_plugins = ("test_registration_endpoint",)
+pytest_plugins = ("account_seed",)
 
 from remanence.api.dependencies import (
     AuthenticatedPrincipal,
@@ -53,7 +53,7 @@ from test_capsule_finalize_service import (
     _signing_pair,
     _statement_bytes,
 )
-from test_registration_endpoint import _valid_payload
+from account_seed import seed_account, valid_account_payload as _valid_payload
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -464,9 +464,7 @@ def _register_with_keys(client: TestClient, *, email: str | None = None, handle:
     payload["key_bundle"]["key_bundle_id"] = str(uuid4())
     payload["key_bundle"]["encryption_public_keyset"] = _b64(_hpke_public_keyset())
     payload["key_bundle"]["signing_public_keyset"] = _b64(signing_public)
-    response = client.post("/v1/auth/register", json=payload)
-    assert response.status_code == 201, response.text
-    return response.json()
+    return seed_account(client, payload)
 
 
 def _upload_all(client: TestClient, sender: dict, draft: dict, bodies: list[bytes]) -> None:

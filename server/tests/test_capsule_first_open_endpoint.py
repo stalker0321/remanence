@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
 
-pytest_plugins = ("test_registration_endpoint",)
+pytest_plugins = ("account_seed",)
 
 from remanence.api.capsules import CapsuleFirstOpenResponse, first_open_capsule
 from remanence.api.dependencies import get_authenticated_principal, get_db_session

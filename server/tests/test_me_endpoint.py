@@ -17,17 +17,17 @@ from sqlalchemy.engine import make_url
 from tink.proto import ed25519_pb2, hpke_pb2, tink_pb2
 
 from remanence.api.problems import problem_payload
-from remanence.auth.models import AuthCredential, AuthSession
+from remanence.auth.models import AuthSession
 from remanence.db.session import build_engine, build_session_factory
 from remanence.main import create_app
 from remanence.settings import AppMode, Settings
 from remanence.users.key_models import KeyBundleStatus, UserKeyBundle
 from remanence.users.models import User
+from account_seed import seed_account
 
 _ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 _HPKE_KEY = bytes(range(32))
 _ED_KEY = bytes(range(32, 64))
-_PASSWORD = "correct horse battery staple"
 
 
 def _hpke_public_key() -> hpke_pb2.HpkePublicKey:
@@ -57,7 +57,6 @@ def _registration_payload(email="alice@example.com", handle="alice") -> dict:
     signing = _keyset(_key_data("type.googleapis.com/google.crypto.tink.Ed25519PublicKey", _ed25519_public_key().SerializeToString()))
     return {
         "email": email,
-        "password": _PASSWORD,
         "handle": handle,
         "key_bundle": {
             "key_bundle_id": str(uuid4()),
@@ -111,9 +110,7 @@ def me_env(monkeypatch: pytest.MonkeyPatch):
 
 
 def _seed(client: TestClient, **kwargs) -> dict:
-    response = client.post("/v1/auth/register", json=_registration_payload(**kwargs))
-    assert response.status_code == 201, response.text
-    return response.json()
+    return seed_account(client, _registration_payload(**kwargs))
 
 
 def test_me_returns_exact_keys_and_values(me_env) -> None:
@@ -140,16 +137,14 @@ def test_me_response_json_excludes_secrets(me_env) -> None:
     client, factory = me_env
     seed = _seed(client)
     with factory() as session:
-        credential = session.scalars(select(AuthCredential)).one()
         bundle = session.scalars(select(UserKeyBundle)).one()
-        phc_hash = credential.password_hash
         enc_b64 = _b64(bundle.encryption_public_keyset)
         sign_b64 = _b64(bundle.signing_public_keyset)
         session_ids = [str(row.id) for row in session.scalars(select(AuthSession)).all()]
     response = client.get("/v1/me", headers={"Authorization": f"Bearer {seed['access_token']}"})
     assert response.status_code == 200
     serialized = json.dumps(response.json())
-    for secret in (_PASSWORD, seed["access_token"], seed["refresh_token"], phc_hash, enc_b64, sign_b64):
+    for secret in (seed["access_token"], seed["refresh_token"], enc_b64, sign_b64):
         assert secret not in serialized
     for session_id in session_ids:
         assert session_id not in serialized

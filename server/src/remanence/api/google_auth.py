@@ -19,7 +19,6 @@ from remanence.api.recovery import b64, unb64, active_bundle
 from remanence.auth.google_models import GoogleIdentity, GoogleFlow
 from remanence.auth.google_verifier import verify_google_token
 from remanence.auth.registration import RegistrationService
-from remanence.auth.passwords import PasswordService
 from remanence.auth.session_repository import AuthSessionRepository
 from remanence.auth.session_rotation import ACCESS_TTL, REFRESH_TTL
 from remanence.auth.tokens import generate_access_token, generate_refresh_token, hash_opaque_token
@@ -230,7 +229,7 @@ def register(payload: GoogleRegistration, request: Request, db: Session = Depend
         lock_subject(db, row.subject)
         if db.get(GoogleIdentity, row.subject): raise ValueError("already registered")
         bundle = payload.key_bundle
-        result = RegistrationService(db, PasswordService()).register(email_normalized=row.email, password=None,
+        result = RegistrationService(db).register(email_normalized=row.email,
             handle_normalized=payload.handle, key_bundle_id=bundle.key_bundle_id, suite=bundle.suite,
             protocol_version=bundle.protocol_version, encryption_public_keyset=bundle.encryption_public_keyset,
             signing_public_keyset=bundle.signing_public_keyset, now=datetime.now(timezone.utc))

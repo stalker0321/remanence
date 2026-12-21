@@ -18,6 +18,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from sqlalchemy import select
 
+from account_seed import seed_account
 from test_me_endpoint import me_env
 from remanence.api.recovery import b64, unb64, context, manifest, EncryptedRecord, PRF_INPUT
 from remanence.auth.models import AuthSession
@@ -78,12 +79,10 @@ def seed(client, suffix="a"):
     e = proto_keyset_format.serialize_without_secret(enc.public_keyset_handle())
     s = proto_keyset_format.serialize_without_secret(sign.public_keyset_handle())
     bundle = str(uuid.UUID(bytes=hashlib.md5(e).digest(), version=3))
-    body = {"email": f"{suffix}@example.com", "password": "synthetic test password", "handle": f"test{suffix}", "key_bundle": {
+    body = {"email": f"{suffix}@example.com", "handle": f"test{suffix}", "key_bundle": {
         "key_bundle_id": bundle, "suite": "HPKE_X25519_HKDF_SHA256_AES256GCM__ED25519", "protocol_version": 1,
         "encryption_public_keyset": b64(e), "signing_public_keyset": b64(s)}}
-    reply = client.post("/v1/auth/register", json=body)
-    assert reply.status_code == 201
-    login = reply.json()
+    login = seed_account(client, body)
     return {"login": login, "headers": {"Authorization": "Bearer " + login["access_token"]}, "bundle": bundle, "enc": enc, "sign": sign,
         "auth": Authenticator(login["user"]["user_id"]), "prf": os.urandom(32), "code": os.urandom(32)}
 

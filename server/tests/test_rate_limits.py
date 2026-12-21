@@ -9,21 +9,29 @@ def _client() -> TestClient:
     return TestClient(create_app(settings=Settings(mode=AppMode.TEST)), raise_server_exceptions=False)
 
 
-def test_login_bursts_are_limited_per_client_with_retry_after():
+def _google_client() -> TestClient:
     client = _client()
-    statuses = [client.post("/v1/auth/login", json={}).status_code for _ in range(10)]
+    client.app.state.settings = client.app.state.settings.model_copy(
+        update={"google_sign_in_enabled": True, "recovery_enabled": True}
+    )
+    return client
+
+
+def test_sign_in_bursts_are_limited_per_client_with_retry_after():
+    client = _google_client()
+    statuses = [client.post("/v1/auth/google/verify", json={}).status_code for _ in range(10)]
     assert 429 not in statuses
-    limited = client.post("/v1/auth/login", json={})
+    limited = client.post("/v1/auth/google/verify", json={})
     assert limited.status_code == 429
     assert limited.json()["code"] == "RATE_LIMITED"
     assert int(limited.headers["retry-after"]) >= 1
 
 
 def test_auth_routes_share_one_budget_but_directory_has_its_own():
-    client = _client()
+    client = _google_client()
     for _ in range(10):
-        client.post("/v1/auth/register", json={})
-    assert client.post("/v1/auth/login", json={}).status_code == 429
+        client.post("/v1/auth/google/register", json={})
+    assert client.post("/v1/auth/google/verify", json={}).status_code == 429
     assert client.get("/v1/directory/handles/alice").status_code != 429
 
 
@@ -57,8 +65,16 @@ def test_recovery_test_page_is_off_by_default():
     assert client.get("/recovery-test/").status_code == 404
 
 
-def test_password_auth_closes_once_atomic_registration_is_required():
-    client = _client()
-    client.app.state.settings = client.app.state.settings.model_copy(update={"registration_atomic_required": True})
-    assert client.post("/v1/auth/login", json={}).status_code == 404
-    assert client.post("/v1/auth/register", json={}).status_code == 404
+def test_password_login_and_registration_routes_are_gone():
+    # Accounts are created only through Google + passkey atomic registration,
+    # whatever the atomic-registration flags say.
+    for atomic in (False, True):
+        client = _client()
+        client.app.state.settings = client.app.state.settings.model_copy(
+            update={"registration_atomic_required": atomic}
+        )
+        body = {"email": "alice@example.com", "password": "correct horse battery staple"}
+        for path in ("/v1/auth/login", "/v1/auth/register"):
+            response = client.post(path, json=body)
+            assert response.status_code == 404
+            assert response.json()["code"] == "ROUTE_NOT_FOUND"

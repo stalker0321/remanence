@@ -14,7 +14,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-pytest_plugins = ("test_registration_endpoint",)
+pytest_plugins = ("account_seed",)
 
 from remanence.api.capsules import abort_capsule
 from remanence.api.dependencies import (

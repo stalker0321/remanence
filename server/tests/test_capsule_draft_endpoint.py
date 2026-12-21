@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select, update
 
-pytest_plugins = ("test_registration_endpoint",)
+pytest_plugins = ("account_seed",)
 
 import remanence.api.capsules as capsules_api
 from remanence.api.dependencies import (
@@ -29,7 +29,7 @@ from remanence.users.key_models import KeyBundleStatus, UserKeyBundle
 from remanence.users.models import User
 
 from remanence.api.problems import PROBLEM_BODY_FIELDS, PROBLEM_CATALOG, problem_payload
-from test_registration_endpoint import _valid_payload
+from account_seed import seed_account, valid_account_payload as _valid_payload
 
 
 def _register(client: TestClient, *, email: str, handle: str) -> dict:
@@ -37,9 +37,7 @@ def _register(client: TestClient, *, email: str, handle: str) -> dict:
     payload["email"] = email
     payload["handle"] = handle
     payload["key_bundle"]["key_bundle_id"] = str(uuid4())
-    response = client.post("/v1/auth/register", json=payload)
-    assert response.status_code == 201, response.text
-    return response.json()
+    return seed_account(client, payload)
 
 
 def _digest(value: int) -> str:

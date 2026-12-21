@@ -15,7 +15,6 @@ from webauthn.helpers.structs import AuthenticatorSelectionCriteria, ResidentKey
 
 from remanence.api.recovery import b64, unb64, manifest, PRF_INPUT
 from remanence.auth.google_models import GoogleIdentity
-from remanence.auth.passwords import PasswordService
 from remanence.auth.registration import RegistrationService
 from remanence.users.handles import HandleReserved
 from remanence.recovery.models import RecoveryCredential, RecoveryRecord
@@ -325,8 +324,8 @@ class AtomicRegistration:
                 key.primitive(signature.PublicKeyVerify).verify(unb64(record.signature), manifest(record))
                 if self.db.get(GoogleIdentity, row.subject):
                     raise SetupFailure("ALREADY_ACTIVE", 409, persist=True)
-                result = RegistrationService(self.db, PasswordService()).register(
-                    email_normalized=row.email, password=None, handle_normalized=payload.handle,
+                result = RegistrationService(self.db).register(
+                    email_normalized=row.email, handle_normalized=payload.handle,
                     key_bundle_id=bundle.key_bundle_id, suite=bundle.suite, protocol_version=bundle.protocol_version,
                     encryption_public_keyset=bundle.encryption_public_keyset, signing_public_keyset=bundle.signing_public_keyset,
                     now=self.clock(), reserved_user_id=row.account_id)

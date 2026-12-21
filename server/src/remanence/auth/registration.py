@@ -1,4 +1,8 @@
-"""Atomic registration domain service."""
+"""Account creation domain service (passwordless).
+
+Callers are Google onboarding and atomic Google + passkey registration; the
+caller owns the surrounding transaction.
+"""
 
 import uuid
 from dataclasses import dataclass, field
@@ -6,8 +10,6 @@ from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session
 
-from remanence.auth.models import AuthCredential
-from remanence.auth.passwords import PasswordService
 from remanence.auth.session_repository import AuthSessionRepository
 from remanence.auth.session_rotation import ACCESS_TTL, REFRESH_TTL
 from remanence.auth.tokens import generate_access_token, generate_refresh_token, hash_opaque_token
@@ -33,15 +35,13 @@ class RegistrationResult:
 
 
 class RegistrationService:
-    def __init__(self, session: Session, password_service: PasswordService) -> None:
+    def __init__(self, session: Session) -> None:
         self._session = session
-        self._password_service = password_service
 
     def register(
         self,
         *,
         email_normalized: str,
-        password: str | None,
         handle_normalized: str,
         key_bundle_id: uuid.UUID,
         suite: str,
@@ -82,14 +82,6 @@ class RegistrationService:
         self._session.add(user)
         self._session.flush()
         provision(self._session, user_id, now=now)
-
-        if password is not None:
-            auth_credential = AuthCredential(
-                user_id=user_id,
-                password_hash=self._password_service.hash_password(password),
-            )
-            self._session.add(auth_credential)
-            self._session.flush()
 
         key_bundle = UserKeyBundle(
             id=key_bundle_id,

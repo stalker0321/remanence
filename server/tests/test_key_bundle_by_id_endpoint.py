@@ -19,11 +19,11 @@ from remanence.db.session import build_engine, build_session_factory
 from remanence.main import create_app
 from remanence.settings import Settings
 from remanence.users.key_models import KeyBundleStatus, UserKeyBundle
+from account_seed import seed_account
 
 _ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 _HPKE_KEY = bytes(range(32))
 _ED_KEY = bytes(range(32, 64))
-_PASSWORD = "correct horse battery staple"
 
 
 def _hpke_public_key() -> hpke_pb2.HpkePublicKey:
@@ -53,7 +53,6 @@ def _registration_payload(email="alice@example.com", handle="alice") -> dict:
     signing = _keyset(_key_data("type.googleapis.com/google.crypto.tink.Ed25519PublicKey", _ed25519_public_key().SerializeToString()))
     return {
         "email": email,
-        "password": _PASSWORD,
         "handle": handle,
         "key_bundle": {
             "key_bundle_id": str(uuid4()),
@@ -107,9 +106,7 @@ def bundle_env(monkeypatch: pytest.MonkeyPatch):
 
 
 def _seed(client: TestClient, **kwargs) -> dict:
-    response = client.post("/v1/auth/register", json=_registration_payload(**kwargs))
-    assert response.status_code == 201, response.text
-    return response.json()
+    return seed_account(client, _registration_payload(**kwargs))
 
 
 def _set_status(factory, bundle_id: str, status: KeyBundleStatus) -> None:
@@ -123,9 +120,8 @@ def _set_status(factory, bundle_id: str, status: KeyBundleStatus) -> None:
 def test_active_bundle_lookup_returns_exact_public_portion(bundle_env) -> None:
     client, _ = bundle_env
     payload = _registration_payload()
-    seed_response = client.post("/v1/auth/register", json=payload)
-    assert seed_response.status_code == 201, seed_response.text
-    viewer_headers = {"Authorization": f"Bearer {seed_response.json()['access_token']}"}
+    seed = seed_account(client, payload)
+    viewer_headers = {"Authorization": f"Bearer {seed['access_token']}"}
     response = client.get(f"/v1/directory/key-bundles/{payload['key_bundle']['key_bundle_id']}", headers=viewer_headers)
     assert response.status_code == 200
     body = response.json()

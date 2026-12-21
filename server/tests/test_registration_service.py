@@ -1,4 +1,4 @@
-"""Integration tests for the atomic registration service against a temporary PostgreSQL database."""
+"""Integration tests for the passwordless registration service against a temporary PostgreSQL database."""
 
 import base64
 from datetime import datetime, timezone
@@ -10,7 +10,6 @@ from sqlalchemy.exc import IntegrityError
 from tink.proto import ed25519_pb2, hpke_pb2, tink_pb2
 
 from remanence.auth.models import AuthCredential, AuthSession
-from remanence.auth.passwords import PasswordService
 from remanence.auth.registration import RegistrationService
 from remanence.auth.session_rotation import ACCESS_TTL, REFRESH_TTL
 from remanence.auth.tokens import hash_opaque_token
@@ -28,7 +27,6 @@ pytest_plugins = ("test_session_repository_create",)
 
 _EMAIL = "alice@example.com"
 _HANDLE = "alice"
-_PASSWORD = "correct horse battery staple"
 _HPKE_KEY = bytes(range(32))
 _ED_KEY = bytes(range(32, 64))
 _NOW = datetime(2030, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
@@ -78,14 +76,13 @@ def _bundles() -> tuple[bytes, bytes]:
 
 
 def _service(session) -> RegistrationService:
-    return RegistrationService(session, PasswordService())
+    return RegistrationService(session)
 
 
 def _register(service: RegistrationService, **overrides) -> None:
     encryption, signing = _bundles()
     kwargs = dict(
         email_normalized=_EMAIL,
-        password=_PASSWORD,
         handle_normalized=_HANDLE,
         key_bundle_id=uuid4(),
         suite=SUPPORTED_KEY_BUNDLE_SUITE,
@@ -98,7 +95,7 @@ def _register(service: RegistrationService, **overrides) -> None:
     return service.register(**kwargs)
 
 
-def test_successful_registration_persists_four_rows(session_factory) -> None:
+def test_successful_registration_persists_three_rows_and_no_password(session_factory) -> None:
     with session_factory() as session:
         service = _service(session)
         result = _register(service)
@@ -111,9 +108,7 @@ def test_successful_registration_persists_four_rows(session_factory) -> None:
         assert user.handle_normalized == _HANDLE
         assert user.handle_display == _HANDLE
 
-        credential = session.get(AuthCredential, result.user_id)
-        assert credential is not None
-        assert PasswordService().verify_password(credential.password_hash, _PASSWORD).verified is True
+        assert session.get(AuthCredential, result.user_id) is None
 
         bundle = session.get(UserKeyBundle, result.active_key_bundle_id)
         assert bundle is not None
@@ -130,8 +125,9 @@ def test_successful_registration_persists_four_rows(session_factory) -> None:
         assert auth_session.lineage_id == result.session_id
         assert auth_session.parent_session_id is None
 
-        rows = session.scalars(select(User)).all() + session.scalars(select(AuthCredential)).all() + session.scalars(select(UserKeyBundle)).all() + session.scalars(select(AuthSession)).all()
-        assert len(rows) == 4
+        rows = session.scalars(select(User)).all() + session.scalars(select(UserKeyBundle)).all() + session.scalars(select(AuthSession)).all()
+        assert len(rows) == 3
+        assert session.scalars(select(AuthCredential)).all() == []
 
 
 def test_token_hashes_and_ttls_exact(session_factory) -> None:
@@ -151,11 +147,10 @@ def test_token_hashes_and_ttls_exact(session_factory) -> None:
         assert result.refresh_expires_at == _NOW + REFRESH_TTL
 
 
-def test_result_repr_omits_password_and_tokens(session_factory) -> None:
+def test_result_repr_omits_tokens(session_factory) -> None:
     with session_factory() as session:
         result = _register(_service(session))
         rendered = repr(result)
-        assert _PASSWORD not in rendered
         assert result.access_token not in rendered
         assert result.refresh_token not in rendered
 
@@ -174,8 +169,7 @@ def test_duplicate_email_integrity_error_no_partial_rows(session_factory) -> Non
         session.expunge_all()
         users = session.scalars(select(User)).all()
         assert len(users) == 1
-        credentials = session.scalars(select(AuthCredential)).all()
-        assert len(credentials) == 1
+        assert session.scalars(select(AuthCredential)).all() == []
         bundles = session.scalars(select(UserKeyBundle)).all()
         assert len(bundles) == 1
         assert bundles[0].id == first_bundle
@@ -197,7 +191,7 @@ def test_duplicate_handle_integrity_without_partial_rows(session_factory) -> Non
         assert len(session.scalars(select(User)).all()) == 1
         assert len(session.scalars(select(UserKeyBundle)).all()) == 1
         assert len(session.scalars(select(AuthSession)).all()) == 1
-        assert len(session.scalars(select(AuthCredential)).all()) == 1
+        assert len(session.scalars(select(AuthCredential)).all()) == 0
 
 
 def test_duplicate_key_bundle_id_rollback(session_factory) -> None:
@@ -215,7 +209,7 @@ def test_duplicate_key_bundle_id_rollback(session_factory) -> None:
         assert len(session.scalars(select(UserKeyBundle)).all()) == 1
 
 
-def test_outer_rollback_removes_all_four_rows(session_factory) -> None:
+def test_outer_rollback_removes_all_rows(session_factory) -> None:
     with session_factory() as session:
         service = _service(session)
         result = _register(service)

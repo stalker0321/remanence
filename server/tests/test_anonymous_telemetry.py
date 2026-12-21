@@ -222,7 +222,7 @@ def test_access_filter_suppresses_only_reserved_path():
     assert not filter_.filter(record(PATH + "?trace=synthetic"))
     assert not filter_.filter(record("/v1/telemetry/%72emanence"))
     assert not filter_.filter(record(PATH + "/wrong"))
-    assert filter_.filter(record("/v1/auth/login"))
+    assert filter_.filter(record("/v1/auth/refresh"))
     assert filter_.filter(record("/v1/telemetry/remanence-other"))
 
 
@@ -235,7 +235,7 @@ def test_error_filter_drops_only_attributable_telemetry_tracebacks():
             return logging.LogRecord("uvicorn.error", logging.ERROR, "", 0, "error", (), sys.exc_info())
     filter_ = TelemetryErrorFilter()
     assert not filter_.filter(record_for(PATH))
-    assert filter_.filter(record_for("/v1/auth/login"))
+    assert filter_.filter(record_for("/v1/auth/refresh"))
 
 
 def test_chunked_oversize_and_disconnect_are_bounded_without_length():

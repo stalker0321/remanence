@@ -22,7 +22,7 @@ from uuid import UUID, uuid4
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
-pytest_plugins = ("test_registration_endpoint",)
+pytest_plugins = ("account_seed",)
 
 from remanence.capsules.envelope_models import CapsuleEnvelope
 from remanence.capsules.models import Capsule, CapsuleState

@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-pytest_plugins = ("test_registration_endpoint",)
+pytest_plugins = ("account_seed",)
 
 from remanence.api.capsules import TombstoneItemResponse, TombstonesResponse, list_tombstones
 from remanence.api.dependencies import get_db_session

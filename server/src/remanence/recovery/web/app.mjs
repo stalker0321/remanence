@@ -1,4 +1,4 @@
-import {unb64, publicCredential, credentialOptions, openRecovery} from './crypto.mjs';
+import {publicCredential, credentialOptions, openRecovery} from './crypto.mjs';
 const root = new URL('../', location.href);
 const result = document.querySelector('#result');
 async function api(path, body, token) {
@@ -29,16 +29,4 @@ document.querySelector('#passkey').onclick=() => act(async () => {
     // This read-only test does not retain a product session, even after PASS.
     if (out?.login) await api('v1/auth/logout',{},out.login.access_token).catch(() => {});
   }
-});
-document.querySelector('#recover').onclick=() => act(async () => {
-  const email=document.querySelector('#email'), password=document.querySelector('#password'), code=document.querySelector('#code');
-  let secret, login;
-  try {
-    secret=unb64(code.value); code.value='';
-    if (secret.length !== 32) throw Error('INVALID_CODE');
-    login=await api('v1/auth/login',{email:email.value,password:password.value}); password.value='';
-    const out=await api('v1/recovery/record',undefined,login.access_token);
-    if (out.record.account_id !== login.user.user_id || out.record.bundle_id !== login.active_key_bundle.key_bundle_id) throw Error('WRONG_ACCOUNT');
-    return {...await openRecovery(out,secret,true), authenticationVerified:true, client:'WEB', evidenceClass:'REAL_ACCOUNT_IDENTITY_OPEN'};
-  } finally {secret?.fill(0); password.value=''; code.value=''; if (login) await api('v1/auth/logout',{},login.access_token).catch(() => {});}
 });

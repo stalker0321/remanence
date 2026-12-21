@@ -18,7 +18,6 @@ from sqlalchemy import select
 from sqlalchemy.engine import make_url
 from tink.proto import ed25519_pb2, hpke_pb2, tink_pb2
 
-from remanence.api.auth_schemas import LoginRequest, LoginResponse, RegistrationRequest, RegistrationResponse
 from remanence.api.problems import problem_payload
 from remanence.api.dependencies import (
     AuthenticatedPrincipal,
@@ -29,11 +28,12 @@ from remanence.db.session import build_engine, build_session_factory
 from remanence.main import create_app
 from remanence.settings import AppMode, Settings
 from remanence.users.models import User
+from account_seed import seed_account
+from remanence.auth.tokens import generate_refresh_token
 
 _ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 _HPKE_KEY = bytes(range(32))
 _ED_KEY = bytes(range(32, 64))
-_PASSWORD = "correct horse battery staple"
 
 
 
@@ -73,7 +73,6 @@ def _registration_payload() -> dict:
     signing = _keyset(_key_data("type.googleapis.com/google.crypto.tink.Ed25519PublicKey", _ed25519_public_key().SerializeToString()))
     return {
         "email": "alice@example.com",
-        "password": _PASSWORD,
         "handle": "alice",
         "key_bundle": {
             "key_bundle_id": "00010203-0405-0607-0809-0a0b0c0d0e0f",
@@ -137,9 +136,7 @@ def auth_env(monkeypatch: pytest.MonkeyPatch):
 
 
 def _seed(client: TestClient) -> dict:
-    response = client.post("/v1/auth/register", json=_registration_payload())
-    assert response.status_code == 201, response.text
-    return response.json()
+    return seed_account(client, _registration_payload())
 
 
 def _assert_401(response) -> None:
@@ -212,6 +209,6 @@ def test_dependency_does_not_mutate_session_fields(auth_env) -> None:
 def test_test_app_no_db_auth_returns_503(auth_env, monkeypatch) -> None:
     app = create_app(settings=Settings(mode=AppMode.TEST))
     client = TestClient(app)
-    response = client.post("/v1/auth/register", json=_registration_payload())
+    response = client.post("/v1/auth/refresh", json={"refresh_token": generate_refresh_token()})
     assert response.status_code == 503
     assert response.headers["content-type"].startswith("application/problem+json")

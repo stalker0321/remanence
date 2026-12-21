@@ -1,4 +1,4 @@
-"""Registration/login request/response schemas and redacted validation problem."""
+"""Auth/session request and response schemas and redacted validation problem."""
 
 import base64
 import re
@@ -32,14 +32,6 @@ def normalize_email(value: str) -> str:
     if len(normalized) > 320:
         raise ValueError("invalid email")
     return normalized
-
-
-def validate_password(value: SecretStr) -> SecretStr:
-    password = value.get_secret_value()
-    # Canonical v1 limit: 12–128 Unicode code points (protocol.md section 12).
-    if not 12 <= len(password) <= 128:
-        raise ValueError("invalid password")
-    return value
 
 
 def validate_token(value: str, prefix: str) -> str:
@@ -146,47 +138,6 @@ class RegistrationKeyBundleRequest(BaseModel):
         return self
 
 
-class RegistrationRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
-
-    email: str
-    password: SecretStr
-    handle: str
-    key_bundle: RegistrationKeyBundleRequest
-
-    @field_validator("email")
-    @classmethod
-    def _normalize_email(cls, value: str) -> str:
-        return normalize_email(value)
-
-    @field_validator("password")
-    @classmethod
-    def _validate_password(cls, value: SecretStr) -> SecretStr:
-        return validate_password(value)
-
-    @field_validator("handle")
-    @classmethod
-    def _normalize_handle(cls, value: str) -> str:
-        return normalize_handle(value)
-
-
-class LoginRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
-
-    email: str
-    password: SecretStr
-
-    @field_validator("email")
-    @classmethod
-    def _normalize_email(cls, value: str) -> str:
-        return normalize_email(value)
-
-    @field_validator("password")
-    @classmethod
-    def _validate_password(cls, value: SecretStr) -> SecretStr:
-        return validate_password(value)
-
-
 class RegistrationUserResponse(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
 
@@ -254,32 +205,6 @@ class HandleChangeResponse(BaseModel):
     @classmethod
     def _canonical_handle(cls, value: str) -> str:
         return normalize_handle(value)
-
-
-class RegistrationResponse(BaseModel):
-    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
-
-    user: RegistrationUserResponse
-    active_key_bundle_id: uuid.UUID
-    access_token: str = Field(repr=False)
-    access_expires_at: datetime
-    refresh_token: str = Field(repr=False)
-    refresh_expires_at: datetime
-
-    @field_validator("access_token")
-    @classmethod
-    def _access_prefix(cls, value: str) -> str:
-        return validate_token(value, _ACCESS_TOKEN_PREFIX)
-
-    @field_validator("refresh_token")
-    @classmethod
-    def _refresh_prefix(cls, value: str) -> str:
-        return validate_token(value, _REFRESH_TOKEN_PREFIX)
-
-    @field_validator("access_expires_at", "refresh_expires_at")
-    @classmethod
-    def _utc_aware(cls, value: datetime) -> datetime:
-        return validate_utc_aware(value)
 
 
 class LoginResponse(BaseModel):

@@ -4,7 +4,6 @@
   and duplicate handle returns 409 HANDLE_UNAVAILABLE.
 - C-5: consumed/expired challenges and flows do not exhaust recovery/google budgets.
 - H-Server-2: MeResponse/DirectoryUserSummary accept handle=None; handleless users cannot create v1 drafts.
-- H-Server-3: LoginService works with bounded Argon2 semaphore without pre-hash FOR UPDATE.
 - H-Server-5: LookupRateLimiter and PhoneProofLimiter are thread-safe and evict beyond MAX_KEYS.
 - H-Server-6: get_authenticated_principal closes its read transaction so callers reuse one session.
 - M-1: SlowRequestLogMiddleware skips /v1/telemetry/remanence and sits inside TelemetryIngress.
@@ -36,9 +35,6 @@ from remanence.api.google_auth import fresh as google_fresh
 from remanence.api.recovery import issue as recovery_issue
 from remanence.api.slow_requests import SlowRequestLogMiddleware
 from remanence.auth.google_models import GoogleFlow
-from remanence.auth.login import LoginService, LoginStatus
-from remanence.auth.models import AuthCredential
-from remanence.auth.passwords import PasswordService
 from remanence.recovery.models import RecoveryChallenge
 from remanence.auth.session_repository import AuthSessionRepository
 from remanence.auth.tokens import generate_access_token, generate_refresh_token, hash_opaque_token
@@ -214,24 +210,6 @@ def test_h_server_2_nullable_handle_schemas_and_v1_draft_guard() -> None:
                 now=now.replace(microsecond=0),
             )
         assert exc_info.value.code == "HANDLE_REQUIRED_FOR_SEND"
-
-
-def test_h_server_3_login_verifies_without_holding_prehash_lock() -> None:
-    factory = _make_sqlite_factory()
-    pw = PasswordService()
-    now = datetime.now(timezone.utc)
-    with factory() as db:
-        user = User(id=uuid.uuid4(), email_normalized="login@example.com", handle_normalized="loginuser", handle_display="loginuser")
-        db.add(user)
-        db.flush()
-        db.add(AuthCredential(user_id=user.id, password_hash=pw.hash_password("correct-horse-battery-staple"), password_changed_at=now))
-        db.add(UserKeyBundle(id=uuid.uuid4(), user_id=user.id, suite="s", protocol_version=1, encryption_public_keyset=b"1", signing_public_keyset=b"2", status=KeyBundleStatus.ACTIVE))
-        db.commit()
-
-        res = LoginService(db, pw).login("login@example.com", "correct-horse-battery-staple", now)
-        assert res.status is LoginStatus.SUCCESS
-        bad = LoginService(db, pw).login("login@example.com", "wrong-password-1234", now)
-        assert bad.status is LoginStatus.INVALID_CREDENTIALS
 
 
 def test_h_server_5_bounded_threadsafe_limiters() -> None:

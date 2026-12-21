@@ -7,6 +7,8 @@
     <string name="video_record">снять видео</string>
     <string name="video_start">начать</string>
     <string name="video_stop">стоп</string>
+    <string name="video_flip_to_back">переключить на заднюю камеру</string>
+    <string name="video_flip_to_front">переключить на фронтальную камеру</string>
     <string name="video_cancel">отмена</string>
     <string name="video_preview">смотреть</string>
     <string name="video_close">закрыть</string>

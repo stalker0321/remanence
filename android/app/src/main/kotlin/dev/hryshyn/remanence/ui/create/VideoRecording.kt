@@ -71,8 +71,29 @@ class RecordedVideo(mp4: ByteArray, val durationMs: Int, val size: Int, private 
     }
 }
 
+/** Which camera records the video square. */
+enum class CameraFacing(val selector: CameraSelector) {
+    Front(CameraSelector.DEFAULT_FRONT_CAMERA),
+    Back(CameraSelector.DEFAULT_BACK_CAMERA),
+    ;
+
+    fun other(): CameraFacing = if (this == Front) Back else Front
+
+    companion object {
+        /** [wanted] if the device has it, else the other camera, else none. */
+        fun choose(wanted: CameraFacing, hasFront: Boolean, hasBack: Boolean): CameraFacing? {
+            fun has(f: CameraFacing) = if (f == Front) hasFront else hasBack
+            return when {
+                has(wanted) -> wanted
+                has(wanted.other()) -> wanted.other()
+                else -> null
+            }
+        }
+    }
+}
+
 /**
- * One take from the front camera (ADR-021 §4): a CameraX preview and a video
+ * One take from the front camera, or the back one after a flip (ADR-021 §4): a CameraX preview and a video
  * capture that share a 1:1 view port, so both show and record the middle
  * square; mirrored like a selfie; SD quality at about 1.2 Mbit/s with AAC,
  * stopping itself just before 30 s. [finish] reads the MP4 into memory,
@@ -88,8 +109,17 @@ class VideoSquareRecorder(private val context: Context) {
     private var finished: ((Result<Unit>) -> Unit)? = null
     private var outcome: Result<Unit>? = null
     private var closed = false
+    private var lifecycleOwner: LifecycleOwner? = null
+    private var surface: Preview.SurfaceProvider? = null
+    private var displayRotation = Surface.ROTATION_0
+    private var hasFront = false
+    private var hasBack = false
 
-    /** Opens the front camera into [surface] through [preview]. */
+    /** The camera in use; the front one unless the device has none. */
+    var facing: CameraFacing = CameraFacing.Front
+        private set
+
+    /** Opens the front camera into [preview]; a device without one starts on the back camera. */
     suspend fun open(owner: LifecycleOwner, preview: Preview.SurfaceProvider, rotation: Int) {
         val cameraProvider = suspendCancellableCoroutine { continuation ->
             val future = ProcessCameraProvider.getInstance(context)
@@ -106,28 +136,51 @@ class VideoSquareRecorder(private val context: Context) {
         // Cancelled while the camera provider was loading: never bind it.
         if (closed) return
         provider = cameraProvider
+        lifecycleOwner = owner
+        surface = preview
+        displayRotation = rotation
+        hasFront = cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)
+        hasBack = cameraProvider.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)
+        bind(CameraFacing.choose(CameraFacing.Front, hasFront, hasBack) ?: throw IllegalStateException("no camera"))
+    }
+
+    /** Whether both cameras exist, so the flip is offered. */
+    val canFlip: Boolean get() = hasFront && hasBack
+
+    /**
+     * Switches to the other camera before a take. A take in progress is never
+     * rebound (it would cut the file); the previous use cases are unbound first.
+     */
+    fun flip(): CameraFacing {
+        check(recording == null) { "recording" }
+        check(canFlip) { "one camera" }
+        bind(facing.other())
+        return facing
+    }
+
+    private fun bind(wanted: CameraFacing) {
+        val cameraProvider = provider ?: throw IllegalStateException("camera is not open")
+        val owner = lifecycleOwner ?: throw IllegalStateException("camera is not open")
+        val preview = surface ?: throw IllegalStateException("camera is not open")
         val recorder = Recorder.Builder()
             .setQualitySelector(QualitySelector.from(Quality.SD, FallbackStrategy.higherQualityOrLowerThan(Quality.SD)))
             .setTargetVideoEncodingBitRate(VIDEO_BITS)
             .build()
+        // Mirrored like a selfie on the front camera only; the back camera records as it is.
         val video = VideoCapture.Builder(recorder)
             .setMirrorMode(MirrorMode.MIRROR_MODE_ON_FRONT_ONLY)
             .build()
-        capture = video
         val shown = Preview.Builder().build().also { it.surfaceProvider = preview }
         val group = UseCaseGroup.Builder()
-            .setViewPort(ViewPort.Builder(Rational(1, 1), rotation).build())
+            .setViewPort(ViewPort.Builder(Rational(1, 1), displayRotation).build())
             .addUseCase(shown)
             .addUseCase(video)
             .build()
         cameraProvider.unbindAll()
-        // The front camera, as a selfie; a device without one records with the back camera.
-        val selector = if (cameraProvider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA)) {
-            CameraSelector.DEFAULT_FRONT_CAMERA
-        } else {
-            CameraSelector.DEFAULT_BACK_CAMERA
-        }
-        cameraProvider.bindToLifecycle(owner, selector, group)
+        capture = null
+        cameraProvider.bindToLifecycle(owner, wanted.selector, group)
+        capture = video
+        facing = wanted
     }
 
     @SuppressLint("MissingPermission")
@@ -229,6 +282,8 @@ class VideoSquareRecorder(private val context: Context) {
         provider?.unbindAll()
         provider = null
         capture = null
+        lifecycleOwner = null
+        surface = null
     }
 
     /** The middle square of [frame] at [RecordedVideo.SIDE], as the card's photo. */

@@ -58,6 +58,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -202,6 +205,8 @@ private fun VideoCamera(onVideo: (RecordedVideo) -> Unit, onFailure: (Int) -> Un
     var recording by remember { mutableStateOf(false) }
     var measuring by remember { mutableStateOf(false) }
     var elapsed by remember { mutableLongStateOf(0L) }
+    var facing by remember { mutableStateOf(CameraFacing.Front) }
+    var canFlip by remember { mutableStateOf(false) }
 
     fun stop() {
         if (!recording) return
@@ -227,6 +232,8 @@ private fun VideoCamera(onVideo: (RecordedVideo) -> Unit, onFailure: (Int) -> Un
     LaunchedEffect(Unit) {
         try {
             recorder.open(owner, view.surfaceProvider, VideoSquareRecorder.rotationOf(context))
+            facing = recorder.facing
+            canFlip = recorder.canFlip
             ready = true
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -249,6 +256,19 @@ private fun VideoCamera(onVideo: (RecordedVideo) -> Unit, onFailure: (Int) -> Un
             Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(8.dp)).background(Color(0xFF1E2130))) {
                 AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
                 Canvas(Modifier.fillMaxSize()) { viewfinder(if (recording) RecordRed else Color.White) }
+                if (flipVisible(ready, canFlip, recording, measuring)) {
+                    FlipCameraButton(
+                        facing = facing,
+                        onClick = {
+                            try {
+                                facing = recorder.flip()
+                            } catch (_: Exception) {
+                                onFailure(R.string.video_failed)
+                            }
+                        },
+                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+                    )
+                }
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -288,6 +308,28 @@ private fun VideoCamera(onVideo: (RecordedVideo) -> Unit, onFailure: (Int) -> Un
                 }
             }
         }
+    }
+}
+
+/** The flip is offered once the camera is open, with two cameras, before a take starts. */
+internal fun flipVisible(ready: Boolean, canFlip: Boolean, recording: Boolean, measuring: Boolean): Boolean =
+    ready && canFlip && !recording && !measuring
+
+/** A small round button over the viewfinder's corner; it names the camera it switches to. */
+@Composable
+internal fun FlipCameraButton(facing: CameraFacing, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val label = stringResource(if (facing == CameraFacing.Front) R.string.video_flip_to_back else R.string.video_flip_to_front)
+    Box(
+        modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(Color(0x66000000))
+            .clickable(onClickLabel = label, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label }
+            .testTag("video_flip"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("\u21C4", color = Color.White, style = MaterialTheme.typography.titleMedium)
     }
 }
 

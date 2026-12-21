@@ -8,6 +8,8 @@
     <string name="video_record">record a video</string>
     <string name="video_start">start</string>
     <string name="video_stop">stop</string>
+    <string name="video_flip_to_back">switch to the back camera</string>
+    <string name="video_flip_to_front">switch to the front camera</string>
     <string name="video_cancel">cancel</string>
     <string name="video_preview">watch</string>
     <string name="video_close">close</string>

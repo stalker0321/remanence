@@ -17,6 +17,8 @@ import { bytesToHex } from '../protocol/bytes'
 import { paintScene, type PaintImage } from './paint'
 import { CardBack, LetterMark, useSwipeFlip } from './CardBack'
 import { PlaceDateEditor, type PlaceDateCopy } from './PlaceDateEditor'
+import { useTurnShadow } from './motion'
+import { Icon } from '../ui/Primitives'
 import { nextVariant } from './postcardStamps'
 import { EMPTY_BACK_STAMP, type PostcardBackStamp } from './postcardBackStamp'
 import type { Scene, TextMeasurer } from './prepare'
@@ -308,6 +310,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
   const [activeSlot, setActiveSlot] = useState(0)
   const [paintedScene, setPaintedScene] = useState<Scene | null>(null)
   const [turned, setTurned] = useState(false)
+  const sidesRef = useRef<HTMLDivElement>(null)
   const swipe = useSwipeFlip(() => setTurned((value) => !value))
   const [transforms, setTransforms] = useState<Record<string, CropTransform>>({})
   const [fontsReady, setFontsReady] = useState(false)
@@ -572,6 +575,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
   }, [planIndex, activeSlot, transforms, hasLetter])
   const [editing, setEditing] = useState(false)
   const showBack = turned && paintedScene !== null
+  useTurnShadow(sidesRef, showBack)
   const changeStamp = (stamp: PostcardBackStamp | null): void => { props.onBackStampChange?.(stamp) }
 
   // Preview paint: real scene → real paint, fully synchronous after
@@ -854,7 +858,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       <p className="creator-branch visually-hidden" aria-hidden="true" data-testid="creator-branch">
         {t.branch(view.branch)}
       </p>
-      <div className="card-sides creator-sides" data-turned={showBack ? 'true' : undefined}
+      <div ref={sidesRef} className="card-sides creator-sides" data-turned={showBack ? 'true' : undefined}
         {...swipe}>
         <div className="sheet-front" inert={showBack}>
           <canvas ref={canvasRef} data-testid="creator-canvas" role="img" aria-label={t.preview} width={360} height={640} />
@@ -873,10 +877,11 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       {paintedScene !== null ? (
         <div className="creator-back-row">
           {/* A front that shows only the start of the text says the rest is on the back (owner, 13 December 2026). */}
-          <button type="button" className={`quiet card-flip${viewLetter && !showBack ? ' continued' : ''}`} aria-pressed={showBack} data-testid="creator-flip"
-            onClick={() => setTurned((value) => !value)}>{viewLetter && !showBack ? t.flipContinued : t.flip}</button>
-          <button type="button" className="quiet creator-back-place" data-testid="creator-back-place" aria-haspopup="dialog"
-            onClick={() => setEditing(true)}>{t.backPlace}</button>
+          {/* The flip and the place split the row as equals (Android Build 63). */}
+          <button type="button" className={`card-flip${viewLetter && !showBack ? ' continued' : ''}`} aria-pressed={showBack} data-testid="creator-flip"
+            onClick={() => setTurned((value) => !value)}><Icon name="flip" /><span>{viewLetter && !showBack ? t.flipContinued : t.flip}</span></button>
+          <button type="button" className="creator-back-place" data-testid="creator-back-place" aria-haspopup="dialog"
+            onClick={() => setEditing(true)}><Icon name="place" /><span>{t.backPlace}</span></button>
         </div>
       ) : null}
       {editing ? (

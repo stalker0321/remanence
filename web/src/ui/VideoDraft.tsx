@@ -25,6 +25,8 @@ export function VideoDraft(props: {
   disabled: boolean
   /** True while the camera is open or a take is going (permission prompt included). */
   onActive?: (active: boolean) => void
+  /** Opened in its own sheet with no take yet: the camera starts at once (Android Build 63). */
+  autoStart?: boolean
   t: (key: MessageKey) => string
 }) {
   const { video, onVideo, t } = props
@@ -91,6 +93,14 @@ export function VideoDraft(props: {
       setPhase('idle')
     })
   }, [phase])
+
+  // The sheet was opened to shoot: go straight to the viewfinder, once.
+  const autoStarted = useRef(false)
+  useEffect(() => {
+    if (autoStarted.current || !props.autoStart || !supported || props.disabled || props.photosFull || video !== null) return
+    autoStarted.current = true
+    open()
+  }, [props.autoStart, props.disabled, props.photosFull, supported, video])
 
   function open(): void {
     setFailure(null)

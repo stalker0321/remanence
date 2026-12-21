@@ -374,6 +374,21 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 }
 
 .sheet-front { position: relative; width: 100%; height: 100%; }
+/* The card's cast shadow lies under it only while it is (nearly) flat: --card-shadow is |cos|^24 of the turn. */
+.card-sides { box-shadow: 0 .45rem 1.4rem rgb(0 0 0 / calc(.22 * var(--card-shadow, 1))); border-radius: 2px; }
+.stage .card-sides { box-shadow: 0 .45rem 1.6rem rgb(0 0 0 / calc(.45 * var(--card-shadow, 1))); }
+/* The reveal: plain white cardstock over the card until the turn shows the print. */
+.stage-viewport { perspective: 1800px; }
+.reveal-paper {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 2px;
+  background:
+    linear-gradient(115deg, transparent calc(var(--sheen, 0) * 140% - 30%), rgb(255 255 255 / .55) calc(var(--sheen, 0) * 140% - 18%), transparent calc(var(--sheen, 0) * 140% - 6%)),
+    #fafaf8;
+  box-shadow: inset 0 0 0 1px #00000014;
+}
+.reveal-paper[hidden] { display: none; }
+.card-sides[data-reveal] { cursor: pointer; }
+.card-sides[data-reveal] .sheet-front, .card-sides[data-reveal] .sheet-back { transition: none; }
 .sheet-back { transform: rotateY(180deg); }
 .card-sides[data-turned] .sheet-front { transform: rotateY(-180deg); }
 .card-sides[data-turned] .sheet-back { transform: rotateY(0deg); }
@@ -772,3 +787,93 @@ label.photo-pick input[type="file"] { position:absolute; inset:0; opacity:0; wid
 .create-locked { max-width:42rem; }
 .history-toolbar .quiet { padding-inline:.25rem; }
 .letter-field { margin-top:1rem; display:grid; gap:.35rem; }
+
+/* Sheets (Android ContentSheet / ActionSheet): from the bottom on a phone, centred on a wide screen. */
+.sheet-layer { position:fixed; inset:0; z-index:30; display:flex; align-items:flex-end; justify-content:center; color:var(--ink); }
+.sheet-scrim { position:absolute; inset:0; background:#1c1a1766; animation:sheet-fade 180ms ease-out; }
+.sheet-panel {
+  position:relative; width:min(100%,32rem); max-height:min(92dvh,46rem); display:flex; flex-direction:column; gap:.4rem;
+  padding:.9rem max(1.1rem,env(safe-area-inset-right)) max(1.1rem,env(safe-area-inset-bottom)) max(1.1rem,env(safe-area-inset-left));
+  background:var(--surface); border-radius:1.2rem 1.2rem 0 0; box-shadow:0 -.4rem 2rem #24273d2e; outline:none;
+  animation:sheet-rise 220ms cubic-bezier(.2,.8,.3,1);
+}
+.sheet-panel.is-steady { height:min(88dvh,38rem); }
+.sheet-head { display:flex; align-items:center; gap:.5rem; }
+.sheet-head h2 { flex:1; margin:0; font-size:1.3rem; line-height:1.25; }
+.sheet-close { width:var(--touch); height:var(--touch); padding:0; border:0; border-radius:50%; margin-inline-end:-.4rem; }
+.sheet-note { margin:0 0 .3rem; font-size:.82rem; color:var(--muted); overflow-wrap:anywhere; }
+.sheet-body { min-height:0; flex:1 1 auto; overflow-y:auto; display:grid; align-content:start; gap:.5rem; padding-block:.2rem; }
+.stage .sheet-layer button:not(.primary) { background:transparent; color:var(--ink); border-color:var(--line); }
+.stage .sheet-layer button.sheet-close { border-color:transparent; }
+button.action-row, .stage .sheet-layer button.action-row {
+  justify-content:flex-start; gap:.85rem; width:100%; min-height:3.75rem; padding:.6rem .85rem; text-align:start;
+  background:var(--bridge); border-color:transparent; border-radius:1rem;
+}
+button.action-row:not(:disabled):hover { background:var(--lilac); border-color:transparent; }
+.action-row-mark { display:grid; place-items:center; width:2.5rem; height:2.5rem; flex:none; border-radius:.75rem; background:var(--surface); color:var(--lilac-deep); }
+.action-row-words { display:grid; min-width:0; }
+.action-row-words small { font-size:.78rem; color:var(--muted); }
+@media (min-width:700px) {
+  .sheet-layer { align-items:center; padding:1.5rem; }
+  .sheet-panel { border-radius:1.2rem; padding-bottom:1.2rem; }
+}
+@keyframes sheet-rise { from { transform:translateY(1.5rem); opacity:0; } }
+@keyframes sheet-fade { from { opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .sheet-panel, .sheet-scrim { animation:none; } }
+
+/* Content step as a card builder (Astra variant 2, Android Build 63): a lilac tray of four
+   frames, then the text and the sound as tactile cards whose editors open in sheets. */
+.content-builder { display:flex; flex-direction:column; gap:.9rem; max-width:38rem; }
+.content-tray { display:grid; gap:.7rem; padding:.9rem; background:var(--lilac); border-radius:1.1rem; }
+.content-tray-head { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem 1rem; flex-wrap:wrap; }
+.content-tray-head h2 { margin:0; font-size:1.1rem; color:var(--lilac-deep); }
+.content-tray-count { font-size:.8rem; color:var(--lilac-deep); }
+/* The tray keeps the photo-draft hooks; these rules outrank the older list styles. */
+.photo-draft.content-tray { display:grid; gap:.7rem; padding:.9rem; background:var(--lilac); border:0; border-radius:1.1rem; }
+.content-slots { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; }
+.photo-draft.content-tray .content-slots > ul.photo-grid { display:contents; }
+.photo-draft.content-tray li.content-slot { list-style:none; }
+.photo-draft.content-tray .content-slot img { width:100%; height:100%; aspect-ratio:auto; object-fit:cover; border-radius:0; background:none; }
+.photo-draft.content-tray input[type="file"] { position:absolute; inset:0; display:block; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.photo-draft.content-tray > p { color:var(--lilac-deep); }
+.content-slot { position:relative; aspect-ratio:1; min-width:0; border-radius:.7rem; overflow:hidden; background:var(--surface); box-shadow:0 1px 3px var(--shadow); }
+.content-slot img { width:100%; height:100%; object-fit:cover; display:block; }
+.content-slot .photo-video-mark { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.content-slot .photo-video-mark path { fill:none; stroke:#fff; stroke-width:2.2px; vector-effect:non-scaling-stroke; filter:drop-shadow(0 0 1px rgb(0 0 0 / .45)); }
+.content-slot .photo-remove { top:.25rem; right:.25rem; width:1.75rem; height:1.75rem; font-size:.95rem; z-index:1; }
+/* The × keeps a 44 px target without covering the frame. */
+.content-slot .photo-remove::before { content:""; position:absolute; inset:-.45rem; }
+button.content-slot-open { position:absolute; inset:0; min-height:0; padding:0; border:0; border-radius:0; background:transparent; }
+button.content-slot-open:not(:disabled):hover { background:#ffffff1f; }
+.content-slot.is-empty { background:transparent; box-shadow:none; }
+.content-slot-pick { position:relative; aspect-ratio:1; display:grid; place-content:center; justify-items:center; gap:.15rem; width:100%; height:100%; border:1.5px dashed var(--lilac-edge); border-radius:.7rem; color:var(--lilac-deep); font-size:.78rem; cursor:pointer; background:#ffffff4d; }
+button.content-slot-pick { min-height:0; padding:.2rem; line-height:1.2; }
+button.content-slot-pick:not(:disabled):hover { background:#ffffff99; border-color:var(--lilac-deep); }
+.content-slot-pick .ui-icon { width:1.4rem; height:1.4rem; }
+.content-tray-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
+.content-tray-actions > * { flex:1 1 9rem; min-height:var(--touch); padding:.5rem .8rem; font-size:.88rem; background:var(--surface); border-color:transparent; border-radius:999px; gap:.45rem; }
+.content-tray-actions label.button.photo-pick { width:auto; background:var(--surface); border-color:transparent; border-radius:999px; }
+.content-tray .field-hint { margin:0 !important; color:var(--lilac-deep); }
+.content-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
+button.content-card { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:.5rem; min-height:7.2rem; padding:.85rem; text-align:start; background:var(--surface); border:1px solid var(--line); border-radius:1rem; box-shadow:0 1px 3px var(--shadow); }
+button.content-card:not(:disabled):hover { background:var(--surface); border-color:var(--lilac-edge); }
+button.content-card.is-filled { border-color:var(--lilac-edge); }
+.content-card-mark { display:grid; place-items:center; width:2.3rem; height:2.3rem; border-radius:.7rem; background:var(--lilac); color:var(--lilac-deep); }
+.content-card-words { display:grid; gap:.1rem; min-width:0; width:100%; }
+.content-card-words strong { font-weight:400; font-size:1rem; color:var(--ink); }
+.content-card-words span { font-size:.8rem; line-height:1.35; color:var(--muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.content-builder ~ .workspace-next { margin:1rem 0; }
+.content-text-field textarea { width:100%; min-height:12rem; resize:vertical; padding:.8rem; border:1px solid var(--line); border-radius:.7rem; background:#fff; line-height:1.5; }
+.content-text-side { margin:0 !important; }
+.sheet-actions { display:flex; justify-content:flex-end; padding-top:.3rem; }
+.sheet-actions .primary { min-width:8rem; }
+.sheet-panel .music-draft { margin:0; padding:0; border:0; display:grid; align-content:start; gap:.4rem; }
+.sheet-panel.is-steady .sheet-body { grid-template-rows:minmax(0,1fr) auto; }
+.sheet-panel .music-draft ul { max-height:none; }
+.sheet-panel .video-draft { margin-top:0; max-width:none; }
+.sheet-panel .video-viewfinder { width:min(100%,320px,52dvh); }
+.sheet-panel .video-shoot { justify-items:center; }
+@media (min-width:900px) {
+  .content-workspace.content-builder { display:flex; max-width:38rem; }
+}
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

@@ -721,6 +721,9 @@ async function main(): Promise<void> {
     const h7 = harness()
     h7.create()
     await waitFor(() => document.querySelector('.photo-draft input[type="file"]') !== null, 'voice create flow')
+    // Sound opens in its own sheet (Android Build 63).
+    ;(document.querySelector('[data-testid="content-sound-open"]') as HTMLButtonElement).click()
+    await waitFor(() => document.querySelector('[data-testid="content-sound-sheet"]') !== null, 'sound sheet')
     await clickText(t('soundVoice'), 'voice tab')
     await clickText(t('voiceRecord'), 'record')
     await waitFor(() => buttonByText(t('voiceStop')) !== null, 'recording')
@@ -765,7 +768,8 @@ async function main(): Promise<void> {
     const h8 = harness()
     h8.create()
     await waitFor(() => document.querySelector('.photo-draft input[type="file"]') !== null, 'video create flow')
-    await clickText(t('videoRecord'), 'open the camera')
+    // The video square is shot in its own sheet, which opens the camera at once (Android Build 63).
+    ;(document.querySelector('[data-testid="content-video-record"]') as HTMLButtonElement).click()
     await waitFor(() => {
       const start = buttonByText(t('videoStart'))
       return start !== null && !start.disabled

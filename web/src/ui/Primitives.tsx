@@ -1,7 +1,10 @@
 import type { Ref } from 'react'
 import type { MessageKey } from '../i18n/catalog'
 
-export function Icon({ name }: { name: 'arrow' | 'key' | 'scan' | 'postcard' | 'back' | 'check' | 'history' | 'settings' | 'home' | 'close' | 'download' | 'previous' | 'next' | 'flip' }) {
+export type IconName = 'arrow' | 'key' | 'scan' | 'postcard' | 'back' | 'check' | 'history' | 'settings' | 'home' | 'close' | 'download' | 'previous' | 'next' | 'flip'
+  | 'image' | 'video' | 'music' | 'mic' | 'share' | 'place' | 'plus' | 'pencil'
+
+export function Icon({ name }: { name: IconName }) {
   return <svg className="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
     {name === 'arrow' ? <path d="M4 12h16m-6-6 6 6-6 6" /> : null}
     {name === 'back' ? <path d="M20 12H4m6-6-6 6 6 6" /> : null}
@@ -16,6 +19,15 @@ export function Icon({ name }: { name: 'arrow' | 'key' | 'scan' | 'postcard' | '
     {name === 'check' ? <path d="m5 12 4 4L19 6" /> : null}
     {name === 'home' ? <path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" /> : null}
     {name === 'history' ? <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></> : null}
+    {/* Astra's content glyphs (Android `ContentGlyph`), drawn as they are. */}
+    {name === 'image' ? <path d="M6 3.5h12q3 0 3 3v11q0 3-3 3H6q-3 0-3-3v-11q0-3 3-3ZM3 17l5-5 4 4 3-3 6 6M16 7a1.6 1.6 0 1 0 .01 3.2A1.6 1.6 0 0 0 16 7" /> : null}
+    {name === 'video' ? <path d="M5 5.5h8q2.5 0 2.5 2.5v8q0 2.5-2.5 2.5H5q-2.5 0-2.5-2.5V8q0-2.5 2.5-2.5Zm10.5 5L21.5 7v10l-6-3.5" /> : null}
+    {name === 'music' ? <path d="M9 17V6l11-3v11M9 9l11-3M9 17a3.5 2.7-15 1 1-7 1.6A3.5 2.7-15 1 1 9 17m11-3a3.5 2.7-15 1 1-7 1.6A3.5 2.7-15 1 1 20 14" /> : null}
+    {name === 'mic' ? <path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-3 0h6" /> : null}
+    {name === 'share' ? <path d="M12 3v12m-4.5-7.5L12 3l4.5 4.5M5 12v6q0 2 2 2h10q2 0 2-2v-6" /> : null}
+    {name === 'place' ? <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></> : null}
+    {name === 'plus' ? <path d="M12 5v14M5 12h14" /> : null}
+    {name === 'pencil' ? <path d="m4 20 1-4L16 5l3 3L8 19ZM14 7l3 3" /> : null}
     {name === 'settings' ? <><path d="M4 7h10m4 0h2M4 17h4m4 0h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></> : null}
   </svg>
 }

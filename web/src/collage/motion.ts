@@ -1,0 +1,170 @@
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import {
+  REVEAL_DURATION_MS,
+  REVEAL_POSE_END,
+  cubicBezier,
+  developFilter,
+  flatShadow,
+  poseShadow,
+  poseTransform,
+  revealPose,
+  type RevealStyle,
+} from './reveal'
+
+function reducedMotionQuery(): MediaQueryList | null {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null
+}
+
+export function prefersReducedMotion(): boolean {
+  return reducedMotionQuery()?.matches ?? false
+}
+
+export function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(prefersReducedMotion)
+  useEffect(() => {
+    const query = reducedMotionQuery()
+    if (query === null) return
+    const change = () => setReduced(query.matches)
+    query.addEventListener('change', change)
+    return () => query.removeEventListener('change', change)
+  }, [])
+  return reduced
+}
+
+/** The reduced-motion reveal: a plain crossfade, nothing turns. */
+export const REDUCED_REVEAL_MS = 450
+
+/**
+ * Plays the reveal of `style` on the card `sheet` once `ready` turns true:
+ * the sheet takes the pose's transform and cast shadow, `paper` (a plain
+ * white cardstock layer over the card) hides the print until the pose turns
+ * it over, and `print` develops from a soft faded print into full colour.
+ * A tap skips to the end. Every inline style is removed when it lands, so the
+ * resting card is exactly the static one.
+ */
+export function useReveal(
+  { sheet, paper, print }: { sheet: RefObject<HTMLElement | null>; paper: RefObject<HTMLElement | null>; print: RefObject<HTMLElement | null> },
+  key: unknown,
+  style: RevealStyle,
+  ready: boolean | null,
+): boolean {
+  const [running, setRunning] = useState(true)
+  const done = useRef<unknown>(null)
+
+  // A new card starts covered by its paper again.
+  useLayoutEffect(() => {
+    if (done.current === key) return
+    setRunning(true)
+    const cover = paper.current
+    if (cover) { cover.style.opacity = '1'; cover.hidden = false }
+  }, [key, paper])
+
+  useLayoutEffect(() => {
+    if (done.current === key) return
+    const card = sheet.current
+    const cover = paper.current
+    const film = print.current
+    if (ready === null || card === null || cover === null) return
+    const reduced = prefersReducedMotion()
+    const total = reduced ? REDUCED_REVEAL_MS : REVEAL_DURATION_MS[style]
+    let frame = 0
+    let start: number | null = null
+    let finished = false
+
+    const land = () => {
+      if (finished) return
+      finished = true
+      cancelAnimationFrame(frame)
+      card.style.transform = ''
+      card.style.transformOrigin = ''
+      card.style.boxShadow = ''
+      card.style.willChange = ''
+      cover.hidden = true
+      cover.style.opacity = ''
+      cover.style.removeProperty('--sheen')
+      if (film) film.style.filter = ''
+      card.removeEventListener('click', skip, true)
+      done.current = key
+      setRunning(false)
+    }
+    function skip(event: Event): void {
+      event.preventDefault()
+      event.stopPropagation()
+      land()
+    }
+    // A card that could not be painted just shows its state, no turn.
+    if (ready === false) { land(); return }
+
+    const apply = (t: number) => {
+      const p = revealPose(style, Math.min(1, t / REVEAL_POSE_END), reduced)
+      const width = card.offsetWidth
+      const height = card.offsetHeight
+      card.style.transformOrigin = `50% ${(p.pivotY * 100).toFixed(1)}%`
+      card.style.transform = poseTransform(p, width, height)
+      const shade = poseShadow(p)
+      card.style.boxShadow = `0 ${(4 + 12 * p.lift).toFixed(1)}px ${(10 + 22 * p.lift).toFixed(1)}px rgb(0 0 0 / ${(0.33 * shade).toFixed(3)})`
+      cover.style.opacity = String(p.showingPaperBack ? 1 : 1 - p.backAlpha)
+      cover.style.setProperty('--sheen', String(p.sheen))
+      if (film) film.style.filter = reduced ? '' : developFilter(t) ?? ''
+    }
+    const step = (now: number) => {
+      start ??= now
+      const t = Math.min(1, (now - start) / total)
+      apply(t)
+      if (t >= 1) land()
+      else frame = requestAnimationFrame(step)
+    }
+    card.style.willChange = 'transform'
+    card.addEventListener('click', skip, true)
+    apply(0)
+    frame = requestAnimationFrame(step)
+    return () => {
+      cancelAnimationFrame(frame)
+      card.removeEventListener('click', skip, true)
+      if (!finished) {
+        card.style.transform = ''
+        card.style.boxShadow = ''
+        card.style.willChange = ''
+      }
+    }
+  }, [key, style, ready, sheet, paper, print])
+
+  return running
+}
+
+/** The card-turn easing in tokens.css (`.sheet-front, .sheet-back`). */
+export const TURN_MS = 600
+const turnEase = cubicBezier(0.3, 0.1, 0.2, 1)
+
+/**
+ * The card's shadow fades while it turns (Android `CardSides`): the angle is
+ * followed with the same timing as the CSS turn and `--card-shadow` on
+ * `target` is |cos(angle)|^24, so no skewed wedge shows under it mid-flip.
+ */
+export function useTurnShadow(target: RefObject<HTMLElement | null>, turned: boolean): void {
+  const angle = useRef(turned ? 180 : 0)
+  useEffect(() => {
+    const element = target.current
+    if (element === null) return
+    const from = angle.current
+    const to = turned ? 180 : 0
+    if (from === to || prefersReducedMotion()) {
+      angle.current = to
+      element.style.setProperty('--card-shadow', '1')
+      return
+    }
+    let frame = 0
+    let start: number | null = null
+    const step = (now: number) => {
+      start ??= now
+      const t = Math.min(1, (now - start) / TURN_MS)
+      angle.current = from + (to - from) * turnEase(t)
+      element.style.setProperty('--card-shadow', flatShadow(angle.current).toFixed(4))
+      if (t < 1) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [turned, target])
+}

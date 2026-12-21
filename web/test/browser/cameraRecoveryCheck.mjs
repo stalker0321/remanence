@@ -59,7 +59,10 @@ try {
         await page.locator('form.handle-form input').fill('friend_qa')
         await page.locator('form.handle-form button[type=submit]').click()
         await (await button('recipientConfirm')).click()
+        // The text is written in its own sheet (Android Build 63).
+        await page.locator('[data-testid=content-text-open]').click()
         await page.locator('.content-workspace textarea').fill('A moment by the sea.')
+        await page.keyboard.press('Escape')
         await page.evaluate(() => window.candidateUI.pick())
         await page.waitForFunction(() => window.candidateUI.state().photos === 3 && document.querySelector('[data-testid="creator-canvas"]')?.getAttribute('data-painted') === 'ready', undefined, { timeout: 60000 })
         await (await button('createChooseComposition')).click()

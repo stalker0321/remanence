@@ -196,7 +196,10 @@ try {
         await released(page, mode === 'owner' ? 3 : 4)
         if (mode === 'owner') {
           // Real owner change correctly wipes the previous owner's note too.
+          // The text is written in its own sheet (Android Build 63).
+          await page.locator('[data-testid=content-text-open]').click()
           await page.locator('textarea').fill('New owner synthetic postcard.')
+          await page.keyboard.press('Escape')
           await freshFront(page, 3)
           await sendCurrent(page, 3, true)
         } else await sendCurrent(page, 4)

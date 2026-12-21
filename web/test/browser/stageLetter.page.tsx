@@ -135,7 +135,8 @@ const back = (): HTMLElement | null => document.querySelector('.stage .sheet-bac
 const mark = (): HTMLButtonElement | null => document.querySelector('.stage button.letter-mark')
 const stageCanvas = (): HTMLCanvasElement => document.querySelector('.stage canvas') as HTMLCanvasElement
 const exportButton = (): HTMLButtonElement =>
-  [...document.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === t('exportComposition')) as HTMLButtonElement
+  // Saving lives in the share sheet (Android Build 64); its button is enabled once the card is painted.
+  document.querySelector('.stage [data-testid="share-open"]') as HTMLButtonElement
 
 /**
  * The stage shows this sheet's own painting: the export gate is open and the
@@ -143,7 +144,8 @@ const exportButton = (): HTMLButtonElement =>
  * the previous sheet's while the next one decodes.
  */
 function painted(held: HeldSheet, tint: string): boolean {
-  if (exportButton().disabled) return false
+  // The card has landed from its reveal (a tap while it turns only skips it).
+  if (exportButton().disabled || document.querySelector('.stage [data-reveal]') !== null) return false
   const corner = held.scene.photos[0]!.destination
   const pixel = stageCanvas().getContext('2d')!.getImageData(Math.ceil(corner.x) + 3, Math.ceil(corner.y) + 3, 1, 1).data
   const want = [1, 3, 5].map((at) => parseInt(tint.slice(at, at + 2), 16))

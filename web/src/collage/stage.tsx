@@ -11,6 +11,10 @@ import type { Lang } from './postcardStamps'
 import { VoiceBand } from './VoiceBand'
 import { VideoSquare } from './VideoSquare'
 import { Icon } from '../ui/Primitives'
+import { ActionRow, Sheet } from '../ui/Sheet'
+import { useReveal, useTurnShadow } from './motion'
+import { revealStyleForSeed } from './reveal'
+import { LISTEN_SERVICES, listenUrl } from './listen'
 
 export interface StagePorts {
   loadImage(url: string): Promise<PaintImage>
@@ -79,6 +83,17 @@ export function CollageStage({
   const [paintState, setPaintState] = useState<PaintState>('loading')
   const [exporting, setExporting] = useState(false)
   const [exportFailed, setExportFailed] = useState(false)
+  // The share and "listen in" sheets (Android Build 64): one at a time, tied to the sheet.
+  const [menu, setMenu] = useState<{ kind: 'share' | 'listen'; owner: HeldSheet } | null>(null)
+  const openMenu = menu !== null && menu.owner === held ? menu.kind : null
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const paperRef = useRef<HTMLDivElement>(null)
+  const frontRef = useRef<HTMLDivElement>(null)
+  const revealStyle = revealStyleForSeed(held.scene.photos[0]?.contentId ?? null)
+  const revealing = useReveal({ sheet: sheetRef, paper: paperRef, print: frontRef }, held, revealStyle,
+    paintState === 'loading' ? null : paintState === 'ready')
+  useTurnShadow(sheetRef, turned)
+  const canShareFiles = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function'
   const viewerIndex = navigation ? navigation.index : viewer?.owner === held ? viewer.index : null
   const viewerOpen = viewerIndex !== null
   const status = paintState === 'loading'
@@ -138,6 +153,11 @@ export function CollageStage({
     if (viewer !== null && viewer.owner !== held) setViewer(null)
   }, [held, viewer])
 
+  // Another card closes the share or "listen in" sheet; coming back opens on the card, not on a stale sheet.
+  useEffect(() => {
+    if (menu !== null && menu.owner !== held) setMenu(null)
+  }, [held, menu])
+
   useEffect(() => {
     if (viewerOpen) {
       // A native Forward can reopen the nested layer without clicking a hit.
@@ -174,7 +194,7 @@ export function CollageStage({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
-      if (viewerOpen || event.defaultPrevented) return
+      if (viewerOpen || openMenu !== null || event.defaultPrevented) return
       if (event.key === 'Escape') {
         event.preventDefault()
         // Like Back on Android: the back turns to the front before the card closes.
@@ -196,12 +216,40 @@ export function CollageStage({
     }
     document.addEventListener('keydown', onKey, true)
     return () => document.removeEventListener('keydown', onKey, true)
-  }, [viewerOpen, onClose, turned])
+  }, [viewerOpen, openMenu, onClose, turned])
 
   function openPhoto(index: number, trigger: HTMLButtonElement): void {
     restoreFocus.current = { trigger, owner: held }
     if (navigation) navigation.open(index)
     else setViewer({ index, owner: held })
+  }
+
+  async function shareSheet(): Promise<void> {
+    if (paintState !== 'ready' || exporting) return
+    const target = canvas.current
+    if (!target) return
+    setExporting(true)
+    setExportFailed(false)
+    try {
+      const blob = await encodePort(target)
+      if (blob === null) throw new Error('empty')
+      const file = new File([blob], 'remanence.png', { type: 'image/png' })
+      if (!navigator.canShare?.({ files: [file] })) throw new Error('unsupported')
+      await navigator.share({ files: [file] })
+      setMenu(null)
+    } catch (error) {
+      // Closing the system share sheet is not a failure.
+      if (!(error instanceof DOMException && error.name === 'AbortError')) setExportFailed(true)
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  function listen(service: (typeof LISTEN_SERVICES)[number]['id']): void {
+    const music = held.scene.music
+    const url = music === null ? null : listenUrl(service, music.title, music.artist)
+    if (url !== null) window.open(url, '_blank', 'noopener,noreferrer')
+    setMenu(null)
   }
 
   async function exportSheet(whole = false) {
@@ -238,11 +286,11 @@ export function CollageStage({
 
   return (
     <div ref={panel} className="stage" role="dialog" aria-modal="true" aria-label={t('sheetViewer')}>
-      <div className="stage-main" inert={viewerOpen}>
+      <div className="stage-main" inert={viewerOpen || openMenu !== null}>
         <div className="stage-viewport">
-          <div className="sheet card-sides" data-turned={turned ? 'true' : undefined}
-            {...swipe}>
-            <div className="sheet-front" inert={turned}>
+          <div ref={sheetRef} className="sheet card-sides" data-turned={turned ? 'true' : undefined}
+            data-reveal={revealing ? revealStyle : undefined} {...swipe}>
+            <div ref={frontRef} className="sheet-front" inert={turned}>
             <canvas ref={canvas} width={held.scene.canvasWidth} height={held.scene.canvasHeight} />
             {held.scene.photos.map((item, index) => (
               <button
@@ -263,13 +311,26 @@ export function CollageStage({
             {held.letter !== null ? <LetterMark scene={held.scene} label={t('letterMark')} onTurn={() => setTurnedOwner(held)} /> : null}
             {held.sound !== null ? <VoiceBand scene={held.scene} sound={held.sound} listen={t('voiceListen')} pause={t('voicePause')} /> : null}
             {held.video !== null && held.film !== null ? (
-              <VideoSquare scene={held.scene} video={held.video} film={held.film} watch={t('videoWatch')} mute={t('videoMute')} />
+              <VideoSquare scene={held.scene} video={held.video} film={held.film} watch={t('videoWatch')} mute={t('videoMute')} hidden={turned} />
+            ) : null}
+            {/* Only a song opens "listen in"; a voice note plays in the same band. */}
+            {held.scene.music !== null && held.voice === null && held.sound === null ? (
+              <button type="button" className="hit song-hit" data-testid="song-listen" aria-haspopup="dialog"
+                style={{
+                  left: `${(held.scene.music.region.x / held.scene.canvasWidth) * 100}%`,
+                  top: `${(held.scene.music.region.y / held.scene.canvasHeight) * 100}%`,
+                  width: `${(held.scene.music.region.width / held.scene.canvasWidth) * 100}%`,
+                  height: `${(held.scene.music.region.height / held.scene.canvasHeight) * 100}%`,
+                }}
+                onClick={() => setMenu({ kind: 'listen', owner: held })}>{t('listenTitle')}</button>
             ) : null}
             </div>
             <div className="sheet-back" inert={!turned}>
               <CardBack scene={held.scene} letter={held.letter} stamp={held.backStamp ?? null} lang={lang} copy={backCopy}
                 selfAddressed={held.selfAddressed ?? false} />
             </div>
+            {/* Plain white cardstock over the card until the reveal turns it over. */}
+            <div ref={paperRef} className="reveal-paper" aria-hidden="true" />
           </div>
         </div>
         <div className="stage-chrome">
@@ -278,17 +339,35 @@ export function CollageStage({
             {/* A front that shows only the start of the letter says the rest is on the back, like the creator and Android. */}
             <button type="button" className={`quiet card-flip${continued ? ' continued' : ''}`} aria-pressed={turned} data-testid="card-flip"
               onClick={() => setTurnedOwner(turned ? null : held)}><Icon name="flip" /><span>{t(continued ? 'backFlipContinued' : 'backFlip')}</span></button>
-            <button type="button" className="icon-action" aria-label={t('exportComposition')} title={t('exportComposition')}
-              disabled={paintState !== 'ready' || exporting} onClick={() => { void exportSheet() }}><Icon name="download" /></button>
-            {held.letter !== null || held.sound !== null || held.film !== null ? (
-              <button type="button" className="icon-action" aria-label={t('exportPostcard')} title={t('exportPostcard')}
-                disabled={paintState !== 'ready' || exporting} onClick={() => { void exportSheet(true) }}><Icon name="postcard" /></button>
-            ) : null}
+            <button type="button" className="icon-action" aria-label={t('shareTitle')} title={t('shareTitle')} aria-haspopup="dialog" data-testid="share-open"
+              disabled={paintState !== 'ready'} onClick={() => { setExportFailed(false); setMenu({ kind: 'share', owner: held }) }}><Icon name="share" /></button>
             <button ref={closeButton} type="button" className="icon-action" aria-label={t('closeSheet')} title={t('closeSheet')}
               onClick={onClose}><Icon name="close" /></button>
           </div>
         </div>
       </div>
+      {openMenu === 'share' ? (
+        <Sheet title={t('shareTitle')} closeLabel={t('closeSheet')} note={exportFailed ? t('sheetSaveFailed') : t('shareWarning')} testId="share-sheet"
+          onClose={() => setMenu(null)}>
+          {canShareFiles ? <ActionRow icon="share" label={t('shareApps')} testId="share-apps" disabled={exporting || paintState !== 'ready'}
+            onClick={() => { void shareSheet() }} /> : null}
+          <ActionRow icon="download" label={t('exportComposition')} testId="share-image" disabled={exporting || paintState !== 'ready'}
+            onClick={() => { void exportSheet() }} />
+          {held.letter !== null || held.sound !== null || held.film !== null ? (
+            <ActionRow icon="postcard" label={t('exportPostcard')} testId="share-whole" disabled={exporting || paintState !== 'ready'}
+              onClick={() => { void exportSheet(true) }} />
+          ) : null}
+        </Sheet>
+      ) : null}
+      {openMenu === 'listen' && held.scene.music !== null && held.voice === null ? (
+        <Sheet title={t('listenTitle')} closeLabel={t('closeSheet')} note={`${held.scene.music.title} · ${held.scene.music.artist}`} testId="listen-sheet"
+          onClose={() => setMenu(null)}>
+          {LISTEN_SERVICES.map((service) => (
+            <ActionRow key={service.id} icon="music" label={service.name} detail={t('listenSearch')} testId={`listen-${service.id}`}
+              onClick={() => listen(service.id)} />
+          ))}
+        </Sheet>
+      ) : null}
       {viewerIndex !== null ? (
         <PhotoViewer
           held={held}

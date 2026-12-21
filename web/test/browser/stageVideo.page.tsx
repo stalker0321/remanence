@@ -206,7 +206,10 @@ async function main(): Promise<void> {
       if (object instanceof Blob) made.push(object)
       return create(object)
     }
-    const whole = [...document.querySelectorAll('.stage button')].find((button) => button.getAttribute('aria-label') === t('exportPostcard')) as HTMLButtonElement | undefined
+    // Saving lives in the share sheet (Android Build 64).
+    ;(document.querySelector('.stage [data-testid="share-open"]') as HTMLButtonElement | null)?.click()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    const whole = [...document.querySelectorAll('.stage button.action-row')].find((button) => button.textContent?.trim() === t('exportPostcard')) as HTMLButtonElement | undefined
     assert('the card offers to save the whole postcard', whole !== undefined)
     whole?.click()
     await waitFor(() => made.some((blob) => blob.type === 'application/zip'), 'the archive is made', 10000)

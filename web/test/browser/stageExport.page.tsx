@@ -139,10 +139,6 @@ async function waitFor(condition: () => boolean, what: string, timeoutMs = 30000
   throw new Error(`timeout: ${what}`)
 }
 
-function buttonByText(text: string): HTMLButtonElement | null {
-  return [...document.querySelectorAll('button')].find((button) => (button.getAttribute('aria-label') ?? button.textContent?.trim()) === text) as HTMLButtonElement | null
-}
-
 function stageCanvas(): HTMLCanvasElement {
   return document.querySelector('.stage canvas') as HTMLCanvasElement
 }
@@ -151,10 +147,25 @@ function canvasStatus(): string {
   return document.querySelector('.stage .status')?.textContent ?? ''
 }
 
+/**
+ * Saving lives in the share sheet (Android Build 64): the share button is
+ * enabled once the card is painted, and the sheet's "save as image" row while
+ * no export runs. Whichever is on screen answers for "can export now".
+ */
 function exportButton(): HTMLButtonElement {
-  const button = buttonByText(t('exportComposition'))
-  if (!button) throw new Error('export button missing')
-  return button
+  const row = document.querySelector('.stage [data-testid="share-image"]') as HTMLButtonElement | null
+  if (row) return row
+  const share = document.querySelector('.stage [data-testid="share-open"]') as HTMLButtonElement | null
+  if (!share) throw new Error('export button missing')
+  return share
+}
+
+async function clickExport(): Promise<void> {
+  if (document.querySelector('.stage [data-testid="share-image"]') === null) {
+    exportButton().click()
+    await waitFor(() => document.querySelector('.stage [data-testid="share-image"]') !== null, 'share sheet open')
+  }
+  exportButton().click()
 }
 
 function stageText(): string {
@@ -205,7 +216,7 @@ async function main(): Promise<void> {
     render(a.held, {
       loadImage: () => pending.promise,
     })
-    await waitFor(() => buttonByText(t('exportComposition')) !== null, 'pending stage mounted')
+    await waitFor(() => document.querySelector('.stage [data-testid="share-open"]') !== null, 'pending stage mounted')
     assert('pending: export starts disabled', exportButton().disabled)
     assert('pending: truthful preparing status', canvasStatus() === t('sheetPreparing'))
     assert('pending: no export/donload before ready', exportBlobs.length === 0 && downloads.length === 0)
@@ -217,7 +228,7 @@ async function main(): Promise<void> {
 
     step = 'positive-export'
     // Real current composition exports exactly the composition canvas.
-    exportButton().click()
+    await clickExport()
     await waitFor(() => downloads.length === 1, 'composition download')
     assert('export: exactly one download', downloads.length === 1)
     assert('export: download is a PNG named remanence.png', downloads[0]!.download === 'remanence.png')
@@ -261,7 +272,7 @@ async function main(): Promise<void> {
     const beforeNull = { created: created.length, downloads: downloads.length, revoked: revoked.length }
     render(a.held, { encode: () => Promise.resolve(null) })
     await waitFor(() => !exportButton().disabled, 'null-encode ready')
-    exportButton().click()
+    await clickExport()
     await waitFor(() => canvasStatus() === t('sheetSaveFailed'), 'null encode failure')
     assert('null encode: truthful save failure', canvasStatus() === t('sheetSaveFailed'))
     assert('null encode: no URL/download', created.length === beforeNull.created && downloads.length === beforeNull.downloads)
@@ -272,7 +283,7 @@ async function main(): Promise<void> {
     const beforeThrow = { created: created.length, downloads: downloads.length, revoked: revoked.length }
     render(c.held, { encode: () => Promise.reject(new Error('SecurityError: tainted')) })
     await waitFor(() => !exportButton().disabled, 'throw-encode ready')
-    exportButton().click()
+    await clickExport()
     await waitFor(() => canvasStatus() === t('sheetSaveFailed'), 'throw encode failure')
     assert('thrown/tainted encode: truthful save failure', canvasStatus() === t('sheetSaveFailed'))
     assert('thrown/tainted encode: no URL/download', created.length === beforeThrow.created && downloads.length === beforeThrow.downloads)
@@ -298,7 +309,7 @@ async function main(): Promise<void> {
     render(b.held, { encode: () => lateEncode.promise })
     await waitFor(() => !exportButton().disabled, 'stale-export ready with deferral')
     const beforeLate = { created: created.length, downloads: downloads.length, revoked: revoked.length }
-    exportButton().click()
+    await clickExport()
     await new Promise((resolve) => setTimeout(resolve, 30))
     render(c.held)
     lateEncode.resolve(new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' }))
@@ -315,7 +326,7 @@ async function main(): Promise<void> {
     render(b.held, { encode: () => unmountEncode.promise })
     await waitFor(() => !exportButton().disabled, 'unmount-export ready with deferral')
     const beforeUnmount = { created: created.length, downloads: downloads.length }
-    exportButton().click()
+    await clickExport()
     await new Promise((resolve) => setTimeout(resolve, 30))
     root.current?.unmount()
     root.current = null

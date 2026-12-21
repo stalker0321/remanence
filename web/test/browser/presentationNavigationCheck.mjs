@@ -11,7 +11,8 @@ const errors = []
 const facts = []
 async function admit(page) {
   await page.evaluate(() => window.presentationNavigation.admit())
-  await page.waitForFunction(() => document.querySelector('.stage canvas')?.dataset.painted === 'ready')
+  // Painted, and landed from its reveal: a tap while the card turns only skips the turn.
+  await page.waitForFunction(() => document.querySelector('.stage canvas')?.dataset.painted === 'ready' && document.querySelector('.stage [data-reveal]') === null)
 }
 const pause = (page) => page.waitForTimeout(150)
 const state = (page) => page.evaluate(() => window.presentationNavigation.state())

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { roundRadii } from './geometry'
 import type { Scene, ScenePhoto } from './prepare'
 import { claimSound, releaseSound } from './soundArbiter'
+import { useReducedMotion } from './motion'
 import type { ManifestVideo } from './wire'
 
 /**
@@ -11,13 +12,17 @@ import type { ManifestVideo } from './wire'
  * stops the voice note), pressing again or reaching the end goes back to the
  * silent loop. With reduced motion it stays on the poster the card painted
  * until pressed. The film is an object URL the held sheet revokes on close.
+ * While the card is turned to its back (`hidden`) the square is paused and
+ * silent, as on Android.
  */
-export function VideoSquare({ scene, video, film, watch, mute }: {
+export function VideoSquare({ scene, video, film, watch, mute, hidden = false }: {
   scene: Scene
   video: ManifestVideo
   film: string
   watch: string
   mute: string
+  /** The card is turned over: the square stops and lets go of the sound. */
+  hidden?: boolean
 }) {
   const element = useRef<HTMLVideoElement>(null)
   const owner = useRef({})
@@ -29,12 +34,28 @@ export function VideoSquare({ scene, video, film, watch, mute }: {
   useEffect(() => {
     const target = element.current
     const self = owner.current
-    if (target && !still) void target.play().catch(() => undefined)
+    if (target && squarePlayback(hidden, still) === 'loop') void target.play().catch(() => undefined)
     return () => {
       target?.pause()
       releaseSound(self)
     }
   }, [film, still])
+
+  // Turning the card over pauses the square (and its sound); turning back resumes the silent loop.
+  useEffect(() => {
+    const target = element.current
+    if (!target) return
+    if (hidden) {
+      target.pause()
+      if (!target.muted) {
+        target.muted = true
+        releaseSound(owner.current)
+        setSound(false)
+      }
+    } else if (squarePlayback(hidden, still) === 'loop') {
+      void target.play().catch(() => undefined)
+    }
+  }, [hidden, still])
 
   if (!photo) return null
 
@@ -42,7 +63,7 @@ export function VideoSquare({ scene, video, film, watch, mute }: {
     target.muted = true
     releaseSound(owner.current)
     setSound(false)
-    if (still) {
+    if (squarePlayback(hidden, still) === 'paused') {
       target.pause()
       target.currentTime = 0
     } else {
@@ -101,22 +122,9 @@ export function VideoSquare({ scene, video, film, watch, mute }: {
   )
 }
 
-function reducedMotionQuery(): MediaQueryList | null {
-  return typeof window === 'undefined' || typeof window.matchMedia !== 'function'
-    ? null
-    : window.matchMedia('(prefers-reduced-motion: reduce)')
-}
-
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() => reducedMotionQuery()?.matches ?? false)
-  useEffect(() => {
-    const query = reducedMotionQuery()
-    if (!query) return
-    const update = () => setReduced(query.matches)
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-  return reduced
+/** What the square does when nobody pressed it: loop silently, or rest on its poster. */
+export function squarePlayback(hidden: boolean, still: boolean): 'loop' | 'paused' {
+  return hidden || still ? 'paused' : 'loop'
 }
 
 function clock(ms: number): string {

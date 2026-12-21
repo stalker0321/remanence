@@ -130,8 +130,11 @@
 }
 
 /* Quiet chrome under the preview: turn the card over, set the back's place and date. */
-.creator-back-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem .75rem; margin-top: .5rem; }
-.creator-back-row button { font-size: .9rem; min-height: 2.75rem; }
+/* Equal halves while both labels fit on one line; otherwise each takes the whole row (no two-line pill). */
+.creator-back-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.creator-back-row button { flex: 1 1 0; min-width: min(max-content, 100%); white-space: nowrap; font-size: .88rem; min-height: 2.75rem; gap: .45rem; padding: .5rem .7rem; border-radius: 999px; background: var(--surface, #faf9f5); border-color: var(--line, #33395126); }
+.creator-back-row button .ui-icon { width: 1.15rem; height: 1.15rem; color: var(--lilac-deep, #535e94); }
+.creator-back-row button.card-flip.continued { background: var(--lilac); color: var(--lilac-deep); border-color: var(--lilac-edge); }
 .place-date {
   display: grid; gap: .55rem; margin: .75rem auto 0; max-width: 26rem; padding: 1rem;
   border: 1px solid rgba(43, 48, 68, .14); border-radius: 12px; background: #fafaf8; color: #2b3044;

@@ -71,6 +71,9 @@ import type { VoiceRecording } from '../create/voice'
 import { photoCountLabel } from '../create/photoCountLabel'
 import { effectiveSound, type SoundKind } from '../create/sound'
 import { VideoDraft } from './VideoDraft'
+import { Sheet } from './Sheet'
+import { soundAfterTab, soundSummary, textKind, textPreview, traySlots, type ContentSheet } from '../create/contentBuilder'
+import { voiceLength } from '../collage/songBand'
 import type { VideoRecording } from '../create/videoSquare'
 
 // Secondary routes and heavy features load on demand; the shell precaches every chunk.
@@ -771,6 +774,10 @@ export function Create({
   voiceRef.current = voice
   const [soundTab, setSoundTab] = useState<SoundKind>('song')
   const [soundChoice, setSoundChoice] = useState<SoundKind>('song')
+  // The content step's editors open in sheets (Android Build 63).
+  const [contentSheet, setContentSheet] = useState<ContentSheet | null>(null)
+  // The one photo picker; the tray's empty slots open it too.
+  const photoInput = useRef<HTMLInputElement>(null)
   const draftMusic = confirmed ? music.selected() : null
   const soundKind = effectiveSound(soundChoice, draftMusic !== null, voice !== null)
   const selectedMusic = soundKind === 'song' ? draftMusic : null
@@ -1583,68 +1590,120 @@ export function Create({
       ) : null}
       {confirmed ? (
         <>
-          <div hidden={createStep !== 'content'} className="content-workspace">
-          {/* Photos come first, as in the app: they are the postcard; words are optional. */}
-          <section className="draft-section photo-draft" aria-busy={photoIntakePending}>
-            <h2>{t('createPhotosTitle')}</h2>
-            <p className="field-hint">{photoCountLabel(t, photos.photos().length, video !== null, CREATOR_MEDIA_MAX)}</p>
-            {photos.photos().length > 0 ? <ul className="photo-grid">
-              {photos.photos().map((photo) => (
-                <li key={photo.id} className={photo.id === video?.posterId ? 'is-video' : undefined}>
-                  <img src={urls.current.get(photo.id)} alt="" />
-                  {photo.id === video?.posterId ? (
-                    <svg className="photo-video-mark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M7 19V7H19M81 7H93V19M93 81V93H81M19 93H7V81" /></svg>
-                  ) : null}
-                  <button type="button" className="photo-remove" aria-label={t('removePhoto')} title={t('removePhoto')} onClick={() => { invalidateSend(); photos.remove(photo.id); rememberPhotos(); setStamp((value) => value + 1) }}><span aria-hidden="true">×</span></button>
-                </li>
-              ))}
-            </ul> : null}
-            {photos.photos().length < CREATOR_MEDIA_MAX ? <label className={`button photo-pick${photos.photos().length < 3 ? ' primary' : ''}`}>
-              {t(photos.photos().length === 0 ? 'addPhotos' : 'addMorePhotos')}
-              <input
-                type="file"
-                accept="image/jpeg,.jpg,.jpeg"
-                multiple
-                disabled={sendPhase === 'working'}
-                onChange={(event) => {
-                  // Snapshot the picked files FIRST: input.files is a live
-                  // FileList — resetting the input below would empty the
-                  // same object before addPhotos reads it.
-                  const list = event.target.files ? Array.from(event.target.files) : null
-                  event.target.value = ''
-                  void addPhotos(list)
-                }}
-              />
-            </label> : null}
-            <VideoDraft
-              video={video}
-              onVideo={(next) => { void setVideo(next) }}
-              photosFull={photos.photos().length >= CREATOR_MEDIA_MAX}
-              disabled={sendPhase !== 'idle' || photoIntakePending}
-              onActive={setVideoActive}
-              t={t}
-            />
+          <div hidden={createStep !== 'content'} className="content-workspace content-builder">
+          {/* Astra's card builder (Android Build 63): a tray of four frames, then the text and the sound as cards. */}
+          <section className="photo-draft content-tray" aria-busy={photoIntakePending} aria-labelledby="content-tray-title">
+            <div className="content-tray-head">
+              <h2 id="content-tray-title">{t('contentTrayTitle')}</h2>
+              <span className="content-tray-count">{photoCountLabel(t, photos.photos().length, video !== null, CREATOR_MEDIA_MAX)}</span>
+            </div>
+            <div className="content-slots">
+              {/* The held frames are the list; the empty slots after them each open the picker. */}
+              <ul className="photo-grid">
+                {traySlots(photos.photos().map((photo) => photo.id), video?.posterId ?? null, CREATOR_MEDIA_MAX).flatMap((slot) => slot.kind === 'empty' ? [] : [(
+                  <li key={slot.id} className={`content-slot${slot.kind === 'video' ? ' is-video' : ''}`}>
+                    <img src={urls.current.get(slot.id)} alt="" />
+                    {slot.kind === 'video' ? <>
+                      <svg className="photo-video-mark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M7 19V7H19M81 7H93V19M93 81V93H81M19 93H7V81" /></svg>
+                      <button type="button" className="content-slot-open" data-testid="content-video-open" aria-haspopup="dialog" aria-label={t('contentMediaVideo')}
+                        disabled={sendPhase !== 'idle'} onClick={() => setContentSheet('video')} />
+                    </> : null}
+                    <button type="button" className="photo-remove" aria-label={t(slot.kind === 'video' ? 'contentVideoRemove' : 'removePhoto')} title={t(slot.kind === 'video' ? 'contentVideoRemove' : 'removePhoto')}
+                      onClick={() => {
+                        if (slot.kind === 'video') { void setVideo(null); return }
+                        invalidateSend(); photos.remove(slot.id); rememberPhotos(); setStamp((value) => value + 1)
+                      }}><span aria-hidden="true">×</span></button>
+                  </li>
+                )])}
+              </ul>
+              {traySlots(photos.photos().map((photo) => photo.id), video?.posterId ?? null, CREATOR_MEDIA_MAX).flatMap((slot) => slot.kind !== 'empty' ? [] : [(
+                <button key={`empty-${slot.index}`} type="button" className="content-slot is-empty content-slot-pick" data-testid={`content-slot-empty-${slot.index}`}
+                  aria-label={t('addPhotos')} disabled={sendPhase === 'working' || photoIntakePending}
+                  onClick={() => photoInput.current?.click()}>
+                  <Icon name="image" /><span aria-hidden="true">{t('contentAddPhoto')}</span>
+                </button>
+              )])}
+            </div>
+            <div className="content-tray-actions">
+              {photos.photos().length < CREATOR_MEDIA_MAX ? <label className="button photo-pick">
+                <Icon name="image" />{t(photos.photos().length === 0 ? 'addPhotos' : 'addMorePhotos')}
+                <input ref={photoInput} type="file" accept="image/jpeg,.jpg,.jpeg" multiple disabled={sendPhase === 'working' || photoIntakePending}
+                  onChange={(event) => {
+                    const list = event.target.files ? Array.from(event.target.files) : null
+                    event.target.value = ''
+                    void addPhotos(list)
+                  }} />
+              </label> : null}
+              {video === null ? (
+                <button type="button" data-testid="content-video-record" aria-haspopup="dialog"
+                  disabled={sendPhase !== 'idle' || photoIntakePending || photos.photos().length >= CREATOR_MEDIA_MAX}
+                  onClick={() => setContentSheet('video')}><Icon name="video" />{t('contentRecordVideo')}</button>
+              ) : null}
+            </div>
+            {photos.photos().length >= CREATOR_MEDIA_MAX ? <p className="field-hint">{t('contentTrayFull')}</p> : null}
           </section>
-          <section className="draft-section">
-          <label className="handle-form">
-            {t('noteLabel')}
-            <textarea
-              value={note.text()}
-              rows={WEB_SENDS_LETTER ? 5 : 3}
-              disabled={sendPhase === 'working'}
-              onChange={(event) => {
-                invalidateSend()
-                setNoteAtLimit(note.edit(event.target.value))
-                setStamp((value) => value + 1)
-              }}
-            />
-          </label>
-          {noteAtLimit ? <p className="field-hint">{t('noteTooLong')}</p> : null}
-          {!noteAtLimit && note.charsLeft() !== null && note.chars() >= LETTER_COUNT_FROM
-            ? <p className="field-hint" aria-live="polite">{t('noteCharsLeft').replace('{n}', String(note.charsLeft()))}</p> : null}
-          {!noteAtLimit && sides(note.text()).letter !== null ? <p className="field-hint">{t('createLetterHint')}</p> : null}
-          </section>
+          <div className="content-cards">
+            <button type="button" className={`content-card${note.text().trim() !== '' ? ' is-filled' : ''}`} data-testid="content-text-open" aria-haspopup="dialog"
+              disabled={sendPhase === 'working'} onClick={() => setContentSheet('text')}>
+              <span className="content-card-mark"><Icon name="pencil" /></span>
+              <span className="content-card-words">
+                <strong>{t(textKind(note.text(), sides(note.text()).letter) === 'letter' ? 'contentTextLetter' : 'contentTextNote')}</strong>
+                <span>{note.text().trim() === '' ? t('contentTextAdd') : textPreview(note.text())}</span>
+              </span>
+            </button>
+            {(() => {
+              const summary = soundSummary(soundKind, draftMusic !== null ? musicLine(draftMusic) : null, voice?.durationMs ?? null)
+              return (
+                <button type="button" className={`content-card${summary.kind !== 'none' ? ' is-filled' : ''}`} data-testid="content-sound-open" aria-haspopup="dialog"
+                  disabled={sendPhase === 'working'} onClick={() => setContentSheet('sound')}>
+                  <span className="content-card-mark"><Icon name={summary.kind === 'voice' ? 'mic' : 'music'} /></span>
+                  <span className="content-card-words">
+                    <strong>{t('createMusicTitle')}</strong>
+                    <span>{summary.kind === 'song' ? summary.line : summary.kind === 'voice' ? t('contentSoundVoice').replace('{time}', voiceLength(summary.durationMs)) : t('contentSoundCaption')}</span>
+                  </span>
+                </button>
+              )
+            })()}
           </div>
+          {noteAtLimit ? <p className="field-hint">{t('noteTooLong')}</p> : null}
+          {/* The text stays in the page while its sheet is closed, so the draft is always there. */}
+            <Sheet open={contentSheet === 'text' && createStep === 'content'} title={t(textKind(note.text(), sides(note.text()).letter) === 'letter' ? 'contentTextLetter' : 'contentTextNote')} closeLabel={t('contentDone')}
+              testId="content-text-sheet" onClose={() => setContentSheet(null)}>
+              <label className="handle-form content-text-field">
+                <span className="visually-hidden">{t('noteLabel')}</span>
+                <textarea
+                  value={note.text()}
+                  rows={WEB_SENDS_LETTER ? 9 : 4}
+                  placeholder={t('contentTextPlaceholder')}
+                  disabled={sendPhase === 'working'}
+                  onChange={(event) => {
+                    invalidateSend()
+                    setNoteAtLimit(note.edit(event.target.value))
+                    setStamp((value) => value + 1)
+                  }}
+                />
+              </label>
+              <p className="field-hint content-text-side" aria-live="polite">
+                {noteAtLimit ? t('noteTooLong') : t(sides(note.text()).letter !== null ? 'contentSideLetter' : 'contentSideNote')}
+                {!noteAtLimit && note.charsLeft() !== null && note.chars() >= LETTER_COUNT_FROM ? ` · ${t('noteCharsLeft').replace('{n}', String(note.charsLeft()))}` : ''}
+              </p>
+              <div className="sheet-actions"><button type="button" className="primary" onClick={() => setContentSheet(null)}>{t('contentDone')}</button></div>
+            </Sheet>
+          </div>
+          {contentSheet === 'video' && createStep === 'content' ? (
+            <Sheet title={t('contentMediaVideo')} closeLabel={t('contentDone')} testId="content-video-sheet" onClose={() => setContentSheet(null)}>
+              <VideoDraft
+                video={video}
+                onVideo={(next) => { void setVideo(next) }}
+                photosFull={photos.photos().length >= CREATOR_MEDIA_MAX}
+                disabled={sendPhase !== 'idle' || photoIntakePending}
+                onActive={setVideoActive}
+                autoStart
+                t={t}
+              />
+              {!videoActive ? <div className="sheet-actions"><button type="button" className="primary" onClick={() => setContentSheet(null)}>{t('contentDone')}</button></div> : null}
+            </Sheet>
+          ) : null}
           <div hidden={createStep !== 'composition'} className="composition-workspace" ref={composition}>
           {accepted !== null && noteFits ? (
             creatorImageState === 'loading' ? (
@@ -1693,12 +1752,13 @@ export function Create({
           ) : null}
           <div className="workspace-next"><button type="button" className="quiet" onClick={() => showCreateStep('content')}>{t('createEditContent')}</button></div>
           </div>
-          <details className="music-draft" open hidden={createStep !== 'content'}>
-            <summary>{t('createMusicTitle')}</summary>
+          {contentSheet === 'sound' && createStep === 'content' ? (
+          <Sheet title={t('createMusicTitle')} closeLabel={t('contentDone')} testId="content-sound-sheet" steady onClose={() => setContentSheet(null)}>
+          <div className="music-draft">
             <div className="sound-tabs" role="tablist" aria-label={t('createMusicTitle')}>
               {(['song', 'voice'] as const).map((tab) => (
                 <button key={tab} type="button" role="tab" id={`sound-tab-${tab}`} aria-controls={`sound-panel-${tab}`} aria-selected={soundTab === tab}
-                  onClick={() => setSoundTab(tab)}>{t(tab === 'song' ? 'soundSong' : 'soundVoice')}</button>
+                  onClick={() => { setSoundTab(tab); setSoundChoice((current) => soundAfterTab(tab, draftMusic !== null, voice !== null, current)) }}>{t(tab === 'song' ? 'soundSong' : 'soundVoice')}</button>
               ))}
             </div>
             <div role="tabpanel" id="sound-panel-voice" aria-labelledby="sound-tab-voice" hidden={soundTab !== 'voice'}>
@@ -1742,7 +1802,10 @@ export function Create({
               ))}
             </ul>
             </div>
-            </details>
+            </div>
+            <div className="sheet-actions"><button type="button" className="primary" disabled={voiceActive} onClick={() => setContentSheet(null)}>{t('contentDone')}</button></div>
+          </Sheet>
+          ) : null}
           <div hidden={createStep !== 'content'} className="workspace-next"><p className="field-hint">{t('createContentHint')}</p><button type="button" className="primary" disabled={accepted === null || !noteFits || photoIntakePending || creatorImages === null || sendPhase !== 'idle' || recordingActive} onClick={() => showCreateStep('composition')}>{t('createChooseComposition')}<Icon name="arrow" /></button></div>
           <div hidden={createStep !== 'postcard'} className="postcard-workspace">
           <figure className={`chosen-design${designUrl ? ' is-ready' : ''}`}>

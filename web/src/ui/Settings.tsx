@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { href } from '../router/route'
 import { LanguageMenu } from './LanguageMenu'
 import { ShellStatus } from '../pwa/ShellStatus'
+import type { PostcardBilling, PostcardBillingLabControls } from '../billing/postcardBilling'
+import { BillingLabSection } from '../ordered/BillingLabSection'
 import './settings.css'
 
 export interface SettingsProps {
@@ -15,6 +17,8 @@ export interface SettingsProps {
   readonly signedIn: boolean
   /** Already-translated current session state (from `phaseKey`). */
   readonly sessionState: string
+  /** Beta QA: the free local postcard billing lab, when this build runs it. */
+  readonly billingLab?: (PostcardBilling & PostcardBillingLabControls) | null
 }
 
 /**
@@ -26,7 +30,7 @@ export interface SettingsProps {
  * popover). It invents no reset/backup/phone/telemetry/terms controls and makes
  * an honest signed-out state. Navigation uses the existing router links.
  */
-export function Settings({ t, language, onSelectLanguage, handle, signedIn, sessionState, sendAccess }: SettingsProps) {
+export function Settings({ t, language, onSelectLanguage, handle, signedIn, sessionState, sendAccess, billingLab = null }: SettingsProps) {
   return (
     <>
       <header className="page-heading">
@@ -52,6 +56,7 @@ export function Settings({ t, language, onSelectLanguage, handle, signedIn, sess
         <p>{t('languageHint')}</p>
         <LanguageMenu language={language} onSelect={onSelectLanguage} t={t} />
       </section>
+      {billingLab ? <BillingLabSection billing={billingLab} t={t} /> : null}
       <ShellStatus t={t} details />
       </div>
     </>

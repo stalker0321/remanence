@@ -770,6 +770,9 @@ label.photo-pick input[type="file"] { position:absolute; inset:0; opacity:0; wid
   .chosen-design img { width:100%; }
   .postcard-workspace .front-section,.postcard-workspace .send-block { grid-column:2; margin:0; }
   .postcard-workspace .chosen-design { grid-row:1 / span 2; }
+  /* Ordered postcards: the attach tabs sit beside the design; the order journey (preview onwards) takes the full width. */
+  .postcard-workspace .attach-step { grid-column:2; }
+  .postcard-workspace .attach-step.is-ordered { grid-column:1 / -1; justify-self:center; width:min(100%,38rem); }
 }
 @media (max-width:700px) {
   .workspace-nav { margin-bottom:1.3rem; }

@@ -13,7 +13,7 @@ import { restoreSignedInAccount } from '../auth/restore'
 import { type Language, type MessageKey } from '../i18n/catalog'
 import { phaseKey, translate } from '../i18n/translate'
 import { writeLanguage, type PreferencePort } from '../preferences/language'
-import { ROUTE_CHANGE, currentLocation, currentRoute, href, interceptLinks, onRouteChange, type LinkedRecipient, type RouteName } from '../router/route'
+import { ROUTE_CHANGE, currentLocation, currentRoute, href, interceptLinks, navigate, onRouteChange, type LinkedRecipient, type RouteName } from '../router/route'
 import { PresentationHistory } from '../router/presentationHistory'
 import { LanguageMenu } from './LanguageMenu'
 import { ShellStatus } from '../pwa/ShellStatus'
@@ -75,6 +75,11 @@ import { Sheet } from './Sheet'
 import { soundAfterTab, soundSummary, textKind, textPreview, traySlots, type ContentSheet } from '../create/contentBuilder'
 import { voiceLength } from '../collage/songBand'
 import type { VideoRecording } from '../create/videoSquare'
+import { canSendOwnCard, hasLabControls, type PostcardBilling, type PostcardEntitlements } from '../billing/postcardBilling'
+import { postcardBillingForBuild } from '../billing/provider'
+import { AttachModeSwitch, OwnExhaustedCard, OwnTrialLine, PrintedPostcardPill, SentTrialFooter } from '../ordered/AttachModes'
+import { OrderedPostcardState } from '../ordered/orderedState'
+import { ownCollageCover } from '../ordered/coverArt'
 
 // Secondary routes and heavy features load on demand; the shell precaches every chunk.
 const AtomicAccount = lazy(() => import('../auth/AtomicAccount').then((m) => ({ default: m.AtomicAccount })))
@@ -83,6 +88,9 @@ const SendAccessSection = lazy(() => import('../access/SendAccessSection').then(
 const GiftPage = lazy(() => import('../gift/GiftPage').then((m) => ({ default: m.GiftPage })))
 const HistoryPage = lazy(() => import('../history/HistoryPage').then((m) => ({ default: m.HistoryPage })))
 const CollageStage = lazy(() => import('../collage/stage').then((m) => ({ default: m.CollageStage })))
+// Ordered printed postcards: the order flow and the counter sheet load on first use, outside the main chunk.
+const OrderedTab = lazy(() => import('../ordered/OrderedFlow').then((m) => ({ default: m.OrderedTab })))
+const PrintedCounterSheet = lazy(() => import('../ordered/PrintedCounterSheet').then((m) => ({ default: m.PrintedCounterSheet })))
 const CreatorComposer = lazy(() => import('../collage/CreatorComposer').then((m) => ({ default: m.CreatorComposer })))
 
 export function App({
@@ -102,6 +110,7 @@ export function App({
   atomicRegistration,
   pendingServicePin,
   deploymentUnavailable = false,
+  billing: billingProp,
 }: {
   store: SessionStore
   preferences: PreferencePort
@@ -121,8 +130,11 @@ export function App({
   deploymentUnavailable?: boolean
   /** ADR-020: public key that signs first-gift claims. Absent keeps the journey off. */
   pendingServicePin?: ServicePin
+  /** Ordered postcards + own-card trial; absent = this build's default (the free beta lab), null = feature off. */
+  billing?: PostcardBilling | null
 }) {
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot)
+  const [billing] = useState<PostcardBilling | null>(() => billingProp !== undefined ? billingProp : postcardBillingForBuild())
   const held = useSyncExternalStore(memory.subscribe, memory.getSnapshot)
   const draft = useRef(new RegistrationDraft())
   const [initialLocation] = useState(() => {
@@ -240,7 +252,7 @@ export function App({
       {deploymentUnavailable ? <p className="notice notice--warning" role="alert" data-deployment-unavailable>{t('deploymentUnavailable')}</p> : null}
       <ShellStatus t={t} details={false} />
       <main className={`route-content route-${route}`} id="route-content" ref={content} tabIndex={-1}>
-      {route === 'home' ? <Home t={t} signedIn={view.phase !== 'signed-out'} /> : null}
+      {route === 'home' ? <Home t={t} signedIn={view.phase !== 'signed-out'} billing={billing} language={view.language} /> : null}
       {route === 'gift' && pendingServicePin ? <Suspense fallback={null}><GiftPage t={t} store={store} keys={keys} transport={transport} pin={pendingServicePin} language={view.language} /></Suspense> : null}
       {route === 'gift' && !pendingServicePin ? <GiftUnavailable t={t} onRetry={() => window.location.reload()} /> : null}
       {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
@@ -258,7 +270,7 @@ export function App({
         />
       ) : null}
       {route === 'create' ? (
-        <Create t={t} store={store} transport={transport} recipient={recipient} camera={camera} note={note} photos={photos} music={music} onNotice={setNotice} keys={keys} linked={linkedRecipient} onLinkedUsed={() => setLinkedRecipient(null)} />
+        <Create t={t} store={store} transport={transport} recipient={recipient} camera={camera} note={note} photos={photos} music={music} onNotice={setNotice} keys={keys} linked={linkedRecipient} onLinkedUsed={() => setLinkedRecipient(null)} billing={billing} />
       ) : null}
       {route === 'settings' ? (
         <Suspense fallback={null}>
@@ -269,6 +281,7 @@ export function App({
           handle={view.handle}
           signedIn={view.phase !== 'signed-out'}
           sessionState={t(phaseKey(view.phase))}
+          billingLab={billing !== null && hasLabControls(billing) ? billing : null}
           sendAccess={view.accountId !== null && view.phase !== 'signed-out'
             ? <SendAccessSection key={`${view.accountId}:${view.generation}`} store={store} transport={transport} t={t} /> : null}
         />
@@ -306,10 +319,24 @@ export function App({
   )
 }
 
-function Home({ t, signedIn }: { t: (key: MessageKey) => string; signedIn: boolean }) {
+const NO_BILLING = () => () => {}
+const NO_ENTITLEMENTS = (): PostcardEntitlements | null => null
+
+/** Entitlements of `billing`, or null when the feature is off. */
+function useEntitlements(billing: PostcardBilling | null): PostcardEntitlements | null {
+  return useSyncExternalStore(billing?.subscribe ?? NO_BILLING, billing?.getSnapshot ?? NO_ENTITLEMENTS, billing?.getSnapshot ?? NO_ENTITLEMENTS)
+}
+
+function Home({ t, signedIn, billing, language }: { t: (key: MessageKey) => string; signedIn: boolean; billing: PostcardBilling | null; language: Language }) {
+  const ent = useEntitlements(billing)
+  const [counterOpen, setCounterOpen] = useState(false)
+  // Signed in: the printed-postcard pill is the feature's only Home surface (no banner, no trial text), shown at 0 too.
+  const pill = signedIn && billing !== null && ent !== null
   return (
     <>
-      <header className="home-intro"><h1>{t('homeTitle')}</h1></header>
+      <header className={`home-intro${pill ? ' has-pill' : ''}`}><h1>{t('homeTitle')}</h1>
+        {pill ? <PrintedPostcardPill balance={ent.printedBalance} t={t} onClick={() => setCounterOpen(true)} /> : null}</header>
+      {counterOpen && billing ? <Suspense fallback={null}><PrintedCounterSheet billing={billing} t={t} language={language} onClose={() => setCounterOpen(false)} /></Suspense> : null}
       <div className="home-actions">
       <a className="action-card action-card--receive" href={href('scan')} aria-label={t('scan')}>
         <h2>{t('homeOpenTitle')}</h2>
@@ -693,6 +720,7 @@ export function Create({
   onLinkedUsed,
   photoCodec = browserPhotoCodec(document),
   imageDecode = browserImageDecode(),
+  billing = null,
 }: {
   t: (key: MessageKey) => string
   store: SessionStore
@@ -724,8 +752,18 @@ export function Create({
    * decoder. No plaintext or provider bypass.
    */
   imageDecode?: CreatorImageDecode
+  /** Ordered postcards + own-card trial. Null keeps the attach step as it was: own card only, no limit. */
+  billing?: PostcardBilling | null
 }) {
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot)
+  const entitlements = useEntitlements(billing)
+  // One ordered-postcard journey per Create visit; the "order delivery" tab renders it from a lazy chunk.
+  const ordered = useMemo(() => new OrderedPostcardState(), [])
+  const orderedSnap = useSyncExternalStore(ordered.subscribe, ordered.getSnapshot, ordered.getSnapshot)
+  // Trial spent and the full version closed: the own-card tab never offers or opens the camera.
+  const ownCardBlocked = entitlements !== null && !canSendOwnCard(entitlements)
+  const attachMode = billing === null ? 'own' : orderedSnap.attachMode
+  const orderedInFlow = billing !== null && attachMode === 'order' && orderedSnap.active && orderedSnap.chosen !== null
   const [handle, setHandle] = useState('')
   const [busy, setBusy] = useState(false)
   const [stamp, setStamp] = useState(0)
@@ -955,6 +993,20 @@ export function Create({
     if (photos.photos().length < 3 || photos.photos().length > CREATOR_MEDIA_MAX) return false
     return true
   })()
+  // A successful own-card send spends one trial send (once per capsule id; free with the full version).
+  useEffect(() => {
+    if (sendOutcome?.kind === 'sent' && billing !== null && capsuleIdRef.current !== undefined) billing.recordOwnCardSend(capsuleIdRef.current)
+  }, [sendOutcome, billing])
+  // The chosen design is also a ready cover ("your collage") for an ordered postcard.
+  const designKey = useRef(0)
+  useEffect(() => {
+    designKey.current += 1
+    ordered.offerOwnCollage(designUrl ? ownCollageCover(designUrl, String(designKey.current)) : null)
+  }, [designUrl, ordered])
+  // The trial ran out (or QA set it to 0) while the camera was open: release it.
+  useEffect(() => {
+    if (ownCardBlocked && live && sendPhase === 'idle') closeCamera()
+  }, [ownCardBlocked, live, sendPhase])
   /** One synchronous owner: any in-visit draft/attempt invalidation aborts
    * the in-flight Send and stops every subsequent publication request. */
   function invalidateSend(): void {
@@ -1213,7 +1265,15 @@ export function Create({
     setNoteAtLimit(false)
     setCreateStep('content')
     setStamp((value) => value + 1)
+    ordered.reset()
     onNotice('errorRegion')
+  }
+
+  function showAttachMode(mode: 'own' | 'order') {
+    if (sendPhase !== 'idle' || busy) return
+    // The camera lives in the own-card tab; a hidden tab must not keep it streaming.
+    if (mode === 'order' && live) closeCamera()
+    ordered.setMode(mode)
   }
 
   function showCreateStep(step: 'content' | 'composition' | 'postcard') {
@@ -1222,12 +1282,14 @@ export function Create({
     // A hidden camera must not keep recording. Returning to preparation asks
     // for a fresh photograph; the identity/content/crop ownership stays intact.
     if (createStep === 'postcard' && step !== 'postcard') closeCamera()
+    // Each arrival at the attach step starts on "your own card"; the sheet never opens by itself.
+    if (step === 'postcard' && createStep !== 'postcard') ordered.arrive()
     setCreateStep(step)
     requestAnimationFrame(() => { recipientHeading.current?.focus(); window.scrollTo({ top: 0, behavior: 'instant' }) })
   }
 
   async function openCamera() {
-    if (busy || !confirmed) return
+    if (busy || !confirmed || ownCardBlocked) return
     setCameraFailure(null)
     onNotice('errorRegion')
     abort.current?.abort()
@@ -1255,6 +1317,7 @@ export function Create({
     // Re-read synchronously: an earlier render/callback may still say ready
     // after a picker has queued work but before React commits its busy state.
     if (pendingPhotoIntakes() > 0) return
+    if (ownCardBlocked) return
     const controller = sendControllerRef.current
     if (!controller || !sendReady || sendPhase !== 'idle') return
     const acceptedSides = sides(note.accepted())
@@ -1808,13 +1871,15 @@ export function Create({
           ) : null}
           <div hidden={createStep !== 'content'} className="workspace-next"><p className="field-hint">{t('createContentHint')}</p><button type="button" className="primary" disabled={accepted === null || !noteFits || photoIntakePending || creatorImages === null || sendPhase !== 'idle' || recordingActive} onClick={() => showCreateStep('composition')}>{t('createChooseComposition')}<Icon name="arrow" /></button></div>
           <div hidden={createStep !== 'postcard'} className="postcard-workspace">
-          <figure className={`chosen-design${designUrl ? ' is-ready' : ''}`}>
+          {!orderedInFlow ? <figure className={`chosen-design${designUrl ? ' is-ready' : ''}`}>
             {designUrl ? <img src={designUrl} alt="" /> : null}
             <figcaption><span>{t('createChosenDesign')}</span>
               <button type="button" className="quiet" disabled={sendPhase !== 'idle' || busy} onClick={() => showCreateStep('composition')}>{t('createBackComposition')}</button></figcaption>
-          </figure>
+          </figure> : null}
+          {billing === null ? <>
           <section className="front-section">
             <h2>{t('createFrontTitle')}</h2><p>{t('createFrontHint')}</p>
+            {entitlements !== null ? <OwnTrialLine entitlements={entitlements} t={t} /> : null}
             <div ref={host} />
             {pictured && fpState === 'idle' && sendPhase === 'idle' ? <p role="status">{t('frontHeld')}</p> : null}
             {pictured && fpState === 'working' && sendPhase === 'idle' ? <p role="status">{t('frontWorking')}</p> : null}
@@ -1852,11 +1917,77 @@ export function Create({
                       <a className="button" data-testid="send_exit" href={href(sendExit(feedback).target)}>{t(sendExit(feedback).label)}</a>
                     </>
                   ) : sendOutcome?.kind === 'sent' ? (
-                    <button type="button" className="primary" data-testid="send_done" onClick={finishSend}>{t('sendDone')}</button>
+                    <>
+                      {entitlements !== null && !entitlements.fullVersion ? <SentTrialFooter remaining={entitlements.ownCardTrialRemaining} t={t} language={view.language} /> : null}
+                      <button type="button" className="primary" data-testid="send_done" onClick={finishSend}>{t('sendDone')}</button>
+                    </>
                   ) : null}
                 </>
               ) : null}
             </div>
+          </> : <div className={`attach-step${orderedInFlow ? ' is-ordered' : ''}`} data-testid="attach_step">
+            {!orderedInFlow ? <AttachModeSwitch mode={attachMode} printedBalance={entitlements?.printedBalance ?? 0} onMode={showAttachMode}
+              disabled={sendPhase !== 'idle' || busy} t={t} /> : null}
+            <div className="attach-panel" role="tabpanel" id="attach-panel-own" aria-labelledby="attach-tab-own" hidden={attachMode !== 'own'} data-testid="attach_panel_own">
+            {ownCardBlocked && sendPhase === 'idle' && sendOutcome === null ? <OwnExhaustedCard lab={billing.isLab} t={t}
+              onUnlock={() => { void billing.unlockFullVersion() }} onToOrder={() => showAttachMode('order')} /> : <>
+          <section className="front-section">
+            <h2>{t('createFrontTitle')}</h2><p>{t('createFrontHint')}</p>
+            {entitlements !== null ? <OwnTrialLine entitlements={entitlements} t={t} /> : null}
+            <div ref={host} />
+            {pictured && fpState === 'idle' && sendPhase === 'idle' ? <p role="status">{t('frontHeld')}</p> : null}
+            {pictured && fpState === 'working' && sendPhase === 'idle' ? <p role="status">{t('frontWorking')}</p> : null}
+            {pictured && fpState === 'ready' && sendPhase === 'idle' ? <p role="status">{t('frontReady')}</p> : null}
+            {pictured && fpState === 'failed' ? <p role="alert">{t('frontScanFailed')}</p> : null}
+            {cameraFailure ? <CameraFeedback failure={cameraFailure} t={t} /> : null}
+            <div className="actions">
+              {live ? <>
+                <button type="button" className="primary" disabled={busy || sendPhase === 'working'} onClick={() => { void takeFront() }}>{t('takePicture')}</button>
+                <button type="button" disabled={busy} onClick={closeCamera}>{t('closeCamera')}</button>
+              </> : <button type="button" className="primary" disabled={busy} onClick={() => { void openCamera() }}>{t('useCamera')}</button>}
+            </div>
+          </section>
+            <div className="send-block">
+              {sendPhase === 'idle' && !sendReady ? <p className="field-hint">{t('createSendHint')}</p> : null}
+              <button
+                type="button"
+                data-testid="send_button"
+                disabled={!sendReady}
+                onClick={handleSend}
+              >
+                {t('sendAction')}
+              </button>
+              {sendPhase === 'working' ? (
+                <>
+                  <p data-testid="send_state">{t('sendWorking')}</p>
+                  <p data-testid="send_help">{t('sendWorkingHelp')}</p>
+                </>
+              ) : feedback ? (
+                <>
+                  <p data-testid="send_state" role={feedback.help ? 'alert' : undefined}>{t(feedback.notice)}</p>
+                  {feedback.help ? (
+                    <>
+                      <p data-testid="send_help">{t(feedback.help)}</p>
+                      <a className="button" data-testid="send_exit" href={href(sendExit(feedback).target)}>{t(sendExit(feedback).label)}</a>
+                    </>
+                  ) : sendOutcome?.kind === 'sent' ? (
+                    <>
+                      {entitlements !== null && !entitlements.fullVersion ? <SentTrialFooter remaining={entitlements.ownCardTrialRemaining} t={t} language={view.language} /> : null}
+                      <button type="button" className="primary" data-testid="send_done" onClick={finishSend}>{t('sendDone')}</button>
+                    </>
+                  ) : null}
+                </>
+              ) : null}
+            </div>
+            </>}
+            </div>
+            {attachMode === 'order' && createStep === 'postcard' ? <div className="attach-panel" role="tabpanel" id="attach-panel-order" aria-labelledby="attach-tab-order" data-testid="attach_panel_order">
+              <Suspense fallback={<p className="field-hint">{t('photoLoading')}</p>}>
+                <OrderedTab state={ordered} billing={billing} backStamp={backStamp} recipientLabel={confirmed ? `@${confirmed.handle}` : null} t={t} language={view.language}
+                  onHome={() => { finishSend(); navigate(href('home')) }} />
+              </Suspense>
+            </div> : null}
+          </div>}
           </div>
         </>
       ) : null}

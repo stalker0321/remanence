@@ -118,3 +118,9 @@
     transition: none;
   }
 }
+
+/* Beta postcard billing lab: quiet QA rows, deliberately plain. */
+.billing-lab h2 { color: var(--muted); }
+.billing-lab-status { font-size: 0.85rem; color: var(--muted); }
+.billing-lab-rows { display: grid; justify-items: start; gap: 0.1rem; }
+.billing-lab-rows button { min-height: 2.5rem; padding-inline: 0; font-size: 0.9rem; color: var(--muted); }

@@ -616,6 +616,8 @@ export interface ChoicesInput {
   styleIds?: readonly string[]
   /** Offers the character styles (tests, review); `CHARACTER_STYLES_OFFERED` otherwise. */
   characterOffered?: boolean
+  /** Offers the refined old styles in place of the ones they replace (tests, review); `REFINED_STYLES_OFFERED` otherwise. */
+  refinedOffered?: boolean
   /**
    * The sender's whole text, when the letter can take what a layout's note
    * region cannot hold (owner, 13 December 2026). Absent: a layout whose
@@ -695,7 +697,7 @@ export function creatorChoices(input: ChoicesInput): CreatorCandidateView[] {
     const styles = styleIds()
       .sort()
       .map((id) => styleById(id)!)
-      .filter((style) => style.grammar === gid && allowed.has(style.id) && offeredToSenders(style, input.characterOffered, input.packsOffered))
+      .filter((style) => style.grammar === gid && allowed.has(style.id) && offeredToSenders(style, input.characterOffered, input.packsOffered, input.refinedOffered))
     if (styles.length === 0) continue
     const branches = new Map<string, Branch[]>()
     for (const style of styles) {

@@ -5,7 +5,7 @@ import { parseContentManifest } from '../src/collage/wire'
 import { captureFrozenRenderedPlan } from '../src/collage/frozenRenderedPlan'
 import { buildFrozenExpression } from '../src/collage/frozenExpression'
 import { prepare, type TextMeasurer } from '../src/collage/prepare'
-import { CHARACTER_VERSION, opaqueColor, styleById, styleIds } from '../src/collage/styles'
+import { CHARACTER_VERSION, REFINED_REPLACES, REFINED_VERSION, offeredToSenders, opaqueColor, styleById, styleDigestHex, styleIds } from '../src/collage/styles'
 import type { ArtworkRef } from '../src/collage/model'
 import { freezeSelection } from '../src/create/creatorFreeze'
 
@@ -321,3 +321,114 @@ describe('character styles on the site', () => {
   })
 })
 
+
+describe('refined old styles on the site', () => {
+  const refinedIds = styleIds().filter((id) => styleById(id)!.version === REFINED_VERSION)
+  const scenarios = [
+    ['3 photos, note', [1.5, 0.75, 1], 'Summer by the sea.', false],
+    ['3 photos, note and a song', [0.75, 1.5, 1], 'Ещё пахнет морем.', true],
+    ['4 photos and a song', [0.75, 0.75, 1.5, 1], null, true],
+    ['4 photos, note', [1, 1.5, 0.8, 1.2], 'Rain twice.', false],
+  ] as const
+
+  it('sit beside the originals they keep, and take the place of the ones they replace', () => {
+    expect(refinedIds.sort()).toEqual([...REFINED_REPLACES.values(), 'saffron-r2', 'tidal-light'].sort())
+    for (const [old, next] of REFINED_REPLACES) {
+      const original = styleById(old)!
+      expect(original.version).not.toBe(REFINED_VERSION)
+      expect(styleById(next)!.grammar).toBe(original.grammar)
+      expect(offeredToSenders(original)).toBe(false)
+      expect(offeredToSenders(original, undefined, undefined, false)).toBe(true)
+    }
+    for (const id of ['saffron', 'blue-hour', 'press', 'poster', 'signal', 'plum', 'studio', 'apricot', 'glacier', 'ember', 'telemetry', 'proof', 'ochre']) {
+      expect(offeredToSenders(styleById(id)!), id).toBe(true)
+    }
+    for (const id of refinedIds) {
+      expect(offeredToSenders(styleById(id)!), id).toBe(true)
+      expect(offeredToSenders(styleById(id)!, undefined, undefined, false), id).toBe(false)
+    }
+  })
+
+  it('digest the verbatim records exactly as the handoff published', async () => {
+    const published: Record<string, string> = {
+      'tracing-paper': 'dd05495a664a829ff653d02a240e554a58fb1998de9a50d6de7f8b6687522974',
+      'correspondence-r2': '37c26d31ab83bab77bc9f826ebe22a9165f269b14d6d3db2a7b6c7f669290db8',
+      'brass-r2': '4eee5a74ace9bf19548c1480a3e21985c81445a552ff567bfa1e5989b778ca8e',
+      'amaranth-ink': 'efea2e93e3471c6f57f99df8b402d213de9cfebb02d13114df459791d8e43552',
+      'rose-stock-r2': '3400b5f131a2da9dd88bcd3c2b70fc8c5c369215e0f868b2191480f3d4e4c94a',
+      'saffron-r2': '84ab179151dda0d57c1236e44561b784ca5a7c715f7938c95cf3d29716b7de7e',
+      'tidal-light': 'f7b8dc9373f69b7b9dfe1de748890d8f3bf23204ac08e0953b93ff9baebc9646',
+    }
+    for (const [id, hex] of Object.entries(published)) expect(await styleDigestHex(id), id).toBe(hex)
+  })
+
+  it('keep what the review kept: the red word, the original brand type and the original sender', () => {
+    const lacquer = styleById('lacquer')!
+    const lacquerR2 = styleById('lacquer-r2')!
+    expect(lacquerR2.wordmark?.ink).toBe(lacquer.palette.ink)
+    expect(lacquerR2.brand).toEqual(lacquer.brand)
+    expect(lacquerR2.tracking).toBe(lacquer.tracking)
+    expect(lacquerR2.palette.ink).not.toBe(lacquer.palette.ink)
+    const aubergine = styleById('aubergine')!
+    const aubergineR2 = styleById('aubergine-r2')!
+    expect({ ...aubergineR2, id: '', version: '', palette: { ...aubergineR2.palette, sound: '', soundInk: '' } })
+      .toEqual({ ...aubergine, id: '', version: '', palette: { ...aubergine.palette, sound: '', soundInk: '' } })
+    expect(styleById('ultraviolet-r2')!.sender).toEqual(styleById('ultraviolet')!.sender)
+    const registration = styleById('registration')!
+    const registrationR2 = styleById('registration-r2')!
+    expect(registrationR2.brand).toEqual(registration.brand)
+    expect(registrationR2.tracking).toBe(registration.tracking)
+    expect(registrationR2.wordmark).toBeUndefined()
+  })
+
+  for (const [label, aspects, note, withTrack] of scenarios) {
+    it(`seal and open on the grammars' own layouts: ${label}`, async () => {
+      const source = photos([...aspects])
+      const views = creatorChoices({
+        preview: { id: 'c', sender: SENDER, photos: source, note, music: withTrack ? { artwork: false } : null },
+        measurer,
+        track: withTrack ? TRACK : null,
+        seed: label,
+        styleIds: refinedIds,
+      })
+      expect(views.length).toBeGreaterThan(0)
+      for (const view of views) {
+        const at = `${view.grammarId}/${view.styleId}/${view.branch}`
+        const { opened } = await sealAndOpen(view, source, note, withTrack)
+        expect(opened.kind, `${at}: ${opened.kind === 'rejected' ? opened.reason : ''}`).toBe('ready')
+      }
+    })
+  }
+
+  it('offer every refinement somewhere across three and four photos', () => {
+    const seen = new Set<string>()
+    for (const [label, aspects, note, withTrack] of scenarios) {
+      for (const view of creatorChoices({
+        preview: { id: 'c', sender: SENDER, photos: photos([...aspects]), note, music: withTrack ? { artwork: false } : null },
+        measurer,
+        track: withTrack ? TRACK : null,
+        seed: label,
+        styleIds: refinedIds,
+      })) seen.add(view.styleId)
+    }
+    // g22 asks for a detected face, which these unanalysed photos lack.
+    expect([...seen].sort()).toEqual(refinedIds.filter((id) => styleById(id)!.grammar !== 22).sort())
+  })
+
+  it('still open capsules sealed in the styles they replace', async () => {
+    const source = photos([1.5, 0.75, 1])
+    const views = creatorChoices({
+      preview: { id: 'c', sender: SENDER, photos: source, note: 'Summer by the sea.', music: { artwork: false } },
+      measurer,
+      track: TRACK,
+      seed: 'old',
+      styleIds: [...REFINED_REPLACES.keys()],
+      refinedOffered: false,
+    })
+    expect(views.length).toBeGreaterThan(0)
+    for (const view of views) {
+      const { opened } = await sealAndOpen(view, source, 'Summer by the sea.', true)
+      expect(opened.kind, view.styleId).toBe('ready')
+    }
+  })
+})

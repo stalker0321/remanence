@@ -68,6 +68,29 @@ export const CHARACTER_STYLES_OFFERED = false
 /** Old styles a character style replaces for senders once offered. */
 const REPLACED_BY_CHARACTER = new Set(['blue-letter'])
 
+/**
+ * Android `REFINED_VERSION`: founder-approved refinements of the 33 frozen
+ * treatments, new records under new ids so sealed capsules keep their digests.
+ */
+export const REFINED_VERSION = 'edition-2'
+
+/** Android `REFINED_STYLES_OFFERED`: senders get the refinements. */
+export const REFINED_STYLES_OFFERED = true
+
+/** Android `REFINED_REPLACES`: original id → the refinement that takes its place for senders. */
+export const REFINED_REPLACES: ReadonlyMap<string, string> = new Map([
+  ['folio', 'tracing-paper'],
+  ['aubergine', 'aubergine-r2'],
+  ['lacquer', 'lacquer-r2'],
+  ['correspondence', 'correspondence-r2'],
+  ['brass', 'brass-r2'],
+  ['ultraviolet', 'ultraviolet-r2'],
+  ['orchid', 'amaranth-ink'],
+  ['rose-stock', 'rose-stock-r2'],
+  ['registration', 'registration-r2'],
+  ['nocturne', 'nocturne-r2'],
+])
+
 const styles = new Map<string, CollageStyle>((records as CollageStyle[]).map((style) => [style.id, style]))
 const digests = new Map<string, Promise<Uint8Array>>()
 
@@ -87,10 +110,17 @@ export function styleIds(): string[] {
 }
 
 /** Old receivers cannot open a style they lack, so new styles stay hidden from senders until offered. */
-export function offeredToSenders(style: CollageStyle, characterOffered = CHARACTER_STYLES_OFFERED, packsOffered = POSTCARD_PACKS_OFFERED): boolean {
+export function offeredToSenders(
+  style: CollageStyle,
+  characterOffered = CHARACTER_STYLES_OFFERED,
+  packsOffered = POSTCARD_PACKS_OFFERED,
+  refinedOffered = REFINED_STYLES_OFFERED,
+): boolean {
   if (PACK_VERSIONS.has(style.version)) return packsOffered
   if (style.version === CHARACTER_VERSION) return characterOffered
+  if (style.version === REFINED_VERSION) return refinedOffered
   if (REPLACED_BY_CHARACTER.has(style.id)) return !characterOffered
+  if (REFINED_REPLACES.has(style.id)) return !refinedOffered
   return true
 }
 

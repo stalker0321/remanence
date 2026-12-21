@@ -163,7 +163,8 @@ class PostcardPacksTest {
             .filter { it.version in setOf(PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION) }
         assertEquals(44, packs.size)
         assertEquals(8, packs.count { it.version == PACK4_VERSION })
-        assertEquals(106, StyleRegistry.ids.size)
+        // 33 frozen, 29 character, 12 refined, 44 pack styles.
+        assertEquals(118, StyleRegistry.ids.size)
         assertEquals(12, packs.count { it.version == PACK1_VERSION })
         assertEquals(12, packs.count { it.version == PACK3_VERSION })
         // Live for senders in every build, not only debug.

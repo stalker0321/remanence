@@ -4636,5 +4636,543 @@
       "orientation": null,
       "swapWithSender": false
     }
+  },
+  {
+    "id": "tracing-paper",
+    "version": "edition-2",
+    "grammar": 12,
+    "palette": {
+      "paper": "#e5e9e3",
+      "ink": "#243748",
+      "sound": "#385367",
+      "soundInk": "#f9f2da",
+      "surface": "#e5e9e3",
+      "edge": "#243748"
+    },
+    "brand": {
+      "font": "StudySerif",
+      "size": 21,
+      "weight": 400,
+      "italic": true
+    },
+    "sender": {
+      "font": "StudyMono",
+      "size": 16,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySerif",
+      "size": 22,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 18,
+      "weight": 400,
+      "italic": false
+    },
+    "tracking": 0.0,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "TITLE",
+      "ink": null,
+      "align": null,
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "aubergine-r2",
+    "version": "edition-2",
+    "grammar": 17,
+    "palette": {
+      "paper": "#302637",
+      "ink": "#f1d2dc",
+      "sound": "#d6a5b2",
+      "soundInk": "#381e36",
+      "surface": "#302637",
+      "edge": "#f1d2dc"
+    },
+    "brand": {
+      "font": "StudySerif",
+      "size": 58,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudySerif",
+      "size": 18,
+      "weight": 400,
+      "italic": true
+    },
+    "note": {
+      "font": "StudySerif",
+      "size": 24,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySerif",
+      "size": 22,
+      "weight": 400,
+      "italic": false
+    },
+    "tracking": -0.055,
+    "surfaceMode": "flat"
+  },
+  {
+    "id": "lacquer-r2",
+    "version": "edition-2",
+    "grammar": 17,
+    "palette": {
+      "paper": "#f6f1e6",
+      "ink": "#2c2823",
+      "sound": "#a72e22",
+      "soundInk": "#fff5df",
+      "surface": "#f6f1e6",
+      "edge": "#2c2823"
+    },
+    "brand": {
+      "font": "Gothic",
+      "size": 54,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudySans",
+      "size": 16,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySans",
+      "size": 22,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 19,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": -0.065,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "TITLE",
+      "ink": "#b32b24",
+      "align": null,
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "correspondence-r2",
+    "version": "edition-2",
+    "grammar": 21,
+    "palette": {
+      "paper": "#f3e7d6",
+      "ink": "#562d25",
+      "sound": "#823d2d",
+      "soundInk": "#fff1db",
+      "surface": "#f3e7d6",
+      "edge": "#562d25"
+    },
+    "brand": {
+      "font": "StudyMono",
+      "size": 16,
+      "weight": 400,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudySerif",
+      "size": 25,
+      "weight": 400,
+      "italic": true
+    },
+    "note": {
+      "font": "StudySerif",
+      "size": 23,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 19,
+      "weight": 400,
+      "italic": false
+    },
+    "tracking": 0.025,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "UPPER",
+      "ink": null,
+      "align": null,
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "brass-r2",
+    "version": "edition-2",
+    "grammar": 22,
+    "palette": {
+      "paper": "#29343a",
+      "ink": "#f6ead2",
+      "sound": "#c9a76b",
+      "soundInk": "#282a26",
+      "surface": "#29343a",
+      "edge": "#f6ead2"
+    },
+    "brand": {
+      "font": "StudyMono",
+      "size": 18,
+      "weight": 400,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudySerif",
+      "size": 28,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySans",
+      "size": 22,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 19,
+      "weight": 400,
+      "italic": false
+    },
+    "tracking": 0.05,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "UPPER",
+      "ink": null,
+      "align": null,
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "ultraviolet-r2",
+    "version": "edition-2",
+    "grammar": 23,
+    "palette": {
+      "paper": "#f3f0e9",
+      "ink": "#302d37",
+      "sound": "#4c3980",
+      "soundInk": "#fbf4e7",
+      "surface": "#f3f0e9",
+      "edge": "#302d37"
+    },
+    "brand": {
+      "font": "Gothic",
+      "size": 26,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "Gothic",
+      "size": 18,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySerif",
+      "size": 23,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 19,
+      "weight": 400,
+      "italic": false
+    },
+    "tracking": -0.018,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "LOWER",
+      "ink": null,
+      "align": null,
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "amaranth-ink",
+    "version": "edition-2",
+    "grammar": 24,
+    "palette": {
+      "paper": "#efe2d9",
+      "ink": "#3c2330",
+      "sound": "#74334e",
+      "soundInk": "#fff2df",
+      "surface": "#efe2d9",
+      "edge": "#3c2330"
+    },
+    "brand": {
+      "font": "StudySerif",
+      "size": 30,
+      "weight": 400,
+      "italic": true
+    },
+    "sender": {
+      "font": "StudySans",
+      "size": 16,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySans",
+      "size": 22,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 19,
+      "weight": 400,
+      "italic": false
+    },
+    "tracking": -0.012,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "TITLE",
+      "ink": null,
+      "align": null,
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "rose-stock-r2",
+    "version": "edition-2",
+    "grammar": 25,
+    "palette": {
+      "paper": "#e8c9c6",
+      "ink": "#4c2938",
+      "sound": "#603447",
+      "soundInk": "#f9ebe1",
+      "surface": "#fbf3ea",
+      "edge": "#b4888b"
+    },
+    "brand": {
+      "font": "StudySerif",
+      "size": 20,
+      "weight": 400,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudySerif",
+      "size": 19,
+      "weight": 400,
+      "italic": true
+    },
+    "note": {
+      "font": "StudySerif",
+      "size": 23,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 19,
+      "weight": 400,
+      "italic": false
+    },
+    "tracking": -0.012,
+    "surfaceMode": "print",
+    "wordmark": {
+      "case": "TITLE",
+      "ink": null,
+      "align": null,
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "registration-r2",
+    "version": "edition-2",
+    "grammar": 25,
+    "palette": {
+      "paper": "#dddcd1",
+      "ink": "#252925",
+      "sound": "#963c2b",
+      "soundInk": "#fff5df",
+      "surface": "#f7f4e9",
+      "edge": "#3e4239"
+    },
+    "brand": {
+      "font": "StudySans",
+      "size": 22,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudyMono",
+      "size": 16,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySans",
+      "size": 22,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 19,
+      "weight": 400,
+      "italic": false
+    },
+    "tracking": -0.04,
+    "surfaceMode": "edge"
+  },
+  {
+    "id": "saffron-r2",
+    "version": "edition-2",
+    "grammar": 26,
+    "palette": {
+      "paper": "#f4ecd8",
+      "ink": "#293844",
+      "sound": "#e7bb52",
+      "soundInk": "#24303b",
+      "surface": "#f4ecd8",
+      "edge": "#293844"
+    },
+    "brand": {
+      "font": "Narrow",
+      "size": 28,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudySans",
+      "size": 16,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySans",
+      "size": 22,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 19,
+      "weight": 700,
+      "italic": false
+    },
+    "tracking": 0.045,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "UPPER",
+      "ink": null,
+      "align": null,
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "tidal-light",
+    "version": "edition-2",
+    "grammar": 26,
+    "palette": {
+      "paper": "#bfced9",
+      "ink": "#233443",
+      "sound": "#284459",
+      "soundInk": "#f6eedc",
+      "surface": "#bfced9",
+      "edge": "#233443"
+    },
+    "brand": {
+      "font": "StudySerif",
+      "size": 27,
+      "weight": 400,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudySerif",
+      "size": 19,
+      "weight": 400,
+      "italic": true
+    },
+    "note": {
+      "font": "StudySans",
+      "size": 22,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySerif",
+      "size": 20,
+      "weight": 400,
+      "italic": false
+    },
+    "tracking": -0.012,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "LOWER",
+      "ink": null,
+      "align": null,
+      "orientation": null,
+      "swapWithSender": false
+    }
+  },
+  {
+    "id": "nocturne-r2",
+    "version": "edition-2",
+    "grammar": 27,
+    "palette": {
+      "paper": "#1c2629",
+      "ink": "#f1ead9",
+      "sound": "#e6ca77",
+      "soundInk": "#20272a",
+      "surface": "#1c2629",
+      "edge": "#f1ead9"
+    },
+    "brand": {
+      "font": "Narrow",
+      "size": 22,
+      "weight": 700,
+      "italic": false
+    },
+    "sender": {
+      "font": "StudySans",
+      "size": 16,
+      "weight": 400,
+      "italic": false
+    },
+    "note": {
+      "font": "StudySans",
+      "size": 22,
+      "weight": 400,
+      "italic": false
+    },
+    "music": {
+      "font": "StudySans",
+      "size": 19,
+      "weight": 400,
+      "italic": false
+    },
+    "tracking": 0.045,
+    "surfaceMode": "flat",
+    "wordmark": {
+      "case": "UPPER",
+      "ink": "#e6ca77",
+      "align": null,
+      "orientation": null,
+      "swapWithSender": false
+    }
   }
 ]

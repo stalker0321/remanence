@@ -119,7 +119,8 @@ describe('postcard pack styles', () => {
     const styles = packStyles()
     expect(styles).toHaveLength(44)
     expect(styles.filter((style) => style.version === PACK4_VERSION)).toHaveLength(8)
-    expect(styleIds()).toHaveLength(106)
+    // 33 frozen, 29 character, 12 refined, 44 pack styles.
+    expect(styleIds()).toHaveLength(118)
     expect(styles.filter((style) => style.version === PACK1_VERSION)).toHaveLength(12)
     expect(styles.filter((style) => style.version === PACK3_VERSION)).toHaveLength(12)
     const grouped: Record<number, string[]> = {}

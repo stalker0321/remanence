@@ -192,7 +192,8 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .video-viewfinder { position:relative; width:min(100%,320px); aspect-ratio:1; overflow:hidden; border-radius:.5rem; background:#1e2130; }
 .video-viewfinder.is-small { width:88px; }
 .video-viewfinder video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-.video-shoot .video-viewfinder video { transform:scaleX(-1); }
+.video-flip { position:absolute; inset-block-start:.5rem; inset-inline-end:.5rem; z-index:1; width:44px; height:44px; min-height:44px; padding:0; display:grid; place-items:center; border:0; border-radius:50%; background:rgb(0 0 0 / .45); color:#fff; font-size:1.3rem; line-height:1; cursor:pointer; backdrop-filter:blur(4px); }
+.video-flip:disabled { opacity:.5; cursor:default; }
 .video-viewfinder svg, .photo-draft .photo-grid .photo-video-mark { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .video-viewfinder svg path, .photo-draft .photo-grid .photo-video-mark path { fill:none; stroke:#fff; stroke-width:2.2px; vector-effect:non-scaling-stroke; filter:drop-shadow(0 0 1px rgb(0 0 0 / .45)); }
 .voice-record { display:inline-flex; align-items:center; gap:.55rem; }

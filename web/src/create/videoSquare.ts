@@ -30,6 +30,14 @@ export interface VideoRecording {
   readonly poster: Blob
 }
 
+/** Which camera is open: the selfie one or the rear one. */
+export type CameraFacing = 'user' | 'environment'
+
+/** Only the selfie camera is shown mirrored; the rear one is shown as it is. */
+export function isMirrored(facing: CameraFacing): boolean {
+  return facing === 'user'
+}
+
 export type VideoFailure = 'unsupported' | 'denied' | 'failed' | 'too-large' | 'too-short'
 
 export class VideoError extends Error {
@@ -63,7 +71,7 @@ export async function measureVideo(bytes: Uint8Array, durationMs: number, poster
 }
 
 /**
- * One take from the front camera. `start` opens the camera and shows it in
+ * One take from the front camera (or the rear one after `flip`). `start` opens the camera and shows it in
  * `preview` (mirrored, as a selfie); `record` starts the take and stops it
  * itself just before 30 s (`onLimit`); `stop` hands back the MP4, its length
  * and the first frame. `close` drops everything and frees the camera.
@@ -78,15 +86,36 @@ export class VideoRecorder {
   private startedAt = 0
   private poster: Promise<Blob> | null = null
   private closed = false
+  private preview: HTMLVideoElement | null = null
+  private switching = false
+  private facing: CameraFacing = 'user'
   private readonly canvas = document.createElement('canvas')
+
+  /** The camera now open: 'user' (front) until `flip` says otherwise. */
+  get facingMode(): CameraFacing {
+    return this.facing
+  }
+
+  private async openStream(facing: CameraFacing): Promise<MediaStream> {
+    return navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facing, width: { ideal: 720 }, height: { ideal: 720 } },
+      audio: { echoCancellation: true, noiseSuppression: true },
+    })
+  }
+
+  private attach(preview: HTMLVideoElement, stream: MediaStream): Promise<void> {
+    preview.srcObject = stream
+    preview.muted = true
+    preview.playsInline = true
+    preview.style.transform = isMirrored(this.facing) ? 'scaleX(-1)' : ''
+    return Promise.resolve(preview.play()).then(() => undefined, () => undefined)
+  }
 
   async start(preview: HTMLVideoElement): Promise<void> {
     if (!videoRecordingSupported()) throw new VideoError('unsupported')
+    this.preview = preview
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } },
-        audio: { echoCancellation: true, noiseSuppression: true },
-      })
+      this.stream = await this.openStream(this.facing)
     } catch (error) {
       throw new VideoError(error instanceof DOMException && error.name === 'NotAllowedError' ? 'denied' : 'failed')
     }
@@ -95,24 +124,23 @@ export class VideoRecorder {
       this.release()
       throw new VideoError('failed')
     }
-    preview.srcObject = this.stream
-    preview.muted = true
-    preview.playsInline = true
-    await preview.play().catch(() => undefined)
+    await this.attach(preview, this.stream)
     if (this.closed) throw new VideoError('failed')
     this.canvas.width = VIDEO_SIDE
     this.canvas.height = VIDEO_SIDE
     const context = this.canvas.getContext('2d')
     if (context === null) throw new VideoError('failed')
-    // The square the card shows: the middle of the camera's frame, mirrored like the preview.
+    // The square the card shows: the middle of the camera's frame, mirrored like the preview for the selfie camera only.
     const draw = () => {
       const width = preview.videoWidth
       const height = preview.videoHeight
       if (width > 0 && height > 0) {
         const side = Math.min(width, height)
         context.save()
-        context.translate(VIDEO_SIDE, 0)
-        context.scale(-1, 1)
+        if (isMirrored(this.facing)) {
+          context.translate(VIDEO_SIDE, 0)
+          context.scale(-1, 1)
+        }
         context.drawImage(preview, (width - side) / 2, (height - side) / 2, side, side, 0, 0, VIDEO_SIDE, VIDEO_SIDE)
         context.restore()
       }
@@ -121,9 +149,58 @@ export class VideoRecorder {
     draw()
   }
 
+  /** True when the device lists two or more cameras (call once the preview is open). */
+  async canFlip(): Promise<boolean> {
+    try {
+      const devices = await navigator.mediaDevices?.enumerateDevices?.()
+      return (devices ?? []).filter((device) => device.kind === 'videoinput').length >= 2
+    } catch {
+      return false
+    }
+  }
+
+  /**
+   * Switches between the front and the rear camera. The old tracks are stopped
+   * first (phones will not open a second camera otherwise). If the other camera
+   * cannot be opened, the previous one is reopened and the unchanged facing is
+   * returned, so the caller can hide the button. A switch already under way,
+   * a take in progress or a closed recorder make this a no-op.
+   */
+  async flip(): Promise<CameraFacing> {
+    const preview = this.preview
+    if (this.closed || this.switching || this.recorder !== null || this.stream === null || preview === null) return this.facing
+    this.switching = true
+    const previous = this.facing
+    const wanted: CameraFacing = previous === 'user' ? 'environment' : 'user'
+    for (const track of this.stream.getTracks()) track.stop()
+    this.stream = null
+    try {
+      for (const facing of [wanted, previous]) {
+        let stream: MediaStream
+        try {
+          stream = await this.openStream(facing)
+        } catch {
+          continue
+        }
+        // Closed (or unmounted) mid-switch: the new camera is orphaned, free it.
+        if (this.closed) {
+          for (const track of stream.getTracks()) track.stop()
+          throw new VideoError('failed')
+        }
+        this.stream = stream
+        this.facing = facing
+        await this.attach(preview, stream)
+        return this.facing
+      }
+      throw new VideoError('failed')
+    } finally {
+      this.switching = false
+    }
+  }
+
   record(onLimit: () => void): void {
     const type = recordingType()
-    if (this.stream === null || type === null) throw new VideoError('unsupported')
+    if (this.stream === null || type === null || this.switching) throw new VideoError('unsupported')
     const tracks = [...this.canvas.captureStream(FRAME_RATE).getVideoTracks(), ...this.stream.getAudioTracks()]
     const recorder = new MediaRecorder(new MediaStream(tracks), { mimeType: type, videoBitsPerSecond: VIDEO_BITS, audioBitsPerSecond: AUDIO_BITS })
     this.recorder = recorder

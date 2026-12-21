@@ -390,6 +390,8 @@
   "videoFailed": "Create page, video camera: recording failed.",
   "videoTooLarge": "Create page, video camera: the recording is over the size a card can carry.",
   "videoTooShort": "Create page, video camera: the recording is shorter than a second.",
+  "videoFlipToBack": "Create page, video camera: button over the viewfinder that switches to the back camera (shown while the front one is open); also its tooltip.",
+  "videoFlipToFront": "Create page, video camera: button over the viewfinder that switches back to the front camera (shown while the rear one is open); also its tooltip.",
   "exportPostcard": "Postcard viewer button, shown when the card has a letter, a voice note or a video: saves one .zip with the picture, the letter as text and the recordings, so nothing the image cannot hold is lost.",
   "scanLoadIncomplete": "Scan page notice: the list of incoming postcards could not be loaded (server or network error); the captured photo is kept and the person can retry. Not the same as nobody having sent one.",
   "giftPageTitle": "First gift by postcard code page: heading shown even when the app config has not loaded.",

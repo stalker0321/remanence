@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { MessageKey } from '../i18n/catalog'
 import { voiceLength } from '../collage/songBand'
 import { VIDEO_MAX_MS } from '../collage/wire'
-import { measureVideo, VideoError, VideoRecorder, videoRecordingSupported, type VideoFailure, type VideoRecording } from '../create/videoSquare'
+import { measureVideo, VideoError, VideoRecorder, videoRecordingSupported, type CameraFacing, type VideoFailure, type VideoRecording } from '../create/videoSquare'
 
 const FAILURE: Record<VideoFailure, MessageKey> = {
   unsupported: 'videoUnsupported',
@@ -30,6 +30,9 @@ export function VideoDraft(props: {
   const { video, onVideo, t } = props
   const [phase, setPhase] = useState<'idle' | 'camera' | 'recording' | 'measuring'>('idle')
   const [ready, setReady] = useState(false)
+  const [canFlip, setCanFlip] = useState(false)
+  const [facing, setFacing] = useState<CameraFacing>('user')
+  const [switching, setSwitching] = useState(false)
   const [failure, setFailure] = useState<VideoFailure | null>(null)
   const [elapsed, setElapsed] = useState(0)
   const [url, setUrl] = useState<string | null>(null)
@@ -73,8 +76,13 @@ export function VideoDraft(props: {
     const next = new VideoRecorder()
     recorder.current = next
     setReady(false)
-    next.start(element).then(() => {
-      if (recorder.current === next) setReady(true)
+    setCanFlip(false)
+    setFacing('user')
+    next.start(element).then(async () => {
+      if (recorder.current !== next) return
+      setReady(true)
+      const several = await next.canFlip()
+      if (recorder.current === next) setCanFlip(several)
     }, (error: unknown) => {
       if (recorder.current !== next) return
       recorder.current = null
@@ -94,6 +102,24 @@ export function VideoDraft(props: {
     recorder.current?.close()
     recorder.current = null
     setPhase('idle')
+  }
+
+  function flip(): void {
+    const current = recorder.current
+    if (current === null || switching) return
+    const before = current.facingMode
+    setSwitching(true)
+    current.flip().then((after) => {
+      if (recorder.current !== current) return
+      setFacing(after)
+      if (after === before) setCanFlip(false)
+    }, (error: unknown) => {
+      if (recorder.current !== current) return
+      recorder.current = null
+      current.close()
+      setFailure(error instanceof VideoError ? error.code : 'failed')
+      setPhase('idle')
+    }).finally(() => setSwitching(false))
   }
 
   function record(): void {
@@ -134,6 +160,11 @@ export function VideoDraft(props: {
           <div className="video-viewfinder">
             <video ref={viewfinder} muted playsInline aria-hidden="true" />
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M7 19V7H19M81 7H93V19M93 81V93H81M19 93H7V81" /></svg>
+            {phase === 'camera' && ready && canFlip ? (
+              <button type="button" className="video-flip" disabled={switching} onClick={flip}
+                aria-label={t(facing === 'user' ? 'videoFlipToBack' : 'videoFlipToFront')}
+                title={t(facing === 'user' ? 'videoFlipToBack' : 'videoFlipToFront')}>⇄</button>
+            ) : null}
           </div>
           <div className="voice-row">
             {phase === 'recording' ? (
@@ -141,7 +172,7 @@ export function VideoDraft(props: {
                 <span className="voice-dot" aria-hidden="true" />{t('videoStop')}
               </button>
             ) : (
-              <button type="button" className="primary voice-record" disabled={phase !== 'camera' || !ready} onClick={record}>
+              <button type="button" className="primary voice-record" disabled={phase !== 'camera' || !ready || switching} onClick={record}>
                 <span className="voice-dot" aria-hidden="true" />{t('videoStart')}
               </button>
             )}

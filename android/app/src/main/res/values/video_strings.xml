@@ -15,7 +15,7 @@
     <string name="video_close">close</string>
     <string name="video_rerecord">record again</string>
     <string name="video_delete">delete</string>
-    <string name="video_hint">up to 30 seconds from the front camera. it takes one photo\'s place, and its first frame shows until it plays</string>
+    <string name="video_hint">up to 30 seconds. it takes one photo\'s place, and its first frame shows until it plays</string>
     <string name="video_photos_full">the video takes one photo\'s place. remove a photo to record one</string>
     <string name="video_denied">no access to the camera. allow it in settings and try again</string>
     <string name="video_failed">the video did not record. try again</string>

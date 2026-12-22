@@ -133,6 +133,13 @@ internal fun PostcardBack(
             if (art != null && palette != null && face != null) drawPlate(art, face, palette, size.width / 100f)
         }
         if (art != null && face != null && palette != null) {
+            // The postmark goes down first: the stamp lies over the ends of its waves.
+            val postWidth = 64f * u
+            val postHeight = postWidth * art.postmark.height / art.postmark.width
+            Canvas(
+                Modifier.absoluteOffset((10.2f * u).dp, (11.2f * u).dp).size(postWidth.dp, postHeight.dp)
+                    .testTag("card_back_postmark"),
+            ) { drawPostmark(art, face, accent.copy(alpha = 0.87f), fonts) }
             val stampLabel = stringResource(
                 if (onStampTap != null) R.string.postcard_back_stamp_change else R.string.postcard_back_stamp,
                 face.art.names[lang] ?: face.art.motif, face.variant + 1, face.count,
@@ -154,12 +161,6 @@ internal fun PostcardBack(
             ) {
                 Canvas(Modifier.fillMaxSize()) { drawStamp(art, face, palette, fonts) }
             }
-            val postWidth = 64f * u
-            val postHeight = postWidth * art.postmark.height / art.postmark.width
-            Canvas(
-                Modifier.absoluteOffset((10.2f * u).dp, (11.2f * u).dp).size(postWidth.dp, postHeight.dp)
-                    .testTag("card_back_postmark"),
-            ) { drawPostmark(art, face, accent.copy(alpha = 0.87f), fonts) }
             if (onPostmarkTap != null) {
                 val label = stringResource(R.string.postcard_back_postmark)
                 Box(

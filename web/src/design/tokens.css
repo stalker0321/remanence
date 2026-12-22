@@ -538,11 +538,11 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .card-back-stamp svg, .card-back-post svg { display: block; width: 100%; height: auto; pointer-events: none; }
 .card-back-post,
 .card-sides button.card-back-post {
-  position: absolute; left: 10.2cqw; width: 64cqw; top: 11.2cqw; z-index: 3;
+  position: absolute; left: 10.2cqw; width: 64cqw; top: 11.2cqw; z-index: 1;
   display: block; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
   min-width: 0; min-height: 0; mix-blend-mode: multiply; opacity: .87; pointer-events: none;
 }
-/* Only the round cancel is the button: the waves print over the stamp, which stays tappable. */
+/* Only the round cancel is the button. The postmark lies under the stamp (z-index 1 against its 2). */
 .card-sides button.card-back-post { width: 23.2cqw; height: 23.2cqw; border-radius: 50%; overflow: visible; pointer-events: auto; cursor: pointer; }
 .card-sides button.card-back-post svg { width: 64cqw; }
 .card-sides button.card-back-post:hover { background: transparent; }

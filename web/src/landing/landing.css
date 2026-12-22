@@ -216,7 +216,7 @@
 .lp .lp-frame,.lp .lp-frame::after { position:absolute; inset:4.65cqw; border:1px solid color-mix(in srgb,var(--cancel) 35%,transparent); pointer-events:none }
 .lp .lp-frame::after { content:""; inset:.72cqw; opacity:.5 }
 .lp .lp-stamp,.lp .lp-cancel,.lp .lp-etching { position:absolute; pointer-events:none }
-.lp .lp-stamp { width:24.5%; aspect-ratio:90/108; height:auto; top:9.45cqw; right:9.45%; filter:drop-shadow(0 .38cqw .48cqw #14203033) }
+.lp .lp-stamp { width:24.5%; aspect-ratio:90/108; height:auto; top:9.45cqw; right:9.45%; z-index:1; filter:drop-shadow(0 .38cqw .48cqw #14203033) }
 .lp .lp-cancel { width:64%; aspect-ratio:254/98; height:auto; left:10.2%; top:11.2cqw; opacity:.87; color:var(--cancel); mix-blend-mode:multiply }
 .lp .lp-etching { width:65%; left:17.5%; top:68cqw; height:auto; aspect-ratio:1.55 }
 .lp .lp-etching.lp-mark { width:70%; left:15%; top:62cqw; aspect-ratio:200/150 }

@@ -86,13 +86,14 @@ internal fun printPostcardBack(
         val px = form.px
         translate(form.plateLeft, form.plateTop) { drawPlate(art, face, palette, px * form.plateScale) }
         val right = form.right
-        val stampWidth = 24.5f * px
-        box(right - (9.45f + 24.5f) * px, 9.45f * px, stampWidth, stampWidth * art.frame.height / art.frame.width) {
-            drawStamp(art, face, palette, fonts)
-        }
+        // The postmark goes down first: the stamp lies over the ends of its waves.
         val postWidth = 64f * px
         box(right - 89.8f * px, 11.2f * px, postWidth, postWidth * art.postmark.height / art.postmark.width) {
             drawPostmark(art, face, accent.copy(alpha = 0.87f), fonts)
+        }
+        val stampWidth = 24.5f * px
+        box(right - (9.45f + 24.5f) * px, 9.45f * px, stampWidth, stampWidth * art.frame.height / art.frame.width) {
+            drawStamp(art, face, palette, fonts)
         }
         val lines = if (written) listOfNotNull(handle, face.place, face.date.takeIf { it.isNotEmpty() }) else emptyList()
         repeat(BACK_LINES) { index ->

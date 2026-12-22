@@ -139,7 +139,7 @@ fun ColumnScope.TicketClaimContent(
 @Composable
 fun HandleSetupContent(handle: String, onChange: (String) -> Unit, busy: Boolean, onContinue: () -> Unit,
                        serverError: String? = null) {
-    val valid = handle.isNotEmpty() && RegistrationFormValidator.handleError(handle) == null
+    val valid = HandleFieldValidator.isValid(handle)
     val invalid = handle.isNotEmpty() && !valid
     HoldFormScaffold(primary = {
         HoldButton(onClick = onContinue, enabled = !busy && valid,

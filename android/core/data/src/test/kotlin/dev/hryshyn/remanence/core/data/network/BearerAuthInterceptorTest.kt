@@ -53,11 +53,9 @@ class BearerAuthInterceptorTest {
     }
 
     @Test
-    fun neverTouchesRegisterLoginOrRefreshPaths() {
-        listOf("/v1/auth/register", "/v1/auth/login", "/v1/auth/refresh").forEach { path ->
-            get(path)
-            assertNull("no bearer on $path", lastAuthorization)
-        }
+    fun neverTouchesRefreshPath() {
+        get("/v1/auth/refresh")
+        assertNull("no bearer on /v1/auth/refresh", lastAuthorization)
     }
 
     @Test

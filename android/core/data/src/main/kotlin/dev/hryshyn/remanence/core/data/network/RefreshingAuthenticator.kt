@@ -865,8 +865,6 @@ class BearerAuthInterceptor internal constructor(
 
         /** Endpoints that must never carry (or need) the session bearer token. */
         val UNAUTHENTICATED_PATH_SUFFIXES = listOf(
-            "v1/auth/register",
-            "v1/auth/login",
             "v1/auth/refresh",
         )
     }

@@ -34,15 +34,8 @@
     <string name="hold_collage_content_description">коллаж открытки</string>
     <string name="hold_retry">попробовать снова</string>
     <string name="hold_find">найти</string>
-    <string name="hold_email">почта</string>
-    <string name="hold_password">пароль</string>
-    <string name="hold_signin">войти</string>
     <string name="hold_note">пара слов, если хотите</string>
     <string name="hold_no_handle">человека с таким ником нет. проверьте и попробуйте снова</string>
-    <string name="hold_signing_in">входим…</string>
-    <string name="hold_create_account">создать аккаунт</string>
-    <string name="hold_existing_account">у меня уже есть аккаунт</string>
-    <string name="hold_register_title">давайте знакомиться</string>
     <string name="hold_logout">выйти</string>
     <string name="hold_looking_up">ищем…</string>
     <string name="hold_choose_photos">выбрать фото</string>
@@ -53,7 +46,6 @@
     <string name="hold_inside">внутри</string>
     <string name="hold_photo_summary">%1$d фото</string>
     <string name="hold_for_handle">для %1$s</string>
-    <string name="hold_handle">ник</string>
     <string name="hold_capture_guide_instruction">все четыре края должны быть в рамке</string>
     <string name="hold_capture_shutter">сканировать</string>
     <string name="hold_capture_permission_needed">для снимка нужна камера</string>

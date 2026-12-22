@@ -135,7 +135,7 @@ internal fun AtomicRegistrationContent(view: AtomicView, handle: String, onHandl
                 }
             } else when (view.phase) {
                 AtomicPhase.HANDLE, AtomicPhase.HANDLE_CONFLICT -> {
-                    val valid = handle.isNotBlank() && RegistrationFormValidator.handleError(handle) == null
+                    val valid = handle.isNotBlank() && HandleFieldValidator.isValid(handle)
                     Column(verticalArrangement = Arrangement.spacedBy(HoldSpace.Related)) {
                         HoldInput(handle, onHandleChange, enabled = enabled, singleLine = true,
                             label = { Text(stringResource(R.string.mvp_handle_label)) },

@@ -1,18 +1,6 @@
 <resources>
-    <string name="auth_email_invalid">enter a valid email</string>
-    <string name="auth_password_short">at least %1$d characters</string>
-    <string name="auth_password_long">at most %1$d characters</string>
     <string name="auth_handle_rule">3–30 characters: a–z, 0–9, _ or .</string>
-    <string name="auth_account_created">account created</string>
-    <string name="auth_unexpected">something went wrong. try again</string>
     <string name="auth_network">check your connection and try again</string>
-    <string name="auth_invalid_response">something went wrong on our side. try again later</string>
-    <string name="auth_wrong_credentials">wrong email or password</string>
-    <string name="auth_sign_in_failed">couldn’t sign in. try again</string>
-    <string name="auth_account_unavailable">this email or username isn’t available</string>
-    <string name="auth_identity_rejected">couldn’t finish setting up the account. try again later</string>
-    <string name="auth_registration_failed">couldn’t create the account. try again</string>
-    <string name="auth_recovery_required">you’re signed in, but this phone can’t open your postcards yet. confirm with your passkey to restore access</string>
     <string name="auth_passkey_cancelled">the passkey step didn’t finish. if you didn’t close it yourself, check your password manager settings</string>
     <string name="auth_credential_missing">no matching passkey found. check the password manager and account you picked</string>
     <string name="auth_credential_not_configured">passkeys aren’t set up on this phone. check your password manager settings</string>

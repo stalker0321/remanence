@@ -34,15 +34,8 @@
     <string name="hold_collage_content_description">колаж листівки</string>
     <string name="hold_retry">спробувати знову</string>
     <string name="hold_find">знайти</string>
-    <string name="hold_email">пошта</string>
-    <string name="hold_password">пароль</string>
-    <string name="hold_signin">увійти</string>
     <string name="hold_note">кілька слів, якщо хочете</string>
     <string name="hold_no_handle">людини з таким ніком немає. перевірте й спробуйте знову</string>
-    <string name="hold_signing_in">входимо…</string>
-    <string name="hold_create_account">створити акаунт</string>
-    <string name="hold_existing_account">у мене вже є акаунт</string>
-    <string name="hold_register_title">давайте знайомитися</string>
     <string name="hold_logout">вийти</string>
     <string name="hold_looking_up">шукаємо…</string>
     <string name="hold_choose_photos">вибрати фото</string>
@@ -53,7 +46,6 @@
     <string name="hold_inside">всередині</string>
     <string name="hold_photo_summary">%1$d фото</string>
     <string name="hold_for_handle">для %1$s</string>
-    <string name="hold_handle">нік</string>
     <string name="hold_capture_guide_instruction">усі чотири краї мають бути в рамці</string>
     <string name="hold_capture_shutter">сканувати</string>
     <string name="hold_capture_permission_needed">для знімка потрібна камера</string>

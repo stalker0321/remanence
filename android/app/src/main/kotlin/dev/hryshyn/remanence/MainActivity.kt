@@ -14,7 +14,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import dev.hryshyn.remanence.ui.hold.HoldTheme
 import dev.hryshyn.remanence.ui.hold.HoldTextButton
 import dev.hryshyn.remanence.ui.motion.AstraEnterTransition
-import dev.hryshyn.remanence.ui.motion.AstraStepArrival
 import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
 import dev.hryshyn.remanence.ui.hold.HoldInformation
 import dev.hryshyn.remanence.ui.hold.HoldSpace
@@ -44,22 +43,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.hryshyn.remanence.session.AuthenticatedHomeChrome
 import dev.hryshyn.remanence.session.RootScreen
 import dev.hryshyn.remanence.session.RootViewModel
-import dev.hryshyn.remanence.ui.auth.LoginScreen
 import dev.hryshyn.remanence.ui.auth.TicketClaimContent
 import dev.hryshyn.remanence.ui.auth.AccessPage
 import dev.hryshyn.remanence.ui.auth.AccessHeading
 import dev.hryshyn.remanence.ui.auth.GoogleSignInButton
 import dev.hryshyn.remanence.ui.auth.AccessLanguageControl
-import dev.hryshyn.remanence.ui.auth.LoginSubmitState
-import dev.hryshyn.remanence.ui.auth.LoginViewModel
 import dev.hryshyn.remanence.ui.create.CreateScreen
 import dev.hryshyn.remanence.ui.create.CreateViewModel
 import dev.hryshyn.remanence.ui.scan.ScanScreen
 import dev.hryshyn.remanence.ui.scan.ScanTerminalState
 import dev.hryshyn.remanence.ui.scan.ScanViewModel
-import dev.hryshyn.remanence.ui.auth.RegistrationFormScreen
-import dev.hryshyn.remanence.ui.auth.RegistrationSubmitState
-import dev.hryshyn.remanence.ui.auth.RegistrationViewModel
 import dev.hryshyn.remanence.ui.home.BackendHealthUiState
 import dev.hryshyn.remanence.ui.home.AccountCapabilityState
 import dev.hryshyn.remanence.ui.home.HomeCapabilityViewModel
@@ -188,8 +181,6 @@ private fun RootSurface(
         if (!recoveryBusy) rootViewModel.onAppForegrounded()
         healthCheckEpoch++
     }
-    val loginViewModel: LoginViewModel = viewModel(factory = factory)
-    val registrationViewModel: RegistrationViewModel = viewModel(factory = factory)
     val historyViewModel: dev.hryshyn.remanence.ui.history.HistoryViewModel = viewModel(factory = factory)
     val sendAccessViewModel: dev.hryshyn.remanence.ui.settings.SendAccessViewModel = viewModel(factory = factory)
     val googleViewModel: dev.hryshyn.remanence.auth.GoogleAuthViewModel = viewModel(factory = factory)
@@ -215,20 +206,6 @@ private fun RootSurface(
         healthMonitor.recheck()
     }
 
-    // The root re-resolves after a terminal submit flow and on foreground.
-    val loginSubmit by loginViewModel.submitState.collectAsStateWithLifecycle()
-    LaunchedEffect(loginSubmit) {
-        if (loginSubmit is LoginSubmitState.LoggedIn ||
-            loginSubmit is LoginSubmitState.RecoveryRequired) {
-            rootViewModel.onSessionEstablished()
-        }
-    }
-    val registrationSubmit by registrationViewModel.submitState.collectAsStateWithLifecycle()
-    LaunchedEffect(registrationSubmit) {
-        if (registrationSubmit is RegistrationSubmitState.Completed) {
-            rootViewModel.onSessionEstablished()
-        }
-    }
     // T186 M7a: a committed first-send handle re-resolves the root, which
     // reloads Active WITH the handle and continues into Create via the gate.
     val setupViewModel: dev.hryshyn.remanence.pending.PendingHandleSetupViewModel =
@@ -247,14 +224,11 @@ private fun RootSurface(
     LaunchedEffect(authState) {
         capabilityViewModel.onAuthStateChanged(authState)
         setupViewModel.onAuthChanged()
-        if (authState == AuthUiState.SignedOut) registrationViewModel.onSignedOut()
         historyViewModel.bind((authState as? AuthUiState.Authenticated)?.userId)
     }
     val accountCapability by capabilityViewModel.capability.collectAsStateWithLifecycle()
 
     val homeIntent by rootViewModel.homeIntent.collectAsStateWithLifecycle()
-    var registering by rememberSaveable { mutableStateOf(false) }
-    var showLegacyAuth by rememberSaveable { mutableStateOf(!BuildConfig.REMANENCE_GOOGLE_SIGN_IN_ENABLED) }
     var logoutRequested by remember { mutableStateOf(false) }
     var atomicExitRequested by remember { mutableStateOf(false) }
     var atomicExistingAccount by rememberSaveable { mutableStateOf(false) }
@@ -275,12 +249,7 @@ private fun RootSurface(
         // Consume Back while a provider request owns this surface; otherwise
         // the activity may finish and silently cancel its composition scope.
         if (!recoveryBusy && googleState != dev.hryshyn.remanence.auth.GoogleAuthState.Working) {
-            if (showLegacyAuth && BuildConfig.REMANENCE_GOOGLE_SIGN_IN_ENABLED) showLegacyAuth = false
-            else {
-                registering = false
-                showLegacyAuth = !BuildConfig.REMANENCE_GOOGLE_SIGN_IN_ENABLED
-                rootViewModel.cancelHomeIntent()
-            }
+            rootViewModel.cancelHomeIntent()
         }
     }
 
@@ -330,15 +299,8 @@ private fun RootSurface(
             } else {
                 val googleWorking = googleState == dev.hryshyn.remanence.auth.GoogleAuthState.Working
                 val failed = googleState as? dev.hryshyn.remanence.auth.GoogleAuthState.Failed
-                // Keep RecoveryActions at the same composition site while its
-                // dialog is working; moving branches would cancel the operation.
-                val legacyVisible = showLegacyAuth && !googleViewModel.hasTicket && !googleWorking &&
-                    authState != AuthUiState.RecoveryRequired
                 AccessPage(
-                    onBack = if (authState == AuthUiState.SignedOut) ({
-                        if (showLegacyAuth && BuildConfig.REMANENCE_GOOGLE_SIGN_IN_ENABLED) showLegacyAuth = false
-                        else { registering = false; rootViewModel.cancelHomeIntent() }
-                    }) else if (authState == AuthUiState.RequiresConnectivity) ({ logoutRequested = true }) else null,
+                    onBack = if (authState == AuthUiState.SignedOut) ({ rootViewModel.cancelHomeIntent() }) else if (authState == AuthUiState.RequiresConnectivity) ({ logoutRequested = true }) else null,
                     backEnabled = !recoveryBusy && !googleWorking,
                     footer = { AccessLanguageControl(current = appLocale, onSelect = onLocaleSelected) },
                 ) {
@@ -356,50 +318,6 @@ private fun RootSurface(
                                 )
                             }
                         }
-                    } else if (legacyVisible) {
-                        AccessHeading(stringResource(if (registering) R.string.hold_register_title else R.string.hold_auth_title))
-                        if (authState == AuthUiState.RequiresConnectivity) {
-                            HoldInformation(stringResource(R.string.access_connection_detail))
-                            HoldTextButton(onClick = rootViewModel::onAppForegrounded) { Text(stringResource(R.string.mvp_retry_connection)) }
-                        }
-                        Spacer(Modifier.height(HoldSpace.Gutter))
-                        if (recoveryBusy) {
-                            Spacer(Modifier.weight(1f))
-                        } else {
-                            // Shared legacy host for BOTH substates: the step
-                            // wrapper below (keyed by registering) owns the
-                            // login<->register swap. Gating this branch on
-                            // registering would drop the normal login form
-                            // and its toggle entirely.
-                            val regForm by registrationViewModel.form.collectAsStateWithLifecycle()
-                            val regSubmit by registrationViewModel.submitState.collectAsStateWithLifecycle()
-                            val loginForm by loginViewModel.form.collectAsStateWithLifecycle()
-                            val loginSubmit by loginViewModel.submitState.collectAsStateWithLifecycle()
-                            AstraStepArrival(motion = authMotion, stepKey = registering,
-                                modifier = Modifier.weight(1f).fillMaxWidth()) {
-                                if (registering) {
-                                    RegistrationFormScreen(regForm, regSubmit, registrationViewModel::onFieldChange, registrationViewModel::submit,
-                                        modifier = Modifier.fillMaxSize())
-                                } else {
-                                    LoginScreen(loginForm, loginSubmit, loginViewModel::onEmailChange, loginViewModel::onPasswordChange, loginViewModel::submit,
-                                        modifier = Modifier.fillMaxSize())
-                                }
-                            }
-                            if (registering) {
-                                HoldTextButton(onClick = { registering = false }, enabled = regSubmit !is RegistrationSubmitState.Submitting,
-                                    modifier = Modifier.testTag("auth_toggle_login")) {
-                                    Text(stringResource(R.string.hold_existing_account))
-                                }
-                            } else {
-                                HoldTextButton(onClick = { registering = true }, enabled = loginSubmit !is LoginSubmitState.Submitting,
-                                    modifier = Modifier.testTag("auth_toggle_register")) {
-                                    Text(stringResource(R.string.hold_create_account))
-                                }
-                            }
-                        }
-                        if (!BuildConfig.REMANENCE_GOOGLE_SIGN_IN_ENABLED) dev.hryshyn.remanence.recovery.RecoveryActions(
-                            container, hasIdentity = false, recoveryRequired = false,
-                            onRecovered = rootViewModel::onSessionEstablished, onBusyChange = { recoveryBusy = it })
                     } else {
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = HoldSpace.Gutter),
                             verticalArrangement = Arrangement.spacedBy(HoldSpace.Section)) {
@@ -422,9 +340,6 @@ private fun RootSurface(
                                 onBusyChange = { recoveryBusy = it })
                             if (authState == AuthUiState.RecoveryRequired || authState == AuthUiState.RequiresConnectivity) HoldTextButton(enabled = !recoveryBusy, onClick = { logoutRequested = true }) {
                                 Text(stringResource(R.string.hold_logout), color = dev.hryshyn.remanence.ui.hold.HoldColors.Destructive)
-                            }
-                            if (BuildConfig.REMANENCE_GOOGLE_SIGN_IN_ENABLED && authState == AuthUiState.SignedOut && !googleWorking) {
-                                HoldTextButton(enabled = !recoveryBusy, onClick = { showLegacyAuth = true }) { Text(stringResource(R.string.mvp_other_sign_in)) }
                             }
                         }
                     }

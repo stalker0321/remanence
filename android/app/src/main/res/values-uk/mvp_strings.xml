@@ -1,5 +1,4 @@
 <resources>
-    <string name="mvp_other_sign_in">інші способи входу</string>
     <string name="mvp_settings">налаштування</string>
     <string name="mvp_handle_permanent">нік не можна змінити</string>
     <string name="mvp_recovery_ready">доступ збережено й перевірено</string>

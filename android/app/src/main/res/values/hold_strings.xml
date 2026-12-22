@@ -34,15 +34,8 @@
     <string name="hold_collage_content_description">postcard collage</string>
     <string name="hold_retry">try again</string>
     <string name="hold_find">find</string>
-    <string name="hold_email">email</string>
-    <string name="hold_password">password</string>
-    <string name="hold_signin">sign in</string>
     <string name="hold_note">a few words, if you like</string>
     <string name="hold_no_handle">couldn’t find this username. check it and try again</string>
-    <string name="hold_signing_in">signing in…</string>
-    <string name="hold_create_account">create an account</string>
-    <string name="hold_existing_account">i already have an account</string>
-    <string name="hold_register_title">make yourself at home</string>
     <string name="hold_logout">sign out</string>
     <string name="hold_looking_up">looking…</string>
     <string name="hold_choose_photos">choose photos</string>
@@ -53,7 +46,6 @@
     <string name="hold_inside">inside</string>
     <string name="hold_photo_summary">%1$d photos</string>
     <string name="hold_for_handle">for %1$s</string>
-    <string name="hold_handle">username</string>
     <string name="hold_capture_guide_instruction">keep all four edges inside the frame</string>
     <string name="hold_capture_shutter">scan</string>
     <string name="hold_capture_permission_needed">the camera is needed to take the photo</string>

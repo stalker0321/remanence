@@ -42,7 +42,6 @@ class CredentialFailureTest {
     @Test fun presentationDoesNotReuseServerOrSavedAccountCopyForProviderAndMissingPrf() {
         for (failure in CredentialFailure.entries) {
             assertEquals(failure.message, atomicRegistrationErrorMessage(failure.reason))
-            assertNotEquals(R.string.auth_invalid_response, failure.message)
             if (failure != CredentialFailure.CANCELLED) assertNotEquals(R.string.auth_passkey_cancelled, failure.message)
         }
         assertEquals(R.string.atomic_registration_prf_unavailable, atomicRegistrationErrorMessage("PRF_UNAVAILABLE"))

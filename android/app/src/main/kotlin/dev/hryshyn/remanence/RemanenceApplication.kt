@@ -30,10 +30,7 @@ import dev.hryshyn.remanence.core.data.network.CapsuleDraftRepository
 import dev.hryshyn.remanence.core.data.network.CapsuleFinalizeRepository
 import dev.hryshyn.remanence.core.data.network.IncomingMaterialAckDrain
 import dev.hryshyn.remanence.core.data.network.RecipientBlobDownloadRepository
-import dev.hryshyn.remanence.core.data.network.RegisterRequestDto
-import dev.hryshyn.remanence.core.data.network.RegisterResponseDto
 import dev.hryshyn.remanence.core.data.network.AuthRepository
-import dev.hryshyn.remanence.core.data.network.AuthResult
 import dev.hryshyn.remanence.core.data.network.HealthRepository
 import dev.hryshyn.remanence.core.data.network.RegistrationUserDto
 import dev.hryshyn.remanence.core.model.UserId
@@ -2080,10 +2077,6 @@ class AppContainer private constructor(
                 generatorCreateBridge(owner).onLogout(owner)
             },
             invalidateSessionLease = { apiStack.sessionRefreshCoordinator.invalidate() },
-            // Post-logout flow boundary: an unrelated later signup mints
-            // independent keys. Staged candidates are retained for
-            // lost-ACK login binding.
-            onLogoutCompleted = { runCatching { registrationUseCase.startNewFlow() } },
         )
     }
 
@@ -2128,46 +2121,6 @@ class AppContainer private constructor(
                 snapshot.refreshToken,
             )
         }
-    }
-
-    val loginUseCase: dev.hryshyn.remanence.auth.LoginUseCase by lazy {
-        dev.hryshyn.remanence.auth.LoginUseCase(
-            identity = { activeKeyBundleId ->
-                ownerIdentityStores.hasIdentityFor(activeKeyBundleId)
-            },
-            ownerStores = ownerIdentityStores,
-            authApi = { request -> bareAuthRepository.login(request) },
-            accounts = object : dev.hryshyn.remanence.auth.CurrentAccountPort {
-                override suspend fun recordCurrentAccount(
-                    user: dev.hryshyn.remanence.core.data.network.RegistrationUserDto,
-                    activeKeyBundleId: String,
-                ) {
-                    currentAccountStore.record(user.userId, user.handle, activeKeyBundleId)
-                }
-            },
-            sessionReplacement = sessionReplacement,
-            // T186 M7c: fenced session-id sink for R11 intents.
-            sessionIds = sessionIdHolder,
-        )
-    }
-
-    val registrationUseCase: dev.hryshyn.remanence.auth.RegistrationUseCase by lazy {
-        dev.hryshyn.remanence.auth.RegistrationUseCase(
-            identity = registrationIdentityAdapter,
-            authApi = object : dev.hryshyn.remanence.auth.RegistrationAuthApiPort {
-                override suspend fun register(request: RegisterRequestDto): AuthResult<RegisterResponseDto> =
-                    bareAuthRepository.register(request)
-            },
-            accounts = object : dev.hryshyn.remanence.auth.CurrentAccountPort {
-                override suspend fun recordCurrentAccount(
-                    user: dev.hryshyn.remanence.core.data.network.RegistrationUserDto,
-                    activeKeyBundleId: String,
-                ) {
-                    currentAccountStore.record(user.userId, user.handle, activeKeyBundleId)
-                }
-            },
-            sessionReplacement = sessionReplacement,
-        )
     }
 
     /**

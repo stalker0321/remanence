@@ -14,8 +14,6 @@ import dev.hryshyn.remanence.ui.create.RecipientPickerViewModel
 import dev.hryshyn.remanence.ui.scan.ScanViewModel
 import dev.hryshyn.remanence.ui.scan.plus
 import dev.hryshyn.remanence.ui.home.HomeCapabilityViewModel
-import dev.hryshyn.remanence.ui.auth.LoginViewModel
-import dev.hryshyn.remanence.ui.auth.RegistrationViewModel
 import dev.hryshyn.remanence.sync.CapsuleUploadWorker
 
 /**
@@ -79,10 +77,8 @@ class RemanenceViewModelFactory(
             // T186 M14a: re-arm the receiver-owned feed sync likewise.
             rearmPendingFeedSync = { container.rearmPendingFeedSync() },
         ) as T
-        LoginViewModel::class.java -> LoginViewModel(container.loginUseCase) as T
         dev.hryshyn.remanence.auth.GoogleAuthViewModel::class.java -> dev.hryshyn.remanence.auth.GoogleAuthViewModel(container) as T
         dev.hryshyn.remanence.auth.AtomicRegistrationViewModel::class.java -> dev.hryshyn.remanence.auth.AtomicRegistrationViewModel(container) as T
-        RegistrationViewModel::class.java -> RegistrationViewModel(container.registrationUseCase) as T
         dev.hryshyn.remanence.ui.settings.SendAccessViewModel::class.java ->
             dev.hryshyn.remanence.ui.settings.SendAccessViewModel(
                 port = container.apiStack.sendAccessRepository,

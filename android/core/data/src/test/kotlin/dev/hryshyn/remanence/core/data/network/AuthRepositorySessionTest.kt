@@ -31,48 +31,35 @@ class AuthRepositorySessionTest {
             .body(body)
             .build()
 
+    /** The shared session shape returned by Google, atomic registration and passkey recovery. */
     @Test
-    fun loginPostsEmailAndPasswordAndDecodesBundleMetadata() = runTest {
-        withServer { server ->
-            server.enqueue(
-                jsonResponse(
-                    """
-                    {
-                      "user": {
-                        "user_id": "0198f0a0-0000-7000-8000-00000000us01",
-                        "email": "private@example.com",
-                        "handle": "mykola",
-                        "created_at": "2026-08-23T03:00:00Z"
-                      },
-                      "active_key_bundle": {
-                        "key_bundle_id": "0198f0a0-0000-7000-8000-00000000ba01",
-                        "suite": "HPKE_X25519_HKDF_SHA256_AES256GCM__ED25519",
-                        "protocol_version": 1,
-                        "status": "ACTIVE"
-                      },
-                      "session_id": "0198f0a0-0000-7000-8000-00000000se01",
-                      "access_token": "pm_at_abc",
-                      "access_expires_at": "2026-08-23T03:15:00Z",
-                      "refresh_token": "pm_rt_def",
-                      "refresh_expires_at": "2026-09-22T03:00:00Z"
-                    }
-                    """.trimIndent(),
-                ),
-            )
-            val result = repository(server).login(LoginRequestDto("private@example.com", "secret-password"))
-
-            val success = assertIs<AuthResult.Success<LoginResponseDto>>(result)
-            assertEquals(200, success.httpStatus)
-            assertEquals("mykola", success.value.user.handle)
-            assertEquals("ACTIVE", success.value.activeKeyBundle.status)
-            assertEquals("0198f0a0-0000-7000-8000-00000000se01", success.value.sessionId)
-
-            val recorded = server.takeRequest()
-            assertEquals("/v1/auth/login", recorded.url.encodedPath)
-            val sentBody = Json.parseToJsonElement(recorded.body!!.utf8()).jsonObject
-            assertEquals("private@example.com", (sentBody["email"] as kotlinx.serialization.json.JsonPrimitive).content)
-            assertTruePasswordPresent(sentBody)
-        }
+    fun sessionResponseDecodesBundleMetadata() {
+        val dto = NetworkJson.decodeFromString<LoginResponseDto>(
+            """
+            {
+              "user": {
+                "user_id": "0198f0a0-0000-7000-8000-00000000us01",
+                "email": "private@example.com",
+                "handle": "mykola",
+                "created_at": "2026-08-23T03:00:00Z"
+              },
+              "active_key_bundle": {
+                "key_bundle_id": "0198f0a0-0000-7000-8000-00000000ba01",
+                "suite": "HPKE_X25519_HKDF_SHA256_AES256GCM__ED25519",
+                "protocol_version": 1,
+                "status": "ACTIVE"
+              },
+              "session_id": "0198f0a0-0000-7000-8000-00000000se01",
+              "access_token": "pm_at_abc",
+              "access_expires_at": "2026-08-23T03:15:00Z",
+              "refresh_token": "pm_rt_def",
+              "refresh_expires_at": "2026-09-22T03:00:00Z"
+            }
+            """.trimIndent(),
+        )
+        assertEquals("mykola", dto.user.handle)
+        assertEquals("ACTIVE", dto.activeKeyBundle.status)
+        assertEquals("0198f0a0-0000-7000-8000-00000000se01", dto.sessionId)
     }
 
     @Test
@@ -138,11 +125,5 @@ class AuthRepositorySessionTest {
             assertEquals(AuthFailure.HTTP, failure.reason)
             assertEquals(401, failure.httpStatus)
         }
-    }
-
-    private fun assertTruePasswordPresent(sentBody: kotlinx.serialization.json.JsonObject) {
-        val password = sentBody["password"] as? kotlinx.serialization.json.JsonPrimitive
-        checkNotNull(password) { "password field missing" }
-        check(password.content.isNotEmpty()) { "password must not be empty" }
     }
 }

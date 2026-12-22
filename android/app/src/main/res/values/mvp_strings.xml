@@ -1,5 +1,4 @@
 <resources>
-    <string name="mvp_other_sign_in">other ways to sign in</string>
     <string name="mvp_settings">settings</string>
     <string name="mvp_handle_permanent">your username can’t be changed</string>
     <string name="mvp_recovery_ready">access is saved and checked</string>

@@ -61,7 +61,6 @@ class AtomicProviderCopyTest {
             } else rule.onNodeWithText("synthetic_handle").assertExists()
             val text = context.getString(id)
             assertFalse(Regex("PROVIDER_|PRF|50152|UNREGISTERED|dev\\.hryshyn|pm_at_|rgs_|unknown private").containsMatchIn(text))
-            assertNotEquals(context.getString(R.string.auth_invalid_response), text)
         }
         assertNotEquals(context.getString(R.string.recovery_prf_missing), context.getString(R.string.atomic_registration_prf_unavailable))
         assertEquals(0, actions) // Displaying a failure cannot invoke retry, alternate provider or account changes.

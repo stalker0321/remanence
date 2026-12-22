@@ -10,8 +10,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -344,56 +345,31 @@ class LocaleMainActivityRecreationTest {
      */
     @Test
     @Config(sdk = [28])
-    fun legacyHostTogglesBothDirectionsWithoutLosingSiblingsSdk28() {
-        legacyHostTogglesBothDirectionsWithoutLosingSiblings()
+    fun signedOutAuthEntryRendersWithoutPasswordFormSdk28() {
+        signedOutAuthEntryRendersWithoutPasswordForm()
     }
 
     @Test
-    fun legacyHostTogglesBothDirectionsWithoutLosingSiblingsSdk35() {
-        legacyHostTogglesBothDirectionsWithoutLosingSiblings()
+    fun signedOutAuthEntryRendersWithoutPasswordFormSdk35() {
+        signedOutAuthEntryRendersWithoutPasswordForm()
     }
 
     /**
-     * Regression for the swallowed outer else: the shared legacy host
-     * starts at registering=false with the LOGIN form reachable (never
-     * an empty branch), toggles to the register form and back, with the
-     * footer reachable throughout. Reached through the real public-home
-     * entry, so the full host chain (intent -> auth content -> branch)
-     * is exercised. Draft stability inside one substate is covered by
-     * HandleSetupErrorStabilityTest with a captured onChange.
+     * Regression for the swallowed outer else: the public-home entry
+     * reaches a non-empty auth surface (heading + footer). Password sign-in
+     * and registration are gone, so no email/password form or toggle may
+     * appear on any build flavour.
      */
-    private fun legacyHostTogglesBothDirectionsWithoutLosingSiblings() {
+    private fun signedOutAuthEntryRendersWithoutPasswordForm() {
         awaitSignedOutHome()
         // Public-home entry moves to the auth content.
         composeRule.onNodeWithTag("scan_action").performClick()
         composeRule.waitForIdle()
-        // Legacy branch directly, or via the other-sign-in entry when
-        // the Google column shows first (build-flag dependent). Entry
-        // text comes from the same R.string value production renders.
-        val otherSignIn = composeRule.activity.getString(R.string.mvp_other_sign_in)
-        if (composeRule.onAllNodesWithText(otherSignIn).fetchSemanticsNodes().isNotEmpty()) {
-            composeRule.onNodeWithText(otherSignIn).performClick()
-            composeRule.waitForIdle()
+        composeRule.onNodeWithText(composeRule.activity.getString(R.string.hold_auth_title)).assertIsDisplayed()
+        composeRule.onNodeWithTag("access_language").assertIsDisplayed()
+        for (tag in listOf("login_email_field", "reg_email_field", "auth_toggle_register", "auth_toggle_login")) {
+            composeRule.onAllNodesWithTag(tag).assertCountEquals(0)
         }
-        // From registering=false: LOGIN form + its toggle + footer.
-        composeRule.onNodeWithTag("login_email_field").assertIsDisplayed()
-        composeRule.onNodeWithTag("auth_toggle_register").assertIsDisplayed()
-        composeRule.onNodeWithTag("access_language").assertIsDisplayed()
-        // Toggle to registering: register form + back toggle + footer.
-        // Draft stability inside one substate is covered by
-        // HandleSetupErrorStabilityTest with a captured onChange.
-        composeRule.onNodeWithTag("auth_toggle_register").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag("reg_email_field").assertIsDisplayed()
-        composeRule.onNodeWithTag("auth_toggle_login").assertIsDisplayed()
-        composeRule.onNodeWithTag("access_language").assertIsDisplayed()
-        // Toggle back: login form reachable again (fresh instance by the
-        // keyed-swap design, which disposes synchronously by contract).
-        composeRule.onNodeWithTag("auth_toggle_login").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag("login_email_field").assertIsDisplayed()
-        composeRule.onNodeWithTag("auth_toggle_register").assertIsDisplayed()
-        composeRule.onNodeWithTag("access_language").assertIsDisplayed()
     }
 
     private fun unrelatedManualRecreateStillRestartsAndPreserves() {

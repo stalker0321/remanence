@@ -21,7 +21,7 @@ import okio.ForwardingSource
 import okio.buffer
 
 /**
- * T020: register/login response-body consumption and the logout response
+ * T020: refresh response-body consumption and the logout response
  * close must not run on the thread that called the repository.
  *
  * Each test invokes the repository from a named single-thread caller,
@@ -33,49 +33,8 @@ import okio.buffer
  */
 class AuthRepositoryResponseThreadTest {
 
-    private val registerRequest = RegisterRequestDto(
-        email = "private@example.com",
-        password = "correct horse battery staple",
-        handle = "@Mykola",
-        keyBundle = RegisterKeyBundleDto(
-            keyBundleId = "0198f0a0-0000-7000-8000-00000000ba01",
-            suite = "HPKE_X25519_HKDF_SHA256_AES256GCM__ED25519",
-            protocolVersion = 1,
-            encryptionPublicKeyset = "CIabc123",
-            signingPublicKeyset = "CJxyz789",
-        ),
-    )
-
-    private val registerResponseJson = """
+    private val refreshResponseJson = """
         {
-          "user": {
-            "user_id": "0198f0a0-0000-7000-8000-00000000us01",
-            "email": "private@example.com",
-            "handle": "mykola",
-            "created_at": "2026-08-23T03:00:00Z"
-          },
-          "active_key_bundle_id": "0198f0a0-0000-7000-8000-00000000ba01",
-          "access_token": "pm_at_abc",
-          "access_expires_at": "2026-08-23T03:15:00Z",
-          "refresh_token": "pm_rt_def",
-          "refresh_expires_at": "2026-09-22T03:00:00Z"
-        }
-    """.trimIndent()
-
-    private val loginResponseJson = """
-        {
-          "user": {
-            "user_id": "0198f0a0-0000-7000-8000-00000000us01",
-            "email": "private@example.com",
-            "handle": "mykola",
-            "created_at": "2026-08-23T03:00:00Z"
-          },
-          "active_key_bundle": {
-            "key_bundle_id": "0198f0a0-0000-7000-8000-00000000ba01",
-            "suite": "HPKE_X25519_HKDF_SHA256_AES256GCM__ED25519",
-            "protocol_version": 1,
-            "status": "ACTIVE"
-          },
           "session_id": "0198f0a0-0000-7000-8000-00000000se01",
           "access_token": "pm_at_abc",
           "access_expires_at": "2026-08-23T03:15:00Z",
@@ -85,42 +44,21 @@ class AuthRepositoryResponseThreadTest {
     """.trimIndent()
 
     @Test
-    fun registerSuccessfulBodyReadRunsOffCallerThread() = runBlocking {
+    fun refreshSuccessfulBodyReadRunsOffCallerThread() = runBlocking {
         withServer { server ->
-            server.enqueue(jsonResponse(201, registerResponseJson))
+            server.enqueue(jsonResponse(200, refreshResponseJson))
             val callerThread = AtomicReference<Thread?>()
             val bodyReadThread = AtomicReference<Thread?>()
 
-            val result = onNamedCaller("auth-register-caller", callerThread) {
-                repository(server, bodyReadThread, AtomicReference()).register(registerRequest)
-            }
-
-            assertIs<AuthResult.Success<RegisterResponseDto>>(result)
-            val caller = assertNotNull(callerThread.get())
-            assertTrue(
-                caller.name.startsWith("auth-register-caller"),
-                "caller ran on unexpected thread: ${caller.name}",
-            )
-            assertNotEquals(caller, assertNotNull(bodyReadThread.get()))
-        }
-    }
-
-    @Test
-    fun loginSuccessfulBodyReadRunsOffCallerThread() = runBlocking {
-        withServer { server ->
-            server.enqueue(jsonResponse(200, loginResponseJson))
-            val callerThread = AtomicReference<Thread?>()
-            val bodyReadThread = AtomicReference<Thread?>()
-
-            val result = onNamedCaller("auth-login-caller", callerThread) {
+            val result = onNamedCaller("auth-refresh-caller", callerThread) {
                 repository(server, bodyReadThread, AtomicReference())
-                    .login(LoginRequestDto("private@example.com", "secret-password"))
+                    .refresh(RefreshRequestDto("pm_rt_live"))
             }
 
-            assertIs<AuthResult.Success<LoginResponseDto>>(result)
+            assertIs<AuthResult.Success<RefreshResponseDto>>(result)
             val caller = assertNotNull(callerThread.get())
             assertTrue(
-                caller.name.startsWith("auth-login-caller"),
+                caller.name.startsWith("auth-refresh-caller"),
                 "caller ran on unexpected thread: ${caller.name}",
             )
             assertNotEquals(caller, assertNotNull(bodyReadThread.get()))

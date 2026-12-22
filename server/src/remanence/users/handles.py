@@ -11,7 +11,7 @@ INVALID = "invalid handle"
 # collide: a handle has at least three characters.
 RESERVED = frozenset("""
     about account accounts admin administrator android api app apps artwork assets auth
-    blob blobs blog boot.js capsule capsules contact create download email favicon.svg
+    blob blobs blog boot.js capsule capsules claim contact create download email favicon.svg
     fonts gift gifts help history home icons inbox index.html ios legal login logout mail
     manifest.webmanifest music news null official open opencv photo photos postcard
     postcards press pricing privacy profile recovery register remanence review root scan

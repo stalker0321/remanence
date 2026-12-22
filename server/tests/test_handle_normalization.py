@@ -82,7 +82,7 @@ def test_app_paths_are_reserved_handles() -> None:
     from remanence.users.handles import RESERVED, HandleReserved, ensure_claimable
 
     # Every one-segment page of remanence.to that a handle could spell.
-    for word in ("scan", "create", "account", "settings", "history", "gift", "review", "legal"):
+    for word in ("scan", "create", "account", "settings", "history", "gift", "review", "legal", "claim"):
         assert normalize_handle(word) == word and word in RESERVED
         with pytest.raises(HandleReserved):
             ensure_claimable(word)

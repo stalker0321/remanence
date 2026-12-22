@@ -122,6 +122,7 @@ class RemanenceViewModelFactory(
             // New capsules carry a frozen-matcher (S3) FRONT fingerprint.
             frontProcessor = dev.hryshyn.remanence.create.FrozenMatcherS3StillProcessor(
                 role = dev.hryshyn.remanence.create.FrozenMatcherS3StillProcessor.Role.SENDER,
+                modelBytes = { dev.hryshyn.remanence.create.FrozenMatcherS3Assets.model(container.appContext) },
             ),
             alreadySentFront = { owner, recipient, front ->
                 dev.hryshyn.remanence.create.SentPostcardGuard.alreadySent(

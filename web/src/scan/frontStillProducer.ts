@@ -427,8 +427,9 @@ type FrozenMatcherRole = 'sender' | 'recipient'
 
 /**
  * Frozen postcard matcher fingerprint over an owned working frame: the sender
- * describes the GrabCut-cropped card; the recipient query describes the card
- * the ONNX localizer finds inside the centred 2:3 frame.
+ * describes the card the ONNX localizer finds in the whole photo and refuses a
+ * photo without one (the table must never be described instead); the recipient
+ * query describes the card it finds inside the centred 2:3 frame.
  */
 async function extractFrozenMatcher(
   frame: OwnedRgbaFrame,
@@ -437,10 +438,10 @@ async function extractFrozenMatcher(
   signal?: AbortSignal,
 ): Promise<LocalizedFingerprint> {
   let matcher: FrozenMatcherAssets
-  let localizer: Localizer | null = null
+  let localizer: Localizer
   try {
     matcher = await loadFrozenMatcher(signal)
-    if (role === 'recipient') localizer = await matcher.localizer()
+    localizer = await matcher.localizer()
   } catch {
     if (signal?.aborted) throw refuse('cancelled')
     throw refuse('unavailable')
@@ -453,7 +454,9 @@ async function extractFrozenMatcher(
   let features: S3.Features
   try {
     if (role === 'sender') {
-      features = S3.senderFeatures(cv, bgr)
+      const card = S3.senderFeatures(cv, bgr, localizer.mask(bgr))
+      if (!card) throw refuse('crop')
+      features = card
       if (S3.featureCount(features) < 12) throw refuse('features')
       fingerprint = toS3Fingerprint(features)
     } else {
@@ -462,7 +465,7 @@ async function extractFrozenMatcher(
       const framed = view.clone()
       view.delete()
       try {
-        const recipient = S3.recipientFeatures(cv, framed, localizer!.mask(framed))
+        const recipient = S3.recipientFeatures(cv, framed, localizer.mask(framed))
         features = recipient.features
         if (S3.featureCount(features) < 1) throw refuse('features')
         fingerprint = toS3Fingerprint(features, {

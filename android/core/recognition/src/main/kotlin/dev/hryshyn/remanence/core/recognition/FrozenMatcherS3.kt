@@ -19,6 +19,7 @@ import org.opencv.core.MatOfPoint
 import org.opencv.core.MatOfPoint2f
 import org.opencv.core.Point
 import org.opencv.core.Rect
+import org.opencv.core.Scalar
 import org.opencv.core.Size
 import org.opencv.features2d.BFMatcher
 import org.opencv.features2d.SIFT
@@ -29,8 +30,9 @@ import org.opencv.imgproc.Imgproc
  * `vision.py`, `engine.py`, `frame_first_v2/run.py`, `mask_geometry_v2`
  * adapter, `frame_first_safety_v2` strict_combined).
  *
- * Sender side: decode -> GrabCut auto-crop (or the full image) -> 6x6 grid
- * SIFT. Recipient side: decode -> centred 2:3 frame -> ONNX visible mask ->
+ * Sender side: decode -> ONNX visible mask over the whole photo -> rectified,
+ * inset card -> 6x6 grid SIFT; no confident card means no fingerprint
+ * ([senderFeatures]; the reference's GrabCut crop is [autoCrop]). Recipient side: decode -> centred 2:3 frame -> ONNX visible mask ->
  * foreground ROI -> grid SIFT with keypoint centres inside the mask. Matching:
  * soft-assigned TF-IDF over a frozen 1024-word vocabulary, top-8 shortlist,
  * ratio-tested unique matches, MAGSAC homography, projected-bbox checks, the
@@ -189,7 +191,11 @@ object FrozenMatcherS3 {
 
     // ------------------------------------------------------------------ sender crop
 
-    /** `vision.auto_crop`: GrabCut silhouette -> rectified crop, else the full image. */
+    /**
+     * `vision.auto_crop`: GrabCut silhouette -> rectified crop, else the full
+     * image. Benchmark reference only: on a textured table the full image
+     * describes the table, so product captures go through [senderFeatures].
+     */
     fun autoCrop(bgr: Mat): Mat {
         val corners = grabCutQuad(bgr) ?: return bgr.clone()
         val (tl, tr, br, bl) = corners
@@ -293,6 +299,96 @@ object FrozenMatcherS3 {
         val byAngle = points.sortedBy { atan2(it.y - cy, it.x - cx) }
         val start = byAngle.indices.minBy { byAngle[it].x + byAngle[it].y }
         return List(4) { byAngle[(start + it) % 4] }
+    }
+
+    // ------------------------------------------------------------------ sender card
+
+    /** Border trimmed off every side of a sender card, over its short edge: mask bleed never reaches the features. */
+    const val SENDER_INSET = 0.025
+    private const val SENDER_MIN_AREA = 0.06
+    private const val SENDER_MIN_FILL = 0.75
+
+    /** Longest over shortest side, and one side over the opposite one: past these the outline is not a card. */
+    private const val SENDER_MAX_ASPECT = 3.0
+    private const val SENDER_MAX_SKEW = 1.6
+    private const val SENDER_MIN_SIDE = 40.0
+
+    /**
+     * The card a capsule is made for: the localizer's region in the whole
+     * photo ([mask], 1 = card), rectified to the card's own rectangle like the
+     * frozen `auto_crop`, minus [SENDER_INSET] on every side, with keypoint
+     * centres kept inside the eroded region. Null when the mask shows no
+     * confident card: the table around it must never be described instead.
+     */
+    fun senderFeatures(bgr: Mat, mask: ByteArray?): Features? {
+        if (mask == null) return null
+        val width = bgr.cols()
+        val height = bgr.rows()
+        val (region, area) = mainRegion(mask, width, height) ?: return null
+        val quad = MaskQuad.fromMask(region, width, height) ?: return null
+        if (!isSenderCard(quad, area, width, height)) return null
+        val (tl, tr, br, bl) = quad
+        val cardW = max(dist(tr, tl), dist(br, bl)).toInt()
+        val cardH = max(dist(bl, tl), dist(br, tr)).toInt()
+        val inset = max(1, kotlin.math.ceil(SENDER_INSET * min(cardW, cardH)).toInt())
+        val size = Size(cardW - 2.0 * inset, cardH - 2.0 * inset)
+        val near = -inset.toDouble()
+        val farX = cardW - 1.0 - inset
+        val farY = cardH - 1.0 - inset
+        val src = MatOfPoint2f(*quad.toTypedArray())
+        val dst = MatOfPoint2f(Point(near, near), Point(farX, near), Point(farX, farY), Point(near, farY))
+        val regionMat = Mat(height, width, CvType.CV_8UC1).apply { put(0, 0, region) }
+        val kernel = Mat.ones(2 * inset + 1, 2 * inset + 1, CvType.CV_8U)
+        val crop = Mat()
+        val cropMask = Mat()
+        var transform: Mat? = null
+        try {
+            // Outside the photo counts as table.
+            Imgproc.erode(regionMat, regionMat, kernel, Point(-1.0, -1.0), 1, Core.BORDER_CONSTANT, Scalar(0.0))
+            transform = Imgproc.getPerspectiveTransform(src, dst)
+            Imgproc.warpPerspective(bgr, crop, transform, size)
+            Imgproc.warpPerspective(regionMat, cropMask, transform, size, Imgproc.INTER_NEAREST)
+            return gridFeatures(crop, cropMask)
+        } finally {
+            transform?.release()
+            cropMask.release()
+            crop.release()
+            kernel.release()
+            regionMat.release()
+            dst.release()
+            src.release()
+        }
+    }
+
+    /** A card outline the sender clearly meant: it lies under the photo's centre and the mask fills it. */
+    internal fun isSenderCard(quad: List<Point>, maskArea: Int, width: Int, height: Int): Boolean {
+        if (quad.size != 4 || !convex(quad) || !contains(quad, Point(width / 2.0, height / 2.0))) return false
+        if (maskArea < SENDER_MIN_AREA * width * height || maskArea < SENDER_MIN_FILL * abs(shoelace(quad))) return false
+        val (top, right, bottom, left) = quad.indices.map { dist(quad[it], quad[(it + 1) % 4]) }
+        val cardW = max(top, bottom)
+        val cardH = max(left, right)
+        return min(cardW, cardH) >= SENDER_MIN_SIDE &&
+            max(cardW, cardH) <= SENDER_MAX_ASPECT * min(cardW, cardH) &&
+            cardW <= SENDER_MAX_SKEW * min(top, bottom) && cardH <= SENDER_MAX_SKEW * min(left, right)
+    }
+
+    /** The mask's connected region under the image centre, else its largest one, with its area. */
+    private fun mainRegion(mask: ByteArray, width: Int, height: Int): Pair<ByteArray, Int>? {
+        require(mask.size == width * height)
+        val maskMat = Mat(height, width, CvType.CV_8UC1).apply { put(0, 0, mask) }
+        val labelMat = Mat()
+        val labels = IntArray(width * height)
+        val count = try {
+            Imgproc.connectedComponents(maskMat, labelMat, 8, CvType.CV_32S).also { labelMat.get(0, 0, labels) }
+        } finally {
+            labelMat.release()
+            maskMat.release()
+        }
+        val areas = IntArray(count)
+        for (label in labels) areas[label]++
+        var chosen = labels[(height / 2) * width + width / 2]
+        if (chosen == 0) chosen = (1 until count).maxByOrNull { areas[it] } ?: return null
+        return ByteArray(labels.size) { if (labels[it] == chosen) 1 else 0 } to areas[chosen]
     }
 
     // ------------------------------------------------------------------ recipient ROI
@@ -414,6 +510,7 @@ object FrozenMatcherS3 {
     /**
      * Several references may describe one card (sender and recipient
      * baselines share an id); the runner-up is the best *other* card.
+     * [allowDecisive] lets a decisive winner pass with the lower inlier ratio.
      */
     fun match(
         query: Features,
@@ -421,6 +518,7 @@ object FrozenMatcherS3 {
         vocabulary: Vocabulary,
         components: Int,
         requireCentred: Boolean = false,
+        allowDecisive: Boolean = true,
     ): Decision {
         require(references.isNotEmpty()) { "no references" }
         val qh = vocabulary.histogram(query, query = true)
@@ -445,7 +543,7 @@ object FrozenMatcherS3 {
         // self-similar matches that geometry cannot confirm. Every other
         // strict constraint still applies. Chosen on odd card ids, held out on
         // even ones: +16 correct, 0 wrong, 0 false accepts over 1379 queries.
-        val gate = if (strictGate is StrictCombinedDecision.Reject &&
+        val gate = if (allowDecisive && strictGate is StrictCombinedDecision.Reject &&
             strictGate.reason == StrictCombinedRejectReason.INLIER_RATIO_BELOW_FLOOR &&
             best.finalScore >= DECISIVE_MIN_SCORE && separation >= DECISIVE_MIN_SEPARATION
         ) {
@@ -482,12 +580,14 @@ object FrozenMatcherS3 {
     /**
      * True when two sender photos show the same postcard: [candidate] matched
      * against [reference] alone passes the frozen floors and strict_combined.
+     * There is no runner-up to separate from, so the decisive-winner
+     * relaxation never applies: the full inlier ratio is required.
      */
     fun sameCard(candidate: Features, reference: Features, vocabulary: Vocabulary): Boolean {
         if (candidate.count < 4 || reference.count < 4) return false
         val ref = reference("reference", reference, vocabulary)
         try {
-            return match(candidate, listOf(ref), vocabulary, components = 1).accepted
+            return match(candidate, listOf(ref), vocabulary, components = 1, allowDecisive = false).accepted
         } finally {
             ref.release()
         }

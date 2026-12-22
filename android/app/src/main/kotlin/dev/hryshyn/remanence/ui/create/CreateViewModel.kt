@@ -2429,6 +2429,13 @@ class CreateViewModel(
         frontAttempt.restartCapture()
         attachedProof = frozenCollageSelection?.let { it to prepareInputs() }
         _step.value = Step.FRONT
+        warmUpFrontProcessor()
+    }
+
+    /** Loads the card localizer while the camera opens instead of on the first capture. */
+    private fun warmUpFrontProcessor() {
+        val s3Processor = frontProcessor as? dev.hryshyn.remanence.create.FrozenMatcherS3StillProcessor ?: return
+        viewModelScope.launch(cpuDispatcher) { runCatching { s3Processor.warmUp() } }
     }
 
     /** Back from the camera returns to the composed postcard; nothing is lost. */

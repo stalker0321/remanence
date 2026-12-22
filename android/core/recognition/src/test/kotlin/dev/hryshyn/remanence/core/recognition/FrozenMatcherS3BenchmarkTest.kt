@@ -77,6 +77,9 @@ class FrozenMatcherS3BenchmarkTest {
                     "onnx_full" -> onnxFeatures(image, sessions.get())
                     // Sender framed like the recipient: 2:3 frame, then the mask.
                     "onnx_frame" -> frameOf(image).let { frame -> onnxFeatures(frame, sessions.get()).also { frame.release() } }
+                    // The product sender path: whole-photo mask, rectified inset card.
+                    "product" -> FrozenMatcherS3.senderFeatures(image, maskOf(image, sessions.get()))
+                        ?: FrozenMatcherS3.Features(FloatArray(0), ByteArray(0), image.cols(), image.rows())
                     else -> error("REMANENCE_S3_SENDER=$senderMode")
                 }
                 synchronized(galleryRows) { galleryRows.append("${g.str("card_id")},${features.count},${features.width},${features.height}\n") }

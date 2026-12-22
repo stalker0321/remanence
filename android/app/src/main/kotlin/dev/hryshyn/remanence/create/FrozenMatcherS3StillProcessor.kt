@@ -28,16 +28,20 @@ import kotlin.math.roundToInt
 /**
  * FRONT capture through the frozen postcard matcher (S3).
  *
- * [Role.SENDER] describes the card a capsule is created for: GrabCut
- * auto-crop (or the whole photo) and grid SIFT. [Role.RECIPIENT] describes a
- * scan: the centred 2:3 frame, the ONNX visible-card mask, and grid SIFT on the
- * mask's ROI. Both decode to the frozen 960 px working size.
+ * [Role.SENDER] describes the card a capsule is created for: the ONNX
+ * visible-card mask over the whole photo (the 2:3 frame would cut landscape and
+ * close-up cards), then grid SIFT on the rectified, slightly inset card. With
+ * no confident card, or no localizer, the capture is rejected: the table must
+ * never be described instead. [Role.RECIPIENT] describes a scan: the centred
+ * 2:3 frame, the same mask, and grid SIFT on the mask's ROI. Both decode to the
+ * frozen 960 px working size.
  */
 class FrozenMatcherS3StillProcessor(
     private val role: Role,
     private val modelBytes: () -> ByteArray? = { null },
     /** Recipient only: also return the photographed card for the opening animation. */
     private val captureOpeningPostcard: Boolean = false,
+    private val openLocalizer: (ByteArray) -> FrozenLocalizer.LocalizerRuntime = OrtLocalizerRuntime::open,
 ) : StillProcessor, AutoCloseable {
     enum class Role { SENDER, RECIPIENT }
 
@@ -56,9 +60,9 @@ class FrozenMatcherS3StillProcessor(
     /** Loads the localizer ahead of the first capture (model read + ONNX session). */
     @Synchronized
     fun warmUp() {
-        if (closed || role != Role.RECIPIENT || session != null) return
+        if (closed || session != null) return
         val started = System.nanoTime()
-        session = modelBytes()?.let { bytes -> runCatching { FrozenLocalizerSession(OrtLocalizerRuntime.open(bytes)) }.getOrNull() }
+        session = openSession()
         log("warm-up ${(System.nanoTime() - started) / 1_000_000} ms, ready=${session != null}")
     }
 
@@ -93,12 +97,8 @@ class FrozenMatcherS3StillProcessor(
     }
 
     private fun sender(image: Mat): ProcessedStill {
-        val crop = FrozenMatcherS3.autoCrop(image)
-        val features = try {
-            FrozenMatcherS3.gridFeatures(crop)
-        } finally {
-            crop.release()
-        }
+        val features = FrozenMatcherS3.senderFeatures(image, localize(image))
+            ?: return ProcessedStill.Rejected(setOf(QualityReason.CROP_UNCERTAIN))
         // The frozen index build refuses references with fewer than 12 features.
         if (features.count < MIN_SENDER_FEATURES) {
             return ProcessedStill.Rejected(setOf(QualityReason.FEATURES_INSUFFICIENT))
@@ -145,11 +145,12 @@ class FrozenMatcherS3StillProcessor(
         )
     }
 
+    private fun openSession(): FrozenLocalizerSession? =
+        modelBytes()?.let { bytes -> runCatching { FrozenLocalizerSession(openLocalizer(bytes)) }.getOrNull() }
+
     private fun localize(frame: Mat): ByteArray? {
         if (closed) return null
-        val active = session ?: modelBytes()?.let { bytes ->
-            runCatching { FrozenLocalizerSession(OrtLocalizerRuntime.open(bytes)) }.getOrNull()
-        }?.also { session = it } ?: return null
+        val active = session ?: openSession()?.also { session = it } ?: return null
         val bgr = ByteArray(3 * frame.cols() * frame.rows())
         frame.get(0, 0, bgr)
         return when (val result = active.localize(bgr, frame.cols(), frame.rows())) {

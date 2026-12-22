@@ -10,7 +10,7 @@ const BASE = `${import.meta.env.BASE_URL}frozen-matcher/v1/`
 export interface FrozenMatcherAssets {
   readonly cv: Cv
   readonly vocabulary: Vocabulary
-  /** Recipient side only; loads the 13 MB model on first use. */
+  /** Both sides; loads the 13 MB model on first use. */
   localizer(): Promise<Localizer>
 }
 

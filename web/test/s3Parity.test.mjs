@@ -29,11 +29,11 @@ describe.runIf(dir && cvDir)('frozen matcher parity run', () => {
       mat.data.set(readFileSync(join(dir, 'bgr960', `${id}.bgr`)))
       return mat
     }
-    const refs = manifest.gallery.map((g) => {
+    const refs = manifest.gallery.flatMap((g) => {
       const image = load(g.id)
-      const features = S3.senderFeatures(cv, image)
+      const features = S3.senderFeatures(cv, image, localizer.mask(image))
       image.delete()
-      return S3.reference(g.card_id, features, vocabulary)
+      return features ? [S3.reference(g.card_id, features, vocabulary)] : []
     })
     const limit = Number(process.env.S3_PARITY_LIMIT ?? '100000')
     const rows = ['id,expected,status,card_id,best,score,inliers,coverage,inlier_ratio,components,kept,centre_distance,ambiguous']

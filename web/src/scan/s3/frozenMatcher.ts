@@ -1,7 +1,8 @@
 /**
  * Frozen postcard matcher (S3), the web twin of Android's `FrozenMatcherS3`.
  *
- * Sender: decode -> GrabCut auto-crop (or the whole photo) -> 6x6 grid SIFT.
+ * Sender: decode -> ONNX visible-card mask over the whole photo -> rectified,
+ * inset card -> 6x6 grid SIFT; no confident card means no fingerprint.
  * Recipient: decode -> centred 2:3 frame -> ONNX visible-card mask ->
  * foreground ROI -> grid SIFT with keypoint centres inside the mask.
  * Matching: soft TF-IDF over the frozen 1024-word vocabulary, top-8 shortlist,
@@ -286,7 +287,7 @@ function grabCutQuad(cv: Cv, image: Cv): Pt[] | null {
   }
 }
 
-/** `vision.auto_crop`: GrabCut silhouette -> rectified crop, else a copy of the image. */
+/** Frozen reference only (parity runs): GrabCut silhouette -> rectified crop, else a copy of the image. */
 export function autoCrop(cv: Cv, bgr: Cv): Cv {
   const corners = grabCutQuad(cv, bgr)
   if (!corners) return bgr.clone()
@@ -310,12 +311,169 @@ export function autoCrop(cv: Cv, bgr: Cv): Cv {
   }
 }
 
-export function senderFeatures(cv: Cv, bgr: Cv): Features {
-  const crop = autoCrop(cv, bgr)
+/** Card outline from a visible-card mask, the twin of Android's `MaskQuad.fromMask`: ordered TL, TR, BR, BL. */
+export function maskQuad(cv: Cv, mask: Uint8Array, width: number, height: number): Pt[] | null {
+  const binary = new cv.Mat(height, width, cv.CV_8UC1)
+  const contours = new cv.MatVector()
+  const hierarchy = new cv.Mat()
+  const hullMat = new cv.Mat()
+  let contour: Cv = null
+  let hull2f: Cv = null
+  const approx = (epsilon: number): Pt[] => {
+    const out = new cv.Mat()
+    try {
+      cv.approxPolyDP(hull2f, out, epsilon, true)
+      const d = out.data32F as Float32Array
+      return Array.from({ length: out.rows }, (_, i) => ({ x: d[2 * i]!, y: d[2 * i + 1]! }))
+    } finally {
+      out.delete()
+    }
+  }
   try {
-    return gridFeatures(cv, crop)
+    ;(binary.data as Uint8Array).set(mask)
+    cv.findContours(binary, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE)
+    let largest = -1
+    for (let i = 0; i < contours.size(); i++) {
+      const c = contours.get(i)
+      const area = cv.contourArea(c)
+      if (area > largest) {
+        contour?.delete()
+        contour = c
+        largest = area
+      } else {
+        c.delete()
+      }
+    }
+    if (!contour) return null
+    cv.convexHull(contour, hullMat, false, true)
+    const d = hullMat.data32S as Int32Array
+    const points = Array.from({ length: hullMat.rows }, (_, i) => ({ x: d[2 * i]!, y: d[2 * i + 1]! }))
+    if (points.length < 4) return null
+    hull2f = pointsMat(cv, points)
+    const perimeter = cv.arcLength(hull2f, true)
+    if (perimeter <= 0) return null
+    const hullArea = Math.abs(shoelace(points))
+    const detailed = approx(0.004 * perimeter)
+    if (detailed.length >= 4) {
+      const lengths = detailed.map((p, i) => dist(p, detailed[(i + 1) % detailed.length]!))
+      const selected = lengths.map((_, i) => i).sort((a, b) => lengths[b]! - lengths[a]! || a - b).slice(0, 4).sort((a, b) => a - b)
+      const lines = selected.map((i) => [detailed[i]!, detailed[(i + 1) % detailed.length]!] as const)
+      const inferred = lines.map((line, i) => intersection(...lines[(i + 3) % 4]!, ...line)).filter((p): p is Pt => p !== null)
+      if (inferred.length === 4) {
+        const quad = ordered(inferred)
+        const xs = points.map((p) => p.x), ys = points.map((p) => p.y)
+        const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys)
+        const margin = Math.max(maxX - minX, maxY - minY) * 0.75
+        const sane = quad.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)) && convex(quad) &&
+          Math.abs(shoelace(quad)) >= hullArea * 0.85 &&
+          quad.every((p) => p.x >= minX - margin && p.x <= maxX + margin && p.y >= minY - margin && p.y <= maxY + margin)
+        if (sane) return quad
+      }
+    }
+    let best: Pt[] | null = null
+    for (let step = 0; step < 48; step++) {
+      const candidate = approx((0.005 + (0.12 - 0.005) * step / 47) * perimeter)
+      if (candidate.length === 4 && (best === null || Math.abs(shoelace(candidate)) > Math.abs(shoelace(best)))) best = candidate
+    }
+    return ordered(best ?? rotatedRectPoints(cv.minAreaRect(hull2f)))
   } finally {
-    crop.delete()
+    binary.delete(); contours.delete(); hierarchy.delete(); hullMat.delete(); contour?.delete(); hull2f?.delete()
+  }
+}
+
+function intersection(a: Pt, b: Pt, c: Pt, d: Pt): Pt | null {
+  const denominator = (a.x - b.x) * (c.y - d.y) - (a.y - b.y) * (c.x - d.x)
+  if (Math.abs(denominator) < 1e-6) return null
+  const d1 = a.x * b.y - a.y * b.x
+  const d2 = c.x * d.y - c.y * d.x
+  return {
+    x: (d1 * (c.x - d.x) - (a.x - b.x) * d2) / denominator,
+    y: (d1 * (c.y - d.y) - (a.y - b.y) * d2) / denominator,
+  }
+}
+
+/** Border trimmed off every side of a sender card, over its short edge: mask bleed never reaches the features. */
+export const SENDER_INSET = 0.025
+const SENDER_MIN_AREA = 0.06
+const SENDER_MIN_FILL = 0.75
+/** Longest over shortest side, and one side over the opposite one: past these the outline is not a card. */
+const SENDER_MAX_ASPECT = 3
+const SENDER_MAX_SKEW = 1.6
+const SENDER_MIN_SIDE = 40
+
+/** A card outline the sender clearly meant: it lies under the photo's centre and the mask fills it. */
+export function isSenderCard(quad: readonly Pt[], maskArea: number, width: number, height: number): boolean {
+  if (quad.length !== 4 || !convex([...quad]) || !contains([...quad], { x: width / 2, y: height / 2 })) return false
+  if (maskArea < SENDER_MIN_AREA * width * height || maskArea < SENDER_MIN_FILL * Math.abs(shoelace([...quad]))) return false
+  const [top, right, bottom, left] = quad.map((p, i) => dist(p, quad[(i + 1) % 4]!)) as [number, number, number, number]
+  const cardW = Math.max(top, bottom)
+  const cardH = Math.max(left, right)
+  return Math.min(cardW, cardH) >= SENDER_MIN_SIDE &&
+    Math.max(cardW, cardH) <= SENDER_MAX_ASPECT * Math.min(cardW, cardH) &&
+    cardW <= SENDER_MAX_SKEW * Math.min(top, bottom) && cardH <= SENDER_MAX_SKEW * Math.min(left, right)
+}
+
+/** The mask's connected region under the image centre, else its largest one; null for an empty mask. */
+function mainRegion(cv: Cv, mask: Uint8Array, width: number, height: number): { region: Uint8Array; area: number } | null {
+  const m = new cv.Mat(height, width, cv.CV_8UC1)
+  const labels = new cv.Mat()
+  const stats = new cv.Mat()
+  const centroids = new cv.Mat()
+  try {
+    ;(m.data as Uint8Array).set(mask)
+    const count = cv.connectedComponentsWithStats(m, labels, stats, centroids, 8)
+    const l = labels.data32S as Int32Array
+    const areas = new Array<number>(count).fill(0)
+    for (let i = 0; i < l.length; i++) areas[l[i]!]!++
+    let chosen = l[(height >> 1) * width + (width >> 1)]!
+    if (chosen === 0) for (let i = 1; i < count; i++) if (chosen === 0 || areas[i]! > areas[chosen]!) chosen = i
+    if (chosen === 0) return null
+    return { region: Uint8Array.from(l, (v) => (v === chosen ? 1 : 0)), area: areas[chosen]! }
+  } finally {
+    m.delete(); labels.delete(); stats.delete(); centroids.delete()
+  }
+}
+
+/**
+ * The card a capsule is made for: the localizer's region in the whole photo,
+ * rectified to the card's own rectangle like the frozen `auto_crop`, minus
+ * `SENDER_INSET` on every side, with keypoint centres kept inside the eroded
+ * region. Null when the mask shows no confident card: the table around it must
+ * never be described instead.
+ */
+export function senderFeatures(cv: Cv, bgr: Cv, mask: Uint8Array | null): Features | null {
+  if (!mask) return null
+  const width = bgr.cols
+  const height = bgr.rows
+  const main = mainRegion(cv, mask, width, height)
+  if (!main) return null
+  const quad = maskQuad(cv, main.region, width, height)
+  if (!quad || !isSenderCard(quad, main.area, width, height)) return null
+  const [tl, tr, br, bl] = quad as [Pt, Pt, Pt, Pt]
+  const cardW = Math.trunc(Math.max(dist(tr, tl), dist(br, bl)))
+  const cardH = Math.trunc(Math.max(dist(bl, tl), dist(br, tr)))
+  const short = Math.min(cardW, cardH)
+  const inset = Math.max(1, Math.ceil(SENDER_INSET * short))
+  const size = new cv.Size(cardW - 2 * inset, cardH - 2 * inset)
+  const src = pointsMat(cv, quad)
+  const dst = pointsMat(cv, [
+    { x: -inset, y: -inset }, { x: cardW - 1 - inset, y: -inset },
+    { x: cardW - 1 - inset, y: cardH - 1 - inset }, { x: -inset, y: cardH - 1 - inset },
+  ])
+  const region = new cv.Mat(height, width, cv.CV_8UC1)
+  const kernel = cv.Mat.ones(2 * inset + 1, 2 * inset + 1, cv.CV_8U)
+  const crop = new cv.Mat()
+  const cropMask = new cv.Mat()
+  let transform: Cv = null
+  try {
+    ;(region.data as Uint8Array).set(main.region)
+    cv.erode(region, region, kernel, new cv.Point(-1, -1), 1, cv.BORDER_CONSTANT, new cv.Scalar(0))
+    transform = cv.getPerspectiveTransform(src, dst)
+    cv.warpPerspective(bgr, crop, transform, size)
+    cv.warpPerspective(region, cropMask, transform, size, cv.INTER_NEAREST)
+    return gridFeatures(cv, crop, (cropMask.data as Uint8Array).slice(), cropMask.cols)
+  } finally {
+    src.delete(); dst.delete(); region.delete(); kernel.delete(); crop.delete(); cropMask.delete(); transform?.delete()
   }
 }
 
@@ -674,6 +832,7 @@ export function match(
   vocabulary: Vocabulary,
   components: number,
   requireCentred = false,
+  allowDecisive = true,
 ): Decision {
   if (references.length === 0) throw new Error('no references')
   const qh = vocabulary.histogram(query, true)
@@ -696,7 +855,7 @@ export function match(
   // Decisive winner whose only shortfall is the inlier ratio (dark cards with
   // a repeated pattern); every other strict constraint still applies. Same
   // rule as the Android port: +16 correct, 0 wrong, 0 false accepts.
-  const decisive = best.finalScore >= DECISIVE_MIN_SCORE && separation >= DECISIVE_MIN_SEPARATION
+  const decisive = allowDecisive && best.finalScore >= DECISIVE_MIN_SCORE && separation >= DECISIVE_MIN_SEPARATION
   const strict = strictCombined(best, components) || (decisive && strictCombined(best, components, DECISIVE_MIN_INLIER_RATIO))
   const accepted = baseline && strict && centred(best)
   const strong = (c: Candidate) => c.finalScore >= THRESHOLD && c.inliers >= 12 && c.coverage >= 0.04 && c.inlierRatio >= 0.3 &&
@@ -707,8 +866,12 @@ export function match(
   return { baselineAccepted: baseline, accepted: opens, id: opens ? best.id : null, best, ambiguousIds }
 }
 
-/** True when two sender photos show the same postcard (one postcard per recipient). */
+/**
+ * True when two sender photos show the same postcard (one postcard per
+ * recipient). There is no runner-up to separate from, so the decisive-winner
+ * relaxation never applies: the full strict_combined inlier ratio is required.
+ */
 export function sameCard(cv: Cv, candidate: Features, earlier: Features, vocabulary: Vocabulary): boolean {
   if (featureCount(candidate) < 4 || featureCount(earlier) < 4) return false
-  return match(cv, candidate, [reference('earlier', earlier, vocabulary)], vocabulary, 1).accepted
+  return match(cv, candidate, [reference('earlier', earlier, vocabulary)], vocabulary, 1, false, false).accepted
 }

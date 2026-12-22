@@ -34,6 +34,11 @@ function render(letter: string | null, stamp: PostcardBackStamp | null, taps = f
   }))
 }
 
+/** What is written on each ruled line, top to bottom; '' for an empty one. */
+function lines(html: string): string[] {
+  return [...html.matchAll(/<p class="card-back-line"[^>]*>(.*?)<\/p>/g)].map((match) => match[1]!.replace(/<[^>]*>/g, ''))
+}
+
 // Runs first: the module has not been handed the drawing yet, as in a browser before the fetch lands.
 describe('the back while the city drawing is on its way', () => {
   it('prints names, postmark and an empty stamp window; no plate and never the V4 mark in its place', () => {
@@ -70,6 +75,15 @@ describe('the white back of the card', () => {
     }
   })
 
+  it('always rules four lines and writes one thing on each, with no gap where the sender is missing', () => {
+    const rome = { cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 0 }
+    expect(lines(render(null, rome, false, true))).toEqual(['Рим', '13.06.2026', '', ''])
+    expect(lines(render(null, { ...rome, cityId: null }))).toEqual(['от @anna', '13.06.2026', '', ''])
+    expect(lines(render(null, { ...rome, dateIso: null }))).toEqual(['от @anna', 'Рим', '', ''])
+    expect(lines(render(null, null, false, true))).toEqual(['', '', '', ''])
+    expect(lines(render('Привет.', rome))).toEqual([])
+  })
+
   it('with a letter: white stock, stamp and postmark header, the whole text and a quiet sender line', () => {
     const html = render('Дорогая мама,\nпишу из Рима.', { cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 0 })
     expect(html).toContain('data-layout="letter"')
@@ -98,7 +112,7 @@ describe('the white back of the card', () => {
     expect(html).toContain('data-tone="0.08"')
     expect(html).toContain('data-motif="KINKAKU-JI"')
     expect(html).toContain('<span>@anna</span>')
-    expect(html).toContain('<span>Киото · 19.10.2026</span>')
+    expect(lines(html)).toEqual(['от @anna', 'Киото', '19.10.2026', ''])
     expect(html).toContain('NIPPON')
     // Echo of the navy front: the blue palette's accent tints the postmark.
     expect(html).toContain('color:#305d99')
@@ -115,7 +129,7 @@ describe('the white back of the card', () => {
     expect(mark).not.toMatch(/BEMMEL|Bemmel|2026/)
     expect(html).toContain('data-motif="LAKE"')
     // The place and date appear once on the paper and once on the postmark.
-    expect(html).toContain('<span>Bemmel · 18.08.2026</span>')
+    expect(lines(html)).toEqual(['от @anna', 'Bemmel', '18.08.2026', ''])
     expect(html).toContain('BEMMEL')
   })
 
@@ -124,7 +138,7 @@ describe('the white back of the card', () => {
     expect(html).toContain('data-plate="remanence"')
     expect(html).toContain('REMANENCE')
     expect(html).toContain('<span>@anna</span>')
-    expect(html).not.toContain('card-back-where')
+    expect(lines(html)).toEqual(['от @anna', '', '', ''])
   })
 
   it('in the creator the stamp and the postmark are the two taps; for the receiver they are print', () => {

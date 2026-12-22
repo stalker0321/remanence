@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import dev.hryshyn.remanence.capture.CapturedPostcard
+import dev.hryshyn.remanence.ui.motion.AstraCarryFront
 import dev.hryshyn.remanence.ui.motion.AstraMotionSpec
 import dev.hryshyn.remanence.ui.motion.LocalAstraCarryFront
 import dev.hryshyn.remanence.ui.motion.OpeningRect
@@ -82,6 +83,14 @@ fun CapturedPostcardStage(
                     ),
                 )
                 carryFront?.publishFace(postcard)
+                carryFront?.publishLifting(
+                    AstraCarryFront.Lifting(
+                        OpeningRect(
+                            origin.x, origin.y,
+                            origin.x + coordinates.size.width, origin.y + coordinates.size.height,
+                        ),
+                    ) { lift.value },
+                )
             }
             .drawBehind {
                 drawIntoCanvas { canvas ->
@@ -96,9 +105,13 @@ fun CapturedPostcardStage(
     )
 }
 
+/** Width / height of the card once it is upright. */
+internal val CapturedPostcard.uprightRatio: Float
+    get() = if (landscape) aspect.toFloat() else 1f / aspect.toFloat()
+
 /** Upright settled card: postcard proportions, centered, inside the stage. */
 internal fun settledCardRect(stage: Size, postcard: CapturedPostcard): Rect {
-    val ratio = if (postcard.landscape) postcard.aspect.toFloat() else 1f / postcard.aspect.toFloat()
+    val ratio = postcard.uprightRatio
     val maxWidth = stage.width * 0.86f
     val width = min(maxWidth, stage.height * ratio)
     val height = width / ratio
@@ -227,4 +240,4 @@ fun drawPostcardSheen(canvas: android.graphics.Canvas, size: Size, position: Flo
 
 private val STAGE_HEIGHT = 300.dp
 private const val LIFT_HOLD_MS = 160L
-private const val LIFT_MS = 900
+internal const val LIFT_MS = 900

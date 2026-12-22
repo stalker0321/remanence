@@ -15,16 +15,18 @@ class PostcardRevealChoreographyTest {
             .forEach { assertTrue(it.isFinite()) }
     }
 
-    @Test fun poolHasSixStylesAllReachableBySeed() {
-        assertEquals(6, styles.size)
+    @Test fun poolHasFourTurningStylesAllReachableBySeed() {
+        // The site's REVEAL_STYLES: the same names in the same order, so a seed picks the same turn.
+        assertEquals(listOf("MAGNETIC_TURN", "PITCH_LIFT_X", "DIAGONAL_TWIRL", "CORNER_HANG"), styles.map { it.name })
+        assertEquals(listOf(1500, 1650, 1950, 2125), styles.map { it.durationMs })
         val reached = (0 until 200).map { PostcardRevealStyle.forSeed("capsule-$it") }.toSet()
         assertEquals(styles.toSet(), reached)
         assertEquals(styles.toSet(), (-10L..10L).map { PostcardRevealStyle.forIndex(it) }.toSet())
     }
 
-    @Test fun selectionIsSpreadOverAllSix() {
+    @Test fun selectionIsSpreadOverAll() {
         val counts = (0 until 6000).groupingBy { PostcardRevealStyle.forSeed("capsule-$it") }.eachCount()
-        for (style in styles) assertTrue("$style ${counts[style]}", counts.getValue(style) in 800..1200)
+        for (style in styles) assertTrue("$style ${counts[style]}", counts.getValue(style) in 1200..1800)
     }
 
     private fun corner(ms: Float, room: CornerRoom = CornerRoom()) =
@@ -44,18 +46,14 @@ class PostcardRevealChoreographyTest {
         assertEquals(45f / 29.36f, corner(1000f, CornerRoom(aspect = 1f)).rotationZ / corner(1000f).rotationZ, 0.01f)
     }
 
-    @Test fun cornerHangFlipsThroughThePaperBackWithoutEdgeOnShadow() {
+    @Test fun cornerHangFlipsThroughThePaperBack() {
         for (ms in 1..1699) {
             val pose = corner(ms.toFloat())
             val angle = pose.rotationY
             assertEquals(angle >= 90f && angle < 270f, pose.showingPaperBack)
             assertEquals(if (angle >= 270f) 1f else 0f, pose.backAlpha, 0f)
-            if (kotlin.math.abs(angle - 90f) < 8f || kotlin.math.abs(angle - 270f) < 8f) {
-                assertEquals(0f, pose.shadow, 1e-6f)
-            }
         }
         assertTrue(corner(720f).showingPaperBack)
-        assertEquals(1f, corner(1500f).shadow, 0.1f)
     }
 
     @Test fun cornerHangSettlesFlatWithoutAJump() {
@@ -68,23 +66,55 @@ class PostcardRevealChoreographyTest {
         assertEquals(RevealPose.Finished, corner(1700f))
     }
 
-    @Test fun cornerHangExpandsOnlyAfterLandingFlat() {
+    /** How square the card stands to the viewer: 1 flat, 0 on its edge. */
+    private fun RevealPose.facing(): Float {
+        val rad = Math.PI / 180
+        return kotlin.math.abs(kotlin.math.cos(rotationX * rad) * kotlin.math.cos(rotationY * rad)).toFloat()
+    }
+
+    @Test fun everyStyleTurnsTheCardOverThroughItsEdge() {
+        fun RevealPose.side() = if (backAlpha == 1f) "capsule" else if (showingPaperBack) "paper" else "face"
+        for (style in styles) {
+            val poses = (0..2000).map { PostcardRevealChoreography.pose(style, it / 2000f) }
+            assertTrue("$style crossfades", poses.all { it.backAlpha == 0f || it.backAlpha == 1f })
+            val changes = poses.zipWithNext().filter { (a, b) -> a.side() != b.side() }
+            assertTrue("$style never turns over", changes.isNotEmpty())
+            for ((_, after) in changes) assertTrue("$style swaps sides at ${after.facing()}", after.facing() < 0.05f)
+        }
+    }
+
+    @Test fun halfTurnsNeverUnwind() {
+        for (style in listOf(PostcardRevealStyle.MAGNETIC_TURN, PostcardRevealStyle.PITCH_LIFT_X)) {
+            var last = 0f
+            for (i in 0..800) {
+                val pose = PostcardRevealChoreography.pose(style, i / 1000f)
+                val turned = if (style == PostcardRevealStyle.PITCH_LIFT_X) pose.rotationX else pose.rotationY
+                val angle = if (pose.backAlpha == 1f) turned + 180f else turned
+                assertTrue("$style leans back at $i", angle >= last - 0.001f)
+                last = angle
+            }
+            assertTrue(last > 170f)
+        }
+    }
+
+    @Test fun everyStyleOpensOutOnlyAfterLandingFlat() {
         val screen = Size(1080f, 2200f)
         val card = OpeningRect(240f, 600f, 840f, 1020f)
         val origin = Rect(0f, 0f, 1080f, 2200f)
-        for (i in 0..1000) {
-            val t = i / 1000f
-            val frame = flipFrame(t, card, origin, screen, PostcardRevealStyle.CORNER_HANG)
-            if (t <= 0.8f) assertEquals(0f, frame.expand, 0f)
-            if (frame.expand > 0f) assertEquals(RevealPose.Finished, frame.pose)
+        for (style in styles) {
+            for (i in 0..1000) {
+                val t = i / 1000f
+                val frame = flipFrame(t, card, origin, screen, style)
+                if (t <= POSE_END) assertEquals(0f, frame.expand, 0f)
+                if (frame.expand > 0f) assertEquals("$style", RevealPose.Finished, frame.pose)
+            }
+            val end = flipFrame(1f, card, origin, screen, style)
+            assertEquals(origin, end.rect)
+            assertEquals(1f, end.develop, 0f)
         }
-        val end = flipFrame(1f, card, origin, screen, PostcardRevealStyle.CORNER_HANG)
-        assertEquals(origin, end.rect)
-        assertEquals(1f, end.develop, 0f)
         // A narrow margin around the card holds it smaller than the 0.865 of an open table.
         val hung = flipFrame(1000f / 2125f, card, origin, screen, PostcardRevealStyle.CORNER_HANG)
         assertTrue(hung.pose.scale < 0.865f)
-        assertEquals(3, openingHapticStage(0.8f, PostcardRevealStyle.CORNER_HANG))
     }
 
     @Test fun selectionIsDeterministicAndDefaultsGracefully() {
@@ -133,8 +163,7 @@ class PostcardRevealChoreographyTest {
     }
 
     @Test fun twirlIsSlowedDownByOnePointTwo() {
-        assertEquals(1560, PostcardRevealStyle.DIAGONAL_TWIRL.durationMs)
-        assertEquals(1300 * 1.2, PostcardRevealStyle.DIAGONAL_TWIRL.durationMs.toDouble(), 1.0)
+        assertEquals(1300 * 1.2, PostcardRevealStyle.DIAGONAL_TWIRL.durationMs * POSE_END.toDouble(), 1.0)
     }
 
     @Test fun twirlBreathesAtMinusFiveThenOvershootsSix() {
@@ -145,12 +174,6 @@ class PostcardRevealChoreographyTest {
         assertTrue(over in 365f..367f)
         val peak = (0..1000).maxOf { PostcardRevealChoreography.pose(PostcardRevealStyle.DIAGONAL_TWIRL, it / 1000f).rotationX }
         assertTrue(peak >= 360f)
-    }
-
-    @Test fun pitchTipsUpFromTheBottomEdge() {
-        val mid = PostcardRevealChoreography.pose(PostcardRevealStyle.PITCH_LIFT_X, 0.5f)
-        assertTrue(mid.rotationX < -30f)
-        assertEquals(1f, mid.pivotY, 0f)
     }
 
     @Test fun reducedMotionNeverRotatesOrTravels() {

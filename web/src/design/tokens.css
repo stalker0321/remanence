@@ -372,13 +372,32 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  transition: transform 0.6s cubic-bezier(0.3, 0.1, 0.2, 1);
 }
 
 .sheet-front { position: relative; width: 100%; height: 100%; }
-/* The card's cast shadow lies under it only while it is (nearly) flat: --card-shadow is |cos|^24 of the turn. */
-.card-sides { box-shadow: 0 .45rem 1.4rem rgb(0 0 0 / calc(.22 * var(--card-shadow, 1))); border-radius: 2px; }
-.stage .card-sides { box-shadow: 0 .45rem 1.6rem rgb(0 0 0 / calc(.45 * var(--card-shadow, 1))); }
+/*
+ * One angle turns the card and lights it: useCardTurn sets --turn (0 to 180deg), --turn-width (|cos|) and
+ * --turn-lift (|sin|) every frame. The shadow lies on the table behind the card: it narrows with the card,
+ * softens and slips down as the card rises, and on the edge is a thin line. It keeps inside the card's box
+ * (only its blur spreads), so it never makes the viewport scroll.
+ */
+.card-sides { --shadow-tone: .26; border-radius: 2px; }
+.stage .card-sides { --shadow-tone: .5; }
+.card-sides::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: 2px; bottom: 0;
+  top: calc(.45rem + .5rem * var(--turn-lift, 0));
+  left: calc(50% - 50% * var(--turn-width, 1) - 1px); right: calc(50% - 50% * var(--turn-width, 1) - 1px);
+  background: rgb(0 0 0 / calc(var(--shadow-tone) * (1 - .3 * var(--turn-lift, 0))));
+  filter: blur(calc(.6rem + .5rem * var(--turn-lift, 0)));
+}
+/* The reveal moves the whole card and casts its own shadow. */
+.card-sides[data-reveal]::before { content: none; }
+/* Paper turning away from the light: the edge that swings back darkens a little, the near one catches a faint gloss. */
+.sheet-front::after, .sheet-back::after {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: var(--turn-lift, 0);
+  background: linear-gradient(to left, rgb(255 255 255 / .08), transparent 35%, rgb(0 0 0 / .14));
+}
+.sheet-back::after { background: linear-gradient(to right, rgb(255 255 255 / .08), transparent 35%, rgb(0 0 0 / .14)); }
 /* The reveal: plain white cardstock over the card until the turn shows the print. */
 .stage-viewport { perspective: 1800px; }
 .reveal-paper {
@@ -390,14 +409,8 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 }
 .reveal-paper[hidden] { display: none; }
 .card-sides[data-reveal] { cursor: pointer; }
-.card-sides[data-reveal] .sheet-front, .card-sides[data-reveal] .sheet-back { transition: none; }
-.sheet-back { transform: rotateY(180deg); }
-.card-sides[data-turned] .sheet-front { transform: rotateY(-180deg); }
-.card-sides[data-turned] .sheet-back { transform: rotateY(0deg); }
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet-front, .sheet-back { transition: none; }
-}
+.sheet-front { transform: rotateY(calc(-1 * var(--turn, 0deg))); }
+.sheet-back { transform: rotateY(calc(180deg - var(--turn, 0deg))); }
 
 /* The note itself turns the card; the small arrow at its end is the mark. */
 .card-sides button.letter-mark,
@@ -525,18 +538,21 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .card-sides button.card-back-post { width: 23.2cqw; height: 23.2cqw; border-radius: 50%; overflow: visible; pointer-events: auto; cursor: pointer; }
 .card-sides button.card-back-post svg { width: 64cqw; }
 .card-sides button.card-back-post:hover { background: transparent; }
-.card-back-form { position: absolute; left: 11cqw; right: 11cqw; top: 84cqw; z-index: 1; }
-.card-back-field {
-  display: flex; align-items: baseline; gap: 3cqw; height: 15cqw; position: relative; margin: 0;
-  font: italic 400 7.25cqw/1 StudySerif, serif; padding-top: 4.45cqw; white-space: nowrap; box-sizing: border-box;
+/* The address block: four ruled lines, 104 to 146, clear of the header, the imprint and the plates' ground line (109 to 112). Android `BACK_LINES` is the same. */
+.card-back-form { position: absolute; left: 11cqw; right: 11cqw; top: 90cqw; z-index: 1; }
+.card-back-line {
+  display: flex; align-items: baseline; height: 14cqw; position: relative; margin: 0;
+  font: italic 400 6.8cqw/1 StudySerif, serif; white-space: nowrap; box-sizing: border-box;
 }
-.card-back-field span { overflow: hidden; text-overflow: ellipsis; }
-.card-back-field::after { content: ""; height: .22cqw; position: absolute; bottom: 0; left: 0; right: 0; background: var(--rule); }
-.card-back-field small, .card-back-sender small {
-  flex: 0 0 8.25cqw; font: 400 2.85cqw/1 StudySans, sans-serif; letter-spacing: .15em; text-transform: uppercase;
+/* A strut whose foot is the baseline: the writing stands 1.6cqw above its rule whatever the face's metrics. */
+.card-back-line::before { content: ""; width: 0; height: 12.4cqw; flex: none; }
+.card-back-line span { overflow: hidden; text-overflow: ellipsis; min-width: 0; padding-block: 1.2cqw; }
+.card-back-line::after { content: ""; height: .22cqw; position: absolute; bottom: 0; left: 0; right: 0; background: var(--rule); }
+.card-back-line small, .card-back-sender small {
+  flex: none; font: 400 2.85cqw/1 StudySans, sans-serif; letter-spacing: .15em; text-transform: uppercase;
 }
-.card-back-where { font: 400 5.15cqw/1 StudySerif, serif; letter-spacing: .017em; align-items: center; padding-top: 1.2cqw; }
-.card-back-where::before { content: ""; width: 8.25cqw; flex: none; }
+.card-back-line small { margin-right: 2.4cqw; }
+.card-back-sender small { flex-basis: 8.25cqw; }
 .card-back[data-layout="letter"] .card-back-text {
   position: absolute; left: 11cqw; right: 11cqw; top: 44cqw; bottom: 34cqw;
   overflow: auto; font-size: 5cqw; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;

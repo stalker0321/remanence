@@ -1,24 +1,25 @@
 /**
- * The physical reveal of an opened postcard: the same six choreographies as
- * Android's `PostcardRevealChoreography` (ui/motion), as pure functions from
- * progress to a pose. At progress 0 and 1 every pose is exactly the resting
+ * The physical reveal of an opened postcard: the same pool as Android's
+ * `PostcardRevealChoreography` (ui/motion), in the same order, as pure
+ * functions from progress to a pose. Every style turns the card right over,
+ * through its edge. At progress 0 and 1 every pose is exactly the resting
  * one, so the card always lands flat at 0 degrees. Angles in degrees;
  * translations in card widths / heights.
  */
 
-export type RevealStyle = 'WARM_DEVELOP' | 'MAGNETIC_TURN' | 'HAND_HELD_LIFT' | 'PITCH_LIFT_X' | 'DIAGONAL_TWIRL' | 'CORNER_HANG'
+export type RevealStyle = 'MAGNETIC_TURN' | 'PITCH_LIFT_X' | 'DIAGONAL_TWIRL' | 'CORNER_HANG'
 
-export const REVEAL_STYLES: readonly RevealStyle[] = ['WARM_DEVELOP', 'MAGNETIC_TURN', 'HAND_HELD_LIFT', 'PITCH_LIFT_X', 'DIAGONAL_TWIRL', 'CORNER_HANG']
+export const REVEAL_STYLES: readonly RevealStyle[] = ['MAGNETIC_TURN', 'PITCH_LIFT_X', 'DIAGONAL_TWIRL', 'CORNER_HANG']
 
-/** The whole turn of each style, as on Android. */
+/** The whole reveal of each style, as on Android; the turn is the REVEAL_POSE_END (0.8) share of it. */
 export const REVEAL_DURATION_MS: Readonly<Record<RevealStyle, number>> = {
-  WARM_DEVELOP: 1250,
-  MAGNETIC_TURN: 1200,
-  HAND_HELD_LIFT: 1300,
-  PITCH_LIFT_X: 1320,
-  // Opus direction 01 (1.30 s), slowed down 1.2x.
-  DIAGONAL_TWIRL: 1560,
-  // 1700 ms of motion, which is the REVEAL_POSE_END (0.8) share of the whole.
+  // 1200 ms of turning.
+  MAGNETIC_TURN: 1500,
+  // 1320 ms.
+  PITCH_LIFT_X: 1650,
+  // 1560 ms: Opus direction 01 (1.30 s), slowed down 1.2x.
+  DIAGONAL_TWIRL: 1950,
+  // 1700 ms.
   CORNER_HANG: 2125,
 }
 
@@ -144,59 +145,45 @@ export function revealPose(style: RevealStyle, progress: number, reducedMotion =
   if (u <= 0) return { ...REST_POSE }
   if (u >= 1) return { ...FINISHED_POSE }
   if (reducedMotion) return pose({ backAlpha: smooth(phase(u, 0.2, 0.8)) })
-  const raw = style === 'WARM_DEVELOP' ? warmDevelop(u)
-    : style === 'MAGNETIC_TURN' ? magneticTurn(u)
-      : style === 'HAND_HELD_LIFT' ? handHeld(u)
-        : style === 'PITCH_LIFT_X' ? pitchLift(u)
-          : style === 'DIAGONAL_TWIRL' ? diagonalTwirl(u)
-            : cornerHang(u, room)
+  const raw = style === 'MAGNETIC_TURN' ? magneticTurn(u)
+    : style === 'PITCH_LIFT_X' ? pitchLift(u)
+      : style === 'DIAGONAL_TWIRL' ? diagonalTwirl(u)
+        : cornerHang(u, room)
   raw.sheen = u >= SHEEN_FROM && u <= SHEEN_TO ? 0.02 + 0.96 * phase(u, SHEEN_FROM, SHEEN_TO) : 0
   return raw
 }
 
-function warmDevelop(u: number): RevealPose {
-  const lift = Math.sin(PI * u)
-  // The tilt belongs to the lift only and is gone by the half.
-  const tilt = Math.sin(PI * phase(u, 0, 0.5))
-  return pose({ rotationX: -3 * tilt, rotationZ: 0.8 * tilt, scale: 1 + 0.03 * lift, lift, backAlpha: smooth(phase(u, 0.3, 0.8)) })
-}
-
-function magneticTurn(u: number): RevealPose {
+/**
+ * Half a turn, 0..180 degrees: speeds up through the edge, clicks a few
+ * degrees past flat and springs back.
+ */
+function halfTurn(u: number): number {
   const v = phase(u, 0.8, 1)
-  // Crisp snap past the mark, then a short spring back to flat.
-  const angle = 180 * fastOutSlowIn(u) + 4 * Math.sin(PI * v) * (1 - v)
-  const back = angle >= 90
-  return pose({ rotationY: back ? angle - 180 : angle, lift: 0.6 * Math.sin(PI * u), backAlpha: back ? 1 : 0 })
+  return 180 * twirlEase(phase(u, 0.03, 0.86)) + 4 * Math.sin(PI * v) * (1 - v)
 }
 
-function handHeld(u: number): RevealPose {
+/** Over like a page, about the vertical axis. */
+function magneticTurn(u: number): RevealPose {
+  const angle = halfTurn(u)
   const arc = Math.sin(PI * u)
-  const v = phase(u, 0.72, 1)
-  const spring = Math.exp(-7 * v) * Math.sin(2 * PI * 2 * v) * (1 - v)
-  return pose({
-    rotationX: -6 * arc + 1.4 * spring,
-    rotationY: 9 * Math.sin(2 * PI * u) * arc,
-    rotationZ: 2.5 * Math.sin(1.5 * PI * u) * arc - 0.9 * spring,
-    translationX: 0.018 * Math.sin(2 * PI * u) * arc,
-    translationY: -0.03 * arc,
-    scale: 1 + 0.035 * arc,
-    lift: arc,
-    backAlpha: smooth(phase(u, 0.35, 0.7)),
-  })
+  const back = angle >= 90
+  // The opened card is laid out upright, so past the edge it comes in from -90.
+  return pose({ rotationY: back ? angle - 180 : angle, scale: 1 + 0.05 * arc, lift: arc, backAlpha: back ? 1 : 0 })
 }
 
+/** Over its top edge: the bottom comes up towards the viewer and goes on over. */
 function pitchLift(u: number): RevealPose {
-  // Tip up from the bottom edge, toward the viewer's eyes, and lay back.
-  const rise = fastOutSlowIn(phase(u, 0, 0.5))
-  const fall = smooth(phase(u, 0.5, 0.9))
-  const v = phase(u, 0.88, 1)
-  const settle = Math.exp(-6 * v) * Math.sin(2 * PI * 1.5 * v) * (1 - v)
+  const angle = halfTurn(u)
+  const arc = Math.sin(PI * u)
+  const back = angle >= 90
   return pose({
-    rotationX: -62 * (rise - fall) + 1.8 * settle,
-    scale: 1 + 0.04 * Math.sin(PI * u),
-    lift: Math.sin(PI * u),
-    pivotY: 1,
-    backAlpha: smooth(phase(u, 0.4, 0.6)),
+    rotationX: back ? angle - 180 : angle,
+    rotationZ: -2 * arc,
+    translationY: -0.05 * arc,
+    // The near edge grows in perspective: held smaller, it stays on the screen.
+    scale: 1 - 0.08 * arc,
+    lift: arc,
+    backAlpha: back ? 1 : 0,
   })
 }
 
@@ -225,7 +212,8 @@ function diagonalTwirl(u: number): RevealPose {
     // Half-angle wobble: zero at 0 and 360 so the sheet ends flat.
     rotationY: 16 * Math.sin(rad / 2),
     rotationZ: -9 * turning,
-    scale: 1 + 0.05 * lift,
+    // As in the pitch: the near edge must not leave the screen.
+    scale: 1 - 0.08 * turning,
     lift,
     // 0..90: physical front; 90..270: clean white cardstock flash; 270..360: the opened card.
     backAlpha: theta >= 270 ? 1 : 0,
@@ -294,25 +282,25 @@ function cornerHang(u: number, room: Readonly<CornerRoom>): RevealPose {
 }
 
 /**
- * How much of the card's cast shadow is drawn at a turn of `degrees`
- * (Android `CardSides`: |cos|^24). A shadow from a light above the screen
- * falls as a skewed wedge under a card turned in depth, so it is there only
- * while the card lies (nearly) flat: gone past ~25 degrees.
+ * A card turning in place by `degrees` (Android `CardSides`): `width` is how
+ * wide it stands to the viewer and so how wide its shadow lies on the table,
+ * `lift` how high it stands (0 flat, 1 on its edge), which softens the shadow
+ * and brings in the turning light.
  */
-export function flatShadow(degrees: number): number {
-  return Math.abs(Math.cos((degrees * PI) / 180)) ** 24
+export function turnLight(degrees: number): { width: number; lift: number } {
+  const rad = (degrees * Math.PI) / 180
+  return { width: Math.abs(Math.cos(rad)), lift: Math.abs(Math.sin(rad)) }
 }
 
-/** Shadow factor of a whole pose: every tilt out of the table plane counts. */
+/** Shadow strength of a whole pose: it thins out evenly as the card nears its edge, never at a threshold. */
 export function poseShadow(p: RevealPose): number {
-  return flatShadow(p.rotationX) * flatShadow(p.rotationY)
+  return turnLight(p.rotationX).width * turnLight(p.rotationY).width
 }
 
 /**
  * The CSS transform of a pose, for a card `width` x `height` px. Compose's
  * graphicsLayer and CSS agree on the signs: a positive rotationX takes the
- * top edge away from the viewer, so the pitch lift's -62 degrees tips it up
- * toward the eyes.
+ * top edge away from the viewer and brings the bottom one up.
  */
 export function poseTransform(p: RevealPose, width: number, height: number): string {
   const tx = p.translationX * width
@@ -323,9 +311,9 @@ export function poseTransform(p: RevealPose, width: number, height: number): str
 /** Fraction of the reveal spent turning; the rest develops the print into colour. */
 export const REVEAL_POSE_END = 0.8
 
-/** Soft, faded print sharpening into full colour after the turn (null when done). */
-export function developFilter(t: number): string | null {
-  const d = phase(t, 0.48, 1)
+/** Soft, faded print sharpening into full colour from about when the style first shows it (null when done). */
+export function developFilter(t: number, style: RevealStyle = 'MAGNETIC_TURN'): string | null {
+  const d = phase(t, style === 'CORNER_HANG' ? 0.55 : 0.35, 1)
   if (d >= 1) return null
   const eased = fastOutSlowIn(d)
   const blur = 6 * (1 - eased)

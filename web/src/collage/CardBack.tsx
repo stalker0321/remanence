@@ -10,7 +10,6 @@ import {
   inkOf,
   paletteFor,
   paletteOf,
-  placeLine,
   senderHandle,
   useStampArt,
   type ArtLayer,
@@ -24,8 +23,9 @@ import {
  * The back of the card. Every postcard has one: crisp white cardstock with a
  * hairline frame, a colour stamp and a wavy postmark top right, inked in the
  * front style's palette. With a letter (ADR-021 §2) the back holds the whole
- * text under that header; without one it is Composition A: the sender and the
- * place and date upright over a quiet engraving of the city, or over the large
+ * text under that header; without one it is Composition A: four ruled lines,
+ * with the sender, the place and the date each on its own line and the rest
+ * left empty, over a quiet engraving of the city, or over the large
  * Remanence mark (V4) for every other place. The front keeps the start of a
  * letter and a small turn mark at its end. Android `PostcardBack` is the same
  * card; nothing here is drawn into the sealed front.
@@ -125,6 +125,9 @@ export const LETTER_STEPS: readonly number[] = [5, 4.5, 4, 3.6]
 /** The engraving's line tone (the V4 mark at nine tenths of it); Android `PostcardBack.PLATE_TONE` is the same. */
 export const PLATE_TONE = 0.08
 export const PLATE_MARK_TONE = 0.072
+
+/** Ruled lines on a back without a letter; Android `PostcardBack.BACK_LINES` is the same. */
+export const BACK_LINES = 4
 
 /** The largest step at which the letter fits its box; the smallest when none does (the box then scrolls). */
 function useLetterStep(text: string | null): [RefObject<HTMLDivElement | null>, number] {
@@ -248,7 +251,11 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   const face = backFace(stamp, lang, art)
   const palette = paletteOf(paletteFor(frontColors(scene)))
   const handle = senderHandle(scene.provenance)
-  const where = placeLine(face)
+  const written = [
+    { kind: 'sender', text: selfAddressed ? null : handle },
+    { kind: 'place', text: face.place },
+    { kind: 'date', text: face.date },
+  ].filter((line) => line.text)
   const rule = `color-mix(in srgb, ${palette.accent} 35%, transparent)`
   const stampLabel = copy.stamp(face.art.names[lang], face.variant + 1, face.count)
   const style: CSSProperties = { background: STOCK, color: BACK_TEXT }
@@ -292,11 +299,17 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
             ) : null}
         </>
       ) : (
-        <div className="card-back-form">
-          {!selfAddressed && handle !== null ? (
-            <p className="card-back-field" style={{ ['--rule' as string]: rule }}><small style={{ color: palette.accent }}>{copy.from}</small> <span>{handle}</span></p>
-          ) : null}
-          {where !== null ? <p className="card-back-field card-back-where" style={{ ['--rule' as string]: rule }}><span>{where}</span></p> : null}
+        // The ruled address block, always whole; the hand fills it from the top, one thing to a line.
+        <div className="card-back-form" style={{ ['--rule' as string]: rule }}>
+          {Array.from({ length: BACK_LINES }, (_, index) => {
+            const line = written[index]
+            return (
+              <p key={index} className="card-back-line" data-line={line?.kind} aria-hidden={line === undefined ? true : undefined}>
+                {line?.kind === 'sender' ? <><small style={{ color: palette.accent }}>{copy.from}</small> </> : null}
+                {line !== undefined ? <span>{line.text}</span> : null}
+              </p>
+            )
+          })}
         </div>
       )}
       <div className="card-back-imprint" aria-hidden="true" style={{ color: `color-mix(in srgb, ${STOCK} 61%, ${palette.accent})` }}>REMANENCE</div>

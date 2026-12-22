@@ -28,8 +28,16 @@ class CapturedPostcard(val photo: Bitmap, val quad: List<PointD>) {
         return horizontal >= vertical
     }
 
+    /** The pixels are gone: this card must not be staged any more. */
+    @Volatile
+    var cleared = false
+        private set
+
     /** Erases the pixels; the reference is dropped by the owner. */
-    fun clear() = clearCaptureDisplayStill(photo)
+    fun clear() {
+        cleared = true
+        clearCaptureDisplayStill(photo)
+    }
 }
 
 /**

@@ -18,7 +18,7 @@ import { bytesToHex } from '../protocol/bytes'
 import { paintScene, type PaintImage } from './paint'
 import { CardBack, LetterMark, useSwipeFlip } from './CardBack'
 import { PlaceDateEditor, type PlaceDateCopy } from './PlaceDateEditor'
-import { useTurnShadow } from './motion'
+import { useCardTurn } from './motion'
 import { Icon } from '../ui/Primitives'
 import { nextVariant } from './postcardStamps'
 import { EMPTY_BACK_STAMP, type PostcardBackStamp } from './postcardBackStamp'
@@ -594,7 +594,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
   }, [planIndex, activeSlot, transforms, hasLetter])
   const [editing, setEditing] = useState(false)
   const showBack = turned && paintedScene !== null
-  useTurnShadow(sidesRef, showBack)
+  useCardTurn(sidesRef, showBack)
   const changeStamp = (stamp: PostcardBackStamp | null): void => { props.onBackStampChange?.(stamp) }
 
   // Preview paint: real scene → real paint, fully synchronous after

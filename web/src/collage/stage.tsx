@@ -13,7 +13,7 @@ import { bandTurn, photoTurn } from './stageBoxes'
 import { VideoSquare } from './VideoSquare'
 import { Icon } from '../ui/Primitives'
 import { ActionRow, Sheet } from '../ui/Sheet'
-import { useReveal, useTurnShadow } from './motion'
+import { useReveal, useCardTurn } from './motion'
 import { revealStyleForSeed } from './reveal'
 import { LISTEN_SERVICES, listenUrl } from './listen'
 
@@ -92,7 +92,7 @@ export function CollageStage({
   const revealStyle = revealStyleForSeed(held.scene.photos[0]?.contentId ?? null)
   const revealing = useReveal({ sheet: sheetRef, paper: paperRef, print: frontRef }, held, revealStyle,
     paintState === 'loading' ? null : paintState === 'ready')
-  useTurnShadow(sheetRef, turned)
+  useCardTurn(sheetRef, turned)
   const canShareFiles = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function'
   const viewerIndex = navigation ? navigation.index : viewer?.owner === held ? viewer.index : null
   const viewerOpen = viewerIndex !== null

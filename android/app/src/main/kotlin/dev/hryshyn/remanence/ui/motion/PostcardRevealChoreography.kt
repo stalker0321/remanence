@@ -1,32 +1,33 @@
 package dev.hryshyn.remanence.ui.motion
 
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.hypot
-import kotlin.math.pow
 import kotlin.math.sin
 
 /**
- * The pool of physical reveals of the recipient's postcard. Each style is a
- * pure function from progress to a [RevealPose]; at progress 0 and 1 every
- * pose is exactly the resting one (no rotation, no offset, scale 1).
+ * The pool of physical reveals of the recipient's postcard. Every style turns
+ * the card right over, through its edge, so any seed gives a real flip; plain
+ * tilts with a crossfade do not belong here. Each is a pure function from
+ * progress to a [RevealPose]; at progress 0 and 1 every pose is exactly the
+ * resting one (no rotation, no offset, scale 1).
  *
- * [durationMs] is the whole opening (turn, expand to full screen, develop).
+ * [durationMs] is the whole opening: the turn takes the first 0.8 of it
+ * (`POSE_END`), then the card opens out to the full screen. The site's
+ * `reveal.ts` has the same pool in the same order.
  */
 enum class PostcardRevealStyle(val label: String, val durationMs: Int) {
-    WARM_DEVELOP("01 · Тёплое проявление", 1250),
-    MAGNETIC_TURN("02 · Магнитный сдвиг", 1200),
-    HAND_HELD_LIFT("03 · Живой предмет в руке", 1300),
-    PITCH_LIFT_X("04 · Поворот по оси X", 1320),
-    // Opus direction 01 (1.30 s), slowed down 1.2x.
-    DIAGONAL_TWIRL("05 · Вертушка на двух пальцах", 1560),
-    // 1700 ms of motion, then the card opens out: the motion is POSE_END (0.8) of the whole.
-    CORNER_HANG("06 · За уголок", 2125),
+    // 1200 ms of turning.
+    MAGNETIC_TURN("01 · Магнитный переворот", 1500),
+    // 1320 ms of turning.
+    PITCH_LIFT_X("02 · Переворот по оси X", 1650),
+    // 1560 ms of turning: Opus direction 01 (1.30 s), slowed down 1.2x.
+    DIAGONAL_TWIRL("03 · Вертушка на двух пальцах", 1950),
+    // 1700 ms of turning.
+    CORNER_HANG("04 · За уголок", 2125),
     ;
 
     companion object {
@@ -65,25 +66,9 @@ data class RevealPose(
     val backAlpha: Float = 0f,
     /** True while a 360-degree twirl is facing backwards (90..270°): flash clean white cardstock instead of mirrored capsule. */
     val showingPaperBack: Boolean = false,
-    /** Strength 0..1 of the card's cast shadow; gone while it is edge-on. */
-    val shadow: Float = 1f,
 ) {
-    val showingBack: Boolean get() = backAlpha >= 0.5f
-
-    /** The same pose eased towards rest by [k] (1 = as is, 0 = at rest). */
-    fun damped(k: Float): RevealPose = when {
-        k >= 1f -> this
-        k <= 0f -> copy(
-            rotationX = 0f, rotationY = 0f, rotationZ = 0f, translationX = 0f,
-            translationY = 0f, scale = 1f, lift = 0f, sheen = 0f, showingPaperBack = false, shadow = 1f,
-        )
-        else -> copy(
-            rotationX = rotationX * k, rotationY = rotationY * k, rotationZ = rotationZ * k,
-            translationX = translationX * k, translationY = translationY * k,
-            scale = 1f + (scale - 1f) * k, lift = lift * k, sheen = sheen * k,
-            shadow = 1f + (shadow - 1f) * k,
-        )
-    }
+    /** The printed face is towards the viewer. */
+    val showingFace: Boolean get() = backAlpha <= 0f && !showingPaperBack
 
     companion object {
         val Rest = RevealPose()
@@ -131,9 +116,7 @@ object PostcardRevealChoreography {
         if (u >= 1f) return RevealPose.Finished
         if (reducedMotion) return RevealPose(backAlpha = smooth(phase(u, 0.2f, 0.8f)))
         val raw = when (style) {
-            PostcardRevealStyle.WARM_DEVELOP -> warmDevelop(u)
             PostcardRevealStyle.MAGNETIC_TURN -> magneticTurn(u)
-            PostcardRevealStyle.HAND_HELD_LIFT -> handHeld(u)
             PostcardRevealStyle.PITCH_LIFT_X -> pitchLift(u)
             PostcardRevealStyle.DIAGONAL_TWIRL -> diagonalTwirl(u)
             PostcardRevealStyle.CORNER_HANG -> cornerHang(u, room)
@@ -146,59 +129,40 @@ object PostcardRevealChoreography {
         return raw.copy(sheen = sheen)
     }
 
-    private fun warmDevelop(u: Float): RevealPose {
-        val lift = sin(PI.toFloat() * u)
-        // The tilt belongs to the lift only and is gone by the half.
-        val tilt = sin(PI.toFloat() * phase(u, 0f, 0.5f))
-        return RevealPose(
-            rotationX = -3f * tilt,
-            rotationZ = 0.8f * tilt,
-            scale = 1f + 0.03f * lift,
-            lift = lift,
-            backAlpha = smooth(phase(u, 0.3f, 0.8f)),
-        )
-    }
+    /**
+     * Half a turn, 0..180 degrees: speeds up through the edge, clicks a few
+     * degrees past flat and springs back.
+     */
+    private fun halfTurn(u: Float): Float =
+        180f * twirlEase.transform(phase(u, 0.03f, 0.86f)) + 4f * sin(PI.toFloat() * phase(u, 0.8f, 1f)) * (1f - phase(u, 0.8f, 1f))
 
+    /** Over like a page, about the vertical axis. */
     private fun magneticTurn(u: Float): RevealPose {
-        val v = phase(u, 0.8f, 1f)
-        // Crisp snap past the mark, then a short spring back to flat.
-        val angle = 180f * FastOutSlowInEasing.transform(u) + 4f * sin(PI.toFloat() * v) * (1f - v)
+        val angle = halfTurn(u)
+        val arc = sin(PI.toFloat() * u)
         val back = angle >= 90f
         return RevealPose(
+            // The capsule is laid out upright, so past the edge it comes in from -90.
             rotationY = if (back) angle - 180f else angle,
-            lift = 0.6f * sin(PI.toFloat() * u),
+            scale = 1f + 0.05f * arc,
+            lift = arc,
             backAlpha = if (back) 1f else 0f,
         )
     }
 
-    private fun handHeld(u: Float): RevealPose {
-        val arc = sin(PI.toFloat() * u)
-        val v = phase(u, 0.72f, 1f)
-        val spring = exp(-7f * v) * sin(2f * PI.toFloat() * 2f * v) * (1f - v)
-        return RevealPose(
-            rotationX = -6f * arc + 1.4f * spring,
-            rotationY = 9f * sin(2f * PI.toFloat() * u) * arc,
-            rotationZ = 2.5f * sin(1.5f * PI.toFloat() * u) * arc - 0.9f * spring,
-            translationX = 0.018f * sin(2f * PI.toFloat() * u) * arc,
-            translationY = -0.03f * arc,
-            scale = 1f + 0.035f * arc,
-            lift = arc,
-            backAlpha = smooth(phase(u, 0.35f, 0.7f)),
-        )
-    }
-
+    /** Over its top edge: the bottom comes up towards the viewer and goes on over. */
     private fun pitchLift(u: Float): RevealPose {
-        // Tip up from the bottom edge, toward the viewer's eyes, and lay back.
-        val rise = FastOutSlowInEasing.transform(phase(u, 0f, 0.5f))
-        val fall = smooth(phase(u, 0.5f, 0.9f))
-        val v = phase(u, 0.88f, 1f)
-        val settle = exp(-6f * v) * sin(2f * PI.toFloat() * 1.5f * v) * (1f - v)
+        val angle = halfTurn(u)
+        val arc = sin(PI.toFloat() * u)
+        val back = angle >= 90f
         return RevealPose(
-            rotationX = -62f * (rise - fall) + 1.8f * settle,
-            scale = 1f + 0.04f * sin(PI.toFloat() * u),
-            lift = sin(PI.toFloat() * u),
-            pivotY = 1f,
-            backAlpha = smooth(phase(u, 0.4f, 0.6f)),
+            rotationX = if (back) angle - 180f else angle,
+            rotationZ = -2f * arc,
+            translationY = -0.05f * arc,
+            // The near edge grows by a third in perspective: held smaller, it stays on the screen.
+            scale = 1f - 0.08f * arc,
+            lift = arc,
+            backAlpha = if (back) 1f else 0f,
         )
     }
 
@@ -228,7 +192,8 @@ object PostcardRevealChoreography {
             // Half-angle wobble: zero at 0 and 360 so the sheet ends flat.
             rotationY = 16f * sin(rad / 2f),
             rotationZ = -9f * turning,
-            scale = 1f + 0.05f * lift,
+            // As in the pitch: the near edge must not leave the screen.
+            scale = 1f - 0.08f * turning,
             lift = lift,
             // 0..90°: physical front; 90..270°: clean white cardstock flash; 270..360°: upright living capsule.
             backAlpha = if (theta >= 270f) 1f else 0f,
@@ -269,7 +234,6 @@ object PostcardRevealChoreography {
             pivotY = 0f,
             backAlpha = if (theta >= 270f) 1f else 0f,
             showingPaperBack = theta >= 90f && theta < 270f,
-            shadow = abs(cos(theta * PI.toFloat() / 180f)).pow(24),
         )
     }
 

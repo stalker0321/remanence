@@ -10,24 +10,30 @@ import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -46,39 +52,82 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import dev.hryshyn.remanence.capture.CapturedPostcard
+import dev.hryshyn.remanence.ui.scan.LIFT_MS
+import dev.hryshyn.remanence.ui.scan.PostcardPainter
 import dev.hryshyn.remanence.ui.scan.drawPostcardEdge
 import dev.hryshyn.remanence.ui.scan.drawPostcardFace
 import dev.hryshyn.remanence.ui.scan.drawPostcardSheen
+import dev.hryshyn.remanence.ui.scan.uprightRatio
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.min
 
 /**
- * The capsule opening: the recipient's own card lifts, turns over in the
- * middle of the screen, and its back is the capsule, which opens out to the
- * full screen and develops from a soft, faded print into full colour.
+ * Tells the opening that the capsule on the card's back is there to be seen
+ * (or has failed and says so): only then does the card turn over.
+ */
+class OpeningGate {
+    private val opened = CompletableDeferred<Unit>()
+
+    fun open() {
+        opened.complete(Unit)
+    }
+
+    internal val isOpen: Boolean get() = opened.isCompleted
+
+    internal suspend fun await() = opened.await()
+}
+
+/** Set while a capsule opens under a turning card; null everywhere else. */
+val LocalOpeningGate = staticCompositionLocalOf<OpeningGate?> { null }
+
+/**
+ * The capsule opening, in this order: the recipient's own card finishes its
+ * lift out of the photo, glides to the middle of the screen and is held there
+ * until the capsule has loaded ([OpeningGate], at most [READY_TIMEOUT_MS]);
+ * it turns right over, card-sized; and only once it lies flat with the capsule
+ * up does it open out to the full screen, developing into full colour.
  *
  * The capsule content is composed once, from the first frame, at one stable
- * position; only its layer transform changes, so nothing inside it restarts.
- * The face is the recipient's photo of the card, never capsule content.
- * A tap skips to the end.
+ * position, so it loads while the card is held; only its layer transform
+ * changes and nothing inside it restarts. The face is the recipient's photo
+ * of the card, never capsule content. A tap during the turn skips to the end.
  */
 @Composable
 fun AstraPostcardFlip(
-    front: OpeningRect,
+    /** Where the card settled in the scan; null brings it up in the middle of the screen. */
+    front: OpeningRect?,
     face: CapturedPostcard,
     backdropColor: Color,
     modifier: Modifier = Modifier,
     /** Picks the reveal choreography deterministically (e.g. the capsule id). */
     seed: String? = null,
     reducedMotion: Boolean = false,
+    /** The scan's unfinished lift, if the match was quicker than it. */
+    lifting: AstraCarryFront.Lifting? = null,
     content: @Composable () -> Unit,
 ) {
     val style = remember(seed) { PostcardRevealStyle.forSeed(seed) }
     val clock = remember { Animatable(0f) }
+    val arrive = remember { Animatable(0f) }
+    val lift = remember { Animatable(lifting?.progress?.invoke() ?: 1f) }
+    val gate = remember { OpeningGate() }
     val scope = rememberCoroutineScope()
     val haptics = rememberOpeningHaptics()
     LaunchedEffect(Unit) {
+        val ready = async { withTimeoutOrNull(READY_TIMEOUT_MS) { gate.await() } }
+        if (lift.value < 1f) {
+            val left = ((1f - lift.value) * LIFT_MS).toInt()
+            lift.animateTo(1f, tween(left, easing = LinearOutSlowInEasing))
+        }
+        arrive.animateTo(1f, tween(ARRIVE_MS, easing = FastOutSlowInEasing))
+        ready.await()
+        // The capsule's first composition and layout are heavy: let them pass
+        // before the clock starts, or the turn would lose its first frames to them.
+        repeat(2) { withFrameNanos { } }
         clock.animateTo(1f, tween(style.durationMs, easing = LinearEasing))
     }
     LaunchedEffect(Unit) {
@@ -94,12 +143,18 @@ fun AstraPostcardFlip(
                 }
             }
     }
-    val running by remember { androidx.compose.runtime.derivedStateOf { clock.value < 1f } }
+    val running by remember { derivedStateOf { clock.value < 1f } }
+    val stillLifting by remember { derivedStateOf { lift.value < 1f } }
     var origin by remember { mutableStateOf<Rect?>(null) }
     val facePaint = remember { Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG) }
     val faceMatrix = remember { Matrix() }
-    val shadowPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFF4F1EA.toInt() } }
     val paperBackPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFAFAF8.toInt() } }
+    val shadowPainter = remember { CardShadowPainter() }
+    val liftPainter = remember { PostcardPainter() }
+    fun frameIn(size: Size) =
+        flipFrame(clock.value, front, origin, size, style, reducedMotion, arrive.value, face.uprightRatio)
+    // A card with no place in the scan fades up where it will turn.
+    fun presence() = if (front == null) arrive.value else 1f
 
     Box(
         modifier
@@ -108,6 +163,16 @@ fun AstraPostcardFlip(
             .onGloballyPositioned { coordinates ->
                 val bounds = coordinates.boundsInRoot()
                 if (origin != bounds) origin = bounds
+            }
+            // One shadow on the table for both sides of the card, from the same frame that places it.
+            .drawBehind {
+                if (!running || stillLifting) return@drawBehind
+                val frame = frameIn(size)
+                val shadow = cardShadow(
+                    HELD_LIFT + (1f - HELD_LIFT) * frame.pose.lift, density,
+                    strength = HELD_SHADOW * presence() * (1f - frame.expand),
+                )
+                drawIntoCanvas { shadowPainter.draw(it.nativeCanvas, shadowOutline(frame.rect, frame.pose), shadow, density) }
             },
     ) {
         // Back: the capsule itself, windowed to the card while it turns.
@@ -115,7 +180,7 @@ fun AstraPostcardFlip(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val frame = flipFrame(clock.value, front, origin, size, style, reducedMotion)
+                    val frame = frameIn(size)
                     val pose = frame.pose
                     val scale = frame.coverScale(size)
                     alpha = pose.backAlpha
@@ -139,16 +204,16 @@ fun AstraPostcardFlip(
                     renderEffect = developEffect(frame.develop)
                 },
         ) {
-            content()
+            CompositionLocalProvider(LocalOpeningGate provides gate) { content() }
         }
         // Face: the recipient's card, until it has turned edge-on.
         Box(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    val frame = flipFrame(clock.value, front, origin, size, style, reducedMotion)
+                    val frame = frameIn(size)
                     val pose = frame.pose
-                    alpha = 1f - pose.backAlpha
+                    alpha = if (stillLifting) 0f else (1f - pose.backAlpha) * presence()
                     scaleX = pose.scale
                     scaleY = pose.scale
                     translationX = frame.rect.center.x - size.width / 2f + pose.translationX * frame.rect.width
@@ -163,20 +228,14 @@ fun AstraPostcardFlip(
                     )
                 }
                 .drawBehind {
-                    val frame = flipFrame(clock.value, front, origin, size, style, reducedMotion)
+                    val frame = frameIn(size)
                     if (frame.pose.backAlpha >= 1f) return@drawBehind
                     val w = frame.rect.width
                     val h = frame.rect.height
-                    val left = (size.width - w) / 2f
-                    val top = (size.height - h) / 2f
                     drawIntoCanvas { canvas ->
                         val native = canvas.nativeCanvas
-                        val lift = maxOf(frame.lift, frame.pose.lift)
-                        val shadowAlpha = (0x55 * frame.pose.shadow).toInt()
-                        shadowPaint.setShadowLayer((10f + 22f * lift) * density, 0f, (4f + 12f * lift) * density, shadowAlpha shl 24)
-                        native.drawRect(left, top, left + w, top + h, shadowPaint)
                         native.save()
-                        native.translate(left, top)
+                        native.translate((size.width - w) / 2f, (size.height - h) / 2f)
                         if (frame.pose.showingPaperBack) {
                             native.drawRect(0f, 0f, w, h, paperBackPaint)
                         } else {
@@ -192,13 +251,32 @@ fun AstraPostcardFlip(
                     testTag = "astra_postcard_flip_face"
                 },
         )
-        // Skip: any tap lands the capsule at once.
+        // The scan's own picture of the card, until its lift has finished.
+        if (lifting != null && stillLifting) {
+            Box(
+                Modifier.fillMaxSize().drawBehind {
+                    val stage = lifting.stage
+                    val left = stage.left - (origin?.left ?: 0f)
+                    val top = stage.top - (origin?.top ?: 0f)
+                    drawIntoCanvas { canvas ->
+                        val native = canvas.nativeCanvas
+                        native.save()
+                        native.clipRect(left, top, left + stage.width, top + stage.height)
+                        native.translate(left, top)
+                        liftPainter.draw(native, Size(stage.width, stage.height), face, lift.value, density)
+                        native.restore()
+                    }
+                },
+            )
+        }
+        // Skip: a tap during the turn lands the capsule at once. While the card is
+        // only held there is nothing to land on yet, and no tap reaches the unseen capsule.
         if (running) {
             Box(
                 Modifier
                     .fillMaxSize()
                     .pointerInput(Unit) {
-                        detectTapGestures { scope.launch { clock.snapTo(1f) } }
+                        detectTapGestures { if (clock.value > 0f) scope.launch { clock.snapTo(1f) } }
                     }
                     .testTag("astra_postcard_flip_skip"),
             )
@@ -209,8 +287,6 @@ fun AstraPostcardFlip(
 /** One sampled instant of the opening, in the container's own coordinates. */
 internal data class FlipFrame(
     val rect: Rect,
-    val angle: Float,
-    val lift: Float,
     val expand: Float,
     val develop: Float,
     val cornerPx: Float,
@@ -223,36 +299,32 @@ internal data class FlipFrame(
 
 /** Haptic beat for [t]: lift, turn starts, edge-on, landed. */
 internal fun openingHapticStage(t: Float, style: PostcardRevealStyle = PostcardRevealStyle.MAGNETIC_TURN): Int {
-    if (style == PostcardRevealStyle.CORNER_HANG) {
-        val ms = phase(t, 0f, POSE_END) * PostcardRevealChoreography.CORNER_MS
-        return when {
-            ms >= 1440f -> 3
-            ms >= 500f -> 2
-            ms >= 200f -> 1
-            else -> 0
-        }
-    }
-    val turned = FastOutSlowInEasing.transform(phase(t, FLIP_START, FLIP_END))
+    val turned = phase(t, 0f, POSE_END)
     return when {
-        t >= EXPAND_END -> 3
-        turned >= 0.5f -> 2
-        t >= FLIP_START -> 1
+        turned >= 0.85f -> 3
+        !PostcardRevealChoreography.pose(style, turned).showingFace -> 2
+        turned >= 0.12f -> 1
         else -> 0
     }
 }
 
+/**
+ * The opening at [t]. The turn is played whole at card size in the middle of
+ * the screen; the card opens out only after it lies flat, so no rotation is
+ * ever unwound or cut short by the expansion. [arrive] (0..1) brings the card
+ * from [front] to the middle and is over before the turn starts.
+ */
 internal fun flipFrame(
     t: Float,
-    front: OpeningRect,
+    front: OpeningRect?,
     origin: Rect?,
     size: Size,
     style: PostcardRevealStyle = PostcardRevealStyle.MAGNETIC_TURN,
     reducedMotion: Boolean = false,
+    arrive: Float = 1f,
+    /** Card width / height. */
+    ratio: Float = if (front != null) front.width / front.height else 0.75f,
 ): FlipFrame {
-    val ox = origin?.left ?: 0f
-    val oy = origin?.top ?: 0f
-    val start = Rect(front.left - ox, front.top - oy, front.right - ox, front.bottom - oy)
-    val ratio = start.width / start.height
     val centeredWidth = min(size.width * 0.80f, size.height * 0.62f * ratio)
     val centeredHeight = centeredWidth / ratio
     val centered = Rect(
@@ -261,78 +333,27 @@ internal fun flipFrame(
         (size.width + centeredWidth) / 2f,
         (size.height + centeredHeight) / 2f,
     )
-    val full = Rect(0f, 0f, size.width, size.height)
-    if (style == PostcardRevealStyle.CORNER_HANG) {
-        return cornerFrame(t, start, centered, full, reducedMotion)
+    val start = if (front == null) centered else {
+        Rect(front.left, front.top, front.right, front.bottom).translate(-(origin?.left ?: 0f), -(origin?.top ?: 0f))
     }
-    val lift = phase(t, 0f, LIFT_END)
-    val flip = FastOutSlowInEasing.transform(phase(t, FLIP_START, FLIP_END))
-    val expand = FastOutSlowInEasing.transform(phase(t, FLIP_END, EXPAND_END))
-    val develop = phase(t, DEVELOP_START, 1f)
-    val liftScale = 1f + 0.05f * FastOutSlowInEasing.transform(lift) * (1f - flip)
-    val travelled = lerp(start, centered, flip)
-    val lifted = Rect(
-        travelled.center.x - travelled.width * liftScale / 2f,
-        travelled.center.y - travelled.height * liftScale / 2f,
-        travelled.center.x + travelled.width * liftScale / 2f,
-        travelled.center.y + travelled.height * liftScale / 2f,
-    )
-    val rect = if (expand > 0f) lerp(centered, full, expand) else lifted
-    return FlipFrame(
-        rect = rect,
-        angle = 180f * flip,
-        lift = lift,
-        expand = expand,
-        develop = develop,
-        cornerPx = CARD_CORNER_PX * (1f - expand),
-        // The pose fades out as the capsule opens to the full screen.
-        pose = PostcardRevealChoreography.pose(style, phase(t, 0f, POSE_END), reducedMotion)
-            .damped(1f - expand),
-    )
-}
-
-/**
- * The corner hang keeps the card card-sized for its whole motion and opens to
- * the full screen only once it lies flat: easing the pose out during the
- * expansion, as the other styles do, would unwind its full turn.
- */
-private fun cornerFrame(
-    t: Float,
-    start: Rect,
-    centered: Rect,
-    full: Rect,
-    reducedMotion: Boolean,
-): FlipFrame {
-    val progress = phase(t, 0f, POSE_END)
-    val travel = PostcardRevealChoreography.move(progress * PostcardRevealChoreography.CORNER_MS, 10f, 420f)
-    val expand = FastOutSlowInEasing.transform(phase(t, POSE_END, CORNER_EXPAND_END))
-    val rect = if (expand > 0f) lerp(centered, full, expand) else lerp(start, centered, travel)
+    val full = Rect(0f, 0f, size.width, size.height)
+    val expand = FastOutSlowInEasing.transform(phase(t, POSE_END, EXPAND_END))
     val room = CornerRoom(
-        aspect = centered.width / centered.height,
+        aspect = ratio,
         side = full.width / 2f / centered.width,
         above = centered.top / centered.height,
         below = (full.height - centered.bottom) / centered.height,
     )
-    val pose = PostcardRevealChoreography.pose(PostcardRevealStyle.CORNER_HANG, progress, reducedMotion, room)
     return FlipFrame(
-        rect = rect,
-        angle = if (reducedMotion) 0f else pose.rotationY,
-        lift = pose.lift,
+        rect = if (expand > 0f) lerp(centered, full, expand) else lerp(start, centered, arrive),
         expand = expand,
-        develop = phase(t, CORNER_DEVELOP_START, 1f),
+        develop = phase(t, if (style == PostcardRevealStyle.CORNER_HANG) CORNER_DEVELOP_START else DEVELOP_START, 1f),
         cornerPx = CARD_CORNER_PX * (1f - expand),
-        pose = pose,
+        pose = PostcardRevealChoreography.pose(style, phase(t, 0f, POSE_END), reducedMotion, room),
     )
 }
 
 private fun phase(t: Float, from: Float, to: Float): Float = ((t - from) / (to - from)).coerceIn(0f, 1f)
-
-private fun lerp(a: Rect, b: Rect, f: Float) = Rect(
-    a.left + (b.left - a.left) * f,
-    a.top + (b.top - a.top) * f,
-    a.right + (b.right - a.right) * f,
-    a.bottom + (b.bottom - a.bottom) * f,
-)
 
 /** Soft, faded print sharpening into full colour (API 31+; plain otherwise). */
 private fun developEffect(progress: Float): androidx.compose.ui.graphics.RenderEffect? {
@@ -368,14 +389,18 @@ private class WindowShape(val width: Float, val height: Float, val radius: Float
     }
 }
 
-internal const val FLIP_TOTAL_MS = 2000
-private const val LIFT_END = 0.10f
-private const val POSE_END = 0.80f
-private const val FLIP_START = 0.06f
-private const val FLIP_END = 0.46f
-internal const val EXPAND_END = 0.70f
-private const val DEVELOP_START = 0.48f
-private const val CORNER_EXPAND_END = 0.97f
+/** The turn's share of the opening; the site's `REVEAL_POSE_END` is the same. */
+internal const val POSE_END = 0.80f
+private const val EXPAND_END = 0.97f
+/** The print sharpens from about when each style first shows it. */
+private const val DEVELOP_START = 0.35f
 private const val CORNER_DEVELOP_START = 0.55f
+/** From the scan's stage to the middle of the screen. */
+internal const val ARRIVE_MS = 420
+/** A capsule that has not loaded by then (a slow song cover) is turned to anyway. */
+internal const val READY_TIMEOUT_MS = 4_000L
+/** The held card's shadow, matched to the one the scan stage leaves it with. */
+private const val HELD_LIFT = 0.85f
+private const val HELD_SHADOW = 1.8f
 private const val CAMERA_DISTANCE = 14f
 private const val CARD_CORNER_PX = 18f

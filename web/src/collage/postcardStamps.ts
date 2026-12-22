@@ -247,12 +247,6 @@ function titleSlug(slug: string): string {
   return slug.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')
 }
 
-/** "Rome · 13.06.2026", "Rome", "13.06.2026", or null. */
-export function placeLine(face: BackFace): string | null {
-  const parts = [face.place, face.date].filter((part): part is string => part !== null && part !== '')
-  return parts.length === 0 ? null : parts.join(' · ')
-}
-
 /**
  * The front's style echoed in the back's inks: the most colourful of the front's
  * paints picks a tested palette (its blue, wine, ochre or sage), a front without

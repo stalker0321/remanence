@@ -145,9 +145,25 @@ class AstraCarryFront {
         if (face !== value) face = value
     }
 
+    /**
+     * The scan stage and how far the card has lifted out of its photo: a quick
+     * match opens the capsule mid-lift, and the opening finishes that lift.
+     */
+    class Lifting(val stage: OpeningRect, val progress: () -> Float)
+
+    private var lifting: Lifting? = null
+
+    fun publishLifting(value: Lifting) {
+        lifting = value
+    }
+
+    /** Takes the published lift; at most once per handoff. */
+    fun consumeLifting(): Lifting? = lifting.also { lifting = null }
+
     fun clear() {
         rect = null
         face = null
+        lifting = null
     }
 
     /** Takes the published face together with its rect; see [consumeIf]. */

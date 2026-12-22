@@ -11,16 +11,18 @@ class PostcardFlipFrameTest {
     private val card = OpeningRect(240f, 600f, 840f, 1020f)
 
     @Test fun startsOnTheCardFaceUp() {
-        val frame = flipFrame(0f, card, Rect(0f, 0f, 1080f, 2200f), screen)
-        assertEquals(0f, frame.angle, 0f)
+        val frame = flipFrame(0f, card, Rect(0f, 0f, 1080f, 2200f), screen, arrive = 0f)
+        assertEquals(RevealPose.Rest, frame.pose)
         assertEquals(240f, frame.rect.left, 0.5f)
         assertEquals(600f, frame.rect.top, 0.5f)
     }
 
     @Test fun turnsOverMidwayAndEndsFullScreenAndDeveloped() {
-        assertTrue(flipFrame(0.20f, card, null, screen).angle in 60f..150f)
+        val sides = (0..100).map { flipFrame(it / 100f, card, null, screen).pose.backAlpha }
+        assertEquals(listOf(0f, 1f), sides.distinct())
+        assertTrue(sides.indexOf(1f) in 25..50)
         val end = flipFrame(1f, card, null, screen)
-        assertEquals(180f, end.angle, 0f)
+        assertEquals(RevealPose.Finished, end.pose)
         assertEquals(Rect(0f, 0f, 1080f, 2200f), end.rect)
         assertEquals(1f, end.expand, 0f)
         assertEquals(1f, end.develop, 0f)
@@ -33,14 +35,24 @@ class PostcardFlipFrameTest {
     }
 
     @Test fun cardIsMeasuredFromTheContainerOrigin() {
-        val frame = flipFrame(0f, card, Rect(0f, 100f, 1080f, 2300f), screen)
+        val frame = flipFrame(0f, card, Rect(0f, 100f, 1080f, 2300f), screen, arrive = 0f)
         assertEquals(500f, frame.rect.top, 0.5f)
     }
 
-    @Test fun hapticBeatsFollowTheTurnInOrder() {
-        val stages = (0..100).map { openingHapticStage(it / 100f) }
-        assertEquals(listOf(0, 1, 2, 3), stages.distinct())
-        assertEquals(stages, stages.sorted())
-        assertEquals(3, openingHapticStage(1f))
+    @Test fun aCardWithoutAPlaceInTheScanTurnsInTheMiddle() {
+        for (arrive in listOf(0f, 1f)) {
+            val frame = flipFrame(0f, null, null, screen, arrive = arrive, ratio = 0.75f)
+            assertEquals(screen.width / 2f, frame.rect.center.x, 0.5f)
+            assertEquals(screen.height / 2f, frame.rect.center.y, 0.5f)
+            assertEquals(0.75f, frame.rect.width / frame.rect.height, 0.001f)
+        }
+    }
+
+    @Test fun hapticBeatsFollowTheTurnInOrderForEveryStyle() {
+        for (style in PostcardRevealStyle.entries) {
+            val stages = (0..1000).map { openingHapticStage(it / 1000f, style) }
+            assertEquals("$style", listOf(0, 1, 2, 3), stages.distinct())
+            assertEquals("$style", stages, stages.sorted())
+        }
     }
 }

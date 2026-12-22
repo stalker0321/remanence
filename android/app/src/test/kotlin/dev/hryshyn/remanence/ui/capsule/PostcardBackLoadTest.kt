@@ -2,8 +2,12 @@ package dev.hryshyn.remanence.ui.capsule
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -11,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.hryshyn.remanence.ui.collage.CollageRenderer
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,5 +70,26 @@ class PostcardBackLoadTest {
         composeRule.onNodeWithTag("capsule_card_back").assertExists()
         composeRule.onNodeWithTag("card_back_stamp").assertDoesNotExist()
         composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
+    }
+
+    @Test
+    fun theAddressBlockAlwaysRulesFourLinesAndWritesOnThemInOrder() {
+        val assets = ApplicationProvider.getApplicationContext<android.content.Context>().assets
+        assertNotNull(PostcardStamps.art(assets))
+        val stamp = dev.hryshyn.remanence.core.model.PostcardBackStamp(cityId = "rome", dateIso = "2026-06-13", variant = 0)
+        var held by androidx.compose.runtime.mutableStateOf<dev.hryshyn.remanence.core.model.PostcardBackStamp?>(stamp)
+        composeRule.setContent { Box(Modifier.size(300.dp, 533.dp)) { PostcardBack(scene, letter = null, stamp = held, selfAddressed = true) } }
+        composeRule.onAllNodesWithTag("card_back_line", useUnmergedTree = true).assertCountEquals(4)
+        fun bottom(tag: String) = composeRule.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val rules = composeRule.onAllNodesWithTag("card_back_line", useUnmergedTree = true).fetchSemanticsNodes().map { it.boundsInRoot }
+        // The place on the first line, the date on the second, both flush left and reaching down to their rules.
+        for ((index, tag) in listOf("card_back_place", "card_back_date").withIndex()) {
+            val text = bottom(tag)
+            assertTrue("$tag starts at the margin", kotlin.math.abs(text.left - rules[index].left) < 1f)
+            assertTrue("$tag reaches its rule: $text ${rules[index]}", text.bottom > rules[index].top - 2f && text.top > rules[index].top - text.height)
+        }
+        composeRule.runOnIdle { held = null }
+        composeRule.onAllNodesWithTag("card_back_line", useUnmergedTree = true).assertCountEquals(4)
+        composeRule.onNodeWithTag("card_back_place", useUnmergedTree = true).assertDoesNotExist()
     }
 }

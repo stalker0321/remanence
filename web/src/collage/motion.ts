@@ -5,10 +5,10 @@ import {
   REVEAL_POSE_END,
   cubicBezier,
   developFilter,
-  flatShadow,
   poseShadow,
   poseTransform,
   revealPose,
+  turnLight,
   type CornerRoom,
   type RevealStyle,
 } from './reveal'
@@ -122,10 +122,12 @@ export function useReveal(
       card.style.transformOrigin = `${(p.pivotX * 100).toFixed(1)}% ${(p.pivotY * 100).toFixed(1)}%`
       card.style.transform = poseTransform(p, width, height)
       const shade = poseShadow(p)
-      card.style.boxShadow = `0 ${(4 + 12 * p.lift).toFixed(1)}px ${(10 + 22 * p.lift).toFixed(1)}px rgb(0 0 0 / ${(0.33 * shade).toFixed(3)})`
+      // The shadow is drawn in the card's plane: while the card is upside down, "below" is up.
+      const down = Math.cos((p.rotationX * Math.PI) / 180) < 0 ? -1 : 1
+      card.style.boxShadow = `0 ${(down * (4 + 12 * p.lift)).toFixed(1)}px ${(10 + 22 * p.lift).toFixed(1)}px rgb(0 0 0 / ${(0.33 * shade).toFixed(3)})`
       cover.style.opacity = String(p.showingPaperBack ? 1 : 1 - p.backAlpha)
       cover.style.setProperty('--sheen', String(p.sheen))
-      if (film) film.style.filter = reduced ? '' : developFilter(t) ?? ''
+      if (film) film.style.filter = reduced ? '' : developFilter(t, style) ?? ''
     }
     const step = (now: number) => {
       start ??= now
@@ -152,25 +154,31 @@ export function useReveal(
   return running
 }
 
-/** The card-turn easing in tokens.css (`.sheet-front, .sheet-back`). */
 export const TURN_MS = 600
 const turnEase = cubicBezier(0.3, 0.1, 0.2, 1)
 
 /**
- * The card's shadow fades while it turns (Android `CardSides`): the angle is
- * followed with the same timing as the CSS turn and `--card-shadow` on
- * `target` is |cos(angle)|^24, so no skewed wedge shows under it mid-flip.
+ * Turns the card over (Android `CardSides`). One angle per frame drives it all:
+ * the two sides (`--turn`), the width of the shadow on the table
+ * (`--turn-width`) and the softness and light (`--turn-lift`), so the shadow
+ * cannot trail the card. tokens.css draws them.
  */
-export function useTurnShadow(target: RefObject<HTMLElement | null>, turned: boolean): void {
-  const angle = useRef(turned ? 180 : 0)
-  useEffect(() => {
+export function useCardTurn(target: RefObject<HTMLElement | null>, turned: boolean): void {
+  const angle = useRef(0)
+  useLayoutEffect(() => {
     const element = target.current
     if (element === null) return
+    const place = (degrees: number) => {
+      angle.current = degrees
+      const light = turnLight(degrees)
+      element.style.setProperty('--turn', `${degrees.toFixed(3)}deg`)
+      element.style.setProperty('--turn-width', light.width.toFixed(4))
+      element.style.setProperty('--turn-lift', light.lift.toFixed(4))
+    }
     const from = angle.current
     const to = turned ? 180 : 0
     if (from === to || prefersReducedMotion()) {
-      angle.current = to
-      element.style.setProperty('--card-shadow', '1')
+      place(to)
       return
     }
     let frame = 0
@@ -178,8 +186,7 @@ export function useTurnShadow(target: RefObject<HTMLElement | null>, turned: boo
     const step = (now: number) => {
       start ??= now
       const t = Math.min(1, (now - start) / TURN_MS)
-      angle.current = from + (to - from) * turnEase(t)
-      element.style.setProperty('--card-shadow', flatShadow(angle.current).toFixed(4))
+      place(from + (to - from) * turnEase(t))
       if (t < 1) frame = requestAnimationFrame(step)
     }
     frame = requestAnimationFrame(step)

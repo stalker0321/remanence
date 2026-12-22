@@ -8,13 +8,13 @@ import {
   cubicBezier,
   developFilter,
   fastOutSlowIn,
-  flatShadow,
   javaHash,
   poseShadow,
   poseTransform,
   revealPose,
   revealStyleForIndex,
   revealStyleForSeed,
+  turnLight,
 } from '../src/collage/reveal'
 import { squarePlayback } from '../src/collage/VideoSquare'
 import { LISTEN_SERVICES, isAllowedListenUrl, listenUrl } from '../src/collage/listen'
@@ -27,9 +27,9 @@ import context from '../src/i18n/locales/context.json'
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
 describe('postcard reveal choreographies (Android PostcardRevealChoreography)', () => {
-  it('has the six styles with Android durations', () => {
-    expect(REVEAL_STYLES).toEqual(['WARM_DEVELOP', 'MAGNETIC_TURN', 'HAND_HELD_LIFT', 'PITCH_LIFT_X', 'DIAGONAL_TWIRL', 'CORNER_HANG'])
-    expect(REVEAL_DURATION_MS).toEqual({ WARM_DEVELOP: 1250, MAGNETIC_TURN: 1200, HAND_HELD_LIFT: 1300, PITCH_LIFT_X: 1320, DIAGONAL_TWIRL: 1560, CORNER_HANG: 2125 })
+  it('has the four turning styles with Android durations', () => {
+    expect(REVEAL_STYLES).toEqual(['MAGNETIC_TURN', 'PITCH_LIFT_X', 'DIAGONAL_TWIRL', 'CORNER_HANG'])
+    expect(REVEAL_DURATION_MS).toEqual({ MAGNETIC_TURN: 1500, PITCH_LIFT_X: 1650, DIAGONAL_TWIRL: 1950, CORNER_HANG: 2125 })
   })
 
   it('starts at rest and lands exactly flat at 0 degrees for every style', () => {
@@ -48,18 +48,32 @@ describe('postcard reveal choreographies (Android PostcardRevealChoreography)', 
     }
   })
 
-  it('really moves in the middle of each turn', () => {
-    const tilt = (style: (typeof REVEAL_STYLES)[number]) => Math.max(...[0.2, 0.35, 0.5, 0.65].map((u) => {
-      const p = revealPose(style, u)
-      return Math.max(Math.abs(p.rotationX), Math.abs(p.rotationY), Math.abs(p.rotationZ))
-    }))
-    expect(tilt('WARM_DEVELOP')).toBeGreaterThan(2)
-    expect(tilt('MAGNETIC_TURN')).toBeGreaterThan(45)
-    expect(tilt('HAND_HELD_LIFT')).toBeGreaterThan(4)
-    expect(tilt('PITCH_LIFT_X')).toBeGreaterThan(45)
-    expect(tilt('DIAGONAL_TWIRL')).toBeGreaterThan(90)
-    expect(revealPose('PITCH_LIFT_X', 0.3).pivotY).toBe(1)
-    expect(revealPose('WARM_DEVELOP', 0.5).sheen).toBeGreaterThan(0)
+  it('turns every card right over: the side only ever changes on the edge, never by a crossfade', () => {
+    for (const style of REVEAL_STYLES) {
+      const frames = Array.from({ length: 2001 }, (_, i) => revealPose(style, i / 2000))
+      const side = (p: (typeof frames)[number]) => (p.backAlpha === 1 ? 'card' : p.showingPaperBack ? 'paper' : 'face')
+      let changes = 0
+      for (let i = 1; i < frames.length; i++) {
+        expect([0, 1], style).toContain(frames[i]!.backAlpha)
+        if (side(frames[i]!) === side(frames[i - 1]!)) continue
+        changes++
+        expect(poseShadow(frames[i]!), `${style} at ${i}`).toBeLessThan(0.05)
+      }
+      expect(changes, style).toBeGreaterThan(0)
+    }
+  })
+
+  it('goes over one axis and never leans back the way it came', () => {
+    for (const [style, axis] of [['MAGNETIC_TURN', 'rotationY'], ['PITCH_LIFT_X', 'rotationX']] as const) {
+      let last = 0
+      for (let i = 0; i <= 800; i++) {
+        const p = revealPose(style, i / 1000)
+        const angle = p.backAlpha === 1 ? p[axis] + 180 : p[axis]
+        expect(angle, style).toBeGreaterThanOrEqual(last - 1e-6)
+        last = angle
+      }
+      expect(last, style).toBeGreaterThan(170)
+    }
   })
 
   it('flashes clean white cardstock while the twirl faces backwards', () => {
@@ -102,11 +116,11 @@ describe('postcard reveal choreographies (Android PostcardRevealChoreography)', 
     expect(javaHash('Remanence postcard capsule id')).toBe(javaHash('Remanence postcard capsule id'))
     expect(javaHash('polygenelubricants')).toBe(-2147483648)
     expect(revealStyleForSeed(null)).toBe('MAGNETIC_TURN')
-    expect(revealStyleForSeed('hello')).toBe(REVEAL_STYLES[99162322 % 6])
+    expect(revealStyleForSeed('hello')).toBe(REVEAL_STYLES[99162322 % 4])
     expect(revealStyleForIndex(-1)).toBe('CORNER_HANG')
-    expect(revealStyleForIndex(7)).toBe('MAGNETIC_TURN')
+    expect(revealStyleForIndex(4)).toBe('MAGNETIC_TURN')
     const reached = new Set(Array.from({ length: 200 }, (_, i) => revealStyleForSeed(`capsule-${i}`)))
-    expect(reached.size).toBe(6)
+    expect(reached.size).toBe(4)
   })
 
   it('eases like Compose (FastOutSlowIn) and develops into full colour', () => {
@@ -121,7 +135,7 @@ describe('postcard reveal choreographies (Android PostcardRevealChoreography)', 
 
   it('renders a pose as one CSS transform that is identity at rest', () => {
     expect(poseTransform(REST_POSE, 360, 640)).toBe('translate3d(0.00px, 0.00px, 0) rotateX(0.000deg) rotateY(0.000deg) rotateZ(0.000deg) scale(1.0000)')
-    expect(poseTransform(revealPose('HAND_HELD_LIFT', 0.5), 360, 640)).toMatch(/translate3d\(.*rotateX\(.*scale\(1\.03/)
+    expect(poseTransform(revealPose('PITCH_LIFT_X', 0.5), 360, 640)).toMatch(/translate3d\(.*rotateX\(.*scale\(0\.92/)
   })
 })
 
@@ -150,7 +164,7 @@ describe('corner hang (Android CORNER_HANG)', () => {
     for (const p of frames) {
       expect(p.showingPaperBack).toBe(p.rotationY >= 90 && p.rotationY < 270)
       expect(p.backAlpha).toBe(p.rotationY >= 270 ? 1 : 0)
-      if (Math.abs(p.rotationY - 90) < 8 || Math.abs(p.rotationY - 270) < 8) expect(poseShadow(p)).toBeLessThan(1e-12)
+      if (Math.abs(p.rotationY - 90) < 2 || Math.abs(p.rotationY - 270) < 2) expect(poseShadow(p)).toBeLessThan(0.05)
     }
     expect(frames.some((p) => p.showingPaperBack)).toBe(true)
     expect(at(720).showingPaperBack).toBe(true)
@@ -197,25 +211,25 @@ describe('corner hang (Android CORNER_HANG)', () => {
   })
 })
 
-describe('card shadow fades while the card turns (Android CardSides |cos|^24)', () => {
-  it('is whole when flat, gone past ~25 degrees and back when the card lands', () => {
-    expect(flatShadow(0)).toBe(1)
-    expect(flatShadow(180)).toBeCloseTo(1, 10)
-    expect(flatShadow(90)).toBeLessThan(1e-12)
-    expect(flatShadow(10)).toBeGreaterThan(0.6)
-    expect(flatShadow(25)).toBeLessThan(0.1)
-    expect(flatShadow(45)).toBeLessThan(0.001)
-  })
-
-  it('a turning reveal pose casts no skewed wedge', () => {
-    expect(poseShadow(revealPose('MAGNETIC_TURN', 0.45))).toBeLessThan(0.01)
+describe('the turning card and its light share one angle (Android CardSides)', () => {
+  it('the shadow is as wide as the card stands to the viewer, smoothly down to the edge and back', () => {
+    expect(turnLight(0)).toEqual({ width: 1, lift: 0 })
+    expect(turnLight(180).width).toBeCloseTo(1, 10)
+    expect(turnLight(60).width).toBeCloseTo(0.5, 10)
+    expect(turnLight(90)).toEqual({ width: expect.closeTo(0, 10), lift: 1 })
+    // No threshold: a degree never changes it by more than a degree's worth.
+    for (let d = 1; d <= 180; d++) expect(Math.abs(turnLight(d).width - turnLight(d - 1).width)).toBeLessThan(0.018)
     expect(poseShadow(REST_POSE)).toBe(1)
   })
 
-  it('both card views follow the turn with the shadow hook', () => {
-    expect(source('../src/collage/stage.tsx')).toMatch(/useTurnShadow\(sheetRef, turned\)/)
-    expect(source('../src/collage/CreatorComposer.tsx')).toMatch(/useTurnShadow\(sidesRef, showBack\)/)
-    expect(source('../src/design/tokens.css')).toMatch(/var\(--card-shadow, 1\)/)
+  it('both card views turn with the hook, and nothing else animates the turn', () => {
+    expect(source('../src/collage/stage.tsx')).toMatch(/useCardTurn\(sheetRef, turned\)/)
+    expect(source('../src/collage/CreatorComposer.tsx')).toMatch(/useCardTurn\(sidesRef, showBack\)/)
+    const css = source('../src/design/tokens.css')
+    expect(css).toMatch(/\.sheet-front \{ transform: rotateY\(calc\(-1 \* var\(--turn, 0deg\)\)\); \}/)
+    expect(css).toMatch(/\.sheet-back \{ transform: rotateY\(calc\(180deg - var\(--turn, 0deg\)\)\); \}/)
+    expect(css).toMatch(/var\(--turn-width, 1\)/)
+    expect(css).not.toMatch(/transition: transform 0\.6s/)
   })
 })
 

@@ -18,16 +18,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import dev.hryshyn.remanence.capture.CapturedPostcard
 import dev.hryshyn.remanence.ui.motion.AstraCarryFront
-import dev.hryshyn.remanence.ui.motion.AstraOpeningCarry
+import dev.hryshyn.remanence.ui.motion.AstraMotionSpec
+import dev.hryshyn.remanence.ui.motion.AstraPostcardFlip
 import dev.hryshyn.remanence.ui.motion.LocalAstraCarryFront
-import dev.hryshyn.remanence.ui.scan.AstraPostcard
+import dev.hryshyn.remanence.ui.motion.OpeningRect
+import dev.hryshyn.remanence.ui.scan.drawnPostcard
 import dev.hryshyn.remanence.ui.navigation.AppDestination
 import dev.hryshyn.remanence.ui.navigation.AuthUiState
 import dev.hryshyn.remanence.ui.motion.AstraCrossfade
@@ -86,6 +94,13 @@ fun RootScreen(
         )
     }
 }
+
+/** The card that turns over into the capsule, as the scan left it. */
+private class CapsuleOpening(
+    val face: CapturedPostcard,
+    val front: OpeningRect?,
+    val lifting: AstraCarryFront.Lifting?,
+)
 
 private enum class RootBoundary { RESOLVING, PUBLIC_HOME }
 
@@ -189,36 +204,34 @@ private fun RootSurface(
         }
 
         is AppDestination.Capsule ->
-            // Scan-accepted opening: the published postcard rect carries into
-            // the capsule through one overlapping movement. Without a rect
-            // (rotation, restart, direct entry) the root dissolve applies.
+            // Scan-accepted opening: the recipient's own card is carried from
+            // the scan and turns over; its back is the capsule. Without a
+            // photographed card (a gift opened by code) the drawn card turns
+            // over from the middle of the screen. Each grant opens once: a
+            // rotation or a motion setting changed later never replays it.
             // Keyed by grant: each grant arrives exactly once.
             key(destination) {
-                val front = remember(destination) {
-                    carryFront.consumeIf(destination is AppDestination.Capsule)
+                val motion = rememberAstraMotion()
+                var opened by rememberSaveable { mutableStateOf(false) }
+                val opening = remember {
+                    val front = carryFront.consumeIf(true)
+                    val face = carryFront.consumeFaceIf(true)?.takeUnless { it.cleared }
+                    val lifting = carryFront.consumeLifting()
+                    when {
+                        opened || motion != AstraMotionSpec.Resolved.FULL -> null
+                        face != null -> CapsuleOpening(face, front, lifting)
+                        else -> CapsuleOpening(drawnPostcard(), front = null, lifting = null)
+                    }
                 }
-                val face = remember(destination) {
-                    carryFront.consumeFaceIf(destination is AppDestination.Capsule)
-                }
-                val openingMotion = rememberAstraMotion()
-                if (front != null && face != null && openingMotion == dev.hryshyn.remanence.ui.motion.AstraMotionSpec.Resolved.FULL) {
-                    // The recipient's own card turns over; its back is the capsule.
-                    dev.hryshyn.remanence.ui.motion.AstraPostcardFlip(
-                        front = front,
-                        face = face,
+                LaunchedEffect(Unit) { opened = true }
+                if (opening != null) {
+                    AstraPostcardFlip(
+                        front = opening.front,
+                        face = opening.face,
                         backdropColor = MaterialTheme.colorScheme.background,
                         modifier = modifier.fillMaxSize(),
                         seed = destination.grantId,
-                    ) {
-                        capsuleContent(destination.grantId)
-                    }
-                } else if (front != null) {
-                    AstraOpeningCarry(
-                        motion = rememberAstraMotion(),
-                        modifier = modifier.fillMaxSize(),
-                        front = front,
-                        backdropColor = MaterialTheme.colorScheme.background,
-                        frontContent = { AstraPostcard(Modifier.fillMaxSize()) },
+                        lifting = opening.lifting,
                     ) {
                         capsuleContent(destination.grantId)
                     }

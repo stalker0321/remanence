@@ -272,7 +272,8 @@ class CollagePresentationHostTest {
         composeRule.setContent { CollagePresentationHost(state, "collage", onClose = {}) }
         composeRule.onNodeWithTag("capsule_flip").performClick()
         composeRule.onNodeWithTag("card_back_plate_rome").assertExists()
-        composeRule.onNodeWithTag("card_back_where", useUnmergedTree = true).assertTextEquals("Rome · 13.06.2026")
+        composeRule.onNodeWithTag("card_back_place", useUnmergedTree = true).assertTextEquals("Rome")
+        composeRule.onNodeWithTag("card_back_date", useUnmergedTree = true).assertTextEquals("13.06.2026")
         // The reader cannot change the sender's stamp.
         composeRule.onNodeWithTag("card_back_postmark_tap").assertDoesNotExist()
         composeRule.onNodeWithTag("capsule_flip").performClick()

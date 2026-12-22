@@ -40,7 +40,6 @@ import {
   matchCity,
   nextVariant,
   paletteFor,
-  placeLine,
   searchCities,
   senderHandle,
   stampsFor,
@@ -303,13 +302,13 @@ describe('bundled city stamps and the V4 fallback', () => {
     expect(bemmel.engraving).toBeNull()
     expect(bemmel.art.motif).toBe('COTTAGE')
     expect(bemmel.inscription).toBe('BEMMEL')
-    expect(placeLine(bemmel)).toBe('Bemmel · 18.08.2026')
+    expect([bemmel.place, bemmel.date]).toEqual(['Bemmel', '18.08.2026'])
     expect(matchCity('Bemmel')).toBeNull()
     const old = backFace(null, 'en')
     expect(old.engraving).toBeNull()
     expect(old.art.motif).toBe('LAKE')
     expect(old.inscription).toBe('REMANENCE')
-    expect(placeLine(old)).toBeNull()
+    expect([old.place, old.date]).toEqual([null, ''])
     // A slug from a newer registry is still a place.
     expect(backFace({ ...EMPTY_BACK_STAMP, cityId: 'porto' }, 'en').place).toBe('Porto')
   })
@@ -337,7 +336,7 @@ describe('bundled city stamps and the V4 fallback', () => {
     const rome = backFace({ cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 1 }, 'uk')
     expect(rome.engraving).not.toBeNull()
     expect(rome.art.motif).toBe('PANTHEON')
-    expect(placeLine(rome)).toBe('Рим · 13.06.2026')
+    expect([rome.place, rome.date]).toEqual(['Рим', '13.06.2026'])
     expect(rome.inscription).toBe('ROMA')
     expect(rome.stampLine).toBe('ITALIA · PANTHEON')
   })

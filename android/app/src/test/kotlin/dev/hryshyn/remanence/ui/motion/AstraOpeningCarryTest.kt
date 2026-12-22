@@ -257,7 +257,7 @@ class AstraOpeningCarryTest {
     }
 
     @Test
-    fun scanToCapsuleHandoffUsesOpeningFallbackElsewhere() {
+    fun scanToCapsuleTurnsTheCardOver() {
         val destination = mutableStateOf<AppDestination>(AppDestination.Scan)
         // Frozen clock so the opening is observable mid-flight.
         composeRule.mainClock.autoAdvance = false
@@ -281,9 +281,7 @@ class AstraOpeningCarryTest {
         }
         composeRule.waitForIdle()
 
-        // Scan → Capsule: the published postcard bounds open the carry.
-        // Existence proves the handoff (publish → consume → ghost); ghost
-        // pixel visibility is pinned by ghostsExistDuringOpeningAndAreGoneWhenItEnds.
+        // Scan → Capsule always turns a card over, with or without a photographed one.
         // Frozen clock does not pump the write's recomposition on idle, so
         // step exactly one frame instead of a blind wait.
         // Nothing is animating on Scan, so no frame is pending to flush the
@@ -294,8 +292,9 @@ class AstraOpeningCarryTest {
         }
         composeRule.mainClock.advanceTimeByFrame()
         composeRule.waitForIdle()
-        composeRule.onAllNodesWithTag("astra_opening_front").assertCountEquals(1)
-        composeRule.onNodeWithTag("capsule_probe").assertIsDisplayed()
+        composeRule.onAllNodesWithTag("astra_postcard_flip_face").assertCountEquals(1)
+        composeRule.onAllNodesWithTag("astra_opening_front").assertCountEquals(0)
+        composeRule.onNodeWithTag("capsule_probe").assertExists()
     }
 
     @Test

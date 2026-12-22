@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,6 +56,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -83,8 +83,8 @@ import kotlinx.coroutines.withContext
  * (never the front's colour, never parchment) with a hairline frame, a colour
  * stamp and a wavy postmark top right, inked in the front style's palette.
  * With a letter the back holds the whole text under that header; without one
- * it is Composition A: the sender and the place and date upright over a quiet
- * engraving of the city, or over the large Remanence mark (V4) for every other
+ * it is Composition A: four ruled lines, with the sender, the place and the
+ * date each on its own line and the rest left empty, over a quiet engraving of the city, or over the large Remanence mark (V4) for every other
  * place. Nothing on the surface names the side; the flip lives in the chrome.
  * The site's `CardBack.tsx` is the same card. Lengths are in "u", a hundredth
  * of the card's width (the site's `cqw`).
@@ -111,7 +111,6 @@ internal fun PostcardBack(
     val accent = palette?.let { Color(it.accent) } ?: textInk
     val rule = accent.copy(alpha = 0.35f)
     val handle = remember(scene, selfAddressed) { if (selfAddressed) null else PostcardStamps.senderHandle(scene) }
-    val where = face?.placeLine
     val title = stringResource(R.string.postcard_back_title)
     val from = stringResource(R.string.postcard_back_from)
     val serif = FontFamily(Font(R.font.nimbus_roman_regular))
@@ -229,23 +228,23 @@ internal fun PostcardBack(
                 }
             }
         } else {
-            // Composition A: upright 0° metadata over the plate.
-            Column(Modifier.absoluteOffset((11f * u).dp, (84f * u).dp).width((78f * u).dp).testTag("card_back_form")) {
-                if (handle != null) {
-                    BackField(u, rule, top = 4.45f) {
-                        Text(from.uppercase(), style = label, maxLines = 1,
-                            modifier = Modifier.width((8.25f * u).dp).padding(end = (1 * u).dp).alignByBaseline())
-                        Text(handle, style = TextStyle(fontFamily = serifItalic, fontSize = (7.25f * u).sp, color = textInk),
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.alignByBaseline().testTag("card_back_sender"))
-                    }
-                }
-                if (where != null) {
-                    BackField(u, rule, top = 1.2f) {
-                        Spacer(Modifier.width((8.25f * u).dp))
-                        Text(where, style = TextStyle(fontFamily = serif, fontSize = (5.15f * u).sp, letterSpacing = 0.017.em,
-                            color = textInk), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.alignByBaseline().testTag("card_back_where"))
+            // Composition A: the ruled address block over the plate, always whole; the hand fills it from the top.
+            val hand = TextStyle(fontFamily = serifItalic, fontSize = (BACK_HAND * u).sp, color = textInk)
+            val written = listOfNotNull(
+                handle?.let { "card_back_sender" to it },
+                face?.place?.let { "card_back_place" to it },
+                face?.date?.takeIf { it.isNotEmpty() }?.let { "card_back_date" to it },
+            )
+            Column(Modifier.absoluteOffset((11f * u).dp, (BACK_LINES_TOP * u).dp).width((78f * u).dp).testTag("card_back_form")) {
+                repeat(BACK_LINES) { index ->
+                    BackLine(u, rule) {
+                        val (tag, text) = written.getOrNull(index) ?: return@BackLine
+                        if (tag == "card_back_sender") {
+                            Text(from.uppercase(), style = label, maxLines = 1,
+                                modifier = Modifier.padding(end = (2.4f * u).dp).onTheLine(u))
+                        }
+                        Text(text, style = hand, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.onTheLine(u).testTag(tag))
                     }
                 }
             }
@@ -306,13 +305,34 @@ internal fun PostcardPlaceChip(
     }
 }
 
+/** One ruled line of the address block, written on or left empty. */
 @Composable
-private fun BackField(u: Float, rule: Color, top: Float, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    Box(Modifier.fillMaxWidth().height((15f * u).dp)) {
-        Row(Modifier.fillMaxSize().padding(top = (top * u).dp), verticalAlignment = Alignment.CenterVertically, content = content)
-        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height((0.22f * u).dp).background(rule))
+private fun BackLine(u: Float, rule: Color, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    Box(Modifier.fillMaxWidth().height((BACK_LINE_PITCH * u).dp)) {
+        Row(Modifier.fillMaxSize(), content = content)
+        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height((0.22f * u).dp).background(rule).testTag("card_back_line"))
     }
 }
+
+/** Stands the text's baseline [BACK_BASELINE] above the rule under it, whatever the face's metrics. */
+private fun Modifier.onTheLine(u: Float) = layout { measurable, constraints ->
+    val text = measurable.measure(constraints.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+    val height = constraints.maxHeight
+    layout(text.width, height) {
+        text.place(0, height - (BACK_BASELINE * u).dp.roundToPx() - text[androidx.compose.ui.layout.LastBaseline])
+    }
+}
+
+/**
+ * The address block of a back without a letter, in card widths: four ruled
+ * lines from 104 to 146, clear of the header above and the imprint below, and
+ * off the ground line of the plates (109 to 112). The site's `.card-back-form` in tokens.css is the same.
+ */
+internal const val BACK_LINES = 4
+private const val BACK_LINES_TOP = 90f
+private const val BACK_LINE_PITCH = 14f
+private const val BACK_BASELINE = 1.6f
+private const val BACK_HAND = 6.8f
 
 /**
  * The letter's type steps in card widths: a longer letter is set smaller, as

@@ -314,6 +314,13 @@ internal fun CapsuleRoute(
         }
     }
 
+    // The card is held until there is something on its back to turn to.
+    val openingGate = dev.hryshyn.remanence.ui.motion.LocalOpeningGate.current
+    val settled = state !is CapsuleRouteState.Loading
+    LaunchedEffect(openingGate, settled) {
+        if (settled) openingGate?.open()
+    }
+
     when (val current = state) {
         CapsuleRouteState.Loading -> RouteBusy(onClose = onClose)
 

@@ -161,6 +161,9 @@ class CollagePresentationState(
                 }
             }
             val artworkBitmap = loadArtwork()
+            // On the GPU before the card turns, so the first frame of its back does not stall mid-flip.
+            decoded.values.forEach { it.prepareToDraw() }
+            artworkBitmap?.prepareToDraw()
             val sound = if (voice != null) {
                 VoiceSound(loadVoice() ?: throw IllegalStateException("the voice note is missing"))
             } else {

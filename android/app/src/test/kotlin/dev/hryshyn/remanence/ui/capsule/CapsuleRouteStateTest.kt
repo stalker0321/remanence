@@ -270,4 +270,30 @@ class CapsuleRouteStateTest {
         assertEquals(0, source.loadPhotoCalls)
         assertEquals(0, source.noteTextCalls)
     }
+
+    @Test
+    fun theOpeningIsToldOnlyOnceThereIsSomethingToTurnTo() {
+        val gate = dev.hryshyn.remanence.ui.motion.OpeningGate()
+        val loaded = kotlinx.coroutines.CompletableDeferred<Unit>()
+        composeRule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(dev.hryshyn.remanence.ui.motion.LocalOpeningGate provides gate) {
+                MaterialTheme {
+                    CapsuleRoute(
+                        grantId = "grant-1",
+                        contentFactory = {
+                            loaded.await()
+                            CapsuleContentBinding(capsuleId = "capsule-1", reader = FakeSource())
+                        },
+                        validateLiveGrant = {},
+                        revocations = MutableSharedFlow(),
+                        onClose = {},
+                    )
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        org.junit.Assert.assertFalse("still loading: the card stays held", gate.isOpen)
+        composeRule.runOnIdle { loaded.complete(Unit) }
+        composeRule.waitUntil(timeoutMillis = 10_000) { gate.isOpen }
+    }
 }

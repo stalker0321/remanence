@@ -1,6 +1,5 @@
 package dev.hryshyn.remanence.ui.capsule
 
-import kotlin.math.pow
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -18,13 +17,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -37,6 +42,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.ui.collage.CollageRenderer
+import dev.hryshyn.remanence.ui.motion.CardShadowPainter
+import dev.hryshyn.remanence.ui.motion.RevealPose
+import dev.hryshyn.remanence.ui.motion.cardShadow
+import dev.hryshyn.remanence.ui.motion.shadowOutline
+import dev.hryshyn.remanence.ui.motion.turnLift
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.size
@@ -82,11 +92,13 @@ internal fun CardSides(
     back: @Composable () -> Unit,
     /** A horizontal swipe across the card turns it over, either way (owner, 12 December 2026). */
     onSwipe: (() -> Unit)? = null,
-    /** The card's shadow turns with it, so no flat rectangle stays behind while it is edge-on. */
+    /** The card lies on a table and casts a soft shadow there. */
     shadow: Boolean = false,
 ) {
-    val angle by animateFloatAsState(if (turned) 180f else 0f, tween(600), label = "card-turn")
-    val density = LocalDensity.current.density
+    // Read only while placing and drawing, so a turn never recomposes the two sides.
+    val angle = animateFloatAsState(if (turned) 180f else 0f, tween(600), label = "card-turn")
+    val pastEdge by remember { derivedStateOf { angle.value > 90f } }
+    val shadowPainter = remember { CardShadowPainter() }
     val swipe = if (onSwipe == null) Modifier else Modifier.pointerInput(onSwipe) {
         val threshold = 48.dp.toPx()
         var travel = 0f
@@ -96,28 +108,49 @@ internal fun CardSides(
             onDragCancel = { travel = 0f },
         ) { change, dx -> travel += dx; change.consume() }
     }
-    Box(modifier.then(swipe).testTag("card_sides").graphicsLayer {
-        rotationY = angle; cameraDistance = 16f * density
-        // The platform casts an elevation shadow from a light above the screen, so a
-        // card turned in depth throws a skewed wedge and a stem under itself. The
-        // shadow is there only while the card lies (nearly) flat: it fades out within
-        // the first ~25 degrees of a turn and back in as the card settles.
-        if (shadow) {
-            val flat = kotlin.math.abs(kotlin.math.cos(Math.toRadians(angle.toDouble()))).toFloat()
-            shadowElevation = 8f * density * flat.pow(24)
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(2f * density)
-        }
+    // Shadow, turn and light all take the one angle of the frame being drawn. The shadow lies on
+    // the table behind the turning layer, not on it, so it narrows with the card and never trails it.
+    Box(modifier.then(swipe).testTag("card_sides").drawBehind {
+        if (!shadow) return@drawBehind
+        val lift = turnLift(angle.value)
+        val outline = shadowOutline(Rect(Offset.Zero, size), RevealPose(rotationY = angle.value))
+        drawIntoCanvas { shadowPainter.draw(it.nativeCanvas, outline, cardShadow(lift, density), density) }
     }) {
-        // The front stays composed (hidden past halfway) so "save picture" still captures it.
-        // Only the side the card is turned to is in the semantics tree, for the whole turn.
-        Box(Modifier.fillMaxSize().then(if (turned) Modifier.clearAndSetSemantics {} else Modifier)
-            .graphicsLayer { alpha = if (angle <= 90f) 1f else 0f }) { front() }
-        if (angle > 90f) {
-            // Taps on the back never reach the hidden front's photos.
-            Box(Modifier.fillMaxSize().then(if (!turned) Modifier.clearAndSetSemantics {} else Modifier)
-                .graphicsLayer { rotationY = 180f }.pointerInput(Unit) { detectTapGestures { } }) { back() }
+        Box(Modifier.fillMaxSize().graphicsLayer {
+            rotationY = angle.value
+            cameraDistance = 16f * density
+        }.drawWithContent {
+            drawContent()
+            drawTurnLight(angle.value)
+        }) {
+            // The front stays composed (hidden past halfway) so "save picture" still captures it.
+            // Only the side the card is turned to is in the semantics tree, for the whole turn.
+            Box(Modifier.fillMaxSize().then(if (turned) Modifier.clearAndSetSemantics {} else Modifier)
+                .graphicsLayer { alpha = if (pastEdge) 0f else 1f }) { front() }
+            if (pastEdge) {
+                // Taps on the back never reach the hidden front's photos.
+                Box(Modifier.fillMaxSize().then(if (!turned) Modifier.clearAndSetSemantics {} else Modifier)
+                    .graphicsLayer { rotationY = 180f }.pointerInput(Unit) { detectTapGestures { } }) { back() }
+            }
         }
     }
+}
+
+/**
+ * Paper turning away from the light: the edge that swings back darkens a
+ * little, the near one catches a faint gloss, and both are gone when the card
+ * lies flat. Drawn in the card's own plane, so it runs on through the edge.
+ */
+private fun DrawScope.drawTurnLight(angle: Float) {
+    val tilt = turnLift(angle)
+    if (tilt < 0.01f) return
+    drawRect(
+        Brush.horizontalGradient(
+            0f to Color.White.copy(alpha = 0.08f * tilt),
+            0.35f to Color.Transparent,
+            1f to Color.Black.copy(alpha = 0.14f * tilt),
+        ),
+    )
 }
 
 /** The mark's square in canvas px; [backed] when it sits over the end of a full line. */

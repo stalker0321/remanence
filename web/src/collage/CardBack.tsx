@@ -234,7 +234,7 @@ export function frontColors(scene: Scene): number[] {
     ...(scene.art ? [scene.art.inks.surface, scene.art.inks.edge] : [])]
 }
 
-export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostmarkTap, selfAddressed = false }: {
+export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostmarkTap, selfAddressed = false, unwritten = false }: {
   scene: Scene
   letter: string | null
   stamp: PostcardBackStamp | null | undefined
@@ -246,12 +246,14 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   onPostmarkTap?: () => void
   /** Sent to oneself: no sender line at all, as on a collector's postcard. */
   selfAddressed?: boolean
+  /** In the middle of the opening turn: a letter is read afterwards, so its lines stay empty. */
+  unwritten?: boolean
 }) {
   const art = useStampArt(stamp?.cityId != null)
   const face = backFace(stamp, lang, art)
   const palette = paletteOf(paletteFor(frontColors(scene)))
   const handle = senderHandle(scene.provenance)
-  const written = [
+  const written = unwritten ? [] : [
     { kind: 'sender', text: selfAddressed ? null : handle },
     { kind: 'place', text: face.place },
     { kind: 'date', text: face.date },

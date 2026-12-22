@@ -128,7 +128,7 @@ class OutgoingHistoryRepositoryTest {
             stack.outgoingHistoryRepository.recent(owner)).value.single().handle)
         val request = server.takeRequest()
         assertEquals("/v1/recipients/recent", request.url.encodedPath)
-        assertEquals("8", request.url.queryParameter("limit"))
+        assertEquals("20", request.url.queryParameter("limit"))
         for (items in listOf(recent(owner.toRestString()), recent(handle = "someone@example.com"), recent() + "," + recent())) {
             server.respond("""{"items":[$items]}""")
             assertIs<HistoryResult.Failed>(stack.outgoingHistoryRepository.recent(owner))

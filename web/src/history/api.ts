@@ -107,9 +107,12 @@ export function readHistory(value: unknown, owner: string, limit = 20): HistoryP
   return { items, has_more: data.has_more, next_cursor: cursor }
 }
 export const historyKey = (row: HistoryItem): string => `${row.protocol_version}:${row.capsule_id}`
+/** The most the server gives at once, freshest first. */
+const RECENT_LIMIT = 20
+
 export function readRecent(value: unknown, owner: string): RecentRecipient[] {
   const data = record(value, ['items'])
-  if (!Array.isArray(data.items) || data.items.length > 8) return invalid()
+  if (!Array.isArray(data.items) || data.items.length > RECENT_LIMIT) return invalid()
   const items = data.items.map((value) => {
     const row = record(value, ['user_id', 'handle', 'last_sent_at'])
     return { user_id: uuid(row.user_id), handle: handle(row.handle), last_sent_at: time(row.last_sent_at) ?? invalid() }
@@ -142,7 +145,7 @@ export async function outgoing(store: SessionStore, transport: ApiTransport, cur
   return readHistory(result.body, owner)
 }
 export async function recentRecipients(store: SessionStore, transport: ApiTransport, signal: AbortSignal): Promise<RecentRecipient[]> {
-  const { result, owner } = await ownedRequest(store, transport, { path: '/v1/recipients/recent', method: 'GET', signal })
+  const { result, owner } = await ownedRequest(store, transport, { path: '/v1/recipients/recent', query: { limit: String(RECENT_LIMIT) }, method: 'GET', signal })
   if (result.status !== 200) throw new HistoryError(result.status === 401 ? 'auth' : 'unavailable')
   return readRecent(result.body, owner)
 }

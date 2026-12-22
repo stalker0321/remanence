@@ -63,7 +63,9 @@ import { CREATOR_MEDIA_MAX, type PhotoDraft } from '../create/photos'
 import { arrayBuffer } from '../protocol/bytes'
 import { RecipientDraft, lookupRecipient, type RecipientSnapshot } from '../create/recipient'
 import { SessionStore } from '../session/session'
-import { RecentRecipients } from '../history/RecentRecipients'
+import { RecentRecipients, RecipientSuggestions, useRecents } from '../history/RecentRecipients'
+import { dissolve, endDissolve } from './dissolve'
+import { onDemand } from './onDemand'
 import { GoogleButton, Icon, StepTrail } from './Primitives'
 import { CameraFeedback, type CameraFailure } from './CameraFeedback'
 import { VoiceDraft } from './VoiceDraft'
@@ -82,16 +84,23 @@ import { OrderedPostcardState } from '../ordered/orderedState'
 import { ownCollageCover } from '../ordered/coverArt'
 
 // Secondary routes and heavy features load on demand; the shell precaches every chunk.
-const AtomicAccount = lazy(() => import('../auth/AtomicAccount').then((m) => ({ default: m.AtomicAccount })))
-const Settings = lazy(() => import('./Settings').then((m) => ({ default: m.Settings })))
+const AtomicAccount = onDemand(() => import('../auth/AtomicAccount').then((m) => m.AtomicAccount))
+const Settings = onDemand(() => import('./Settings').then((m) => m.Settings))
 const SendAccessSection = lazy(() => import('../access/SendAccessSection').then((m) => ({ default: m.SendAccessSection })))
-const GiftPage = lazy(() => import('../gift/GiftPage').then((m) => ({ default: m.GiftPage })))
-const HistoryPage = lazy(() => import('../history/HistoryPage').then((m) => ({ default: m.HistoryPage })))
+const GiftPage = onDemand(() => import('../gift/GiftPage').then((m) => m.GiftPage))
+const HistoryPage = onDemand(() => import('../history/HistoryPage').then((m) => m.HistoryPage))
 const CollageStage = lazy(() => import('../collage/stage').then((m) => ({ default: m.CollageStage })))
 // Ordered printed postcards: the order flow and the counter sheet load on first use, outside the main chunk.
-const OrderedTab = lazy(() => import('../ordered/OrderedFlow').then((m) => ({ default: m.OrderedTab })))
+const OrderedTab = onDemand(() => import('../ordered/OrderedFlow').then((m) => m.OrderedTab))
 const PrintedCounterSheet = lazy(() => import('../ordered/PrintedCounterSheet').then((m) => ({ default: m.PrintedCounterSheet })))
-const CreatorComposer = lazy(() => import('../collage/CreatorComposer').then((m) => ({ default: m.CreatorComposer })))
+const CreatorComposer = onDemand(() => import('../collage/CreatorComposer').then((m) => m.CreatorComposer))
+
+/** The chunks a route needs before it can replace the screen that is showing. */
+const ROUTE_PAGES: Partial<Record<RouteName, { preload: () => Promise<unknown> }>> = {
+  account: AtomicAccount, settings: Settings, gift: GiftPage, history: HistoryPage,
+}
+/** A slow chunk holds the old screen no longer than this. */
+const PAGE_WAIT_MS = 1500
 
 export function App({
   store,
@@ -211,14 +220,37 @@ export function App({
 
   useEffect(() => {
     document.documentElement.dataset.remanenceBoot = 'ready'
+    let visits = 0
+    let shown = initialLocation.route
     const stopRoutes = onRouteChange(() => {
       const location = currentLocation()
-      setRoute(location.route)
-      // The sign-in detour and its way back to Create keep the link; any other page drops it.
-      if (location.recipient || (location.route !== 'account' && location.route !== 'create')) setLinkedRecipient(location.recipient)
+      const visit = ++visits
+      const arrive = () => {
+        // The newest address wins.
+        if (visit !== visits) return
+        setRoute(location.route)
+        // The sign-in detour and its way back to Create keep the link; any other page drops it.
+        if (location.recipient || (location.route !== 'account' && location.route !== 'create')) setLinkedRecipient(location.recipient)
+      }
+      // An opened postcard has its own reveal and never lingers under another screen.
+      if (memory.getSnapshot() !== null || location.route === shown) { shown = location.route; arrive(); return }
+      shown = location.route
+      const page = ROUTE_PAGES[location.route]
+      if (!page) { dissolve(arrive); return }
+      const go = () => { if (visit === visits) dissolve(arrive) }
+      void Promise.race([page.preload(), new Promise((done) => { setTimeout(done, PAGE_WAIT_MS) })]).then(go, go)
     })
     const stopLinks = interceptLinks()
-    return () => { stopRoutes(); stopLinks() }
+    // Signing out, locking or opening a postcard is immediate: no picture of the old screen stays.
+    let phase = store.getSnapshot().phase
+    let generation = store.getSnapshot().generation
+    const stopSession = store.subscribe(() => {
+      const next = store.getSnapshot()
+      if (next.phase !== phase || next.generation !== generation) endDissolve()
+      phase = next.phase
+      generation = next.generation
+    })
+    return () => { visits += 1; stopRoutes(); stopLinks(); stopSession() }
   }, [])
 
   function chooseLanguage(language: Language) {
@@ -469,10 +501,13 @@ export function Scan({
       heldShot.current?.bytes.fill(0)
       heldShot.current = null
       next.preview.className = 'preview'
-      host.current?.replaceChildren(next.preview)
-      setLive(true)
-      setHeld(false)
-      onNotice('errorRegion')
+      dissolve(() => {
+        if (operation.current !== attempt || session.current !== next) return
+        host.current?.replaceChildren(next.preview)
+        setLive(true)
+        setHeld(false)
+        onNotice('errorRegion')
+      })
     } catch (error) {
       if (controller.signal.aborted || operation.current !== attempt) return
       setCameraFailure({ notice: error instanceof ScanError && error.code === 'CAMERA_DENIED' ? 'cameraDenied' : 'cameraUnavailable' })
@@ -760,7 +795,10 @@ export function Create({
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot)
   const entitlements = useEntitlements(billing)
   // One ordered-postcard journey per Create visit; the "order delivery" tab renders it from a lazy chunk.
-  const ordered = useMemo(() => new OrderedPostcardState(), [])
+  const recents = useRecents(store, transport)
+  const handleField = useRef<HTMLDivElement>(null)
+  const [handleInUse, setHandleInUse] = useState(false)
+  const ordered = useMemo(() => new OrderedPostcardState(dissolve), [])
   const orderedSnap = useSyncExternalStore(ordered.subscribe, ordered.getSnapshot, ordered.getSnapshot)
   // Trial spent and the full version closed: the own-card tab never offers or opens the camera.
   const ownCardBlocked = entitlements !== null && !canSendOwnCard(entitlements)
@@ -1300,9 +1338,11 @@ export function Create({
     // for a fresh photograph; the identity/content/crop ownership stays intact.
     if (createStep === 'postcard' && step !== 'postcard') closeCamera()
     // Each arrival at the attach step starts on "your own card"; the sheet never opens by itself.
-    if (step === 'postcard' && createStep !== 'postcard') ordered.arrive()
-    setCreateStep(step)
-    requestAnimationFrame(() => { recipientHeading.current?.focus(); window.scrollTo({ top: 0, behavior: 'instant' }) })
+    if (step === 'postcard') void OrderedTab.preload().catch(() => undefined)
+    dissolve(() => {
+      if (step === 'postcard' && createStep !== 'postcard') ordered.arrive()
+      setCreateStep(step)
+    }, () => { recipientHeading.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }) })
   }
 
   // "Choose a design": a cover that is nearly here is worth a moment, never more than COVER_GRACE_MS.
@@ -1560,6 +1600,12 @@ export function Create({
     const generation = store.getSnapshot().generation
     const current = () => mounted.current && abort.current === controller
       && !controller.signal.aborted && store.getSnapshot().generation === generation
+    const settle = () => {
+      abort.current = null
+      setBusy(false)
+      setStamp((value) => value + 1)
+    }
+    let found = false
     setBusy(true)
     setStamp((value) => value + 1)
     try {
@@ -1573,18 +1619,39 @@ export function Create({
         onNotice('recentChanged')
         return
       }
-      if (!recipient.offer(ticket, view.accountId, outcome.snapshot)) return
-      onNotice('errorRegion')
+      found = true
+      const owner = view.accountId
+      // One change: the answer and the end of the wait arrive with the confirm screen.
+      dissolve(() => {
+        if (!current()) return
+        if (recipient.offer(ticket, owner, outcome.snapshot)) onNotice('errorRegion')
+        settle()
+      }, () => window.scrollTo({ top: 0, behavior: 'instant' }))
     } catch (error) {
       if (current()) onNotice(explainFailure(error))
     } finally {
-      if (current()) {
-        abort.current = null
-        setBusy(false)
-        setStamp((value) => value + 1)
-      }
+      if (!found && current()) settle()
     }
   }
+
+  function writeAgain(row: { handle: string; user_id: string }): void {
+    recipient.cancelPending()
+    void lookup('named', row.handle, row.user_id)
+  }
+
+  // When the keyboard takes half the screen, the field moves up so the people under it stay in sight.
+  useEffect(() => {
+    const visible = window.visualViewport
+    if (!handleInUse || !visible) return
+    const before = visible.height
+    const lift = () => { if (visible.height < before - 120) handleField.current?.scrollIntoView({ block: 'start', behavior: 'instant' }) }
+    visible.addEventListener('resize', lift)
+    return () => visible.removeEventListener('resize', lift)
+  }, [handleInUse])
+
+  // The next steps' code is here before they are.
+  const isConfirmed = confirmed !== null
+  useEffect(() => { if (isConfirmed) void CreatorComposer.preload().catch(() => undefined) }, [isConfirmed])
 
   useEffect(() => {
     if (!linked || !open || busy || pending !== null || confirmed !== null) return
@@ -1619,7 +1686,7 @@ export function Create({
       <div className="create-context">
       <header className="page-heading"><h1 ref={recipientHeading} tabIndex={-1}>{t(confirmed && createStep === 'postcard' && sendOutcome?.kind === 'sent' ? 'sendDoneTitle' : confirmed ? createStep === 'composition' ? 'createCompositionTitle' : createStep === 'postcard' ? 'createPostcardTitle' : 'createDetailsTitle' : pending ? 'recipientConfirmTitle' : 'recipientTitle')}</h1>
       {!confirmed || createStep === 'content' ? <p className="page-lead">{t(confirmed ? 'createDraftHint' : pending ? 'recipientOnly' : 'recipientBody')}</p> : null}</header>
-      {confirmed ? <div className="draft-recipient"><RecipientLine t={t} snapshot={confirmed} held={false} /><button type="button" disabled={busy || sendPhase === 'working'} onClick={changeRecipient}>{t('recipientChange')}</button></div> : null}
+      {confirmed ? <div className="draft-recipient"><RecipientLine t={t} snapshot={confirmed} held={false} /><button type="button" disabled={busy || sendPhase === 'working'} onClick={() => dissolve(changeRecipient)}>{t('recipientChange')}</button></div> : null}
       </div>
       {!confirmed && !pending ? (
         <>
@@ -1630,6 +1697,9 @@ export function Create({
             void lookup('named')
           }}
         >
+          <div className="handle-field" ref={handleField}
+            onFocus={() => { setHandleInUse(true); recents.load() }}
+            onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setHandleInUse(false) }}>
           <label>
             {t('handleLabel')}
             <input
@@ -1642,17 +1712,19 @@ export function Create({
               onChange={(event) => editRecipient(event.target.value)}
             />
           </label>
+          {handleInUse || handle.trim() !== '' ? <RecipientSuggestions recents={recents} typed={handle} t={t} disabled={busy} onSelect={writeAgain} /> : null}
+          </div>
           <div className="actions">
-            <button type="submit" className="primary" disabled={busy || handle.trim().length === 0}>{t('lookupRecipient')}</button>
+            <button type="submit" className="primary" disabled={busy || handle.trim().length === 0}>{t(busy ? 'accountWorking' : 'lookupRecipient')}</button>
           </div>
         </form>
         <p className="choice-divider">{t('recipientDivider')}</p>
         <button type="button" className="self-choice" aria-label={t('forMyself')} disabled={busy || view.handle === null} onClick={() => { void lookup('self') }}><span><strong>{t('forMyself')}</strong>{view.handle ? <span>@{view.handle}</span> : null}<small>{t('recipientSelfHint')}</small></span><Icon name="arrow" /></button>
         </>
       ) : null}
-      {busy && !confirmed ? <p className="notice" role="status">{t('accountWorking')}</p> : null}
-      {!confirmed && !pending ? <RecentRecipients key={`${view.accountId}:${view.generation}`} store={store} transport={transport} t={t} disabled={busy}
-        onSelect={(row) => { recipient.cancelPending(); void lookup('named', row.handle, row.user_id) }} /> : null}
+      {/* The wait shows on the button itself; a line of its own would push the screen down and back. */}
+      {!confirmed ? <p className="visually-hidden" role="status">{busy ? t('accountWorking') : ''}</p> : null}
+      {!confirmed && !pending ? <RecentRecipients key={`${view.accountId}:${view.generation}`} recents={recents} t={t} disabled={busy} onSelect={writeAgain} /> : null}
       {pending && !confirmed ? (
         <div className="recipient-confirm">
         <RecipientLine t={t} snapshot={pending} held={false} />
@@ -1661,9 +1733,12 @@ export function Create({
             type="button"
             className="primary"
             onClick={() => {
+              if (recipient.pending() === null) return
               recipient.confirm()
-              setStamp((value) => value + 1)
-              onNotice('errorRegion')
+              dissolve(() => {
+                setStamp((value) => value + 1)
+                onNotice('errorRegion')
+              }, () => window.scrollTo({ top: 0, behavior: 'instant' }))
             }}
           >
             {t('recipientConfirm')}
@@ -1673,8 +1748,10 @@ export function Create({
             onClick={() => {
               abort.current?.abort()
               recipient.restart()
-              setStamp((value) => value + 1)
-              onNotice('errorRegion')
+              dissolve(() => {
+                setStamp((value) => value + 1)
+                onNotice('errorRegion')
+              })
             }}
           >
             {t('recipientChange')}

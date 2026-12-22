@@ -56,7 +56,8 @@ export const REDUCED_REVEAL_MS = 450
  * Plays the reveal of `style` on the card `sheet` once `ready` turns true:
  * the sheet takes the pose's transform and cast shadow, `paper` (a plain
  * white cardstock layer over the card) hides the print until the pose turns
- * it over, and `print` develops from a soft faded print into full colour.
+ * it over (its child is the card's real back, seen while a twirl faces away),
+ * and `print` develops from a soft faded print into full colour.
  * A tap skips to the end. Every inline style is removed when it lands, so the
  * resting card is exactly the static one.
  */
@@ -99,6 +100,7 @@ export function useReveal(
       card.style.willChange = ''
       cover.hidden = true
       cover.style.opacity = ''
+      cover.removeAttribute('data-back')
       cover.style.removeProperty('--sheen')
       if (film) film.style.filter = ''
       card.removeEventListener('click', skip, true)
@@ -126,6 +128,7 @@ export function useReveal(
       const down = Math.cos((p.rotationX * Math.PI) / 180) < 0 ? -1 : 1
       card.style.boxShadow = `0 ${(down * (4 + 12 * p.lift)).toFixed(1)}px ${(10 + 22 * p.lift).toFixed(1)}px rgb(0 0 0 / ${(0.33 * shade).toFixed(3)})`
       cover.style.opacity = String(p.showingPaperBack ? 1 : 1 - p.backAlpha)
+      cover.toggleAttribute('data-back', p.showingPaperBack)
       cover.style.setProperty('--sheen', String(p.sheen))
       if (film) film.style.filter = reduced ? '' : developFilter(t, style) ?? ''
     }

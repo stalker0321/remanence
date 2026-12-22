@@ -1,9 +1,11 @@
 package dev.hryshyn.remanence.ui.motion
 
+import android.graphics.Bitmap
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
@@ -45,6 +47,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.invisibleToUser
@@ -69,16 +72,30 @@ import kotlin.math.min
  * Tells the opening that the capsule on the card's back is there to be seen
  * (or has failed and says so): only then does the card turn over.
  */
-class OpeningGate {
+class OpeningGate(
+    /** Width / height of the turning card, and how wide it is drawn: what its back is printed for. */
+    val cardRatio: Float = 0.75f,
+    val cardWidthPx: Int = 720,
+) {
     private val opened = CompletableDeferred<Unit>()
+    private val back = CompletableDeferred<Bitmap?>()
 
-    fun open() {
+    /** [backComing]: a print of the capsule's back is on its way through [offerBack]. */
+    fun open(backComing: Boolean = false) {
+        if (!backComing) back.complete(null)
         opened.complete(Unit)
+    }
+
+    /** The printed back of the card, or null when it could not be made. */
+    fun offerBack(print: Bitmap?) {
+        back.complete(print)
     }
 
     internal val isOpen: Boolean get() = opened.isCompleted
 
     internal suspend fun await() = opened.await()
+
+    internal suspend fun awaitBack(): Bitmap? = back.await()
 }
 
 /** Set while a capsule opens under a turning card; null everywhere else. */
@@ -114,7 +131,12 @@ fun AstraPostcardFlip(
     val clock = remember { Animatable(0f) }
     val arrive = remember { Animatable(0f) }
     val lift = remember { Animatable(lifting?.progress?.invoke() ?: 1f) }
-    val gate = remember { OpeningGate() }
+    val screenWidth = LocalContext.current.resources.displayMetrics.widthPixels
+    val gate = remember {
+        OpeningGate(face.uprightRatio, (screenWidth * CARD_WIDTH).toInt().coerceIn(1, MAX_BACK_WIDTH_PX))
+    }
+    // Fixed before the turn starts, so the paper never changes while it is in view.
+    var back by remember { mutableStateOf<Bitmap?>(null) }
     val scope = rememberCoroutineScope()
     val haptics = rememberOpeningHaptics()
     LaunchedEffect(Unit) {
@@ -124,11 +146,12 @@ fun AstraPostcardFlip(
             lift.animateTo(1f, tween(left, easing = LinearOutSlowInEasing))
         }
         arrive.animateTo(1f, tween(ARRIVE_MS, easing = FastOutSlowInEasing))
-        ready.await()
+        if (ready.await() != null && style.showsPaperBack) back = withTimeoutOrNull(BACK_TIMEOUT_MS) { gate.awaitBack() }
         // The capsule's first composition and layout are heavy: let them pass
         // before the clock starts, or the turn would lose its first frames to them.
         repeat(2) { withFrameNanos { } }
         clock.animateTo(1f, tween(style.durationMs, easing = LinearEasing))
+        back = null
     }
     LaunchedEffect(Unit) {
         // A skip jumps straight to the last stage, so only the landing plays.
@@ -148,7 +171,7 @@ fun AstraPostcardFlip(
     var origin by remember { mutableStateOf<Rect?>(null) }
     val facePaint = remember { Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG) }
     val faceMatrix = remember { Matrix() }
-    val paperBackPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFAFAF8.toInt() } }
+    val backPainter = remember { CardBackPainter() }
     val shadowPainter = remember { CardShadowPainter() }
     val liftPainter = remember { PostcardPainter() }
     fun frameIn(size: Size) =
@@ -237,7 +260,7 @@ fun AstraPostcardFlip(
                         native.save()
                         native.translate((size.width - w) / 2f, (size.height - h) / 2f)
                         if (frame.pose.showingPaperBack) {
-                            native.drawRect(0f, 0f, w, h, paperBackPaint)
+                            backPainter.draw(native, w, h, back, style)
                         } else {
                             drawPostcardFace(native, Size(w, h), face, faceMatrix, facePaint)
                         }
@@ -284,6 +307,34 @@ fun AstraPostcardFlip(
     }
 }
 
+/**
+ * The back as it goes by in a full turn. The layer is already rotated past its
+ * edge, which mirrors whatever is drawn on it across the axis of the turn; the
+ * print is mirrored the same way first, so it reads upright and left to right.
+ * Without a print (it was late, or the capsule has none) the paper keeps its frame.
+ */
+private class CardBackPainter {
+    private val print = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+    private val paper = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFAFAF8.toInt() }
+    private val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x59535E94; style = Paint.Style.STROKE }
+    private val bounds = RectF()
+
+    fun draw(canvas: android.graphics.Canvas, width: Float, height: Float, back: Bitmap?, style: PostcardRevealStyle) {
+        canvas.drawRect(0f, 0f, width, height, paper)
+        if (back == null) {
+            val inset = 0.0465f * min(width, height)
+            frame.strokeWidth = min(width, height) / 300f
+            canvas.drawRect(inset, inset, width - inset, height - inset, frame)
+            return
+        }
+        canvas.save()
+        if (style.turnsOverTop) canvas.scale(1f, -1f, 0f, height / 2f) else canvas.scale(-1f, 1f, width / 2f, 0f)
+        bounds.set(0f, 0f, width, height)
+        canvas.drawBitmap(back, null, bounds, print)
+        canvas.restore()
+    }
+}
+
 /** One sampled instant of the opening, in the container's own coordinates. */
 internal data class FlipFrame(
     val rect: Rect,
@@ -325,7 +376,7 @@ internal fun flipFrame(
     /** Card width / height. */
     ratio: Float = if (front != null) front.width / front.height else 0.75f,
 ): FlipFrame {
-    val centeredWidth = min(size.width * 0.80f, size.height * 0.62f * ratio)
+    val centeredWidth = min(size.width * CARD_WIDTH, size.height * 0.62f * ratio)
     val centeredHeight = centeredWidth / ratio
     val centered = Rect(
         (size.width - centeredWidth) / 2f,
@@ -399,6 +450,11 @@ private const val CORNER_DEVELOP_START = 0.55f
 internal const val ARRIVE_MS = 420
 /** A capsule that has not loaded by then (a slow song cover) is turned to anyway. */
 internal const val READY_TIMEOUT_MS = 4_000L
+/** The back is printed in tens of milliseconds; past this the turn goes on with plain paper. */
+private const val BACK_TIMEOUT_MS = 600L
+/** The turning card's share of the screen's width. */
+private const val CARD_WIDTH = 0.80f
+private const val MAX_BACK_WIDTH_PX = 1080
 /** The held card's shadow, matched to the one the scan stage leaves it with. */
 private const val HELD_LIFT = 0.85f
 private const val HELD_SHADOW = 1.8f

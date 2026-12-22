@@ -34,7 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hryshyn.remanence.capture.CaptureAttemptSurface
 import dev.hryshyn.remanence.scan.ScanSessionState
 import dev.hryshyn.remanence.sync.IncomingAcceptanceDiagnostics
-import dev.hryshyn.remanence.ui.motion.AstraEnterTransition
+import dev.hryshyn.remanence.ui.motion.AstraCrossfade
 import dev.hryshyn.remanence.ui.motion.AstraMotionSpec
 import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
 
@@ -123,28 +123,31 @@ fun ScanScreen(
         onDispose(onScreenDispose)
     }
 
-    // Single route arrival: the root already carries Home -> Scan, so the
-    // capture entry snaps on this screen's first mount instead of stacking
-    // a second fade on top. Later returns to capture (recapture) arrive
-    // with the live regime. Waiting/chooser/result branches mount only via
-    // in-Scan transitions, after the root arrival is done, so they keep
-    // their own entries. The camera lifecycle below is untouched.
-    val entryMotion = rememberScanEntryMotion(rememberAstraMotion())
     val openingPostcard by viewModel.openingPostcard.collectAsStateWithLifecycle()
     val scanTimings by viewModel.scanTimings.collectAsStateWithLifecycle()
 
     // A card with a code gets its own page in place of the camera; closing it
     // returns to this same capture surface.
     val cardProofVm = newProofVm
-    if (showPendingCode && cardProofVm != null && matchState is ScanMatchUiState.AwaitingCapture) {
+    val pane = when (matchState) {
+        is ScanMatchUiState.AwaitingCapture -> if (showPendingCode && cardProofVm != null) ScanPane.CODE else ScanPane.CAPTURE
+        is ScanMatchUiState.Matching, is ScanMatchUiState.Accepted, is ScanMatchUiState.MaterialPending -> ScanPane.WAITING
+        is ScanMatchUiState.Chooser -> ScanPane.CHOOSER
+        is ScanMatchUiState.RecaptureGuidance -> ScanPane.NOT_FOUND
+        is ScanMatchUiState.IndexUnavailable -> ScanPane.NO_INDEX
+    }
+    // The root already carries Home -> Scan and the first mount never fades;
+    // changes inside Scan dissolve like every other step. The waiting group
+    // lifts the card out of the photo by itself, so nothing fades under it.
+    AstraCrossfade(rememberAstraMotion(), pane, modifier.fillMaxSize(), animate = { _, to -> to != ScanPane.WAITING }) {
+    if (pane == ScanPane.CODE && cardProofVm != null) {
         dev.hryshyn.remanence.pending.PendingCardEntrySheet(
             newProofVm = cardProofVm,
             onClose = { showPendingCode = false },
-            modifier = modifier,
         )
-        return
+        return@AstraCrossfade
     }
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
     val previewBudget = (maxHeight - 160.dp).coerceAtLeast(64.dp)
     Column(
         modifier = Modifier
@@ -159,14 +162,7 @@ fun ScanScreen(
         Spacer(Modifier.height(16.dp))
 
         when (val current = matchState) {
-            // ASTRA-FIDELITY: entry snaps on first mount (root arrival
-            // covers it) and arrives routinely on later returns.
-            // The FRONT camera lifecycle (adapter bind/release, permission,
-            // controller) is untouched — only the arrival is wrapped.
-            is ScanMatchUiState.AwaitingCapture -> AstraEnterTransition(
-                motion = entryMotion,
-            ) {
-                Column {
+            is ScanMatchUiState.AwaitingCapture -> Column {
                 // T186: the code path, a quiet link above the camera (Astra's scanner). It renders
                 // nothing unless the pending build flag is ON; the sheet returns to this surface.
                 if (newProofVm != null) {
@@ -188,7 +184,6 @@ fun ScanScreen(
                     // camera dialog first; the camera is one explicit tap.
                     manualPermissionRequest = newProofVm != null && codeEntryEnabled,
                 )
-                }
             }
             // ASTRA-FIDELITY: post-scan waiting states share one waiting
             // group — the drawn postcard carries the wait while only the
@@ -204,9 +199,8 @@ fun ScanScreen(
                 onStopScanning = viewModel::resetSession,
                 modifier = Modifier.fillMaxWidth(),
             )
-            // ASTRA-FIDELITY: chooser arrival goes through the branch
-            // wrapper (routine entry transition). Mapping and both actions
-            // are verbatim production behavior.
+            // The pane dissolve above is the chooser's arrival; mapping and
+            // both actions are verbatim production behavior.
             is ScanMatchUiState.Chooser -> ScanChooserBranch(
                 rows = current.rows.map { row ->
                     ChooserHintRow(
@@ -226,65 +220,39 @@ fun ScanScreen(
                     // invalidates in-flight matching work.
                     viewModel.resetSession()
                 },
-                motion = rememberAstraMotion(),
+                motion = AstraMotionSpec.Resolved.INSTANT,
                 modifier = Modifier.fillMaxWidth(),
             )
-            // ASTRA-FIDELITY: result states arrive with the same routine
-            // entry transition as the waiting group (study arrival beat).
-            // Copy and actions are the honest production ones, unchanged.
-            is ScanMatchUiState.RecaptureGuidance -> AstraEnterTransition(
-                motion = rememberAstraMotion(),
-            ) {
-                Column {
-                    Text(stringResource(R.string.scan_not_found_title), style = MaterialTheme.typography.headlineSmall,
-                        modifier = Modifier.testTag("scan_not_found_title"))
-                    Spacer(Modifier.height(8.dp))
-                    Text(stringResource(R.string.hold_nomatch), style = MaterialTheme.typography.bodyMedium,
-                        color = dev.hryshyn.remanence.ui.hold.HoldColors.Muted, modifier = Modifier.testTag("scan_recapture"))
-                    Spacer(Modifier.height(20.dp))
-                    androidx.compose.material3.Button(
-                        onClick = viewModel::resetSession,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("scan_recapture_action"),
-                    ) { Text(stringResource(R.string.hold_scan_again)) }
-                }
+            is ScanMatchUiState.RecaptureGuidance -> Column {
+                Text(stringResource(R.string.scan_not_found_title), style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.testTag("scan_not_found_title"))
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.hold_nomatch), style = MaterialTheme.typography.bodyMedium,
+                    color = dev.hryshyn.remanence.ui.hold.HoldColors.Muted, modifier = Modifier.testTag("scan_recapture"))
+                Spacer(Modifier.height(20.dp))
+                androidx.compose.material3.Button(
+                    onClick = viewModel::resetSession,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("scan_recapture_action"),
+                ) { Text(stringResource(R.string.hold_scan_again)) }
             }
-            is ScanMatchUiState.IndexUnavailable -> AstraEnterTransition(
-                motion = rememberAstraMotion(),
-            ) {
-                Column {
-                    Text(
-                        stringResource(R.string.hold_scan_index_body),
-                        modifier = Modifier.testTag("scan_index_unavailable"),
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Button(
-                        onClick = viewModel::retryIndexSync,
-                        modifier = Modifier.testTag("scan_index_retry"),
-                    ) { Text(stringResource(R.string.hold_retry)) }
-                }
+            is ScanMatchUiState.IndexUnavailable -> Column {
+                Text(
+                    stringResource(R.string.hold_scan_index_body),
+                    modifier = Modifier.testTag("scan_index_unavailable"),
+                )
+                Spacer(Modifier.height(12.dp))
+                Button(
+                    onClick = viewModel::retryIndexSync,
+                    modifier = Modifier.testTag("scan_index_retry"),
+                ) { Text(stringResource(R.string.hold_retry)) }
             }
         }
     }
     }
+    }
 }
 
-/**
- * Single-arrival gate for the capture entry: the first mount of this Scan
- * screen composes under the root Home -> Scan boundary arrival, so the
- * entry reports INSTANT (snap, no stacked fade). Once entered, the live
- * regime applies — including later returns to capture after recapture.
- */
-@Composable
-internal fun rememberScanEntryMotion(
-    liveMotion: AstraMotionSpec.Resolved,
-): AstraMotionSpec.Resolved {
-    // First mount rides the root Home -> Scan boundary arrival: report
-    // INSTANT so the entry snaps instead of doubling the fade. Rotation
-    // keeps the latched value, so rotation never replays the arrival.
-    var entered by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { entered = true }
-    return if (entered) liveMotion else AstraMotionSpec.Resolved.INSTANT
-}
+private enum class ScanPane { CODE, CAPTURE, WAITING, CHOOSER, NOT_FOUND, NO_INDEX }
 
 /** The FRONT capture, rendered from its authoritative controller. */
 @Composable

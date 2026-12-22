@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
@@ -111,7 +113,8 @@ fun CreateScreen(
     requestPermissionOnAttach: Boolean = true,
     onScreenDispose: () -> Unit = {},
     onExit: () -> Unit = {},
-    recentRecipientsContent: @Composable () -> Unit = {},
+    /** People already sent to; given the typed text while the name field is in use, else null. */
+    recentRecipientsContent: @Composable (typed: String?) -> Unit = {},
     /**
      * Own-card trial + printed balance. Non-null only in debug/beta (lab);
      * null keeps the plain camera step with no trial and no ordered path.
@@ -178,20 +181,12 @@ fun CreateScreen(
         LaunchedEffect(step) { if (step != CreateViewModel.Step.FRONT) { ordered.attachMode = dev.hryshyn.remanence.ui.create.ordered.AttachMode.OWN; ordered.active = false } }
         if (step == CreateViewModel.Step.FRONT) OrderedOwnCollageRender(viewModel, ordered)
     }
-    if (ordered != null && ordered.active && step == CreateViewModel.Step.FRONT) {
-        val orderedRecipient by viewModel.confirmedRecipient.collectAsStateWithLifecycle()
-        Column(modifier.fillMaxSize()) {
-            HoldFlowHeader(onBack = { ordered.back() }, onClose = exitRequested)
-            dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardFlow(
-                state = ordered, billing = postcardBilling,
-                recipientLabel = orderedRecipient?.handle?.toDisplayString(),
-                onHome = onExit,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        return
+    val pane = when {
+        ordered != null && ordered.active && step == CreateViewModel.Step.FRONT -> CreatePane.ORDERED
+        step == CreateViewModel.Step.CONTENT || step == CreateViewModel.Step.COMPOSE -> CreatePane.EDITOR
+        else -> CreatePane.STEPS
     }
-    if (ordered != null && ordered.sheetOpen && step == CreateViewModel.Step.FRONT) {
+    if (pane == CreatePane.STEPS && ordered != null && ordered.sheetOpen && step == CreateViewModel.Step.FRONT) {
         dev.hryshyn.remanence.ui.create.ordered.CoverPickerSheet(ordered, orderedScope)
     }
     // A real own-card send: one trial send is spent (idempotent per capsule).
@@ -207,24 +202,36 @@ fun CreateScreen(
         }
     }
 
-    if (step == CreateViewModel.Step.CONTENT || step == CreateViewModel.Step.COMPOSE) {
-        ContentAndCompositionFlow(viewModel, exitRequested, modifier)
-        return
-    }
-
     BackHandler(enabled = step == CreateViewModel.Step.RECIPIENT_CONFIRM) {
         viewModel.restartLookup()
     }
-    BackHandler(enabled = step == CreateViewModel.Step.FRONT) { viewModel.backFromFront() }
+    BackHandler(enabled = pane == CreatePane.STEPS && step == CreateViewModel.Step.FRONT) { viewModel.backFromFront() }
 
     // Motion ownership: the root owns the single boundary arrival
     // (Home <-> Create). Steps arrive via AstraStepArrival, which snaps on
     // the first mount (no stacked root alpha) and animates only on step
-    // changes; the outgoing step is dropped synchronously.
+    // changes; the outgoing step is dropped synchronously. The panes differ in
+    // their whole layout, so the same dissolve plays one level up between them.
     //
-    // CONTENT/COMPOSE have their own bounded pane above; only later status
-    // steps use this scrolling column to keep messages/actions reachable.
-    Column(modifier.fillMaxSize()) {
+    // CONTENT/COMPOSE and the ordered flow have their own bounded panes; only
+    // later status steps use the scrolling column to keep messages/actions
+    // reachable.
+    AstraStepArrival(motion = motion, stepKey = pane, modifier = modifier.fillMaxSize()) {
+    when (pane) {
+    CreatePane.ORDERED -> if (ordered != null) {
+        val orderedRecipient by viewModel.confirmedRecipient.collectAsStateWithLifecycle()
+        Column(Modifier.fillMaxSize()) {
+            HoldFlowHeader(onBack = { ordered.back() }, onClose = exitRequested)
+            dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardFlow(
+                state = ordered, billing = postcardBilling,
+                recipientLabel = orderedRecipient?.handle?.toDisplayString(),
+                onHome = onExit,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+    CreatePane.EDITOR -> ContentAndCompositionFlow(viewModel, exitRequested)
+    CreatePane.STEPS -> Column(Modifier.fillMaxSize()) {
     HoldFlowHeader(
         onBack = {
             when (step) {
@@ -484,6 +491,8 @@ fun CreateScreen(
     }
     }
     }
+    }
+    }
 
     if (showRevokeConfirmation && step == CreateViewModel.Step.PUBLISHED) {
         AlertDialog(
@@ -514,8 +523,11 @@ fun CreateScreen(
     }
 }
 
+/** Create's three layouts: the plain steps, the photo/text/layout editor, and the ordered-card journey. */
+private enum class CreatePane { STEPS, EDITOR, ORDERED }
+
 @Composable
-private fun RecipientLookupContent(viewModel: CreateViewModel, recentRecipientsContent: @Composable () -> Unit) {
+private fun RecipientLookupContent(viewModel: CreateViewModel, recentRecipientsContent: @Composable (String?) -> Unit) {
     val handle by viewModel.pickerVm.handle.collectAsStateWithLifecycle()
     val state by viewModel.pickerVm.state.collectAsStateWithLifecycle()
     val selfAccount by viewModel.selfRecipientAccount.collectAsStateWithLifecycle()
@@ -533,13 +545,22 @@ private fun RecipientLookupContent(viewModel: CreateViewModel, recentRecipientsC
           if (phoneGifts && byPhone) {
             PhoneRecipient(viewModel)
           } else {
+            var focused by remember { mutableStateOf(false) }
+            val inUse = focused || handle.isNotEmpty()
+            // The field and what it offers stay above the keyboard together.
+            val fieldInView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+            val imeBottom = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(LocalDensity.current)
+            LaunchedEffect(focused, imeBottom) { if (focused) fieldInView.bringIntoView() }
+            Column(Modifier.fillMaxWidth().bringIntoViewRequester(fieldInView)) {
             OutlinedTextField(
                 value = handle, onValueChange = viewModel::onHandleChange,
                 label = { Text(stringResource(R.string.hold_recipient_handle), style = MaterialTheme.typography.bodySmall) },
                 textStyle = MaterialTheme.typography.titleLarge,
                 singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
-                modifier = Modifier.fillMaxWidth().testTag("create_handle_input"),
+                modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.testTag("create_handle_input"),
             )
+            if (inUse) recentRecipientsContent(handle)
+            }
             if (handle.isNotEmpty() && runCatching {
                     dev.hryshyn.remanence.core.model.NormalizedHandle.parse(handle)
                 }.isFailure) {
@@ -567,7 +588,7 @@ private fun RecipientLookupContent(viewModel: CreateViewModel, recentRecipientsC
                 )
             }
             Spacer(Modifier.height(8.dp))
-            recentRecipientsContent()
+            if (!inUse) recentRecipientsContent(null)
             if (selfRejected) Text(stringResource(R.string.recipient_design_self_unavailable),
                 color = HoldColors.Error, modifier = Modifier.testTag("create_self_recipient_error"))
             when (val current = state) {

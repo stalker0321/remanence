@@ -193,7 +193,7 @@ describe('own-card tab (Tab 1)', () => {
     // The exhausted card replaces the whole camera section (never mounted, so no permission prompt).
     expect(app).toMatch(/ownCardBlocked && sendPhase === 'idle' && sendOutcome === null \? <OwnExhaustedCard/)
     // The order flow is a lazy chunk.
-    expect(app).toContain("lazy(() => import('../ordered/OrderedFlow')")
+    expect(app).toContain("onDemand(() => import('../ordered/OrderedFlow')")
   })
 })
 
@@ -225,6 +225,18 @@ describe('order delivery tab (Tab 2)', () => {
     expect(out).not.toContain('ordered_sheet')
     state.openSheet()
     expect(state.getSnapshot().sheetOpen).toBe(true)
+  })
+
+  it('the empty cover is a button, the prompt keeps three lines, and no text promises 2K', () => {
+    const state = new OrderedPostcardState()
+    state.setMode('order')
+    const render = () => html(createElement(OrderedTab, { state, billing: null, backStamp: null, recipientLabel: null, onHome: () => {}, t, language: 'ru' }))
+    expect(render()).toMatch(/<button[^>]*data-testid="order_cover_frame"/)
+    state.openSheet()
+    expect(render()).toMatch(/<textarea[^>]*rows="3"/)
+    state.choose(readyCatalog()[0]!)
+    expect(render()).toContain(t('orderedFactSize'))
+    for (const language of languages) for (const [key, text] of Object.entries(catalog[language])) if (key.startsWith('ordered')) expect(text).not.toMatch(/2\s?[KК]/i)
   })
 
   it('the cover sheet offers "your collage" first among ready covers and no drawing-check button', () => {

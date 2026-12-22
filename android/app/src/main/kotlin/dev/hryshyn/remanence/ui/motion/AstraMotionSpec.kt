@@ -26,8 +26,8 @@ object AstraMotionSpec {
     /** Calmer product routine Carry; originally340ms in the study. */
     const val ROUTINE_CONTEXT_MS = 520
 
-    /** Screen and step fade-through: old frame out, then the new one in. */
-    const val CROSSFADE_MS = 300
+    /** Screen and step dissolve: the new surface over the old one's last frame. */
+    const val CROSSFADE_MS = 220
 
     /** Calmer product image handoff range; originally420..480ms. */
     const val IMAGE_TRAVEL_MIN_MS = 540
@@ -109,7 +109,7 @@ object AstraMotionSpec {
         Resolved.INSTANT -> 0
     }
 
-    /** Fade-through duration for a regime. */
+    /** Dissolve duration for a regime. */
     fun crossfadeMs(resolved: Resolved): Int = when (resolved) {
         Resolved.FULL -> CROSSFADE_MS
         Resolved.REDUCED_SHORT -> REDUCED_CROSSFADE_MS

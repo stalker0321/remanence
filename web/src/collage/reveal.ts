@@ -23,6 +23,12 @@ export const REVEAL_DURATION_MS: Readonly<Record<RevealStyle, number>> = {
   CORNER_HANG: 2125,
 }
 
+/** How the back seen in mid-turn is laid down so that it reads upright; null = the style never shows one. */
+export function backMirror(style: RevealStyle): string | null {
+  // About the vertical axis the back comes round left to right, over the top edge upside down.
+  return style === 'CORNER_HANG' ? 'scaleX(-1)' : style === 'DIAGONAL_TWIRL' ? 'scaleY(-1)' : null
+}
+
 export interface RevealPose {
   rotationX: number
   rotationY: number
@@ -40,7 +46,7 @@ export interface RevealPose {
   pivotY: number
   /** How much of the opened card shows instead of the plain cardstock. */
   backAlpha: number
-  /** True while a twirl faces backwards (90..270 degrees): clean white paper. */
+  /** True while a twirl faces backwards (90..270 degrees): the postcard's real back. */
   showingPaperBack: boolean
 }
 
@@ -215,7 +221,7 @@ function diagonalTwirl(u: number): RevealPose {
     // As in the pitch: the near edge must not leave the screen.
     scale: 1 - 0.08 * turning,
     lift,
-    // 0..90: physical front; 90..270: clean white cardstock flash; 270..360: the opened card.
+    // 0..90: physical front; 90..270: the postcard's real back; 270..360: the opened card.
     backAlpha: theta >= 270 ? 1 : 0,
     showingPaperBack: theta >= 90 && theta < 270,
   })

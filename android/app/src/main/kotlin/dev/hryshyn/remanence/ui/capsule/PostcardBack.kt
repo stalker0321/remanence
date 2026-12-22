@@ -130,23 +130,8 @@ internal fun PostcardBack(
             else -> "card_back_plate_remanence"
         }
         Canvas(Modifier.fillMaxSize().testTag(plateTag)) {
-            val px = size.width / 100f
-            val stroke = Stroke(1.dp.toPx())
-            val outer = 4.65f * px
-            drawRoundRect(rule, Offset(outer, outer), Size(size.width - 2 * outer, size.height - 2 * outer),
-                CornerRadius(0.35f * px), style = stroke)
-            val inner = outer + 0.72f * px
-            drawRect(rule.copy(alpha = rule.alpha * 0.5f), Offset(inner, inner), Size(size.width - 2 * inner, size.height - 2 * inner),
-                style = stroke)
-            // Every back carries its plate in one place, letter or not, at one quiet tone (owner, 13 December 2026).
-            if (art != null && palette != null && face != null) {
-                val engraving = face.engraving
-                if (engraving != null) {
-                    drawEngraving(engraving, Color(palette.ink), Color(0xFF34393E), PLATE_TONE, 17.5f * px, 68f * px, 65f * px, mark = false)
-                } else {
-                    drawEngraving(art.mark, Color(0xFF323536), Color(0xFF212322), PLATE_MARK_TONE, 15f * px, 62f * px, 70f * px, mark = true)
-                }
-            }
+            drawBackFrame(rule, 1.dp.toPx())
+            if (art != null && palette != null && face != null) drawPlate(art, face, palette, size.width / 100f)
         }
         if (art != null && face != null && palette != null) {
             val stampLabel = stringResource(
@@ -329,10 +314,10 @@ private fun Modifier.onTheLine(u: Float) = layout { measurable, constraints ->
  * off the ground line of the plates (109 to 112). The site's `.card-back-form` in tokens.css is the same.
  */
 internal const val BACK_LINES = 4
-private const val BACK_LINES_TOP = 90f
-private const val BACK_LINE_PITCH = 14f
-private const val BACK_BASELINE = 1.6f
-private const val BACK_HAND = 6.8f
+internal const val BACK_LINES_TOP = 90f
+internal const val BACK_LINE_PITCH = 14f
+internal const val BACK_BASELINE = 1.6f
+internal const val BACK_HAND = 6.8f
 
 /**
  * The letter's type steps in card widths: a longer letter is set smaller, as
@@ -367,10 +352,13 @@ internal fun rememberPostcardStampArt(): PostcardStampArt? {
     return art
 }
 
-internal class BackFonts(val serifBold: Typeface, val sans: Typeface, val sansBold: Typeface)
+internal class BackFonts(
+    val serifBold: Typeface, val sans: Typeface, val sansBold: Typeface,
+    val serif: Typeface = Typeface.SERIF, val hand: Typeface = Typeface.SERIF,
+)
 
 @Composable
-private fun rememberBackFonts(): BackFonts {
+internal fun rememberBackFonts(): BackFonts {
     val context = LocalContext.current
     return remember(context) {
         fun font(id: Int, fallback: Typeface) =
@@ -379,6 +367,8 @@ private fun rememberBackFonts(): BackFonts {
             serifBold = font(R.font.nimbus_roman_bold, Typeface.create(Typeface.SERIF, Typeface.BOLD)),
             sans = font(R.font.nimbus_sans_regular, Typeface.SANS_SERIF),
             sansBold = font(R.font.nimbus_sans_bold, Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)),
+            serif = font(R.font.nimbus_roman_regular, Typeface.SERIF),
+            hand = font(R.font.nimbus_roman_italic, Typeface.create(Typeface.SERIF, Typeface.ITALIC)),
         )
     }
 }
@@ -396,6 +386,32 @@ internal fun artPath(d: String, t: FloatArray? = null): Path {
             platform.transform(matrix)
             platform.asComposePath()
         }
+    }
+}
+
+/** The hairline double frame, a fixed share of the card's width inside its edge. */
+internal fun DrawScope.drawBackFrame(rule: Color, hairline: Float) {
+    val px = size.minDimension / 100f
+    val stroke = Stroke(hairline)
+    val outer = 4.65f * px
+    drawRoundRect(rule, Offset(outer, outer), Size(size.width - 2 * outer, size.height - 2 * outer),
+        CornerRadius(0.35f * px), style = stroke)
+    val inner = outer + 0.72f * px
+    drawRect(rule.copy(alpha = rule.alpha * 0.5f), Offset(inner, inner), Size(size.width - 2 * inner, size.height - 2 * inner),
+        style = stroke)
+}
+
+/**
+ * The quiet plate under everything else, [px] being a hundredth of the card's
+ * width. Every back carries it in one place, letter or not, at one quiet tone
+ * (owner, 13 December 2026).
+ */
+internal fun DrawScope.drawPlate(art: PostcardStampArt, face: BackFace, palette: StampPalette, px: Float) {
+    val engraving = face.engraving
+    if (engraving != null) {
+        drawEngraving(engraving, Color(palette.ink), Color(0xFF34393E), PLATE_TONE, 17.5f * px, 68f * px, 65f * px, mark = false)
+    } else {
+        drawEngraving(art.mark, Color(0xFF323536), Color(0xFF212322), PLATE_MARK_TONE, 15f * px, 62f * px, 70f * px, mark = true)
     }
 }
 
@@ -419,10 +435,10 @@ private fun textPaint(typeface: Typeface, size: Float, tracking: Float) = Paint(
 }
 
 /** The advance of [text] as [svgText] sets it. */
-private fun textWidth(text: String, size: Float, typeface: Typeface, tracking: Float = 0f): Float =
+internal fun textWidth(text: String, size: Float, typeface: Typeface, tracking: Float = 0f): Float =
     if (text.isEmpty()) 0f else textPaint(typeface, size, tracking).measureText(text)
 
-private fun DrawScope.svgText(
+internal fun DrawScope.svgText(
     text: String, x: Float, y: Float, size: Float, typeface: Typeface, color: Color,
     tracking: Float = 0f, align: Paint.Align = Paint.Align.LEFT,
 ) {
@@ -437,7 +453,7 @@ private fun DrawScope.svgText(
 }
 
 /** One small colour print in its perforated frame, the study's 90 x 108 stamp. */
-private fun DrawScope.drawStamp(art: PostcardStampArt, face: BackFace, palette: StampPalette, fonts: BackFonts) {
+internal fun DrawScope.drawStamp(art: PostcardStampArt, face: BackFace, palette: StampPalette, fonts: BackFonts) {
     val frame = art.frame
     val k = size.width / frame.width
     val ink = Color(palette.ink)
@@ -576,7 +592,7 @@ internal fun inscriptionSize(text: String): Inscription {
 }
 
 /** The round cancel with its five waves, in the front's accent. */
-private fun DrawScope.drawPostmark(art: PostcardStampArt, face: BackFace, color: Color, fonts: BackFonts) {
+internal fun DrawScope.drawPostmark(art: PostcardStampArt, face: BackFace, color: Color, fonts: BackFonts) {
     val k = size.width / art.postmark.width
     val top = inscriptionSize(face.inscription)
     scale(k, k, Offset.Zero) {

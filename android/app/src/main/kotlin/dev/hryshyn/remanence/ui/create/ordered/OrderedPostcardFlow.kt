@@ -76,6 +76,8 @@ import dev.hryshyn.remanence.ui.hold.HoldButton
 import dev.hryshyn.remanence.ui.hold.HoldColors
 import dev.hryshyn.remanence.ui.hold.HoldInput
 import dev.hryshyn.remanence.ui.hold.HoldTextButton
+import dev.hryshyn.remanence.ui.motion.AstraStepArrival
+import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -241,6 +243,8 @@ fun OrderedPostcardFlow(
         }
     }
     Column(modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp).testTag("ordered_flow")) {
+        AstraStepArrival(rememberAstraMotion(), state.stage, Modifier.weight(1f).fillMaxWidth()) {
+        Column(Modifier.fillMaxSize()) {
         if (state.stage != OrderedStage.RENDERING && state.stage != OrderedStage.DONE) {
             Text(recipientLabel?.let { stringResource(R.string.ordered_preview_kicker, it) } ?: stringResource(R.string.ordered_preview_kicker_plain),
                 style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
@@ -254,6 +258,8 @@ fun OrderedPostcardFlow(
             }
             OrderedStage.RENDERING -> RenderingStep(state)
             OrderedStage.DONE -> DoneStep(state, billing, onHome)
+        }
+        }
         }
     }
     if (state.sheetOpen) CoverPickerSheet(state, scope)
@@ -331,6 +337,8 @@ internal fun CoverPickerContent(state: OrderedPostcardState, scope: CoroutineSco
 /** The open sheet's share of the screen: tall enough for the drafts, the prompt and every style at once. */
 private const val SHEET_HEIGHT = 0.9f
 
+private const val PROMPT_LINES = 3
+
 /** The prompt, with example ideas typed out while it is empty and untouched. */
 @Composable
 private fun PromptField(state: OrderedPostcardState) {
@@ -338,7 +346,9 @@ private fun PromptField(state: OrderedPostcardState) {
     val hint = typewriterHint(stringArrayResource(R.array.ordered_prompt_ideas).toList(), active = state.prompt.isEmpty() && !focused)
     HoldInput(state.prompt, { state.prompt = it.take(200) },
         Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.testTag("ordered_prompt"),
-        label = { Text(stringResource(R.string.ordered_prompt_label)) }, minLines = 2,
+        label = { Text(stringResource(R.string.ordered_prompt_label)) },
+        // Room for the longest idea: the placeholder may wrap as it is typed, the field may not grow with it.
+        minLines = PROMPT_LINES,
         placeholder = if (hint.isEmpty()) null else ({ Text(hint, color = HoldColors.Muted, modifier = Modifier.testTag("ordered_prompt_hint")) }))
 }
 
@@ -492,10 +502,8 @@ private fun ColumnScope.PreviewStep(state: OrderedPostcardState) {
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.ordered_preview_2k), style = MaterialTheme.typography.labelSmall, color = HoldColors.Ink,
+            Text(stringResource(R.string.ordered_fact_size), style = MaterialTheme.typography.labelSmall, color = HoldColors.Ink,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(HoldColors.Lilac).padding(horizontal = 10.dp, vertical = 4.dp))
-            Text(stringResource(R.string.ordered_fact_size), style = MaterialTheme.typography.labelSmall, color = HoldColors.Muted,
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(HoldColors.Field).padding(horizontal = 10.dp, vertical = 4.dp))
         }
         Spacer(Modifier.height(12.dp))
         Text(stringResource(R.string.ordered_preview_inside), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,

@@ -50,7 +50,7 @@ import dev.hryshyn.remanence.core.crypto.PendingCardSeal
 import dev.hryshyn.remanence.ui.hold.HoldButton as Button
 import dev.hryshyn.remanence.ui.hold.HoldColors
 import dev.hryshyn.remanence.ui.hold.HoldSecondaryButton as OutlinedButton
-import dev.hryshyn.remanence.ui.motion.AstraEnterTransition
+import dev.hryshyn.remanence.ui.motion.AstraStepArrival
 import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
 import java.util.Locale
 
@@ -175,7 +175,16 @@ fun PendingCardEntrySheet(
         }
     }
 
-    AstraEnterTransition(motion = rememberAstraMotion()) {
+    // The page's own identity: typing and a corrected code never replay the step.
+    val page = when (state) {
+        PendingProofViewModel.ProofState.Idle, PendingProofViewModel.ProofState.WrongCardCode -> 1
+        is PendingProofViewModel.ProofState.PhoneRequired -> 2
+        is PendingProofViewModel.ProofState.CodeRequired -> 3
+        is PendingProofViewModel.ProofState.Claimed -> 4
+        is PendingProofViewModel.ProofState.Failed -> 5
+        else -> 0
+    }
+    AstraStepArrival(rememberAstraMotion(), page) {
       Column(modifier.fillMaxSize().testTag("pending_card_sheet")) {
         when (val current = state) {
             PendingProofViewModel.ProofState.Idle, PendingProofViewModel.ProofState.WrongCardCode -> {

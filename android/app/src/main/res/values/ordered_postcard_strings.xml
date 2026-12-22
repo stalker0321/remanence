@@ -60,7 +60,6 @@
     <string name="ordered_preview_front">cover</string>
     <string name="ordered_preview_back">back</string>
     <string name="ordered_flip_hint">tap the card to turn it over</string>
-    <string name="ordered_preview_2k">redrawn in 2K for print</string>
     <string name="ordered_preview_inside">photos, letter and song inside aren’t printed — they open when the postcard is scanned</string>
     <string name="ordered_back_message">scan this postcard in remanence to open what’s inside</string>
     <string name="ordered_back_to_options">back to options</string>
@@ -91,7 +90,7 @@
     <string name="ordered_submit">send to print</string>
     <string name="ordered_rendering_title">preparing the postcard</string>
     <string name="ordered_rendering_lede">a few seconds</string>
-    <string name="ordered_rendering_step_redraw">redrawing the cover in 2K</string>
+    <string name="ordered_rendering_step_redraw">redrawing the cover for print</string>
     <string name="ordered_rendering_step_check">checking a phone will recognise the cover</string>
     <string name="ordered_rendering_step_print">handing over to print</string>
     <string name="ordered_texture_failed">the picture is too plain to print. pick another one.</string>

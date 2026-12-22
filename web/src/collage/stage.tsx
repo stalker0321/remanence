@@ -14,7 +14,7 @@ import { VideoSquare } from './VideoSquare'
 import { Icon } from '../ui/Primitives'
 import { ActionRow, Sheet } from '../ui/Sheet'
 import { useReveal, useCardTurn } from './motion'
-import { revealStyleForSeed } from './reveal'
+import { backMirror, revealStyleForSeed } from './reveal'
 import { LISTEN_SERVICES, listenUrl } from './listen'
 
 export interface StagePorts {
@@ -90,6 +90,7 @@ export function CollageStage({
   const paperRef = useRef<HTMLDivElement>(null)
   const frontRef = useRef<HTMLDivElement>(null)
   const revealStyle = revealStyleForSeed(held.scene.photos[0]?.contentId ?? null)
+  const mirror = backMirror(revealStyle)
   const revealing = useReveal({ sheet: sheetRef, paper: paperRef, print: frontRef }, held, revealStyle,
     paintState === 'loading' ? null : paintState === 'ready')
   useCardTurn(sheetRef, turned)
@@ -332,7 +333,12 @@ export function CollageStage({
                 selfAddressed={held.selfAddressed ?? false} />
             </div>
             {/* Plain white cardstock over the card until the reveal turns it over. */}
-            <div ref={paperRef} className="reveal-paper" aria-hidden="true" />
+            <div ref={paperRef} className="reveal-paper" aria-hidden="true" inert>
+              {revealing && mirror !== null ? <div className="reveal-back" style={{ transform: mirror }}>
+                <CardBack scene={held.scene} letter={null} unwritten={held.letter !== null} stamp={held.backStamp ?? null} lang={lang} copy={backCopy}
+                  selfAddressed={held.selfAddressed ?? false} />
+              </div> : null}
+            </div>
           </div>
         </div>
         <div className="stage-chrome">

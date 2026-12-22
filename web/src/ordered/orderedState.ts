@@ -59,6 +59,9 @@ const initial: OrderedSnapshot = {
   renderStep: 0, receipt: null, orderFailed: false, ownCollage: null,
 }
 
+/** What the step shows as a whole; a change of it is a change of screen. */
+const screenOf = (s: OrderedSnapshot): string => (s.attachMode === 'order' && s.active && s.chosen !== null ? s.stage : s.attachMode)
+
 const wait = (ms: number) => new Promise<void>((resolve) => { setTimeout(resolve, ms) })
 
 /**
@@ -72,6 +75,9 @@ export class OrderedPostcardState {
   private readonly ready = readyCatalog()
   private submitting = 0
 
+  /** `turn` shows a change of screen (tab, stage); everything else is told at once. */
+  constructor(private readonly turn: (tell: () => void) => void = (tell) => tell()) {}
+
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener)
     return () => { this.listeners.delete(listener) }
@@ -80,8 +86,11 @@ export class OrderedPostcardState {
   readonly getSnapshot = (): OrderedSnapshot => this.state
 
   private set(change: Partial<OrderedSnapshot>): void {
+    const before = screenOf(this.state)
     this.state = { ...this.state, ...change }
-    for (const listener of [...this.listeners]) listener()
+    const tell = () => { for (const listener of [...this.listeners]) listener() }
+    if (screenOf(this.state) === before) tell()
+    else this.turn(tell)
   }
 
   /** "Your collage" first (when the design exists), then the curated covers. */

@@ -57,6 +57,9 @@ interface OutgoingHistoryPort {
     suspend fun cancel(owner: UserId, item: OutgoingItem): HistoryCancelResult
 }
 
+/** The most the server gives (its default is 8): the name field filters all of them. */
+private const val RECENT_LIMIT = 20
+
 /**
  * T368-history-v1. Uses the existing authenticated stack and exact owner lease.
  * No disk cache, fallback fixtures, endpoint probing, or automatic mutation retry.
@@ -86,9 +89,9 @@ class OutgoingHistoryRepository internal constructor(
 
     override suspend fun recent(owner: UserId): HistoryResult<List<RecentRecipient>> =
         get(owner, Request.Builder().url(baseUrl.resolve("v1/recipients/recent").newBuilder()
-            .addQueryParameter("limit", "8").build())) { raw ->
+            .addQueryParameter("limit", "$RECENT_LIMIT").build())) { raw ->
             val dto = json.decodeFromString<RecentDto>(raw)
-            require(dto.items.size <= 8)
+            require(dto.items.size <= RECENT_LIMIT)
             dto.items.map {
                 require(validId(it.user_id) && it.user_id != owner.toRestString())
                 require(validHandle(it.handle) && validTime(it.last_sent_at))

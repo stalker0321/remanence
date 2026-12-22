@@ -5,10 +5,13 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -209,6 +212,13 @@ private fun HistoryDetail(item: OutgoingItem, cancellable: Boolean,
     }
 }
 
+/** [typed] is null until the name field is in use: then its suggestions replace the cards. */
+@Composable
+fun RecipientHistory(state: RecentUiState, typed: String?, enabled: Boolean, onRetry: () -> Unit, onSelect: (String) -> Unit) {
+    if (typed != null && state.items.isNotEmpty()) RecipientSuggestions(state.items, typed, enabled, onSelect)
+    else RecentRecipients(state, enabled, onRetry, onSelect)
+}
+
 @Composable
 fun RecentRecipients(state: RecentUiState, enabled: Boolean, onRetry: () -> Unit, onSelect: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 16.dp).testTag("recent_recipients"),
@@ -223,7 +233,7 @@ fun RecentRecipients(state: RecentUiState, enabled: Boolean, onRetry: () -> Unit
                 }
             }
             state.loaded && state.items.isEmpty() -> Text(stringResource(R.string.history_recent_empty), Modifier.testTag("recent_empty"), color = HoldColors.Muted)
-            else -> state.items.forEach { recipient ->
+            else -> state.items.take(RECENT_CARDS).forEach { recipient ->
                 RecipientChip(
                     monogram = recipient.handle.take(1),
                     label = "\u2068@${recipient.handle}\u2069",
@@ -231,6 +241,45 @@ fun RecentRecipients(state: RecentUiState, enabled: Boolean, onRetry: () -> Unit
                     onClick = { onSelect(recipient.userId) },
                     modifier = Modifier.testTag("recent_${recipient.userId}"),
                 )
+            }
+        }
+    }
+}
+
+/** The freshest people get a card; everyone else is a tap on the name field away. */
+internal const val RECENT_CARDS = 4
+
+/**
+ * People already sent to whose handle fits what is typed ("@" or not, any
+ * case): those starting with it first, then those containing it, each in order
+ * of the last send. An empty field offers everyone.
+ */
+internal fun matchingRecipients(items: List<RecentRecipient>, typed: String): List<RecentRecipient> {
+    val query = typed.trim().removePrefix("@").lowercase(Locale.ROOT)
+    val (starting, others) = items.partition { it.handle.startsWith(query, ignoreCase = true) }
+    return starting + others.filter { it.handle.contains(query, ignoreCase = true) }
+}
+
+/**
+ * The compact list right under the name field while it is being used. It takes
+ * the place of the [RecentRecipients] cards, so nobody is offered twice, and
+ * holds still while a tapped name is looked up.
+ */
+@Composable
+fun RecipientSuggestions(items: List<RecentRecipient>, typed: String, enabled: Boolean, onSelect: (String) -> Unit) {
+    val matches = matchingRecipients(items, typed)
+    if (matches.isEmpty()) return
+    Surface(color = HoldColors.Field, shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("recipient_suggestions")) {
+        // About five names at a time: the rest scroll, and "find" stays within reach.
+        Column(Modifier.heightIn(max = 256.dp).verticalScroll(rememberScrollState()).padding(vertical = 4.dp)) {
+            matches.forEach { recipient ->
+                Text("\u2068@${recipient.handle}\u2069", style = MaterialTheme.typography.bodyLarge, color = HoldColors.Ink,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
+                        .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button) { onSelect(recipient.userId) }
+                        .heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 16.dp)
+                        .testTag("suggested_${recipient.userId}"))
             }
         }
     }

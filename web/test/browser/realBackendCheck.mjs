@@ -24,7 +24,7 @@ const acknowledge = (phase) => process.stdout.write(JSON.stringify({ phase, ok: 
   ...(phase === 'fresh' ? { browserPort: Number(new URL(host.url).port), pid: process.pid } : {}) }) + '\n')
 const host = await fixtureHost(web, proof, 'realBackend.page.tsx', { async handle(req, res) {
   if (!/^\/v[12]\//.test(req.url)) return false
-  const allowed = (req.method === 'GET' && ['/v1/me/send-access', '/v1/capsules/outgoing', '/v1/recipients/recent'].includes(req.url))
+  const allowed = (req.method === 'GET' && ['/v1/me/send-access', '/v1/capsules/outgoing', '/v1/recipients/recent', '/v1/recipients/recent?limit=20'].includes(req.url))
     || (req.method === 'POST' && /^\/v[12]\/(capsules|pending-deliveries)\/[0-9a-f-]{36}\/(revoke|cancel)$/.test(req.url))
   assert.ok(allowed, 'unexpected API path in bounded integration')
   await new Promise((resolve, reject) => {

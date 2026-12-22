@@ -66,8 +66,8 @@ fun RootScreen(
     onOpenHistory: (() -> Unit)? = null,
 ) {
     // One transition per boundary, owned by the root: the whole surface
-    // cross-dissolves from its last frame, so auth, shell and flows all move
-    // the same way. Signing out never fades — private pixels end with the
+    // dissolves over its last frame, so auth, shell and flows all move the
+    // same way. Signing out never fades — private pixels end with the
     // session.
     val motion = rememberAstraMotion()
     val boundary: Any = when {
@@ -76,6 +76,10 @@ fun RootScreen(
         authState !is AuthUiState.Authenticated -> authState::class
         else -> destination
     }
+    // Opening-Carry front holder: remembered above the surfaces so the Scan
+    // branch's disposal cannot wipe the published postcard bounds before the
+    // Capsule entry consumes them.
+    val carryFront = remember { AstraCarryFront() }
     AstraCrossfade(
         motion = motion,
         contentKey = boundary,
@@ -89,7 +93,7 @@ fun RootScreen(
         },
     ) {
         RootSurface(
-            authState, destination, authenticationContent, homeContent, createContent, scanContent,
+            carryFront, authState, destination, authenticationContent, homeContent, createContent, scanContent,
             capsuleContent, onExitFlow, showPublicHome, settingsContent, historyContent, onOpenSettings, onOpenHistory,
         )
     }
@@ -106,6 +110,7 @@ private enum class RootBoundary { RESOLVING, PUBLIC_HOME }
 
 @Composable
 private fun RootSurface(
+    carryFront: AstraCarryFront,
     authState: AuthUiState,
     destination: AppDestination,
     authenticationContent: @Composable () -> Unit,
@@ -174,10 +179,6 @@ private fun RootSurface(
         return
     }
 
-    // Opening-Carry front holder: remembered outside key(destination) so the
-    // Scan branch's disposal cannot wipe the published postcard bounds before
-    // the Capsule entry consumes them.
-    val carryFront = remember { AstraCarryFront() }
     // Stop-scan and other non-scan/non-capsule destinations must not leave a
     // stale rect behind for a later opening.
     SideEffect {

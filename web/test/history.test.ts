@@ -96,7 +96,7 @@ describe('sealed outgoing metadata boundary', () => {
     }
     const request = vi.fn(async () => ({ status: 200, body: { items: [recent] } }))
     expect(await recentRecipients(signIn(), { request }, signal())).toEqual([recent])
-    expect(request).toHaveBeenCalledWith(expect.objectContaining({ path: '/v1/recipients/recent', token: 'synthetic-token', method: 'GET' }))
+    expect(request).toHaveBeenCalledWith(expect.objectContaining({ path: '/v1/recipients/recent', query: { limit: '20' }, token: 'synthetic-token', method: 'GET' }))
   })
 })
 

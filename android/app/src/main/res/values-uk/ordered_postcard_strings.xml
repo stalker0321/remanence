@@ -60,7 +60,6 @@
     <string name="ordered_preview_front">обкладинка</string>
     <string name="ordered_preview_back">зворот</string>
     <string name="ordered_flip_hint">торкніться листівки, щоб перевернути</string>
-    <string name="ordered_preview_2k">для друку перемалюємо у 2K</string>
     <string name="ordered_preview_inside">кадри, лист і пісня всередині не друкуються — вони відкриються, коли отримувач відсканує листівку</string>
     <string name="ordered_back_message">відскануйте листівку в remanence, щоб відкрити послання</string>
     <string name="ordered_back_to_options">до варіантів</string>
@@ -91,7 +90,7 @@
     <string name="ordered_submit">надіслати в друк</string>
     <string name="ordered_rendering_title">готуємо листівку</string>
     <string name="ordered_rendering_lede">кілька секунд</string>
-    <string name="ordered_rendering_step_redraw">перемальовуємо обкладинку у 2K</string>
+    <string name="ordered_rendering_step_redraw">перемальовуємо обкладинку для друку</string>
     <string name="ordered_rendering_step_check">перевіряємо, що телефон упізнає обкладинку</string>
     <string name="ordered_rendering_step_print">передаємо в друк</string>
     <string name="ordered_texture_failed">малюнок занадто порожній для друку. оберіть інший.</string>

@@ -309,6 +309,7 @@ internal fun CollagePresentationHost(
                     var turned by remember(state, state.letter) { mutableStateOf(false) }
                     val letter = state.letter?.takeIf { it.isNotBlank() }
                     val photoLabel = stringResource(R.string.capsule_view_original)
+                    OfferBackToOpening(result.scene, state.backStamp, hasLetter = letter != null, selfAddressed = state.selfAddressed)
                     val export = exportFactory(validateExport)
                     val musicAction = rememberTrackServiceAction(state.track, openTrackUrl)
                     val musicLabel = state.track?.let { stringResource(R.string.track_open_action, it.title, it.artistDisplay) }

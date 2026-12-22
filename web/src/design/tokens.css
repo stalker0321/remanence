@@ -229,6 +229,9 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .history code { font:1.25em StudyMono,monospace; letter-spacing:.12em; user-select:all; }
 .history fieldset { min-width:0; padding:1rem; margin-top:1rem; border:1px solid var(--line); border-radius:.5rem; }
 .history-code { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem 1.5rem; padding:1.2rem; margin-bottom:1rem; background:var(--lilac); border-radius:.5rem; }
+.recipient-suggestions { list-style:none; margin:.5rem 0 0; padding:.35rem; max-height:16rem; overflow-y:auto; overscroll-behavior:contain; border-radius:16px; background:var(--bridge); }
+.recipient-suggestions button { width:100%; justify-content:flex-start; gap:.75rem; min-height:3rem; padding:.35rem .6rem; border:0; border-radius:12px; background:transparent; text-align:start; }
+.handle-field { scroll-margin-top:5rem; }
 .recent { margin-top:1.5rem; }
 .recent>button { width:100%; justify-content:space-between; border-inline:0; border-radius:0; }
 .recent>button::after { content:'+'; font-size:1.2rem; }
@@ -402,11 +405,16 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .stage-viewport { perspective: 1800px; }
 .reveal-paper {
   position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 2px;
-  background:
-    linear-gradient(115deg, transparent calc(var(--sheen, 0) * 140% - 30%), rgb(255 255 255 / .55) calc(var(--sheen, 0) * 140% - 18%), transparent calc(var(--sheen, 0) * 140% - 6%)),
-    #fafaf8;
+  background: #fafaf8;
   box-shadow: inset 0 0 0 1px #00000014;
 }
+.reveal-paper::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent calc(var(--sheen, 0) * 140% - 30%), rgb(255 255 255 / .55) calc(var(--sheen, 0) * 140% - 18%), transparent calc(var(--sheen, 0) * 140% - 6%));
+}
+/* The real back, laid in from the start and seen only while a twirl faces away. */
+.reveal-back { position: absolute; inset: 0; visibility: hidden; }
+.reveal-paper[data-back] > .reveal-back { visibility: visible; }
 .reveal-paper[hidden] { display: none; }
 .card-sides[data-reveal] { cursor: pointer; }
 .sheet-front { transform: rotateY(calc(-1 * var(--turn, 0deg))); }
@@ -997,3 +1005,7 @@ button.content-card.is-filled { border-color:var(--lilac-edge); }
   .content-workspace.content-builder { display:flex; max-width:38rem; }
 }
 .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* One dissolve between ordinary screens and steps (ui/dissolve.ts, Android AstraCrossfade). */
+::view-transition { pointer-events:none; }
+::view-transition-group(root),::view-transition-old(root),::view-transition-new(root) { animation-duration:220ms; animation-timing-function:cubic-bezier(.32,0,.28,1); }

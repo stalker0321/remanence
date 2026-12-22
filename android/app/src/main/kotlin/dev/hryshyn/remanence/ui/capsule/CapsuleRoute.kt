@@ -318,7 +318,9 @@ internal fun CapsuleRoute(
     val openingGate = dev.hryshyn.remanence.ui.motion.LocalOpeningGate.current
     val settled = state !is CapsuleRouteState.Loading
     LaunchedEffect(openingGate, settled) {
-        if (settled) openingGate?.open()
+        // Only a collage has a back of its own to print for the turn.
+        val collage = (state as? CapsuleRouteState.Ready)?.presentation is CapsulePresentation.Collage
+        if (settled) openingGate?.open(backComing = collage)
     }
 
     when (val current = state) {

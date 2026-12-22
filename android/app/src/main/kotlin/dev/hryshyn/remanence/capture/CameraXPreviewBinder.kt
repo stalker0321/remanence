@@ -625,6 +625,10 @@ object CameraXPreviewBinder {
 
     internal fun configurePreviewView(previewView: PreviewView) {
         previewView.scaleType = PreviewView.ScaleType.FILL_CENTER
+        // A SurfaceView punches a hole through the window, so it cannot take
+        // part in the dissolve between screens; a TextureView is drawn like
+        // everything else.
+        previewView.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
     }
 
     fun createImageCapture(): ImageCapture =

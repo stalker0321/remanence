@@ -60,6 +60,8 @@ import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.billing.PostcardEntitlements
 import dev.hryshyn.remanence.ui.hold.HoldButton
 import dev.hryshyn.remanence.ui.hold.HoldColors
+import dev.hryshyn.remanence.ui.motion.AstraStepArrival
+import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
 
 /** The two ways to send once the capsule is attached. */
 enum class AttachMode { OWN, ORDER }
@@ -182,7 +184,9 @@ fun ColumnScope.OrderIntroTab(printedBalance: Int, cover: CoverVariant?, onPickC
         Box(
             Modifier.fillMaxWidth().aspectRatio(1.48f).clip(RoundedCornerShape(12.dp))
                 .background(if (cover == null) HoldColors.Field else Color.White)
-                .border(1.dp, PostcardLine, RoundedCornerShape(12.dp)),
+                .border(1.dp, PostcardLine, RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.ordered_pick_cover), onClick = onPickCover)
+                .testTag("order_cover_frame"),
             contentAlignment = Alignment.Center,
         ) {
             if (cover != null) CoverImage(cover, Modifier.fillMaxSize())
@@ -233,9 +237,13 @@ fun ColumnScope.AttachStep(
     val ent by billing.state.collectAsStateWithLifecycle()
     AttachModeSwitch(ordered.attachMode, ent.printedBalance, { ordered.attachMode = it })
     Spacer(Modifier.height(12.dp))
-    when (ordered.attachMode) {
-        AttachMode.OWN -> OwnCardTab(ent, billing.isLab, onUnlock, { ordered.attachMode = AttachMode.ORDER }, camera)
-        AttachMode.ORDER -> OrderIntroTab(ent.printedBalance, ordered.chosen, ordered::openSheet)
+    AstraStepArrival(rememberAstraMotion(), ordered.attachMode, Modifier.weight(1f).fillMaxWidth()) {
+        Column(Modifier.fillMaxSize()) {
+            when (ordered.attachMode) {
+                AttachMode.OWN -> OwnCardTab(ent, billing.isLab, onUnlock, { ordered.attachMode = AttachMode.ORDER }, camera)
+                AttachMode.ORDER -> OrderIntroTab(ent.printedBalance, ordered.chosen, ordered::openSheet)
+            }
+        }
     }
 }
 

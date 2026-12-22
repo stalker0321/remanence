@@ -461,11 +461,12 @@ private fun RootSurface(
                 val create: @Composable () -> Unit = {
                 CreateScreen(
                     viewModel = createViewModel,
-                    recentRecipientsContent = {
+                    recentRecipientsContent = { typed ->
                         val recent by historyViewModel.recent.collectAsStateWithLifecycle()
                         val lookup by createViewModel.pickerVm.state.collectAsStateWithLifecycle()
-                        dev.hryshyn.remanence.ui.history.RecentRecipients(
+                        dev.hryshyn.remanence.ui.history.RecipientHistory(
                             state = if (recent.owner == authenticatedOwner) recent else dev.hryshyn.remanence.ui.history.RecentUiState(),
+                            typed = typed,
                             enabled = lookup !is dev.hryshyn.remanence.ui.create.RecipientLookupUiState.LookingUp,
                             onRetry = {
                                 if (recent.error == dev.hryshyn.remanence.core.data.network.HistoryFailure.SIGN_IN) {

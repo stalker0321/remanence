@@ -40,14 +40,14 @@ export function CoverImage({ v, className }: { v: CoverVariant; className?: stri
   </span>
 }
 
-/** Tab 2 body: a calm explanation and a status line. The cover sheet opens only from "choose a cover". */
+/** Tab 2 body: a calm explanation and a status line. The empty cover and "choose a cover" open the cover sheet. */
 export function OrderIntro({ printedBalance, cover, onPickCover, t, language }: {
   printedBalance: number; cover: CoverVariant | null; onPickCover: () => void; t: T; language: Language
 }) {
   return <div className="order-intro" data-testid="order_intro">
-    <div className={`order-cover-frame${cover ? ' has-cover' : ''}`}>
+    <button type="button" className={`order-cover-frame${cover ? ' has-cover' : ''}`} data-testid="order_cover_frame" aria-haspopup="dialog" onClick={onPickCover}>
       {cover ? <CoverImage v={cover} /> : <span>{t('orderedCoverPlaceholder')}</span>}
-    </div>
+    </button>
     <p className="order-explain" data-testid="order_intro_explain">{t('orderedOrderExplain')}</p>
     <p className={`order-status${printedBalance >= 1 ? ' has-balance' : ''}`} data-testid="order_intro_status">
       <Icon name="postcard" /><span>{printedBalance >= 1 ? plural(t, language, 'orderedOrderStatusBalance', printedBalance) : t('orderedOrderStatusNone')}</span>
@@ -81,7 +81,7 @@ const IDEA_KEYS: readonly MessageKey[] = ['orderedPromptIdea1', 'orderedPromptId
 function PromptInput({ value, onChange, t }: { value: string; onChange: (value: string) => void; t: T }) {
   const [focused, setFocused] = useState(false)
   const hint = useTypewriter(IDEA_KEYS.map((key) => t(key)), value === '' && !focused)
-  return <textarea data-testid="ordered_prompt" rows={2} maxLength={200} value={value} placeholder={hint}
+  return <textarea data-testid="ordered_prompt" rows={3} maxLength={200} value={value} placeholder={hint}
     onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onChange={(event) => onChange(event.target.value)} />
 }
 
@@ -154,7 +154,7 @@ function PreviewStep({ state, snap, postmark, t }: { state: OrderedPostcardState
         data-testid={back ? 'ordered_face_back' : 'ordered_face_front'} onClick={() => state.setShowBack(back)}>{t(back ? 'orderedPreviewBack' : 'orderedPreviewFront')}</button>)}
     </div>
     <p className="ordered-hint">{t('orderedFlipHint')}</p>
-    <ul className="order-facts"><li className="is-accent">{t('orderedPreview2k')}</li><li>{t('orderedFactSize')}</li></ul>
+    <ul className="order-facts"><li>{t('orderedFactSize')}</li></ul>
     <p className="ordered-hint">{t('orderedPreviewInside')}</p>
     <div className="ordered-actions">
       <button type="button" className="primary" data-testid="ordered_next_address" onClick={() => state.toAddress()}>{t('orderedNextAddress')}<Icon name="arrow" /></button>
@@ -255,7 +255,7 @@ function DoneStep({ snap, billing, onHome, t }: { snap: OrderedSnapshot; billing
 /**
  * The "order delivery" tab (lazy chunk): the intro until a cover is chosen,
  * then preview → address → review → print prep → done. The cover sheet opens
- * only from "choose a cover" / "another cover".
+ * from the empty cover, "choose a cover" and "another cover".
  */
 export function OrderedTab({ state, billing, backStamp, recipientLabel, onHome, t, language }: {
   state: OrderedPostcardState

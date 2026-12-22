@@ -35,7 +35,10 @@ function render() {
   root.render(<Create store={store} recipient={recipient} note={note} photos={photos} music={music}
     t={(key) => translate('en', key)} onNotice={(key) => notices.push(key)}
     camera={{ open: async () => { throw new Error('fixture has no camera') } }}
-    transport={{ request: (input) => new Promise((resolve) => requests.push({ input, resolve })) }} />)
+    transport={{ request: (input) => input.path === '/v1/recipients/recent'
+      // Asked for as soon as the name field is used; the indexes below count directory lookups only.
+      ? Promise.resolve({ status: 200, body: { items: [] } })
+      : new Promise((resolve) => requests.push({ input, resolve })) }} />)
 }
 render()
 const fixture = {

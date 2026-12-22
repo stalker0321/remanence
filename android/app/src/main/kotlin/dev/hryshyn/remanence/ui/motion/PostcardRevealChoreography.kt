@@ -30,6 +30,12 @@ enum class PostcardRevealStyle(val label: String, val durationMs: Int) {
     CORNER_HANG("04 · За уголок", 2125),
     ;
 
+    /** A whole turn: the card's back goes by before the capsule comes round. */
+    val showsPaperBack: Boolean get() = this == DIAGONAL_TWIRL || this == CORNER_HANG
+
+    /** Turns about the horizontal axis (over its top edge) rather than like a page. */
+    val turnsOverTop: Boolean get() = this == PITCH_LIFT_X || this == DIAGONAL_TWIRL
+
     companion object {
         /** Deterministic pick; no seed keeps the classic magnetic turn. */
         fun forSeed(seed: String?): PostcardRevealStyle =
@@ -64,7 +70,7 @@ data class RevealPose(
     /** Vertical pivot of the rotation, 0 = top edge, 1 = bottom edge. */
     val pivotY: Float = 0.5f,
     val backAlpha: Float = 0f,
-    /** True while a 360-degree twirl is facing backwards (90..270°): flash clean white cardstock instead of mirrored capsule. */
+    /** True while a full turn is facing backwards (90..270°): the card's own printed back goes by. */
     val showingPaperBack: Boolean = false,
 ) {
     /** The printed face is towards the viewer. */
@@ -195,7 +201,7 @@ object PostcardRevealChoreography {
             // As in the pitch: the near edge must not leave the screen.
             scale = 1f - 0.08f * turning,
             lift = lift,
-            // 0..90°: physical front; 90..270°: clean white cardstock flash; 270..360°: upright living capsule.
+            // 0..90°: physical front; 90..270°: the printed back; 270..360°: upright living capsule.
             backAlpha = if (theta >= 270f) 1f else 0f,
             showingPaperBack = theta >= 90f && theta < 270f,
         )

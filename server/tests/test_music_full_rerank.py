@@ -2,6 +2,7 @@
 import json
 import sqlite3
 import uuid
+from dataclasses import replace
 
 import pytest
 
@@ -9,7 +10,7 @@ from remanence.music.catalog_build import DDL
 from remanence.music.ingestion.identity import track_id_for_recording
 from remanence.music.search import full_catalog
 from remanence.music.search.full_catalog import FullCatalogSearch
-from remanence.music.search.rerank import Candidate, fold_words, rerank
+from remanence.music.search.rerank import Candidate, fold_words, rerank, score
 
 
 def song(number, title, *artists, ms=200_000, version=None):
@@ -141,3 +142,41 @@ def test_short_words_match_whole_and_an_unfinished_one_is_forgiven(catalog):
     assert [h.title for h in search.search("the beat", 20)] == ["The End"]
     assert [h.title for h in search.search("beatles e", 20)] == ["The End"]
     assert [h.title for h in search.search("東京", 20)] == ["東京タワー"]
+
+
+def known(number, title, artist, popularity, canonical=1, **options):
+    return replace(song(number, title, artist, **options), popularity=popularity, is_canonical=canonical)
+
+
+def test_popular_original_wins_an_ambiguous_word():
+    ranked = titles(
+        "hello",
+        known(1, "Hello", "Hello", 1),  # a band named after its own query
+        known(2, "Hello", "Nobody", 0.3),
+        known(3, "Hello, Goodbye", "The Beatles", 7),  # more famous, but not what was typed
+        known(4, "Hello (karaoke)", "Hits", 2),
+        known(5, "Hello", "Adele", 5),
+    )
+    assert ranked[0] == ("Hello", "Adele") and ranked[-1][1] == "Hits"
+
+
+def test_popularity_does_not_outrank_the_named_artist_or_variant():
+    assert titles("korn hello", known(1, "Hello Korn", "Star", 9), known(2, "Hello", "Korn", 0))[0] == ("Hello", "Korn")
+    assert titles("radiohead creep live", known(1, "Creep", "Radiohead", 9), known(2, "Creep (live)", "Radiohead", 1, version="live"))[0][0] == "Creep (live)"
+
+
+def test_canonical_copy_represents_the_song_and_duplicates_lend_popularity():
+    pool = [known(1, "Creep", "Radiohead", 6, canonical=0), known(2, "Creep", "Radiohead", 3), known(3, "Creep", "TLC", 5)]
+    ranked = rerank(pool, "creep")
+    assert [c.recording_id for c in ranked] == [2, 3]
+    # A plainer take still beats a canonical live one.
+    live = known(1, "Creep (live)", "Radiohead", 9, version="live")
+    assert rerank([live, known(2, "Creep", "Radiohead", 1, canonical=0)], "creep")[0].recording_id == 2
+
+
+def test_legacy_scores_are_pinned():
+    """Numbers from before popularity existed; a catalog without it must keep them."""
+    words = ("hello",)
+    assert score(song(1, "Hello", "Hello"), words, 1, 1) == 136
+    assert score(song(2, "Hello", "Adele"), words, 4, 1) == 116
+    assert score(song(3, "Numb", "Linkin Park"), ("linkin", "park", "numb"), 1, 1) == 176

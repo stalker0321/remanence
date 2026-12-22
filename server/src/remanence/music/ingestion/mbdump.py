@@ -65,6 +65,22 @@ TABLE_SCHEMAS: dict[str, dict[str, object]] = {
         "ints": ("id", "recording"),
         "min_columns": 3,
     },
+    "release": {
+        "columns": {"id": 0, "gid": 1, "status": 5},
+        "ints": ("id",),
+        "optional_ints": ("status",),
+        "min_columns": 6,
+    },
+    "medium": {
+        "columns": {"id": 0, "release": 1},
+        "ints": ("id", "release"),
+        "min_columns": 2,
+    },
+    "track": {
+        "columns": {"recording": 2, "medium": 3},
+        "ints": ("recording", "medium"),
+        "min_columns": 4,
+    },
 }
 
 # Schema fingerprint for the sample coverage metadata. Bump only when the

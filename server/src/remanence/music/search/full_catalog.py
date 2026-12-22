@@ -2,7 +2,8 @@
 
 AND-prefix retrieval (not Meili typo equivalence) with bounded execution time.
 FTS5 picks a bounded candidate pool; ``rerank`` orders it and leaves one row per
-song. Existing MusicSearchPort/public own-ID result contract stays.
+song. Catalogs with popularity columns and a popularity-ordered index use them;
+older ones are searched exactly as before. Existing MusicSearchPort/public own-ID result contract stays.
 """
 from __future__ import annotations
 
@@ -63,6 +64,26 @@ def _focused_expressions(words):
     yield f"search_artists : {phrase(words)}", 1
     if len(words[-1]) > 2 or not words[-1].isascii():
         yield f"normalized_title : ^ {phrase(words, '*')}", 1
+
+
+def _popular_expressions(words, expression):
+    """Queries for the popularity-ordered index, as (expression, share of the pool).
+
+    Without them a famous song with a late id never reaches the pool of a broad
+    query such as "hello". Titles that start with the query go first: a popular
+    artist of that name would otherwise fill the whole share.
+    """
+    return ((f'normalized_title : ^ "{" ".join(words)}"', 0.2), (expression, 0.4))
+
+
+def _has_popularity(connection):
+    columns = {row[1] for row in connection.execute("PRAGMA table_info(tracks)")}
+    return {"popularity_score", "is_canonical"} <= columns
+
+
+def _has_popular_index(connection):
+    return connection.execute(
+        "SELECT count(*) FROM sqlite_master WHERE name IN ('popular','popular_fts')").fetchone()[0] == 2
 
 
 class FullCatalogSearch:
@@ -152,13 +173,18 @@ class FullCatalogSearch:
         Ids come in catalog order; MusicBrainz numbers grow with time, so a cut
         list keeps the long-established recordings.
         """
+        by_id = "SELECT rowid FROM track_fts WHERE track_fts MATCH ? ORDER BY rowid LIMIT ?"
+        by_popularity = ("SELECT p.recording_id FROM popular_fts CROSS JOIN popular p ON p.rank=popular_fts.rowid"
+                         " WHERE popular_fts MATCH ? ORDER BY popular_fts.rowid LIMIT ?")
+        broad = words and matches > CANDIDATE_POOL
+        queries = [(by_id, *query) for query in (*(_focused_expressions(words) if broad else ()), (expression, 1))]
+        if broad and _has_popular_index(connection):
+            queries[:0] = [(by_popularity, *query) for query in _popular_expressions(words, expression)]
         pool = {}
-        focused = _focused_expressions(words) if words and matches > CANDIDATE_POOL else ()
-        for match, share in (*focused, (expression, 1)):
+        for sql, match, share in queries:
             room = int(CANDIDATE_POOL * share)
             if len(pool) < room:
-                rows = connection.execute(
-                    "SELECT rowid FROM track_fts WHERE track_fts MATCH ? ORDER BY rowid LIMIT ?", (match, room))
+                rows = connection.execute(sql, (match, room))
                 for recording_id, in rows:
                     if len(pool) >= room:
                         break
@@ -168,8 +194,8 @@ class FullCatalogSearch:
     @staticmethod
     def _read(connection, recording_ids):
         marks = ",".join("?" * len(recording_ids))
+        extra = ",popularity_score,is_canonical" if _has_popularity(connection) else ""
         rows = connection.execute(
             "SELECT recording_id,id,title,artists,duration_ms,version,recording_mbid,canonical_rank"
-            f" FROM tracks WHERE recording_id IN ({marks})", recording_ids)
-        return [Candidate(recording_id, own_id, title, tuple(json.loads(artists)), duration, version, mbid, rank)
-                for recording_id, own_id, title, artists, duration, version, mbid, rank in rows]
+            f"{extra} FROM tracks WHERE recording_id IN ({marks})", recording_ids)
+        return [Candidate(*row[:3], tuple(json.loads(row[3])), *row[4:]) for row in rows]

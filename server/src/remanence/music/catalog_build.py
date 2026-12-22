@@ -3,6 +3,9 @@
 Reads a verified archive once in tar stream mode, never extracts members.
 SQLite does the joins/sorts on disk. Python retains only a byte-capped batch
 and one bounded ordered artist credit, not an all-catalog dict/list.
+
+Release counts come from the core dump; canonical flags, duplicate counts and
+canonical release ids from the optional canonical dump (``catalog_popularity``).
 """
 from __future__ import annotations
 
@@ -15,15 +18,22 @@ import sqlite3
 import tarfile
 import time
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 
-from remanence.music.catalog_prepare import GIB, Snapshot, digest, job_lock
+from remanence.music.catalog_popularity import (
+    SIGNAL_COLUMNS, SIGNAL_JOINS, STAGING_DDL, TRACK_COLUMNS_DDL, RELEASE_STATUS_OFFICIAL,
+    aggregate_signals, build_popular_index, drop_staging, ingest_canonical, mbid_blob, track_signals,
+)
+from remanence.music.catalog_prepare import GIB, Snapshot, digest, job_lock, open_canonical_dump
 from remanence.music.domain import MusicTrack, normalize_text
 from remanence.music.ingestion.identity import track_id_for_recording
 from remanence.music.ingestion.mbdump import TABLE_SCHEMAS, parse_copy_line
 from remanence.music.search.document import VARIANT_TOKENS, build_search_document
 
-TABLES = tuple(TABLE_SCHEMAS)
+TABLES = ("artist", "artist_credit_name", "recording", "isrc")
+# Every full export has these three; without them there are just no release counts.
+RELEASE_TABLES = ("release", "medium", "track")
 MAX_LINE = 1024 * 1024
 BATCH_ROWS = 2000
 BATCH_BYTES = 8 * 1024 * 1024
@@ -110,6 +120,11 @@ def _row(table, row, counters):
             counters["nonpositive_duration_to_null"] = counters.get("nonpositive_duration_to_null", 0) + 1
             duration = None
         return row["id"], mbid, row["name"].strip(), row["artist_credit"], duration
+    if table == "release":
+        mbid = mbid_blob(row["gid"] or "")
+        return None if mbid is None else (row["id"], mbid, int(row["status"] == RELEASE_STATUS_OFFICIAL))
+    if table == "medium": return row["id"], row["release"]
+    if table == "track": return row["recording"], row["medium"]
     if row["id"] <= 0 or row["recording"] <= 0 or not row["isrc"]: return None
     cleaned = row["isrc"].strip().upper()
     return (row["id"], row["recording"], cleaned) if ISRC.fullmatch(cleaned) else None
@@ -120,7 +135,10 @@ def ingest_archive(connection, archive: Path, directory: Path, budget: DiskBudge
     sql = {"artist": "INSERT INTO raw_artist VALUES(?,?,?)",
            "artist_credit_name": "INSERT INTO raw_credit VALUES(?,?,?,?)",
            "recording": "INSERT INTO raw_recording VALUES(?,?,?,?,?)",
-           "isrc": "INSERT INTO raw_isrc VALUES(?,?,?)"}
+           "isrc": "INSERT INTO raw_isrc VALUES(?,?,?)",
+           "release": "INSERT INTO raw_release VALUES(?,?,?)",
+           "medium": "INSERT INTO raw_medium VALUES(?,?)",
+           "track": "INSERT INTO raw_track VALUES(?,?)"}
     with tarfile.open(archive, "r|bz2") as bundle:
         for member in bundle:
             name = member.name
@@ -133,7 +151,9 @@ def ingest_archive(connection, archive: Path, directory: Path, budget: DiskBudge
                 metadata[name] = bundle.extractfile(member).read().decode("ascii").strip()
             if not name.startswith("mbdump/"): continue
             table = name[len("mbdump/"):]
-            if table not in TABLES: continue
+            # That dump is non-commercial; the core one never contains it.
+            if table.startswith("cover_art_archive"): raise CatalogBuildError("cover art dump refused: not CC0")
+            if table not in sql: continue
             if metadata.get("SCHEMA_SEQUENCE") != "31":
                 raise CatalogBuildError("unsupported/missing MusicBrainz schema sequence (expected validated 31)")
             if table in seen or not member.isfile(): raise CatalogBuildError("duplicate/non-file required table")
@@ -165,11 +185,12 @@ def ingest_archive(connection, archive: Path, directory: Path, budget: DiskBudge
                 connection.executemany(sql[table], batch); connection.commit(); stats["rows_inserted"] += len(batch)
             if stats["rows_inserted"] == 0 and table != "isrc": raise CatalogBuildError(f"empty required table {table}")
             event("TABLE_COMPLETE", table=table, **stats)
-    if seen != set(TABLES): raise CatalogBuildError("missing required COPY tables")
+    if not seen.issuperset(TABLES) or len(seen.intersection(RELEASE_TABLES)) not in (0, len(RELEASE_TABLES)):
+        raise CatalogBuildError("missing required COPY tables")
     return counts, metadata
 
 
-def normalize_catalog(connection, budget):
+def normalize_catalog(connection, budget, *, statistics=False, canonical=False):
     event("NORMALIZE_CREDITS")
     cursor = connection.execute("SELECT c.credit,c.position,c.name,a.mbid FROM raw_credit c LEFT JOIN raw_artist a ON a.id=c.artist ORDER BY c.credit,c.position")
     credits, invalid, batch, batch_bytes = 0, 0, [], 0
@@ -187,19 +208,22 @@ def normalize_catalog(connection, budget):
             if credits % 100000 == 0: event("NORMALIZE_CREDITS", credits=credits, invalid=invalid)
     if batch: connection.executemany("INSERT INTO credit VALUES(?,?,?,?)", batch); connection.commit(); credits += len(batch)
     event("NORMALIZE_TRACKS", credits=credits, invalid_credits=invalid)
-    cursor = connection.execute("SELECT r.id,r.mbid,r.title,r.duration,c.artists,c.artist_mbids,c.search_artists FROM raw_recording r JOIN credit c ON c.credit=r.credit ORDER BY r.id")
+    cursor = connection.execute(f"""SELECT r.id,r.mbid,r.title,r.duration,c.artists,c.artist_mbids,c.search_artists,{SIGNAL_COLUMNS}
+        FROM raw_recording r CROSS JOIN credit c ON c.credit=r.credit {SIGNAL_JOINS} ORDER BY r.id""")
+    insert = f"INSERT INTO tracks VALUES({','.join('?' * 17)})"
     tracks, batch, batch_bytes = 0, [], 0
-    for recording_id, mbid, title, duration, artists, artist_mbids, search_artists in cursor:
+    for recording_id, mbid, title, duration, artists, artist_mbids, search_artists, *signals in cursor:
         lowered = normalize_text(title)
         # Same conservative title-derived variant intent as existing search model.
         version = next((token for token in VARIANT_TOKENS if re.search(r"\b" + token + r"\b", lowered)), None)
         batch.append((recording_id, str(track_id_for_recording(mbid)), mbid, title, lowered, artists,
-                      artist_mbids, duration, version, 1 if version else 0, search_artists))
+                      artist_mbids, duration, version, 1 if version else 0, search_artists,
+                      *track_signals(signals, statistics=statistics, canonical=canonical)))
         batch_bytes += sum(len(value.encode("utf8")) for value in batch[-1] if isinstance(value,str))
         if len(batch) >= BATCH_ROWS or batch_bytes >= BATCH_BYTES:
-            connection.executemany("INSERT INTO tracks VALUES(?,?,?,?,?,?,?,?,?,?,?)", batch); connection.commit(); tracks += len(batch); batch=[]; batch_bytes=0; budget.check()
+            connection.executemany(insert, batch); connection.commit(); tracks += len(batch); batch=[]; batch_bytes=0; budget.check()
             if tracks % 100000 == 0: event("NORMALIZE_TRACKS", tracks=tracks)
-    if batch: connection.executemany("INSERT INTO tracks VALUES(?,?,?,?,?,?,?,?,?,?,?)", batch); connection.commit(); tracks += len(batch)
+    if batch: connection.executemany(insert, batch); connection.commit(); tracks += len(batch)
     raw_count = connection.execute("SELECT count(*) FROM raw_recording").fetchone()[0]
     dropped = raw_count - tracks
     if not tracks: raise CatalogBuildError("no valid normalized tracks; refusing an empty full catalog")
@@ -227,8 +251,35 @@ def build_fts(connection, budget):
     return indexed
 
 
+@contextmanager
+def sqlite_scratch(directory: Path):
+    """Keep SQLite's large sort files off /tmp, which is often a small RAM disk."""
+    previous = os.environ.get("SQLITE_TMPDIR")
+    os.environ["SQLITE_TMPDIR"] = str(directory.resolve())
+    try: yield
+    finally:
+        if previous is None: del os.environ["SQLITE_TMPDIR"]
+        else: os.environ["SQLITE_TMPDIR"] = previous
+
+
+def signal_report(connection, budget, *, statistics):
+    """Build the popular index and count what the new columns cover."""
+    popular = build_popular_index(connection, budget, event)
+    canonical, duplicates, releases = connection.execute(
+        "SELECT total(is_canonical=1), total(is_canonical=0), count(release_mbid) FROM tracks").fetchone()
+    return {"release_statistics": statistics, "popular_indexed": popular, "canonical_tracks": int(canonical),
+            "noncanonical_tracks": int(duplicates), "tracks_with_release_mbid": releases}
+
+
 def build_catalog(archive: Path, snapshot: Snapshot, directory: Path, *, source_commit: str,
-                  max_build_gib=100, reserve_gib=15):
+                  max_build_gib=100, reserve_gib=15, canonical_dump: Path | None = None,
+                  canonical_sha256: str | None = None, drop_raw=False):
+    """Build one READY revision.
+
+    ``canonical_dump`` is a local archive or extracted directory; without it only
+    release counts rank songs. ``drop_raw`` leaves out the source tables that
+    search never reads, so the result can be shipped as it is.
+    """
     if not re.fullmatch(r"[0-9a-f]{40}", source_commit): raise CatalogBuildError("exact source commit required")
     if type(max_build_gib) is not int or type(reserve_gib) is not int or min(max_build_gib,reserve_gib) <= 0:
         raise CatalogBuildError("positive disk budgets required")
@@ -239,7 +290,9 @@ def build_catalog(archive: Path, snapshot: Snapshot, directory: Path, *, source_
         raise CatalogBuildError("archive length/hash mismatch")
     if shutil.disk_usage(parent).free < (max_build_gib + reserve_gib) * GIB:
         raise CatalogBuildError("insufficient space for explicit build budget + free reserve")
-    with job_lock(parent):
+    if canonical_sha256 is not None and canonical_dump is None: raise CatalogBuildError("checksum without a canonical dump")
+    canonical = open_canonical_dump(canonical_dump, sha256=canonical_sha256) if canonical_dump else None
+    with job_lock(parent), sqlite_scratch(directory):
         directory.mkdir()
         budget = DiskBudget(directory, max_build_gib * GIB, reserve_gib * GIB)
         partial = directory / "catalog.sqlite3.partial"
@@ -254,19 +307,33 @@ def build_catalog(archive: Path, snapshot: Snapshot, directory: Path, *, source_
         connection.set_progress_handler(budget.sql_progress, 100000)
         report = {"schema": "REMANENCE-FULL-CATALOG-V1", "state": "BUILDING", "source_commit": source_commit,
                   "snapshot": snapshot.__dict__, "artist_sampling": False, "index": "SQLITE_FTS5",
+                  "canonical_dump": canonical.report if canonical else None, "raw_tables": "DROPPED" if drop_raw else "KEPT",
                   "release_year_artwork": "NOT_IMPORTED", "schema_sequence": "31", "disk_budget_gib": max_build_gib, "free_reserve_gib": reserve_gib}
         atomic_json(directory / "manifest.json", report)
         try:
-            connection.executescript(DDL)
+            connection.executescript(DDL + TRACK_COLUMNS_DDL + STAGING_DDL)
             tables, archive_metadata = ingest_archive(connection, archive, directory, budget)
             report.update(tables=tables, archive_metadata=archive_metadata)
             atomic_json(directory / "progress.json", {"state": "NORMALIZING", "tables": tables})
-            report["normalization"] = normalize_catalog(connection, budget)
+            if canonical: report["canonical_tables"] = ingest_canonical(connection, canonical, budget, event)
+            statistics = RELEASE_TABLES[0] in tables
+            aggregate_signals(connection, budget, event, canonical=canonical is not None)
+            report["normalization"] = normalize_catalog(connection, budget, statistics=statistics,
+                                                        canonical=canonical is not None)
+            drop_staging(connection)
+            if drop_raw:
+                for table in ("raw_artist", "raw_credit", "raw_recording", "raw_isrc", "credit"):
+                    connection.execute(f"DROP TABLE {table}")
+                connection.commit()
             atomic_json(directory / "progress.json", {"state": "INDEXING", "normalization": report["normalization"]})
             report["indexed"] = build_fts(connection, budget)
             if report["indexed"] != report["normalization"]["tracks"]: raise CatalogBuildError("index coverage mismatch")
+            report["popularity"] = signal_report(connection, budget, statistics=statistics)
             connection.execute("INSERT INTO build_metadata VALUES('state','READY')")
-            connection.execute("INSERT INTO build_metadata VALUES('snapshot',?)", (snapshot.revision,)); connection.commit()
+            connection.execute("INSERT INTO build_metadata VALUES('snapshot',?)", (snapshot.revision,))
+            if canonical and canonical.revision:
+                connection.execute("INSERT INTO build_metadata VALUES('canonical_snapshot',?)", (canonical.revision,))
+            connection.commit()
             connection.close()
             partial.replace(directory / "catalog.sqlite3")
             report.update(state="READY", completed_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))

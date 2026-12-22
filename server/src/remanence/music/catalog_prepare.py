@@ -1,8 +1,10 @@
 """Bounded snapshot discovery/preflight/download, NOT a full catalog builder.
 
-Only the CC0 core archive is downloaded. No extraction, production DB write,
-active-index switch, archive deletion or scheduler is performed here. The full
-disk-backed join/index builder remains a separately accepted implementation.
+Only two CC0 archives are ever downloaded: the MusicBrainz core dump and, on
+request, the MusicBrainz canonical data dump. The cover-art dump is
+non-commercial (CC BY-NC-SA) and must never be added here. No extraction,
+production DB write, active-index switch, archive deletion or scheduler is
+performed here; ``catalog_build`` is the separate disk-backed builder.
 """
 from __future__ import annotations
 
@@ -18,8 +20,14 @@ from pathlib import Path
 
 BASE = "https://ftp.musicbrainz.org/pub/musicbrainz/data/fullexport/"
 ARCHIVE = "mbdump.tar.bz2"
+CANONICAL_BASE = "https://data.metabrainz.org/pub/musicbrainz/canonical_data/"
+CANONICAL_PREFIX = "musicbrainz-canonical-dump-"
+# The only origins this module talks to, with the agent string sent to each.
+SOURCES = {BASE: "Remanence-Catalog-Preparation/1", CANONICAL_BASE: "Music-Catalog-Preparation/1"}
 GIB = 1024 ** 3
 SNAPSHOT = re.compile(r"[0-9]{8}-[0-9]{6}")
+SHA256 = re.compile(r"[0-9a-f]{64}")
+CANONICAL_ARCHIVE = re.compile(re.escape(CANONICAL_PREFIX) + r"([0-9]{8}-[0-9]{6})\.tar\.zst")
 
 
 class CatalogPreparationError(RuntimeError):
@@ -37,20 +45,48 @@ class Snapshot:
             raise CatalogPreparationError("invalid snapshot metadata")
 
     @property
+    def archive(self): return ARCHIVE
+
+    @property
+    def directory(self): return self.revision
+
+    @property
     def url(self):
         return f"{BASE}{self.revision}/{ARCHIVE}"
 
 
+@dataclass(frozen=True)
+class CanonicalSnapshot(Snapshot):
+    """One MusicBrainz canonical data dump; its dates differ from the core dump's."""
+
+    @property
+    def archive(self): return f"{CANONICAL_PREFIX}{self.revision}.tar.zst"
+
+    @property
+    def directory(self): return f"canonical-{self.revision}"
+
+    @property
+    def url(self):
+        return f"{CANONICAL_BASE}{CANONICAL_PREFIX}{self.revision}/{self.archive}"
+
+
+def source_base(url: str) -> str:
+    for base in SOURCES:
+        if url.startswith(base): return base
+    raise CatalogPreparationError("not an allowed CC0 source")
+
+
 def open_official(request):
+    base = source_base(request.full_url)
     response = urllib.request.urlopen(request, timeout=30)
     # Redirects may not move metadata or download to another origin/path.
-    if not response.geturl().startswith(BASE):
+    if not response.geturl().startswith(base):
         response.close(); raise CatalogPreparationError("unexpected snapshot redirect")
     return response
 
 
 def small_text(url: str, limit: int):
-    with open_official(urllib.request.Request(url, headers={"User-Agent": "Remanence-Catalog-Preparation/1"})) as response:
+    with open_official(urllib.request.Request(url, headers={"User-Agent": SOURCES[source_base(url)]})) as response:
         data = response.read(limit + 1)
     if len(data) > limit: raise CatalogPreparationError("metadata exceeds budget")
     return data.decode("utf-8", errors="strict")
@@ -70,19 +106,102 @@ def discover(revision: str | None = None) -> Snapshot:
     return Snapshot(revision, size, matches[0])
 
 
+def parse_sha256(text: str, archive: str) -> str:
+    """The hash in a ``.sha256`` file: bare, as MetaBrainz publishes, or ``sha256sum`` style."""
+    match = re.fullmatch(r"([0-9a-fA-F]{64})(?:\s+\*?(\S+))?", text.strip())
+    if not match or match[2] not in (None, archive, f"./{archive}"):
+        raise CatalogPreparationError("invalid sha256 file")
+    return match[1].lower()
+
+
+def discover_canonical(revision: str | None = None) -> CanonicalSnapshot:
+    """The requested canonical dump, or the newest one listed."""
+    if revision is None:
+        # There is no LATEST file. Several dumps may share a day; names sort by time.
+        listed = re.findall(re.escape(CANONICAL_PREFIX) + r"([0-9]{8}-[0-9]{6})/", small_text(CANONICAL_BASE, 262144))
+        if not listed: raise CatalogPreparationError("no canonical dump listed")
+        revision = max(listed)
+    if not SNAPSHOT.fullmatch(revision): raise CatalogPreparationError("invalid canonical revision")
+    # Placeholder size/hash: only the validated names and URL are needed yet.
+    draft = CanonicalSnapshot(revision, 1, "0" * 64)
+    sha256 = parse_sha256(small_text(draft.url + ".sha256", 1024), draft.archive)
+    headers = {"User-Agent": SOURCES[CANONICAL_BASE]}
+    with open_official(urllib.request.Request(draft.url, method="HEAD", headers=headers)) as response:
+        size = int(response.headers.get("Content-Length", "0"))
+    return CanonicalSnapshot(revision, size, sha256)
+
+
+@dataclass(frozen=True)
+class CanonicalDump:
+    """A local canonical dump: a verified archive, or a directory of extracted CSVs."""
+
+    path: Path
+    revision: str | None
+    snapshot: CanonicalSnapshot | None
+
+    @property
+    def report(self) -> dict:
+        return {"path": str(self.path), "revision": self.revision,
+                "archive_bytes": self.snapshot.archive_bytes if self.snapshot else None,
+                "sha256": self.snapshot.sha256 if self.snapshot else None,
+                "verification": "SHA256_VERIFIED" if self.snapshot else "EXTRACTED_DIRECTORY_NOT_HASHED"}
+
+
+def _expected_sha256(archive: Path) -> str:
+    sidecar = archive.with_name(archive.name + ".sha256")
+    if sidecar.is_file():
+        if sidecar.stat().st_size > 1024: raise CatalogPreparationError("invalid sha256 file")
+        return parse_sha256(sidecar.read_text(encoding="utf-8"), archive.name)
+    manifest = archive.with_name("snapshot.json")  # left by ``fetch``
+    if manifest.is_file():
+        metadata = json.loads(manifest.read_text(encoding="utf-8"))
+        if metadata.get("archive") == archive.name and SHA256.fullmatch(str(metadata.get("sha256"))):
+            return metadata["sha256"]
+    raise CatalogPreparationError(f"no checksum for {archive.name}: put its .sha256 beside it or pass the hash explicitly")
+
+
+def open_canonical_dump(path: Path, *, sha256: str | None = None) -> CanonicalDump:
+    """Check a local dump without any network access.
+
+    ``path`` is the ``.tar.zst``, a directory holding exactly one such archive,
+    or a directory of extracted CSVs (which no published checksum covers).
+    """
+    path = path.resolve()
+    if path.is_dir():
+        archives = [p for p in path.iterdir() if CANONICAL_ARCHIVE.fullmatch(p.name)]
+        if len(archives) > 1: raise CatalogPreparationError("several canonical archives; name one")
+        if not archives:
+            if sha256 is not None: raise CatalogPreparationError("a checksum applies to an archive, not a directory")
+            if not any(path.rglob("canonical_musicbrainz_data.csv")):
+                raise CatalogPreparationError("directory holds no canonical dump")
+            named = re.search(r"[0-9]{8}-[0-9]{6}", path.name)
+            return CanonicalDump(path, named[0] if named else None, None)
+        path = archives[0]
+    named = CANONICAL_ARCHIVE.fullmatch(path.name)
+    if not named or not path.is_file(): raise CatalogPreparationError("not a canonical dump archive")
+    if sha256 is not None and not SHA256.fullmatch(sha256): raise CatalogPreparationError("invalid sha256")
+    expected = sha256 or _expected_sha256(path)
+    if digest(path) != expected: raise CatalogPreparationError("canonical archive hash mismatch")
+    return CanonicalDump(path, named[1], CanonicalSnapshot(named[1], path.stat().st_size, expected))
+
+
 def preflight(snapshot: Snapshot, work_dir: Path, *, staging_gib: int, index_gib: int,
-              rollback_gib: int, reserve_gib: int = 10, max_download_gib: int = 12) -> dict:
+              rollback_gib: int, reserve_gib: int = 10, max_download_gib: int = 12,
+              canonical: CanonicalSnapshot | None = None) -> dict:
+    """``canonical`` is a dump still to be downloaded; a local one needs no space."""
     values = (staging_gib, index_gib, rollback_gib, reserve_gib, max_download_gib)
     if any(type(v) is not int or v <= 0 for v in values): raise CatalogPreparationError("explicit positive disk budgets required")
-    if snapshot.archive_bytes > max_download_gib * GIB: raise CatalogPreparationError("core archive exceeds download budget")
+    download_bytes = snapshot.archive_bytes + (canonical.archive_bytes if canonical else 0)
+    if download_bytes > max_download_gib * GIB: raise CatalogPreparationError("archives exceed download budget")
     target = work_dir.resolve()
     if target == Path(target.anchor): raise CatalogPreparationError("choose a dedicated catalog directory")
     existing = target
     while not existing.exists(): existing = existing.parent
     free = shutil.disk_usage(existing).free
     # Conservative: do not subtract partial/cache data or assume compression ratios.
-    required = snapshot.archive_bytes + (staging_gib + index_gib + rollback_gib + reserve_gib) * GIB
+    required = download_bytes + (staging_gib + index_gib + rollback_gib + reserve_gib) * GIB
     return {"schema": "REMANENCE-CATALOG-PREFLIGHT-V1", "snapshot": asdict(snapshot),
+            "canonical_snapshot": asdict(canonical) if canonical else None,
             "work_dir": str(target), "free_bytes": free, "required_bytes": required,
             "disk_admitted": free >= required, "catalog_build_implemented": False,
             "checksum_authentication": "SHA256_OVER_OFFICIAL_HTTPS_NOT_GPG",
@@ -113,18 +232,18 @@ def job_lock(work_dir: Path):
 def fetch(snapshot: Snapshot, work_dir: Path, max_bytes: int) -> Path:
     if snapshot.archive_bytes > max_bytes: raise CatalogPreparationError("download budget exceeded")
     with job_lock(work_dir):
-        directory = work_dir / snapshot.revision
+        directory = work_dir / snapshot.directory
         directory.mkdir(exist_ok=True)
-        destination = directory / ARCHIVE
+        destination = directory / snapshot.archive
         if destination.exists():
             if destination.stat().st_size == snapshot.archive_bytes and digest(destination) == snapshot.sha256:
                 return destination
             raise CatalogPreparationError("existing archive does not match; retained without overwrite")
-        partial = directory / (ARCHIVE + ".part")
+        partial = directory / (snapshot.archive + ".part")
         offset = partial.stat().st_size if partial.exists() else 0
         if offset > snapshot.archive_bytes: raise CatalogPreparationError("partial archive exceeds snapshot size")
         if offset < snapshot.archive_bytes:
-            headers = {"User-Agent": "Remanence-Catalog-Preparation/1", "Accept-Encoding": "identity"}
+            headers = {"User-Agent": SOURCES[source_base(snapshot.url)], "Accept-Encoding": "identity"}
             if offset: headers["Range"] = f"bytes={offset}-"
             with open_official(urllib.request.Request(snapshot.url, headers=headers)) as response:
                 if offset:
@@ -148,7 +267,7 @@ def fetch(snapshot: Snapshot, work_dir: Path, max_bytes: int) -> Path:
         manifest = directory / "snapshot.json"
         temp = directory / "snapshot.json.tmp"
         with temp.open("w", encoding="utf-8") as output:
-            json.dump({"schema": "REMANENCE-CATALOG-DOWNLOAD-V1", **asdict(snapshot), "state": "DOWNLOAD_VERIFIED_NOT_CATALOG"}, output)
+            json.dump({"schema": "REMANENCE-CATALOG-DOWNLOAD-V1", **asdict(snapshot), "archive": snapshot.archive, "state": "DOWNLOAD_VERIFIED_NOT_CATALOG"}, output)
             output.flush(); os.fsync(output.fileno())
         temp.replace(manifest)
         return destination

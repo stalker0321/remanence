@@ -67,6 +67,10 @@ class Candidate:
     version: str | None
     recording_mbid: str | None
     canonical_rank: int
+    # None in a catalog that predates these columns, which ranks as it always did;
+    # ``is_canonical`` (0/1) also when it was built without the canonical dump.
+    popularity: float | None = None
+    is_canonical: int | None = None
 
     @cached_property
     def words(self) -> tuple[str, ...]:
@@ -160,11 +164,13 @@ def _share(query: Sequence[str], words: Sequence[str]) -> float:
     return points / len(words)
 
 
-def score(candidate: Candidate, query: Sequence[str], copies: int, by_artist: int) -> float:
+def score(candidate: Candidate, query: Sequence[str], copies: int, by_artist: int,
+          popularity: float | None = None) -> float:
     """Relevance of one recording.
 
     ``copies`` and ``by_artist`` count the pool's recordings of the same song and
-    of the same artist: the only popularity signal in the catalog, and a good one.
+    of the same artist: the only popularity signal in an older catalog, and a good
+    one. ``popularity`` is the song's own, in doublings of how often it came out.
     """
     everything = set(range(len(query)))
     in_core = _hits(query, candidate.core)
@@ -188,9 +194,14 @@ def score(candidate: Candidate, query: Sequence[str], copies: int, by_artist: in
     elif in_title and in_artist - in_title:
         points += 40
     points += 40 * max(_share(query, candidate.core), _share(query, candidate.words))
-    points += 30 * artist_share
-
-    points += min(5 * log2(copies), 30)
+    if popularity is None:
+        points += 30 * artist_share
+        points += min(5 * log2(copies), 30)
+    else:
+        # "Hello" by a band called Hello says the word twice and means it once.
+        points += (10 if in_core == everything else 30) * artist_share
+        # Capped below what a full title match is worth over a partial one.
+        points += max(min(5 * log2(copies), 30), min(8 * popularity, 48))
 
     asked = set(query)
     points -= min(25 * sum(asked.isdisjoint(p) for p in candidate.junk), 50)
@@ -223,6 +234,7 @@ def _best_copy(group: Sequence[Candidate]) -> Candidate:
     def order(c: Candidate):
         distance = 0 if usual is None or c.duration_ms is None else abs(c.duration_ms - usual) // 5000
         return (c.canonical_rank, len(c.junk) + len(c.variant_words), len(c.extras),
+                c.is_canonical == 0, -(c.popularity or 0),
                 not c.has_normal_duration, -line_ups[c.artist_words], distance,
                 len(c.title), c.recording_id)
 
@@ -242,6 +254,7 @@ def rerank(candidates: Iterable[Candidate], query_text: str) -> list[Candidate]:
     ranked = []
     for group in groups.values():
         c = _best_copy(group)
-        ranked.append((-score(c, query, len(group), by_artist[c.primary_artist]), c.recording_id, c))
+        popularity = max((m.popularity for m in group if m.popularity is not None), default=None)
+        ranked.append((-score(c, query, len(group), by_artist[c.primary_artist], popularity), c.recording_id, c))
     ranked.sort(key=lambda item: item[:2])
     return [c for _, _, c in ranked]

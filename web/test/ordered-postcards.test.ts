@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { catalog, languages, messageKeys, type Language, type MessageKey } from '../src/i18n/catalog'
 import { DEFAULT_ENTITLEMENTS, PRINTED_PACKS, canSendOwnCard, hasLabControls, type PostcardEntitlements } from '../src/billing/postcardBilling'
@@ -11,7 +11,9 @@ import { PrintedCounterContent } from '../src/ordered/PrintedCounterSheet'
 import { OrderedTab } from '../src/ordered/OrderedFlow'
 import { BillingLabSection } from '../src/ordered/BillingLabSection'
 import { OrderedPostcardState } from '../src/ordered/orderedState'
-import { ownCollageCover, readyCatalog } from '../src/ordered/coverArt'
+import { COVER_ART_STYLES, ownCollageCover, readyCatalog } from '../src/ordered/coverArt'
+import { STYLE_ART, styleArtSvg } from '../src/ordered/StyleArt'
+import { coverStyleArtJson } from '../tools/cover-style-art.mjs'
 import { pluralKey } from '../src/ordered/copy'
 
 function memory(): LabStorage & { values: Map<string, string> } {
@@ -276,6 +278,92 @@ describe('order delivery tab (Tab 2)', () => {
     const done = html(createElement(OrderedTab, { state, billing, backStamp: null, recipientLabel: null, onHome: () => {}, t, language: 'ru' }))
     expect(done).toContain('data-testid="ordered_done"')
     expect(done).toContain('data-testid="ordered_lab_badge"')
+  })
+})
+
+describe('art style picker', () => {
+  const t = tr('ru')
+  const sheet = (state: OrderedPostcardState, language: Language = 'ru') =>
+    html(createElement(OrderedTab, { state, billing: null, backStamp: null, recipientLabel: null, onHome: () => {}, t: tr(language), language }))
+  const opened = () => {
+    const state = new OrderedPostcardState()
+    state.setMode('order')
+    state.openSheet()
+    return state
+  }
+
+  it('the sheet shows one row: the chosen style with its picture, name and mood', () => {
+    const state = opened()
+    state.setStyle('linocut')
+    const out = sheet(state)
+    expect(out).toMatch(/data-testid="ordered_style_row" data-style="linocut"/)
+    expect(out).toContain(t('orderedStyleLinocut'))
+    expect(out).toContain(t('orderedMoodLinocut'))
+    expect(out.match(/data-style-art=/g)).toHaveLength(1)
+    expect(out).not.toContain('role="radio"')
+  })
+
+  it('the row turns the same sheet into the list of every style, with a way back', () => {
+    for (const language of languages) {
+      const state = opened()
+      state.openStyles()
+      const out = sheet(state, language)
+      expect(out.match(/role="dialog"/g)).toHaveLength(1)
+      expect(out).toContain('data-testid="ordered_styles_back"')
+      expect(out).not.toContain('data-testid="ordered_prompt"')
+      expect(out).not.toContain('data-testid="ordered_generate"')
+      for (const style of COVER_ART_STYLES) {
+        expect(out).toContain(`data-testid="ordered_style_${style}"`)
+        expect(out).toContain(`data-style-art="${style}"`)
+      }
+      expect(out).toMatch(/aria-checked="true"[^>]*data-testid="ordered_style_watercolor"/)
+      expect(out.match(/aria-checked="true"/g)).toHaveLength(1)
+    }
+  })
+
+  it('back and a choice both keep the prompt, the drafts and the pick', async () => {
+    const state = opened()
+    state.setPrompt('маяк на рассвете')
+    await state.generate()
+    state.pick(state.getSnapshot().variants[1]!)
+    const before = state.getSnapshot()
+    state.openStyles()
+    state.closeStyles()
+    expect(state.getSnapshot()).toEqual(before)
+    state.openStyles()
+    state.setStyle('film')
+    state.closeStyles()
+    expect(state.getSnapshot()).toEqual({ ...before, style: 'film' })
+    expect(sheet(state)).toContain('маяк на рассвете')
+  })
+
+  it('a sheet that is closed or reopened starts on its main view', () => {
+    const state = opened()
+    state.openStyles()
+    state.closeSheet()
+    expect(state.getSnapshot()).toMatchObject({ sheetOpen: false, stylesOpen: false })
+    state.openSheet()
+    expect(sheet(state)).toContain('data-testid="ordered_style_row"')
+  })
+
+  it('every style has a drawing, and two copies on a page never share a gradient', () => {
+    expect(Object.keys(STYLE_ART.styles).sort()).toEqual([...COVER_ART_STYLES].sort())
+    for (const style of COVER_ART_STYLES) {
+      const svg = styleArtSvg(style, 'a')
+      const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]!)
+      expect(new Set(ids).size).toBe(ids.length)
+      for (const [, used] of svg.matchAll(/url\(#([^)]+)\)/g)) expect(ids).toContain(used)
+      expect(ids.every((id) => id.startsWith('a-'))).toBe(true)
+      expect(svg).not.toMatch(/NaN|undefined/)
+    }
+  })
+
+  it('the drawings are what the tool draws (node tools/cover-style-art.mjs), the same file on Android', () => {
+    const here = readFileSync(new URL('../src/ordered/coverStyleArt.json', import.meta.url), 'utf8')
+    expect(here === coverStyleArtJson()).toBe(true)
+    // The web deploy builds from an archive without android/.
+    const android = new URL('../../android/app/src/main/assets/ordered/cover_style_art.json', import.meta.url)
+    if (existsSync(android)) expect(readFileSync(android, 'utf8') === here).toBe(true)
   })
 })
 

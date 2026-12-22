@@ -17,6 +17,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertContentDescriptionContains
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -534,7 +536,13 @@ class CreateScreenCollageChooserTest {
         composeRule.waitForIdle()
         // No letter, still a back: the flip is chrome under the card.
         composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
-        composeRule.onNodeWithTag("create_flip").assertIsDisplayed().performClick()
+        // The place comes first and takes the room; the flip is its arrow alone, named for a screen reader.
+        val place = composeRule.onNodeWithTag("create_place_date").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val flip = composeRule.onNodeWithTag("create_flip").assertIsDisplayed()
+            .assertContentDescriptionEquals("turn over").getUnclippedBoundsInRoot()
+        org.junit.Assert.assertTrue("$place $flip", place.right <= flip.left && place.right - place.left > flip.right - flip.left)
+        composeRule.onNodeWithTag("create_flip").performClick()
+        composeRule.onNodeWithTag("create_flip").assertContentDescriptionEquals("turn to the front")
         composeRule.onNodeWithTag("capsule_card_back").assertExists()
         composeRule.onNodeWithTag("card_back_plate_remanence").assertExists()
         // Tapping the stamp on the card shows its next print.

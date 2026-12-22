@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -244,23 +243,24 @@ internal fun PostcardBack(
     }
 }
 
-/** The back's current stamp as a small print, for chrome outside the card (the place chip). */
+/** The back's current stamp as a small print, for chrome outside the card (the place pill). */
 @Composable
-internal fun PostcardStampThumb(scene: CollageRenderer.Scene, stamp: PostcardBackStamp?, modifier: Modifier = Modifier) {
+internal fun PostcardStampThumb(scene: CollageRenderer.Scene, stamp: PostcardBackStamp?, modifier: Modifier = Modifier, width: Float = 15f) {
     val art = rememberPostcardStampArt() ?: return
     val lang = StampLang.of(LocalConfiguration.current.locales[0])
     val face = remember(art, stamp, lang) { art.backFace(stamp, lang) }
     val palette = remember(art, scene) { art.palette(PostcardStamps.paletteFor(PostcardStamps.frontColors(scene))) }
     val fonts = rememberBackFonts()
-    Canvas(modifier.size(15.dp, (15f * art.frame.height / art.frame.width).dp)) { drawStamp(art, face, palette, fonts) }
+    Canvas(modifier.size(width.dp, (width * art.frame.height / art.frame.width).dp)) { drawStamp(art, face, palette, fonts) }
 }
 
 /**
- * "Place & date" beside the flip: a quiet pill with the back's stamp and the
- * place line once one is chosen ("Rome · 13.06.2026"), else the action's name.
+ * "Place & date" under the card on the style step: a wide pill with the
+ * back's stamp and the place and date once they are chosen, else the
+ * action's name. The words are fitted, never cut ([PlaceWords]).
  */
 @Composable
-internal fun PostcardPlaceChip(
+internal fun PostcardPlacePill(
     scene: CollageRenderer.Scene,
     stamp: PostcardBackStamp?,
     onClick: () -> Unit,
@@ -269,24 +269,83 @@ internal fun PostcardPlaceChip(
     val art = rememberPostcardStampArt()
     val lang = StampLang.of(LocalConfiguration.current.locales[0])
     val action = stringResource(R.string.postcard_place_date)
-    val line = remember(art, stamp, lang) { stamp?.takeUnless { it.isEmpty }?.let { art?.backFace(it, lang)?.placeLine } }
+    val face = remember(art, stamp, lang) { stamp?.takeUnless { it.isEmpty }?.let { art?.backFace(it, lang) } }
+    val line = face?.placeLine
     val ink = dev.hryshyn.remanence.ui.hold.HoldColors.Ink
+    val accent = dev.hryshyn.remanence.ui.hold.HoldColors.Accent
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
     Row(
-        modifier.heightIn(min = 48.dp).padding(vertical = 4.dp)
-            .clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
-            .background(Color(0x5CFFFEF8))
-            .border(1.dp, ink.copy(alpha = 0.19f), androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
+        modifier.height(PLACE_PILL_HEIGHT)
+            .clip(shape)
+            .background(Color(0xFFFFFEF8))
+            .border(1.dp, ink.copy(alpha = 0.19f), shape)
             .clickable(role = Role.Button, onClickLabel = action, onClick = onClick)
             .semantics { contentDescription = line?.let { "$action: $it" } ?: action }
-            .padding(horizontal = 14.dp)
+            .padding(start = 18.dp, end = 16.dp)
             .testTag("create_place_date"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
     ) {
-        PostcardStampThumb(scene, stamp, Modifier.graphicsLayer { rotationZ = -8f })
-        Text(line ?: action, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(start = 10.dp).weight(1f, fill = false))
+        PostcardStampThumb(scene, stamp, Modifier.graphicsLayer { rotationZ = -7f }, width = 23f)
+        PlaceWords(face?.place, face?.date.orEmpty(), action, Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 4.dp))
+        // A plus while there is something to add, then the way in to change it.
+        Canvas(Modifier.size(20.dp)) {
+            val u = size.width / 24f
+            val mark = Path().apply {
+                if (line == null) { moveTo(12f * u, 5f * u); lineTo(12f * u, 19f * u); moveTo(5f * u, 12f * u); lineTo(19f * u, 12f * u) }
+                else { moveTo(9f * u, 5f * u); lineTo(16f * u, 12f * u); lineTo(9f * u, 19f * u) }
+            }
+            drawPath(mark, accent, style = Stroke(1.7f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+    }
+}
+
+internal val PLACE_PILL_HEIGHT = 56.dp
+
+/** How the pill sets its words: the place's size, and whether the date stands under it. */
+internal data class PlaceFit(val size: Float, val stacked: Boolean, val lines: Int)
+
+/** Type steps in sp. The small ones are for the longest own places and for large system text. */
+internal val PLACE_STEPS = listOf(15f, 14f, 13f, 12f, 11f, 10f, 9f, 8f)
+
+/**
+ * The first setting that holds every letter: all on one line, then the date
+ * under the place, then the place on two lines, each a little smaller if it
+ * must be. [fits] measures one of them.
+ */
+internal fun placeFit(both: Boolean, fits: (PlaceFit) -> Boolean): PlaceFit {
+    val settings = buildList {
+        PLACE_STEPS.take(2).forEach { add(PlaceFit(it, stacked = false, lines = 1)) }
+        if (both) PLACE_STEPS.take(3).forEach { add(PlaceFit(it, stacked = true, lines = 1)) }
+        PLACE_STEPS.drop(1).forEach { add(PlaceFit(it, stacked = both, lines = 2)) }
+    }
+    return settings.firstOrNull(fits) ?: settings.last()
+}
+
+@Composable
+internal fun PlaceWords(place: String?, date: String, action: String, modifier: Modifier = Modifier) {
+    val ink = dev.hryshyn.remanence.ui.hold.HoldColors.Ink
+    val muted = dev.hryshyn.remanence.ui.hold.HoldColors.Muted
+    val base = androidx.compose.material3.MaterialTheme.typography.bodyMedium
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val both = place != null && date.isNotEmpty()
+    val whole = listOfNotNull(place, date.takeIf { it.isNotEmpty() }).joinToString(" · ").ifEmpty { action }
+    fun words(size: Float) = base.copy(fontSize = size.sp, lineHeight = (size * 1.25f).sp)
+    fun under(size: Float) = words(minOf(size, 12f))
+    BoxWithConstraints(modifier) {
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val fit = remember(place, date, whole, width, height, base, measurer, androidx.compose.ui.platform.LocalDensity.current) {
+            val room = androidx.compose.ui.unit.Constraints(maxWidth = width)
+            placeFit(both) { setting ->
+                val top = measurer.measure(if (setting.stacked) place!! else whole, words(setting.size), constraints = room)
+                val bottom = if (setting.stacked) measurer.measure(date, under(setting.size), constraints = room) else null
+                top.lineCount <= setting.lines && (bottom?.lineCount ?: 1) == 1 && top.size.height + (bottom?.size?.height ?: 0) <= height
+            }
+        }
+        Column {
+            Text(if (fit.stacked) place!! else whole, color = ink, style = words(fit.size), maxLines = fit.lines, overflow = TextOverflow.Ellipsis)
+            if (fit.stacked) Text(date, color = muted, style = under(fit.size), maxLines = 1)
+        }
     }
 }
 

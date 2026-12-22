@@ -101,7 +101,8 @@ class OrderedPostcardRetentionTest {
         composeRule.onNodeWithTag("attach_mode_order").performClick()
         composeRule.onNodeWithTag("order_pick_cover").performClick()
         composeRule.onNodeWithTag("ordered_prompt").performTextReplacement("lighthouse at dawn")
-        composeRule.onNodeWithTag("ordered_style_LINOCUT").performScrollTo().performClick()
+        composeRule.onNodeWithTag("ordered_style_row").performScrollTo().performClick()
+        composeRule.onNodeWithTag("ordered_style_LINOCUT").performClick()
         composeRule.onNodeWithTag("ordered_generate").performClick()
         settle { retained.get().variants.size == 4 && !retained.get().generating }
         val drafts = retained.get().variants
@@ -119,7 +120,7 @@ class OrderedPostcardRetentionTest {
         assertSame(drafts[2], s.picked)
         composeRule.onNodeWithTag("ordered_sheet").assertExists()
         composeRule.onNodeWithTag("ordered_prompt").assertTextContains("lighthouse at dawn")
-        composeRule.onNodeWithTag("ordered_style_LINOCUT").assertIsSelected()
+        composeRule.onNodeWithTag("ordered_style_row").assertTextContains("linocut")
         composeRule.onNodeWithTag("ordered_option_${drafts[2].id}").assertIsSelected()
         composeRule.onNodeWithTag("ordered_choose").assertExists()
     }

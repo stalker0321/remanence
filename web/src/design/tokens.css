@@ -925,6 +925,8 @@ label.photo-pick input[type="file"] { position:absolute; inset:0; opacity:0; wid
 .sheet-panel.is-steady { height:min(88dvh,38rem); }
 .sheet-head { display:flex; align-items:center; gap:.5rem; }
 .sheet-head h2 { flex:1; margin:0; font-size:1.3rem; line-height:1.25; }
+button.sheet-return { flex:none; gap:.4rem; min-height:var(--touch); margin-inline-start:-.5rem; padding:0 .7rem 0 .5rem; border:0; color:var(--lilac-deep); font-size:.9rem; }
+.sheet-return .ui-icon { width:1.2rem; height:1.2rem; }
 .sheet-close { width:var(--touch); height:var(--touch); padding:0; border:0; border-radius:50%; margin-inline-end:-.4rem; }
 .sheet-note { margin:0 0 .3rem; font-size:.82rem; color:var(--muted); overflow-wrap:anywhere; }
 .sheet-body { min-height:0; flex:1 1 auto; overflow-y:auto; display:grid; align-content:start; gap:.5rem; padding-block:.2rem; }

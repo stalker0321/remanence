@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 import { useTypewriter } from './typewriter'
 import type { Language, MessageKey } from '../i18n/catalog'
 import { OWN_CARD_TRIAL_SENDS, SINGLE_POSTCARD_PRICE, type PostcardBilling, type PostcardEntitlements } from '../billing/postcardBilling'
@@ -7,6 +7,7 @@ import { Icon } from '../ui/Primitives'
 import { fill, plural } from './copy'
 import { COVER_ART_STYLES, isOwnCollage, type CoverArtStyle, type CoverVariant } from './coverArt'
 import { coverSvg } from './coverSvg'
+import { StyleArt } from './StyleArt'
 import { addressComplete, postmarkLine, type OrderedPostcardState, type OrderedSnapshot, type PostalAddress } from './orderedState'
 import { PrintedCounterSheet } from './PrintedCounterSheet'
 import type { PostcardBackStamp } from '../collage/postcardBackStamp'
@@ -20,6 +21,13 @@ const DRAFT_DELAY_MS = 450
 const STYLE_LABEL: Record<CoverArtStyle, MessageKey> = {
   watercolor: 'orderedStyleWatercolor', risograph: 'orderedStyleRisograph', film: 'orderedStyleFilm', linocut: 'orderedStyleLinocut', pastel: 'orderedStylePastel',
 }
+
+const STYLE_MOOD: Record<CoverArtStyle, MessageKey> = {
+  watercolor: 'orderedMoodWatercolor', risograph: 'orderedMoodRisograph', film: 'orderedMoodFilm', linocut: 'orderedMoodLinocut', pastel: 'orderedMoodPastel',
+}
+
+/** The tapped style shows its mark this long before the list gives way to the sheet. */
+const STYLE_PICK_MS = 220
 
 const LAB_FALLBACK: PostcardEntitlements = { ownCardTrialRemaining: OWN_CARD_TRIAL_SENDS, fullVersion: false, printedBalance: 0 }
 const noop = () => () => {}
@@ -85,12 +93,59 @@ function PromptInput({ value, onChange, t }: { value: string; onChange: (value: 
     onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onChange={(event) => onChange(event.target.value)} />
 }
 
+/** The chosen style as one row; it opens the list of styles in the same sheet. */
+function StyleRow({ style, refocus, onOpen, t }: { style: CoverArtStyle; refocus: RefObject<boolean>; onOpen: () => void; t: T }) {
+  const row = useRef<HTMLButtonElement>(null)
+  // Coming back from the list, the reader is where they left.
+  useEffect(() => {
+    if (refocus.current) row.current?.focus()
+    refocus.current = false
+  }, [refocus])
+  return <div className="cover-style">
+    <span className="cover-style-label" id="cover-style-label">{t('orderedStyleLabel')}</span>
+    <button ref={row} type="button" className="style-row" data-testid="ordered_style_row" data-style={style}
+      aria-describedby="cover-style-label" onClick={onOpen}>
+      <StyleArt style={style} />
+      <span className="style-words"><span data-testid="ordered_style_name">{t(STYLE_LABEL[style])}</span><small>{t(STYLE_MOOD[style])}</small></span>
+      <Icon name="next" />
+    </button>
+  </div>
+}
+
+/** Every art style with its picture and mood; a tap chooses it and returns to the sheet. */
+function StylePicker({ selected, onSelect, onDone, t }: { selected: CoverArtStyle; onSelect: (s: CoverArtStyle) => void; onDone: () => void; t: T }) {
+  const list = useRef<HTMLDivElement>(null)
+  const leaving = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => {
+    list.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus()
+    return () => clearTimeout(leaving.current)
+  }, [])
+  return <div ref={list} className="style-list" role="radiogroup" aria-label={t('orderedStylesTitle')} data-testid="ordered_styles">
+    {COVER_ART_STYLES.map((s) => <button key={s} type="button" role="radio" aria-checked={selected === s} className="style-option" data-testid={`ordered_style_${s}`}
+      onClick={() => { onSelect(s); clearTimeout(leaving.current); leaving.current = setTimeout(onDone, STYLE_PICK_MS) }}>
+      <span className="style-option-art"><StyleArt style={s} />{selected === s ? <span className="cover-check" aria-hidden="true"><Icon name="check" /></span> : null}</span>
+      <span className="style-words"><span>{t(STYLE_LABEL[s])}</span><small>{t(STYLE_MOOD[s])}</small></span>
+    </button>)}
+  </div>
+}
+
 /** Cover sheet: "describe" (4 drafts per round) and "ready-made" (your collage + curated). */
 export function CoverPickerSheet({ state, snap, t }: { state: OrderedPostcardState; snap: OrderedSnapshot; t: T }) {
   const picked = snap.picked
   const generate = () => { void state.generate(DRAFT_DELAY_MS) }
-  return <Sheet title={t('orderedSheetTitle')} closeLabel={t('orderedSheetClose')} testId="ordered_sheet" steady onClose={() => state.closeSheet()}>
-    <div className="cover-sheet">
+  // True once the list of styles was shown: the main view then arrives as a return, not as a new sheet.
+  const [returning, setReturning] = useState(false)
+  const refocus = useRef(false)
+  const openStyles = () => { setReturning(true); refocus.current = true; state.openStyles() }
+  const closeStyles = () => state.closeStyles()
+  if (snap.stylesOpen) return <Sheet key="sheet" title={t('orderedStylesTitle')} closeLabel={t('orderedSheetClose')} testId="ordered_sheet" steady onClose={() => state.closeSheet()}
+    back={{ label: t('orderedStylesBack'), onBack: closeStyles, testId: 'ordered_styles_back' }}>
+    <div key="styles" className="cover-sheet cover-view is-forward">
+      <StylePicker selected={snap.style} onSelect={(s) => state.setStyle(s)} onDone={closeStyles} t={t} />
+    </div>
+  </Sheet>
+  return <Sheet key="sheet" title={t('orderedSheetTitle')} closeLabel={t('orderedSheetClose')} testId="ordered_sheet" steady onClose={() => state.closeSheet()}>
+    <div key="main" className={`cover-sheet${returning ? ' cover-view is-back' : ''}`}>
       <div className="sound-tabs cover-tabs" role="tablist" aria-label={t('orderedSheetTitle')}>
         {([false, true] as const).map((ready) => <button key={String(ready)} type="button" role="tab" aria-selected={snap.readyTab === ready}
           data-testid={ready ? 'ordered_tab_ready' : 'ordered_tab_prompt'} onClick={() => state.selectTab(ready)}>{t(ready ? 'orderedTabReady' : 'orderedTabPrompt')}</button>)}
@@ -102,10 +157,7 @@ export function CoverPickerSheet({ state, snap, t }: { state: OrderedPostcardSta
           <span>{t('orderedPromptLabel')}</span>
           <PromptInput value={snap.prompt} onChange={(value) => state.setPrompt(value)} t={t} />
         </label>
-        <div className="cover-styles" role="radiogroup">
-          {COVER_ART_STYLES.map((s) => <button key={s} type="button" role="radio" aria-checked={snap.style === s} data-testid={`ordered_style_${s}`}
-            onClick={() => state.setStyle(s)}>{t(STYLE_LABEL[s])}</button>)}
-        </div>
+        <StyleRow style={snap.style} refocus={refocus} onOpen={openStyles} t={t} />
       </div> : <div className="cover-ready">
         <p className="field-hint">{t('orderedReadyHint')}</p>
         <CoverGrid items={state.catalog} picked={picked} onPick={(v) => state.pick(v)} t={t} />

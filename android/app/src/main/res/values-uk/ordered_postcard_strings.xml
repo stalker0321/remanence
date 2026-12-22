@@ -48,6 +48,14 @@
     <string name="ordered_style_film">плівковий кадр</string>
     <string name="ordered_style_linocut">лінорит</string>
     <string name="ordered_style_pastel">олійна пастель</string>
+    <string name="ordered_style_label">у якій техніці?</string>
+    <string name="ordered_styles_title">техніка малюнка</string>
+    <string name="ordered_styles_back">назад</string>
+    <string name="ordered_mood_watercolor">прозорі фарби, ніжно і спокійно</string>
+    <string name="ordered_mood_risograph">дві фарби та зерно, як на постері</string>
+    <string name="ordered_mood_film">теплий кадр, схожий на спогад</string>
+    <string name="ordered_mood_linocut">різьблені штрихи, строго й виразно</string>
+    <string name="ordered_mood_pastel">густі мазки, яскраво й затишно</string>
     <string name="ordered_generate">створити 4 варіанти</string>
     <string name="ordered_regenerate">створити ще 4</string>
     <string name="ordered_choose">обрати цю обкладинку</string>

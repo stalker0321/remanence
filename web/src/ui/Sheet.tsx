@@ -6,9 +6,10 @@ import { Icon, type IconName } from './Primitives'
  * bottom edge on a phone, a centred panel on a wide screen. A title and a
  * close mark, an optional quiet note, then the content. Escape or the scrim
  * closes it and focus returns to what opened it. The content keeps one
- * height while its tabs change (`steady`), so nothing jumps.
+ * height while its tabs change (`steady`), so nothing jumps. A view inside
+ * the sheet (`back`) puts a way back before the title, and Escape takes it.
  */
-export function Sheet({ title, onClose, closeLabel, note, testId, steady = false, open = true, children }: {
+export function Sheet({ title, onClose, closeLabel, note, testId, steady = false, open = true, back, children }: {
   /** A closed sheet stays mounted but hidden, keeping its fields' state in the page. */
   open?: boolean
   title: string
@@ -17,12 +18,15 @@ export function Sheet({ title, onClose, closeLabel, note, testId, steady = false
   note?: string | null
   testId?: string
   steady?: boolean
+  back?: { label: string; onBack: () => void; testId?: string } | undefined
   children: ReactNode
 }) {
   const id = useId()
   const panel = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
   close.current = onClose
+  const escape = useRef(onClose)
+  escape.current = back?.onBack ?? onClose
 
   useLayoutEffect(() => {
     if (!open) return
@@ -41,7 +45,7 @@ export function Sheet({ title, onClose, closeLabel, note, testId, steady = false
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape' || event.defaultPrevented) return
       event.preventDefault()
-      close.current()
+      escape.current()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -64,6 +68,7 @@ export function Sheet({ title, onClose, closeLabel, note, testId, steady = false
       <div className="sheet-scrim" aria-hidden="true" onClick={() => close.current()} />
       <div ref={panel} className={`sheet-panel${steady ? ' is-steady' : ''}`} role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} tabIndex={-1}>
         <div className="sheet-head">
+          {back ? <button type="button" className="sheet-return" data-testid={back.testId} onClick={back.onBack}><Icon name="back" /><span>{back.label}</span></button> : null}
           <h2 id={`${id}-title`}>{title}</h2>
           <button type="button" className="sheet-close" aria-label={closeLabel} title={closeLabel} onClick={() => close.current()}><Icon name="close" /></button>
         </div>

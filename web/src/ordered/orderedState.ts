@@ -37,6 +37,8 @@ export interface OrderedSnapshot {
   readonly stage: OrderedStage
   readonly sheetOpen: boolean
   readonly readyTab: boolean
+  /** The sheet shows the list of art styles instead of its main view. */
+  readonly stylesOpen: boolean
   readonly prompt: string
   readonly style: CoverArtStyle
   readonly round: number
@@ -54,7 +56,7 @@ export interface OrderedSnapshot {
 }
 
 const initial: OrderedSnapshot = {
-  attachMode: 'own', active: false, stage: 'preview', sheetOpen: false, readyTab: false, prompt: '', style: 'watercolor',
+  attachMode: 'own', active: false, stage: 'preview', sheetOpen: false, readyTab: false, stylesOpen: false, prompt: '', style: 'watercolor',
   round: 0, variants: [], generating: false, picked: null, chosen: null, showBack: false, address: EMPTY_ADDRESS,
   renderStep: 0, receipt: null, orderFailed: false, ownCollage: null,
 }
@@ -99,10 +101,10 @@ export class OrderedPostcardState {
   }
 
   /** Switching tabs never opens the cover sheet; it only changes what the step shows. */
-  setMode(mode: AttachMode): void { this.set({ attachMode: mode, sheetOpen: false, picked: null }) }
+  setMode(mode: AttachMode): void { this.set({ attachMode: mode, sheetOpen: false, stylesOpen: false, picked: null }) }
 
   /** Each arrival at the attach step starts on "your own card". */
-  arrive(): void { this.set({ attachMode: 'own', active: false, sheetOpen: false, picked: null }) }
+  arrive(): void { this.set({ attachMode: 'own', active: false, sheetOpen: false, stylesOpen: false, picked: null }) }
 
   /** The real collage arrived (or changed, or was dropped); a pick or choice of it follows. */
   offerOwnCollage(variant: CoverVariant | null): void {
@@ -116,11 +118,14 @@ export class OrderedPostcardState {
     this.set(change)
   }
 
-  openSheet(): void { this.set({ sheetOpen: true, picked: null }) }
-  closeSheet(): void { this.set({ sheetOpen: false, picked: null }) }
-  selectTab(ready: boolean): void { this.set({ readyTab: ready, picked: null }) }
+  openSheet(): void { this.set({ sheetOpen: true, stylesOpen: false, picked: null }) }
+  closeSheet(): void { this.set({ sheetOpen: false, stylesOpen: false, picked: null }) }
+  selectTab(ready: boolean): void { this.set({ readyTab: ready, stylesOpen: false, picked: null }) }
   setPrompt(prompt: string): void { this.set({ prompt: prompt.slice(0, 200) }) }
   setStyle(style: CoverArtStyle): void { this.set({ style }) }
+  openStyles(): void { this.set({ stylesOpen: true }) }
+  /** Back to the sheet's main view; the prompt, drafts and pick are as they were. */
+  closeStyles(): void { this.set({ stylesOpen: false }) }
   pick(v: CoverVariant): void { this.set({ picked: v }) }
   setShowBack(showBack: boolean): void { this.set({ showBack }) }
   setAddress(change: Partial<PostalAddress>): void {

@@ -41,9 +41,30 @@ button.cover-option.is-picked { border-color:var(--lilac-deep); }
 @media (prefers-reduced-motion:reduce) { .cover-spinner { animation-duration:2.4s; } }
 .cover-prompt { display:grid; gap:.35rem; font-size:.88rem; color:var(--muted); }
 .cover-prompt textarea { width:100%; resize:none; line-height:1.4; height:calc(3 * 1.4em + 1.2rem + 2px); padding:.6rem .75rem; border:1px solid var(--line); border-radius:.7rem; background:#fff; color:var(--ink); }
-.cover-styles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; }
-.cover-styles button { min-height:var(--touch); padding:.3rem .6rem; border-radius:.75rem; font-size:.82rem; }
-.cover-styles button[aria-checked="true"] { background:var(--lilac); border-color:var(--lilac-edge); }
+.style-art { display:block; overflow:hidden; border-radius:.65rem; background:var(--bridge); }
+.style-art svg { display:block; width:100%; height:100%; isolation:isolate; }
+.style-words { display:grid; gap:.1rem; min-width:0; overflow-wrap:anywhere; }
+.style-words small { font-size:.8rem; line-height:1.4; color:var(--muted); }
+.cover-style { display:grid; gap:.35rem; }
+.cover-style-label { font-size:.88rem; color:var(--muted); }
+button.style-row { display:flex; justify-content:flex-start; gap:.85rem; width:100%; padding:.55rem .8rem .55rem .55rem; border:1px solid var(--line); border-radius:1rem; background:#fffef8; text-align:start; }
+button.style-row:not(:disabled):hover { background:#fffef8; border-color:var(--lilac-edge); }
+.style-row .style-art { flex:none; width:5.25rem; height:3.6rem; }
+.style-row .style-words { flex:1; }
+.style-row > .ui-icon { flex:none; width:1.25rem; height:1.25rem; color:var(--lilac-deep); }
+/* The list of styles: a view of the same sheet, as long as it needs to be. */
+.style-list { display:grid; gap:.35rem; }
+button.style-option { display:flex; justify-content:flex-start; gap:.9rem; width:100%; padding:.4rem; border:0; border-radius:1rem; background:none; text-align:start; }
+button.style-option:not(:disabled):hover { background:var(--bridge); }
+button.style-option:focus-visible { outline-offset:-3px; }
+.style-option-art { position:relative; flex:none; width:min(44%,10.5rem); }
+.style-option .style-art { width:100%; aspect-ratio:3/2; }
+.style-option[aria-checked="true"] .style-art { box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--lilac-deep); }
+.cover-view { animation:cover-view-in 260ms cubic-bezier(.2,.8,.2,1); }
+.cover-view.is-forward { --from:2.5rem; }
+.cover-view.is-back { --from:-2.5rem; }
+@keyframes cover-view-in { from { transform:translateX(var(--from)); opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .cover-view { animation:none; } }
 .cover-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
 
 .ordered-flow { display:grid; gap:1rem; }

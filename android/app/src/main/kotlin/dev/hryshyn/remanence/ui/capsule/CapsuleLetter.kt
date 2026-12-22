@@ -1,5 +1,6 @@
 package dev.hryshyn.remanence.ui.capsule
 
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -49,6 +50,11 @@ import dev.hryshyn.remanence.ui.motion.shadowOutline
 import dev.hryshyn.remanence.ui.motion.turnLift
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.stateDescription
@@ -269,7 +275,6 @@ internal fun PostcardFlipButton(
     continued: Boolean = false,
 ) {
     val label = stringResource(if (turned) R.string.postcard_flip_to_front else R.string.postcard_flip)
-    val turn by animateFloatAsState(if (turned) 180f else 0f, tween(600), label = "flip-glyph")
     val lead = continued && !turned
     androidx.compose.material3.TextButton(onClick = onFlip, modifier = modifier.heightIn(min = 48.dp).testTag(tag)
         .semantics { stateDescription = label },
@@ -281,19 +286,54 @@ internal fun PostcardFlipButton(
         } else {
             androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = dev.hryshyn.remanence.ui.hold.HoldColors.Ink)
         }) {
-        Canvas(Modifier.size(19.dp).graphicsLayer { rotationZ = turn }) {
-            // Two arcs chasing each other: turn the card over.
-            val u = size.width / 24f
-            val ink = dev.hryshyn.remanence.ui.hold.HoldColors.Accent
-            val stroke = Stroke(1.8f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            drawArc(ink, 200f, 140f, false, Offset(3f * u, 3f * u), Size(18f * u, 18f * u), style = stroke)
-            drawArc(ink, 20f, 140f, false, Offset(3f * u, 3f * u), Size(18f * u, 18f * u), style = stroke)
-            drawPath(Path().apply { moveTo(17.5f * u, 2.5f * u); lineTo(20.6f * u, 6.4f * u); lineTo(16.2f * u, 8.2f * u) }, ink, style = stroke)
-            drawPath(Path().apply { moveTo(6.5f * u, 21.5f * u); lineTo(3.4f * u, 17.6f * u); lineTo(7.8f * u, 15.8f * u) }, ink, style = stroke)
-        }
-        // Short either way: the flip shares its row with the place chip as an equal.
+        FlipGlyph(turned, 19.dp)
         Text(stringResource(if (lead) R.string.postcard_flip_continued else R.string.postcard_flip), modifier = Modifier.padding(start = 8.dp),
             maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** Two arcs chasing each other: turn the card over. The glyph turns with it. */
+@Composable
+private fun FlipGlyph(turned: Boolean, size: androidx.compose.ui.unit.Dp) {
+    val turn by animateFloatAsState(if (turned) 180f else 0f, tween(600), label = "flip-glyph")
+    Canvas(Modifier.size(size).graphicsLayer { rotationZ = turn }) {
+        val u = this.size.width / 24f
+        val ink = dev.hryshyn.remanence.ui.hold.HoldColors.Accent
+        val stroke = Stroke(1.8f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawArc(ink, 200f, 140f, false, Offset(3f * u, 3f * u), Size(18f * u, 18f * u), style = stroke)
+        drawArc(ink, 20f, 140f, false, Offset(3f * u, 3f * u), Size(18f * u, 18f * u), style = stroke)
+        drawPath(Path().apply { moveTo(17.5f * u, 2.5f * u); lineTo(20.6f * u, 6.4f * u); lineTo(16.2f * u, 8.2f * u) }, ink, style = stroke)
+        drawPath(Path().apply { moveTo(6.5f * u, 21.5f * u); lineTo(3.4f * u, 17.6f * u); lineTo(7.8f * u, 15.8f * u) }, ink, style = stroke)
+    }
+}
+
+/** The key's face, and with its lower edge the whole height it takes. */
+internal val FLIP_ARROW_FACE = 56.dp
+internal val FLIP_ARROW_EDGE = 4.dp
+
+/**
+ * The flip on the style step, at the right end of the row under the card: a
+ * compact raised key with the arrow alone (no drawn card beside it, which
+ * read as a phone). Its words are for a screen reader.
+ */
+@Composable
+internal fun PostcardFlipArrow(turned: Boolean, onFlip: () -> Unit, modifier: Modifier = Modifier, tag: String = "create_flip") {
+    val label = stringResource(if (turned) R.string.postcard_flip_to_front else R.string.postcard_flip)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val sink by animateDpAsState(if (pressed) 3.dp else 0.dp, tween(110), label = "flip-key")
+    val shape = RoundedCornerShape(16.dp)
+    Box(
+        modifier.size(60.dp, FLIP_ARROW_FACE + FLIP_ARROW_EDGE)
+            .clickable(interaction, indication = null, role = Role.Button, onClick = onFlip)
+            .semantics { contentDescription = label }
+            .testTag(tag),
+    ) {
+        Box(Modifier.fillMaxSize().padding(top = FLIP_ARROW_EDGE).background(dev.hryshyn.remanence.ui.hold.HoldColors.LilacEdge, shape))
+        Box(Modifier.fillMaxWidth().height(FLIP_ARROW_FACE).offset { IntOffset(0, sink.roundToPx()) }
+            .background(dev.hryshyn.remanence.ui.hold.HoldColors.Lilac, shape), contentAlignment = Alignment.Center) {
+            FlipGlyph(turned, 22.dp)
+        }
     }
 }

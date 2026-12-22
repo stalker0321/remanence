@@ -50,14 +50,61 @@ class OrderedPostcardsUxTest {
         composeRule.onNodeWithText("ordered printed postcards are separate", substring = true).assertExists()
     }
 
-    @Test fun coverSheetShowsEveryStyleAtOnceAndTypesAnIdeaIntoTheEmptyPrompt() {
+    @Test fun coverSheetShowsTheChosenStyleAndTypesAnIdeaIntoTheEmptyPrompt() {
         val state = OrderedPostcardState(PlaceholderPostcardCoverGenerator(), null)
         composeRule.setContent { HoldTheme { CoverPickerContent(state, androidx.compose.runtime.rememberCoroutineScope()) } }
-        CoverArtStyle.entries.forEach { composeRule.onNodeWithTag("ordered_style_${it.name}").assertIsDisplayed() }
+        composeRule.onNodeWithTag("ordered_style_row").assertIsDisplayed()
+            .assertTextContains("watercolour").assertTextContains("see-through washes, soft and calm")
+        composeRule.onNodeWithTag("ordered_styles").assertDoesNotExist()
         composeRule.mainClock.advanceTimeBy(600)
         composeRule.onNodeWithTag("ordered_prompt_hint", useUnmergedTree = true).assertTextContains("a quiet", substring = true)
         composeRule.onNodeWithTag("ordered_prompt").performClick()
         composeRule.onNodeWithTag("ordered_prompt_hint", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test fun theStyleRowOpensAListInTheSameSheetAndAChoiceReturnsWithThePromptKept() {
+        val state = OrderedPostcardState(PlaceholderPostcardCoverGenerator(), null).apply { prompt = "a quiet harbour" }
+        composeRule.setContent { HoldTheme { CoverPickerContent(state, androidx.compose.runtime.rememberCoroutineScope()) } }
+        composeRule.onNodeWithTag("ordered_style_row").performScrollTo().performClick()
+        composeRule.onNodeWithTag("ordered_prompt").assertDoesNotExist()
+        composeRule.onNodeWithTag("ordered_generate").assertDoesNotExist()
+        composeRule.onNodeWithTag("ordered_style_WATERCOLOR").assertIsSelected()
+        CoverArtStyle.entries.forEach {
+            composeRule.onNodeWithTag("ordered_styles").performScrollToNode(hasTestTag("ordered_style_${it.name}"))
+            composeRule.onNodeWithTag("ordered_style_${it.name}").assertIsDisplayed()
+        }
+
+        composeRule.onNodeWithTag("ordered_style_OIL_PASTEL").performClick()
+        composeRule.onNodeWithTag("ordered_styles").assertDoesNotExist()
+        composeRule.onNodeWithTag("ordered_style_row").assertTextContains("oil pastel")
+        composeRule.onNodeWithTag("ordered_prompt").assertTextContains("a quiet harbour")
+        composeRule.runOnIdle { assertEquals(CoverArtStyle.OIL_PASTEL, state.style) }
+    }
+
+    @Test fun backFromTheListOfStylesReturnsToTheSheetAndChangesNothing() {
+        val state = OrderedPostcardState(PlaceholderPostcardCoverGenerator(), null).apply { openSheet(); prompt = "a quiet harbour"; style = CoverArtStyle.FILM }
+        var back: androidx.activity.OnBackPressedDispatcher? = null
+        composeRule.setContent {
+            back = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+            HoldTheme { CoverPickerContent(state, androidx.compose.runtime.rememberCoroutineScope()) }
+        }
+        composeRule.onNodeWithTag("ordered_style_row").performScrollTo().performClick()
+        composeRule.onNodeWithTag("ordered_styles_back").performClick()
+        composeRule.onNodeWithTag("ordered_prompt").assertTextContains("a quiet harbour")
+
+        composeRule.onNodeWithTag("ordered_style_row").performScrollTo().performClick()
+        composeRule.runOnIdle { back!!.onBackPressed() }
+        composeRule.onNodeWithTag("ordered_styles").assertDoesNotExist()
+        composeRule.onNodeWithTag("ordered_style_row").assertTextContains("film still")
+        composeRule.runOnIdle { assertTrue(state.sheetOpen); assertFalse(state.stylesOpen); assertEquals(CoverArtStyle.FILM, state.style) }
+    }
+
+    @Test fun aReopenedSheetStartsOnItsMainView() {
+        val state = OrderedPostcardState(PlaceholderPostcardCoverGenerator(), null)
+        state.openSheet(); state.openStyles(); state.closeSheet()
+        assertFalse(state.stylesOpen)
+        state.openStyles(); state.openSheet()
+        assertFalse(state.stylesOpen)
     }
 
     // ---- Home ----

@@ -291,15 +291,19 @@ describe('compact content builder (Android Build 63)', () => {
   })
 })
 
-describe('style step: flip and place as equals', () => {
-  it('puts the flip and the place chip side by side with icons', () => {
+describe('style step: the place takes the row, the flip is an arrow', () => {
+  it('puts the place pill first and an icon-only flip after it', () => {
     const composer = source('../src/collage/CreatorComposer.tsx')
-    expect(composer).toMatch(/data-testid="creator-flip"[\s\S]{0,120}<Icon name="flip" \/>/)
-    expect(composer).toMatch(/data-testid="creator-back-place"[\s\S]{0,120}<Icon name="place" \/>/)
-    // Equal halves (flex: 1 1 0), one line each; a label that cannot fit stacks the pair instead of wrapping.
+    const row = composer.slice(composer.indexOf('className="creator-back-row"'), composer.indexOf('{editing ?'))
+    expect(row.indexOf('<PlacePill')).toBeGreaterThan(0)
+    expect(row.indexOf('data-testid="creator-flip"')).toBeGreaterThan(row.indexOf('<PlacePill'))
+    // The arrow alone, named for a screen reader; no words and no drawn card beside it.
+    expect(row).toMatch(/aria-pressed=\{showBack\} data-testid="creator-flip" aria-label=\{t\.flip\}[^>]*\n[^\n]*><Icon name="flip" \/><\/button>/)
+    // The words may wrap, they are never cut with an ellipsis.
     const css = source('../src/collage/creatorComposer.css')
-    expect(css).toMatch(/\.creator-back-row \{ display: flex; flex-wrap: wrap;/)
-    expect(css).toMatch(/\.creator-back-row button \{ flex: 1 1 0; min-width: min\(max-content, 100%\); white-space: nowrap;/)
+    const chrome = css.slice(css.indexOf('.creator-back-row {'), css.indexOf('.place-date {'))
+    expect(chrome).toMatch(/\.place-pill-line \{ display: flex; flex-wrap: wrap;/)
+    expect(chrome).not.toMatch(/ellipsis|nowrap/)
   })
 })
 

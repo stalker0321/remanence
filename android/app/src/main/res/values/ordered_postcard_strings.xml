@@ -48,6 +48,14 @@
     <string name="ordered_style_film">film still</string>
     <string name="ordered_style_linocut">linocut</string>
     <string name="ordered_style_pastel">oil pastel</string>
+    <string name="ordered_style_label">in which technique?</string>
+    <string name="ordered_styles_title">technique</string>
+    <string name="ordered_styles_back">back</string>
+    <string name="ordered_mood_watercolor">see-through washes, soft and calm</string>
+    <string name="ordered_mood_risograph">two inks and grain, like a poster</string>
+    <string name="ordered_mood_film">a warm frame that feels like a memory</string>
+    <string name="ordered_mood_linocut">carved lines, stark and expressive</string>
+    <string name="ordered_mood_pastel">thick strokes, bright and cosy</string>
     <string name="ordered_generate">make 4 options</string>
     <string name="ordered_regenerate">make 4 more</string>
     <string name="ordered_choose">use this cover</string>

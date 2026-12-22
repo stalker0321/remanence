@@ -3,9 +3,16 @@ package dev.hryshyn.remanence.ui.create.ordered
 import android.animation.ValueAnimator
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,8 +32,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -129,6 +139,8 @@ class OrderedPostcardState(
     var stage by mutableStateOf(OrderedStage.PREVIEW)
     var sheetOpen by mutableStateOf(false)
     var readyTab by mutableStateOf(false)
+    /** The sheet shows the list of art styles instead of its main view. */
+    var stylesOpen by mutableStateOf(false)
     var prompt by mutableStateOf("")
     var style by mutableStateOf(CoverArtStyle.WATERCOLOR)
     var round by mutableIntStateOf(0)
@@ -169,11 +181,18 @@ class OrderedPostcardState(
         if (OwnCollageCover.isOwn(chosen) && stage != OrderedStage.RENDERING && stage != OrderedStage.DONE) chosen = variant
     }
 
-    fun openSheet() { sheetOpen = true; picked = null }
+    fun openSheet() { sheetOpen = true; stylesOpen = false; picked = null }
 
-    fun closeSheet() { sheetOpen = false; picked = null }
+    fun closeSheet() { sheetOpen = false; stylesOpen = false; picked = null }
 
-    fun selectTab(ready: Boolean) { readyTab = ready; picked = null }
+    fun selectTab(ready: Boolean) { readyTab = ready; stylesOpen = false; picked = null }
+
+    fun openStyles() { stylesOpen = true }
+
+    /** Back to the sheet's main view; the prompt, drafts and pick are as they were. */
+    fun closeStyles() { stylesOpen = false }
+
+    fun selectStyle(chosen: CoverArtStyle) { style = chosen; closeStyles() }
 
     suspend fun generate() {
         generating = true; picked = null
@@ -195,7 +214,7 @@ class OrderedPostcardState(
     /** Confirms [picked] (or [v]) as the cover and enters the preview screen. */
     fun choose(v: CoverVariant? = picked) {
         chosen = v ?: return
-        sheetOpen = false; picked = null; showBack = false; textureFailed = false
+        sheetOpen = false; stylesOpen = false; picked = null; showBack = false; textureFailed = false
         active = true; stage = OrderedStage.PREVIEW
     }
 
@@ -278,66 +297,108 @@ fun CoverPickerSheet(state: OrderedPostcardState, scope: CoroutineScope) {
     ) { CoverPickerContent(state, scope) }
 }
 
+/** One sheet with two views: the cover, and the list of art styles its style row slides to. */
 @Composable
 internal fun CoverPickerContent(state: OrderedPostcardState, scope: CoroutineScope) {
-    Column(Modifier.fillMaxWidth().fillMaxHeight(SHEET_HEIGHT).padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.ordered_sheet_title), style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink, modifier = Modifier.weight(1f))
-            val close = stringResource(R.string.ordered_sheet_close)
-            IconButton(state::closeSheet, Modifier.size(40.dp).semantics { contentDescription = close }.testTag("ordered_sheet_close")) {
-                Icon(painterResource(R.drawable.ic_close), null, Modifier.size(20.dp), tint = HoldColors.Muted)
-            }
-        }
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(HoldColors.Field).padding(3.dp)) {
-            listOf(false to R.string.ordered_tab_prompt, true to R.string.ordered_tab_ready).forEach { (ready, label) ->
-                val on = state.readyTab == ready
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                    .background(if (on) Color.White else Color.Transparent)
-                    .selectable(on, role = Role.Tab) { state.selectTab(ready) }.padding(vertical = 10.dp)
-                    .testTag(if (ready) "ordered_tab_ready" else "ordered_tab_prompt"), contentAlignment = Alignment.Center) {
-                    Text(stringResource(label), color = if (on) HoldColors.Ink else HoldColors.Muted)
-                }
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            if (!state.readyTab) {
-                if (state.generating) {
-                    Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(strokeWidth = 2.dp) }
-                    Spacer(Modifier.height(12.dp))
-                } else if (state.variants.isNotEmpty()) {
-                    CoverGrid(state.variants, state.picked, null) { state.picked = it }
-                    Spacer(Modifier.height(6.dp))
-                }
-                PromptField(state)
-                Spacer(Modifier.height(10.dp))
-                StyleGrid(state.style) { state.style = it }
-            } else {
-                Text(stringResource(R.string.ordered_ready_hint), color = HoldColors.Muted, style = MaterialTheme.typography.bodySmall)
-                Spacer(Modifier.height(10.dp))
-                val own = state.catalog.firstOrNull(OwnCollageCover::isOwn)
-                CoverGrid(state.catalog, state.picked, own) { state.picked = it }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        val picked = state.picked
-        if (!state.readyTab && state.variants.isEmpty() && picked == null) {
-            HoldButton({ state.launchGenerate(scope) }, Modifier.fillMaxWidth().testTag("ordered_generate"),
-                enabled = state.prompt.isNotBlank() && !state.generating) { Text(stringResource(R.string.ordered_generate)) }
-        } else {
-            HoldButton({ state.choose() }, Modifier.fillMaxWidth().testTag("ordered_choose"), enabled = picked != null) {
-                Text(stringResource(if (picked != null) R.string.ordered_choose else R.string.ordered_pick_variant))
-            }
-            if (!state.readyTab) HoldTextButton({ state.launchGenerate(scope) }, Modifier.fillMaxWidth().testTag("ordered_regenerate"),
-                enabled = state.prompt.isNotBlank() && !state.generating) { Text(stringResource(R.string.ordered_regenerate)) }
+    // Back leaves the list first; the sheet's own callback was added before this one.
+    BackHandler(enabled = state.stylesOpen, onBack = state::closeStyles)
+    // Held here, so the main view returns where it was left.
+    val scroll = rememberScrollState()
+    AnimatedContent(state.stylesOpen, Modifier.fillMaxWidth().fillMaxHeight(SHEET_HEIGHT), transitionSpec = {
+        val towards = if (targetState) 1 else -1
+        (slideInHorizontally(tween(VIEW_MS)) { towards * it / 4 } + fadeIn(tween(VIEW_MS))) togetherWith
+            (slideOutHorizontally(tween(VIEW_MS)) { -towards * it / 4 } + fadeOut(tween(VIEW_MS / 2)))
+    }, label = "cover-sheet-view") { styles ->
+        Column(Modifier.fillMaxSize().padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
+            if (styles) StylesView(state) else CoverView(state, scope, scroll)
         }
     }
 }
 
-/** The open sheet's share of the screen: tall enough for the drafts, the prompt and every style at once. */
+@Composable
+private fun ColumnScope.StylesView(state: OrderedPostcardState) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = state::closeStyles)
+            .padding(end = 12.dp).testTag("ordered_styles_back"),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(painterResource(R.drawable.ic_back), null, Modifier.size(20.dp), tint = HoldColors.Accent)
+            Text(stringResource(R.string.ordered_styles_back), color = HoldColors.Accent, style = MaterialTheme.typography.bodyMedium)
+        }
+        Text(stringResource(R.string.ordered_styles_title), style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink, modifier = Modifier.weight(1f))
+        SheetClose(state)
+    }
+    Spacer(Modifier.height(8.dp))
+    Box(Modifier.weight(1f)) { StylePicker(state) }
+}
+
+@Composable
+private fun SheetClose(state: OrderedPostcardState) {
+    val close = stringResource(R.string.ordered_sheet_close)
+    IconButton(state::closeSheet, Modifier.size(40.dp).semantics { contentDescription = close }.testTag("ordered_sheet_close")) {
+        Icon(painterResource(R.drawable.ic_close), null, Modifier.size(20.dp), tint = HoldColors.Muted)
+    }
+}
+
+@Composable
+private fun ColumnScope.CoverView(state: OrderedPostcardState, scope: CoroutineScope, scroll: ScrollState) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.ordered_sheet_title), style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink, modifier = Modifier.weight(1f))
+        SheetClose(state)
+    }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(HoldColors.Field).padding(3.dp)) {
+        listOf(false to R.string.ordered_tab_prompt, true to R.string.ordered_tab_ready).forEach { (ready, label) ->
+            val on = state.readyTab == ready
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                .background(if (on) Color.White else Color.Transparent)
+                .selectable(on, role = Role.Tab) { state.selectTab(ready) }.padding(vertical = 10.dp)
+                .testTag(if (ready) "ordered_tab_ready" else "ordered_tab_prompt"), contentAlignment = Alignment.Center) {
+                Text(stringResource(label), color = if (on) HoldColors.Ink else HoldColors.Muted)
+            }
+        }
+    }
+    Spacer(Modifier.height(14.dp))
+    Column(Modifier.weight(1f).verticalScroll(scroll)) {
+        if (!state.readyTab) {
+            if (state.generating) {
+                Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(strokeWidth = 2.dp) }
+                Spacer(Modifier.height(12.dp))
+            } else if (state.variants.isNotEmpty()) {
+                CoverGrid(state.variants, state.picked, null) { state.picked = it }
+                Spacer(Modifier.height(6.dp))
+            }
+            PromptField(state)
+            Spacer(Modifier.height(10.dp))
+            StyleRow(state.style, state::openStyles)
+        } else {
+            Text(stringResource(R.string.ordered_ready_hint), color = HoldColors.Muted, style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(10.dp))
+            val own = state.catalog.firstOrNull(OwnCollageCover::isOwn)
+            CoverGrid(state.catalog, state.picked, own) { state.picked = it }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+    val picked = state.picked
+    if (!state.readyTab && state.variants.isEmpty() && picked == null) {
+        HoldButton({ state.launchGenerate(scope) }, Modifier.fillMaxWidth().testTag("ordered_generate"),
+            enabled = state.prompt.isNotBlank() && !state.generating) { Text(stringResource(R.string.ordered_generate)) }
+    } else {
+        HoldButton({ state.choose() }, Modifier.fillMaxWidth().testTag("ordered_choose"), enabled = picked != null) {
+            Text(stringResource(if (picked != null) R.string.ordered_choose else R.string.ordered_pick_variant))
+        }
+        if (!state.readyTab) HoldTextButton({ state.launchGenerate(scope) }, Modifier.fillMaxWidth().testTag("ordered_regenerate"),
+            enabled = state.prompt.isNotBlank() && !state.generating) { Text(stringResource(R.string.ordered_regenerate)) }
+    }
+}
+
+/** The open sheet's share of the screen: tall enough for the drafts, the prompt and the list of styles. */
 private const val SHEET_HEIGHT = 0.9f
 
 private const val PROMPT_LINES = 3
+
+/** One view of the sheet gives way to the other; the system's animator scale applies. */
+private const val VIEW_MS = 240
+
+private val CardWhite = Color(0xFFFFFEF8)
 
 /** The prompt, with example ideas typed out while it is empty and untouched. */
 @Composable
@@ -377,22 +438,51 @@ private fun typewriterHint(phrases: List<String>, active: Boolean): String {
     }
 }
 
-/** Every style in view at once, two to a row. */
+/** The chosen style as one row; it opens the list of styles in the same sheet. */
 @Composable
-private fun StyleGrid(selected: CoverArtStyle, onSelect: (CoverArtStyle) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        CoverArtStyle.entries.chunked(2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { s ->
-                    val on = selected == s
-                    Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
-                        .background(if (on) HoldColors.Accent else HoldColors.Field)
-                        .selectable(on, role = Role.RadioButton) { onSelect(s) }.padding(horizontal = 10.dp, vertical = 9.dp)
-                        .testTag("ordered_style_${s.name}"), contentAlignment = Alignment.Center) {
-                        Text(stringResource(styleLabel(s)), color = if (on) HoldColors.OnAccent else HoldColors.Ink, textAlign = TextAlign.Center)
-                    }
+private fun StyleRow(style: CoverArtStyle, onOpen: () -> Unit) {
+    val face = CoverStyleFace.of(style)
+    val shape = RoundedCornerShape(16.dp)
+    Column {
+        Text(stringResource(R.string.ordered_style_label), color = HoldColors.Muted, style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(bottom = 6.dp))
+        Row(Modifier.fillMaxWidth().clip(shape).background(CardWhite).border(1.dp, HoldColors.Ink.copy(alpha = 0.19f), shape)
+            .clickable(role = Role.Button, onClick = onOpen).padding(start = 9.dp, top = 9.dp, end = 14.dp, bottom = 9.dp)
+            .testTag("ordered_style_row"),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            CoverStylePreview(face, Modifier.size(84.dp, 58.dp).clip(RoundedCornerShape(10.dp)).background(HoldColors.Field))
+            StyleWords(face, Modifier.weight(1f))
+            Icon(painterResource(R.drawable.ic_next), null, Modifier.size(20.dp), tint = HoldColors.Accent)
+        }
+    }
+}
+
+@Composable
+private fun StyleWords(face: CoverStyleFace, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(stringResource(face.label), color = HoldColors.Ink, style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(face.mood), color = HoldColors.Muted, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+/** Every art style with its picture and mood; a tap chooses it and returns to the sheet's main view. */
+@Composable
+private fun StylePicker(state: OrderedPostcardState) {
+    val picture = RoundedCornerShape(10.dp)
+    LazyColumn(Modifier.fillMaxSize().selectableGroup().testTag("ordered_styles"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        items(CoverStyleFace.entries, key = { it.name }) { face ->
+            val on = state.style == face.style
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                .selectable(on, role = Role.RadioButton) { state.selectStyle(face.style) }.padding(6.dp)
+                .testTag("ordered_style_${face.style.name}"),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                // The ring stands off the picture, so it is seen on a dark print and on a pale one.
+                Box(Modifier.weight(0.46f).border(2.dp, if (on) HoldColors.Accent else Color.Transparent, RoundedCornerShape(14.dp)).padding(4.dp)) {
+                    CoverStylePreview(face, Modifier.fillMaxWidth().aspectRatio(1.5f).clip(picture).background(HoldColors.Field))
+                    if (on) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).clip(RoundedCornerShape(50)).background(HoldColors.Accent),
+                        contentAlignment = Alignment.Center) { Text("✓", color = HoldColors.OnAccent, style = MaterialTheme.typography.labelSmall) }
                 }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+                StyleWords(face, Modifier.weight(0.54f))
             }
         }
     }
@@ -636,12 +726,4 @@ private fun ColumnScope.DoneStep(state: OrderedPostcardState, billing: PostcardB
         }
     }
     HoldButton(onHome, Modifier.fillMaxWidth().padding(top = 10.dp).testTag("ordered_home")) { Text(stringResource(R.string.ordered_home)) }
-}
-
-private fun styleLabel(s: CoverArtStyle) = when (s) {
-    CoverArtStyle.WATERCOLOR -> R.string.ordered_style_watercolor
-    CoverArtStyle.RISOGRAPH -> R.string.ordered_style_risograph
-    CoverArtStyle.FILM -> R.string.ordered_style_film
-    CoverArtStyle.LINOCUT -> R.string.ordered_style_linocut
-    CoverArtStyle.OIL_PASTEL -> R.string.ordered_style_pastel
 }

@@ -9,7 +9,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import dev.hryshyn.remanence.ui.capsule.PostcardBack
+import dev.hryshyn.remanence.ui.capsule.FLIP_ARROW_EDGE
+import dev.hryshyn.remanence.ui.capsule.FLIP_ARROW_FACE
+import dev.hryshyn.remanence.ui.capsule.PostcardFlipArrow
 import dev.hryshyn.remanence.ui.capsule.PostcardFlipButton
+import dev.hryshyn.remanence.ui.capsule.PostcardPlacePill
 import dev.hryshyn.remanence.ui.capsule.CardSides
 import dev.hryshyn.remanence.ui.capsule.LetterMark
 import dev.hryshyn.remanence.ui.hold.HoldColors
@@ -250,8 +254,10 @@ internal fun CollageChoiceHost(
                         val back = (letter ?: wholeText.takeIf { cut })?.takeIf { it.isNotBlank() && result.scene.note != null }
                         // Every card has a white back; the flip is chrome under the card, never on it.
                         val chrome = backChrome || back != null
-                        val chromeHeight = if (chrome) 56.dp else 0.dp
+                        val chromeHeight = if (backChrome) ROW_GAP + FLIP_ARROW_FACE + FLIP_ARROW_EDGE else if (chrome) 56.dp else 0.dp
                         val width = if (maxHeight != Dp.Infinity) minOf(maxWidth, (maxHeight - chromeHeight).coerceAtLeast(0.dp) * ratio) else maxWidth
+                        // The controls take the screen's width: on a short phone the card is much narrower than its words need.
+                        val rowWidth = maxOf(width, minOf(maxWidth, ROW_MAX))
                         val canvas = Modifier.size(width, width / ratio).onGloballyPositioned { coordinates ->
                             val bounds = coordinates.boundsInWindow()
                             inWindow = coordinates.isAttached && bounds.width > 0 && bounds.height > 0
@@ -302,13 +308,17 @@ internal fun CollageChoiceHost(
                                     PostcardBack(result.scene, back, backStamp, onStampTap = onStampTap, onPostmarkTap = onPlaceDate,
                                         selfAddressed = selfAddressed)
                                 }, onSwipe = { turned = !turned })
-                                // The flip and the place are equals: half the card's width each.
-                                Row(Modifier.width(width).height(chromeHeight), verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
-                                    val half = if (onPlaceDate != null) Modifier.weight(1f) else Modifier
-                                    PostcardFlipButton(turned, onFlip = { turned = !turned }, modifier = half, tag = "create_flip", continued = back != null)
-                                    if (onPlaceDate != null) {
-                                        dev.hryshyn.remanence.ui.capsule.PostcardPlaceChip(result.scene, backStamp, onPlaceDate, half)
+                                if (backChrome) {
+                                    // The place takes the row; the flip is its arrow alone, under the right thumb.
+                                    Row(Modifier.width(rowWidth).height(chromeHeight).padding(top = ROW_GAP),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        if (onPlaceDate != null) PostcardPlacePill(result.scene, backStamp, onPlaceDate, Modifier.weight(1f))
+                                        else Spacer(Modifier.weight(1f))
+                                        PostcardFlipArrow(turned, onFlip = { turned = !turned })
+                                    }
+                                } else {
+                                    Box(Modifier.width(width).height(chromeHeight), contentAlignment = Alignment.Center) {
+                                        PostcardFlipButton(turned, onFlip = { turned = !turned }, tag = "create_flip", continued = back != null)
                                     }
                                 }
                             }
@@ -334,6 +344,10 @@ internal fun CollageChoiceHost(
         if (frozenCandidateId() != null) Box(Modifier.testTag("collage_frozen").size(0.dp))
     }
 }
+
+/** The controls' distance from the card, and their width on a tablet. */
+private val ROW_GAP = 14.dp
+private val ROW_MAX = 420.dp
 
 internal typealias CanvasParcel = @Composable () -> Unit
 internal typealias NavParcel = @Composable () -> Unit

@@ -48,6 +48,14 @@
     <string name="ordered_style_film">плёночный кадр</string>
     <string name="ordered_style_linocut">линогравюра</string>
     <string name="ordered_style_pastel">масляная пастель</string>
+    <string name="ordered_style_label">в какой технике?</string>
+    <string name="ordered_styles_title">техника рисунка</string>
+    <string name="ordered_styles_back">назад</string>
+    <string name="ordered_mood_watercolor">прозрачные краски, нежно и спокойно</string>
+    <string name="ordered_mood_risograph">две краски и зерно, как на постере</string>
+    <string name="ordered_mood_film">тёплый кадр, похож на воспоминание</string>
+    <string name="ordered_mood_linocut">резные штрихи, строго и выразительно</string>
+    <string name="ordered_mood_pastel">густые мазки, ярко и уютно</string>
     <string name="ordered_generate">создать 4 варианта</string>
     <string name="ordered_regenerate">создать ещё 4</string>
     <string name="ordered_choose">выбрать эту обложку</string>

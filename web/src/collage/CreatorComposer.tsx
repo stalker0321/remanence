@@ -17,6 +17,7 @@ import type { ArtworkRef } from './model'
 import { bytesToHex } from '../protocol/bytes'
 import { paintScene, type PaintImage } from './paint'
 import { CardBack, LetterMark, useSwipeFlip } from './CardBack'
+import { PlacePill } from './PlacePill'
 import { PlaceDateEditor, type PlaceDateCopy } from './PlaceDateEditor'
 import { useCardTurn } from './motion'
 import { Icon } from '../ui/Primitives'
@@ -108,7 +109,6 @@ interface Copy {
   noteMissing: string
   noFit: string
   letterMark: string
-  flipContinued: string
   letterTitle: string
   flip: string
   backPlace: string
@@ -148,10 +148,9 @@ const copy: Record<CreatorLang, Copy> = {
     noteMissing: 'Add a note for this layout, or choose one without text.',
     noFit: 'No layout fits these words and photos. Shorten the note or change the photos.',
     letterMark: 'continued on the back',
-    flipContinued: 'the back',
     letterTitle: 'the back of the postcard',
     flip: 'turn over',
-    backPlace: 'back: place & date',
+    backPlace: 'place & date',
     backFrom: 'from',
     stamp: (name, index, count) => `Stamp “${name}”, ${index} of ${count}. Tap to change`,
     postmark: 'Change place and date',
@@ -197,10 +196,9 @@ const copy: Record<CreatorLang, Copy> = {
     noteMissing: 'Добавьте заметку для этой композиции или выберите вариант без текста.',
     noFit: 'Ни один вариант не вмещает этот текст и фото. Сократите заметку или поменяйте фото.',
     letterMark: 'продолжение на обороте',
-    flipContinued: 'оборот',
     letterTitle: 'оборот открытки',
     flip: 'перевернуть',
-    backPlace: 'оборот: дата и место',
+    backPlace: 'место и дата',
     backFrom: 'от',
     stamp: (name, index, count) => `Марка «${name}», ${index} из ${count}. Нажмите, чтобы сменить`,
     postmark: 'Изменить место и дату',
@@ -246,10 +244,9 @@ const copy: Record<CreatorLang, Copy> = {
     noteMissing: 'Додайте нотатку для цієї композиції або виберіть варіант без тексту.',
     noFit: 'Жоден варіант не вміщує цей текст і фото. Скоротіть нотатку або змініть фото.',
     letterMark: 'продовження на звороті',
-    flipContinued: 'зворот',
     letterTitle: 'зворот листівки',
     flip: 'перевернути',
-    backPlace: 'зворот: дата й місце',
+    backPlace: 'місце й дата',
     backFrom: 'від',
     stamp: (name, index, count) => `Марка «${name}», ${index} з ${count}. Натисніть, щоб змінити`,
     postmark: 'Змінити місце й дату',
@@ -895,12 +892,10 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       </div>
       {paintedScene !== null ? (
         <div className="creator-back-row">
-          {/* A front that shows only the start of the text says the rest is on the back (owner, 13 December 2026). */}
-          {/* The flip and the place split the row as equals (Android Build 63). */}
-          <button type="button" className={`card-flip${viewLetter && !showBack ? ' continued' : ''}`} aria-pressed={showBack} data-testid="creator-flip"
-            onClick={() => setTurned((value) => !value)}><Icon name="flip" /><span>{viewLetter && !showBack ? t.flipContinued : t.flip}</span></button>
-          <button type="button" className="creator-back-place" data-testid="creator-back-place" aria-haspopup="dialog"
-            onClick={() => setEditing(true)}><Icon name="place" /><span>{t.backPlace}</span></button>
+          {/* The place takes the row; the flip is its arrow alone, under the right thumb (Android `PostcardFlipArrow`). */}
+          <PlacePill scene={paintedScene} stamp={props.backStamp ?? null} lang={props.lang} label={t.backPlace} onClick={() => setEditing(true)} />
+          <button type="button" className="creator-flip" aria-pressed={showBack} data-testid="creator-flip" aria-label={t.flip} title={t.flip}
+            onClick={() => setTurned((value) => !value)}><Icon name="flip" /></button>
         </div>
       ) : null}
       {editing ? (

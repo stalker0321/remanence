@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import {
+  OPEN_ROOM,
   REVEAL_DURATION_MS,
   REVEAL_POSE_END,
   cubicBezier,
@@ -8,6 +9,7 @@ import {
   poseShadow,
   poseTransform,
   revealPose,
+  type CornerRoom,
   type RevealStyle,
 } from './reveal'
 
@@ -31,6 +33,20 @@ export function useReducedMotion(): boolean {
     return () => query.removeEventListener('change', change)
   }, [])
   return reduced
+}
+
+/** The free space around the resting `card` inside its viewport (its parent). */
+export function cardRoom(card: HTMLElement): Readonly<CornerRoom> {
+  const box = card.getBoundingClientRect()
+  const view = card.parentElement?.getBoundingClientRect()
+  if (!view || box.width <= 0 || box.height <= 0) return OPEN_ROOM
+  const centre = box.left + box.width / 2
+  return {
+    aspect: box.width / box.height,
+    side: Math.min(centre - view.left, view.right - centre) / box.width,
+    above: (box.top - view.top) / box.height,
+    below: (view.bottom - box.bottom) / box.height,
+  }
 }
 
 /** The reduced-motion reveal: a plain crossfade, nothing turns. */
@@ -97,11 +113,13 @@ export function useReveal(
     // A card that could not be painted just shows its state, no turn.
     if (ready === false) { land(); return }
 
+    // Measured once, before the card has any transform.
+    const room = cardRoom(card)
     const apply = (t: number) => {
-      const p = revealPose(style, Math.min(1, t / REVEAL_POSE_END), reduced)
+      const p = revealPose(style, Math.min(1, t / REVEAL_POSE_END), reduced, room)
       const width = card.offsetWidth
       const height = card.offsetHeight
-      card.style.transformOrigin = `50% ${(p.pivotY * 100).toFixed(1)}%`
+      card.style.transformOrigin = `${(p.pivotX * 100).toFixed(1)}% ${(p.pivotY * 100).toFixed(1)}%`
       card.style.transform = poseTransform(p, width, height)
       const shade = poseShadow(p)
       card.style.boxShadow = `0 ${(4 + 12 * p.lift).toFixed(1)}px ${(10 + 22 * p.lift).toFixed(1)}px rgb(0 0 0 / ${(0.33 * shade).toFixed(3)})`

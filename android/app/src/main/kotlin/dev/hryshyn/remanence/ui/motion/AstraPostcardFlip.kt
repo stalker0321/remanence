@@ -83,7 +83,7 @@ fun AstraPostcardFlip(
     }
     LaunchedEffect(Unit) {
         // A skip jumps straight to the last stage, so only the landing plays.
-        snapshotFlow { openingHapticStage(clock.value) }
+        snapshotFlow { openingHapticStage(clock.value, style) }
             .distinctUntilChanged()
             .collect { stage ->
                 when (stage) {
@@ -121,13 +121,19 @@ fun AstraPostcardFlip(
                     alpha = pose.backAlpha
                     scaleX = scale * pose.scale
                     scaleY = scale * pose.scale
-                    translationX = frame.rect.center.x - size.width / 2f + pose.translationX * frame.rect.width
-                    translationY = frame.rect.center.y - size.height / 2f + pose.translationY * frame.rect.height
+                    // The window is drawn 1/scale large, so an off-centre pivot sits further
+                    // out than on the card; the second term brings the window back onto it.
+                    val offX = (pose.pivotX - 0.5f) * frame.rect.width
+                    val offY = (pose.pivotY - 0.5f) * frame.rect.height
+                    translationX = frame.rect.center.x - size.width / 2f + pose.translationX * frame.rect.width +
+                        offX * (1f - 1f / scale)
+                    translationY = frame.rect.center.y - size.height / 2f + pose.translationY * frame.rect.height +
+                        offY * (1f - 1f / scale)
                     rotationX = pose.rotationX
                     rotationY = pose.rotationY
                     rotationZ = pose.rotationZ
                     cameraDistance = CAMERA_DISTANCE * density
-                    transformOrigin = TransformOrigin(0.5f, 0.5f + (pose.pivotY - 0.5f) * frame.rect.height / scale / size.height)
+                    transformOrigin = TransformOrigin(0.5f + offX / scale / size.width, 0.5f + offY / scale / size.height)
                     shape = WindowShape(frame.rect.width / scale, frame.rect.height / scale, frame.cornerPx / scale)
                     clip = frame.expand < 1f
                     renderEffect = developEffect(frame.develop)
@@ -151,7 +157,10 @@ fun AstraPostcardFlip(
                     rotationY = pose.rotationY
                     rotationZ = pose.rotationZ
                     cameraDistance = CAMERA_DISTANCE * density
-                    transformOrigin = TransformOrigin(0.5f, 0.5f + (pose.pivotY - 0.5f) * frame.rect.height / size.height)
+                    transformOrigin = TransformOrigin(
+                        0.5f + (pose.pivotX - 0.5f) * frame.rect.width / size.width,
+                        0.5f + (pose.pivotY - 0.5f) * frame.rect.height / size.height,
+                    )
                 }
                 .drawBehind {
                     val frame = flipFrame(clock.value, front, origin, size, style, reducedMotion)
@@ -163,7 +172,8 @@ fun AstraPostcardFlip(
                     drawIntoCanvas { canvas ->
                         val native = canvas.nativeCanvas
                         val lift = maxOf(frame.lift, frame.pose.lift)
-                        shadowPaint.setShadowLayer((10f + 22f * lift) * density, 0f, (4f + 12f * lift) * density, 0x55000000)
+                        val shadowAlpha = (0x55 * frame.pose.shadow).toInt()
+                        shadowPaint.setShadowLayer((10f + 22f * lift) * density, 0f, (4f + 12f * lift) * density, shadowAlpha shl 24)
                         native.drawRect(left, top, left + w, top + h, shadowPaint)
                         native.save()
                         native.translate(left, top)
@@ -212,7 +222,16 @@ internal data class FlipFrame(
 }
 
 /** Haptic beat for [t]: lift, turn starts, edge-on, landed. */
-internal fun openingHapticStage(t: Float): Int {
+internal fun openingHapticStage(t: Float, style: PostcardRevealStyle = PostcardRevealStyle.MAGNETIC_TURN): Int {
+    if (style == PostcardRevealStyle.CORNER_HANG) {
+        val ms = phase(t, 0f, POSE_END) * PostcardRevealChoreography.CORNER_MS
+        return when {
+            ms >= 1440f -> 3
+            ms >= 500f -> 2
+            ms >= 200f -> 1
+            else -> 0
+        }
+    }
     val turned = FastOutSlowInEasing.transform(phase(t, FLIP_START, FLIP_END))
     return when {
         t >= EXPAND_END -> 3
@@ -243,6 +262,9 @@ internal fun flipFrame(
         (size.height + centeredHeight) / 2f,
     )
     val full = Rect(0f, 0f, size.width, size.height)
+    if (style == PostcardRevealStyle.CORNER_HANG) {
+        return cornerFrame(t, start, centered, full, reducedMotion)
+    }
     val lift = phase(t, 0f, LIFT_END)
     val flip = FastOutSlowInEasing.transform(phase(t, FLIP_START, FLIP_END))
     val expand = FastOutSlowInEasing.transform(phase(t, FLIP_END, EXPAND_END))
@@ -266,6 +288,40 @@ internal fun flipFrame(
         // The pose fades out as the capsule opens to the full screen.
         pose = PostcardRevealChoreography.pose(style, phase(t, 0f, POSE_END), reducedMotion)
             .damped(1f - expand),
+    )
+}
+
+/**
+ * The corner hang keeps the card card-sized for its whole motion and opens to
+ * the full screen only once it lies flat: easing the pose out during the
+ * expansion, as the other styles do, would unwind its full turn.
+ */
+private fun cornerFrame(
+    t: Float,
+    start: Rect,
+    centered: Rect,
+    full: Rect,
+    reducedMotion: Boolean,
+): FlipFrame {
+    val progress = phase(t, 0f, POSE_END)
+    val travel = PostcardRevealChoreography.move(progress * PostcardRevealChoreography.CORNER_MS, 10f, 420f)
+    val expand = FastOutSlowInEasing.transform(phase(t, POSE_END, CORNER_EXPAND_END))
+    val rect = if (expand > 0f) lerp(centered, full, expand) else lerp(start, centered, travel)
+    val room = CornerRoom(
+        aspect = centered.width / centered.height,
+        side = full.width / 2f / centered.width,
+        above = centered.top / centered.height,
+        below = (full.height - centered.bottom) / centered.height,
+    )
+    val pose = PostcardRevealChoreography.pose(PostcardRevealStyle.CORNER_HANG, progress, reducedMotion, room)
+    return FlipFrame(
+        rect = rect,
+        angle = if (reducedMotion) 0f else pose.rotationY,
+        lift = pose.lift,
+        expand = expand,
+        develop = phase(t, CORNER_DEVELOP_START, 1f),
+        cornerPx = CARD_CORNER_PX * (1f - expand),
+        pose = pose,
     )
 }
 
@@ -319,5 +375,7 @@ private const val FLIP_START = 0.06f
 private const val FLIP_END = 0.46f
 internal const val EXPAND_END = 0.70f
 private const val DEVELOP_START = 0.48f
+private const val CORNER_EXPAND_END = 0.97f
+private const val CORNER_DEVELOP_START = 0.55f
 private const val CAMERA_DISTANCE = 14f
 private const val CARD_CORNER_PX = 18f

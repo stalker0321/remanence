@@ -1,14 +1,14 @@
 /**
- * The physical reveal of an opened postcard: the same five choreographies as
+ * The physical reveal of an opened postcard: the same six choreographies as
  * Android's `PostcardRevealChoreography` (ui/motion), as pure functions from
  * progress to a pose. At progress 0 and 1 every pose is exactly the resting
  * one, so the card always lands flat at 0 degrees. Angles in degrees;
  * translations in card widths / heights.
  */
 
-export type RevealStyle = 'WARM_DEVELOP' | 'MAGNETIC_TURN' | 'HAND_HELD_LIFT' | 'PITCH_LIFT_X' | 'DIAGONAL_TWIRL'
+export type RevealStyle = 'WARM_DEVELOP' | 'MAGNETIC_TURN' | 'HAND_HELD_LIFT' | 'PITCH_LIFT_X' | 'DIAGONAL_TWIRL' | 'CORNER_HANG'
 
-export const REVEAL_STYLES: readonly RevealStyle[] = ['WARM_DEVELOP', 'MAGNETIC_TURN', 'HAND_HELD_LIFT', 'PITCH_LIFT_X', 'DIAGONAL_TWIRL']
+export const REVEAL_STYLES: readonly RevealStyle[] = ['WARM_DEVELOP', 'MAGNETIC_TURN', 'HAND_HELD_LIFT', 'PITCH_LIFT_X', 'DIAGONAL_TWIRL', 'CORNER_HANG']
 
 /** The whole turn of each style, as on Android. */
 export const REVEAL_DURATION_MS: Readonly<Record<RevealStyle, number>> = {
@@ -18,6 +18,8 @@ export const REVEAL_DURATION_MS: Readonly<Record<RevealStyle, number>> = {
   PITCH_LIFT_X: 1320,
   // Opus direction 01 (1.30 s), slowed down 1.2x.
   DIAGONAL_TWIRL: 1560,
+  // 1700 ms of motion, which is the REVEAL_POSE_END (0.8) share of the whole.
+  CORNER_HANG: 2125,
 }
 
 export interface RevealPose {
@@ -31,6 +33,8 @@ export interface RevealPose {
   lift: number
   /** Position 0..1 of the diagonal sheen across the card; 0 = no sheen. */
   sheen: number
+  /** Horizontal pivot of the rotation, 0 = left edge, 1 = right edge. */
+  pivotX: number
   /** Vertical pivot of the rotation, 0 = top edge, 1 = bottom edge. */
   pivotY: number
   /** How much of the opened card shows instead of the plain cardstock. */
@@ -41,7 +45,7 @@ export interface RevealPose {
 
 export const REST_POSE: Readonly<RevealPose> = Object.freeze({
   rotationX: 0, rotationY: 0, rotationZ: 0, translationX: 0, translationY: 0,
-  scale: 1, lift: 0, sheen: 0, pivotY: 0.5, backAlpha: 0, showingPaperBack: false,
+  scale: 1, lift: 0, sheen: 0, pivotX: 0.5, pivotY: 0.5, backAlpha: 0, showingPaperBack: false,
 })
 
 export const FINISHED_POSE: Readonly<RevealPose> = Object.freeze({ ...REST_POSE, backAlpha: 1 })
@@ -49,6 +53,21 @@ export const FINISHED_POSE: Readonly<RevealPose> = Object.freeze({ ...REST_POSE,
 function pose(partial: Partial<RevealPose>): RevealPose {
   return { ...REST_POSE, ...partial }
 }
+
+/**
+ * The free space around the resting card, which `CORNER_HANG` has to stay
+ * inside: `side` from the card's centre to the nearer viewport edge in card
+ * widths, `above` / `below` past the card's edges in card heights.
+ */
+export interface CornerRoom {
+  /** Card width / height: sets the angle at which the diagonal hangs plumb. */
+  aspect: number
+  side: number
+  above: number
+  below: number
+}
+
+export const OPEN_ROOM: Readonly<CornerRoom> = Object.freeze({ aspect: 9 / 16, side: Infinity, above: Infinity, below: Infinity })
 
 /** Java's `String.hashCode`, so a seed picks the same style as on Android. */
 export function javaHash(text: string): number {
@@ -120,7 +139,7 @@ const PI = Math.PI
  * Pose of `style` at `progress` (0..1 of the turn). With `reducedMotion`
  * nothing rotates or travels: a short opacity crossfade only.
  */
-export function revealPose(style: RevealStyle, progress: number, reducedMotion = false): RevealPose {
+export function revealPose(style: RevealStyle, progress: number, reducedMotion = false, room: Readonly<CornerRoom> = OPEN_ROOM): RevealPose {
   const u = Number.isNaN(progress) ? 0 : Math.min(1, Math.max(0, progress))
   if (u <= 0) return { ...REST_POSE }
   if (u >= 1) return { ...FINISHED_POSE }
@@ -129,7 +148,8 @@ export function revealPose(style: RevealStyle, progress: number, reducedMotion =
     : style === 'MAGNETIC_TURN' ? magneticTurn(u)
       : style === 'HAND_HELD_LIFT' ? handHeld(u)
         : style === 'PITCH_LIFT_X' ? pitchLift(u)
-          : diagonalTwirl(u)
+          : style === 'DIAGONAL_TWIRL' ? diagonalTwirl(u)
+            : cornerHang(u, room)
   raw.sheen = u >= SHEEN_FROM && u <= SHEEN_TO ? 0.02 + 0.96 * phase(u, SHEEN_FROM, SHEEN_TO) : 0
   return raw
 }
@@ -208,6 +228,66 @@ function diagonalTwirl(u: number): RevealPose {
     scale: 1 + 0.05 * lift,
     lift,
     // 0..90: physical front; 90..270: clean white cardstock flash; 270..360: the opened card.
+    backAlpha: theta >= 270 ? 1 : 0,
+    showingPaperBack: theta >= 90 && theta < 270,
+  })
+}
+
+const CORNER_MS = 1700
+/** The card's size while it hangs, with room to spare. */
+const HANG_SCALE = 0.865
+
+/** Zero speed and zero acceleration at both ends. */
+function move(t: number, from: number, to: number): number {
+  const x = phase(t, from, to)
+  return x * x * x * (x * (6 * x - 15) + 10)
+}
+
+/** Torque, coast, brake: 0..1 with speed rising a..b, constant b..c, falling c..d. */
+function spin(t: number, a: number, b: number, c: number, d: number): number {
+  if (t <= a) return 0
+  if (t >= d) return 1
+  const v = 2 / (c + d - a - b)
+  return t < b ? (v * (t - a) ** 2) / (2 * (b - a)) : t < c ? v * ((b - a) / 2 + t - b) : 1 - (v * (d - t) ** 2) / (2 * (d - c))
+}
+
+/** Damped rest: starts at 0, ends at exactly 0. */
+function ring(t: number, from: number, to: number, decay: number, waves: number): number {
+  const v = phase(t, from, to)
+  return v <= 0 || v >= 1 ? 0 : Math.exp(-decay * v) * Math.sin(2 * PI * waves * v) * (1 - v)
+}
+
+/**
+ * Held by the top right corner: the card swings until its diagonal hangs
+ * plumb (atan(w / h), 29.4 degrees for 9:16), twirls once about the vertical
+ * and is laid back flat. 620 ms pendulum, damping 0.3.
+ */
+function cornerHang(u: number, room: Readonly<CornerRoom>): RevealPose {
+  const t = u * CORNER_MS
+  const since = Math.max(0, t - 160)
+  const k = 0.0031
+  const w = (2 * PI) / 620
+  const hang = 1 - Math.exp(-k * since) * (Math.cos(w * since) + (k / w) * Math.sin(w * since))
+  const carry = move(t, 10, 420) * (1 - move(t, 1060, 1500))
+  const level = 1 - move(t, 1030, 1470)
+  const plumb = (Math.atan(room.aspect) * 180) / PI
+  // In a tight viewport the card is held smaller and lower, never cut off.
+  const lift = Math.min(0.085, Math.max(0, room.above))
+  const fitSide = Math.max(0, (room.side - 0.155) / 0.625)
+  // The swing dips below the plumb rest, so a short floor is given extra slack.
+  const reach = (1 + lift + Math.max(0, room.below)) / (HANG_SCALE * Math.hypot(1, room.aspect))
+  const fitBelow = 1 - 1.5 * Math.max(0, 1 - reach)
+  const hung = HANG_SCALE * Math.min(1, fitSide, fitBelow)
+  const theta = 360 * spin(t, 200, 400, 880, 1330) + 5 * ring(t, 1270, 1700, 3.4, 1.25)
+  return pose({
+    rotationY: theta,
+    rotationZ: -plumb * hang * level + 1.5 * ring(t, 1400, 1700, 2.6, 1.25),
+    translationX: -0.5 * carry,
+    translationY: -lift * carry + 0.004 * ring(t, 1430, 1700, 3, 1),
+    scale: 1 - (1 - hung) * carry,
+    lift: carry,
+    pivotX: 1,
+    pivotY: 0,
     backAlpha: theta >= 270 ? 1 : 0,
     showingPaperBack: theta >= 90 && theta < 270,
   })

@@ -27,9 +27,9 @@ import context from '../src/i18n/locales/context.json'
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
 describe('postcard reveal choreographies (Android PostcardRevealChoreography)', () => {
-  it('has the five styles with Android durations, the twirl at 1560 ms', () => {
-    expect(REVEAL_STYLES).toEqual(['WARM_DEVELOP', 'MAGNETIC_TURN', 'HAND_HELD_LIFT', 'PITCH_LIFT_X', 'DIAGONAL_TWIRL'])
-    expect(REVEAL_DURATION_MS).toEqual({ WARM_DEVELOP: 1250, MAGNETIC_TURN: 1200, HAND_HELD_LIFT: 1300, PITCH_LIFT_X: 1320, DIAGONAL_TWIRL: 1560 })
+  it('has the six styles with Android durations', () => {
+    expect(REVEAL_STYLES).toEqual(['WARM_DEVELOP', 'MAGNETIC_TURN', 'HAND_HELD_LIFT', 'PITCH_LIFT_X', 'DIAGONAL_TWIRL', 'CORNER_HANG'])
+    expect(REVEAL_DURATION_MS).toEqual({ WARM_DEVELOP: 1250, MAGNETIC_TURN: 1200, HAND_HELD_LIFT: 1300, PITCH_LIFT_X: 1320, DIAGONAL_TWIRL: 1560, CORNER_HANG: 2125 })
   })
 
   it('starts at rest and lands exactly flat at 0 degrees for every style', () => {
@@ -41,7 +41,7 @@ describe('postcard reveal choreographies (Android PostcardRevealChoreography)', 
       // Just before the end the card is all but flat and shows the opened print.
       const end = revealPose(style, 0.999)
       expect(Math.abs(end.rotationX - 360 * Math.round(end.rotationX / 360)), style).toBeLessThan(1)
-      expect(Math.abs(end.rotationY), style).toBeLessThan(1)
+      expect(Math.abs(end.rotationY - 360 * Math.round(end.rotationY / 360)), style).toBeLessThan(1)
       expect(Math.abs(end.rotationZ), style).toBeLessThan(1)
       expect(end.backAlpha, style).toBeGreaterThan(0.99)
       expect(end.showingPaperBack, style).toBe(false)
@@ -102,9 +102,11 @@ describe('postcard reveal choreographies (Android PostcardRevealChoreography)', 
     expect(javaHash('Remanence postcard capsule id')).toBe(javaHash('Remanence postcard capsule id'))
     expect(javaHash('polygenelubricants')).toBe(-2147483648)
     expect(revealStyleForSeed(null)).toBe('MAGNETIC_TURN')
-    expect(revealStyleForSeed('hello')).toBe(REVEAL_STYLES[99162322 % 5])
-    expect(revealStyleForIndex(-1)).toBe('DIAGONAL_TWIRL')
-    expect(revealStyleForIndex(7)).toBe('HAND_HELD_LIFT')
+    expect(revealStyleForSeed('hello')).toBe(REVEAL_STYLES[99162322 % 6])
+    expect(revealStyleForIndex(-1)).toBe('CORNER_HANG')
+    expect(revealStyleForIndex(7)).toBe('MAGNETIC_TURN')
+    const reached = new Set(Array.from({ length: 200 }, (_, i) => revealStyleForSeed(`capsule-${i}`)))
+    expect(reached.size).toBe(6)
   })
 
   it('eases like Compose (FastOutSlowIn) and develops into full colour', () => {
@@ -120,6 +122,78 @@ describe('postcard reveal choreographies (Android PostcardRevealChoreography)', 
   it('renders a pose as one CSS transform that is identity at rest', () => {
     expect(poseTransform(REST_POSE, 360, 640)).toBe('translate3d(0.00px, 0.00px, 0) rotateX(0.000deg) rotateY(0.000deg) rotateZ(0.000deg) scale(1.0000)')
     expect(poseTransform(revealPose('HAND_HELD_LIFT', 0.5), 360, 640)).toMatch(/translate3d\(.*rotateX\(.*scale\(1\.03/)
+  })
+})
+
+describe('corner hang (Android CORNER_HANG)', () => {
+  const at = (ms: number, room?: Parameters<typeof revealPose>[3]) => revealPose('CORNER_HANG', ms / 1700, false, room)
+
+  it('swings on the top right corner until the diagonal is plumb', () => {
+    expect([at(100).pivotX, at(100).pivotY]).toEqual([1, 0])
+    expect(at(100).rotationZ).toBe(0)
+    // Underdamped: past the 29.4 degree rest angle, then back onto it.
+    expect(Math.min(...Array.from({ length: 100 }, (_, i) => at(200 + i * 5).rotationZ))).toBeLessThan(-35)
+    // Still swinging a little around it at 1000 ms.
+    expect(Math.abs(at(1000).rotationZ + 29.36)).toBeLessThan(1)
+    expect(at(1000).translationX).toBeCloseTo(-0.5, 5)
+    expect(at(1000).translationY).toBeCloseTo(-0.085, 5)
+    expect(at(1000).scale).toBeCloseTo(0.865, 5)
+  })
+
+  it('takes its rest angle from the card aspect', () => {
+    const square = at(1000, { aspect: 1, side: 9, above: 9, below: 9 })
+    expect(square.rotationZ / at(1000).rotationZ).toBeCloseTo(45 / 29.36, 2)
+  })
+
+  it('turns once, paper while facing away, with no shadow edge-on', () => {
+    const frames = Array.from({ length: 1699 }, (_, i) => at(i + 1))
+    for (const p of frames) {
+      expect(p.showingPaperBack).toBe(p.rotationY >= 90 && p.rotationY < 270)
+      expect(p.backAlpha).toBe(p.rotationY >= 270 ? 1 : 0)
+      if (Math.abs(p.rotationY - 90) < 8 || Math.abs(p.rotationY - 270) < 8) expect(poseShadow(p)).toBeLessThan(1e-12)
+    }
+    expect(frames.some((p) => p.showingPaperBack)).toBe(true)
+    expect(at(720).showingPaperBack).toBe(true)
+  })
+
+  it('settles flat and continuously at 0 degrees', () => {
+    const end = at(1699.9)
+    for (const value of [end.rotationY - 360, end.rotationZ, end.translationX, end.translationY, end.scale - 1]) {
+      expect(Math.abs(value)).toBeLessThan(0.001)
+    }
+    expect(at(1700)).toEqual(FINISHED_POSE)
+  })
+
+  it('stays inside a tight viewport through the whole turn', () => {
+    for (const aspect of [9 / 16, 2 / 3, 1, 1.5]) {
+      for (const side of [0.52, 0.625, 0.8]) {
+        const room = { aspect, side, above: 0, below: 0.16 }
+        for (let ms = 1; ms < 1700; ms += 4) {
+          const p = at(ms, room)
+          const rz = (p.rotationZ * Math.PI) / 180
+          const ry = (p.rotationY * Math.PI) / 180
+          for (const [cx, cy] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]] as const) {
+            // Corner relative to the pivot, in card heights; camera 4.3 card widths.
+            const a = (cx - 0.5) * aspect * p.scale
+            const b = (cy + 0.5) * p.scale
+            const x = a * Math.cos(rz) - b * Math.sin(rz)
+            const y = a * Math.sin(rz) + b * Math.cos(rz)
+            const f = (4.3 * aspect) / (4.3 * aspect + x * Math.sin(ry))
+            const screenX = (x * Math.cos(ry) * f) / aspect + 0.5 + p.translationX
+            const screenY = y * f - 0.5 + p.translationY
+            expect(Math.abs(screenX)).toBeLessThanOrEqual(side + 0.005)
+            // The landing click about the corner lifts the far corner a few percent.
+            expect(screenY).toBeGreaterThanOrEqual(-0.53)
+            expect(screenY).toBeLessThanOrEqual(0.5 + 0.16 + 0.005)
+          }
+        }
+      }
+    }
+  })
+
+  it('reduced motion only crossfades', () => {
+    const p = revealPose('CORNER_HANG', 0.5, true)
+    expect([p.rotationY, p.rotationZ, p.translationX, p.translationY, p.scale]).toEqual([0, 0, 0, 0, 1])
   })
 })
 

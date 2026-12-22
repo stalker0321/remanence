@@ -15,11 +15,76 @@ class PostcardRevealChoreographyTest {
             .forEach { assertTrue(it.isFinite()) }
     }
 
-    @Test fun poolHasFiveStylesAllReachableBySeed() {
-        assertEquals(5, styles.size)
+    @Test fun poolHasSixStylesAllReachableBySeed() {
+        assertEquals(6, styles.size)
         val reached = (0 until 200).map { PostcardRevealStyle.forSeed("capsule-$it") }.toSet()
         assertEquals(styles.toSet(), reached)
         assertEquals(styles.toSet(), (-10L..10L).map { PostcardRevealStyle.forIndex(it) }.toSet())
+    }
+
+    @Test fun selectionIsSpreadOverAllSix() {
+        val counts = (0 until 6000).groupingBy { PostcardRevealStyle.forSeed("capsule-$it") }.eachCount()
+        for (style in styles) assertTrue("$style ${counts[style]}", counts.getValue(style) in 800..1200)
+    }
+
+    private fun corner(ms: Float, room: CornerRoom = CornerRoom()) =
+        PostcardRevealChoreography.pose(PostcardRevealStyle.CORNER_HANG, ms / 1700f, room = room)
+
+    @Test fun cornerHangSwingsUntilTheDiagonalIsPlumb() {
+        assertEquals(2125, PostcardRevealStyle.CORNER_HANG.durationMs)
+        assertEquals(1f, corner(100f).pivotX, 0f)
+        assertEquals(0f, corner(100f).pivotY, 0f)
+        assertEquals(0f, corner(100f).rotationZ, 0f)
+        assertTrue((200..700 step 5).minOf { corner(it.toFloat()).rotationZ } < -35f)
+        // Still swinging a little around the plumb angle at 1000 ms.
+        assertEquals(-29.36f, corner(1000f).rotationZ, 1f)
+        assertEquals(-0.5f, corner(1000f).translationX, 0.001f)
+        assertEquals(-0.085f, corner(1000f).translationY, 0.001f)
+        assertEquals(0.865f, corner(1000f).scale, 0.001f)
+        assertEquals(45f / 29.36f, corner(1000f, CornerRoom(aspect = 1f)).rotationZ / corner(1000f).rotationZ, 0.01f)
+    }
+
+    @Test fun cornerHangFlipsThroughThePaperBackWithoutEdgeOnShadow() {
+        for (ms in 1..1699) {
+            val pose = corner(ms.toFloat())
+            val angle = pose.rotationY
+            assertEquals(angle >= 90f && angle < 270f, pose.showingPaperBack)
+            assertEquals(if (angle >= 270f) 1f else 0f, pose.backAlpha, 0f)
+            if (kotlin.math.abs(angle - 90f) < 8f || kotlin.math.abs(angle - 270f) < 8f) {
+                assertEquals(0f, pose.shadow, 1e-6f)
+            }
+        }
+        assertTrue(corner(720f).showingPaperBack)
+        assertEquals(1f, corner(1500f).shadow, 0.1f)
+    }
+
+    @Test fun cornerHangSettlesFlatWithoutAJump() {
+        val end = corner(1699.9f)
+        assertEquals(360f, end.rotationY, 0.01f)
+        assertEquals(0f, end.rotationZ, 0.01f)
+        assertEquals(0f, end.translationX, 0.001f)
+        assertEquals(0f, end.translationY, 0.001f)
+        assertEquals(1f, end.scale, 0.001f)
+        assertEquals(RevealPose.Finished, corner(1700f))
+    }
+
+    @Test fun cornerHangExpandsOnlyAfterLandingFlat() {
+        val screen = Size(1080f, 2200f)
+        val card = OpeningRect(240f, 600f, 840f, 1020f)
+        val origin = Rect(0f, 0f, 1080f, 2200f)
+        for (i in 0..1000) {
+            val t = i / 1000f
+            val frame = flipFrame(t, card, origin, screen, PostcardRevealStyle.CORNER_HANG)
+            if (t <= 0.8f) assertEquals(0f, frame.expand, 0f)
+            if (frame.expand > 0f) assertEquals(RevealPose.Finished, frame.pose)
+        }
+        val end = flipFrame(1f, card, origin, screen, PostcardRevealStyle.CORNER_HANG)
+        assertEquals(origin, end.rect)
+        assertEquals(1f, end.develop, 0f)
+        // A narrow margin around the card holds it smaller than the 0.865 of an open table.
+        val hung = flipFrame(1000f / 2125f, card, origin, screen, PostcardRevealStyle.CORNER_HANG)
+        assertTrue(hung.pose.scale < 0.865f)
+        assertEquals(3, openingHapticStage(0.8f, PostcardRevealStyle.CORNER_HANG))
     }
 
     @Test fun selectionIsDeterministicAndDefaultsGracefully() {

@@ -12,7 +12,7 @@ export function Icon({ name }: { name: IconName }) {
     {name === 'download' ? <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" /> : null}
     {name === 'previous' ? <path d="m15 5-7 7 7 7" /> : null}
     {name === 'next' ? <path d="m9 5 7 7-7 7" /> : null}
-    {name === 'flip' ? <><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2" /><path d="M20 4v4h-4M4 20v-4h4" /></> : null}
+    {name === 'flip' ? <><path d="M4.27 9.93A8 8 0 0 1 18.93 8M19.73 14.07A8 8 0 0 1 5.07 16" /><path d="M20.02 3.94 18.93 8l-4.06-1.09M3.98 20.06 5.07 16l4.06 1.09" /></> : null}
     {name === 'key' ? <><circle cx="8" cy="9" r="4" /><path d="m11 12 9 9m-4-4 3-3m-6 0 3-3" /></> : null}
     {name === 'scan' ? <><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /><rect x="7" y="7" width="10" height="10" rx="1" /><path d="m7 15 3-3 3 3 2-2 2 2" /></> : null}
     {name === 'postcard' ? <><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M12 8v8m3-7h4m-4 4h4M5 15l2-3 3 3" /></> : null}

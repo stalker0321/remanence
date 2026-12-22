@@ -301,10 +301,14 @@ private fun FlipGlyph(turned: Boolean, size: androidx.compose.ui.unit.Dp) {
         val u = this.size.width / 24f
         val ink = dev.hryshyn.remanence.ui.hold.HoldColors.Accent
         val stroke = Stroke(1.8f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        drawArc(ink, 200f, 140f, false, Offset(3f * u, 3f * u), Size(18f * u, 18f * u), style = stroke)
-        drawArc(ink, 20f, 140f, false, Offset(3f * u, 3f * u), Size(18f * u, 18f * u), style = stroke)
-        drawPath(Path().apply { moveTo(17.5f * u, 2.5f * u); lineTo(20.6f * u, 6.4f * u); lineTo(16.2f * u, 8.2f * u) }, ink, style = stroke)
-        drawPath(Path().apply { moveTo(6.5f * u, 21.5f * u); lineTo(3.4f * u, 17.6f * u); lineTo(7.8f * u, 15.8f * u) }, ink, style = stroke)
+        // Point-symmetric about (12, 12): each arrowhead's tip is its arc's end, opened
+        // 45 degrees either side of the tangent. The web `Icon name="flip"` is the same path.
+        val box = Offset(4f * u, 4f * u)
+        val circle = Size(16f * u, 16f * u)
+        drawArc(ink, 195f, 135f, false, box, circle, style = stroke)
+        drawArc(ink, 15f, 135f, false, box, circle, style = stroke)
+        drawPath(Path().apply { moveTo(20.02f * u, 3.94f * u); lineTo(18.93f * u, 8f * u); lineTo(14.87f * u, 6.91f * u) }, ink, style = stroke)
+        drawPath(Path().apply { moveTo(3.98f * u, 20.06f * u); lineTo(5.07f * u, 16f * u); lineTo(9.13f * u, 17.09f * u) }, ink, style = stroke)
     }
 }
 

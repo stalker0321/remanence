@@ -1,5 +1,4 @@
 <resources>
-    <string name="settings_access_saved">access checked</string>
     <string name="settings_access_needed">access needs setting up</string>
     <string name="settings_privacy_detail">privacy and account data</string>
     <string name="settings_design_title">settings</string>

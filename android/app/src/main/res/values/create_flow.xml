@@ -16,12 +16,12 @@
     <string name="create_photographs_count">3 to 4 photos · %1$d</string>
     <string name="create_change_photographs">change photos</string>
     <string name="create_review_title">ready when you are</string>
-    <string name="create_review_body">attach it, then post the paper postcard. they’ll take a photo of the front to open what you chose</string>
+    <string name="create_review_body">attach it, then post the paper postcard. they’ll take a photo of it to open what you chose</string>
     <string name="create_attach_capsule">attach</string>
     <string name="create_back_to_expression">back to the layout</string>
     <string name="create_note_too_long">that’s a bit long, try shortening it</string>
     <string name="create_published_title">all set</string>
-    <string name="create_published_body">now post the paper postcard. when it arrives, they’ll take a photo of the front and see what you put inside</string>
+    <string name="create_published_body">your remanence is sent. now post the paper postcard: when it arrives, they’ll take a photo of it and see what you put inside</string>
     <string name="create_published_cancel">cancel sending</string>
     <string name="create_front_for">for %1$s</string>
     <string name="create_cancelled_title">sending cancelled</string>

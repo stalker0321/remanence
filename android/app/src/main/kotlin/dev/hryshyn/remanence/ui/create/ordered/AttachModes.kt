@@ -1,5 +1,14 @@
 package dev.hryshyn.remanence.ui.create.ordered
 
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -155,8 +164,9 @@ fun ColumnScope.OwnCardTab(
             Text(
                 if (last) stringResource(R.string.ordered_trial_last)
                 else stringResource(R.string.ordered_trial_left, t, PostcardEntitlements.OWN_CARD_TRIAL_SENDS),
-                style = MaterialTheme.typography.bodyMedium, color = HoldColors.Ink,
+                style = MaterialTheme.typography.bodyMedium, color = HoldColors.Ink, modifier = Modifier.weight(1f),
             )
+            TrialInfoButton(lab)
         }
     }
 }
@@ -231,14 +241,48 @@ fun ColumnScope.AttachStep(
 
 /** The quiet footer on the own-card "done" screen after a trial send. */
 @Composable
-fun SentTrialFooter(remaining: Int, modifier: Modifier = Modifier) {
+fun SentTrialFooter(remaining: Int, modifier: Modifier = Modifier, lab: Boolean = false) {
     Row(modifier.fillMaxWidth().testTag("sent_trial_footer"), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         TrialPips(remaining)
         Text(
             if (remaining > 0) pluralStringResource(R.plurals.ordered_sent_trial_left, remaining, remaining)
             else stringResource(R.string.ordered_sent_trial_none),
-            style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
+            style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted, modifier = Modifier.weight(1f),
         )
+        TrialInfoButton(lab)
+    }
+}
+
+/** A small circled "i" beside the free-sends line; its sheet explains the trial. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TrialInfoButton(lab: Boolean) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val label = stringResource(R.string.ordered_trial_info_cd)
+    IconButton({ open = true }, Modifier.size(40.dp).semantics { contentDescription = label }.testTag("trial_info")) {
+        Box(Modifier.size(20.dp).border(1.3.dp, HoldColors.Muted, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+            Text("i", color = HoldColors.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.clearAndSetSemantics {})
+        }
+    }
+    if (open) ModalBottomSheet(
+        onDismissRequest = { open = false },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = HoldColors.Paper,
+        modifier = Modifier.testTag("trial_info_sheet"),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(R.string.ordered_trial_info_title), style = MaterialTheme.typography.titleLarge, color = HoldColors.Ink,
+                modifier = Modifier.semantics { heading() })
+            listOfNotNull(
+                R.string.ordered_trial_info_free,
+                R.string.ordered_trial_info_full,
+                R.string.ordered_trial_info_beta.takeIf { lab },
+                R.string.ordered_trial_info_ordered,
+            ).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium, color = HoldColors.Ink) }
+        }
     }
 }

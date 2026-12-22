@@ -38,6 +38,8 @@ warm, plain and short.
 |---|---|---|---|
 | the physical card | postcard | открытка | листівка |
 | its picture side | picture side | лицевая сторона | лицьовий бік |
+| front / back of an ordered card | cover / back | обложка / оборот | обкладинка / зворот |
+| the digital object | remanence | реманенс | реманенс |
 | public name | username | имя | ім’я |
 | passkey | passkey | ключ доступа | ключ доступу |
 | make one | make a postcard | собрать открытку | зібрати листівку |

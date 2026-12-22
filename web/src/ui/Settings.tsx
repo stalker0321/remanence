@@ -15,8 +15,8 @@ export interface SettingsProps {
   /** The session's permanent handle, or null when signed out. */
   readonly handle: string | null
   readonly signedIn: boolean
-  /** Already-translated current session state (from `phaseKey`). */
-  readonly sessionState: string
+  /** Already-translated session state; null when access simply works and there is nothing to report. */
+  readonly sessionState: string | null
   /** Beta QA: the free local postcard billing lab, when this build runs it. */
   readonly billingLab?: (PostcardBilling & PostcardBillingLabControls) | null
 }
@@ -43,8 +43,8 @@ export function Settings({ t, language, onSelectLanguage, handle, signedIn, sess
         {signedIn ? <dl className="settings-facts">
           <dt>{t('handleLabel')}</dt>
           <dd className="settings-handle">{handle !== null ? `@${handle}` : '—'}</dd>
-          <dt>{t('settingsSession')}</dt>
-          <dd>{sessionState}</dd>
+          {sessionState === null ? null : <><dt>{t('settingsSession')}</dt>
+          <dd>{sessionState}</dd></>}
         </dl> : <p>{t('settingsSignedOut')}</p>}
         <div className="actions">
           <a className="button" href={href('account')}>{t(signedIn ? 'account' : 'signInToMake')}</a>

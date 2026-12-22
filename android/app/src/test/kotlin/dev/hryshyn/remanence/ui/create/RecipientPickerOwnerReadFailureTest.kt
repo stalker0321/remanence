@@ -53,7 +53,7 @@ class RecipientPickerOwnerReadFailureTest {
         )
         vm.onHandleChange("mykola")
         fun lookup() {
-            if (recent) vm.lookupRecent(snapshot.userId.toRestString()) else vm.lookup()
+            if (recent) vm.lookupRecent(snapshot.handle.value, snapshot.userId.toRestString()) else vm.lookup()
         }
         lookup()
         assertEquals(RecipientLookupUiState.Failed("Unexpected error. Try again later."), vm.state.value)

@@ -1,5 +1,10 @@
 package dev.hryshyn.remanence.ui.hold
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -159,6 +164,7 @@ fun HoldInput(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     minLines: Int = 1,
+    placeholder: @Composable (() -> Unit)? = null,
 ) {
     // The label belongs above the flat field in the accepted form, and never
     // floats into an outline when its value changes or it gains focus.
@@ -169,7 +175,7 @@ fun HoldInput(
             }
         }
         OutlinedTextField(
-            value = value, onValueChange = onValueChange, modifier = modifier,
+            value = value, onValueChange = onValueChange, modifier = modifier, placeholder = placeholder,
             isError = isError, enabled = enabled, singleLine = singleLine,
             keyboardOptions = keyboardOptions, keyboardActions = keyboardActions,
             visualTransformation = visualTransformation, minLines = minLines,
@@ -291,4 +297,41 @@ fun HoldFormScaffold(
 fun HoldInformation(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier.fillMaxWidth().padding(vertical = 12.dp),
         style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted)
+}
+
+/** A person to send to: a soft card with a monogram, tappable across its whole width. */
+@Composable
+fun RecipientChip(
+    monogram: String,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        color = HoldColors.Field,
+        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
+    ) {
+        androidx.compose.foundation.layout.Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            androidx.compose.foundation.layout.Box(
+                Modifier.size(36.dp).background(HoldColors.Lilac, androidx.compose.foundation.shape.CircleShape),
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+            ) {
+                // Decorative: the label already names the person.
+                androidx.compose.material3.Text(monogram, color = HoldColors.Ink,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.clearAndSetSemantics {})
+            }
+            androidx.compose.material3.Text(label, color = HoldColors.Ink,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 12.dp).weight(1f))
+        }
+    }
 }

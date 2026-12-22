@@ -58,7 +58,7 @@ class CollagePresentationState(
     val letter: String? = null,
     /** Place, date and stamp on the white back (manifest field 11); null draws the neutral back. */
     val backStamp: dev.hryshyn.remanence.core.model.PostcardBackStamp? = null,
-    /** Sent to oneself: the back reads "to myself" in place of the sender. */
+    /** Sent to oneself: the back has no sender line. */
     val selfAddressed: Boolean = false,
     /** The voice note drawn in the song band (ADR-021). */
     val voice: dev.hryshyn.remanence.core.crypto.ManifestVoice? = null,

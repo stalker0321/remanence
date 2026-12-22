@@ -1,5 +1,5 @@
 <resources>
-    <string name="media_collage_description">postcard collage</string>
+    <string name="media_collage_description">your remanence</string>
     <string name="media_crop_photo">crop photo %1$d of %2$d</string>
     <string name="media_crop_position">crop at %1$d%% across, %2$d%% down, width %3$d%%, height %4$d%%</string>
     <string name="media_crop_left">move crop left</string>

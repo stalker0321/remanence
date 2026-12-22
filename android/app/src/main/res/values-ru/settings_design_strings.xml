@@ -1,5 +1,4 @@
 <resources>
-    <string name="settings_access_saved">доступ проверен</string>
     <string name="settings_access_needed">нужно настроить доступ</string>
     <string name="settings_privacy_detail">приватность и данные аккаунта</string>
     <string name="settings_design_title">настройки</string>

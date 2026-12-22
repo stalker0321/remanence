@@ -16,12 +16,12 @@
     <string name="create_photographs_count">від 3 до 4 фото · %1$d</string>
     <string name="create_change_photographs">змінити фото</string>
     <string name="create_review_title">усе готово</string>
-    <string name="create_review_body">прикріпіть і надішліть паперову листівку. одержувач сфотографує лицьовий бік і побачить те, що ви обрали</string>
+    <string name="create_review_body">прикріпіть і надішліть паперову листівку. одержувач сфотографує її й побачить те, що ви обрали</string>
     <string name="create_attach_capsule">прикріпити</string>
     <string name="create_back_to_expression">назад до варіанта</string>
     <string name="create_note_too_long">текст задовгий, спробуйте скоротити</string>
     <string name="create_published_title">готово</string>
-    <string name="create_published_body">залишилося надіслати паперову листівку. коли вона дійде, одержувач сфотографує лицьовий бік і побачить те, що ви зібрали</string>
+    <string name="create_published_body">реманенс надіслано. тепер надішліть паперову листівку: коли вона дійде, одержувач сфотографує її й побачить те, що ви зібрали</string>
     <string name="create_published_cancel">скасувати надсилання</string>
     <string name="create_front_for">для %1$s</string>
     <string name="create_cancelled_title">надсилання скасовано</string>

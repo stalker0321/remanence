@@ -24,14 +24,13 @@
     <string name="hold_track_change">change</string>
     <string name="hold_remove">remove song</string>
     <string name="hold_recognizing">looking for your postcard</string>
-    <string name="hold_ready_title">now the postcard</string>
     <string name="hold_preparing_title">getting it ready</string>
     <string name="hold_publishing_title">attaching to the postcard</string>
     <string name="hold_nomatch">couldn’t open this. keep the whole picture side in the frame, in good light and away from glare. it may also not have been sent yet</string>
     <string name="hold_back">back</string>
     <string name="hold_back_to_home">home</string>
     <string name="hold_close">close</string>
-    <string name="hold_collage_content_description">postcard collage</string>
+    <string name="hold_collage_content_description">your remanence</string>
     <string name="hold_retry">try again</string>
     <string name="hold_find">find</string>
     <string name="hold_note">a few words, if you like</string>

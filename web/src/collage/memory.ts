@@ -19,7 +19,7 @@ export interface HeldSheet {
   letter: string | null
   /** Place, date and stamp on the white back; null draws the plain back. */
   backStamp?: PostcardBackStamp | null
-  /** Sent to oneself: the back reads "to myself". */
+  /** Sent to oneself: the back has no sender line. */
   selfAddressed?: boolean
   /** The voice note's length and peaks (drawn in the band). */
   voice: ManifestVoice | null

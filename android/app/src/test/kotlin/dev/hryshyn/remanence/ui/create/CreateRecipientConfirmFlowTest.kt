@@ -301,6 +301,8 @@ class CreateRecipientConfirmFlowTest {
         assertEquals(listOf("vodkolyan"), calls)
         assertSame(selfSnapshot, vm.pendingRecipient.value)
         assertNull(vm.confirmedRecipient.value)
+        // The shortcut never passes through the text field.
+        assertEquals("friend", vm.pickerVm.handle.value)
         composeRule.onNodeWithTag("confirm_button").performClick()
         composeRule.waitUntil(timeoutMillis = 10_000) { vm.step.value == CreateViewModel.Step.CONTENT }
         assertSame(selfSnapshot, vm.confirmedRecipient.value)

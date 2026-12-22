@@ -80,7 +80,7 @@ export interface CreatorComposerProps {
   chooseLabel?: string
   /** Place, date and stamp on the white back; never part of the sealed front or its freeze. */
   backStamp?: PostcardBackStamp | null
-  /** A card to oneself: the back reads "to myself". */
+  /** A card to oneself: the back has no sender line. */
   selfAddressed?: boolean
   /** The sender tapped the stamp or set the place and date; null clears them. */
   onBackStampChange?: (stamp: PostcardBackStamp | null) => void
@@ -113,7 +113,6 @@ interface Copy {
   flip: string
   backPlace: string
   backFrom: string
-  backSelf: string
   stamp: (name: string, index: number, count: number) => string
   postmark: string
   placeDate: PlaceDateCopy
@@ -154,7 +153,6 @@ const copy: Record<CreatorLang, Copy> = {
     flip: 'turn over',
     backPlace: 'back: place & date',
     backFrom: 'from',
-    backSelf: 'to myself',
     stamp: (name, index, count) => `Stamp “${name}”, ${index} of ${count}. Tap to change`,
     postmark: 'Change place and date',
     placeDate: {
@@ -204,7 +202,6 @@ const copy: Record<CreatorLang, Copy> = {
     flip: 'перевернуть',
     backPlace: 'оборот: дата и место',
     backFrom: 'от',
-    backSelf: 'себе на память',
     stamp: (name, index, count) => `Марка «${name}», ${index} из ${count}. Нажмите, чтобы сменить`,
     postmark: 'Изменить место и дату',
     placeDate: {
@@ -254,7 +251,6 @@ const copy: Record<CreatorLang, Copy> = {
     flip: 'перевернути',
     backPlace: 'зворот: дата й місце',
     backFrom: 'від',
-    backSelf: 'собі на згадку',
     stamp: (name, index, count) => `Марка «${name}», ${index} з ${count}. Натисніть, щоб змінити`,
     postmark: 'Змінити місце й дату',
     placeDate: {
@@ -890,7 +886,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
         {paintedScene !== null ? (
           <div className="sheet-back" inert={!showBack}>
             <CardBack scene={paintedScene} letter={viewLetter} stamp={props.backStamp ?? null} lang={props.lang}
-              copy={{ title: t.letterTitle, from: t.backFrom, self: t.backSelf, stamp: t.stamp, postmark: t.postmark }}
+              copy={{ title: t.letterTitle, from: t.backFrom, stamp: t.stamp, postmark: t.postmark }}
               selfAddressed={props.selfAddressed ?? false}
               onStampTap={() => changeStamp({ ...(props.backStamp ?? EMPTY_BACK_STAMP), variant: nextVariant(props.backStamp) })}
               onPostmarkTap={() => setEditing(true)} />

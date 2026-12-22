@@ -27,7 +27,7 @@
     <string name="ordered_trial_last">последняя бесплатная отправка своей открытки</string>
     <string name="ordered_unlocked_line">полная версия открыта — свои открытки без ограничений</string>
     <string name="ordered_exhausted_title">бесплатные отправки своих открыток закончились</string>
-    <string name="ordered_exhausted_body">три свои открытки ушли бесплатно. в полной версии можно прикреплять капсулу к любой бумажной открытке без ограничений — всё, что вы собрали, никуда не денется.</string>
+    <string name="ordered_exhausted_body">три свои открытки ушли бесплатно. в полной версии можно прикреплять реманенс к любой бумажной открытке без ограничений — всё, что вы собрали, никуда не денется.</string>
     <string name="ordered_unlock">открыть полную версию</string>
     <string name="ordered_unlock_lab">тестовый режим: откроется сразу, без оплаты</string>
     <string name="ordered_exhausted_to_order">заказную открытку можно отправить и без подписки</string>
@@ -53,16 +53,16 @@
     <string name="ordered_choose">выбрать эту обложку</string>
     <string name="ordered_pick_variant">выберите вариант</string>
     <string name="ordered_ready_hint">выберите готовую обложку</string>
-    <string name="ordered_own_collage">ваш коллаж</string>
+    <string name="ordered_own_collage">ваш реманенс</string>
     <string name="ordered_preview_kicker">заказная открытка для %1$s</string>
     <string name="ordered_preview_kicker_plain">заказная открытка</string>
     <string name="ordered_preview_title">так она придёт</string>
-    <string name="ordered_preview_front">лицо</string>
+    <string name="ordered_preview_front">обложка</string>
     <string name="ordered_preview_back">оборот</string>
     <string name="ordered_flip_hint">коснитесь открытки, чтобы перевернуть</string>
     <string name="ordered_preview_2k">для печати перерисуем в 2K</string>
-    <string name="ordered_preview_inside">кадры, письмо и песня внутри не печатаются — они откроются, когда получатель отсканирует лицо</string>
-    <string name="ordered_back_message">отсканируй лицо в remanence — там то, что не поместилось на бумаге</string>
+    <string name="ordered_preview_inside">кадры, письмо и песня внутри не печатаются — они откроются, когда получатель отсканирует открытку</string>
+    <string name="ordered_back_message">отсканируйте открытку в remanence, чтобы открыть послание</string>
     <string name="ordered_back_to_options">к вариантам</string>
     <string name="ordered_postmark_empty">место и дата не заданы</string>
     <string name="ordered_next_address">дальше · адрес</string>
@@ -92,12 +92,12 @@
     <string name="ordered_rendering_title">готовим открытку</string>
     <string name="ordered_rendering_lede">несколько секунд</string>
     <string name="ordered_rendering_step_redraw">перерисовываем обложку в 2K</string>
-    <string name="ordered_rendering_step_check">проверяем, что телефон узнает лицо</string>
+    <string name="ordered_rendering_step_check">проверяем, что телефон узнает обложку</string>
     <string name="ordered_rendering_step_print">передаём в печать</string>
     <string name="ordered_texture_failed">рисунок слишком пустой для печати. выберите другой.</string>
     <string name="ordered_done_kicker">готово</string>
     <string name="ordered_done_title">открытка поедет почтой</string>
-    <string name="ordered_done_body">капсула закрыта, пока бумага не придёт. получатель отсканирует лицевую сторону — и всё откроется.</string>
+    <string name="ordered_done_body">реманенс закрыт, пока не придёт открытка. получатель отсканирует её — и всё откроется.</string>
     <string name="ordered_done_spent">со счёта списано: 1 · на счету %1$d</string>
     <string name="ordered_done_trial_untouched">бесплатные отправки своих открыток не тронуты: осталось %1$d из %2$d</string>
     <string name="ordered_done_trial_separate">лимит своих открыток здесь ни при чём — заказные идут отдельно</string>
@@ -116,4 +116,17 @@
     <plurals name="ordered_counter_balance"><item quantity="one">на счету: %1$d открытка</item><item quantity="few">на счету: %1$d открытки</item><item quantity="many">на счету: %1$d открыток</item><item quantity="other">на счету: %1$d открытки</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">на счету есть %1$d открытка — спишем её при отправке</item><item quantity="few">на счету есть %1$d открытки — спишем одну при отправке</item><item quantity="many">на счету есть %1$d открыток — спишем одну при отправке</item><item quantity="other">на счету есть %1$d открытки — спишем одну при отправке</item></plurals>
     <plurals name="ordered_sent_trial_left"><item quantity="one">осталась %1$d бесплатная отправка своей открытки</item><item quantity="few">осталось %1$d бесплатные отправки своих открыток</item><item quantity="many">осталось %1$d бесплатных отправок своих открыток</item><item quantity="other">осталось %1$d бесплатной отправки своих открыток</item></plurals>
+    <string name="ordered_trial_info_cd">как работают бесплатные отправки</string>
+    <string name="ordered_trial_info_title">бесплатные отправки</string>
+    <string name="ordered_trial_info_free">первые три отправки со своими открытками бесплатны. каждая отправленная открытка расходует одну</string>
+    <string name="ordered_trial_info_full">полная версия открывает отправку со своими открытками без ограничений. цену объявим позже</string>
+    <string name="ordered_trial_info_beta">в бете ничего не списывается: полная версия открывается бесплатно</string>
+    <string name="ordered_trial_info_ordered">заказные печатные открытки — отдельно. каждая оплачивается сама и не расходует бесплатные отправки</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>тихая гавань на рассвете и белые лодки</item>
+        <item>окно кухни, чай и первый снег</item>
+        <item>горы в утреннем тумане и красная палатка</item>
+        <item>лимонное дерево у старой синей двери</item>
+        <item>два велосипеда у моря на закате</item>
+    </string-array>
 </resources>

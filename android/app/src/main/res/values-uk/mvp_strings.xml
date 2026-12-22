@@ -1,7 +1,6 @@
 <resources>
     <string name="mvp_settings">налаштування</string>
     <string name="mvp_handle_permanent">нік не можна змінити</string>
-    <string name="mvp_recovery_ready">доступ збережено й перевірено</string>
     <string name="mvp_recovery_not_ready">доступ ще не перевірено</string>
     <string name="mvp_privacy_summary">фото й слова шифруються на телефоні, перш ніж його залишити</string>
     <string name="mvp_google_continue">Продовжити з Google</string>

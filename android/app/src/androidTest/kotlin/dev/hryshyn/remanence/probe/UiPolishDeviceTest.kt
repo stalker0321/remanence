@@ -64,9 +64,7 @@ class UiPolishDeviceTest {
         rule.onNodeWithTag("language_option_russian").assertIsDisplayed().performClick()
         assertEquals(AppLocale.RUSSIAN, locale)
         rule.onNodeWithTag("language_select_group").assertDoesNotExist()
-        rule.onNodeWithTag("settings_access_row").performScrollTo().performClick()
-        rule.onNodeWithTag("settings_recovery_status").assertIsDisplayed()
-        capture("settings-access-detail")
+        rule.onNodeWithTag("settings_access_row").assertDoesNotExist()
     }
 
     @Test fun processingFrameHasNoJpegInBothCreateAndReceiveTreatment() {

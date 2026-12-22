@@ -99,8 +99,7 @@ class SendAccessSettingsTest {
             .assertHeightIsAtLeast(48.dp).performTouchInput { click() }
         assertEquals(1, refresh)
         snapshot(name)
-        compose.onNodeWithTag("settings_access_row").performScrollTo().performClick()
-        compose.onNodeWithTag("settings_recovery_status").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("settings_access_row").assertDoesNotExist()
         compose.onNodeWithTag("settings_logout").performScrollTo().assertIsDisplayed()
     }
     @Test fun englishNarrowLarge18() = languageLayout("access-en-320-18", 1.8f)

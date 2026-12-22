@@ -24,14 +24,13 @@
     <string name="hold_track_change">змінити</string>
     <string name="hold_remove">прибрати пісню</string>
     <string name="hold_recognizing">шукаємо вашу листівку</string>
-    <string name="hold_ready_title">тепер листівка</string>
     <string name="hold_preparing_title">готуємо</string>
     <string name="hold_publishing_title">прикріплюємо до листівки</string>
     <string name="hold_nomatch">не вдалося відкрити. тримайте лицьовий бік повністю в кадрі, при гарному світлі й без відблисків. можливо, її ще не надіслали</string>
     <string name="hold_back">назад</string>
     <string name="hold_back_to_home">на головну</string>
     <string name="hold_close">закрити</string>
-    <string name="hold_collage_content_description">колаж листівки</string>
+    <string name="hold_collage_content_description">ваш реманенс</string>
     <string name="hold_retry">спробувати знову</string>
     <string name="hold_find">знайти</string>
     <string name="hold_note">кілька слів, якщо хочете</string>

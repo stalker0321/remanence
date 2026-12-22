@@ -280,7 +280,7 @@ export function App({
           onSelectLanguage={chooseLanguage}
           handle={view.handle}
           signedIn={view.phase !== 'signed-out'}
-          sessionState={t(phaseKey(view.phase))}
+          sessionState={view.phase === 'keys-unlocked' ? null : t(phaseKey(view.phase))}
           billingLab={billing !== null && hasLabControls(billing) ? billing : null}
           sendAccess={view.accountId !== null && view.phase !== 'signed-out'
             ? <SendAccessSection key={`${view.accountId}:${view.generation}`} store={store} transport={transport} t={t} /> : null}
@@ -1617,7 +1617,7 @@ export function Create({
           onClick={() => showCreateStep(step)}><span aria-hidden="true">{index + 1}</span>{t(step === 'content' ? 'createContent' : step === 'composition' ? 'createComposition' : 'stepPostcard')}</button>)}
       </div></nav>}
       <div className="create-context">
-      <header className="page-heading"><h1 ref={recipientHeading} tabIndex={-1}>{t(confirmed ? createStep === 'composition' ? 'createCompositionTitle' : createStep === 'postcard' ? 'createPostcardTitle' : 'createDetailsTitle' : pending ? 'recipientConfirmTitle' : 'recipientTitle')}</h1>
+      <header className="page-heading"><h1 ref={recipientHeading} tabIndex={-1}>{t(confirmed && createStep === 'postcard' && sendOutcome?.kind === 'sent' ? 'sendDoneTitle' : confirmed ? createStep === 'composition' ? 'createCompositionTitle' : createStep === 'postcard' ? 'createPostcardTitle' : 'createDetailsTitle' : pending ? 'recipientConfirmTitle' : 'recipientTitle')}</h1>
       {!confirmed || createStep === 'content' ? <p className="page-lead">{t(confirmed ? 'createDraftHint' : pending ? 'recipientOnly' : 'recipientBody')}</p> : null}</header>
       {confirmed ? <div className="draft-recipient"><RecipientLine t={t} snapshot={confirmed} held={false} /><button type="button" disabled={busy || sendPhase === 'working'} onClick={changeRecipient}>{t('recipientChange')}</button></div> : null}
       </div>
@@ -1652,7 +1652,7 @@ export function Create({
       ) : null}
       {busy && !confirmed ? <p className="notice" role="status">{t('accountWorking')}</p> : null}
       {!confirmed && !pending ? <RecentRecipients key={`${view.accountId}:${view.generation}`} store={store} transport={transport} t={t} disabled={busy}
-        onSelect={(row) => { editRecipient(row.handle); void lookup('named', row.handle, row.user_id) }} /> : null}
+        onSelect={(row) => { recipient.cancelPending(); void lookup('named', row.handle, row.user_id) }} /> : null}
       {pending && !confirmed ? (
         <div className="recipient-confirm">
         <RecipientLine t={t} snapshot={pending} held={false} />
@@ -1955,6 +1955,7 @@ export function Create({
                     </>
                   ) : sendOutcome?.kind === 'sent' ? (
                     <>
+                      <p className="field-hint">{t('sendMailPaper')}</p>
                       {entitlements !== null && !entitlements.fullVersion ? <SentTrialFooter remaining={entitlements.ownCardTrialRemaining} t={t} language={view.language} /> : null}
                       <button type="button" className="primary" data-testid="send_done" onClick={finishSend}>{t('sendDone')}</button>
                     </>
@@ -1970,7 +1971,7 @@ export function Create({
               onUnlock={() => { void billing.unlockFullVersion() }} onToOrder={() => showAttachMode('order')} /> : <>
           <section className="front-section">
             <h2>{t('createFrontTitle')}</h2><p>{t('createFrontHint')}</p>
-            {entitlements !== null ? <OwnTrialLine entitlements={entitlements} t={t} /> : null}
+            {entitlements !== null ? <OwnTrialLine entitlements={entitlements} lab={billing?.isLab === true} t={t} /> : null}
             <div ref={host} />
             {pictured && fpState === 'idle' && sendPhase === 'idle' ? <p role="status">{t('frontHeld')}</p> : null}
             {pictured && fpState === 'working' && sendPhase === 'idle' ? <p role="status">{t('frontWorking')}</p> : null}
@@ -2009,7 +2010,8 @@ export function Create({
                     </>
                   ) : sendOutcome?.kind === 'sent' ? (
                     <>
-                      {entitlements !== null && !entitlements.fullVersion ? <SentTrialFooter remaining={entitlements.ownCardTrialRemaining} t={t} language={view.language} /> : null}
+                      <p className="field-hint">{t('sendMailPaper')}</p>
+                      {entitlements !== null && !entitlements.fullVersion ? <SentTrialFooter remaining={entitlements.ownCardTrialRemaining} lab={billing?.isLab === true} t={t} language={view.language} /> : null}
                       <button type="button" className="primary" data-testid="send_done" onClick={finishSend}>{t('sendDone')}</button>
                     </>
                   ) : null}

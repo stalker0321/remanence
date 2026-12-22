@@ -1,5 +1,5 @@
 <resources>
-    <string name="media_collage_description">колаж листівки</string>
+    <string name="media_collage_description">ваш реманенс</string>
     <string name="media_crop_photo">кадрувати фото %1$d з %2$d</string>
     <string name="media_crop_position">рамка: %1$d%% зліва, %2$d%% згори, ширина %3$d%%, висота %4$d%%</string>
     <string name="media_crop_left">посунути рамку ліворуч</string>

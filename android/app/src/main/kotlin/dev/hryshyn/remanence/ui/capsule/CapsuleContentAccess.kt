@@ -49,7 +49,7 @@ interface CapsuleContentReader {
     /** Place, date and stamp on the white back (manifest field 11), or null. */
     suspend fun backStamp(capsuleId: String): dev.hryshyn.remanence.core.model.PostcardBackStamp? = null
 
-    /** True when the sender sent this card to themselves: its back reads "to myself", not "from @me". */
+    /** True when the sender sent this card to themselves: its back has no sender line. */
     suspend fun selfAddressed(capsuleId: String): Boolean = false
 
     /** The voice note in the song band (manifest field 9), or null. */

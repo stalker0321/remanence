@@ -1,5 +1,6 @@
 package dev.hryshyn.remanence.ui.create.ordered
 
+import android.animation.ValueAnimator
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
@@ -8,7 +9,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,12 +50,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -270,7 +274,7 @@ fun CoverPickerSheet(state: OrderedPostcardState, scope: CoroutineScope) {
 
 @Composable
 internal fun CoverPickerContent(state: OrderedPostcardState, scope: CoroutineScope) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
+    Column(Modifier.fillMaxWidth().fillMaxHeight(SHEET_HEIGHT).padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.ordered_sheet_title), style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink, modifier = Modifier.weight(1f))
             val close = stringResource(R.string.ordered_sheet_close)
@@ -290,7 +294,7 @@ internal fun CoverPickerContent(state: OrderedPostcardState, scope: CoroutineSco
             }
         }
         Spacer(Modifier.height(14.dp))
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             if (!state.readyTab) {
                 if (state.generating) {
                     Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(strokeWidth = 2.dp) }
@@ -299,18 +303,9 @@ internal fun CoverPickerContent(state: OrderedPostcardState, scope: CoroutineSco
                     CoverGrid(state.variants, state.picked, null) { state.picked = it }
                     Spacer(Modifier.height(6.dp))
                 }
-                HoldInput(state.prompt, { state.prompt = it.take(200) }, Modifier.fillMaxWidth().testTag("ordered_prompt"),
-                    label = { Text(stringResource(R.string.ordered_prompt_label)) }, minLines = 2)
+                PromptField(state)
                 Spacer(Modifier.height(10.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CoverArtStyle.entries.forEach { s ->
-                        val on = state.style == s
-                        Text(stringResource(styleLabel(s)), color = if (on) HoldColors.OnAccent else HoldColors.Ink,
-                            modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) HoldColors.Accent else HoldColors.Field)
-                                .selectable(on, role = Role.RadioButton) { state.style = s }.padding(horizontal = 14.dp, vertical = 9.dp)
-                                .testTag("ordered_style_${s.name}"))
-                    }
-                }
+                StyleGrid(state.style) { state.style = it }
             } else {
                 Text(stringResource(R.string.ordered_ready_hint), color = HoldColors.Muted, style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(10.dp))
@@ -329,6 +324,66 @@ internal fun CoverPickerContent(state: OrderedPostcardState, scope: CoroutineSco
             }
             if (!state.readyTab) HoldTextButton({ state.launchGenerate(scope) }, Modifier.fillMaxWidth().testTag("ordered_regenerate"),
                 enabled = state.prompt.isNotBlank() && !state.generating) { Text(stringResource(R.string.ordered_regenerate)) }
+        }
+    }
+}
+
+/** The open sheet's share of the screen: tall enough for the drafts, the prompt and every style at once. */
+private const val SHEET_HEIGHT = 0.9f
+
+/** The prompt, with example ideas typed out while it is empty and untouched. */
+@Composable
+private fun PromptField(state: OrderedPostcardState) {
+    var focused by remember { mutableStateOf(false) }
+    val hint = typewriterHint(stringArrayResource(R.array.ordered_prompt_ideas).toList(), active = state.prompt.isEmpty() && !focused)
+    HoldInput(state.prompt, { state.prompt = it.take(200) },
+        Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.testTag("ordered_prompt"),
+        label = { Text(stringResource(R.string.ordered_prompt_label)) }, minLines = 2,
+        placeholder = if (hint.isEmpty()) null else ({ Text(hint, color = HoldColors.Muted, modifier = Modifier.testTag("ordered_prompt_hint")) }))
+}
+
+/** Each phrase is typed, held and erased in turn; with animations off the first one simply stays. */
+@Composable
+private fun typewriterHint(phrases: List<String>, active: Boolean): String {
+    val animate = remember { ValueAnimator.areAnimatorsEnabled() }
+    var shown by remember { mutableStateOf("") }
+    LaunchedEffect(active, animate, phrases) {
+        shown = ""
+        if (!active || !animate) return@LaunchedEffect
+        var index = 0
+        while (true) {
+            val phrase = phrases[index % phrases.size]
+            for (end in 1..phrase.length) { delay(55); shown = phrase.take(end) }
+            delay(2000)
+            for (end in phrase.length - 1 downTo 0) { delay(25); shown = phrase.take(end) }
+            delay(300)
+            index++
+        }
+    }
+    return when {
+        !active -> ""
+        animate -> shown
+        else -> phrases.first()
+    }
+}
+
+/** Every style in view at once, two to a row. */
+@Composable
+private fun StyleGrid(selected: CoverArtStyle, onSelect: (CoverArtStyle) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        CoverArtStyle.entries.chunked(2).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { s ->
+                    val on = selected == s
+                    Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
+                        .background(if (on) HoldColors.Accent else HoldColors.Field)
+                        .selectable(on, role = Role.RadioButton) { onSelect(s) }.padding(horizontal = 10.dp, vertical = 9.dp)
+                        .testTag("ordered_style_${s.name}"), contentAlignment = Alignment.Center) {
+                        Text(stringResource(styleLabel(s)), color = if (on) HoldColors.OnAccent else HoldColors.Ink, textAlign = TextAlign.Center)
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
         }
     }
 }

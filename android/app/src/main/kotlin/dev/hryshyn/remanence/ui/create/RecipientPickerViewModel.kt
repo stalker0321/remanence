@@ -74,6 +74,14 @@ class RecipientPickerViewModel(
     private val _state = MutableStateFlow<RecipientLookupUiState>(RecipientLookupUiState.Idle)
     val state: StateFlow<RecipientLookupUiState> = _state.asStateFlow()
 
+    /**
+     * The handle of a tapped suggestion (yourself, a recent friend) being looked
+     * up. It stays out of the text field, so the field does not flash; only a
+     * failed lookup puts it there, to be checked and searched again.
+     */
+    private val _suggestion = MutableStateFlow<String?>(null)
+    val suggestion: StateFlow<String?> = _suggestion.asStateFlow()
+
     /** True when the typed text is a well-formed handle and can be looked up. */
     val canLookup: Boolean
         get() = _state.value !is RecipientLookupUiState.LookingUp &&
@@ -84,6 +92,7 @@ class RecipientPickerViewModel(
         generation++
         lookupJob?.cancel()
         lookupJob = null
+        _suggestion.value = null
         _handle.value = value
         _state.value = RecipientLookupUiState.Idle
     }
@@ -93,30 +102,44 @@ class RecipientPickerViewModel(
         generation++
         lookupJob?.cancel()
         lookupJob = null
+        _suggestion.value = null
         _handle.value = ""
         _state.value = RecipientLookupUiState.Idle
     }
 
-    fun lookup() = startLookup(expectedRecipient = null)
+    fun lookup() {
+        if (!canLookup) return
+        _suggestion.value = null
+        startLookup(_handle.value, expectedRecipient = null)
+    }
+
+    /** A tapped suggestion: the same fresh directory lookup, leaving the typed text alone. */
+    fun lookupSuggested(rawHandle: String) = startSuggested(rawHandle, expectedRecipient = null)
 
     /** A recent is an identity suggestion, never a cached directory/key result. */
-    fun lookupRecent(expectedUserId: String) {
-        if (!canLookup) return
+    fun lookupRecent(rawHandle: String, expectedUserId: String) {
         val expected = runCatching { UserId.parseRest(expectedUserId) }.getOrNull()
         if (expected == null) {
+            onHandleChange(rawHandle)
             _state.value = recentIdentityFailure()
             return
         }
-        startLookup(expected)
+        startSuggested(rawHandle, expected)
+    }
+
+    private fun startSuggested(rawHandle: String, expectedRecipient: UserId?) {
+        // A later tap replaces the lookup in flight.
+        if (runCatching { NormalizedHandle.parse(rawHandle) }.isFailure) return
+        _suggestion.value = rawHandle
+        startLookup(rawHandle, expectedRecipient)
     }
 
     private fun recentIdentityFailure() = RecipientLookupUiState.Failed(
         "Recent recipient identity could not be verified.", RecipientLookupUiState.Failure.RECENT_IDENTITY,
     )
 
-    private fun startLookup(expectedRecipient: UserId?) {
-        if (!canLookup) return
-        val rawHandle = _handle.value
+    private fun startLookup(rawHandle: String, expectedRecipient: UserId?) {
+        val typedHandle = _handle.value
         val lookupGeneration = ++generation
         val boundaryEpoch = sessionBoundaryEpoch()
         lookupJob?.cancel()
@@ -124,8 +147,15 @@ class RecipientPickerViewModel(
         // before launching so a second tap cannot cancel/restart recovery.
         _state.value = RecipientLookupUiState.LookingUp
         lookupJob = scope.launch {
+            fun finish(result: RecipientLookupUiState) {
+                if (_suggestion.value != null && result !is RecipientLookupUiState.Resolved) {
+                    _suggestion.value = null
+                    _handle.value = rawHandle
+                }
+                _state.value = result
+            }
             fun isCurrent(): Boolean {
-                if (generation != lookupGeneration || _handle.value != rawHandle) return false
+                if (generation != lookupGeneration || _handle.value != typedHandle) return false
                 if (sessionBoundaryEpoch() != boundaryEpoch) {
                     _state.value = RecipientLookupUiState.Idle
                     return false
@@ -145,18 +175,18 @@ class RecipientPickerViewModel(
                 if (!isCurrent()) return@launch
                 val fresh = accessTokenProvider()
                 if (recovery != SessionRecovery.RECOVERED || fresh == null) {
-                    _state.value = if (recovery == SessionRecovery.NETWORK_FAILED) {
+                    finish(if (recovery == SessionRecovery.NETWORK_FAILED) {
                         RecipientLookupUiState.Failed("Network unreachable. Try again later.", RecipientLookupUiState.Failure.NETWORK)
                     } else {
                         RecipientLookupUiState.Failed("Sign in first.", RecipientLookupUiState.Failure.SIGN_IN)
-                    }
+                    })
                     return@launch
                 }
             }
             try {
                 val expectedOwner = sessionOwnerProvider() ?: run {
                     if (isCurrent()) {
-                        _state.value = RecipientLookupUiState.Failed("Sign in first.", RecipientLookupUiState.Failure.SIGN_IN)
+                        finish(RecipientLookupUiState.Failed("Sign in first.", RecipientLookupUiState.Failure.SIGN_IN))
                     }
                     return@launch
                 }
@@ -171,13 +201,13 @@ class RecipientPickerViewModel(
                 if (!isCurrent()) return@launch
                 val currentOwner = sessionOwnerProvider()
                 if (isCurrent()) {
-                    _state.value = when {
+                    finish(when {
                         currentOwner != expectedOwner ->
                             RecipientLookupUiState.Failed("Sign in first.", RecipientLookupUiState.Failure.SIGN_IN)
                         expectedRecipient != null && result is RecipientLookupUiState.Resolved &&
                             result.snapshot.userId != expectedRecipient -> recentIdentityFailure()
                         else -> result
-                    }
+                    })
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -186,7 +216,7 @@ class RecipientPickerViewModel(
                 // directory IO. Never expose storage details or bind a result
                 // whose owner could not be freshly checked; allow a retry.
                 if (isCurrent()) {
-                    _state.value = RecipientLookupUiState.Failed("Unexpected error. Try again later.")
+                    finish(RecipientLookupUiState.Failed("Unexpected error. Try again later."))
                 }
             }
         }

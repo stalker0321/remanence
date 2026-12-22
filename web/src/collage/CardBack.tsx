@@ -220,8 +220,6 @@ export function useSwipeFlip(onSwipe: () => void) {
 export interface BackCopy {
   title: string
   from: string
-  /** In the sender's place on a card to oneself. */
-  self: string
   stamp: (name: string, index: number, count: number) => string
   /** The postmark as a button, in the creator only. */
   postmark?: string
@@ -243,7 +241,7 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   onStampTap?: () => void
   /** Creator only: a tap on the postmark opens the place and date. */
   onPostmarkTap?: () => void
-  /** Sent to oneself: "to myself" in the sender's place, never "from @me". */
+  /** Sent to oneself: no sender line at all, as on a collector's postcard. */
   selfAddressed?: boolean
 }) {
   const art = useStampArt(stamp?.cityId != null)
@@ -289,16 +287,13 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
             fontFamily: 'StudySerif, serif',
             fontStyle: 'italic',
           }}>{letter}</div>
-          {selfAddressed ? <p className="card-back-sender"><span>{copy.self}</span></p>
-            : handle !== null ? (
+          {!selfAddressed && handle !== null ? (
               <p className="card-back-sender"><small style={{ color: palette.accent }}>{copy.from}</small> <span>{handle}</span></p>
             ) : null}
         </>
       ) : (
         <div className="card-back-form">
-          {selfAddressed ? (
-            <p className="card-back-field" style={{ ['--rule' as string]: rule }}><small /> <span>{copy.self}</span></p>
-          ) : handle !== null ? (
+          {!selfAddressed && handle !== null ? (
             <p className="card-back-field" style={{ ['--rule' as string]: rule }}><small style={{ color: palette.accent }}>{copy.from}</small> <span>{handle}</span></p>
           ) : null}
           {where !== null ? <p className="card-back-field card-back-where" style={{ ['--rule' as string]: rule }}><span>{where}</span></p> : null}

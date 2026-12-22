@@ -27,7 +27,7 @@
     <string name="ordered_trial_last">останнє безкоштовне надсилання своєї листівки</string>
     <string name="ordered_unlocked_line">повну версію відкрито — свої листівки без обмежень</string>
     <string name="ordered_exhausted_title">безкоштовні надсилання своїх листівок закінчилися</string>
-    <string name="ordered_exhausted_body">три свої листівки пішли безкоштовно. у повній версії можна прикріплювати капсулу до будь-якої паперової листівки без обмежень — усе, що ви зібрали, нікуди не зникне.</string>
+    <string name="ordered_exhausted_body">три свої листівки пішли безкоштовно. у повній версії можна прикріплювати реманенс до будь-якої паперової листівки без обмежень — усе, що ви зібрали, нікуди не зникне.</string>
     <string name="ordered_unlock">відкрити повну версію</string>
     <string name="ordered_unlock_lab">тестовий режим: відкриється одразу, без оплати</string>
     <string name="ordered_exhausted_to_order">замовну листівку можна надіслати й без підписки</string>
@@ -53,16 +53,16 @@
     <string name="ordered_choose">обрати цю обкладинку</string>
     <string name="ordered_pick_variant">оберіть варіант</string>
     <string name="ordered_ready_hint">оберіть готову обкладинку</string>
-    <string name="ordered_own_collage">ваш колаж</string>
+    <string name="ordered_own_collage">ваш реманенс</string>
     <string name="ordered_preview_kicker">замовна листівка для %1$s</string>
     <string name="ordered_preview_kicker_plain">замовна листівка</string>
     <string name="ordered_preview_title">так вона прийде</string>
-    <string name="ordered_preview_front">лице</string>
+    <string name="ordered_preview_front">обкладинка</string>
     <string name="ordered_preview_back">зворот</string>
     <string name="ordered_flip_hint">торкніться листівки, щоб перевернути</string>
     <string name="ordered_preview_2k">для друку перемалюємо у 2K</string>
-    <string name="ordered_preview_inside">кадри, лист і пісня всередині не друкуються — вони відкриються, коли отримувач відсканує лице</string>
-    <string name="ordered_back_message">відскануй лице в remanence — там те, що не вмістилося на папері</string>
+    <string name="ordered_preview_inside">кадри, лист і пісня всередині не друкуються — вони відкриються, коли отримувач відсканує листівку</string>
+    <string name="ordered_back_message">відскануйте листівку в remanence, щоб відкрити послання</string>
     <string name="ordered_back_to_options">до варіантів</string>
     <string name="ordered_postmark_empty">місце й дату не задано</string>
     <string name="ordered_next_address">далі · адреса</string>
@@ -92,12 +92,12 @@
     <string name="ordered_rendering_title">готуємо листівку</string>
     <string name="ordered_rendering_lede">кілька секунд</string>
     <string name="ordered_rendering_step_redraw">перемальовуємо обкладинку у 2K</string>
-    <string name="ordered_rendering_step_check">перевіряємо, що телефон упізнає лице</string>
+    <string name="ordered_rendering_step_check">перевіряємо, що телефон упізнає обкладинку</string>
     <string name="ordered_rendering_step_print">передаємо в друк</string>
     <string name="ordered_texture_failed">малюнок занадто порожній для друку. оберіть інший.</string>
     <string name="ordered_done_kicker">готово</string>
     <string name="ordered_done_title">листівка поїде поштою</string>
-    <string name="ordered_done_body">капсула закрита, доки папір не прийде. отримувач відсканує лицьовий бік — і все відкриється.</string>
+    <string name="ordered_done_body">реманенс закритий, доки не прийде листівка. отримувач відсканує її — і все відкриється.</string>
     <string name="ordered_done_spent">з рахунку списано: 1 · на рахунку %1$d</string>
     <string name="ordered_done_trial_untouched">безкоштовні надсилання своїх листівок не зачеплено: залишилось %1$d з %2$d</string>
     <string name="ordered_done_trial_separate">ліміт своїх листівок тут ні до чого — замовні йдуть окремо</string>
@@ -116,4 +116,17 @@
     <plurals name="ordered_counter_balance"><item quantity="one">на рахунку: %1$d листівка</item><item quantity="few">на рахунку: %1$d листівки</item><item quantity="many">на рахунку: %1$d листівок</item><item quantity="other">на рахунку: %1$d листівки</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">на рахунку є %1$d листівка — спишемо її під час надсилання</item><item quantity="few">на рахунку є %1$d листівки — спишемо одну під час надсилання</item><item quantity="many">на рахунку є %1$d листівок — спишемо одну під час надсилання</item><item quantity="other">на рахунку є %1$d листівки — спишемо одну під час надсилання</item></plurals>
     <plurals name="ordered_sent_trial_left"><item quantity="one">залишилось %1$d безкоштовне надсилання своєї листівки</item><item quantity="few">залишилось %1$d безкоштовні надсилання своїх листівок</item><item quantity="many">залишилось %1$d безкоштовних надсилань своїх листівок</item><item quantity="other">залишилось %1$d безкоштовного надсилання своїх листівок</item></plurals>
+    <string name="ordered_trial_info_cd">як працюють безкоштовні надсилання</string>
+    <string name="ordered_trial_info_title">безкоштовні надсилання</string>
+    <string name="ordered_trial_info_free">перші три надсилання зі своїми листівками безкоштовні. кожна надіслана листівка витрачає одне</string>
+    <string name="ordered_trial_info_full">повна версія відкриває надсилання зі своїми листівками без обмежень. ціну оголосимо пізніше</string>
+    <string name="ordered_trial_info_beta">у беті нічого не списується: повна версія відкривається безкоштовно</string>
+    <string name="ordered_trial_info_ordered">замовні друковані листівки — окремо. кожна оплачується сама й не витрачає безкоштовні надсилання</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>тиха гавань на світанку й білі човни</item>
+        <item>вікно кухні, чай і перший сніг</item>
+        <item>гори в ранковому тумані й червоний намет</item>
+        <item>лимонне дерево біля старих синіх дверей</item>
+        <item>два велосипеди біля моря на заході сонця</item>
+    </string-array>
 </resources>

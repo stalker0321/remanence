@@ -24,14 +24,13 @@
     <string name="hold_track_change">изменить</string>
     <string name="hold_remove">убрать песню</string>
     <string name="hold_recognizing">ищем вашу открытку</string>
-    <string name="hold_ready_title">теперь открытка</string>
     <string name="hold_preparing_title">готовим</string>
     <string name="hold_publishing_title">прикрепляем к открытке</string>
     <string name="hold_nomatch">не получилось открыть. держите лицевую сторону целиком в кадре, при хорошем свете и без бликов. возможно, её ещё не отправили</string>
     <string name="hold_back">назад</string>
     <string name="hold_back_to_home">на главную</string>
     <string name="hold_close">закрыть</string>
-    <string name="hold_collage_content_description">коллаж открытки</string>
+    <string name="hold_collage_content_description">ваш реманенс</string>
     <string name="hold_retry">попробовать снова</string>
     <string name="hold_find">найти</string>
     <string name="hold_note">пара слов, если хотите</string>

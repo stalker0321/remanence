@@ -23,7 +23,8 @@ button.order-pick { width:100%; }
 .cover-sheet { display:grid; gap:1rem; align-content:start; }
 /* Steady sheet: the covers scroll inside their row so the action buttons below stay reachable. */
 .sheet-panel.is-steady .cover-sheet { min-height:0; overflow-y:auto; padding:.2rem; margin:-.2rem; }
-.cover-sheet .cover-tabs { margin:0; justify-self:start; }
+.sheet-layer[data-testid="ordered_sheet"] .sheet-panel { height:90dvh; max-height:90dvh; }
+.cover-sheet .cover-tabs { display:grid; grid-template-columns:1fr 1fr; justify-self:stretch; margin:0; }
 .cover-describe,.cover-ready { display:grid; gap:.9rem; }
 .cover-ready .field-hint { margin:0 !important; }
 .cover-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
@@ -40,8 +41,8 @@ button.cover-option.is-picked { border-color:var(--lilac-deep); }
 @media (prefers-reduced-motion:reduce) { .cover-spinner { animation-duration:2.4s; } }
 .cover-prompt { display:grid; gap:.35rem; font-size:.88rem; color:var(--muted); }
 .cover-prompt textarea { width:100%; resize:vertical; min-height:4.2rem; padding:.6rem .75rem; border:1px solid var(--line); border-radius:.7rem; background:#fff; color:var(--ink); }
-.cover-styles { display:flex; flex-wrap:wrap; gap:.4rem; }
-.cover-styles button { min-height:2.4rem; padding:.3rem .85rem; border-radius:999px; font-size:.82rem; }
+.cover-styles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; }
+.cover-styles button { min-height:var(--touch); padding:.3rem .6rem; border-radius:.75rem; font-size:.82rem; }
 .cover-styles button[aria-checked="true"] { background:var(--lilac); border-color:var(--lilac-edge); }
 .cover-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
 

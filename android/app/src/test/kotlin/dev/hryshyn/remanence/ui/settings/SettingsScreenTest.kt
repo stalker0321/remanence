@@ -88,8 +88,6 @@ class SettingsScreenTest {
         compose.onNodeWithTag("language_option_ukrainian")
             .assertIsDisplayed().assertIsSelected().assertHeightIsAtLeast(48.dp)
         compose.onNodeWithTag("language_dialog_close").performClick()
-        compose.onNodeWithTag("settings_access_row").performScrollTo().performClick()
-        compose.onNodeWithTag("settings_recovery_status").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("settings_logout").performScrollTo().assertIsDisplayed().performClick()
         assertFalse(loggedOut)
         compose.onNodeWithTag("settings_logout_confirm").performClick()
@@ -97,21 +95,17 @@ class SettingsScreenTest {
         assertTrue(loggedOut)
     }
 
-    @Test fun accessStatusIsInformationAndReadyFlagChangesOnlyItsCopy() {
+    @Test fun accessRowAppearsOnlyWhileSetupIsPending() {
         var ready by mutableStateOf(false)
         compose.setContent { HoldTheme {
             SettingsScreen("person", AppLocale.SYSTEM, {}, ready, {}, {})
         } }
         compose.onNodeWithTag("settings_recovery_status").assertDoesNotExist()
         compose.onNodeWithTag("settings_access_row").performScrollTo().performClick()
-        val status = compose.onNodeWithTag("settings_recovery_status").performScrollTo()
-        val before = status.fetchSemanticsNode().config[SemanticsProperties.Text].single().text
-        status.assert(hasClickAction().not())
+        compose.onNodeWithTag("settings_recovery_status").performScrollTo().assert(hasClickAction().not())
         compose.runOnIdle { ready = true }
-        val after = status.fetchSemanticsNode().config[SemanticsProperties.Text].single().text
-        assertNotEquals(before, after)
-        status.assert(hasClickAction().not())
-        compose.onNodeWithTag("settings_handle_permanent").assertDoesNotExist()
+        compose.onNodeWithTag("settings_access_row").assertDoesNotExist()
+        compose.onNodeWithTag("settings_recovery_status").assertDoesNotExist()
         compose.onNodeWithTag("settings_handle").assertExists()
     }
 

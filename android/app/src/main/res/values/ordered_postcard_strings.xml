@@ -27,7 +27,7 @@
     <string name="ordered_trial_last">last free own-card send</string>
     <string name="ordered_unlocked_line">full version is open — own cards without limits</string>
     <string name="ordered_exhausted_title">free own-card sends are used up</string>
-    <string name="ordered_exhausted_body">three of your own cards went out for free. the full version attaches a capsule to any paper postcard without limits — everything you put together stays here.</string>
+    <string name="ordered_exhausted_body">three of your own cards went out for free. the full version attaches a remanence to any paper postcard without limits — everything you put together stays here.</string>
     <string name="ordered_unlock">open the full version</string>
     <string name="ordered_unlock_lab">test mode: opens right away, no payment</string>
     <string name="ordered_exhausted_to_order">an ordered postcard can go out without a subscription</string>
@@ -53,16 +53,16 @@
     <string name="ordered_choose">use this cover</string>
     <string name="ordered_pick_variant">pick an option</string>
     <string name="ordered_ready_hint">pick a ready cover</string>
-    <string name="ordered_own_collage">your collage</string>
+    <string name="ordered_own_collage">your remanence</string>
     <string name="ordered_preview_kicker">ordered postcard for %1$s</string>
     <string name="ordered_preview_kicker_plain">ordered postcard</string>
     <string name="ordered_preview_title">this is how it arrives</string>
-    <string name="ordered_preview_front">front</string>
+    <string name="ordered_preview_front">cover</string>
     <string name="ordered_preview_back">back</string>
     <string name="ordered_flip_hint">tap the card to turn it over</string>
     <string name="ordered_preview_2k">redrawn in 2K for print</string>
-    <string name="ordered_preview_inside">photos, letter and song inside aren’t printed — they open when the card’s front is scanned</string>
-    <string name="ordered_back_message">scan the front in remanence — the rest is inside</string>
+    <string name="ordered_preview_inside">photos, letter and song inside aren’t printed — they open when the postcard is scanned</string>
+    <string name="ordered_back_message">scan this postcard in remanence to open what’s inside</string>
     <string name="ordered_back_to_options">back to options</string>
     <string name="ordered_postmark_empty">place and date not set</string>
     <string name="ordered_next_address">next · address</string>
@@ -92,12 +92,12 @@
     <string name="ordered_rendering_title">preparing the postcard</string>
     <string name="ordered_rendering_lede">a few seconds</string>
     <string name="ordered_rendering_step_redraw">redrawing the cover in 2K</string>
-    <string name="ordered_rendering_step_check">checking a phone will recognise the front</string>
+    <string name="ordered_rendering_step_check">checking a phone will recognise the cover</string>
     <string name="ordered_rendering_step_print">handing over to print</string>
     <string name="ordered_texture_failed">the picture is too plain to print. pick another one.</string>
     <string name="ordered_done_kicker">done</string>
     <string name="ordered_done_title">the postcard goes by mail</string>
-    <string name="ordered_done_body">the capsule stays closed until the paper arrives. they scan the front — and everything opens.</string>
+    <string name="ordered_done_body">your remanence stays closed until the postcard arrives. they scan it — and everything opens.</string>
     <string name="ordered_done_spent">taken from balance: 1 · %1$d left</string>
     <string name="ordered_done_trial_untouched">free own-card sends untouched: %1$d of %2$d left</string>
     <string name="ordered_done_trial_separate">the own-card limit doesn’t apply — ordered postcards are separate</string>
@@ -116,4 +116,17 @@
     <plurals name="ordered_counter_balance"><item quantity="one">balance: %1$d postcard</item><item quantity="other">balance: %1$d postcards</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">%1$d postcard in balance — we’ll use it for this one</item><item quantity="other">%1$d postcards in balance — we’ll use one for this</item></plurals>
     <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d free own-card send left</item><item quantity="other">%1$d free own-card sends left</item></plurals>
+    <string name="ordered_trial_info_cd">how free sends work</string>
+    <string name="ordered_trial_info_title">free sends</string>
+    <string name="ordered_trial_info_free">the first three sends with your own postcards are free. each postcard you send uses one</string>
+    <string name="ordered_trial_info_full">the full version lets you send with your own postcards without limits. the price isn’t set yet</string>
+    <string name="ordered_trial_info_beta">in the beta nothing is charged: the full version opens for free</string>
+    <string name="ordered_trial_info_ordered">ordered printed postcards are separate. each is paid for on its own and doesn’t use free sends</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>a quiet harbour at sunrise, small white boats</item>
+        <item>our kitchen window, tea and the first snow</item>
+        <item>mountains in morning mist and a red tent</item>
+        <item>a lemon tree by an old blue door</item>
+        <item>two bicycles by the sea at dusk</item>
+    </string-array>
 </resources>

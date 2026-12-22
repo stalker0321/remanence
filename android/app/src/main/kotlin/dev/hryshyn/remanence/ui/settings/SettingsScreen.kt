@@ -62,11 +62,12 @@ fun SettingsScreen(handle: String?, locale: AppLocale, onLocale: (AppLocale) -> 
                         style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink)
                 }
             }
-            SettingsGroup {
+            // Working access needs no status row; only a pending setup is worth showing.
+            if (!recoveryReady) SettingsGroup {
                 SettingsActionRow(stringResource(R.string.settings_design_access),
-                    stringResource(if (recoveryReady) R.string.settings_access_saved else R.string.settings_access_needed),
+                    stringResource(R.string.settings_access_needed),
                     { access = !access }, Modifier.testTag("settings_access_row"), expanded = access)
-                if (access) Text(stringResource(if (recoveryReady) R.string.mvp_recovery_ready else R.string.mvp_recovery_not_ready),
+                if (access) Text(stringResource(R.string.mvp_recovery_not_ready),
                     Modifier.fillMaxWidth().padding(16.dp).testTag("settings_recovery_status"),
                     style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted)
             }

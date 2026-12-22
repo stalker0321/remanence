@@ -114,7 +114,7 @@ internal fun CollageChoiceHost(
     videoDurationMs: Int? = null,
     /** Place, date and stamp drawn on the white back. */
     backStamp: dev.hryshyn.remanence.core.model.PostcardBackStamp? = null,
-    /** A card to oneself: the back reads "to myself" in the sender's place. */
+    /** A card to oneself: the back has no sender line. */
     selfAddressed: Boolean = false,
     /** Show the flip (and, with [onPlaceDate], "Place & date") as quiet chrome under the card. */
     backChrome: Boolean = false,

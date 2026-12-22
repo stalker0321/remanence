@@ -99,7 +99,7 @@ internal fun PostcardBack(
     onStampTap: (() -> Unit)? = null,
     /** Creator only: a tap on the postmark opens the place and date. */
     onPostmarkTap: (() -> Unit)? = null,
-    /** Sent to oneself: "to myself" in the sender's place, never "from @me" (owner, 12 December 2026). */
+    /** Sent to oneself: no sender line at all, as on a collector's postcard (owner, 22 December 2026). */
     selfAddressed: Boolean = false,
 ) {
     val art = rememberPostcardStampArt()
@@ -110,11 +110,10 @@ internal fun PostcardBack(
     val textInk = Color(art?.text ?: BACK_TEXT)
     val accent = palette?.let { Color(it.accent) } ?: textInk
     val rule = accent.copy(alpha = 0.35f)
-    val handle = remember(scene) { PostcardStamps.senderHandle(scene) }
+    val handle = remember(scene, selfAddressed) { if (selfAddressed) null else PostcardStamps.senderHandle(scene) }
     val where = face?.placeLine
     val title = stringResource(R.string.postcard_back_title)
     val from = stringResource(R.string.postcard_back_from)
-    val toSelf = stringResource(R.string.postcard_back_self)
     val serif = FontFamily(Font(R.font.nimbus_roman_regular))
     val serifItalic = FontFamily(Font(R.font.nimbus_roman_italic, FontWeight.Normal, FontStyle.Italic))
     val sans = FontFamily(Font(R.font.nimbus_sans_regular))
@@ -218,13 +217,13 @@ internal fun PostcardBack(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("capsule_letter_text"),
                 )
             }
-            if (handle != null || selfAddressed) {
+            if (handle != null) {
                 Box(Modifier.fillMaxSize().padding(start = (11 * u).dp, end = (11 * u).dp, bottom = (19 * u).dp),
                     contentAlignment = Alignment.BottomStart) {
                     Row(Modifier.testTag("card_back_sender"), verticalAlignment = Alignment.Bottom) {
-                        if (!selfAddressed) Text(from.uppercase(), style = label, maxLines = 1,
+                        Text(from.uppercase(), style = label, maxLines = 1,
                             modifier = Modifier.padding(end = (3 * u).dp).alignByBaseline())
-                        Text(if (selfAddressed) toSelf else handle.orEmpty(), style = TextStyle(fontFamily = serifItalic, fontSize = (5.4f * u).sp, color = textInk),
+                        Text(handle, style = TextStyle(fontFamily = serifItalic, fontSize = (5.4f * u).sp, color = textInk),
                             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
                     }
                 }
@@ -232,12 +231,11 @@ internal fun PostcardBack(
         } else {
             // Composition A: upright 0° metadata over the plate.
             Column(Modifier.absoluteOffset((11f * u).dp, (84f * u).dp).width((78f * u).dp).testTag("card_back_form")) {
-                if (handle != null || selfAddressed) {
+                if (handle != null) {
                     BackField(u, rule, top = 4.45f) {
-                        // To oneself the line keeps its place under the label column, without the label.
-                        Text(if (selfAddressed) "" else from.uppercase(), style = label, maxLines = 1,
+                        Text(from.uppercase(), style = label, maxLines = 1,
                             modifier = Modifier.width((8.25f * u).dp).padding(end = (1 * u).dp).alignByBaseline())
-                        Text(if (selfAddressed) toSelf else handle.orEmpty(), style = TextStyle(fontFamily = serifItalic, fontSize = (7.25f * u).sp, color = textInk),
+                        Text(handle, style = TextStyle(fontFamily = serifItalic, fontSize = (7.25f * u).sp, color = textInk),
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.alignByBaseline().testTag("card_back_sender"))
                     }

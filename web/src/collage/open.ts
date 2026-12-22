@@ -43,7 +43,7 @@ export interface OpenedPostcard {
   letter: string | null
   /** Place, date and stamp on the white back, or null for the plain back. */
   backStamp?: PostcardBackStamp | null
-  /** Sent to oneself: the back reads "to myself". */
+  /** Sent to oneself: the back has no sender line. */
   selfAddressed?: boolean
   /** The voice note in the band. */
   voice: ManifestVoice | null

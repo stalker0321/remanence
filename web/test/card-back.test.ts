@@ -25,7 +25,7 @@ function scene(): Scene {
   } as Scene
 }
 
-const copy: BackCopy = { title: 'оборот открытки', from: 'от', self: 'себе на память', stamp: (name, index, count) => `марка «${name}», ${index} из ${count}`, postmark: 'Изменить место и дату' }
+const copy: BackCopy = { title: 'оборот открытки', from: 'от', stamp: (name, index, count) => `марка «${name}», ${index} из ${count}`, postmark: 'Изменить место и дату' }
 
 function render(letter: string | null, stamp: PostcardBackStamp | null, taps = false, selfAddressed = false): string {
   return renderToStaticMarkup(createElement(CardBack, {
@@ -60,10 +60,11 @@ describe('the back while the city drawing is on its way', () => {
 describe('the white back of the card', () => {
   beforeAll(() => { installStampArt(artJson) })
 
-  it('a card to oneself reads "to myself" in the sender\'s place, letter or not', () => {
+  it('a card to oneself has no sender line, letter or not', () => {
     for (const letter of [null, 'Привет из Рима.']) {
       const html = render(letter, null, false, true)
-      expect(html).toContain('<span>себе на память</span>')
+      expect(html).not.toContain('card-back-sender')
+      expect(html).not.toContain('на память')
       expect(html).not.toContain('@anna')
       expect(html).not.toContain('>от<')
     }

@@ -147,6 +147,7 @@ class RecentRecipientIdentityTest {
         assertEquals(listOf("friend_qa"), calls)
         assertSame(fresh, vm.pendingRecipient.value)
         assertNull(vm.confirmedRecipient.value)
+        assertEquals("a tapped recent never fills the text field", "", vm.pickerVm.handle.value)
         assertEquals(CreateViewModel.Step.RECIPIENT_CONFIRM, vm.step.value)
         capture("recent-same-en")
         rule.onNodeWithTag("confirm_button").performClick()

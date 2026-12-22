@@ -78,7 +78,6 @@ export function CollageStage({
   const backCopy: BackCopy = {
     title: t('letterTitle'),
     from: t('backFrom'),
-    self: t('backSelf'),
     stamp: (name, index, count) => t('backStamp').replace('{name}', name).replace('{index}', String(index)).replace('{count}', String(count)),
   }
   const [paintState, setPaintState] = useState<PaintState>('loading')

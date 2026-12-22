@@ -40,6 +40,26 @@ class OrderedPostcardsUxTest {
         billing = LocalLabPostcardBilling.create(context)
     }
 
+    // ---- Free-sends info and cover sheet ----
+
+    @Test fun theInfoButtonBesideTheTrialLineExplainsTheFreeSends() {
+        composeRule.setContent { HoldTheme { SentTrialFooter(2, lab = true) } }
+        composeRule.onNodeWithTag("trial_info_sheet").assertDoesNotExist()
+        composeRule.onNodeWithTag("trial_info").assertContentDescriptionEquals("how free sends work").performClick()
+        composeRule.onNodeWithText("free sends").assertIsDisplayed()
+        composeRule.onNodeWithText("ordered printed postcards are separate", substring = true).assertExists()
+    }
+
+    @Test fun coverSheetShowsEveryStyleAtOnceAndTypesAnIdeaIntoTheEmptyPrompt() {
+        val state = OrderedPostcardState(PlaceholderPostcardCoverGenerator(), null)
+        composeRule.setContent { HoldTheme { CoverPickerContent(state, androidx.compose.runtime.rememberCoroutineScope()) } }
+        CoverArtStyle.entries.forEach { composeRule.onNodeWithTag("ordered_style_${it.name}").assertIsDisplayed() }
+        composeRule.mainClock.advanceTimeBy(600)
+        composeRule.onNodeWithTag("ordered_prompt_hint", useUnmergedTree = true).assertTextContains("a quiet", substring = true)
+        composeRule.onNodeWithTag("ordered_prompt").performClick()
+        composeRule.onNodeWithTag("ordered_prompt_hint", useUnmergedTree = true).assertDoesNotExist()
+    }
+
     // ---- Home ----
 
     @Test fun homePillShowsAtZeroAndOpensTheCounter() {

@@ -1,5 +1,6 @@
 package dev.hryshyn.remanence.ui.history
 
+import dev.hryshyn.remanence.ui.hold.RecipientChip
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.activity.compose.BackHandler
@@ -223,10 +224,13 @@ fun RecentRecipients(state: RecentUiState, enabled: Boolean, onRetry: () -> Unit
             }
             state.loaded && state.items.isEmpty() -> Text(stringResource(R.string.history_recent_empty), Modifier.testTag("recent_empty"), color = HoldColors.Muted)
             else -> state.items.forEach { recipient ->
-                HoldTextButton(onClick = { onSelect(recipient.userId) }, enabled = enabled,
-                    modifier = Modifier.fillMaxWidth().testTag("recent_${recipient.userId}")) {
-                    Text("\u2068@${recipient.handle}\u2069")
-                }
+                RecipientChip(
+                    monogram = recipient.handle.take(1),
+                    label = "\u2068@${recipient.handle}\u2069",
+                    enabled = enabled,
+                    onClick = { onSelect(recipient.userId) },
+                    modifier = Modifier.testTag("recent_${recipient.userId}"),
+                )
             }
         }
     }

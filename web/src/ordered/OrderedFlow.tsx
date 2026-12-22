@@ -1,4 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useTypewriter } from './typewriter'
 import type { Language, MessageKey } from '../i18n/catalog'
 import { OWN_CARD_TRIAL_SENDS, SINGLE_POSTCARD_PRICE, type PostcardBilling, type PostcardEntitlements } from '../billing/postcardBilling'
 import { Sheet } from '../ui/Sheet'
@@ -74,6 +75,16 @@ function CoverGrid({ items, picked, onPick, t }: { items: readonly CoverVariant[
   </div>
 }
 
+const IDEA_KEYS: readonly MessageKey[] = ['orderedPromptIdea1', 'orderedPromptIdea2', 'orderedPromptIdea3', 'orderedPromptIdea4', 'orderedPromptIdea5']
+
+/** The prompt, with example ideas typed out while it is empty and untouched. */
+function PromptInput({ value, onChange, t }: { value: string; onChange: (value: string) => void; t: T }) {
+  const [focused, setFocused] = useState(false)
+  const hint = useTypewriter(IDEA_KEYS.map((key) => t(key)), value === '' && !focused)
+  return <textarea data-testid="ordered_prompt" rows={2} maxLength={200} value={value} placeholder={hint}
+    onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onChange={(event) => onChange(event.target.value)} />
+}
+
 /** Cover sheet: "describe" (4 drafts per round) and "ready-made" (your collage + curated). */
 export function CoverPickerSheet({ state, snap, t }: { state: OrderedPostcardState; snap: OrderedSnapshot; t: T }) {
   const picked = snap.picked
@@ -89,7 +100,7 @@ export function CoverPickerSheet({ state, snap, t }: { state: OrderedPostcardSta
           : snap.variants.length > 0 ? <CoverGrid items={snap.variants} picked={picked} onPick={(v) => state.pick(v)} t={t} /> : null}
         <label className="cover-prompt">
           <span>{t('orderedPromptLabel')}</span>
-          <textarea data-testid="ordered_prompt" rows={2} maxLength={200} value={snap.prompt} onChange={(event) => state.setPrompt(event.target.value)} />
+          <PromptInput value={snap.prompt} onChange={(value) => state.setPrompt(value)} t={t} />
         </label>
         <div className="cover-styles" role="radiogroup">
           {COVER_ART_STYLES.map((s) => <button key={s} type="button" role="radio" aria-checked={snap.style === s} data-testid={`ordered_style_${s}`}

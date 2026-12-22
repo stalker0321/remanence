@@ -293,11 +293,12 @@ class CollagePresentationHostTest {
     }
 
     @Test
-    fun cardToOneselfReadsToMyselfInTheSendersPlace() {
+    fun cardToOneselfHasNoSenderLine() {
         val state = loadedState(expressionV3(), selfAddressed = true)
         composeRule.setContent { CollagePresentationHost(state, "collage", onClose = {}) }
         composeRule.onNodeWithTag("capsule_flip").performClick()
-        composeRule.onNodeWithTag("card_back_sender", useUnmergedTree = true).assertTextEquals("to myself")
+        composeRule.onNodeWithTag("capsule_card_back").assertExists()
+        composeRule.onNodeWithTag("card_back_sender", useUnmergedTree = true).assertDoesNotExist()
         composeRule.onNodeWithText("FROM", useUnmergedTree = true).assertDoesNotExist()
     }
 

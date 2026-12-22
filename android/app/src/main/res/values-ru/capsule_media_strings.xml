@@ -1,5 +1,5 @@
 <resources>
-    <string name="media_collage_description">коллаж открытки</string>
+    <string name="media_collage_description">ваш реманенс</string>
     <string name="media_crop_photo">кадрировать фото %1$d из %2$d</string>
     <string name="media_crop_position">рамка: %1$d%% слева, %2$d%% сверху, ширина %3$d%%, высота %4$d%%</string>
     <string name="media_crop_left">сдвинуть рамку влево</string>

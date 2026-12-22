@@ -1,5 +1,6 @@
 package dev.hryshyn.remanence.ui.create
 
+import dev.hryshyn.remanence.ui.hold.RecipientChip
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import dev.hryshyn.remanence.R
@@ -261,33 +262,36 @@ fun CreateScreen(
                     }), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
                     Spacer(Modifier.height(if (step == CreateViewModel.Step.FRONT) 10.dp else 16.dp))
                 }
-                Text(
-                    text = when (step) {
-                        CreateViewModel.Step.RECIPIENT_LOOKUP -> stringResource(R.string.hold_recipient_title)
-                        CreateViewModel.Step.RECIPIENT_CONFIRM -> stringResource(R.string.hold_confirm_title)
-                        CreateViewModel.Step.FRONT -> stringResource(R.string.hold_capture_title)
-                        CreateViewModel.Step.CONTENT -> stringResource(R.string.hold_content_title)
-                        // Spec `selected`: the same surface keeps its frozen
-                        // choice visible through the title.
-                        CreateViewModel.Step.COMPOSE -> stringResource(
-                            if (viewModel.frozenCollageSelection != null) {
-                                R.string.hold_selected_title
-                            } else {
-                                R.string.hold_compose_title
-                            },
-                        )
-                        CreateViewModel.Step.PUBLISHING -> stringResource(R.string.hold_preparing_title)
-                        CreateViewModel.Step.UPLOAD_PENDING -> stringResource(R.string.hold_publishing_title)
-                        CreateViewModel.Step.PUBLISHED -> stringResource(R.string.hold_ready_title)
-                    },
-                    style = when {
-                        step == CreateViewModel.Step.FRONT -> MaterialTheme.typography.headlineLarge.copy(fontSize = 27.sp, lineHeight = 32.sp)
-                        introductory -> MaterialTheme.typography.headlineLarge
-                        else -> MaterialTheme.typography.headlineSmall
-                    },
-                    modifier = Modifier.testTag("create_step_label"),
-                )
-                Spacer(Modifier.height(16.dp))
+                if (step != CreateViewModel.Step.PUBLISHED) {
+                    Text(
+                        text = when (step) {
+                            CreateViewModel.Step.RECIPIENT_LOOKUP -> stringResource(R.string.hold_recipient_title)
+                            CreateViewModel.Step.RECIPIENT_CONFIRM -> stringResource(R.string.hold_confirm_title)
+                            CreateViewModel.Step.FRONT -> stringResource(R.string.hold_capture_title)
+                            CreateViewModel.Step.CONTENT -> stringResource(R.string.hold_content_title)
+                            // Spec `selected`: the same surface keeps its frozen
+                            // choice visible through the title.
+                            CreateViewModel.Step.COMPOSE -> stringResource(
+                                if (viewModel.frozenCollageSelection != null) {
+                                    R.string.hold_selected_title
+                                } else {
+                                    R.string.hold_compose_title
+                                },
+                            )
+                            CreateViewModel.Step.PUBLISHING -> stringResource(R.string.hold_preparing_title)
+                            CreateViewModel.Step.UPLOAD_PENDING -> stringResource(R.string.hold_publishing_title)
+                            // The sent screen carries its own single headline.
+                            CreateViewModel.Step.PUBLISHED -> ""
+                        },
+                        style = when {
+                            step == CreateViewModel.Step.FRONT -> MaterialTheme.typography.headlineLarge.copy(fontSize = 27.sp, lineHeight = 32.sp)
+                            introductory -> MaterialTheme.typography.headlineLarge
+                            else -> MaterialTheme.typography.headlineSmall
+                        },
+                        modifier = Modifier.testTag("create_step_label"),
+                    )
+                    Spacer(Modifier.height(16.dp))
+                }
                 if (introductory && !(step == CreateViewModel.Step.FRONT && postcardBilling != null)) {
                     Text(stringResource(when (step) {
                         CreateViewModel.Step.RECIPIENT_LOOKUP -> if (dev.hryshyn.remanence.pending.PendingFeatureGate.isEnabled())
@@ -430,7 +434,7 @@ fun CreateScreen(
                         }
                         sentTrial?.let {
                             Spacer(Modifier.height(20.dp))
-                            dev.hryshyn.remanence.ui.create.ordered.SentTrialFooter(it.ownCardTrialRemaining)
+                            dev.hryshyn.remanence.ui.create.ordered.SentTrialFooter(it.ownCardTrialRemaining, lab = postcardBilling?.isLab == true)
                         }
                         Spacer(Modifier.height(28.dp))
                         ForwardAction(stringResource(R.string.create_audit_return_home), "create_published_home", onExit)
@@ -516,6 +520,7 @@ private fun RecipientLookupContent(viewModel: CreateViewModel, recentRecipientsC
     val state by viewModel.pickerVm.state.collectAsStateWithLifecycle()
     val selfAccount by viewModel.selfRecipientAccount.collectAsStateWithLifecycle()
     val selfRejected by viewModel.selfRecipientLookupRejected.collectAsStateWithLifecycle()
+    val suggestion by viewModel.pickerVm.suggestion.collectAsStateWithLifecycle()
     val phoneGifts = dev.hryshyn.remanence.pending.PendingFeatureGate.isEnabled()
     var byPhone by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
@@ -544,7 +549,7 @@ private fun RecipientLookupContent(viewModel: CreateViewModel, recentRecipientsC
             }
             Spacer(Modifier.height(16.dp))
             ForwardAction(
-                stringResource(if (state is RecipientLookupUiState.LookingUp) R.string.hold_looking_up else R.string.hold_find),
+                stringResource(if (state is RecipientLookupUiState.LookingUp && suggestion == null) R.string.hold_looking_up else R.string.hold_find),
                 "create_lookup_button", viewModel::lookupRecipient, enabled = viewModel.pickerVm.canLookup,
             )
             selfAccount?.let { account ->
@@ -553,11 +558,13 @@ private fun RecipientLookupContent(viewModel: CreateViewModel, recentRecipientsC
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
                         .testTag("create_recipient_or"))
-                dev.hryshyn.remanence.ui.hold.HoldTextButton(onClick = viewModel::lookupPostcardForMyself,
+                RecipientChip(
+                    monogram = "@",
+                    label = stringResource(R.string.recipient_design_self_action),
                     enabled = state !is RecipientLookupUiState.LookingUp,
-                    modifier = Modifier.fillMaxWidth().testTag("create_self_recipient")) {
-                    Text(stringResource(R.string.recipient_design_self_action), style = MaterialTheme.typography.bodyMedium)
-                }
+                    onClick = viewModel::lookupPostcardForMyself,
+                    modifier = Modifier.testTag("create_self_recipient"),
+                )
             }
             Spacer(Modifier.height(8.dp))
             recentRecipientsContent()

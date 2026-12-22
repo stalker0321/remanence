@@ -47,7 +47,8 @@ export function RecentRecipients({ store, transport, t, disabled, onSelect }: {
       {loading ? <p role="status">{t('recentLoading')}</p> : null}
       {failed ? <div role="alert"><p>{t('recentUnavailable')}</p><button type="button" disabled={loading || disabled} onClick={() => { void load() }}>{t('historyRetry')}</button></div> : null}
       {rows?.length === 0 && !failed && !loading ? <p>{t('recentEmpty')}</p> : null}
-      <ul>{rows?.map((row) => <li key={row.user_id}><button type="button" disabled={disabled || loading || failed} onClick={() => { if (alive()) onSelect(row) }}>@{row.handle}</button></li>)}</ul>
+      <ul>{rows?.map((row) => <li key={row.user_id}><button type="button" disabled={disabled || loading || failed} aria-label={`@${row.handle}`} onClick={() => { if (alive()) onSelect(row) }}>
+        <span className="recent-monogram" aria-hidden="true">{row.handle.slice(0, 1)}</span><span className="recent-handle">@{row.handle}</span></button></li>)}</ul>
     </div> : null}
   </aside>
 }

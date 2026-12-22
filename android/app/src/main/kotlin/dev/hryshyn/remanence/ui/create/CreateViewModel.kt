@@ -1918,23 +1918,24 @@ class CreateViewModel(
         // the current lookup's expectation, even for the same handle.
         if (_step.value != Step.RECIPIENT_LOOKUP || ownerUserId == null ||
             sessionOwner?.toRestString() != ownerUserId || begunEpoch != epoch) return
-        onHandleChange(suggestion.handle)
-        pickerVm.lookupRecent(suggestion.userId)
+        cancelSelfLookup()
+        pickerVm.lookupRecent(suggestion.handle, suggestion.userId)
     }
 
-    fun onHandleChange(value: String) {
+    private fun cancelSelfLookup() {
         selfLookupJob?.cancel()
         selfLookupJob = null
         selfRecipientTargetUserId = null
         _selfRecipientLookupRejected.value = false
+    }
+
+    fun onHandleChange(value: String) {
+        cancelSelfLookup()
         pickerVm.onHandleChange(value)
     }
 
     fun lookupRecipient() {
-        selfLookupJob?.cancel()
-        selfLookupJob = null
-        selfRecipientTargetUserId = null
-        _selfRecipientLookupRejected.value = false
+        cancelSelfLookup()
         pickerVm.lookup()
     }
 
@@ -1989,8 +1990,7 @@ class CreateViewModel(
             _selfRecipientAccount.value = account
             selfRecipientTargetUserId = expectedOwner
             // Not local key construction or automatic recipient binding.
-            pickerVm.onHandleChange(account.handle)
-            pickerVm.lookup()
+            pickerVm.lookupSuggested(account.handle)
         }
     }
 

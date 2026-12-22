@@ -32,6 +32,21 @@ class FrozenMatcherS3SenderCaptureTest {
             }
     }
 
+    private fun requireCompatibleOpenCv() {
+        val ok = runCatching {
+            val src = org.opencv.core.Mat(4, 4, org.opencv.core.CvType.CV_8UC3)
+            val dst = org.opencv.core.Mat()
+            try {
+                org.opencv.imgproc.Imgproc.cvtColor(src, dst, org.opencv.imgproc.Imgproc.COLOR_BGR2GRAY)
+                true
+            } finally {
+                src.release()
+                dst.release()
+            }
+        }.getOrDefault(false)
+        assumeTrue("desktop OpenCV JNI mismatches app 4.12.0 AAR (covered by :core:recognition FrozenMatcherS3SenderCardTest)", ok)
+    }
+
     /** Says "card" for the 320 px canvas cells [card] accepts. */
     private class FakeLocalizer(private val card: (Int, Int) -> Boolean) : FrozenLocalizer.LocalizerRuntime {
         var closed = 0
@@ -63,6 +78,7 @@ class FrozenMatcherS3SenderCaptureTest {
 
     @Test
     fun theFingerprintCoversTheInsetCardOnly() {
+        requireCompatibleOpenCv()
         // 600x900 letterboxes to 213x320 at x=53: a centred card of 300x450 px.
         val localizer = FakeLocalizer { x, y -> x in 107 until 213 && y in 80 until 240 }
         val accepted = sender(localizer).use { it.process(texturedJpeg()) } as ProcessedStill.Accepted

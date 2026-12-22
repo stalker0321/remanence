@@ -33,6 +33,7 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -343,6 +344,7 @@ class CreateUiHappyPathTest {
         }
         assertTrue(
             "candidates must be ready before COMPOSE, notice=${vm.collageChoices.notice} " +
+                "log=${org.robolectric.shadows.ShadowLog.getLogs().filter { it.tag.startsWith("Collage") }.map { it.msg }} " +
                 "preview=${vm.generatorPreview.value} cropSource=${vm.collageCropSource != null}",
             vm.collageChoices.candidates.isNotEmpty(),
         )
@@ -367,13 +369,21 @@ class CreateUiHappyPathTest {
         }
         readyCamera()
         scroll("capture_shutter_front")
+        val steps = java.util.concurrent.CopyOnWriteArrayList<CreateViewModel.Step>()
+        val watcher = kotlinx.coroutines.CoroutineScope(Dispatchers.Unconfined).launch { vm.step.collect { steps += it } }
         composeRule.onNodeWithTag("capture_shutter_front").performClick()
         composeRule.runOnIdle { live.get()!!.deliverFrame("front-frame".toByteArray()) }
         composeRule.waitForIdle()
-        // Back on the composed sheet, publishing starts once it is drawable again.
+        // Publishing starts from the camera: the chooser never comes back, not for one frame.
+        composeRule.onNodeWithTag("compose_art_space").assertDoesNotExist()
         composeRule.waitUntil(timeoutMillis = 10_000) {
             vm.step.value != CreateViewModel.Step.COMPOSE && vm.step.value != CreateViewModel.Step.FRONT
         }
+
+        watcher.cancel()
+        assertEquals(CreateViewModel.Step.FRONT, steps.first())
+        assertEquals(CreateViewModel.Step.PUBLISHING, steps[1])
+        assertTrue("bounced through $steps", CreateViewModel.Step.COMPOSE !in steps)
 
         // Durable staging completes on Room's own executors; await terminal.
         val deadline = System.currentTimeMillis() + 10_000

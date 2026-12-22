@@ -53,6 +53,8 @@ fun MusicPickerSection(
     onSelect: (MusicTrackHit) -> Unit = state::onSelect,
     onClearSelection: () -> Unit = state::onClearSelection,
     selectedArtwork: ImageBitmap? = null,
+    /** The selected song's cover is still being looked up. */
+    artworkLoading: Boolean = false,
     /** Astra's sound sheet: search and results sit in the sheet, the song is a card. */
     inline: Boolean = false,
 ) {
@@ -62,7 +64,7 @@ fun MusicPickerSection(
     var searching by rememberSaveable { mutableStateOf(false) }
 
     if (inline) {
-        InlineMusicPicker(query, uiState, selection, selectedArtwork, searching, { searching = it }, state,
+        InlineMusicPicker(query, uiState, selection, selectedArtwork, artworkLoading, searching, { searching = it }, state,
             onSelect = { hit -> onSelect(hit); searching = false }, onClearSelection = onClearSelection, modifier = modifier)
         return
     }
@@ -226,6 +228,7 @@ private fun InlineMusicPicker(
     uiState: MusicPickerUiState,
     selection: MusicTrackHit?,
     artwork: ImageBitmap?,
+    artworkLoading: Boolean,
     searching: Boolean,
     setSearching: (Boolean) -> Unit,
     state: MusicPickerStateMachine,
@@ -244,6 +247,7 @@ private fun InlineMusicPicker(
             ) {
                 if (artwork != null) Image(artwork, null, Modifier.fillMaxSize().testTag("music_selection_artwork"),
                     contentScale = ContentScale.Crop)
+                else if (artworkLoading) dev.hryshyn.remanence.ui.create.CoverLoading()
                 else dev.hryshyn.remanence.ui.create.Glyph(dev.hryshyn.remanence.ui.create.ContentGlyph.MUSIC,
                     size = 26.dp, color = HoldColors.Accent)
             }

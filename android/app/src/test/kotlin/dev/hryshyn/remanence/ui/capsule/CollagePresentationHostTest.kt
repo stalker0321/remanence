@@ -400,7 +400,11 @@ class CollagePresentationHostTest {
         )
         composeRule.setContent { CollagePresentationHost(state, "collage", onClose = {}) }
         composeRule.onNodeWithTag("capsule_unsupported_notice").assertExists()
-        composeRule.onNodeWithTag("capsule_unsupported_reason").assertExists()
+        composeRule.onNodeWithTag("capsule_unsupported_reason").assertIsDisplayed()
+        composeRule.onNodeWithTag("capsule_unsupported_close").assertIsDisplayed()
+        // The internal reason is for logs, never for the reader.
+        val reason = (state.status as CollagePresentationState.Status.Unsupported).reason
+        composeRule.onNodeWithText(reason).assertDoesNotExist()
         composeRule.onNodeWithTag("collage_canvas").assertDoesNotExist()
     }
 

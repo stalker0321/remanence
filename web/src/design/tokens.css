@@ -957,6 +957,9 @@ button.content-slot-pick:not(:disabled):hover { background:#ffffff99; border-col
 button.content-card { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:.5rem; min-height:7.2rem; padding:.85rem; text-align:start; background:var(--surface); border:1px solid var(--line); border-radius:1rem; box-shadow:0 1px 3px var(--shadow); }
 button.content-card:not(:disabled):hover { background:var(--surface); border-color:var(--lilac-edge); }
 button.content-card.is-filled { border-color:var(--lilac-edge); }
+.cover-wait { display:inline-block; width:1rem; height:1rem; vertical-align:-.15em; border-radius:50%; border:2px solid currentColor; border-top-color:transparent; opacity:.7; animation:cover-wait .9s linear infinite; }
+@keyframes cover-wait { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .cover-wait { animation-duration:2.6s; } }
 .content-card-mark { display:grid; place-items:center; width:2.3rem; height:2.3rem; border-radius:.7rem; background:var(--lilac); color:var(--lilac-deep); }
 .content-card-words { display:grid; gap:.1rem; min-width:0; width:100%; }
 .content-card-words strong { font-weight:400; font-size:1rem; color:var(--ink); }

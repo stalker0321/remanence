@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { clampTransform, type CropTransform } from './crop'
 import {
   creatorChoices,
@@ -10,6 +10,7 @@ import { freezeSelection, freezeValid, type CreatorFreeze, type CreatorSlotFreez
 import { captureFrozenRenderedPlan, type FrozenRenderedPlan } from './frozenRenderedPlan'
 import { paintCreatorNote, type CreatorNoteFace, type CreatorNoteLayout } from './creatorNote'
 import { bundledFaces } from './fonts'
+import { moodOfImages } from './photoMood'
 import { analyzePhotos } from './analysis/photoAnalyzer'
 import type { CollageAnalysis } from './analysis/cropSolver'
 import type { ArtworkRef } from './model'
@@ -365,6 +366,9 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
   const analysisReady = props.analyze !== true || analysed?.key === photosKey
   const analyses = props.analyze === true && analysed?.key === photosKey ? analysed.analyses : null
 
+  // A few thousand sampled pixels per set: which palettes suit these photos.
+  const mood = useMemo(() => (tornDown ? null : moodOfImages(props.photos.map((photo) => photo.image))), [photosKey, tornDown])
+
   const cover = props.track === null ? null : props.cover ?? null
   const coverKey = cover === null ? null : bytesToHex(cover.ref.sha256)
   const voice = props.track === null ? props.voice ?? null : null
@@ -436,6 +440,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
         track: props.track === null ? null : { title: props.track.title, artistDisplay: props.track.artistDisplay },
         voice: voiceWords,
         seed,
+        mood,
         analyses,
         cover: cover?.ref ?? null,
         posterContentId: video?.posterContentId ?? null,
@@ -446,9 +451,27 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) }
     }
-  }, [tornDown, fontsReady, analysisReady, analyses, cover, inputKey, props.measurer, props.photos, props.note, props.text, props.track, voiceWords, video?.posterContentId, transforms, senderHandle, seed, onlyStyle])
+  }, [tornDown, fontsReady, analysisReady, analyses, cover, inputKey, props.measurer, props.photos, props.note, props.text, props.track, voiceWords, video?.posterContentId, transforms, senderHandle, seed, mood, onlyStyle])
 
   const views = planned !== null && 'views' in planned ? planned.views : null
+  // The song's cover may arrive while the sender is already choosing. It changes the
+  // offered set, so the layout on screen is found again instead of whatever took its place.
+  // While the composer is still hidden nobody has seen a layout, and the best one opens.
+  const shown = useRef<{ coverKey: string | null; grammarId: string; styleId: string } | null>(null)
+  useLayoutEffect(() => {
+    if (views === null) return
+    const last = shown.current
+    const current = views[Math.min(planIndex, views.length - 1)]
+    if (last !== null && last.coverKey !== coverKey && canvasRef.current !== null && canvasRef.current.offsetParent !== null) {
+      const place = views.findIndex((candidate) => candidate.grammarId === last.grammarId && candidate.styleId === last.styleId)
+      if (place >= 0 && place !== planIndex) {
+        shown.current = { ...last, coverKey }
+        setPlanIndex(place)
+        return
+      }
+    }
+    shown.current = current === undefined ? null : { coverKey, grammarId: current.grammarId, styleId: current.styleId }
+  }, [views, planIndex, coverKey])
   const planError = fontsError ?? (planned !== null && 'error' in planned ? planned.error : null)
   const view = views !== null ? views[Math.min(planIndex, views.length - 1)] ?? null : null
   const styleId = view?.styleId ?? ''

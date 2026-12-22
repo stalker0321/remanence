@@ -213,39 +213,67 @@ class MusicBrainzCoverArtResolver(
             return unavailable(CoverArtResolution.Reason.NO_RECORDING_ID)
         }
 
+        val groups = synchronized(knownGroups) { knownGroups[mbid] }
+            ?: when (val found = releaseGroups(mbid)) {
+                is ReleaseGroups.Failed -> return unavailable(found.reason)
+                is ReleaseGroups.Found -> found.ids.also { synchronized(knownGroups) { knownGroups[mbid] = it } }
+            }
+        // The earliest album often has no front image; the next ones are asked in the same fixed order.
+        var outcome = unavailable(CoverArtResolution.Reason.NO_RELEASE_GROUP)
+        for (releaseGroupId in groups) {
+            outcome = resolveCover(releaseGroupId)
+            if (outcome != unavailable(CoverArtResolution.Reason.NO_COVER)) break
+        }
+        return outcome
+    }
+
+    private sealed interface ReleaseGroups {
+        data class Found(val ids: List<String>) : ReleaseGroups
+
+        data class Failed(val reason: CoverArtResolution.Reason) : ReleaseGroups
+    }
+
+    /** Recordings already looked up: a retried cover does not ask MusicBrainz again. */
+    private val knownGroups = object : LinkedHashMap<String, List<String>>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: Map.Entry<String, List<String>>): Boolean = size > 32
+    }
+
+    private suspend fun releaseGroups(mbid: String): ReleaseGroups {
         val metadataBase = musicBrainzBaseUrl.resolve("ws/2/recording/$mbid")
-            ?: return unavailable(CoverArtResolution.Reason.INVALID_METADATA)
+            ?: return ReleaseGroups.Failed(CoverArtResolution.Reason.INVALID_METADATA)
         val metadataUrl = metadataBase.newBuilder()
             .addQueryParameter("inc", "releases+release-groups")
             .addQueryParameter("fmt", "json")
             .build()
 
         val metadata = when (val outcome = fetch(metadataUrl, MAX_METADATA_BYTES)) {
-            is CoverFetch.Policy -> return unavailable(outcome.reason)
-            is CoverFetch.Transport -> return unavailable(CoverArtResolution.Reason.NETWORK)
-            is CoverFetch.Redirect -> return unavailable(CoverArtResolution.Reason.HOST_NOT_ALLOWED)
+            is CoverFetch.Policy -> return ReleaseGroups.Failed(outcome.reason)
+            is CoverFetch.Transport -> return ReleaseGroups.Failed(CoverArtResolution.Reason.NETWORK)
+            is CoverFetch.Redirect -> return ReleaseGroups.Failed(CoverArtResolution.Reason.HOST_NOT_ALLOWED)
             is CoverFetch.Body -> outcome
         }
         when {
             metadata.status == 404 ->
-                return unavailable(CoverArtResolution.Reason.NO_RELEASE_GROUP)
+                return ReleaseGroups.Failed(CoverArtResolution.Reason.NO_RELEASE_GROUP)
             metadata.status !in 200..299 ->
-                return unavailable(CoverArtResolution.Reason.HTTP_ERROR)
+                return ReleaseGroups.Failed(CoverArtResolution.Reason.HTTP_ERROR)
             metadata.bytesRead > MAX_METADATA_BYTES ->
-                return unavailable(CoverArtResolution.Reason.OVERSIZED)
+                return ReleaseGroups.Failed(CoverArtResolution.Reason.OVERSIZED)
             metadata.body == null ->
-                return unavailable(CoverArtResolution.Reason.INVALID_METADATA)
+                return ReleaseGroups.Failed(CoverArtResolution.Reason.INVALID_METADATA)
         }
         val recording = try {
             json.decodeFromString<RecordingLookupDto>(
                 metadata.body.toString(Charsets.UTF_8)
             )
         } catch (_: Exception) {
-            return unavailable(CoverArtResolution.Reason.INVALID_METADATA)
+            return ReleaseGroups.Failed(CoverArtResolution.Reason.INVALID_METADATA)
         }
-        val releaseGroupId = pickReleaseGroupId(recording)
-            ?: return unavailable(CoverArtResolution.Reason.NO_RELEASE_GROUP)
+        val ids = releaseGroupIds(recording).take(MAX_RELEASE_GROUPS)
+        return if (ids.isEmpty()) ReleaseGroups.Failed(CoverArtResolution.Reason.NO_RELEASE_GROUP) else ReleaseGroups.Found(ids)
+    }
 
+    private suspend fun resolveCover(releaseGroupId: String): CoverArtResolution {
         val coverUrl = coverArtBaseUrl.resolve("release-group/$releaseGroupId/$COVER_THUMB")
             ?: return unavailable(CoverArtResolution.Reason.NO_COVER)
 
@@ -298,7 +326,10 @@ class MusicBrainzCoverArtResolver(
      * unknown dates last, release-group id ascending as the tie-break. The same
      * recording always resolves to the same release-group.
      */
-    internal fun pickReleaseGroupId(lookup: RecordingLookupDto): String? {
+    internal fun pickReleaseGroupId(lookup: RecordingLookupDto): String? = releaseGroupIds(lookup).firstOrNull()
+
+    /** Every usable release-group in that order. */
+    private fun releaseGroupIds(lookup: RecordingLookupDto): List<String> {
         val candidates = lookup.releases.mapNotNull { release ->
             val raw = release.releaseGroup?.id?.takeIf { it.isNotEmpty() }
                 ?: return@mapNotNull null
@@ -312,8 +343,8 @@ class MusicBrainzCoverArtResolver(
         }
         return candidates
             .sortedWith(compareBy({ it.first }, { it.second }))
-            .firstOrNull()
-            ?.second
+            .map { it.second }
+            .distinct()
     }
 
     private fun unavailable(reason: CoverArtResolution.Reason): CoverArtResolution =
@@ -447,6 +478,9 @@ class MusicBrainzCoverArtResolver(
         const val MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
         const val MAX_REDIRECTS = 5
+
+        /** Albums asked for a front image before the recording counts as having none. */
+        const val MAX_RELEASE_GROUPS = 3
 
         private const val USER_AGENT = "remanence-android/1.0 (client-only artwork)"
 

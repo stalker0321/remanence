@@ -1,6 +1,8 @@
 package dev.hryshyn.remanence.ui.create
 
 import dev.hryshyn.remanence.ui.collage.CollageCandidate
+import dev.hryshyn.remanence.ui.collage.PhotoMood
+import dev.hryshyn.remanence.ui.collage.StyleMood
 import java.security.MessageDigest
 
 /** A style applied to a grammar is one choice, regardless of its photo assignment. */
@@ -22,16 +24,25 @@ internal fun CollageCandidate.variantKey(): CollageVariantKey = CollageVariantKe
  * is a seeded rank per grammar, so surviving grammars keep their relative order when
  * content edits add or remove choices. Branches, photo permutations and crop
  * corrections never affect the rank.
+ *
+ * With a [PhotoMood] the palettes that suit the photos move forward inside this scheme:
+ * a grammar opens with a fitting style, and fitting grammars come earlier in their tier.
+ * The seeded rank still takes part, so two drafts of the same photos differ.
  */
 internal class CollageVariantOrder(private val draftSeed: String) {
     /** Must receive only candidates that passed the recipient's real prepare. */
-    fun arrangePrepared(candidates: List<CollageCandidate>): List<CollageCandidate> {
+    fun arrangePrepared(candidates: List<CollageCandidate>, mood: PhotoMood? = null): List<CollageCandidate> {
+        val fit = mood?.let(StyleMood::fit)
+        fun key(style: String, rank: Long) = if (fit == null) 0.0 else StyleMood.orderKey(fit[style], chance(rank))
         val byGrammar = candidates.distinctBy { it.variantKey() }
             .groupBy { it.variantKey().grammarId }
             .mapValues { (grammar, styles) ->
-                styles.sortedWith(compareBy({ rank(grammar, it.variantKey().styleId) }, { it.variantKey().styleId }))
+                styles.sortedWith(compareBy({ key(it.variantKey().styleId, rank(grammar, it.variantKey().styleId)) },
+                    { rank(grammar, it.variantKey().styleId) }, { it.variantKey().styleId }))
             }
-        val grammars = byGrammar.keys.sortedWith(compareBy({ if (it in FIRST_TIER) 0 else 1 }, { rank(it, null) }, { it }))
+        val grammars = byGrammar.keys.sortedWith(compareBy({ if (it in FIRST_TIER) 0 else 1 },
+            // A grammar is as fitting as the style it opens with.
+            { key(byGrammar.getValue(it).first().variantKey().styleId, rank(it, null)) }, { rank(it, null) }, { it }))
         val depth = byGrammar.values.maxOfOrNull { it.size } ?: 0
         return (0 until depth).flatMap { round -> grammars.mapNotNull { byGrammar.getValue(it).getOrNull(round) } }
     }
@@ -43,6 +54,9 @@ internal class CollageVariantOrder(private val draftSeed: String) {
             (value shl 8) or (byte.toLong() and 0xffL)
         }
     }
+
+    /** The rank as a place in 0…1. */
+    private fun chance(rank: Long): Double = (rank ushr 11).toDouble() / (1L shl 53)
 
     internal companion object {
         /** Reliable and well liked in the playground study. */

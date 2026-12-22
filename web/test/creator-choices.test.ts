@@ -121,7 +121,16 @@ async function sealAndOpen(view: CreatorCandidateView, source: ReturnType<typeof
     // The recipient's checked cover: the sealed size once the bytes matched.
     expression.musicRegion?.artwork ? { width: expression.musicRegion.artwork.width, height: expression.musicRegion.artwork.height } : null,
   )
-  return { scene, opened, expression }
+  // The cover may be gone by the time the card is opened; the card still has to open, as text.
+  const openedWithoutCover = await prepare(
+    expression,
+    parsed.note,
+    parsed.track,
+    new Map(source.map((photo) => [photo.contentId, { width: photo.width, height: photo.height }])),
+    measurer,
+    null,
+  )
+  return { scene, opened, openedWithoutCover, expression }
 }
 
 describe('creator choices: the Android pool on the site', () => {
@@ -202,8 +211,9 @@ describe('creator choices: the Android pool on the site', () => {
     expect(views.some((view) => view.grammarId === 'g20')).toBe(true)
     let covered = 0
     for (const view of views) {
-      const { scene, opened, expression } = await sealAndOpen(view, source, null, true, COVER)
+      const { scene, opened, openedWithoutCover, expression } = await sealAndOpen(view, source, null, true, COVER)
       expect(opened.kind, `${view.grammarId}/${view.styleId}/${view.branch}: ${opened.kind === 'rejected' ? opened.reason : ''}`).toBe('ready')
+      expect(openedWithoutCover.kind, `${view.grammarId}/${view.styleId} without its cover: ${openedWithoutCover.kind === 'rejected' ? openedWithoutCover.reason : ''}`).toBe('ready')
       if (scene.artwork === null) continue
       covered++
       expect(expression.musicRegion?.artwork?.url).toBe(COVER.url)

@@ -153,6 +153,8 @@ class MusicBrainzCoverArtResolverTest {
     @Test
     fun coverNotFoundYieldsNoCover() = runTest {
         server.enqueue(json(recordingJson()))
+        // Neither of the recording's two albums has a front image.
+        server.enqueue(MockResponse.Builder().code(404).build())
         server.enqueue(MockResponse.Builder().code(404).build())
 
         val outcome = resolver(sealShape = { true }).resolve(RECORDING_MBID)
@@ -161,6 +163,31 @@ class MusicBrainzCoverArtResolverTest {
             CoverArtResolution.Unavailable(CoverArtResolution.Reason.NO_COVER),
             outcome,
         )
+        assertEquals(3, server.requestCount)
+    }
+
+    @Test
+    fun theNextAlbumIsAskedWhenTheEarliestHasNoCover() = runTest {
+        server.enqueue(json(recordingJson()))
+        server.enqueue(MockResponse.Builder().code(404).build())
+        server.enqueue(image())
+
+        val outcome = resolver(sealShape = { true }).resolve(RECORDING_MBID)
+
+        val resolved = assertIs<CoverArtResolution.Resolved>(outcome)
+        assertEquals(server.url("/release-group/$OTHER_RELEASE_GROUP/front-500").toString(), resolved.artwork.url)
+    }
+
+    @Test
+    fun aRepeatedLookupDoesNotAskForTheMetadataAgain() = runTest {
+        server.enqueue(json(recordingJson()))
+        server.enqueue(MockResponse.Builder().code(503).build())
+        server.enqueue(image())
+        val resolver = resolver(sealShape = { true })
+
+        assertEquals(CoverArtResolution.Unavailable(CoverArtResolution.Reason.HTTP_ERROR), resolver.resolve(RECORDING_MBID))
+        assertIs<CoverArtResolution.Resolved>(resolver.resolve(RECORDING_MBID))
+        assertEquals(3, server.requestCount)
     }
 
     @Test

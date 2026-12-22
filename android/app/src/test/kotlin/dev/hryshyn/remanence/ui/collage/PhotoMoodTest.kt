@@ -1,0 +1,50 @@
+package dev.hryshyn.remanence.ui.collage
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The same scenes, numbers and names as the web's `photo-mood.test.ts`. */
+class PhotoMoodTest {
+    private fun scene(vararg parts: IntArray): IntArray = parts.flatMap { (count, r, g, b) ->
+        List(count) { (0xFF shl 24) or (r shl 16) or (g shl 8) or b }
+    }.toIntArray()
+
+    private val rave = scene(intArrayOf(70, 12, 8, 20), intArrayOf(12, 230, 20, 160), intArrayOf(10, 40, 60, 240), intArrayOf(8, 20, 220, 230))
+    private val coast = scene(intArrayOf(45, 170, 210, 240), intArrayOf(30, 240, 225, 195), intArrayOf(20, 250, 248, 240), intArrayOf(5, 70, 110, 120))
+    private val fog = scene(intArrayOf(60, 170, 172, 175), intArrayOf(40, 140, 143, 146))
+
+    private fun mood(pixels: IntArray) = PhotoMood.ofPixels(pixels)!!
+
+    private fun best(pixels: IntArray, count: Int): List<String> = StyleMood.fit(mood(pixels)).entries
+        .sortedWith(compareBy({ -it.value }, { it.key })).take(count).map { it.key }
+
+    private fun paper(style: String): Double {
+        val value = StyleRegistry.style(style)!!.palette.paper.removePrefix("#").toInt(16)
+        return (0.2126 * (value shr 16) + 0.7152 * ((value shr 8) and 255) + 0.0722 * (value and 255)) / 255
+    }
+
+    @Test
+    fun darkNeonABrightCoastAndFogReadAsTheyLook() {
+        assertTrue(mood(rave).darkness > 0.8)
+        assertTrue(mood(rave).vividness > 0.8)
+        assertTrue(mood(coast).darkness < 0.1)
+        assertTrue(mood(fog).vividness < 0.05)
+        assertTrue(mood(fog).contrast < 0.05)
+        assertNull(PhotoMood.ofPixels(IntArray(0)))
+        assertNull(PhotoMood.combine(emptyList()))
+        val both = PhotoMood.combine(listOf(mood(rave), mood(coast)))!!
+        assertEquals((mood(rave).darkness + mood(coast).darkness) / 2, both.darkness, 1e-12)
+    }
+
+    @Test
+    fun darkPapersSuitDarkPhotosAndLightPapersBrightOnes() {
+        assertTrue(best(rave, 20).map(::paper).average() < 0.3)
+        assertTrue(best(coast, 20).map(::paper).average() > 0.75)
+        // The web's golden lists: both platforms rank alike.
+        assertEquals(listOf("rain-check", "blue-letter-sound", "porto-petrol", "radio-iris", "midnight-sleeve", "dusk-orchid"), best(rave, 6))
+        assertEquals(listOf("registration", "folio", "ultraviolet", "celadon-mist", "linen", "saffron-r2"), best(coast, 6))
+        assertEquals(StyleRegistry.ids, StyleMood.fit(mood(rave)).keys)
+    }
+}

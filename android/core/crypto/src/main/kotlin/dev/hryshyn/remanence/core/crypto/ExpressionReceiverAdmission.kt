@@ -72,9 +72,9 @@ interface CollageRenderCapability {
  * existing blanket `"finished collage rendering is not supported"`.
  *
  * V4 (full frozen V5) keeps every V3 gate and additionally requires every
- * sealed provenance face bundled, a music mode in the frozen nine with the
- * frozen artwork compatibility (text-only bands carry no artwork; cover
- * bands with artwork require artwork support; bare `inline`/`pulse` bands
+ * sealed provenance face bundled, a known music mode with its artwork
+ * compatibility (text-only bands carry no artwork; cover bands with artwork
+ * require artwork support; `inline`, `pulse`, `plate` and `caption` bands
  * without artwork ride the text path), and no mask/contentRect overrides.
  * Decor planes and photo aperture shapes are pure canvas geometry and need
  * no registry beyond the enabled capability.

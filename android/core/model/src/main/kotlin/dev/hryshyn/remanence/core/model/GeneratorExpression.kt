@@ -349,12 +349,15 @@ object GeneratorExpression {
      * (`grammars.js` `musicNode` gate; `expansion.js:21` `sound()`):
      * required-artwork modes always seal a descriptor (no-art maps to
      * `text`, `sleeve` maps to `sleeve-empty`); text-only bands never do;
-     * `inline`/`pulse` ride either path. The renderer, admission, and
-     * validation all read these sets; nothing copies them.
+     * `inline`/`pulse` and the song bands `plate`/`caption` ride either path:
+     * a song whose cover never arrived is sealed in the same band without one.
+     * Every mode is in exactly one of the three sets below, so what validation
+     * seals the admission opens. The renderer, admission, and validation all
+     * read these sets; nothing copies them.
      */
     val MUSIC_ARTWORK_REQUIRED_MODES_V4: Set<String> = setOf("thumbnail", "tile-art", "sleeve")
     val MUSIC_TEXT_ONLY_MODES_V4: Set<String> = setOf("text", "tile-text", "sleeve-empty", "spine", "card") + VOICE_BAND_MODES
-    val MUSIC_BARE_TEXT_OK_MODES_V4: Set<String> = setOf("inline", "pulse")
+    val MUSIC_BARE_TEXT_OK_MODES_V4: Set<String> = setOf("inline", "pulse", "plate", "caption")
 
     /** Maximum sealed provenance mark text length in chars (frozen maximum is far below). */
     const val MAX_PROVENANCE_TEXT_CHARS = 128

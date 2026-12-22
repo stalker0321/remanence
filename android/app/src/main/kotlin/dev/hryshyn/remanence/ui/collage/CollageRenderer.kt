@@ -248,10 +248,6 @@ object CollageRenderer {
         fun measure(request: TextMeasureRequest): TextMeasurement
     }
 
-    /**
-     * Whether a provenance mark fits its sealed box as [shown] with [tracking].
-     * Prepare and the sender's seal-time type fitting share this one check.
-     */
     /** One unwrapped run's width through the host's measurer, for [SongBand]. */
     fun runWidth(measurer: TextMeasurer): SongBand.RunWidth = SongBand.RunWidth { text, face ->
         measurer.measure(
@@ -269,6 +265,10 @@ object CollageRenderer {
         ).width
     }
 
+    /**
+     * Whether a provenance mark fits its sealed box as [shown] with [tracking].
+     * Prepare and the sender's seal-time type fitting share this one check.
+     */
     fun markFits(
         measurer: TextMeasurer,
         mark: GeneratorExpression.ProvenanceMark,
@@ -291,7 +291,10 @@ object CollageRenderer {
                 tracking = tracking,
             ),
         )
-        return !measurement.hasVisualOverflow &&
+        // The canvas draws a mark as one unwrapped row, so a word that only fits
+        // by breaking into rows does not fit (the site measures the same way).
+        val oneRow = measurement.height < mark.size + mark.line
+        return !measurement.hasVisualOverflow && oneRow &&
             measurement.width >= 1 && measurement.height >= 1 &&
             measurement.width <= maxWidth && measurement.height <= maxHeight
     }
@@ -947,7 +950,7 @@ object CollageRenderer {
                 val text = snapshot.title + "\n" + snapshot.artistDisplay
                 val placement = MusicBandGeometry.layout(regionRect, expression.grammarId, musicRegion.mode, false)
                     ?: return SceneResult.Rejected("music control does not fit its sealed region")
-                val measurement = measurer.measure(
+                fun measureIn(box: RectI) = measurer.measure(
                     TextMeasureRequest(
                         text = text,
                         family = musicType.family,
@@ -955,11 +958,16 @@ object CollageRenderer {
                         weight = musicType.weight,
                         italic = musicType.italic,
                         line = musicType.line,
-                        maxWidth = placement.copy.width,
-                        maxHeight = placement.copy.height,
+                        maxWidth = box.width,
+                        maxHeight = box.height,
                     ),
                 )
-                if (!fits(measurement, placement.copy)) {
+                val measurement = measureIn(placement.copy)
+                val besidePlay = fits(measurement, placement.copy)
+                // A sealed cover that did not arrive only loses the image: words too
+                // long beside the play control take the whole region instead of it.
+                val whole = !besidePlay && descriptor != null && fits(measureIn(regionRect), regionRect)
+                if (!besidePlay && !whole) {
                     reportMusicFit(
                         arm = "text-remainder",
                         expression = expression,
@@ -984,8 +992,8 @@ object CollageRenderer {
                     color = bandColor,
                     transparentBackground = transparentBand,
                     mode = musicRegion.mode,
-                    copyRegion = placement.copy,
-                    playRegion = placement.play,
+                    copyRegion = if (whole) regionRect else placement.copy,
+                    playRegion = placement.play.takeUnless { whole },
                 )
                 artworkScene = null
             }

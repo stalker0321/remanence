@@ -300,6 +300,7 @@
   "musicUnavailable": "поиск музыки сейчас недоступен",
   "musicNone": "ничего не нашлось",
   "musicTextOnly": "на открытке будут название и исполнитель",
+  "musicCoverLoading": "ищем обложку…",
   "sendAction": "отправить открытку",
   "sendWorking": "отправляем…",
   "sendSent": "открытка отправлена",

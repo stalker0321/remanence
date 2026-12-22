@@ -31,8 +31,10 @@ class CollageChoiceSession {
         onCandidatesReplaced?.invoke()
     }
 
-    internal fun arrangePreparedCandidates(built: List<CollageCandidate>): List<CollageCandidate> =
-        variantOrder.arrangePrepared(built)
+    internal fun arrangePreparedCandidates(
+        built: List<CollageCandidate>,
+        mood: dev.hryshyn.remanence.ui.collage.PhotoMood? = null,
+    ): List<CollageCandidate> = variantOrder.arrangePrepared(built, mood)
 
     var candidates: List<CollageCandidate> by mutableStateOf(emptyList())
         private set
@@ -108,7 +110,9 @@ class CollageChoiceSession {
         if (retainCandidates) {
             invalidatePreparation()
         } else {
+            val place = returnTo
             clear()
+            returnTo = place
             onCandidatesReplaced?.invoke()
         }
         isPreparing = true
@@ -136,13 +140,14 @@ class CollageChoiceSession {
     val hasSelection: Boolean
         get() = selected != null
 
-    /** A fresh build resets the browse cursor to the first candidate and drops
-     *  any explicit selection; it never auto-freezes. */
+    /** A fresh build resets the browse cursor to the first candidate (or the place kept by
+     *  [clearKeepingPlace]) and drops any explicit selection; it never auto-freezes. */
     fun replaceCandidates(built: List<CollageCandidate>) {
         preparedInputs = null
         isPreparing = false
         candidates = built
-        displayIndex = 0
+        displayIndex = returnTo?.let { place -> built.indexOfFirst { it.variantKey() == place } }?.coerceAtLeast(0) ?: 0
+        returnTo = null
         selectedIndex = null
         notice = null
         buildGeneration += 1
@@ -230,10 +235,21 @@ class CollageChoiceSession {
         return true
     }
 
+    /** The variant the next build shows first, if it is still offered. */
+    private var returnTo: CollageVariantKey? = null
+
+    /** Drops the candidates for a rebuild the sender did not ask for; the shown layout is found again. */
+    internal fun clearKeepingPlace() {
+        val place = displayed?.variantKey() ?: returnTo
+        clear()
+        returnTo = place
+    }
+
     /** Source/note/music edit invalidation: drops candidates and selection. */
     fun clear() {
         onTelemetryInvalidated?.invoke()
         invalidatePreparation()
+        returnTo = null
         preparedInputs = null
         candidates = emptyList()
         displayIndex = 0

@@ -300,6 +300,7 @@
   "musicUnavailable": "music search isn’t available right now",
   "musicNone": "nothing found",
   "musicTextOnly": "on the card: the title and who sings it",
+  "musicCoverLoading": "looking for the cover…",
   "sendAction": "send postcard",
   "sendWorking": "sending…",
   "sendSent": "sent",

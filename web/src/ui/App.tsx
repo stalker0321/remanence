@@ -319,6 +319,8 @@ export function App({
   )
 }
 
+/** How long "Choose a design" waits for a cover that is still loading. */
+const COVER_GRACE_MS = 2_300
 const NO_BILLING = () => () => {}
 const NO_ENTITLEMENTS = (): PostcardEntitlements | null => null
 
@@ -828,7 +830,16 @@ export function Create({
   const [cover, setCover] = useState<{ trackId: string; ref: ArtworkRef; image: ImageBitmap } | null>(null)
   const coverTrackId = selectedMusic !== null && selectedMusic.artworkAvailable && selectedMusic.recordingMbid !== null ? selectedMusic.id : null
   const coverMbid = coverTrackId === null ? null : selectedMusic?.recordingMbid ?? null
+  // The song whose cover is still being looked up. The step to the designs waits for it, briefly.
+  const [coverPending, setCoverPending] = useState<string | null>(null)
+  const coverLoading = coverTrackId !== null && coverPending === coverTrackId
+  const [waitingForCover, setWaitingForCover] = useState(false)
+  // A chosen design is not redrawn: a cover that comes after the choice stays aside until it is undone.
+  const lateCover = useRef<{ trackId: string; ref: ArtworkRef; image: ImageBitmap } | null>(null)
+  const dropLateCover = (): void => { lateCover.current?.image.close(); lateCover.current = null }
   useEffect(() => {
+    dropLateCover()
+    setCoverPending(coverTrackId !== null && coverMbid !== null ? coverTrackId : null)
     if (coverTrackId === null || coverMbid === null) {
       setCover((prev) => { prev?.image.close(); return null })
       return
@@ -836,18 +847,23 @@ export function Create({
     const abort = new AbortController()
     void (async () => {
       const held = await resolveCover(coverMbid, abort.signal)
-      if (held === null || abort.signal.aborted) return
+      if (abort.signal.aborted) return
+      if (held === null) { setCoverPending(null); return }
       try {
         const image = await createImageBitmap(new Blob([arrayBuffer(held.bytes)], { type: held.ref.mimeType }))
         if (abort.signal.aborted) image.close()
+        else if (frozenRef.current !== null) lateCover.current = { trackId: coverTrackId, ref: held.ref, image }
         else setCover((prev) => { prev?.image.close(); return { trackId: coverTrackId, ref: held.ref, image } })
       } catch {
         /* an undecodable cover leaves the song as text */
+      } finally {
+        if (!abort.signal.aborted) setCoverPending(null)
       }
     })()
     return () => abort.abort()
   }, [coverTrackId, coverMbid])
   useEffect(() => () => {
+    dropLateCover()
     setCover((prev) => { prev?.image.close(); return null })
     voiceRef.current?.bytes.fill(0)
     videoRef.current?.bytes.fill(0)
@@ -866,6 +882,7 @@ export function Create({
     videoRef.current = null
     setVideoState(null)
     setDesignUrl(null)
+    dropLateCover()
     setCover((prev) => { prev?.image.close(); return null })
   }, [boundAccount])
   // The video's first frame sits among the photos; it must not outlive the cleared video.
@@ -1287,6 +1304,20 @@ export function Create({
     setCreateStep(step)
     requestAnimationFrame(() => { recipientHeading.current?.focus(); window.scrollTo({ top: 0, behavior: 'instant' }) })
   }
+
+  // "Choose a design": a cover that is nearly here is worth a moment, never more than COVER_GRACE_MS.
+  function chooseComposition(): void {
+    if (coverLoading) setWaitingForCover(true)
+    else showCreateStep('composition')
+  }
+  useEffect(() => {
+    if (!waitingForCover) return
+    if (createStep !== 'content') { setWaitingForCover(false); return }
+    const go = (): void => { setWaitingForCover(false); showCreateStep('composition') }
+    if (!coverLoading) { go(); return }
+    const timer = setTimeout(go, COVER_GRACE_MS)
+    return () => clearTimeout(timer)
+  }, [waitingForCover, coverLoading, createStep])
 
   async function openCamera() {
     if (busy || !confirmed || ownCardBlocked) return
@@ -1719,7 +1750,7 @@ export function Create({
               return (
                 <button type="button" className={`content-card${summary.kind !== 'none' ? ' is-filled' : ''}`} data-testid="content-sound-open" aria-haspopup="dialog"
                   disabled={sendPhase === 'working'} onClick={() => setContentSheet('sound')}>
-                  <span className="content-card-mark"><Icon name={summary.kind === 'voice' ? 'mic' : 'music'} /></span>
+                  <span className="content-card-mark">{summary.kind === 'song' && coverLoading ? <span className="cover-wait" data-testid="cover-wait" aria-hidden="true" /> : <Icon name={summary.kind === 'voice' ? 'mic' : 'music'} />}</span>
                   <span className="content-card-words">
                     <strong>{t('createMusicTitle')}</strong>
                     <span>{summary.kind === 'song' ? summary.line : summary.kind === 'voice' ? t('contentSoundVoice').replace('{time}', voiceLength(summary.durationMs)) : t('contentSoundCaption')}</span>
@@ -1803,6 +1834,11 @@ export function Create({
                     // the same visit without extra parent state updates.
                     invalidateSend()
                     setStamp((value) => value + 1)
+                    const late = lateCover.current
+                    if (frozen === null && late !== null) {
+                      lateCover.current = null
+                      setCover((prev) => { prev?.image.close(); return late })
+                    }
                     let still: string | null = null
                     try { if (frozen !== null) still = composition.current?.querySelector('canvas')?.toDataURL('image/jpeg', 0.85) ?? null } catch { still = null }
                     setDesignUrl(still)
@@ -1842,7 +1878,8 @@ export function Create({
             {draftMusic ? (
               <div>
                 <p>{musicLine(draftMusic)}</p>
-                {selectedCover === null ? <p className="field-hint">{t('musicTextOnly')}</p> : null}
+                {coverLoading ? <p className="field-hint" role="status" data-testid="cover-loading"><span className="cover-wait" aria-hidden="true" /> {t('musicCoverLoading')}</p>
+                  : selectedCover === null ? <p className="field-hint">{t('musicTextOnly')}</p> : null}
                 <button type="button" onClick={() => { invalidateSend(); music.remove(); setStamp((value) => value + 1) }}>{t('musicRemove')}</button>
               </div>
             ) : null}
@@ -1869,7 +1906,7 @@ export function Create({
             <div className="sheet-actions"><button type="button" className="primary" disabled={voiceActive} onClick={() => setContentSheet(null)}>{t('contentDone')}</button></div>
           </Sheet>
           ) : null}
-          <div hidden={createStep !== 'content'} className="workspace-next"><p className="field-hint">{t('createContentHint')}</p><button type="button" className="primary" disabled={accepted === null || !noteFits || photoIntakePending || creatorImages === null || sendPhase !== 'idle' || recordingActive} onClick={() => showCreateStep('composition')}>{t('createChooseComposition')}<Icon name="arrow" /></button></div>
+          <div hidden={createStep !== 'content'} className="workspace-next"><p className="field-hint">{t('createContentHint')}</p><button type="button" className="primary" disabled={accepted === null || !noteFits || photoIntakePending || creatorImages === null || sendPhase !== 'idle' || recordingActive || waitingForCover} aria-busy={waitingForCover} onClick={chooseComposition}>{t('createChooseComposition')}{waitingForCover ? <span className="cover-wait" aria-hidden="true" /> : <Icon name="arrow" />}</button></div>
           <div hidden={createStep !== 'postcard'} className="postcard-workspace">
           {!orderedInFlow ? <figure className={`chosen-design${designUrl ? ' is-ready' : ''}`}>
             {designUrl ? <img src={designUrl} alt="" /> : null}

@@ -528,4 +528,19 @@ class GeneratorExpressionV4Test {
         assertEquals(74, GeneratorExpression.markLine(72))
         assertEquals(21, GeneratorExpression.markLine(20))
     }
+
+    /** What validation lets a sender seal without a cover, the admission must open. */
+    @Test
+    fun everyMusicModeHasExactlyOneArtworkRule() {
+        val rules = listOf(
+            GeneratorExpression.MUSIC_ARTWORK_REQUIRED_MODES_V4,
+            GeneratorExpression.MUSIC_TEXT_ONLY_MODES_V4,
+            GeneratorExpression.MUSIC_BARE_TEXT_OK_MODES_V4,
+        )
+        for (mode in GeneratorExpression.MUSIC_MODES_V4) assertEquals(1, rules.count { mode in it }, mode)
+        assertEquals(
+            GeneratorExpression.MUSIC_COVER_MODES_V4,
+            GeneratorExpression.MUSIC_ARTWORK_REQUIRED_MODES_V4 + GeneratorExpression.MUSIC_BARE_TEXT_OK_MODES_V4,
+        )
+    }
 }

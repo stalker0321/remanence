@@ -142,4 +142,33 @@ class CollageVariantOrderTest {
         val lost = order.arrangePrepared(input.drop(1)).map { it.variantKey().grammarId }.distinct()
         assertEquals(before, lost)
     }
+
+    @Test
+    fun photoMoodMovesFittingPalettesForwardAndKeepsEveryChoice() {
+        val all = dev.hryshyn.remanence.ui.collage.StyleRegistry.ids.map { id ->
+            candidate("g${dev.hryshyn.remanence.ui.collage.StyleRegistry.style(id)!!.grammar}", id)
+        }
+        val grammars = all.map { it.variantKey().grammarId }.toSet()
+        val night = dev.hryshyn.remanence.ui.collage.PhotoMood(darkness = 0.95, vividness = 0.8, warmth = 0.4, contrast = 0.8)
+        val noon = dev.hryshyn.remanence.ui.collage.PhotoMood(darkness = 0.05, vividness = 0.4, warmth = 0.5, contrast = 0.5)
+        fun paper(choice: CollageCandidate): Double {
+            val color = dev.hryshyn.remanence.ui.collage.StyleRegistry.style(choice.variantKey().styleId)!!.palette.paper
+                .removePrefix("#").toInt(16)
+            return ((color shr 16) + ((color shr 8) and 255) + (color and 255)) / 765.0
+        }
+        for (draft in 0 until 20) {
+            val order = CollageVariantOrder("mood-$draft")
+            val dark = order.arrangePrepared(all, night)
+            val light = order.arrangePrepared(all, noon)
+            // Nothing is lost, a run repeats itself, and every grammar still opens once before any repeats.
+            assertEquals(all.toSet(), dark.toSet())
+            assertEquals(all.size, dark.size)
+            assertEquals(dark, order.arrangePrepared(all.reversed(), night))
+            assertEquals(grammars, dark.take(grammars.size).map { it.variantKey().grammarId }.toSet())
+            assertTrue(dark.take(8).all { it.variantKey().grammarId in CollageVariantOrder.FIRST_TIER })
+            assertTrue("draft $draft", dark.take(12).map(::paper).average() < light.take(12).map(::paper).average() - 0.2)
+        }
+        // The draft still decides between equals: two drafts of the same photos differ.
+        assertTrue((0 until 20).map { CollageVariantOrder("mood-$it").arrangePrepared(all, night).take(6).map(CollageCandidate::variantKey) }.toSet().size > 5)
+    }
 }

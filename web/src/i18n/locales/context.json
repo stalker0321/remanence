@@ -300,6 +300,7 @@
   "musicUnavailable": "Create notice when music search is not available right now.",
   "musicNone": "Create notice when no songs were found.",
   "musicTextOnly": "Create hint under the chosen song: the card shows its title and artist as text.",
+  "musicCoverLoading": "Create hint under the chosen song while its album cover is being looked up.",
   "sendAction": "Create postcard-step primary button that sends the postcard.",
   "sendWorking": "Create send status while sending.",
   "sendSent": "Create send status after successful sending.",

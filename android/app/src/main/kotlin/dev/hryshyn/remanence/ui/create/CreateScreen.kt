@@ -780,7 +780,7 @@ private fun ContentStepContent(
                 onClick = { onOpenSheet(ContentSheetKind.SOUND) }, enabled = !preparing) {
                 Row(Modifier.fillMaxWidth().heightIn(min = ContentCardMinHeight).padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    SoundSummary(activeSound, songDraft, voiceDraft, artwork, modifier = Modifier.weight(1f))
+                    SoundSummary(activeSound, songDraft, voiceDraft, artwork, viewModel.isResolvingMusicArtwork, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(12.dp))
                     Chevron()
                 }
@@ -817,6 +817,18 @@ private fun ContentStepContent(
 /** Which editor the content screen has open over itself. */
 internal enum class ContentSheetKind { TEXT, SOUND }
 
+/** How long "choose a design" waits for a cover that is still loading. */
+internal const val COVER_GRACE_MS = 2_300L
+
+/** In the cover's place while the picked song's cover is being looked up. */
+@Composable
+internal fun CoverLoading() {
+    val label = stringResource(R.string.content_cover_loading)
+    androidx.compose.material3.CircularProgressIndicator(
+        Modifier.size(20.dp).semantics { contentDescription = label }.testTag("music_cover_loading"),
+        color = HoldColors.Accent, strokeWidth = 2.dp)
+}
+
 /** The sound as a card shows it: the active song or voice, or the empty sketch. */
 @Composable
 private fun SoundSummary(
@@ -824,6 +836,7 @@ private fun SoundSummary(
     song: dev.hryshyn.remanence.core.data.network.MusicTrackHit?,
     voice: RecordedVoice?,
     artwork: androidx.compose.ui.graphics.ImageBitmap?,
+    coverLoading: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -833,6 +846,7 @@ private fun SoundSummary(
             songOn -> TiltedCover {
                 if (artwork != null) androidx.compose.foundation.Image(artwork, null, Modifier.fillMaxSize(),
                     contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                else if (coverLoading) CoverLoading()
                 else Glyph(ContentGlyph.MUSIC, size = 26.dp, color = HoldColors.Accent)
             }
             voiceOn -> TiltedCover { Glyph(ContentGlyph.MIC, size = 26.dp, color = HoldColors.Accent) }
@@ -1006,6 +1020,7 @@ private fun ContentSheetHost(kind: ContentSheetKind, viewModel: CreateViewModel,
                 } else {
                     MusicPickerContent(
                         search = repository::search, vmSelection = songDraft, selectedArtwork = artwork,
+                        artworkLoading = viewModel.isResolvingMusicArtwork,
                         onSelect = viewModel::setMusicSelection, onClearSelection = viewModel::clearMusicSelection,
                         inline = true,
                     )
@@ -1168,10 +1183,19 @@ private fun ContentAndCompositionFlow(
 
     // Stay with the user's content until there is a drawable first sheet.
     // The chooser below remains mounted across this boundary.
-    LaunchedEffect(awaitingComposition, session.isPreparing, session.candidates, session.notice, preview,
-        viewModel.isResolvingMusicArtwork) {
+    // A cover still on its way is worth a moment, never more: the card can go on without it.
+    var coverWaitOver by remember { mutableStateOf(false) }
+    LaunchedEffect(awaitingComposition) {
+        coverWaitOver = false
         if (awaitingComposition) {
-            if (!session.isPreparing && !viewModel.isResolvingMusicArtwork && session.candidates.isNotEmpty()) {
+            kotlinx.coroutines.delay(COVER_GRACE_MS)
+            coverWaitOver = true
+        }
+    }
+    LaunchedEffect(awaitingComposition, session.isPreparing, session.candidates, session.notice, preview,
+        viewModel.isResolvingMusicArtwork, coverWaitOver) {
+        if (awaitingComposition) {
+            if (!session.isPreparing && (!viewModel.isResolvingMusicArtwork || coverWaitOver) && session.candidates.isNotEmpty()) {
                 viewModel.goToCompose()
                 awaitingComposition = false
             } else if (preview is GeneratorPreviewState.Idle || session.notice != null || preview is GeneratorPreviewState.Unavailable ||

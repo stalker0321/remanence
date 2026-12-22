@@ -1696,6 +1696,71 @@ class CreateScreenCollageChooserTest {
         vm.endSession()
     }
 
+    private val lateCover = dev.hryshyn.remanence.core.data.network.MusicArtworkResolution.Resolved(
+        GeneratorExpression.ArtworkRef(
+            provider = "coverartarchive",
+            url = "https://archive.org/download/mbid-11111111-2222-4333-8444-555555555555/cover.jpg",
+            sha256 = ByteArray(32) { 0x5A }, mimeType = "image/jpeg", width = 8, height = 8,
+        ),
+        byteArrayOf(),
+    )
+
+    /** A song is picked, its cover hangs, and "choose a design" goes on without it after a moment. */
+    private fun composeWhileCoverLoads(): Pair<CreateViewModel, CompletableDeferred<dev.hryshyn.remanence.core.data.network.MusicArtworkResolution>> {
+        val ids = listOf("u1", "u2", "u3")
+        val gate = CompletableDeferred<dev.hryshyn.remanence.core.data.network.MusicArtworkResolution>()
+        val vm = viewModel(
+            ids.associateWith { id -> ByteArray(64) { ((it * 31 + id.hashCode()) and 0xFF).toByte() } }, withFactory = true,
+            artworkResolver = dev.hryshyn.remanence.core.data.network.MusicArtworkResolver { gate.await() },
+        )
+        driveToContent(vm, ids)
+        composeRule.setContent { CreateScreen(viewModel = vm, adapterFactory = null, requestPermissionOnAttach = false) }
+        vm.setMusicSelection(musicHit().copy(artworkAvailable = true, recordingMbid = "11111111-2222-4333-8444-555555555555"))
+        composeRule.waitForIdle()
+        assertTrue(vm.isResolvingMusicArtwork)
+        composeRule.onNodeWithTag("music_cover_loading", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithTag("create_next").performClick()
+        composeRule.waitUntil(timeoutMillis = 15_000) { vm.step.value == CreateViewModel.Step.COMPOSE }
+        composeRule.waitUntil(timeoutMillis = 10_000) { !vm.collageChoices.isPreparing && vm.isDisplayedCollageDrawable }
+        assertTrue("the step must not wait for the cover", vm.isResolvingMusicArtwork)
+        assertNull(vm.musicArtwork.value)
+        return vm to gate
+    }
+
+    @Test
+    fun aCoverThatArrivesWhileBrowsingIsAddedAroundTheLayoutOnScreen() {
+        val (vm, gate) = composeWhileCoverLoads()
+        composeRule.runOnIdle { repeat(3) { vm.collageChoices.next() } }
+        composeRule.waitForIdle()
+        val shown = vm.collageChoices.displayed!!.variantKey()
+        composeRule.runOnIdle { gate.complete(lateCover) }
+        composeRule.waitUntil(timeoutMillis = 10_000) { vm.musicArtwork.value != null && vm.isDisplayedCollageDrawable }
+        assertEquals(CreateViewModel.Step.COMPOSE, vm.step.value)
+        if (vm.collageChoices.candidates.any { it.variantKey() == shown }) {
+            assertEquals(shown, vm.collageChoices.displayed!!.variantKey())
+        } else org.junit.Assert.fail("the shown layout must still be offered with a cover")
+        vm.endSession()
+    }
+
+    @Test
+    fun aCoverThatArrivesAfterTheChoiceWaitsUntilTheChoiceIsUndone() {
+        val (vm, gate) = composeWhileCoverLoads()
+        composeRule.runOnIdle {
+            assertTrue(vm.selectCollageCandidate(vm.collageChoices.displayIndex))
+            assertTrue(vm.freezeCollageSelection())
+        }
+        val chosen = vm.frozenCollageSelection
+        composeRule.runOnIdle { gate.complete(lateCover) }
+        composeRule.waitForIdle()
+        assertSame(chosen, vm.frozenCollageSelection)
+        assertNull(vm.musicArtwork.value)
+        assertTrue(vm.isFrozenCollageDrawable)
+        composeRule.runOnIdle { vm.clearFrozenCollageSelection() }
+        assertEquals(lateCover.artwork, vm.musicArtwork.value)
+        composeRule.waitUntil(timeoutMillis = 10_000) { vm.isDisplayedCollageDrawable }
+        vm.endSession()
+    }
+
     /**
      * Ordered postcards at the attach step: the "your collage" cover is the
      * real render of the frozen layout, and recreating the screen (rotation)

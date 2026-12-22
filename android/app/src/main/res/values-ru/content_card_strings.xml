@@ -28,6 +28,7 @@
     <string name="content_text_placeholder">хочу, чтобы ты помнил…</string>
     <string name="content_sound_title">звук</string>
     <string name="content_sound_caption">песня или голос</string>
+    <string name="content_cover_loading">ищем обложку</string>
     <string name="content_song_service">открывается в сервисе</string>
     <string name="content_sound_music">музыка</string>
     <string name="content_side_note_body">если в дизайне не хватит места, текст перейдёт на оборот.</string>

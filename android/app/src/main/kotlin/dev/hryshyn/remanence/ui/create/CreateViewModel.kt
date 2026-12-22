@@ -65,6 +65,12 @@ import dev.hryshyn.remanence.core.model.UserId
 import dev.hryshyn.remanence.core.recognition.FingerprintSide
 import dev.hryshyn.remanence.core.recognition.RecognitionProfile
 
+/**
+ * Upper bound on one song's cover lookup, retries included. Nothing waits for it:
+ * "choose a design" gives a loading cover a moment and goes on.
+ */
+private const val ARTWORK_RESOLVE_LIMIT_MS = 30_000L
+
 /** One immutable snapshot of the local account used as sender AND recipient (M1). */
 data class SenderIdentitySnapshot(
     val userId: String,
@@ -688,11 +694,39 @@ class CreateViewModel(
     var isResolvingMusicArtwork: Boolean by mutableStateOf(false)
         private set
 
+    /** A resolved cover the card does not show yet, see [applyArrivedCover]. */
+    private var arrivedCover: ArrivedCover? = null
+
+    private class ArrivedCover(
+        val artwork: GeneratorExpression.ArtworkRef,
+        val bitmap: androidx.compose.ui.graphics.ImageBitmap?,
+    )
+
+    /**
+     * Puts a resolved cover on the card. It changes which layouts exist, so a
+     * cover that arrives after the sender chose or cropped a layout stays aside:
+     * that work is kept and the card goes out with the song's title as text.
+     * While the sender only browses, the layouts are rebuilt around the one shown.
+     */
+    private fun applyArrivedCover() {
+        val cover = arrivedCover ?: return
+        if (frozenCollageSelection != null || _cropSlot.value != null || _cropTransforms.value.isNotEmpty()) return
+        arrivedCover = null
+        if (_musicArtwork.value != cover.artwork) {
+            if (_step.value == Step.COMPOSE) collageChoices.clearKeepingPlace() else collageChoices.clear()
+            clearDrawableProofs()
+            clearCropState()
+        }
+        _musicArtwork.value = cover.artwork
+        _musicArtworkBitmap.value = cover.bitmap
+    }
+
     private fun startMusicArtworkResolution(
         hit: dev.hryshyn.remanence.core.data.network.MusicTrackHit?,
     ) {
         val epoch = ++musicArtworkEpoch
         isResolvingMusicArtwork = false
+        arrivedCover = null
         _musicArtwork.value = null
         _musicArtworkReason.value = null
         _musicArtworkBitmap.value = null
@@ -712,7 +746,7 @@ class CreateViewModel(
         isResolvingMusicArtwork = true
         viewModelScope.launch {
             val outcome = try {
-                withTimeoutOrNull(8_000L) {
+                withTimeoutOrNull(ARTWORK_RESOLVE_LIMIT_MS) {
                     resolver.resolveOutcome(recordingMbid)
                 } ?: dev.hryshyn.remanence.core.data.network.MusicArtworkResolution.Unavailable(
                     dev.hryshyn.remanence.core.data.network.MusicArtworkReason.NETWORK,
@@ -728,16 +762,10 @@ class CreateViewModel(
                 isResolvingMusicArtwork = false
                 when (outcome) {
                     is dev.hryshyn.remanence.core.data.network.MusicArtworkResolution.Resolved -> {
-                        if (_musicArtwork.value != outcome.artwork) {
-                            collageChoices.clear()
-                            frozenCollageSelection = null
-                            clearDrawableProofs()
-                            clearCropState()
-                        }
-                        _musicArtwork.value = outcome.artwork
+                        arrivedCover = ArrivedCover(outcome.artwork, decodeArtworkBitmap(outcome.bytes))
+                        applyArrivedCover()
                         _musicArtworkReason.value =
                             dev.hryshyn.remanence.core.data.network.MusicArtworkReason.RESOLVED
-                        _musicArtworkBitmap.value = decodeArtworkBitmap(outcome.bytes)
                         reportArtworkOutcome(
                             dev.hryshyn.remanence.core.data.network.MusicArtworkReason.RESOLVED,
                         )
@@ -803,6 +831,14 @@ class CreateViewModel(
      * waits for the returning host to prepare the same sheet again.
      */
     private var publishWhenDrawable = false
+
+    /**
+     * What [attach] approved before the camera opened: the frozen layout and the
+     * exact inputs its proof was measured with. If both are unchanged when the
+     * front is captured, publishing starts from the camera without going back
+     * through the chooser.
+     */
+    private var attachedProof: Pair<CollageFrozenSelection, PrepareInputs>? = null
 
     internal val isFrozenCollageDrawable: Boolean
         get() = frozenCollageSelection != null && frozenDrawableInputs == prepareInputs()
@@ -884,6 +920,7 @@ class CreateViewModel(
         collageChoices.clearSelection()
         frozenCollageSelection = null
         frozenDrawableInputs = null
+        applyArrivedCover()
         refreshCropDisplay()
     }
 
@@ -2094,8 +2131,19 @@ class CreateViewModel(
                 frontFingerprintId = outcome.fingerprintId
                 clearGuardError()
                 // "use this postcard" is the last step: attach what was composed.
-                _step.value = Step.COMPOSE
-                if (isFrozenCollageDrawable) startPublishing() else publishWhenDrawable = true
+                val attached = attachedProof
+                attachedProof = null
+                if (attached != null && attached.first === frozenCollageSelection && attached.second == prepareInputs()) {
+                    frozenDrawableInputs = attached.second
+                }
+                if (isFrozenCollageDrawable) {
+                    startPublishing()
+                    // A refused publication returns to the composed card, where its error is shown.
+                    if (_step.value == Step.FRONT) _step.value = Step.COMPOSE
+                } else {
+                    _step.value = Step.COMPOSE
+                    publishWhenDrawable = true
+                }
             }
             // Rejected/Failed/Superseded stay on FRONT; reasons and failure
             // messages live on the authoritative controller.
@@ -2305,6 +2353,7 @@ class CreateViewModel(
             return false
         }
         clearGuardError()
+        applyArrivedCover()
         _step.value = Step.COMPOSE
         return true
     }
@@ -2378,6 +2427,7 @@ class CreateViewModel(
         }
         clearGuardError()
         frontAttempt.restartCapture()
+        attachedProof = frozenCollageSelection?.let { it to prepareInputs() }
         _step.value = Step.FRONT
     }
 
@@ -2398,7 +2448,9 @@ class CreateViewModel(
             }
             return
         }
-        if (!requireStep(Step.COMPOSE, "publishing")) return
+        // The captured front publishes straight from the camera; everything else from the composed card.
+        val fromCamera = _step.value == Step.FRONT && frontFingerprintId != null
+        if (!fromCamera && !requireStep(Step.COMPOSE, "publishing")) return
         if (frontFingerprintId == null) {
             failGuard("front must be captured before publishing")
             return

@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -177,6 +178,10 @@ internal fun CollageChoiceHost(
             }
             if (rejections.isNotEmpty()) Log.d("CollagePreparation", "renderer rejections=$rejections")
             Log.i("CollagePreparation", "built=${candidates.size} drawable=${drawable.size} decoded=${decoded.size}")
+            // Palettes that suit the photos come earlier; the sealed layouts are not touched.
+            val mood = if (retained != null) null else withContext(Dispatchers.Default) {
+                dev.hryshyn.remanence.ui.collage.PhotoMood.ofBitmaps(decoded.values.map { it.asAndroidBitmap() })
+            }
             ensureActive()
             if (!session.isCurrentHost(host) || !session.isCurrentPreparation(generation)) return@LaunchedEffect
             if (drawable.isEmpty()) {
@@ -186,7 +191,7 @@ internal fun CollageChoiceHost(
                 // single slot: deduplicate only after actual renderer prepare.
                 // Layouts that show the whole text come first; those that send part of it to the back follow.
                 val variants = if (retained != null && drawable.size == retained.size) retained
-                    else session.arrangePreparedCandidates(drawable)
+                    else session.arrangePreparedCandidates(drawable, mood)
                         .partition { frontOf(it, noteArg) == noteArg }.let { (whole, cut) -> whole + cut }
                 Log.i("CollagePreparation", "uniqueVariants=${variants.size}")
                 // Revalidation of unchanged inputs must not replace the

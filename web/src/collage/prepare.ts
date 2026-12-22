@@ -522,10 +522,14 @@ export function musicLayers(
   const placement = musicLayout(musicRegion, grammarId, musicRegion.mode, false)
   if (!placement) return 'music control does not fit its sealed region'
   const text = `${track.title}\n${track.artistDisplay}`
-  const measurement = measurer.measure({ ...measureOf(text, type), maxWidth: placement.copy.width, maxHeight: placement.copy.height })
-  if (!fits(measurement, placement.copy)) return 'music does not fit its sealed region'
+  const fitsIn = (box: Rect) => fits(measurer.measure({ ...measureOf(text, type), maxWidth: box.width, maxHeight: box.height }), box)
+  const besidePlay = fitsIn(placement.copy)
+  // A sealed cover that did not arrive only loses the image: words too long
+  // beside the play control take the whole region instead of it.
+  if (!besidePlay && !(musicRegion.artwork !== null && fitsIn(musicRegion))) return 'music does not fit its sealed region'
   return {
-    music: musicLayer(track, text, musicRegion, type, background, color, transparent, musicRegion.mode, false, placement.copy, placement.play),
+    music: musicLayer(track, text, musicRegion, type, background, color, transparent, musicRegion.mode, false,
+      besidePlay ? placement.copy : rectOf(musicRegion), besidePlay ? placement.play : null),
     artwork: null,
   }
 }
@@ -616,7 +620,7 @@ function musicLayer(
   mode: string,
   vertical: boolean,
   copyRegion: Rect,
-  playRegion: Rect,
+  playRegion: Rect | null,
 ): SceneMusic {
   return {
     title: track.title,

@@ -28,6 +28,7 @@
     <string name="content_text_placeholder">i want you to remember…</string>
     <string name="content_sound_title">sound</string>
     <string name="content_sound_caption">a song or your voice</string>
+    <string name="content_cover_loading">looking for the cover</string>
     <string name="content_song_service">opens in a music service</string>
     <string name="content_sound_music">music</string>
     <string name="content_side_note_body">if a design has no room for it, the text moves to the back.</string>

@@ -36,6 +36,7 @@ import { mountRect } from './mount'
 import { layoutCreatorNote, wrapNoteLines, type CreatorNoteFace, type CreatorNoteLayout } from './creatorNote'
 import { brandDisplay, markFitTracking, offeredToSenders, opaqueColor, POSTCARD_PACKS_OFFERED, roleTextType, styleById, styleIds, type CollageStyle, type Wordmark } from './styles'
 import type { Scene, SceneProvenance } from './prepare'
+import { moodOrderKey, styleFit, type PhotoMood } from './photoMood'
 import { solveCropDetailed, type CollageAnalysis } from './analysis/cropSolver'
 import { assign, assignmentOk, hasProminentFace, isObjectPhoto, matrixCell } from './analysis/resolve'
 
@@ -621,6 +622,8 @@ export interface ChoicesInput {
   voice?: VoiceWords | null
   /** Seeds the order of the offered layouts; one draft keeps one order. */
   seed: string
+  /** The photos' mood: palettes that suit it come earlier. Absent keeps the seeded order alone. */
+  mood?: PhotoMood | null
   /** The chosen song's checked cover; null leaves every band as text. */
   cover?: ArtworkRef | null
   /** Only these styles (tests); every bundled style otherwise. */
@@ -789,7 +792,7 @@ export function creatorChoices(input: ChoicesInput): CreatorCandidateView[] {
     }
   }
   // Layouts that show the whole text come first; those that send part of it to the back follow.
-  const arranged = arrange(drawable, input.seed)
+  const arranged = arrange(drawable, input.seed, input.mood ?? null)
   return [...arranged.filter((view) => view.noteText === undefined), ...arranged.filter((view) => view.noteText !== undefined)]
 }
 
@@ -889,18 +892,24 @@ function tryView(
 /** Reliable core and content-fit grammars come first (Android `CollageVariantOrder`). */
 const FIRST_TIER = new Set(['g5', 'g18', 'g23', 'g26', 'g27', 'g6', 'g12', 'g20'])
 
-function arrange(views: CreatorCandidateView[], seed: string): CreatorCandidateView[] {
+function arrange(views: CreatorCandidateView[], seed: string, mood: PhotoMood | null): CreatorCandidateView[] {
   const byGrammar = new Map<string, CreatorCandidateView[]>()
   for (const view of views) {
     const list = byGrammar.get(view.grammarId) ?? []
     list.push(view)
     byGrammar.set(view.grammarId, list)
   }
+  const fit = mood === null ? null : styleFit(mood)
+  const styleKey = (grammar: string, styleId: string): number => moodOrderKey(fit!.get(styleId), chance(rank(seed, grammar, styleId)))
   for (const [grammar, list] of byGrammar) {
-    list.sort((a, b) => compare(rank(seed, grammar, a.styleId), rank(seed, grammar, b.styleId)) || a.styleId.localeCompare(b.styleId))
+    list.sort((a, b) => (fit === null ? 0 : styleKey(grammar, a.styleId) - styleKey(grammar, b.styleId))
+      || compare(rank(seed, grammar, a.styleId), rank(seed, grammar, b.styleId)) || a.styleId.localeCompare(b.styleId))
   }
+  // A grammar is as fitting as the style it opens with; its own seeded place still counts.
+  const grammarKey = (grammar: string): number => moodOrderKey(fit!.get(byGrammar.get(grammar)![0]!.styleId), chance(rank(seed, grammar)))
   const grammars = [...byGrammar.keys()].sort((a, b) =>
-    (FIRST_TIER.has(a) ? 0 : 1) - (FIRST_TIER.has(b) ? 0 : 1) || compare(rank(seed, a), rank(seed, b)) || a.localeCompare(b))
+    (FIRST_TIER.has(a) ? 0 : 1) - (FIRST_TIER.has(b) ? 0 : 1) || (fit === null ? 0 : grammarKey(a) - grammarKey(b))
+      || compare(rank(seed, a), rank(seed, b)) || a.localeCompare(b))
   const deepest = Math.max(0, ...[...byGrammar.values()].map((list) => list.length))
   const out: CreatorCandidateView[] = []
   for (let round = 0; round < deepest; round++) {
@@ -925,4 +934,14 @@ function rank(seed: string, grammar: string, style?: string): bigint {
     hash = (hash * 0x100000001b3n) & 0xffffffffffffffffn
   }
   return hash
+}
+
+/** The rank spread evenly over 0…1; FNV leaves neighbouring names in neighbouring places. */
+function chance(value: bigint): number {
+  const mask = 0xffffffffffffffffn
+  let mixed = value
+  mixed = ((mixed ^ (mixed >> 30n)) * 0xbf58476d1ce4e5b9n) & mask
+  mixed = ((mixed ^ (mixed >> 27n)) * 0x94d049bb133111ebn) & mask
+  mixed ^= mixed >> 31n
+  return Number(mixed >> 11n) / 2 ** 53
 }

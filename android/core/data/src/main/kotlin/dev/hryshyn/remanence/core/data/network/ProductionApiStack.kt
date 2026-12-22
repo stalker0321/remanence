@@ -183,7 +183,7 @@ class ProductionApiStack private constructor(
      * bytes, URLs or digests (V5 invariant I1).
      */
     val musicArtworkResolver: MusicArtworkResolver =
-        MusicBrainzCoverArtResolver(sharedBaseClient).asMusicArtworkResolver()
+        RetryingMusicArtworkResolver(MusicBrainzCoverArtResolver(sharedBaseClient).asMusicArtworkResolver())
 
     /** Shared v2 pending repositories (reuse [pendingAuthenticatedClient] / [sharedBaseClient]). */
     val pendingIncomingRepository: PendingIncomingRepository by lazy {

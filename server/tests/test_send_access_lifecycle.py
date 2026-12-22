@@ -53,7 +53,7 @@ def test_both_registrations_are_atomic_and_unsent_user_can_be_deleted(session_fa
 
         def register():
             if arm == "v1":
-                return _register(_service(session), password=None, now=NOW)
+                return _register(_service(session), now=NOW)
             enc, signing = _bundles()
             return register_receive(
                 session, ticket=ticket, key_bundle_id=uuid.uuid4(), suite=SUITE,

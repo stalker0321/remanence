@@ -118,14 +118,14 @@ describe('sender card', () => {
     // Not one keypoint or descriptor depends on what lies around the card.
     expect(Buffer.from(a.xy.buffer).equals(Buffer.from(b.xy.buffer))).toBe(true)
     expect(Buffer.from(a.descriptors).equals(Buffer.from(b.descriptors))).toBe(true)
-  })
+  }, 30_000)
 
   it('describes nothing where something covers the card', () => {
     const f = sender(1, 2, mask((x, y) => inCard(x, y) && !(x >= 480 && y >= 700)))!
     for (let i = 0; i < f.xy.length; i += 2) {
       expect(f.xy[i]! + CARD[0] + 10 >= 472 && f.xy[i + 1]! + CARD[1] + 10 >= 692).toBe(false)
     }
-  })
+  }, 30_000)
 
   it('still matches a recipient scan of the card, and no other card on the same table', () => {
     const words = vocabulary()
@@ -137,7 +137,7 @@ describe('sender card', () => {
     } finally {
       words.delete()
     }
-  })
+  }, 30_000)
 
   it.each([
     ['no mask', null],

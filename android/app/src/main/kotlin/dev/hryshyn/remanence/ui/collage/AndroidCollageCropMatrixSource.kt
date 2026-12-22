@@ -38,7 +38,7 @@ class AndroidCollageCropMatrixSource(private val policy: CropAdmissionPolicy = C
     }
 
     private fun evaluate(analysis: CollageAnalysis, anyObject: Boolean, request: CropMatrixRequest): CropMatrixCell {
-        val slot = Envelope50CropSolver.Slot(request.slotWidth, request.slotHeight, request.shape, request.zooms)
+        val slot = Envelope50CropSolver.Slot(request.slotWidth, request.slotHeight, request.shape, request.zooms, request.clip)
         val metrics = Envelope50CropSolver.baseMetrics(analysis, slot, policy)
             ?: return CropMatrixCell(feasible = false, reason = reasonFor(analysis, slot))
 

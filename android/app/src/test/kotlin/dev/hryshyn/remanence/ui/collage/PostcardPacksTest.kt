@@ -7,8 +7,11 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.double
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -20,7 +23,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The postcard packs (g28–g45, 44 styles): geometry equals the reference
+ * The postcard packs (g28–g50, 56 styles): geometry equals the reference
  * generated from the founder's specs (the site checks the same file), every
  * style is bundled with bundled faces, each grammar activates only for the
  * content it was drawn for, and the producer mounts, seals and prepares them
@@ -43,7 +46,7 @@ class PostcardPacksTest {
 
     @Test
     fun geometryMatchesTheFounderReference() {
-        assertEquals(432, cases.size)
+        assertEquals(552, cases.size)
         var offered = 0
         for (case in cases) {
             val c = case.jsonObject
@@ -92,10 +95,67 @@ class PostcardPacksTest {
             val decor = e.getValue("decor").jsonArray
             assertEquals(label, decor.map { it.s(0) to listOf(it.d(1), it.d(2), it.d(3), it.d(4)) },
                 actual.decor.map { it.kind to listOf(it.rect.x, it.rect.y, it.rect.w, it.rect.h) })
+            val art = e["art"]
+            assertEquals(label, gid in PostcardPacks.PACK5_GRAMMAR_IDS, art != null)
+            assertEquals(label, art != null, actual.art != null)
+            if (art != null) {
+                assertSameJson(label, art, recordedArt(actual))
+                assertEquals(label, actual, PostcardPacks.cardLayout("g$gid", actual.branch))
+            } else {
+                assertTrue(label, actual.tiles.all { it.clip == null && it.rotationDeg == 0.0 })
+                assertFalse(label, PostcardPacks.hasCardArt("g$gid"))
+            }
         }
-        // Pack 3 offers only its nine production layouts of three or four media; pack 4 its twelve, with or without a note.
+        // Pack 3 offers only its nine production layouts of three or four media; pack 4 its twelve, with or without a note;
+        // pack 5 64: eight each for g46 and g47, sixteen each for g48–g50, which also seat the video.
         // 148 drawn layouts plus the 19 note-free layouts of g33–g42 (not g35), 13 December 2026.
-        assertEquals(167, offered)
+        assertEquals(231, offered)
+    }
+
+    /** The site's `recordedArt`: pack 5's drawing as the reference records it. */
+    private fun recordedArt(plan: FrozenGrammarPlans.Plan): JsonElement {
+        val art = plan.art!!
+        fun name(value: Enum<*>?) = JsonPrimitive(value?.name?.lowercase())
+        fun numbers(values: List<Double>) = values.map { JsonPrimitive(it) }
+        fun shape(value: CardArt.Shape) = JsonArray(when (value) {
+            is CardArt.Shape.Polygon -> listOf(JsonPrimitive("polygon"), name(value.fill), JsonPrimitive(value.alpha)) + numbers(value.points)
+            is CardArt.Shape.Slab -> listOf(JsonPrimitive("slab"), name(value.fill)) +
+                numbers(listOf(value.alpha, value.radius, value.turn) + value.pivot + value.box)
+            is CardArt.Shape.Fold -> listOf(JsonPrimitive("fold"), JsonPrimitive(value.lit)) + numbers(value.points)
+            is CardArt.Shape.Glow -> listOf(JsonPrimitive("glow"), name(value.fill))
+        })
+        return JsonObject(mapOf(
+            "clips" to JsonArray(plan.tiles.map { tile -> tile.clip?.let { JsonArray(numbers(it)) } ?: JsonNull }),
+            "tileTurns" to JsonArray(numbers(plan.tiles.map { it.rotationDeg })),
+            "under" to JsonArray(art.under.map(::shape)),
+            "over" to JsonArray(art.over.map(::shape)),
+            "turns" to JsonArray(numbers(with(art.turns) { listOf(brand, sender, note, music) })),
+            "note" to JsonArray(listOf(name(art.noteAlign), name(art.noteStand), name(art.noteGround))),
+            "markInks" to JsonArray(listOf(name(art.brandInk), name(art.senderInk))),
+            "syllables" to JsonArray(art.syllables.map {
+                JsonArray(numbers(listOf(it.from.toDouble(), it.to.toDouble(), it.rect.x, it.rect.y, it.rect.w, it.rect.h)) +
+                    name(it.align) + JsonPrimitive(it.accent.toDouble()))
+            }),
+            "bandRadius" to JsonPrimitive(art.bandRadius),
+        ))
+    }
+
+    /** Equal JSON, numbers within the reference's rounding. */
+    private fun assertSameJson(label: String, expected: JsonElement, actual: JsonElement) {
+        when (expected) {
+            is JsonObject -> {
+                assertEquals(label, expected.keys, actual.jsonObject.keys)
+                expected.forEach { (key, value) -> assertSameJson("$label $key", value, actual.jsonObject.getValue(key)) }
+            }
+            is JsonArray -> {
+                assertEquals(label, expected.size, actual.jsonArray.size)
+                expected.forEachIndexed { i, value -> assertSameJson("$label[$i]", value, actual.jsonArray[i]) }
+            }
+            is JsonPrimitive -> {
+                val number = expected.doubleOrNull
+                if (number == null) assertEquals(label, expected, actual) else assertEquals(label, number, actual.jsonPrimitive.double, 2e-6)
+            }
+        }
     }
 
     @Test
@@ -116,22 +176,22 @@ class PostcardPacksTest {
                 assertTrue(label, plan.tiles.all { minOf(it.rect.w, it.rect.h) >= 84.0 && it.rect.w * it.rect.h >= 9500.0 })
                 assertTrue(label, plan.tiles.all { it.shape in setOf("rect", "round", "ellipse") })
                 if (video) {
-                    assertTrue("$label seats the video", plan.tiles.any { videoTile(it.rect.w, it.rect.h) && it.shape == "rect" })
+                    assertTrue("$label seats the video", plan.tiles.any { videoTile(it.rect.w, it.rect.h) && it.shape in setOf("rect", "round") })
                 }
                 when (val music = plan.music) {
                     null -> assertFalse(label, sound)
                     else -> {
                         assertTrue(label, music.mode in GeneratorExpression.SONG_BAND_MODES)
-                        if (music.mode == "plate") assertTrue(label, music.rect.h in 60.0..64.0 && music.rect.w >= 290)
+                        if (music.mode == "plate") assertTrue(label, music.rect.h in 60.0..64.0 && music.rect.w >= (if (gid == 50) 248 else 290))
                         if (music.mode == "card") assertTrue(label, music.rect.w >= 56 && music.rect.h >= 200)
                     }
                 }
             }
             assertTrue("g$gid offers at least one layout", layouts > 0)
         }
-        // The frozen floor still holds for every frozen family and every pack grammar but g29.
+        // The frozen floor still holds for every frozen family and every pack grammar but g29 and the slides.
         assertEquals(0.42, FrozenResolve.MIN_PHOTO_SHARE, 0.0)
-        assertEquals(listOf(29), PostcardPacks.GRAMMAR_IDS.filter { PostcardPacks.minPhotoShare(it) != 0.42 })
+        assertEquals(listOf(49, 29), PostcardPacks.GRAMMAR_IDS.filter { PostcardPacks.minPhotoShare(it) != 0.42 })
     }
 
     // ---------------------------------------------------------------- styles
@@ -155,16 +215,22 @@ class PostcardPacksTest {
         43 to listOf("amalfi-spritz", "fondente", "marina-signal"),
         44 to listOf("camellia-screen", "dusk-orchid", "station-sodium"),
         45 to listOf("arnica-lens", "glacier-rust"),
+        46 to listOf("fuchsia-line", "limoncello", "malachite"),
+        47 to listOf("rain-check", "vermilion-press"),
+        48 to listOf("fig-serif", "four-inks", "lipstick"),
+        49 to listOf("lightbox", "safelight"),
+        50 to listOf("cherry-sky", "lilac-axis"),
     )
 
     @Test
-    fun registersFortyFourStylesWithBundledFaces() {
+    fun registersFiftySixStylesWithBundledFaces() {
         val packs = StyleRegistry.ids.mapNotNull { StyleRegistry.style(it) }
-            .filter { it.version in setOf(PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION) }
-        assertEquals(44, packs.size)
+            .filter { it.version in setOf(PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, PACK5_VERSION) }
+        assertEquals(56, packs.size)
+        assertEquals(12, packs.count { it.version == PACK5_VERSION })
         assertEquals(8, packs.count { it.version == PACK4_VERSION })
-        // 33 frozen, 29 character, 12 refined, 44 pack styles.
-        assertEquals(118, StyleRegistry.ids.size)
+        // 33 frozen, 29 character, 12 refined, 56 pack styles.
+        assertEquals(130, StyleRegistry.ids.size)
         assertEquals(12, packs.count { it.version == PACK1_VERSION })
         assertEquals(12, packs.count { it.version == PACK3_VERSION })
         // Live for senders in every build, not only debug.
@@ -174,6 +240,10 @@ class PostcardPacksTest {
             assertTrue(style.id, (style.version == PACK1_VERSION) == (style.grammar in 28..32))
             assertTrue(style.id, (style.version == PACK3_VERSION) == (style.grammar in 38..42))
             assertTrue(style.id, (style.version == PACK4_VERSION) == (style.grammar in 43..45))
+            assertTrue(style.id, (style.version == PACK5_VERSION) == (style.grammar in 46..50))
+            assertTrue(style.id, style.id.length <= 32 && Regex("[a-z0-9]+(-[a-z0-9]+)*").matches(style.id))
+            assertTrue(style.id, style.accents.all { Regex("#[0-9a-f]{6}").matches(it) })
+            assertEquals(style.id, style.grammar == 49 || style.id == "four-inks", style.accents.isNotEmpty())
             for (role in style.rolesInCanonicalOrder) {
                 assertNotNull("${style.id} ${role.font}/${role.weight}/${role.italic}",
                     FontRegistry.resourceFor(role.font, role.weight, role.italic))
@@ -181,13 +251,13 @@ class PostcardPacksTest {
             assertTrue(style.id, Regex("#[0-9a-f]{6}").matches(style.palette.paper))
             assertTrue(style.id, style.palette.valuesInCanonicalOrder().all { Regex("#[0-9a-f]{6}").matches(it) })
             assertTrue(style.id, style.tracking in -0.1..0.1)
-            assertTrue(style.id, style.surfaceMode in setOf("flat", "soft", "edge", "raised"))
+            assertTrue(style.id, style.surfaceMode in setOf("flat", "soft", "edge", "raised") || style.id == "vermilion-press" && style.surfaceMode == "mono")
             val mark = requireNotNull(style.wordmark) { style.id }
             assertTrue(style.id, Regex("#[0-9a-f]{6}").matches(mark.ink!!))
             assertEquals(style.id, PostcardPacks.enabled, style.offeredToSenders)
             val axis = when (style.grammar) {
                 30, 43 -> GeneratorExpression.MarkOrientation.VERTICAL_UP
-                38 -> GeneratorExpression.MarkOrientation.VERTICAL_DOWN
+                38, 50 -> GeneratorExpression.MarkOrientation.VERTICAL_DOWN
                 else -> null
             }
             assertEquals(style.id, axis, mark.orientation)
@@ -285,7 +355,7 @@ class PostcardPacksTest {
         assertFalse(34 in PostcardPacks.eligible(d(listOf(poster) + wide.take(2)), null))
         assertFalse(34 in PostcardPacks.eligible(d(listOf(photo("v", 1080, 1000)) + wide.take(2)), "v"))
         assertFalse(34 in PostcardPacks.eligible(d(listOf(poster) + wide.take(2), music = true), "v"))
-        assertEquals(listOf(44, 34, 28, 29, 30, 31, 32), PostcardPacks.eligible(d(listOf(poster) + wide.take(2)), "v"))
+        assertEquals(listOf(48, 49, 50, 44, 34, 28, 29, 30, 31, 32), PostcardPacks.eligible(d(listOf(poster) + wide.take(2)), "v"))
         // g35: two portraits or squares, sound required.
         val duet = listOf(photo("a", 1000, 1400), photo("b", 1000, 1300), photo("c", 1500, 1000))
         assertTrue(35 in PostcardPacks.eligible(d(duet, music = true), null))
@@ -360,7 +430,7 @@ class PostcardPacksTest {
         val three = listOf(photo("a", 1000, 1400), photo("b", 1500, 1000), photo("c", 1200, 1000))
         // g43 and g45: any three or four photos, note and sound optional; never a poster.
         for (content in listOf(d(three), d(three, note = null), d(three, music = true), d(three + photo("d", 1000, 1000), note = null, music = true))) {
-            assertEquals(listOf(43, 45), PostcardPacks.eligible(content, null).take(2))
+            assertEquals(listOf(43, 45), PostcardPacks.eligible(content, null).filter { it in 43..45 })
         }
         assertEquals("headland-3-quiet", PostcardPacks.plans(43, d(three), null).single().branch)
         assertEquals("headland-4-band", PostcardPacks.plans(43, d(three + photo("d", 1000, 1000), music = true), null).single().branch)
@@ -369,7 +439,7 @@ class PostcardPacksTest {
         assertEquals(listOf("ellipse", "ellipse", "rect"), PostcardPacks.plans(45, d(three), null).single().tiles.map { it.shape })
         // g44: the exactly square video frame in its 258 × 258 tile; g43 and g45 step aside.
         val corner = d(listOf(poster) + three.take(2), music = true)
-        assertEquals(44, PostcardPacks.eligible(corner, "v").first())
+        assertEquals(44, PostcardPacks.eligible(corner, "v").first { it < 46 })
         assertFalse(43 in PostcardPacks.eligible(corner, "v"))
         assertFalse(45 in PostcardPacks.eligible(corner, "v"))
         assertEquals("corner-light-3-band", PostcardPacks.plans(44, corner, "v").single().branch)
@@ -379,6 +449,31 @@ class PostcardPacksTest {
         // Five media never apply; the sender may be blank.
         assertTrue(PostcardPacks.eligible(d(three + photo("d", 1, 1) + photo("e", 1, 1)), null).none { it >= 43 })
         assertTrue(43 in PostcardPacks.eligible(d(three).copy(sender = " "), null))
+    }
+
+    @Test
+    fun pack5ActivatesForThreeOrFourMediaAndSeatsTheVideoFromG48() {
+        val poster = photo("v", 1080, 1080)
+        val three = listOf(photo("a", 1000, 1400), photo("b", 1500, 1000), photo("c", 1200, 1000))
+        val four = three + photo("d", 1000, 1000)
+        for (content in listOf(d(three), d(three, note = null), d(three, music = true), d(four), d(four, note = null, music = true))) {
+            assertEquals(listOf(46, 47, 48, 49, 50), PostcardPacks.eligible(content, null).take(5))
+        }
+        assertEquals("leporello-3-note", PostcardPacks.plans(46, d(three), null).single().branch)
+        assertEquals("slant-4-band", PostcardPacks.plans(47, d(four, note = null, music = true), null).single().branch)
+        // The video square: g46 and g47 have none, and only the exactly square frame sits in the others.
+        val film = d(listOf(poster) + three.take(2))
+        assertEquals(listOf(48, 49, 50), PostcardPacks.eligible(film, "v").filter { it >= 46 })
+        assertEquals("slides-3-note-video", PostcardPacks.plans(49, film, "v").single().branch)
+        assertTrue(PostcardPacks.eligible(d(listOf(photo("v", 1080, 1000)) + three.take(2)), "v").none { it >= 46 })
+        // Four slides or blades hold one narrow frame, which needs an upright photo.
+        val lying = listOf(photo("a", 1500, 1000), photo("b", 1500, 1000), photo("c", 1200, 1000), photo("d", 1000, 1000))
+        assertEquals(listOf(46, 47, 48), PostcardPacks.eligible(d(lying), null).filter { it >= 46 })
+        assertEquals(listOf(46, 47, 48, 49, 50), PostcardPacks.eligible(d(lying.take(3)), null).filter { it >= 46 })
+        // Five media never apply; the sender may be blank.
+        assertTrue(PostcardPacks.eligible(d(four + photo("e", 1000, 1400)), null).none { it >= 46 })
+        assertTrue(46 in PostcardPacks.eligible(d(three).copy(sender = " "), null))
+        assertEquals(null, PostcardPacks.cardLayout("g46", "leporello-9"))
     }
 
     // --------------------------------------------------------- producer e2e
@@ -411,7 +506,7 @@ class PostcardPacksTest {
 
     private data class Content(val photos: List<Pair<Int, Int>>, val music: Boolean, val poster: Boolean = false)
 
-    private fun produceSealAndPrepare(content: Content, expected: Set<Int>) = runBlocking {
+    private fun produceSealAndPrepare(content: Content, expected: Set<Int>, among: IntRange = 28..45) = runBlocking {
         val note = "Ещё один тоннель, и снова море."
         val ids = content.photos.indices.map { if (content.poster && it == 0) "v" else "p$it" }
         val photos = content.photos.mapIndexed { i, (w, h) -> AllFamilyPhoto(ids[i], w, h, false, analysis(w, h)) }
@@ -419,7 +514,7 @@ class PostcardPacksTest {
         val outcome = AllFamilyCandidateProducer(feasible, cropPolicy = CropAdmissionPolicy.BALANCED, postcardPacks = true).produce(input)
         val result = outcome as AllFamilyOutcome.Candidates
         val packs = result.candidates.filter { it.grammarId in PostcardPacks.GRAMMAR_IDS }
-        assertEquals("$content", expected, packs.map { it.grammarId }.toSet())
+        assertEquals("$content", expected, packs.map { it.grammarId }.filter { it in among }.toSet())
         // The frozen families keep their own cap of twelve.
         assertTrue(result.candidates.count { it.grammarId !in PostcardPacks.GRAMMAR_IDS } <= FrozenCandidatePolicy.MAX_TOTAL)
         val generator = GeneratorExpression.GeneratorInput(
@@ -453,6 +548,18 @@ class PostcardPacksTest {
                     photos.associate { it.contentId to CollageRenderer.SourcePhoto(it.widthPx, it.heightPx) }, measurer,
                 )
                 assertTrue("${style.id} ${candidate.branchId}: $scene", scene is CollageRenderer.SceneResult.Ready)
+                val ready = (scene as CollageRenderer.SceneResult.Ready).scene
+                assertEquals(style.id, candidate.grammarId >= 46, ready.art != null)
+                if (ready.art != null) {
+                    // The drawing comes from the branch name alone: another name or a moved photo is refused.
+                    fun refused(changed: GeneratorExpression.ResolvedExpression) = CollageRenderer.prepare(
+                        changed, note, if (content.music) track() else null,
+                        photos.associate { it.contentId to CollageRenderer.SourcePhoto(it.widthPx, it.heightPx) }, measurer,
+                    ) is CollageRenderer.SceneResult.Rejected
+                    assertTrue(style.id, refused(expression.copy(branchId = "unknown-3")))
+                    val moved = expression.placements.mapIndexed { i, p -> if (i == 0) p.copy(width = p.width - 1) else p }
+                    assertTrue(style.id, refused(expression.copy(placements = moved)))
+                }
                 sealedCount++
             }
         }
@@ -494,6 +601,18 @@ class PostcardPacksTest {
         sealed += produceSealAndPrepare(Content(listOf(500 to 1000, 700 to 1000, 800 to 1000, 1200 to 1000), music = false), setOf(28, 29, 31, 32, 36, 37, 42, 43, 45))
         sealed += produceSealAndPrepare(Content(listOf(1080 to 1080, 500 to 1000, 700 to 1000, 800 to 1000), music = false, poster = true), setOf(28, 29, 31, 32, 36, 42, 44))
         assertTrue("every pack 3 style sealed and prepared", sealed >= 12)
+    }
+
+    @Test
+    fun producerMountsSealsAndPreparesEveryPack5Style() {
+        // All upright: [feasible] ignores shapes, so any photo may land in the narrow frame of g49 and g50.
+        val photos = listOf(1000 to 1500, 1000 to 1400, 1000 to 1480, 1000 to 1450)
+        var sealed = 0
+        for (music in listOf(true, false)) for (count in 3..4) {
+            sealed += produceSealAndPrepare(Content(photos.take(count), music), setOf(46, 47, 48, 49, 50), 46..50)
+            sealed += produceSealAndPrepare(Content(listOf(1080 to 1080) + photos.take(count - 1), music, poster = true), setOf(48, 49, 50), 46..50)
+        }
+        assertTrue("every pack 5 style sealed and prepared", sealed >= 4 * 12 + 4 * 7)
     }
 
     @Test

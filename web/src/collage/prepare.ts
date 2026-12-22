@@ -1,3 +1,6 @@
+import { dressMark, noteSetting, photoDress, sceneArt, type SceneArt } from './cardScene'
+import type { ArtSyllable } from './cardArt'
+import { cardLayout, hasCardArt } from './postcardPacks'
 import { fontFile, FONT_VERSION } from './fonts'
 import {
   bandLayout,
@@ -26,7 +29,7 @@ import {
   validateResolved,
 } from './model'
 import { brandDisplay, equalBytes, markFitTracking, opaqueColor, PALETTE_VERSION, styleById, styleDigest, type CollageStyle } from './styles'
-import { layoutCreatorNote, type CreatorNoteLayout } from './creatorNote'
+import { layoutCreatorNote, type CreatorNoteLayout, type NoteSetting } from './creatorNote'
 import { isSongBandMode, songBandLayout, voiceBandLayout, voiceBandShape, type RunWidth, type SongBandLayout, type SongBandMode, type VoiceWords } from './songBand'
 
 export interface SourcePhoto {
@@ -39,6 +42,12 @@ export interface ScenePhoto {
   destination: Rect
   source: Rect
   shape: PhotoShape
+  /** Pack 5: the photo's convex outline, 0 to 1 across the destination. */
+  clip?: number[]
+  /** Pack 5: the clockwise turn about the destination's centre. */
+  rotationDeg?: number
+  /** Printed in black and white. */
+  mono?: true
 }
 
 export interface SceneText {
@@ -56,6 +65,8 @@ export interface SceneText {
    * only on non-note producers (e.g. the creator presentation `Scene`).
    */
   noteLayout?: CreatorNoteLayout
+  /** Pack 5, before its rows are laid out: how the layout sets the note. */
+  setting?: NoteSetting
 }
 
 export interface SceneMusic {
@@ -97,6 +108,10 @@ export interface SceneProvenance {
   align: ProvenanceMark['align']
   color: number
   tracking: number
+  /** Pack 5: the baseline across the box, and the box's turn about its centre. */
+  setting?: { turn: number; baseline: number }
+  /** Pack 5: the word in syllables, painted instead of the whole. */
+  parts?: SceneProvenance[]
 }
 
 export interface SceneDecor {
@@ -123,6 +138,8 @@ export interface Scene {
   artwork: SceneArtwork | null
   provenance: SceneProvenance[]
   decor: SceneDecor[]
+  /** Pack 5 only. */
+  art?: SceneArt
 }
 
 export type SceneResult = { kind: 'ready'; scene: Scene } | { kind: 'rejected'; reason: string }
@@ -242,13 +259,17 @@ export async function prepare(
   }
   const authored = expression.input.photos.map((photo) => photo.contentId)
   if (!sameSet(sources.keys(), authored)) return reject('source metadata does not match authored content')
+  const layout = hasCardArt(expression.grammarId) ? cardLayout(expression.grammarId, expression.branchId) : null
+  if (hasCardArt(expression.grammarId) && layout === null) return reject(`unknown layout ${expression.branchId}`)
   const photos: ScenePhoto[] = []
   for (const [index, placement] of expression.placements.entries()) {
     const source = sources.get(placement.contentId)
     if (!source || source.width <= 0 || source.height <= 0) return reject(`invalid source dimensions for ${placement.contentId}`)
     const cropped = sourceRect(placement.crop!, source.width, source.height)
     if (!cropped) return reject(`placement ${index} crop is outside its source bitmap`)
-    photos.push({ contentId: placement.contentId, destination: rectOf(placement), source: cropped, shape: placement.shape })
+    const dress = layout === null ? {} : photoDress(layout, style, placement, placement.shape)
+    if (dress === null) return reject(`placement ${index} is not in its layout`)
+    photos.push({ contentId: placement.contentId, destination: rectOf(placement), source: cropped, shape: placement.shape, ...dress })
   }
   if (photos.map((photo) => photo.contentId).join('\0') !== authored.join('\0')) {
     return reject('placements must match authored content order')
@@ -291,11 +312,11 @@ export async function prepare(
         maxHeight: Number.POSITIVE_INFINITY,
         softWrap: false,
       }).width
-    const layout = layoutCreatorNote(noteText, face, region, measureLineWidth)
-    if (layout.overflow) return reject('note does not fit its sealed region')
+    const noteLayout = layoutCreatorNote(noteText, face, region, measureLineWidth, layout?.art && noteSetting(layout.art, noteType))
+    if (noteLayout.overflow) return reject('note does not fit its sealed region')
     noteScene = {
       ...textLayer(noteText, region, noteType, opaqueColor(style.palette.ink)),
-      noteLayout: layout,
+      noteLayout,
     }
   }
   let musicScene: SceneMusic | null = null
@@ -314,8 +335,8 @@ export async function prepare(
   for (const [index, mark] of (expression.provenance ?? []).entries()) {
     if (!fontFile(mark.family, mark.weight, mark.italic)) return reject('font face for provenance is not bundled')
     const shown = mark.kind === 'brand' ? brandDisplay(style, mark.text) : mark.text
-    if (!markFits(measurer, { ...mark, text: shown }, markFitTracking(style, mark.kind))) return reject(`provenance ${index} does not fit its sealed region`)
-    provenance.push({
+    if (!markFits(measurer, { ...mark, text: shown }, markFitTracking(style, mark.kind), mark.kind === 'brand' ? layout?.art?.syllables : undefined)) return reject(`provenance ${index} does not fit its sealed region`)
+    const scene: SceneProvenance = {
       kind: mark.kind,
       text: shown,
       region: rectOf(mark),
@@ -328,7 +349,8 @@ export async function prepare(
       align: mark.align,
       color: markColor(mark.kind, expression.grammarId, style),
       tracking: mark.kind === 'brand' ? style.tracking : 0,
-    })
+    }
+    provenance.push(layout?.art ? dressMark(layout.art, style, scene) : scene)
   }
   const decor = (expression.decor ?? []).map((plane) => sceneDecor(plane.kind, rectOf(plane), expression.grammarId, style))
   return {
@@ -348,16 +370,24 @@ export async function prepare(
       artwork: artworkScene,
       provenance,
       decor,
+      ...(layout?.art ? { art: sceneArt(layout.art, style) } : {}),
     },
   }
 }
 
-/** The recipient's own fit check for one provenance mark in its sealed box, as shown and spaced. */
+/** The recipient's own fit check for one provenance mark in its sealed box (or its layout's syllables), as shown and spaced. */
 export function markFits(
   measurer: TextMeasurer,
   mark: Pick<ProvenanceMark, 'text' | 'family' | 'size' | 'weight' | 'italic' | 'line' | 'orientation' | 'width' | 'height'>,
   tracking = 0,
+  syllables: readonly ArtSyllable[] = [],
 ): boolean {
+  if (syllables.length > 0) {
+    // Each syllable has its own column; it stands on the row's bottom, so only its width is bounded.
+    return syllables.every((part) => markFits(measurer, {
+      ...mark, text: mark.text.slice(part.from, part.to), orientation: 'horizontal', width: part.rect.width, height: mark.line,
+    }, tracking))
+  }
   const horizontal = mark.orientation === 'horizontal'
   const maxWidth = horizontal ? mark.width : mark.height
   const maxHeight = horizontal ? mark.height : mark.width

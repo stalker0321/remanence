@@ -139,6 +139,7 @@ function tileBox(scene: Scene, photo: ScenePhoto): CSSProperties {
     top: `${(tile.y / scene.canvasHeight) * 100}%`,
     width: `${(tile.width / scene.canvasWidth) * 100}%`,
     height: `${(tile.height / scene.canvasHeight) * 100}%`,
+    ...(photo.rotationDeg ? { rotate: `${photo.rotationDeg}deg` } : {}),
   }
 }
 

@@ -52,7 +52,7 @@ export function letterMarkPlace(note: SceneText): LetterMarkPlace {
   const rows = note.noteLayout?.lines.filter((row) => row.text !== '') ?? []
   const last = rows.length > 0 ? rows[rows.length - 1]! : null
   const right = region.x + region.width
-  const lineEnd = last === null ? right : region.x + last.width
+  const lineEnd = last === null ? right : (last.x ?? region.x) + last.width
   const baseline = last === null ? region.y + note.size : last.baseline
   const backed = lineEnd + gap + size > right
   const x = backed ? right - size : lineEnd + gap
@@ -70,6 +70,7 @@ export function letterMarkPlace(note: SceneText): LetterMarkPlace {
 export function noteGround(scene: Scene): number {
   const region = scene.note?.region
   if (!region) return scene.paper
+  if (scene.art?.noteGround != null) return scene.art.noteGround
   const x = region.x + region.width / 2
   const y = region.y + region.height / 2
   let ground = scene.paper
@@ -92,6 +93,7 @@ export function LetterMark({ scene, label, onTurn }: { scene: Scene; label: stri
     width: `${(region.width / scene.canvasWidth) * 100}%`,
     height: `${(region.height / scene.canvasHeight) * 100}%`,
     color: css(note.color),
+    ...(note.noteLayout?.setting?.turn ? { rotate: `${note.noteLayout.setting.turn}deg` } : {}),
   }
   const mark: CSSProperties = {
     left: `${((place.x - region.x) / region.width) * 100}%`,
@@ -227,7 +229,8 @@ export interface BackCopy {
 
 /** The front's paints, from which the back takes its palette. */
 export function frontColors(scene: Scene): number[] {
-  return [scene.paper, scene.ink, scene.sound, scene.soundInk, scene.note?.color ?? 0, ...scene.decor.map((plane) => plane.background)]
+  return [scene.paper, scene.ink, scene.sound, scene.soundInk, scene.note?.color ?? 0, ...scene.decor.map((plane) => plane.background),
+    ...(scene.art ? [scene.art.inks.surface, scene.art.inks.edge] : [])]
 }
 
 export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostmarkTap, selfAddressed = false }: {

@@ -133,7 +133,7 @@ internal class AllFamilyCandidateProducer(
     private val cropMatrix: CollageCropMatrixSource,
     private val measure: FrozenGrammarPlans.TextMeasurer = FrozenGrammarPlans.LINE_HEIGHT_STUB,
     private val cropPolicy: CropAdmissionPolicy = CropAdmissionPolicy.STRICT,
-    /** Also offer the postcard-pack grammars 28–45 ([PostcardPacks]); the host passes [PostcardPacks.enabled]. */
+    /** Also offer the postcard-pack grammars 28–50 ([PostcardPacks]); the host passes [PostcardPacks.enabled]. */
     private val postcardPacks: Boolean = false,
 ) {
 
@@ -182,6 +182,7 @@ internal class AllFamilyCandidateProducer(
                             shape = tile.shape,
                             zooms = tile.zooms,
                             assignmentRole = tile.assignmentRole,
+                            clip = tile.clip,
                         )
                     }
                 }
@@ -197,7 +198,7 @@ internal class AllFamilyCandidateProducer(
             val reasons = HashMap<String, Int>()
             for ((_, plans) in plansByGrammar) for (plan in plans) for (tile in plan.tiles) {
                 total++
-                val cell = cells[CropMatrixRequest(photo.contentId, tile.rect.w, tile.rect.h, tile.shape, tile.zooms, tile.assignmentRole)]
+                val cell = cells[CropMatrixRequest(photo.contentId, tile.rect.w, tile.rect.h, tile.shape, tile.zooms, tile.assignmentRole, tile.clip)]
                 when {
                     photo.contentId == input.posterContentId && !videoTile(tile.rect.w, tile.rect.h) -> video++
                     cell?.feasible == true -> ok++
@@ -221,7 +222,7 @@ internal class AllFamilyCandidateProducer(
         val omissions = ArrayList<AllFamilyOmission>()
         for ((gid, plans) in plansByGrammar) {
             val matrices = plans.map { plan -> plan.tiles.map { tile -> input.photos.map { photo ->
-                val cell = cells[CropMatrixRequest(photo.contentId, tile.rect.w, tile.rect.h, tile.shape, tile.zooms, tile.assignmentRole)]
+                val cell = cells[CropMatrixRequest(photo.contentId, tile.rect.w, tile.rect.h, tile.shape, tile.zooms, tile.assignmentRole, tile.clip)]
                 // The video's first frame sits only in a tile that can hold the video square.
                 if (photo.contentId == input.posterContentId && !videoTile(tile.rect.w, tile.rect.h)) {
                     null
@@ -280,7 +281,7 @@ internal class AllFamilyCandidateProducer(
                 }
                 val solved = Envelope50CropSolver.solveDetailed(
                     analysis,
-                    Envelope50CropSolver.Slot(tile.rect.w, tile.rect.h, tile.shape, tile.zooms),
+                    Envelope50CropSolver.Slot(tile.rect.w, tile.rect.h, tile.shape, tile.zooms, tile.clip),
                     cropPolicy,
                 )
                 val crop = (solved as? CropSolveResult.Solved)?.crop

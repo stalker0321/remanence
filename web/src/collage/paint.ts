@@ -1,4 +1,6 @@
 import type { SongBandLayout } from './songBand'
+import { centreOf, type ArtShape } from './cardArt'
+import type { SceneArt } from './cardScene'
 import { bandLayout, placeCover, roundRadii } from './geometry'
 import { paintCreatorNote } from './creatorNote'
 import type { PhotoShape, Rect } from './model'
@@ -11,6 +13,7 @@ export interface DrawableSource {
 
 export type DrawOp =
   | { kind: 'paper' }
+  | { kind: 'art'; layer: 'under' | 'over' }
   | { kind: 'decor'; index: number }
   | { kind: 'photo'; contentId: string; shape: PhotoShape }
   | { kind: 'note' }
@@ -29,7 +32,9 @@ export function drawList(scene: Scene, images: ReadonlyMap<string, DrawableSourc
   if (!drawable(scene, images)) return null
   const ops: DrawOp[] = [{ kind: 'paper' }]
   scene.decor.forEach((_, index) => ops.push({ kind: 'decor', index }))
+  if (scene.art && scene.art.under.length > 0) ops.push({ kind: 'art', layer: 'under' })
   for (const photo of scene.photos) ops.push({ kind: 'photo', contentId: photo.contentId, shape: photo.shape })
+  if (scene.art && scene.art.over.length > 0) ops.push({ kind: 'art', layer: 'over' })
   if (scene.note) ops.push({ kind: 'note' })
   if (scene.music) ops.push({ kind: 'music-background', transparent: scene.music.transparentBackground })
   if (scene.artwork) ops.push({ kind: 'music-artwork' })
@@ -63,6 +68,17 @@ export function paintScene(
   context.setTransform(1, 0, 0, 1, 0, 0)
   context.clearRect(0, 0, scene.canvasWidth, scene.canvasHeight)
   for (const op of ops) {
+    // Pack 5 turns the whole band and may round it.
+    const band = scene.art && scene.music && op.kind.startsWith('music-') ? scene.music.region : null
+    if (band !== null) {
+      context.save()
+      if (scene.art!.turns.music !== 0) turn(context, band, scene.art!.turns.music)
+      if (scene.art!.bandRadius > 0) {
+        context.beginPath()
+        context.roundRect(band.x, band.y, band.width, band.height, scene.art!.bandRadius)
+        context.clip()
+      }
+    }
     if (op.kind === 'paper') {
       fill(context, scene.paper, { x: 0, y: 0, width: scene.canvasWidth, height: scene.canvasHeight })
     } else if (op.kind === 'decor') {
@@ -71,17 +87,22 @@ export function paintScene(
       const stroke = decorStroke(decor)
       fill(context, stroke.background, decor.region)
       if (stroke.border !== null) strokeRect(context, stroke.border, decor.region, stroke.borderWidth)
+    } else if (op.kind === 'art' && scene.art) {
+      for (const shape of scene.art[op.layer]) paintArt(context, scene, scene.art, shape)
     } else if (op.kind === 'photo') {
       const photo = scene.photos.find((item) => item.contentId === op.contentId)
       const image = images.get(op.contentId)
       if (!photo || !image) return false
       context.save()
-      clipShape(context, scene.grammarId, photo.destination, op.shape)
+      if (photo.rotationDeg) turn(context, photo.destination, photo.rotationDeg)
+      if (photo.clip) clipPolygon(context, photo.destination, photo.clip)
+      else clipShape(context, scene.grammarId, photo.destination, op.shape)
       context.drawImage(
         image.source,
         photo.source.x, photo.source.y, photo.source.width, photo.source.height,
         photo.destination.x, photo.destination.y, photo.destination.width, photo.destination.height,
       )
+      if (photo.mono) monochrome(context, photo.destination)
       context.restore()
     } else if (op.kind === 'note' && scene.note) {
       // T243: draw the SAME canonical wrapped rows the sealed region was
@@ -123,8 +144,9 @@ export function paintScene(
     } else if (op.kind === 'provenance') {
       const mark = scene.provenance[op.index]
       if (!mark) return false
-      paintMark(context, mark)
+      for (const part of mark.parts ?? [mark]) paintMark(context, part)
     }
+    if (band !== null) context.restore()
   }
   return true
 }
@@ -311,11 +333,16 @@ function paintMic(context: CanvasRenderingContext2D, box: { x: number; y: number
 function paintMark(context: CanvasRenderingContext2D, mark: Scene['provenance'][number]): void {
   const { region } = mark
   const horizontal = mark.orientation === 'horizontal'
+  const baseline = mark.setting?.baseline ?? mark.size
   context.save()
+  if (mark.setting && mark.setting.turn !== 0) turn(context, region, mark.setting.turn)
   if (horizontal) {
-    context.beginPath()
-    context.rect(region.x, region.y, region.width, region.height)
-    context.clip()
+    // Pack 5 checks the width and centres on the capitals, so its marks are not cut to the box.
+    if (!mark.setting) {
+      context.beginPath()
+      context.rect(region.x, region.y, region.width, region.height)
+      context.clip()
+    }
     context.translate(region.x, region.y)
   } else if (mark.orientation === 'vertical-up') {
     context.translate(region.x, region.y + region.height)
@@ -331,12 +358,12 @@ function paintMark(context: CanvasRenderingContext2D, mark: Scene['provenance'][
   const width = Math.ceil(context.measureText(mark.text).width + spacing * glyphs.length)
   const lead = Math.max(0, (horizontal ? region.width : region.height) - width) * alignShare(mark.align)
   if (spacing === 0) {
-    context.fillText(mark.text, lead, mark.size)
+    context.fillText(mark.text, lead, baseline)
   } else {
     // Android's letterSpacing puts half the space before each glyph and half after.
     let prefix = ''
     glyphs.forEach((glyph, index) => {
-      context.fillText(glyph, lead + context.measureText(prefix).width + spacing * (index + 0.5), mark.size)
+      context.fillText(glyph, lead + context.measureText(prefix).width + spacing * (index + 0.5), baseline)
       prefix += glyph
     })
   }
@@ -390,6 +417,84 @@ function writeText(
   })
   context.restore()
 }
+
+/** Turns what follows clockwise about the middle of `region`. */
+function turn(context: CanvasRenderingContext2D, region: Rect, degrees: number): void {
+  const [x, y] = centreOf(region)
+  context.translate(x, y)
+  context.rotate((degrees * Math.PI) / 180)
+  context.translate(-x, -y)
+}
+
+function trace(context: CanvasRenderingContext2D, points: readonly number[]): void {
+  context.beginPath()
+  for (let i = 0; i < points.length; i += 2) {
+    if (i === 0) context.moveTo(points[0]!, points[1]!)
+    else context.lineTo(points[i]!, points[i + 1]!)
+  }
+  context.closePath()
+}
+
+function clipPolygon(context: CanvasRenderingContext2D, region: Rect, clip: readonly number[]): void {
+  trace(context, clip.map((v, i) => i % 2 === 0 ? region.x + v * region.width : region.y + v * region.height))
+  context.clip()
+}
+
+/** Black and white, a touch brighter, over the clip already set; Android uses the same weights in a colour matrix. */
+function monochrome(context: CanvasRenderingContext2D, region: Rect): void {
+  const mode = context.globalCompositeOperation
+  context.globalCompositeOperation = 'saturation'
+  context.fillStyle = '#808080'
+  context.fillRect(region.x, region.y, region.width, region.height)
+  context.globalCompositeOperation = 'color-dodge'
+  context.fillStyle = '#131313'
+  context.fillRect(region.x, region.y, region.width, region.height)
+  context.globalCompositeOperation = mode
+}
+
+/** The light table's glow: an ellipse 78% of the card each way about 50%, 36%. */
+const GLOW = { x: 180, y: 230.4, rx: 280.8, ry: 499.2 }
+
+function paintArt(context: CanvasRenderingContext2D, scene: Scene, art: SceneArt, shape: ArtShape): void {
+  context.save()
+  if (shape.kind === 'polygon') {
+    context.fillStyle = css(art.inks[shape.fill])
+    context.globalAlpha = shape.alpha
+    trace(context, shape.points)
+    context.fill()
+  } else if (shape.kind === 'slab') {
+    const [x, y, width, height] = shape.box as [number, number, number, number]
+    context.fillStyle = css(art.inks[shape.fill])
+    context.globalAlpha = shape.alpha
+    context.translate(shape.pivot[0]!, shape.pivot[1]!)
+    context.rotate((shape.turn * Math.PI) / 180)
+    context.translate(-shape.pivot[0]!, -shape.pivot[1]!)
+    context.beginPath()
+    context.roundRect(x, y, width, height, shape.radius)
+    context.fill()
+  } else if (shape.kind === 'fold') {
+    const ys = shape.points.filter((_, i) => i % 2 === 1)
+    const light = context.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys))
+    for (const [stop, color] of shape.lit ? LIT_FOLD : DARK_FOLD) light.addColorStop(stop, color)
+    context.fillStyle = light
+    trace(context, shape.points)
+    context.fill()
+  } else {
+    const color = art.inks[shape.fill]
+    const glow = context.createRadialGradient(0, 0, 0, 0, 0, 1)
+    glow.addColorStop(0, css(color))
+    glow.addColorStop(1, css(color & 0xffffff))
+    context.fillStyle = glow
+    context.translate(GLOW.x, GLOW.y)
+    context.scale(GLOW.rx, GLOW.ry)
+    context.fillRect(-GLOW.x / GLOW.rx, -GLOW.y / GLOW.ry, scene.canvasWidth / GLOW.rx, scene.canvasHeight / GLOW.ry)
+  }
+  context.restore()
+}
+
+/** Canvas gradients mix straight alpha, so the clear stop is given in both colours. */
+const LIT_FOLD: Array<[number, string]> = [[0, 'rgba(255, 255, 255, 0.12)'], [0.5, 'rgba(255, 255, 255, 0)'], [0.5, 'rgba(0, 0, 0, 0)'], [1, 'rgba(0, 0, 0, 0.42)']]
+const DARK_FOLD: Array<[number, string]> = [[0, 'rgba(0, 0, 0, 0.5)'], [0.45, 'rgba(0, 0, 0, 0.12)'], [0.8, 'rgba(0, 0, 0, 0)'], [0.8, 'rgba(255, 255, 255, 0)'], [1, 'rgba(255, 255, 255, 0.08)']]
 
 function clipShape(context: CanvasRenderingContext2D, grammar: string, region: Rect, shape: PhotoShape): void {
   context.beginPath()

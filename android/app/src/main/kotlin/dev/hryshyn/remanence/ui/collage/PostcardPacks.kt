@@ -13,7 +13,7 @@ import kotlin.math.floor
 import kotlin.math.min
 
 /**
- * The four founder-approved postcard packs (12 December 2026), each layout at
+ * The founder-approved postcard packs (12 December 2026, the fifth 22 December), each layout at
  * fixed print coordinates on the 360 × 640 canvas. The site's
  * `postcardPacks.ts` is this file line for line; both are checked against
  * `postcard_packs_reference.json`, generated from the founder's own specs.
@@ -45,6 +45,12 @@ import kotlin.math.min
  * needs the video square in its 258 × 258 top-right tile; g43 and g45 never
  * seat video. g45's two upper frames are ellipses.
  *
+ * Pack 5 (g46–g50) — leporello, slant, syllables, slides, pinwheel, in
+ * [Pack5]. Three or four media; note and sound optional. Photos may be cut to
+ * polygons or turned, and [cardLayout] finds that drawing again from a sealed
+ * card. g48, g49 and g50 can seat the video square; the slide floor is 38%
+ * (its mounts take the rest).
+ *
  * Old receivers cannot open these styles; senders see them where [enabled]
  * (every build since the packs went live). Grammar ids stay free strings on
  * the wire, so no codec, schema or frozen family changes.
@@ -58,7 +64,8 @@ internal object PostcardPacks {
     val PACK2_GRAMMAR_IDS: List<Int> = listOf(33, 34, 35, 36, 37)
     val PACK3_GRAMMAR_IDS: List<Int> = listOf(38, 39, 40, 41, 42)
     val PACK4_GRAMMAR_IDS: List<Int> = listOf(43, 44, 45)
-    val GRAMMAR_IDS: List<Int> = PACK4_GRAMMAR_IDS + PACK3_GRAMMAR_IDS + PACK2_GRAMMAR_IDS + PACK1_GRAMMAR_IDS
+    val PACK5_GRAMMAR_IDS: List<Int> = listOf(46, 47, 48, 49, 50)
+    val GRAMMAR_IDS: List<Int> = PACK5_GRAMMAR_IDS + PACK4_GRAMMAR_IDS + PACK3_GRAMMAR_IDS + PACK2_GRAMMAR_IDS + PACK1_GRAMMAR_IDS
 
     val DEFS: List<GrammarDef> = listOf(
         GrammarDef(28, "optional", "optional", "optional", listOf(3, 4)),
@@ -79,16 +86,25 @@ internal object PostcardPacks {
         GrammarDef(43, "optional", "optional", "optional", listOf(3, 4)),
         GrammarDef(44, "optional", "optional", "optional", listOf(3, 4)),
         GrammarDef(45, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(46, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(47, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(48, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(49, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(50, "optional", "optional", "optional", listOf(3, 4)),
     )
 
     fun def(id: Int): GrammarDef = DEFS.first { it.id == id }
 
-    /** The photo floor each grammar's layouts must clear (frozen 42%, the passe-partout 33%). */
-    fun minPhotoShare(gid: Int): Double = if (gid == 29) 0.33 else FrozenResolve.MIN_PHOTO_SHARE
+    /** The photo floor each grammar's layouts must clear (frozen 42%, the passe-partout 33%, the slides 38%). */
+    fun minPhotoShare(gid: Int): Double = when (gid) {
+        29 -> 0.33
+        49 -> 0.38
+        else -> FrozenResolve.MIN_PHOTO_SHARE
+    }
 
     /**
      * Grammars that apply to [d] with [posterId] as the video square's frame:
-     * pack 4 (g43–g45), pack 3 (g38–g42), the pack-2 specialists (g33–g37), then pack 1.
+     * pack 5 (g46–g50), pack 4 (g43–g45), pack 3 (g38–g42), the pack-2 specialists (g33–g37), then pack 1.
      * Called with the producer's normalised note and combined song/voice flag.
      */
     fun eligible(d: Input, posterId: String?): List<Int> {
@@ -99,7 +115,7 @@ internal object PostcardPacks {
         val a = d.photos.filter { it.id != posterId }.map { it.width / it.height }
         // Pack 3 sorts the ratios for admission only; the solver still matches photos to tiles.
         val s = a.sorted()
-        // Pack 3 seats a poster only when it is the exactly square video frame.
+        // Packs 3 and 5 seat a poster only when it is the exactly square video frame.
         val seat = posterId == null || video
         return GRAMMAR_IDS.filter { gid ->
             val g = def(gid)
@@ -121,10 +137,14 @@ internal object PostcardPacks {
                     41 -> video && s[0] in 0.6..0.92 && s[1] in 0.94..1.25
                     42 -> seat && s[0] in 0.33..0.68 &&
                         s.drop(1).all { if (d.photos.size == 3) it in 0.4..0.88 else it in 0.58..1.3 }
+                    46, 47 -> posterId == null
+                    48 -> seat
+                    // The four-photo slides and pinwheel each hold one narrow frame: without an upright photo it would cut a face or a subject.
+                    49, 50 -> seat && (d.photos.size == 3 || s[0] <= 0.8)
                     else -> false
                 } &&
                 // A note is optional in g33–g42 (owner, 13 December 2026); g35 keeps it required in [DEFS].
-                (gid in PACK1_GRAMMAR_IDS || gid in PACK4_GRAMMAR_IDS || d.sender.isNotBlank())
+                (gid in PACK1_GRAMMAR_IDS || gid in PACK4_GRAMMAR_IDS || gid in PACK5_GRAMMAR_IDS || d.sender.isNotBlank())
         }
     }
 
@@ -150,6 +170,9 @@ internal object PostcardPacks {
             in PACK1_GRAMMAR_IDS -> pack1(gid, count, hasNote, hasSound)
             in PACK3_GRAMMAR_IDS -> pack3(gid, count, hasNote, hasSound, video)
             in PACK4_GRAMMAR_IDS -> pack4(gid, count, hasNote, hasSound, video)
+            // A video layout holds exactly one video-square tile.
+            in PACK5_GRAMMAR_IDS -> Pack5.plan(gid, count, hasNote, hasSound, video)
+                ?.takeIf { !video || it.tiles.count { tile -> videoTile(tile.rect.w, tile.rect.h) } == 1 }
             else -> {
                 if ((gid == 34) && !video || gid != 34 && gid != 36 && video) return null
                 pack2(gid, count, hasNote, hasSound, video)
@@ -157,6 +180,25 @@ internal object PostcardPacks {
         } ?: return null
         return plan.takeIf { FrozenResolve.validate(it, minPhotoShare(gid)) }
     }
+
+    private val layouts: Map<String, Plan> by lazy {
+        val flags = listOf(true, false)
+        buildMap {
+            for (gid in PACK5_GRAMMAR_IDS) for (count in 3..4) for (note in flags) for (sound in flags) for (video in flags) {
+                geometry(gid, count, note, sound, video)?.let { put("g$gid/${it.branch}", it) }
+            }
+        }
+    }
+
+    /**
+     * The drawn layout behind a sealed pack-5 card, by its grammar and branch
+     * names; null for a branch this build does not know. The art of a card is
+     * never on the wire, so this is where a recipient finds it.
+     */
+    fun cardLayout(grammarId: String, branch: String): Plan? = layouts["$grammarId/$branch"]
+
+    /** Whether a grammar draws beyond its sealed rectangles, so its cards need [cardLayout]. */
+    fun hasCardArt(grammarId: String): Boolean = grammarId.removePrefix("g").toIntOrNull() in PACK5_GRAMMAR_IDS
 
     // ------------------------------------------------------------------ pack 1
 

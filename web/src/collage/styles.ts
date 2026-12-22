@@ -27,6 +27,8 @@ export interface CollageStyle {
   music: TextRole
   tracking: number
   surfaceMode: string
+  /** Pack 5 only: up to four more colours, for the parts a layout names by number. */
+  accents?: string[]
   /** Character styles only: how the word sits in the card; absent keeps the sealed mark as is. */
   wordmark?: Wordmark
 }
@@ -46,15 +48,16 @@ export interface Wordmark {
 
 export const CHARACTER_VERSION = 'character-1'
 
-/** The postcard packs' styles (grammars 28–45), Android `PACK1_VERSION` … `PACK4_VERSION`. */
+/** The postcard packs' styles (grammars 28–50), Android `PACK1_VERSION` … `PACK5_VERSION`. */
 export const PACK1_VERSION = 'postcards-1-v1'
 export const PACK2_VERSION = 'postcards-2-v1'
 export const PACK3_VERSION = 'postcards-3-v1'
 export const PACK4_VERSION = 'postcards-4-v1'
-const PACK_VERSIONS = new Set([PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION])
+export const PACK5_VERSION = 'postcards-5-v1'
+const PACK_VERSIONS = new Set([PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, PACK5_VERSION])
 
 /**
- * Android `PostcardPacks.enabled`: the four packs are live, so senders get
+ * Android `PostcardPacks.enabled`: the packs are live, so senders get
  * their styles alongside the frozen families.
  */
 export const POSTCARD_PACKS_OFFERED = true
@@ -162,6 +165,10 @@ export function canonicalStyleBytes(style: CollageStyle): Uint8Array {
     out.str(mark.align ?? '')
     out.str(mark.orientation ?? '')
     out.byte(mark.swapWithSender ? 1 : 0)
+  }
+  if (style.accents) {
+    out.int(style.accents.length)
+    for (const accent of style.accents) out.str(accent)
   }
   return out.finish()
 }

@@ -108,7 +108,7 @@ internal object AllFamilyV4Adapter {
             )
         }
 
-        val marks = if (markFits == null) provenance else styleMarks(provenance, style, markFits)
+        val marks = if (markFits == null) provenance else styleMarks(provenance, style, markFits, candidate.plan.art)
             ?: return Outcome.Rejected(listOf("style ${style.id} marks do not fit"))
 
         val expression = GeneratorExpression.ResolvedExpression(
@@ -226,7 +226,7 @@ internal object AllFamilyV4Adapter {
 
     /**
      * Gives the marks the style's own brand and sender type (`expression.js`):
-     * the largest size from the style's down to 16 (brand) or 14 (sender) that
+     * the largest size from the style's down to 16 (brand) or 14 (sender; 9 in pack 5) that
      * fits the box. A character style may first swap the brand into the sender
      * line's box and set the brand's alignment and orientation. An older style
      * whose type fits nowhere keeps the grammar's mark; a character style is
@@ -236,6 +236,7 @@ internal object AllFamilyV4Adapter {
         marks: List<GeneratorExpression.ProvenanceMark>,
         style: StyleRegistry.Style,
         fits: MarkFits,
+        art: CardArt?,
     ): List<GeneratorExpression.ProvenanceMark>? {
         val wordmark = style.wordmark
         var placed = marks
@@ -266,11 +267,11 @@ internal object AllFamilyV4Adapter {
             }
             val shown = if (brand) style.brandDisplay(mark.text) else mark.text
             val tracking = CollageRenderer.markFitTracking(style, mark.kind)
-            val smallest = minOf(type.size, if (brand) 16 else 14)
+            val smallest = minOf(type.size, if (brand) 16 else if (art == null) 14 else PACK5_SENDER_FLOOR)
             (type.size downTo smallest).firstNotNullOfOrNull { size ->
                 oriented.copy(family = type.font, size = size, weight = type.weight, italic = type.italic,
                     line = GeneratorExpression.markLine(size))
-                    .takeIf { fits.fits(it, shown, tracking) }
+                    .takeIf { fitted -> CardArt.fitParts(art, fitted, shown).all { (part, text) -> fits.fits(part, text, tracking) } }
             } ?: if (wordmark == null) mark else return null
         }
     }
@@ -286,6 +287,9 @@ internal object AllFamilyV4Adapter {
         "center" -> GeneratorExpression.MarkAlign.CENTER
         else -> GeneratorExpression.MarkAlign.LEFT
     }
+
+    /** Pack 5's senders sit in narrow columns, where a long handle is set smaller rather than losing the card. */
+    private const val PACK5_SENDER_FLOOR = 9
 
     private const val LINE_FACTOR = 1.12
     private const val EDITORIAL_BRAND_YIELD_SIZE = 64

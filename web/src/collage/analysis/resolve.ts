@@ -13,6 +13,7 @@ export interface MatrixRequest {
   shape: string
   zooms: number[]
   assignmentRole?: string | undefined
+  clip?: readonly number[] | undefined
 }
 
 export interface MatrixCell {
@@ -28,7 +29,7 @@ export interface MatrixCell {
  * `anyObject` is dataset-wide: whether any photo is an object photo.
  */
 export function matrixCell(analysis: CollageAnalysis, anyObject: boolean, request: MatrixRequest, policy: CropAdmissionPolicy = 'STRICT'): MatrixCell {
-  const slot = { width: request.slotWidth, height: request.slotHeight, shape: request.shape, zooms: request.zooms }
+  const slot = { width: request.slotWidth, height: request.slotHeight, shape: request.shape, zooms: request.zooms, clip: request.clip }
   const metrics = baseMetrics(analysis, slot, policy)
   if (metrics === null) {
     const solved = solveCropDetailed(analysis, slot, policy)

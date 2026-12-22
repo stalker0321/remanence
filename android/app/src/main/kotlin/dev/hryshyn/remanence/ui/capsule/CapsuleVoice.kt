@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.ui.collage.CollageRenderer
 import dev.hryshyn.remanence.ui.collage.SongBand
+import dev.hryshyn.remanence.ui.collage.bandDress
 import kotlinx.coroutines.delay
 import kotlin.math.min
 
@@ -238,6 +239,7 @@ internal fun VoiceBand(scene: CollageRenderer.Scene, player: VoicePlayer) {
             Modifier
                 .absoluteOffset((r.x * scale).dp, (r.y * scale).dp)
                 .size((r.width * scale).dp, (r.height * scale).dp)
+                .bandDress(scene)
                 .clipToBounds()
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },

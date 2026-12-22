@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import dev.hryshyn.remanence.ui.collage.CollageTextMeasurer
+import dev.hryshyn.remanence.ui.collage.noteOrigin
 import dev.hryshyn.remanence.ui.collage.toMeasureRequest
 import kotlin.math.roundToInt
 
@@ -156,6 +157,7 @@ internal fun letterMarkPlace(
  */
 internal fun noteGround(scene: CollageRenderer.Scene): Int {
     val region = scene.note?.region ?: return scene.paper
+    scene.art?.noteGround?.let { return it }
     val x = region.x + region.width / 2f
     val y = region.y + region.height / 2f
     var ground = scene.paper
@@ -174,7 +176,11 @@ internal fun LetterMark(scene: CollageRenderer.Scene, measurer: CollageTextMeasu
     val place = remember(note, measurer) {
         val layout = measurer.layout(note.toMeasureRequest())
         val last = (layout.lineCount - 1 downTo 0).firstOrNull { layout.getLineEnd(it, visibleEnd = true) > layout.getLineStart(it) }
-        letterMarkPlace(note.region, note.size, last?.let { layout.getLineRight(it) }, last?.let { layout.getLineBaseline(it) })
+        // Pack 5 aligns its rows and stands them on their capitals.
+        val shift = note.setting?.let { noteOrigin(note.region, it, note.line, layout) - Offset(note.region.x.toFloat(), note.region.y.toFloat()) } ?: Offset.Zero
+        letterMarkPlace(
+            note.region, note.size, last?.let { layout.getLineRight(it) + shift.x }, last?.let { layout.getLineBaseline(it) + shift.y },
+        )
     }
     val paper = Color(noteGround(scene))
     val ink = Color(note.color)
@@ -185,6 +191,7 @@ internal fun LetterMark(scene: CollageRenderer.Scene, measurer: CollageTextMeasu
             Modifier
                 .absoluteOffset((r.x * scale).dp, (r.y * scale).dp)
                 .size((r.width * scale).dp, (r.height * scale).dp)
+                .graphicsLayer { rotationZ = note.setting?.turn?.toFloat() ?: 0f }
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

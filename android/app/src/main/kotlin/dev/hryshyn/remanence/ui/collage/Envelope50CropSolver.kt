@@ -142,7 +142,19 @@ object Envelope50CropSolver {
         val height: Double,
         val shape: String = "rect",
         val zooms: List<Double> = listOf(1.0),
-    )
+        /** A photo cut to a convex polygon, 0 to 1 across the slot; it takes the place of [shape] as the mask. */
+        val clip: List<Double>? = null,
+    ) {
+        internal val mask: Mask get() = Mask(shape, clip)
+    }
+
+    /** What of a window the card shows: a named shape or a normalized convex polygon. */
+    internal data class Mask(val shape: String, val clip: List<Double>? = null) {
+        val whole: Boolean get() = clip == null && shape == "rect"
+        val valid: Boolean
+            get() = if (clip != null) clip.size >= 6 && clip.size % 2 == 0 && clip.all { it.isFinite() }
+            else shape in setOf("rect", "ellipse", "round")
+    }
 
     fun solve(analysis: CollageAnalysis, slot: Slot, policy: CropAdmissionPolicy = CropAdmissionPolicy.STRICT): NormalizedCrop? =
         (solveDetailed(analysis, slot, policy) as? CropSolveResult.Solved)?.crop
@@ -204,7 +216,7 @@ object Envelope50CropSolver {
 
     private fun validInputs(analysis: CollageAnalysis, slot: Slot): Boolean =
         slot.width.isFinite() && slot.height.isFinite() && slot.width > 0 && slot.height > 0 &&
-            slot.shape in setOf("rect", "ellipse", "round") &&
+            slot.mask.valid &&
             slot.zooms.all { it.isFinite() && it >= 1.0 } &&
             analysis.faces.all { validBox(it.box) && it.confidence.isFinite() } &&
             // Frozen context/contour fixtures include finite boxes extending
@@ -226,8 +238,8 @@ object Envelope50CropSolver {
         shape: String = "rect",
         policy: CropAdmissionPolicy = CropAdmissionPolicy.STRICT,
     ): CropRejectReason? =
-        if (!validInputs(analysis, slot) || !validBox(rect) || shape !in setOf("rect", "ellipse", "round")) CropRejectReason.NO_CROP_CANDIDATE
-        else when (val verdict = classifyWindow(analysis, mapsFor(analysis), slot, rect, shape, policy)) {
+        if (!validInputs(analysis, slot) || !validBox(rect) || !Mask(shape).valid) CropRejectReason.NO_CROP_CANDIDATE
+        else when (val verdict = classifyWindow(analysis, mapsFor(analysis), slot, rect, Mask(shape), policy)) {
             is WindowVerdict.Safe -> null
             is WindowVerdict.Rejected -> verdict.reason
         }
@@ -241,7 +253,7 @@ object Envelope50CropSolver {
 
     /** Deterministic base safe window (`crop.js`). */
     private fun baseCrop(analysis: CollageAnalysis, maps: AnalysisMaps, slot: Slot, policy: CropAdmissionPolicy): BaseOutcome {
-        val shape = slot.shape
+        val shape = slot.mask
         val ratio = slot.width / slot.height
         val ar = analysis.width.toDouble() / analysis.height
         val bw = min(1.0, ratio / ar)
@@ -317,7 +329,7 @@ object Envelope50CropSolver {
         val x = base.x + (targetX - base.x) * ENVELOPE_STRENGTH
         val y = base.y + (targetY - base.y) * ENVELOPE_STRENGTH
         val shifted = NormBox(x, y, base.width, base.height)
-        val safe = classifyWindow(analysis, maps, slot, shifted, slot.shape, policy) is WindowVerdict.Safe
+        val safe = classifyWindow(analysis, maps, slot, shifted, slot.mask, policy) is WindowVerdict.Safe
         return if (safe) {
             NormalizedCrop(x, y, base.width, base.height)
         } else {
@@ -353,7 +365,7 @@ object Envelope50CropSolver {
         maps: AnalysisMaps,
         slot: Slot,
         rect: NormBox,
-        shape: String,
+        shape: Mask,
         policy: CropAdmissionPolicy,
     ): WindowVerdict {
         if (!validBox(rect)) return WindowVerdict.Rejected(CropRejectReason.NO_CROP_CANDIDATE)
@@ -413,21 +425,21 @@ object Envelope50CropSolver {
         }
 
         val coverage = coverage(analysis, maps, rect, shape)
-        if (coverage.importance < (if (shape == "ellipse") 0.57 else 0.60)) {
+        if (coverage.importance < (if (shape.shape == "ellipse") 0.57 else 0.60)) {
             return WindowVerdict.Rejected(CropRejectReason.PROTECTION_FIELD_LOW)
         }
         if (coverage.edge < 0.48) return WindowVerdict.Rejected(CropRejectReason.STRUCTURAL_EVIDENCE_LOW)
         if (coverage.saliency < 0.40) return WindowVerdict.Rejected(CropRejectReason.SALIENT_DETAIL_LOW)
 
         for (half in HALVES) {
-            val mass = coverage(analysis, maps, half, "rect").baseline
+            val mass = coverage(analysis, maps, half, WHOLE).baseline
             if (mass < 0.18) continue
             val ix = max(rect.x, half.x)
             val iy = max(rect.y, half.y)
             val iw = max(0.0, min(rect.x + rect.width, half.x + half.width) - ix)
             val ih = max(0.0, min(rect.y + rect.height, half.y + half.height) - iy)
             val retainedMass = if (iw != 0.0 && ih != 0.0) {
-                coverage(analysis, maps, NormBox(ix, iy, iw, ih), "rect").baseline
+                coverage(analysis, maps, NormBox(ix, iy, iw, ih), WHOLE).baseline
             } else {
                 0.0
             }
@@ -446,7 +458,7 @@ object Envelope50CropSolver {
     }
 
     /** Relaxed aesthetics still prefer structure/context, but never veto a safe window. */
-    private fun aestheticPreference(analysis: CollageAnalysis, rect: NormBox, shape: String, coverage: Coverage): Double {
+    private fun aestheticPreference(analysis: CollageAnalysis, rect: NormBox, shape: Mask, coverage: Coverage): Double {
         val tips = analysis.protectedRegions.filter { it.kind == "structure-tip" && it.critical }
         val tipKeep = if (tips.isEmpty()) 1.0 else tips.map { regionCoverage(it.box, rect, shape) }.average()
         return coverage.edge * 0.06 + coverage.baseline * 0.04 + tipKeep * 0.06
@@ -458,7 +470,7 @@ object Envelope50CropSolver {
     private fun isBoundedObject(obj: AnalysisObject): Boolean =
         obj.box.width * obj.box.height > 0.25 && obj.classId in BOUNDED_OBJECT_CLASS_IDS
 
-    private fun inside(box: NormBox, rect: NormBox, shape: String, pad: Double): Boolean {
+    private fun inside(box: NormBox, rect: NormBox, shape: Mask, pad: Double): Boolean {
         val corners = listOf(
             Pair(box.x - box.width * pad, box.y - box.height * pad),
             Pair(box.x + box.width * (1 + pad), box.y - box.height * pad),
@@ -474,8 +486,8 @@ object Envelope50CropSolver {
         }
     }
 
-    private fun regionCoverage(box: NormBox, rect: NormBox, shape: String): Double {
-        if (shape == "rect") {
+    private fun regionCoverage(box: NormBox, rect: NormBox, shape: Mask): Double {
+        if (shape.whole) {
             val w = max(0.0, min(box.x + box.width, rect.x + rect.width) - max(box.x, rect.x))
             val h = max(0.0, min(box.y + box.height, rect.y + rect.height) - max(box.y, rect.y))
             return w * h / (box.width * box.height)
@@ -497,7 +509,7 @@ object Envelope50CropSolver {
         analysis: CollageAnalysis,
         maps: AnalysisMaps,
         rect: NormBox,
-        shape: String,
+        shape: Mask,
     ): Coverage {
         val n = analysis.gridSize
         val x0 = clamp(Math.ceil(rect.x * n - 0.5), 0.0, n.toDouble()).toInt()
@@ -506,7 +518,7 @@ object Envelope50CropSolver {
         val y1 = clamp(Math.floor((rect.y + rect.height) * n - 0.5) + 1.0, 0.0, n.toDouble()).toInt()
         var visible = 0
         val sums = HashMap<String, Double>()
-        if (shape == "rect") {
+        if (shape.whole) {
             for ((name, map) in maps.byName) {
                 val s = n + 1
                 val value = if (map.total != 0.0) {
@@ -541,7 +553,9 @@ object Envelope50CropSolver {
         )
     }
 
-    private fun maskPoint(x: Double, y: Double, shape: String): Boolean = when (shape) {
+    private val WHOLE = Mask("rect")
+
+    private fun maskPoint(x: Double, y: Double, shape: Mask): Boolean = if (shape.clip != null) CardArt.insideClip(x, y, shape.clip) else when (shape.shape) {
         "ellipse" -> ((x - 0.5) / 0.5) * ((x - 0.5) / 0.5) + ((y - 0.5) / 0.5) * ((y - 0.5) / 0.5) <= 1
         "round" -> {
             val r = 0.12

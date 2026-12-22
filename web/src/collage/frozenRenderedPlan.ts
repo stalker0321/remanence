@@ -39,7 +39,7 @@ export interface FrozenRenderedSlot {
 
 export interface FrozenRenderedNoteRow {
   readonly text: string
-  /** Painted x (the note region's left edge). */
+  /** Painted x (the note region's left edge, except in pack 5). */
   readonly x: number
   /** Painted baseline within the canvas. */
   readonly baseline: number
@@ -194,7 +194,7 @@ export function captureFrozenRenderedPlan(input: FrozenRenderedCaptureInput): Fr
           color: scene.note.color,
           rows: input.noteLayout!.lines.map((row) => ({
             text: row.text,
-            x: scene.note!.region.x,
+            x: row.x ?? scene.note!.region.x,
             baseline: row.baseline,
             width: row.width,
           })),

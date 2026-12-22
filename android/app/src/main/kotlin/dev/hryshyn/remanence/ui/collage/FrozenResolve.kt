@@ -1,7 +1,6 @@
 package dev.hryshyn.remanence.ui.collage
 
 import kotlin.math.ceil
-import kotlin.math.max
 import kotlin.math.min
 
 /**
@@ -141,23 +140,20 @@ internal object FrozenResolve {
                 return false
             }
         }
-        for (i in regions.indices) {
-            for (j in i + 1 until regions.size) {
-                val a = regions[i]
-                val b = regions[j]
-                if (min(a.x + a.w, b.x + b.w) - max(a.x, b.x) > 0.8 &&
-                    min(a.y + a.h, b.y + b.h) - max(a.y, b.y) > 0.8
-                ) {
-                    return false
-                }
-            }
+        val outlines = CardArt.regions(plan)
+        for (i in outlines.indices) {
+            for (j in i + 1 until outlines.size) if (CardArt.collide(outlines[i], outlines[j])) return false
         }
 
         val music = plan.music
         if (music != null && music.mode.startsWith("tile") && music.rect.h < 142.0) return false
 
         for (tile in plan.tiles) {
-            if (min(tile.rect.w, tile.rect.h) < 84.0 || tile.rect.w * tile.rect.h < 9500.0) return false
+            if (min(tile.rect.w, tile.rect.h) < 84.0 ||
+                tile.rect.w * tile.rect.h * (tile.clip?.let(CardArt::polygonArea) ?: 1.0) < 9500.0
+            ) {
+                return false
+            }
         }
         for (mark in plan.provenance) {
             val horizontal = mark.orientation == "horizontal"
@@ -172,7 +168,7 @@ internal object FrozenResolve {
 
         val ellipseFactor = Math.PI / 4.0
         val area = plan.tiles.sumOf { tile ->
-            tile.rect.w * tile.rect.h * (if (tile.shape == "ellipse") ellipseFactor else 1.0)
+            tile.rect.w * tile.rect.h * (tile.clip?.let(CardArt::polygonArea) ?: if (tile.shape == "ellipse") ellipseFactor else 1.0)
         } / (CANVAS_W * CANVAS_H)
         return area >= minPhotoShare
     }

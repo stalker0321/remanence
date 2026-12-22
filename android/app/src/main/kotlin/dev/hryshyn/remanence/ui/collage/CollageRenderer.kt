@@ -63,6 +63,12 @@ object CollageRenderer {
         val source: RectI,
         /** Aperture shape (v4 only; v3 scenes are always RECT). */
         val shape: GeneratorExpression.PhotoShape = GeneratorExpression.PhotoShape.RECT,
+        /** Pack 5: the photo's convex outline, 0 to 1 across [destination]. */
+        val clip: List<Double>? = null,
+        /** Pack 5: the clockwise turn about the middle of [destination]. */
+        val rotationDeg: Double = 0.0,
+        /** Printed in black and white. */
+        val mono: Boolean = false,
     )
 
     /** Note/ordinary-ink text layer. */
@@ -76,6 +82,8 @@ object CollageRenderer {
         val line: Int,
         val fontResourceId: Int,
         val color: Int,
+        /** Pack 5: how the layout sets the note; null keeps it at the region's top left. */
+        val setting: CardArt.NoteSetting? = null,
     )
 
     /** Music layer: title then artist, on the sound/soundInk roles. */
@@ -146,6 +154,8 @@ object CollageRenderer {
         val fontResourceId: Int,
         val color: Int,
         val tracking: Double,
+        /** Pack 5: the baseline across the box and the box's turn. A word in syllables is one mark per syllable. */
+        val setting: CardArt.MarkSetting? = null,
     )
 
     /**
@@ -189,6 +199,8 @@ object CollageRenderer {
         val provenance: List<SceneProvenance> = emptyList(),
         /** Authored decor planes (v4 only; v3 scenes carry none). */
         val decor: List<SceneDecor> = emptyList(),
+        /** Pack 5 only. */
+        val art: CardArt.SceneArt? = null,
     )
 
     /** Typed prepare outcome; never a fabricated success. */
@@ -216,6 +228,8 @@ object CollageRenderer {
         val softWrap: Boolean = true,
         /** Letter spacing in em, as drawn. */
         val tracking: Double = 0.0,
+        /** Alignment of wrapped rows; pack 5 sets some notes centred or right. */
+        val align: GeneratorExpression.MarkAlign = GeneratorExpression.MarkAlign.LEFT,
     )
 
     /** Measured layout metrics. Units are reference-canvas pixels. */
@@ -288,6 +302,33 @@ object CollageRenderer {
      */
     fun markFitTracking(style: StyleRegistry.Style, kind: GeneratorExpression.ProvenanceKind): Double =
         if (kind == GeneratorExpression.ProvenanceKind.BRAND && style.wordmark != null) style.tracking else 0.0
+
+    /** [markFits] on the mark's box, or on its layout's syllables. */
+    private fun markFits(measurer: TextMeasurer, art: CardArt?, mark: GeneratorExpression.ProvenanceMark, shown: String, tracking: Double): Boolean =
+        CardArt.fitParts(art, mark, shown).all { (part, text) -> markFits(measurer, part, text, tracking) }
+
+    /**
+     * The note's fit in its region. Pack 5 stands its rows on their capitals,
+     * so the first takes its type size and each further one a line, as on the site.
+     */
+    private fun noteFits(measurer: TextMeasurer, type: GeneratorExpression.TextType, region: RectI, text: String, setting: CardArt.NoteSetting?): Boolean {
+        val measurement = measurer.measure(
+            TextMeasureRequest(
+                text = text, family = type.family, size = type.size, weight = type.weight,
+                italic = type.italic, line = type.line, maxWidth = region.width,
+                maxHeight = if (setting == null) region.height else Int.MAX_VALUE,
+                align = setting?.align ?: GeneratorExpression.MarkAlign.LEFT,
+            ),
+        )
+        return if (setting == null) fits(measurement, region) else settingFits(measurement, region, type.size, type.line)
+    }
+
+    /** The rows of a set note: Compose may trim the first line's leading, so a part of a line counts as one. */
+    internal fun settingFits(measurement: TextMeasurement, region: RectI, size: Int, line: Int): Boolean {
+        val rows = (measurement.height + line - 1) / line
+        return !measurement.hasVisualOverflow && measurement.width in 1..region.width &&
+            rows >= 1 && size + (rows - 1) * line <= region.height
+    }
 
     private fun fits(measurement: TextMeasurement, region: RectI): Boolean =
         !measurement.hasVisualOverflow &&
@@ -473,13 +514,11 @@ object CollageRenderer {
     fun noteFits(measurer: TextMeasurer, expression: GeneratorExpression.ResolvedExpression, text: String): Boolean {
         val region = expression.noteRegion ?: return false
         val noteType = expression.noteType ?: return false
-        val measurement = measurer.measure(
-            TextMeasureRequest(
-                text = text, family = noteType.family, size = noteType.size, weight = noteType.weight,
-                italic = noteType.italic, line = noteType.line, maxWidth = region.width, maxHeight = region.height,
-            ),
+        val art = PostcardPacks.cardLayout(expression.grammarId, expression.branchId)?.art
+        return noteFits(
+            measurer, noteType, RectI(region.x, region.y, region.width, region.height), text,
+            art?.let { CardArt.noteSetting(it, noteType) },
         )
-        return fits(measurement, RectI(region.x, region.y, region.width, region.height))
     }
 
     fun prepare(
@@ -621,6 +660,12 @@ object CollageRenderer {
             return SceneResult.Rejected("source metadata does not match authored content")
         }
 
+        val layout = PostcardPacks.cardLayout(expression.grammarId, expression.branchId)
+        if (layout == null && PostcardPacks.hasCardArt(expression.grammarId)) {
+            return SceneResult.Rejected("unknown layout ${expression.branchId}")
+        }
+        val art = layout?.art
+
         val photos = ArrayList<ScenePhoto>(authoredIds.size)
         placements.forEachIndexed { index, placement ->
             val source = sources.getValue(placement.contentId)
@@ -629,11 +674,21 @@ object CollageRenderer {
             }
             val rect = sourceRect(requireNotNull(placement.crop), source.width, source.height)
                 ?: return SceneResult.Rejected("placement $index crop is outside its source bitmap")
+            // The sealed rectangle's own cut and turn, from its layout.
+            val tile = layout?.tiles?.firstOrNull {
+                it.rect.x.toInt() == placement.x && it.rect.y.toInt() == placement.y &&
+                    it.rect.w.toInt() == placement.width && it.rect.h.toInt() == placement.height &&
+                    it.shape.equals(placement.shape.name, ignoreCase = true)
+            }
+            if (layout != null && tile == null) return SceneResult.Rejected("placement $index is not in its layout")
             photos += ScenePhoto(
                 contentId = placement.contentId,
                 destination = RectI(placement.x, placement.y, placement.width, placement.height),
                 source = rect,
                 shape = placement.shape,
+                clip = tile?.clip,
+                rotationDeg = tile?.rotationDeg ?: 0.0,
+                mono = tile != null && style.surfaceMode == "mono",
             )
         }
         if (photos.map { it.contentId } != authoredIds) {
@@ -645,19 +700,8 @@ object CollageRenderer {
         } else {
             val region = requireNotNull(expression.noteRegion)
             val regionRect = RectI(region.x, region.y, region.width, region.height)
-            val measurement = measurer.measure(
-                TextMeasureRequest(
-                    text = noteText,
-                    family = noteType.family,
-                    size = noteType.size,
-                    weight = noteType.weight,
-                    italic = noteType.italic,
-                    line = noteType.line,
-                    maxWidth = region.width,
-                    maxHeight = region.height,
-                ),
-            )
-            if (!fits(measurement, regionRect)) {
+            val setting = art?.let { CardArt.noteSetting(it, noteType) }
+            if (!noteFits(measurer, noteType, regionRect, noteText, setting)) {
                 return SceneResult.Rejected("note does not fit its sealed region")
             }
             SceneText(
@@ -670,6 +714,7 @@ object CollageRenderer {
                 line = noteType.line,
                 fontResourceId = noteFont,
                 color = parseColor(style.palette.ink),
+                setting = setting,
             )
         }
 
@@ -957,7 +1002,7 @@ object CollageRenderer {
                 )
             val regionRect = RectI(mark.x, mark.y, mark.width, mark.height)
             val shown = if (mark.kind == GeneratorExpression.ProvenanceKind.BRAND) style.brandDisplay(mark.text) else mark.text
-            if (!markFits(measurer, mark, shown, markFitTracking(style, mark.kind))) {
+            if (!markFits(measurer, art, mark, shown, markFitTracking(style, mark.kind))) {
                 return SceneResult.Rejected("provenance $index does not fit its sealed region")
             }
             // Frozen output carries no mark colour: marks resolve to the
@@ -965,7 +1010,7 @@ object CollageRenderer {
             // resolve to `soundInk` (`styles.css`).
             val brandOnSoundBand = mark.kind == GeneratorExpression.ProvenanceKind.BRAND &&
                 (grammarNumber == "23" || grammarNumber == "24")
-            provenanceScenes += SceneProvenance(
+            val scene = SceneProvenance(
                 kind = mark.kind,
                 text = shown,
                 region = regionRect,
@@ -989,6 +1034,7 @@ object CollageRenderer {
                     0.0
                 },
             )
+            if (art == null) provenanceScenes += scene else provenanceScenes += CardArt.dressMark(art, style, scene)
         }
 
         val decorScenes = ArrayList<SceneDecor>(
@@ -1047,6 +1093,7 @@ object CollageRenderer {
                 artwork = artworkScene,
                 provenance = provenanceScenes,
                 decor = decorScenes,
+                art = art?.let { CardArt.sceneArt(it, style) },
             ),
         )
     }

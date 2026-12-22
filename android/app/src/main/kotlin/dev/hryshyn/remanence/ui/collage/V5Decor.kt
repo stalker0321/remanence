@@ -219,7 +219,8 @@ object V5Decor {
      * [topLeft, topRight, bottomRight, bottomLeft] × [x, y]:
      * g11 interlock uses the asymmetric
      * `.g11 .shape-round{border-radius:4px 26px 4px 4px}` (V3 override,
-     * still final — no V4 rule supersedes it); every other grammar uses
+     * still final — no V4 rule supersedes it); g49's slides have 6 px
+     * corners; every other grammar uses
      * the base `.shape-round{border-radius:12%}` (== `crop.js`
      * `maskPoint` r=.12, so the clip always matches the safety mask).
      */
@@ -227,10 +228,14 @@ object V5Decor {
         if (grammar.removePrefix("g") == "11") {
             return floatArrayOf(4f, 4f, 26f, 26f, 4f, 4f, 4f, 4f)
         }
+        // A slide's window has the small corners of its mount.
+        if (grammar.removePrefix("g") == "49") return FloatArray(8) { SLIDE_RADIUS_PX }
         val rx = ROUND_CORNER_FRACTION.toFloat() * width
         val ry = ROUND_CORNER_FRACTION.toFloat() * height
         return floatArrayOf(rx, ry, rx, ry, rx, ry, rx, ry)
     }
+
+    private const val SLIDE_RADIUS_PX = 6f
 
     /** Exact frozen print-plane shadow (`styles.css` `.styled .print-plane`). */
     const val DECOR_SHADOW_COLOR = 0x30151f23

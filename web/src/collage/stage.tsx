@@ -9,6 +9,7 @@ import { PhotoViewer } from './PhotoViewer'
 import { CardBack, LetterMark, useSwipeFlip, type BackCopy } from './CardBack'
 import type { Lang } from './postcardStamps'
 import { VoiceBand } from './VoiceBand'
+import { bandTurn, photoTurn } from './stageBoxes'
 import { VideoSquare } from './VideoSquare'
 import { Icon } from '../ui/Primitives'
 import { ActionRow, Sheet } from '../ui/Sheet'
@@ -302,6 +303,7 @@ export function CollageStage({
                   top: `${(item.destination.y / held.scene.canvasHeight) * 100}%`,
                   width: `${(item.destination.width / held.scene.canvasWidth) * 100}%`,
                   height: `${(item.destination.height / held.scene.canvasHeight) * 100}%`,
+                  ...photoTurn(item),
                 }}
                 onClick={(event) => openPhoto(index, event.currentTarget)}
               >
@@ -321,6 +323,7 @@ export function CollageStage({
                   top: `${(held.scene.music.region.y / held.scene.canvasHeight) * 100}%`,
                   width: `${(held.scene.music.region.width / held.scene.canvasWidth) * 100}%`,
                   height: `${(held.scene.music.region.height / held.scene.canvasHeight) * 100}%`,
+                  ...bandTurn(held.scene),
                 }}
                 onClick={() => setMenu({ kind: 'listen', owner: held })}>{t('listenTitle')}</button>
             ) : null}

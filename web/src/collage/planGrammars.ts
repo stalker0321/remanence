@@ -1,4 +1,5 @@
 import { CollageError } from './errors'
+import { planRegions, regionsCollide, type CardArt } from './cardArt'
 
 /**
  * All-family pure plan geometry: a faithful TypeScript port of Android
@@ -145,6 +146,10 @@ export interface PlanTile {
   shape: string
   zooms: number[]
   assignmentRole?: string
+  /** Pack 5: the photo's convex outline, `[x0, y0, …]` from 0 to 1 across the rect. */
+  clip?: number[]
+  /** Pack 5: the photo's clockwise turn about its own centre. */
+  rotationDeg?: number
 }
 
 export interface Plan {
@@ -155,6 +160,8 @@ export interface Plan {
   music: PlanMusic | null
   provenance: PlanMark[]
   decor: PlanDecor[]
+  /** Pack 5: what is drawn beyond the sealed rectangles. */
+  art?: CardArt
 }
 
 export interface Applicability {
@@ -267,19 +274,13 @@ export function validatePlan(plan: Plan): boolean {
       return false
     }
   }
-  for (let i = 0; i < regions.length; i++) {
-    for (let j = i + 1; j < regions.length; j++) {
-      const a = regions[i]!
-      const b = regions[j]!
-      if (
-        Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 0.8 &&
-        Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0.8
-      ) {
-        return false
-      }
-    }
-  }
-  return true
+  return !anyCollision(plan)
+}
+
+/** Whether two regions run into each other by more than 0.8 px, as they are drawn. */
+export function anyCollision(plan: Plan): boolean {
+  const regions = planRegions(plan)
+  return regions.some((a, i) => regions.slice(i + 1).some((b) => regionsCollide(a, b)))
 }
 
 /** Android `FrozenCandidatePolicy`: at most two layouts per grammar, twelve in all, grammar breadth first. */

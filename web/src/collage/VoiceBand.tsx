@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { css } from './paint'
+import { bandTurn } from './stageBoxes'
 import type { Scene } from './prepare'
 import { claimSound, releaseSound } from './soundArbiter'
 
@@ -30,6 +31,7 @@ export function VoiceBand({ scene, sound, listen, pause }: { scene: Scene; sound
     top: `${(region.y / scene.canvasHeight) * 100}%`,
     width: `${(region.width / scene.canvasWidth) * 100}%`,
     height: `${(region.height / scene.canvasHeight) * 100}%`,
+    ...bandTurn(scene),
   }
   const play = band.play
   const glyph: CSSProperties = {

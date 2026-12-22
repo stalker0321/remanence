@@ -3,6 +3,7 @@ package dev.hryshyn.remanence.ui.capsule
 import android.content.res.AssetManager
 import dev.hryshyn.remanence.core.model.PostcardBackStamp
 import dev.hryshyn.remanence.ui.collage.CollageRenderer
+import dev.hryshyn.remanence.ui.collage.CardArt
 import java.text.Normalizer
 import java.util.Locale
 import kotlinx.serialization.json.Json
@@ -329,7 +330,8 @@ internal object PostcardStamps {
 
     /** The front's paints, from which the back takes its palette (the site's `frontColors`). */
     fun frontColors(scene: CollageRenderer.Scene): List<Int> =
-        listOf(scene.paper, scene.ink, scene.sound, scene.soundInk, scene.note?.color ?: 0) + scene.decor.map { it.background }
+        listOf(scene.paper, scene.ink, scene.sound, scene.soundInk, scene.note?.color ?: 0) + scene.decor.map { it.background } +
+            listOfNotNull(scene.art?.inks?.get(CardArt.Ink.SURFACE), scene.art?.inks?.get(CardArt.Ink.EDGE))
 
     private val HANDLE = Regex("@?([\\p{L}\\p{N}._-]+)")
     /** An `@handle` token: the `@` opens the line or follows white space. */

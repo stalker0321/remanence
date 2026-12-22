@@ -36,6 +36,9 @@ object CollagePainter {
          */
         data class Decor(val index: Int) : Op
 
+        /** Pack 5's own drawing: [CardArt.SceneArt.over] the photos, or [CardArt.SceneArt.under] them. */
+        data class Art(val over: Boolean) : Op
+
         data class Photo(
             val contentId: String,
             val source: CollageRenderer.RectI,
@@ -43,6 +46,10 @@ object CollagePainter {
             /** Aperture clip (v4 only; v3 scenes are always RECT). */
             val shape: dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape =
                 dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape.RECT,
+            /** Pack 5's cut, turn and tone, as on [CollageRenderer.ScenePhoto]. */
+            val clip: List<Double>? = null,
+            val rotationDeg: Double = 0.0,
+            val mono: Boolean = false,
         ) : Op
 
         data class Note(
@@ -143,7 +150,9 @@ object CollagePainter {
         val ops = ArrayList<Op>(scene.photos.size + scene.decor.size + scene.provenance.size + 3)
         ops += Op.Paper(scene.paper, CollageRenderer.RectI(0, 0, scene.canvasWidth, scene.canvasHeight))
         scene.decor.forEachIndexed { index, _ -> ops += Op.Decor(index) }
-        scene.photos.forEach { ops += Op.Photo(it.contentId, it.source, it.destination, it.shape) }
+        if (!scene.art?.under.isNullOrEmpty()) ops += Op.Art(over = false)
+        scene.photos.forEach { ops += Op.Photo(it.contentId, it.source, it.destination, it.shape, it.clip, it.rotationDeg, it.mono) }
+        if (!scene.art?.over.isNullOrEmpty()) ops += Op.Art(over = true)
         scene.note?.let { ops += Op.Note(it.text, it.region, it.color) }
         scene.music?.let {
             ops += Op.MusicBackground(it.background, it.region, it.transparentBackground, it.color)

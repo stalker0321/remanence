@@ -8,9 +8,9 @@ import dev.hryshyn.remanence.ui.collage.StyleRegistry.TextStyle
 import dev.hryshyn.remanence.ui.collage.StyleRegistry.Wordmark
 
 /**
- * The four founder-approved postcard packs (12 December 2026): twelve styles
+ * The founder-approved postcard packs (12 December 2026): twelve styles
  * each for grammars 28–32, 33–37 and 38–42, three or two per grammar, and
- * eight for grammars 43–45. The
+ * eight for grammars 43–45; and pack 5 (22 December), twelve for grammars 46–50. The
  * site's `styles.json` carries the same records and `style-digests-v1.json`
  * pins their STYD01 digests on both platforms.
  *
@@ -26,6 +26,7 @@ internal const val PACK1_VERSION = "postcards-1-v1"
 internal const val PACK2_VERSION = "postcards-2-v1"
 internal const val PACK3_VERSION = "postcards-3-v1"
 internal const val PACK4_VERSION = "postcards-4-v1"
+internal const val PACK5_VERSION = "postcards-5-v1"
 
 internal fun pack1Styles(): List<Style> = listOf(
     // Лён
@@ -520,5 +521,148 @@ internal fun pack4Styles(): List<Style> = listOf(
         music = TextStyle("StudySerif", 22, 400, true),
         tracking = -0.02, surfaceMode = "flat",
         wordmark = Wordmark(BrandCase.LOWER, ink = "#e2f0fe", align = GeneratorExpression.MarkAlign.CENTER),
+    ),
+)
+
+/**
+ * Pack 5 (22 December 2026), grammars 46–50. Its wordmark carries the ink the
+ * layout sets the word in; [Style.accents] are the colours the syllables or
+ * the slides name by number.
+ */
+internal fun pack5Styles(): List<Style> = listOf(
+    // Лимончелло
+    Style(
+        id = "limoncello", version = PACK5_VERSION, grammar = 46,
+        palette = Palette("#f9d22b", "#fff3c4", "#c22a1b", "#fff3c4", "#1d2e94", "#fff3c4"),
+        brand = TextStyle("Gothic", 53, 700, false),
+        sender = TextStyle("Gothic", 14, 400, false),
+        note = TextStyle("Gothic", 17, 400, false),
+        music = TextStyle("Gothic", 18, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#fff3c4", align = GeneratorExpression.MarkAlign.CENTER),
+    ),
+    // Малахит
+    Style(
+        id = "malachite", version = PACK5_VERSION, grammar = 46,
+        palette = Palette("#0c5a45", "#5a0f2b", "#f4623a", "#2b0a14", "#ffb9cc", "#5a0f2b"),
+        brand = TextStyle("StudySerif", 66, 400, true),
+        sender = TextStyle("StudySerif", 15, 400, false),
+        note = TextStyle("StudySerif", 18, 400, true),
+        music = TextStyle("StudySerif", 21, 400, true),
+        tracking = -0.022, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#5a0f2b", align = GeneratorExpression.MarkAlign.CENTER),
+    ),
+    // Фуксия
+    Style(
+        id = "fuchsia-line", version = PACK5_VERSION, grammar = 46,
+        palette = Palette("#e3207c", "#ffc27a", "#ffc27a", "#2c0b3e", "#2c0b3e", "#ffc27a"),
+        brand = TextStyle("Narrow", 63, 700, false),
+        sender = TextStyle("StudySans", 14, 400, false),
+        note = TextStyle("StudySans", 17, 700, false),
+        music = TextStyle("Narrow", 21, 700, false),
+        tracking = 0.0, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#ffc27a", align = GeneratorExpression.MarkAlign.CENTER),
+    ),
+    // Киноварь
+    Style(
+        id = "vermilion-press", version = PACK5_VERSION, grammar = 47,
+        palette = Palette("#f0432a", "#17130f", "#f6e6c4", "#17130f", "#17130f", "#f6e6c4"),
+        brand = TextStyle("Narrow", 74, 700, false),
+        sender = TextStyle("StudySans", 14, 400, false),
+        note = TextStyle("StudySans", 16, 700, false),
+        music = TextStyle("Narrow", 21, 700, false),
+        tracking = -0.025, surfaceMode = "mono",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#f6e6c4", align = GeneratorExpression.MarkAlign.CENTER),
+    ),
+    // Дождь
+    Style(
+        id = "rain-check", version = PACK5_VERSION, grammar = 47,
+        palette = Palette("#23106b", "#ffe3dc", "#ffd84a", "#23106b", "#ff6f61", "#1c0b4f"),
+        brand = TextStyle("StudySans", 64, 700, false),
+        sender = TextStyle("StudySans", 14, 400, false),
+        note = TextStyle("StudySerif", 16, 400, true),
+        music = TextStyle("StudySans", 17, 700, false),
+        tracking = -0.055, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#1c0b4f", align = GeneratorExpression.MarkAlign.CENTER),
+    ),
+    // Помада
+    Style(
+        id = "lipstick", version = PACK5_VERSION, grammar = 48,
+        palette = Palette("#ffa9c3", "#8e0a24", "#8e0a24", "#ffd5e0", "#ffa9c3", "#8e0a24"),
+        brand = TextStyle("Narrow", 96, 700, false),
+        sender = TextStyle("StudySans", 13, 400, false),
+        note = TextStyle("StudySans", 18, 700, false),
+        music = TextStyle("Narrow", 22, 700, false),
+        tracking = -0.025, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#8e0a24", align = GeneratorExpression.MarkAlign.LEFT),
+    ),
+    // Инжир
+    Style(
+        id = "fig-serif", version = PACK5_VERSION, grammar = 48,
+        palette = Palette("#bbd06c", "#4a1140", "#4a1140", "#e6f0b8", "#bbd06c", "#4a1140"),
+        brand = TextStyle("StudySerif", 96, 400, true),
+        sender = TextStyle("StudySerif", 15, 400, true),
+        note = TextStyle("StudySerif", 21, 400, true),
+        music = TextStyle("StudySerif", 21, 400, true),
+        tracking = -0.03, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#4a1140", align = GeneratorExpression.MarkAlign.LEFT),
+    ),
+    // Четыре краски
+    Style(
+        id = "four-inks", version = PACK5_VERSION, grammar = 48,
+        palette = Palette("#14130f", "#f7f0df", "#ffd23c", "#14130f", "#14130f", "#f7f0df"),
+        brand = TextStyle("Gothic", 80, 700, false),
+        sender = TextStyle("StudySans", 13, 400, false),
+        note = TextStyle("StudySans", 18, 400, false),
+        music = TextStyle("Gothic", 18, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#f7f0df", align = GeneratorExpression.MarkAlign.LEFT),
+        accents = listOf("#ff6a4d", "#ffd23c", "#6fd3ff", "#8be08b"),
+    ),
+    // Красный фонарь
+    Style(
+        id = "safelight", version = PACK5_VERSION, grammar = 49,
+        palette = Palette("#8f0d16", "#ffe9c4", "#ffc23d", "#3a070b", "#f9e9c8", "#fff8e6"),
+        brand = TextStyle("StudySerif", 70, 700, false),
+        sender = TextStyle("StudySans", 12, 400, false),
+        note = TextStyle("StudySerif", 17, 400, true),
+        music = TextStyle("StudySerif", 19, 700, false),
+        tracking = -0.03, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#ffe9c4", align = GeneratorExpression.MarkAlign.CENTER),
+        accents = listOf("#b3141c", "#5e0a10", "#d9261c"),
+    ),
+    // Лайтбокс
+    Style(
+        id = "lightbox", version = PACK5_VERSION, grammar = 49,
+        palette = Palette("#38c2b6", "#08282b", "#142023", "#c9f7ec", "#142023", "#3a4b4f"),
+        brand = TextStyle("StudySans", 63, 700, false),
+        sender = TextStyle("StudyMono", 11, 400, false),
+        note = TextStyle("StudyMono", 14, 400, false),
+        music = TextStyle("StudyMono", 15, 400, false),
+        tracking = -0.055, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#08282b", align = GeneratorExpression.MarkAlign.CENTER),
+        accents = listOf("#a6f5e6", "#c9f7ec", "#ffe36b"),
+    ),
+    // Сиреневая ось
+    Style(
+        id = "lilac-axis", version = PACK5_VERSION, grammar = 50,
+        palette = Palette("#10382c", "#26100a", "#cdb2ff", "#10382c", "#ff6b45", "#cdb2ff"),
+        brand = TextStyle("Gothic", 64, 700, false),
+        sender = TextStyle("Gothic", 12, 400, false),
+        note = TextStyle("Gothic", 14, 700, false),
+        music = TextStyle("Gothic", 18, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#10382c", align = GeneratorExpression.MarkAlign.CENTER, orientation = GeneratorExpression.MarkOrientation.VERTICAL_DOWN),
+    ),
+    // Вишня
+    Style(
+        id = "cherry-sky", version = PACK5_VERSION, grammar = 50,
+        palette = Palette("#8cc8f2", "#5c0b26", "#7d1033", "#ffe9b0", "#ffe08a", "#7d1033"),
+        brand = TextStyle("StudySerif", 64, 700, false),
+        sender = TextStyle("StudySerif", 13, 400, false),
+        note = TextStyle("StudySerif", 17, 400, true),
+        music = TextStyle("StudySerif", 19, 700, false),
+        tracking = -0.035, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#ffe08a", align = GeneratorExpression.MarkAlign.CENTER, orientation = GeneratorExpression.MarkOrientation.VERTICAL_DOWN),
     ),
 )

@@ -136,8 +136,12 @@ export function musicLayout(region: Rect, grammar: string, mode: string, artwork
   return { copy, play: { x, y: band.column ? y : y + Math.floor((height - size) / 2), width: size, height: size } }
 }
 
+export const SLIDE_RADIUS = 6
+
 export function roundRadii(grammar: string, width: number, height: number): number[] {
   if (grammarNumber(grammar) === '11') return [4, 4, 26, 26, 4, 4, 4, 4]
+  // A slide's window has the small corners of its mount.
+  if (grammarNumber(grammar) === '49') return Array<number>(8).fill(SLIDE_RADIUS)
   const rx = 0.12 * width
   const ry = 0.12 * height
   return [rx, ry, rx, ry, rx, ry, rx, ry]

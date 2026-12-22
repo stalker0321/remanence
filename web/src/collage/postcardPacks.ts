@@ -1,9 +1,11 @@
-import { CANVAS_HEIGHT, CANVAS_WIDTH, applicability, type GrammarDef, type Plan, type PlanDecor, type PlanInput, type PlanMark, type PlanRect } from './planGrammars'
+import { polygonArea } from './cardArt'
+import { pack5 } from './pack5'
+import { CANVAS_HEIGHT, CANVAS_WIDTH, anyCollision, applicability, type GrammarDef, type Plan, type PlanDecor, type PlanInput, type PlanMark, type PlanRect, type PlanTile } from './planGrammars'
 
 /**
- * The four founder-approved postcard packs (12 December 2026): Android
+ * The founder-approved postcard packs (12 December 2026, the fifth 22 December): Android
  * `PostcardPacks` line for line, each layout at fixed print coordinates on
- * the 360 × 640 canvas. Both are checked against
+ * the 360 × 640 canvas. All are checked against
  * `test/postcard-packs-reference.json`, generated from the founder's specs.
  *
  * Pack 1 (g28–g32): contact sheet, passe-partout, diptych with a song spine,
@@ -29,6 +31,12 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH, applicability, type GrammarDef, type Plan,
  * needs the video square in its 258 × 258 top-right tile; g43 and g45 never
  * seat video. g45's two upper frames are ellipses.
  *
+ * Pack 5 (g46–g50): leporello, slant, syllables, slides, pinwheel, in
+ * `pack5.ts`. Three or four media; note and sound optional. Photos may be cut
+ * to polygons or turned, and {@link cardLayout} finds that drawing again from a
+ * sealed card. g48, g49 and g50 can seat the video square; the slide floor is
+ * 38% (its mounts take the rest).
+ *
  * Old receivers cannot open these styles, so senders see them only when
  * offered (`POSTCARD_PACKS_OFFERED` in `styles.ts`, Android `PostcardPacks.enabled`).
  */
@@ -37,8 +45,9 @@ export const PACK1_GRAMMAR_IDS = [28, 29, 30, 31, 32] as const
 export const PACK2_GRAMMAR_IDS = [33, 34, 35, 36, 37] as const
 export const PACK3_GRAMMAR_IDS = [38, 39, 40, 41, 42] as const
 export const PACK4_GRAMMAR_IDS = [43, 44, 45] as const
-/** Pack 4, pack 3, the pack-2 specialists, then pack 1, as Android enumerates them. */
-export const PACK_GRAMMAR_IDS: number[] = [...PACK4_GRAMMAR_IDS, ...PACK3_GRAMMAR_IDS, ...PACK2_GRAMMAR_IDS, ...PACK1_GRAMMAR_IDS]
+export const PACK5_GRAMMAR_IDS = [46, 47, 48, 49, 50] as const
+/** Pack 5, pack 4, pack 3, the pack-2 specialists, then pack 1, as Android enumerates them. */
+export const PACK_GRAMMAR_IDS: number[] = [...PACK5_GRAMMAR_IDS, ...PACK4_GRAMMAR_IDS, ...PACK3_GRAMMAR_IDS, ...PACK2_GRAMMAR_IDS, ...PACK1_GRAMMAR_IDS]
 
 export const PACK_DEFS: GrammarDef[] = [
   { id: 28, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
@@ -59,14 +68,19 @@ export const PACK_DEFS: GrammarDef[] = [
   { id: 43, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
   { id: 44, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
   { id: 45, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
+  { id: 46, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
+  { id: 47, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
+  { id: 48, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
+  { id: 49, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
+  { id: 50, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
 ]
 
 /** Android `FrozenResolve.MIN_PHOTO_SHARE`. */
 export const MIN_PHOTO_SHARE = 0.42
 
-/** The photo floor each grammar's layouts must clear (frozen 42%, the passe-partout 33%). */
+/** The photo floor each grammar's layouts must clear (frozen 42%, the passe-partout 33%, the slides 38%). */
 export function minPhotoShare(gid: number): number {
-  return gid === 29 ? 0.33 : MIN_PHOTO_SHARE
+  return gid === 29 ? 0.33 : gid === 49 ? 0.38 : MIN_PHOTO_SHARE
 }
 
 export function isPackGrammar(gid: number): boolean {
@@ -83,7 +97,7 @@ function hasText(value: string | null | undefined): boolean {
 
 /**
  * Grammars that apply to `d` with `posterId` as the video square's frame:
- * pack 4, pack 3, the pack-2 specialists, then pack 1.
+ * pack 5, pack 4, pack 3, the pack-2 specialists, then pack 1.
  */
 export function packEligible(d: PlanInput, posterId: string | null): number[] {
   const photos = d.photos
@@ -93,7 +107,7 @@ export function packEligible(d: PlanInput, posterId: string | null): number[] {
   const a = photos.filter((photo) => photo.id !== posterId).map((photo) => photo.width / photo.height)
   // Pack 3 sorts the ratios for admission only; the solver still matches photos to tiles.
   const s = [...a].sort((x, y) => x - y)
-  // Pack 3 seats a poster only when it is the exactly square video frame.
+  // Packs 3 and 5 seat a poster only when it is the exactly square video frame.
   const seat = posterId === null || video
   const within = (x: number, lo: number, hi: number) => x >= lo && x <= hi
   const note = hasText(d.note) ? d.note : null
@@ -106,6 +120,10 @@ export function packEligible(d: PlanInput, posterId: string | null): number[] {
     // Pack 4 keeps the note and the sender optional, as pack 1 does.
     if (gid === 43 || gid === 45) return posterId === null
     if (gid === 44) return video
+    if (gid === 46 || gid === 47) return posterId === null
+    if (gid === 48) return seat
+    // The four-photo slides and pinwheel each hold one narrow frame: without an upright photo it would cut a face or a subject.
+    if (gid === 49 || gid === 50) return seat && (photos.length === 3 || s[0]! <= 0.8)
     if (d.sender.trim() === '') return false
     switch (gid) {
       case 33: return posterId === null && a.every((x) => x >= 1.5 && x <= 2.8)
@@ -145,24 +163,48 @@ export function validatePackPlan(plan: Plan, minShare = MIN_PHOTO_SHARE): boolea
   for (const r of regions) {
     if (r.x < -0.01 || r.y < -0.01 || r.x + r.width > CANVAS_WIDTH + 0.01 || r.y + r.height > CANVAS_HEIGHT + 0.01 || r.width <= 0 || r.height <= 0) return false
   }
-  for (let i = 0; i < regions.length; i++) {
-    for (let j = i + 1; j < regions.length; j++) {
-      const a = regions[i]!
-      const b = regions[j]!
-      if (Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 0.8 && Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0.8) return false
-    }
-  }
+  if (anyCollision(plan)) return false
   if (plan.music && plan.music.mode.startsWith('tile') && plan.music.rect.height < 142) return false
   for (const tile of plan.tiles) {
-    if (Math.min(tile.rect.width, tile.rect.height) < 84 || tile.rect.width * tile.rect.height < 9500) return false
+    if (Math.min(tile.rect.width, tile.rect.height) < 84 || tile.rect.width * tile.rect.height * (tile.clip ? polygonArea(tile.clip) : 1) < 9500) return false
   }
   for (const mark of plan.provenance) {
     const horizontal = mark.orientation === 'horizontal'
     if ((horizontal ? mark.rect.width : mark.rect.height) <= 0) return false
     if (Math.ceil(Math.ceil(mark.size * 1.02)) > (horizontal ? mark.rect.height : mark.rect.width) + 1) return false
   }
-  const area = plan.tiles.reduce((sum, tile) => sum + tile.rect.width * tile.rect.height * (tile.shape === 'ellipse' ? Math.PI / 4 : 1), 0) / (CANVAS_WIDTH * CANVAS_HEIGHT)
+  const area = plan.tiles.reduce((sum, tile) => sum + tileArea(tile), 0) / (CANVAS_WIDTH * CANVAS_HEIGHT)
   return area >= minShare
+}
+
+/** What a tile shows of its photo, in square units. */
+function tileArea(tile: PlanTile): number {
+  return tile.rect.width * tile.rect.height * (tile.clip ? polygonArea(tile.clip) : tile.shape === 'ellipse' ? Math.PI / 4 : 1)
+}
+
+let layouts: Map<string, Plan> | null = null
+
+/**
+ * The drawn layout behind a sealed pack-5 card, by its grammar and branch
+ * names; null for a branch this build does not know. The art of a card is
+ * never on the wire, so this is where a recipient finds it.
+ */
+export function cardLayout(grammarId: string, branch: string): Plan | null {
+  if (layouts === null) {
+    layouts = new Map()
+    for (const gid of PACK5_GRAMMAR_IDS) for (const count of [3, 4]) {
+      for (const note of [true, false]) for (const sound of [true, false]) for (const video of [true, false]) {
+        const plan = packGeometry(gid, count, note, sound, video)
+        if (plan !== null) layouts.set(`g${gid}/${plan.branch}`, plan)
+      }
+    }
+  }
+  return layouts.get(`${grammarId}/${branch}`) ?? null
+}
+
+/** Whether a grammar draws beyond its sealed rectangles, so its cards need {@link cardLayout}. */
+export function hasCardArt(grammarId: string): boolean {
+  return (PACK5_GRAMMAR_IDS as readonly number[]).includes(Number(grammarId.slice(1)))
 }
 
 /**
@@ -177,6 +219,10 @@ export function packGeometry(gid: number, count: number, hasNote: boolean, hasSo
   let plan: Plan | null
   if (gid <= 32) {
     plan = pack1(gid, count, hasNote, hasSound)
+  } else if (gid >= 46) {
+    plan = pack5(gid, count, hasNote, hasSound, video)
+    // A video layout holds exactly one video-square tile.
+    if (plan !== null && video && plan.tiles.filter((tile) => videoTile(tile.rect.width, tile.rect.height)).length !== 1) return null
   } else if (gid >= 43) {
     plan = pack4(gid, count, hasNote, hasSound, video)
   } else if (gid >= 38) {

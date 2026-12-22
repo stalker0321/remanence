@@ -5,6 +5,8 @@
  * inference: it reads a finished `CollageAnalysis`.
  */
 
+import { insideClip } from '../cardArt'
+
 /** Normalized source window in [0,1]. */
 export interface NormalizedCrop { x: number; y: number; width: number; height: number }
 
@@ -55,7 +57,8 @@ export interface BaseCropMetrics { rect: NormBox; importance: number; retained: 
 /** Strict preserves the frozen oracle. Balanced is strict first, then an aesthetic fallback. */
 export type CropAdmissionPolicy = 'STRICT' | 'BALANCED'
 
-export interface CropSlot { width: number; height: number; shape?: string; zooms?: number[] }
+/** `clip` is a photo cut to a convex polygon, 0 to 1 across the slot; it takes the place of `shape` as the mask. */
+export interface CropSlot { width: number; height: number; shape?: string; zooms?: number[]; clip?: readonly number[] | undefined }
 
 /** Quantize a normalized crop to the sealed 0..10000 crop window. */
 export function toCropWindow(crop: NormalizedCrop): { x: number; y: number; width: number; height: number } {
@@ -117,10 +120,13 @@ export function solveCropDetailed(analysis: CollageAnalysis, slot: CropSlot, pol
   return { kind: 'solved', crop: envelope50(analysis, maps, s, base.box, effective) }
 }
 
-interface Slot { width: number; height: number; shape: string; zooms: number[] }
+/** What of a window the card shows: a named shape or a normalized convex polygon. */
+type Mask = string | readonly number[]
+
+interface Slot { width: number; height: number; shape: Mask; zooms: number[] }
 
 function normalSlot(slot: CropSlot): Slot {
-  return { width: slot.width, height: slot.height, shape: slot.shape ?? 'rect', zooms: slot.zooms ?? [1] }
+  return { width: slot.width, height: slot.height, shape: slot.clip ?? slot.shape ?? 'rect', zooms: slot.zooms ?? [1] }
 }
 
 type BaseOutcome = { kind: 'safe'; box: NormBox; coverage: Coverage; retained: number } | { kind: 'rejected'; reason: CropRejectReason }
@@ -141,10 +147,14 @@ function validBox(box: NormBox): boolean {
 
 const SHAPES = new Set(['rect', 'ellipse', 'round'])
 
+function validMask(mask: Mask): boolean {
+  return typeof mask === 'string' ? SHAPES.has(mask) : mask.length >= 6 && mask.length % 2 === 0 && mask.every(Number.isFinite)
+}
+
 function validInputs(analysis: CollageAnalysis, slot: Slot): boolean {
   return validAnalysis(analysis) &&
     Number.isFinite(slot.width) && Number.isFinite(slot.height) && slot.width > 0 && slot.height > 0 &&
-    SHAPES.has(slot.shape) &&
+    validMask(slot.shape) &&
     slot.zooms.every((zoom) => Number.isFinite(zoom) && zoom >= 1) &&
     analysis.faces.every((face) => validBox(face.box) && Number.isFinite(face.confidence)) &&
     // Frozen context/contour fixtures include finite boxes extending beyond
@@ -155,9 +165,9 @@ function validInputs(analysis: CollageAnalysis, slot: Slot): boolean {
 }
 
 /** One-window diagnostic: the first frozen check `rect` fails, or null when it is safe. */
-export function rejectionReason(analysis: CollageAnalysis, slot: CropSlot, rect: NormBox, shape = 'rect', policy: CropAdmissionPolicy = 'STRICT'): CropRejectReason | null {
+export function rejectionReason(analysis: CollageAnalysis, slot: CropSlot, rect: NormBox, shape: Mask = 'rect', policy: CropAdmissionPolicy = 'STRICT'): CropRejectReason | null {
   const s = normalSlot(slot)
-  if (!validInputs(analysis, s) || !validBox(rect) || !SHAPES.has(shape)) return 'NO_CROP_CANDIDATE'
+  if (!validInputs(analysis, s) || !validBox(rect) || !validMask(shape)) return 'NO_CROP_CANDIDATE'
   const verdict = classifyWindow(analysis, mapsFor(analysis), s, rect, shape, policy)
   return verdict.kind === 'safe' ? null : verdict.reason
 }
@@ -248,7 +258,7 @@ function anchor(analysis: CollageAnalysis): [number, number] {
 type WindowVerdict = { kind: 'safe'; coverage: Coverage; objectKeep: number } | { kind: 'rejected'; reason: CropRejectReason }
 
 /** One window: safe coverage, or the first frozen check it fails, in `runtime/crop.js` order. */
-function classifyWindow(analysis: CollageAnalysis, maps: AnalysisMaps, slot: Slot, rect: NormBox, shape: string, policy: CropAdmissionPolicy): WindowVerdict {
+function classifyWindow(analysis: CollageAnalysis, maps: AnalysisMaps, slot: Slot, rect: NormBox, shape: Mask, policy: CropAdmissionPolicy): WindowVerdict {
   const reject = (reason: CropRejectReason): WindowVerdict => ({ kind: 'rejected', reason })
   if (!validBox(rect)) return reject('NO_CROP_CANDIDATE')
   const faces = analysis.faces
@@ -306,7 +316,7 @@ function classifyWindow(analysis: CollageAnalysis, maps: AnalysisMaps, slot: Slo
 }
 
 /** Relaxed aesthetics still prefer structure and context, but never veto a safe window. */
-function aestheticPreference(analysis: CollageAnalysis, rect: NormBox, shape: string, cover: Coverage): number {
+function aestheticPreference(analysis: CollageAnalysis, rect: NormBox, shape: Mask, cover: Coverage): number {
   const tips = analysis.protectedRegions.filter((region) => region.kind === 'structure-tip' && region.critical)
   const tipKeep = tips.length === 0 ? 1 : tips.map((tip) => regionCoverage(tip.box, rect, shape)).reduce((a, b) => a + b, 0) / tips.length
   return cover.edge * 0.06 + cover.baseline * 0.04 + tipKeep * 0.06
@@ -320,7 +330,7 @@ function isBoundedObject(object: AnalysisObject): boolean {
   return object.box.width * object.box.height > 0.25 && BOUNDED_OBJECT_CLASS_IDS.has(object.classId)
 }
 
-function inside(box: NormBox, rect: NormBox, shape: string, pad: number): boolean {
+function inside(box: NormBox, rect: NormBox, shape: Mask, pad: number): boolean {
   const corners: Array<[number, number]> = [
     [box.x - box.width * pad, box.y - box.height * pad],
     [box.x + box.width * (1 + pad), box.y - box.height * pad],
@@ -336,7 +346,7 @@ function inside(box: NormBox, rect: NormBox, shape: string, pad: number): boolea
   })
 }
 
-function regionCoverage(box: NormBox, rect: NormBox, shape: string): number {
+function regionCoverage(box: NormBox, rect: NormBox, shape: Mask): number {
   if (shape === 'rect') {
     const w = Math.max(0, Math.min(box.x + box.width, rect.x + rect.width) - Math.max(box.x, rect.x))
     const h = Math.max(0, Math.min(box.y + box.height, rect.y + rect.height) - Math.max(box.y, rect.y))
@@ -354,7 +364,7 @@ function regionCoverage(box: NormBox, rect: NormBox, shape: string): number {
 
 interface Coverage { importance: number; edge: number; saliency: number; structure: number; baseline: number; objects: number; visibleArea: number }
 
-function coverage(analysis: CollageAnalysis, maps: AnalysisMaps, rect: NormBox, shape: string): Coverage {
+function coverage(analysis: CollageAnalysis, maps: AnalysisMaps, rect: NormBox, shape: Mask): Coverage {
   const n = analysis.gridSize
   const x0 = clamp(Math.ceil(rect.x * n - 0.5), 0, n)
   const y0 = clamp(Math.ceil(rect.y * n - 0.5), 0, n)
@@ -391,7 +401,8 @@ function coverage(analysis: CollageAnalysis, maps: AnalysisMaps, rect: NormBox, 
   }
 }
 
-function maskPoint(x: number, y: number, shape: string): boolean {
+function maskPoint(x: number, y: number, shape: Mask): boolean {
+  if (typeof shape !== 'string') return insideClip(x, y, shape)
   if (shape === 'ellipse') return ((x - 0.5) / 0.5) ** 2 + ((y - 0.5) / 0.5) ** 2 <= 1
   if (shape === 'round') {
     const r = 0.12

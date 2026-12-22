@@ -269,9 +269,9 @@ REPO = Path(__file__).resolve().parents[2]
 
 def test_public_allowlist_matches_current_styles():
     # 33 frozen treatments + refinements + character styles in 14 groups,
-    # plus the postcard-pack styles of grammars 28-45.
-    assert len(STYLES) == 32
-    assert sum(len(styles) for styles in STYLES.values()) == 118
+    # plus the postcard-pack styles of grammars 28-50.
+    assert len(STYLES) == 37
+    assert sum(len(styles) for styles in STYLES.values()) == 130
     assert {"press", "signal", "telemetry", "nocturne"} <= set().union(*STYLES.values())
 
 
@@ -295,6 +295,8 @@ def test_public_allowlist_matches_bundled_style_grammars():
 @pytest.mark.parametrize("grammar,style", [
     ("g27", "ember-hero"),           # character style
     ("g45", "glacier-rust"),         # postcard pack
+    ("g46", "limoncello"),           # postcard pack 5
+    ("g50", "cherry-sky"),
     ("g25", "registration-r2"),      # edition-2 refinement
     ("g21", "correspondence-r2"),    # 17 characters, the longest ids
     ("g5", "blue-letter-sound"),
@@ -314,7 +316,8 @@ def test_newer_styles_are_accepted(env, grammar, style):
 @pytest.mark.parametrize("grammar,style", [
     ("g27", "glacier-rust"),         # real style, wrong grammar
     ("g46", "glacier-rust"),
-    ("g45", "x" * 33),
+    ("g51", "cherry-sky"),           # past the last grammar
+    ("g50", "x" * 33),
 ])
 def test_mismatched_or_unknown_newer_pairs_are_rejected(env, grammar, style):
     client, _, factory, _ = env

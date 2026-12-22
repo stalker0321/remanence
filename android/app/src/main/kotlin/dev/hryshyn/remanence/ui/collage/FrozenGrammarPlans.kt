@@ -113,6 +113,10 @@ object FrozenGrammarPlans {
         val shape: String,
         val zooms: List<Double>,
         val assignmentRole: String? = null,
+        /** Pack 5: the photo's convex outline, 0 to 1 across [rect]; takes the place of [shape]. */
+        val clip: List<Double>? = null,
+        /** Pack 5: the clockwise turn about the middle of [rect]. */
+        val rotationDeg: Double = 0.0,
     )
 
     data class Plan(
@@ -122,6 +126,8 @@ object FrozenGrammarPlans {
         val music: Music?,
         val provenance: List<Mark>,
         val decor: List<Decor>,
+        /** Pack 5 only: what the layout draws beyond its rectangles. */
+        val art: CardArt? = null,
     )
 
     // ------------------------------------------------------------------ public

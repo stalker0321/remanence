@@ -60,6 +60,7 @@ import dev.hryshyn.remanence.core.crypto.ManifestVideo
 import dev.hryshyn.remanence.core.model.GeneratorExpression
 import dev.hryshyn.remanence.ui.collage.CollageRenderer
 import dev.hryshyn.remanence.ui.collage.V5Decor
+import dev.hryshyn.remanence.ui.collage.photoDress
 import kotlinx.coroutines.delay
 
 /**
@@ -350,6 +351,7 @@ internal fun VideoSquare(scene: CollageRenderer.Scene, video: ManifestVideo, pos
             Modifier
                 .absoluteOffset((tile.x * scale).dp, (tile.y * scale).dp)
                 .size((tile.width * scale).dp, (tile.height * scale).dp)
+                .photoDress(photo)
                 .clip(tileShape(scene, photo))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
@@ -427,6 +429,7 @@ internal fun VideoSquarePreviewOverlay(
             Modifier
                 .absoluteOffset((dx + tile.x * scale).dp, (dy + tile.y * scale).dp)
                 .size((tile.width * scale).dp, (tile.height * scale).dp)
+                .photoDress(photo)
                 .clip(tileShape(scene, photo))
                 .testTag("design_video_viewfinder"),
         ) {

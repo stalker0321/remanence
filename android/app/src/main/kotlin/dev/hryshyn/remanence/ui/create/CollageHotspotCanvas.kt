@@ -20,6 +20,7 @@ import dev.hryshyn.remanence.core.model.GeneratorExpression
 import dev.hryshyn.remanence.ui.collage.CollageCanvas
 import dev.hryshyn.remanence.ui.collage.CollageRenderer
 import dev.hryshyn.remanence.ui.collage.CollageTextMeasurer
+import dev.hryshyn.remanence.ui.collage.photoDress
 import dev.hryshyn.remanence.ui.collage.rememberCollageTextMeasurer
 
 /**
@@ -72,6 +73,7 @@ internal fun CollageHotspotCanvas(
                         width = width * placement.width.toFloat() / sceneWidth,
                         height = height * placement.height.toFloat() / sceneHeight,
                     )
+                    .then(scene.photos.firstOrNull { it.contentId == placement.contentId }?.let { Modifier.photoDress(it) } ?: Modifier)
                     .clickable(
                         role = Role.Button,
                         onClickLabel = label,

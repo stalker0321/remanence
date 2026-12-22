@@ -28,12 +28,14 @@ import {
   type PlanMeasure,
 } from './planGrammars'
 import { markLine, MUSIC_COVER_MODES_V4, type ArtworkRef } from './model'
-import { PACK_GRAMMAR_IDS, packEligible, packPlans } from './postcardPacks'
+import { dressMark, noteSetting, photoDress, sceneArt } from './cardScene'
+import type { ArtSyllable } from './cardArt'
+import { cardLayout, PACK_GRAMMAR_IDS, packEligible, packPlans } from './postcardPacks'
 import { fitFront } from '../create/letter'
 import { mountRect } from './mount'
 import { layoutCreatorNote, wrapNoteLines, type CreatorNoteFace, type CreatorNoteLayout } from './creatorNote'
 import { brandDisplay, markFitTracking, offeredToSenders, opaqueColor, POSTCARD_PACKS_OFFERED, roleTextType, styleById, styleIds, type CollageStyle, type Wordmark } from './styles'
-import type { Scene } from './prepare'
+import type { Scene, SceneProvenance } from './prepare'
 import { solveCropDetailed, type CollageAnalysis } from './analysis/cropSolver'
 import { assign, assignmentOk, hasProminentFace, isObjectPhoto, matrixCell } from './analysis/resolve'
 
@@ -372,12 +374,14 @@ export function previewCandidate(
     slots,
     music: plan.music === null ? null : { region: mountRect(plan.music.rect), mode: plan.music.mode },
     note: plan.note === null ? null : { region: mountRect(plan.note.rect), state: plan.note.state, size: plan.note.size, line: plan.note.line },
-    provenance: choice.markFits === undefined ? grammarMarks : styleMarks(grammarMarks, style!, choice.markFits) ?? fail(`style ${style!.id} has no room for its word`),
+    provenance: choice.markFits === undefined ? grammarMarks : styleMarks(grammarMarks, style!, choice.markFits, plan.art === undefined ? 14 : PACK5_SENDER_FLOOR) ?? fail(`style ${style!.id} has no room for its word`),
     decor: plan.decor.map((plane) => ({ kind: plane.kind, region: mountRect(plane.rect) })),
   }
 }
 
 const BRAND_TEXT = 'Remanence'
+/** Pack 5's senders sit in narrow columns, where a long handle is set smaller rather than losing the card. */
+const PACK5_SENDER_FLOOR = 9
 const EDITORIAL_BRAND_YIELD_SIZE = 64
 const EDITORIAL_BRAND_YIELD_LINE = 70
 
@@ -387,13 +391,13 @@ function senderText(handle: string): string {
 
 /**
  * Android `AllFamilyV4Adapter.styleMarks`: each mark takes its style's brand
- * or sender type at the largest size, down to 16 (brand) or 14 (sender), that
+ * or sender type at the largest size, down to 16 (brand) or 14 (sender; 9 in pack 5), that
  * the recipient's fit check accepts. A character style may first swap the
  * brand into the sender line's box and set the brand's alignment and
  * orientation. An older style whose type fits nowhere keeps the grammar's
  * mark; a character style is refused (null), since its word is the point.
  */
-function styleMarks(marks: CreatorProvenanceView[], style: CollageStyle, fits: (mark: CreatorProvenanceView) => boolean): CreatorProvenanceView[] | null {
+function styleMarks(marks: CreatorProvenanceView[], style: CollageStyle, fits: (mark: CreatorProvenanceView) => boolean, senderFloor: number): CreatorProvenanceView[] | null {
   const wordmark = style.wordmark
   let placed = marks
   const brandIndex = marks.findIndex((mark) => mark.kind === 'brand')
@@ -417,7 +421,7 @@ function styleMarks(marks: CreatorProvenanceView[], style: CollageStyle, fits: (
     const oriented = brand && wordmark
       ? { ...mark, align: wordmarkAlign(wordmark.align) ?? mark.align, orientation: wordmarkOrientation(wordmark.orientation) ?? mark.orientation }
       : mark
-    const smallest = Math.min(type.size, brand ? 16 : 14)
+    const smallest = Math.min(type.size, brand ? 16 : senderFloor)
     let chosen: CreatorProvenanceView | null = null
     for (let size = type.size; size >= smallest && chosen === null; size--) {
       const candidate = { ...oriented, family: type.font, size, weight: type.weight, italic: type.italic, line: markLine(size) }
@@ -438,11 +442,12 @@ function wordmarkOrientation(value: Wordmark['orientation']): CreatorProvenanceV
 }
 
 /** The recipient's mark check over a creator mark, as the style shows and spaces it. */
-export function creatorMarkFits(measurer: TextMeasurer, style: CollageStyle): (mark: CreatorProvenanceView) => boolean {
+export function creatorMarkFits(measurer: TextMeasurer, style: CollageStyle, syllables?: readonly ArtSyllable[]): (mark: CreatorProvenanceView) => boolean {
   return (mark) => markFits(
     measurer,
     { ...mark, text: mark.kind === 'brand' ? brandDisplay(style, mark.text) : mark.text, width: mark.region.width, height: mark.region.height },
     markFitTracking(style, mark.kind),
+    mark.kind === 'brand' ? syllables : undefined,
   )
 }
 
@@ -473,7 +478,7 @@ function voiceMode(planned: string, region: Rect): string {
  * typography mirrors the adapter's `textType` (`line = ceil(size*1.12)`)
  * while measurement/fit stays with the injected browser measurer.
  */
-/** `g28`…`g45`: the postcard packs, whose bands keep the form they were drawn with. */
+/** `g28`…`g50`: the postcard packs, whose bands keep the form they were drawn with. */
 function isPackGrammar(grammarId: string): boolean {
   return PACK_GRAMMAR_IDS.includes(Number(grammarId.slice(1)))
 }
@@ -484,21 +489,25 @@ export function creatorScene(input: CreatorSceneInput): Scene {
   if (style!.id !== input.view.styleId) fail('creator scene style differs from the view')
   if (input.senderHandle.trim() === '') fail('creator sender handle must not be blank')
   const grammarId = input.view.grammarId
+  const layout = cardLayout(grammarId, input.view.branch)
   const photos = input.view.slots.map((slot) => {
     const meta = input.photos.get(slot.photoId)
     if (!meta || meta.width <= 0 || meta.height <= 0) fail(`creator is missing source dimensions for ${slot.photoId}`)
+    const dress = layout === null ? {} : photoDress(layout, style!, slot.destination, slot.shape)
+    if (dress === null) fail(`creator slot is not in its layout: ${slot.photoId}`)
     return {
       contentId: slot.photoId,
       destination: { ...slot.destination },
       source: { ...slot.sourcePx },
       shape: slot.shape,
+      ...dress,
     }
   })
   // The plan's note region was measured at the grammar's state size and line
   // (e.g. StudySerif 27/30 short or 16/20 regular in grammar 5). Render the
   // creator note at that SAME size/line so the measured region contains it;
   // the style supplies the face and palette.
-  const note =
+  const note: Scene['note'] =
     input.noteText !== null && input.view.note !== null
       ? {
           text: input.noteText,
@@ -511,6 +520,7 @@ export function creatorScene(input: CreatorSceneInput): Scene {
           color: opaqueColor(style!.palette.ink),
         }
       : null
+  if (note !== null && layout?.art) note.setting = noteSetting(layout.art, note)
   const track = input.track ?? null
   const voice = input.voice ?? null
   if (track !== null && voice !== null) fail('a card carries a song or a voice note, not both')
@@ -558,7 +568,7 @@ export function creatorScene(input: CreatorSceneInput): Scene {
     note,
     music,
     artwork,
-    provenance: input.view.provenance.map((mark) => ({
+    provenance: input.view.provenance.map((mark): SceneProvenance => ({
       kind: mark.kind,
       text: mark.kind === 'brand' ? brandDisplay(style!, BRAND_TEXT) : senderText(input.senderHandle),
       region: { ...mark.region },
@@ -571,8 +581,9 @@ export function creatorScene(input: CreatorSceneInput): Scene {
       align: mark.align,
       color: markColor(mark.kind, grammarId, style!),
       tracking: mark.kind === 'brand' ? style!.tracking : 0,
-    })),
+    })).map((mark) => layout?.art ? dressMark(layout.art, style!, mark) : mark),
     decor: input.view.decor.map((plane) => sceneDecor(plane.kind, { ...plane.region }, grammarId, style!)),
+    ...(layout?.art ? { art: sceneArt(layout.art, style!) } : {}),
   }
 }
 
@@ -598,7 +609,7 @@ export function sceneNoteLayout(scene: Scene, measurer: TextMeasurer): { layout:
       maxHeight: Number.POSITIVE_INFINITY,
       softWrap: false,
     }).width
-  return { layout: layoutCreatorNote(scene.note.text, face, scene.note.region, measureLineWidth), face }
+  return { layout: layoutCreatorNote(scene.note.text, face, scene.note.region, measureLineWidth, scene.note.setting), face }
 }
 
 export interface ChoicesInput {
@@ -624,7 +635,7 @@ export interface ChoicesInput {
    * region the note overflows is not offered.
    */
   wholeText?: string | null
-  /** Offers the postcard packs, grammars 28–45 (tests, review); `POSTCARD_PACKS_OFFERED` otherwise. */
+  /** Offers the postcard packs, grammars 28–50 (tests, review); `POSTCARD_PACKS_OFFERED` otherwise. */
   packsOffered?: boolean
   /**
    * The photos' analyses (faces, objects, fields), keyed by content id. With
@@ -662,6 +673,26 @@ function seatPoster(plan: Plan, poster: string): string[] | null {
   const ids = plan.tiles.map((tile) => tile.photoId).filter((id) => id !== poster)
   ids.splice(best, 0, poster)
   return ids
+}
+
+/** Pack 5's narrowest frames, taller than twice their width. */
+const NARROW_TILE = 0.5
+
+/**
+ * Without analysis nothing guards a narrow frame's cut, so the most upright
+ * photo trades places into it; the video's frame stays where it is seated.
+ */
+function uprightToNarrow(plan: Plan, order: string[] | null, byId: ReadonlyMap<string, CreatorPhoto>, poster: string | null): string[] | null {
+  const narrow = plan.art === undefined ? -1 : plan.tiles.findIndex((tile) => tile.rect.width / tile.rect.height < NARROW_TILE)
+  if (narrow < 0) return order
+  const ids = order ?? plan.tiles.map((tile) => tile.photoId)
+  const aspect = (id: string) => byId.get(id)!.width / byId.get(id)!.height
+  const upright = ids.filter((id) => id !== poster).reduce((best, id) => aspect(id) < aspect(best) ? id : best)
+  if (ids[narrow] === upright || aspect(ids[narrow]!) <= aspect(upright)) return order
+  const out = [...ids]
+  out[ids.indexOf(upright)] = ids[narrow]!
+  out[narrow] = upright
+  return out
 }
 
 /**
@@ -717,6 +748,7 @@ export function creatorChoices(input: ChoicesInput): CreatorCandidateView[] {
             order = seatPoster(plan, poster)
             if (order === null) continue
           }
+          order = uprightToNarrow(plan, order, byId, poster)
         } else {
           const assigned = matching.assign(plan)
           if (!assignmentOk(assigned)) continue
@@ -801,7 +833,7 @@ class Matching {
     for (let index = 0; index < plan.tiles.length; index++) {
       const tile = plan.tiles[index]!
       const id = order[index]!
-      const solved = solveCropDetailed(this.analyses.get(id)!, { width: tile.rect.width, height: tile.rect.height, shape: tile.shape, zooms: tile.zooms }, 'BALANCED')
+      const solved = solveCropDetailed(this.analyses.get(id)!, { width: tile.rect.width, height: tile.rect.height, shape: tile.shape, zooms: tile.zooms, clip: tile.clip }, 'BALANCED')
       if (solved.kind !== 'solved') return null
       crops.set(id, solved.crop)
     }
@@ -811,11 +843,11 @@ class Matching {
   private cost(id: string, tile: Plan['tiles'][number]): number | null {
     // The video's first frame sits only in a tile that can hold the video square.
     if (id === this.poster && !videoTile(tile.rect)) return null
-    const key = `${id}|${tile.rect.width}|${tile.rect.height}|${tile.shape}|${tile.zooms.join(',')}|${tile.assignmentRole ?? ''}`
+    const key = `${id}|${tile.rect.width}|${tile.rect.height}|${tile.shape}|${tile.zooms.join(',')}|${tile.assignmentRole ?? ''}|${tile.clip?.join(',') ?? ''}`
     const cached = this.cells.get(key)
     if (cached !== undefined) return cached
     const cell = matrixCell(this.analyses.get(id)!, this.anyObject, {
-      slotWidth: tile.rect.width, slotHeight: tile.rect.height, shape: tile.shape, zooms: tile.zooms, assignmentRole: tile.assignmentRole,
+      slotWidth: tile.rect.width, slotHeight: tile.rect.height, shape: tile.shape, zooms: tile.zooms, assignmentRole: tile.assignmentRole, clip: tile.clip,
     }, 'BALANCED')
     const cost = cell.feasible ? cell.cost! : null
     this.cells.set(key, cost)
@@ -830,7 +862,7 @@ function tryView(
   style: CollageStyle,
   placement: BranchPlacement | null = null,
 ): CreatorCandidateView | null {
-  const fits = creatorMarkFits(input.measurer, style)
+  const fits = creatorMarkFits(input.measurer, style, plan.art?.syllables)
   try {
     const view = previewCandidate(plan, byId, input.transforms, { grammarId: plan.grammarId, styleId: style.id, markFits: fits }, input.preview.sender, placement)
     if (view.provenance.some((mark) => !fits(mark))) return null

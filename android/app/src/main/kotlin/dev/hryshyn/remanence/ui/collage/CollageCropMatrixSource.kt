@@ -23,6 +23,8 @@ data class CropMatrixRequest(
     val shape: String = "rect",
     val zooms: List<Double> = listOf(1.0),
     val assignmentRole: String? = null,
+    /** Pack 5: the slot's convex outline, 0 to 1 across it. */
+    val clip: List<Double>? = null,
 )
 
 data class CropMatrixCell(

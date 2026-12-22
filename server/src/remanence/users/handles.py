@@ -10,13 +10,25 @@ INVALID = "invalid handle"
 # a file or a word the product may need. Shorter app paths (/c, /me) cannot
 # collide: a handle has at least three characters.
 RESERVED = frozenset("""
-    about account accounts admin administrator android api app apps artwork assets auth
-    blob blobs blog boot.js capsule capsules claim contact create download email favicon.svg
-    fonts gift gifts help history home icons inbox index.html ios legal login logout mail
-    manifest.webmanifest music news null official open opencv photo photos postcard
-    postcards press pricing privacy profile recovery register remanence review root scan
-    security send settings shop signin signup staff static status store support sw.js
-    system team terms undefined user users web www
+    about abuse account accounts admin administrator all alpha android anonymous api app
+    appstore apps archive artwork assets auth balance beta billing blob blobs blog boot.js
+    bot brand branding callback capsule capsules card cards careers ceo changelog checkout
+    claim code codes confirm contact cookie cookies coupon coupons create credits debug
+    delete delivery demo dev dmca docs download draft drafts email eula everyone export faq
+    favicon.svg feed feedback fonts founder gallery gdpr gift gifts googleplay guest guide
+    guides health healthz help history home how howto icons imprint inbox index.html
+    install internal invite invites ios jobs kit landing learn legal letter letters login
+    logout mail manifest.webmanifest media metrics mod moderator music myself news nobody
+    none null oauth official open opencv order ordered orders ort outbox owner pack packs
+    partner partners passkey passkeys pay payment payments photo photos plan plans play
+    plus postcard postcards premium press presskit preview pricing print printed printing
+    privacy pro prod profile promo promos pwa readyz receive recovery redeem refer referral
+    refund refunds register remanence remanence.to remanence_app report review roadmap
+    robots.txt root scan security self send sent settings share shipping shop signin signup
+    sitemap.xml staff staging stamp stamps static status store stories story style styles
+    subscribe subscription support sw.js system team telemetry terms test testing tos track
+    tracking trial undefined update updates user users verify video voice voucher vouchers
+    wasm web webhook webhooks www
 """.split())
 
 

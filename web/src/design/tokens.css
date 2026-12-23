@@ -525,6 +525,9 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .card-back-plate { position: absolute; height: auto; pointer-events: none; overflow: visible; }
 .card-back-engraving { width: 65cqw; left: 17.5cqw; top: 68cqw; }
 .card-back-mark { width: 70cqw; left: 15cqw; top: 62cqw; }
+/* Generated engravings differ in shape: each stands on the drawn plates' ground line, as wide as they are at most. Android `RASTER_PLATE_*`. */
+.card-back-raster { width: 65cqw; height: 48.75cqw; left: 17.5cqw; top: 64.75cqw; object-fit: contain; object-position: center bottom; }
+.raster-stamp { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; pointer-events: none; }
 .card-back-stamp,
 .card-sides button.card-back-stamp {
   position: absolute; right: 9.45cqw; top: 9.45cqw; width: 24.5cqw; z-index: 2;

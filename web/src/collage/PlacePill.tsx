@@ -2,7 +2,7 @@ import { Icon } from '../ui/Primitives'
 import { StampPrint, frontColors } from './CardBack'
 import type { Scene } from './prepare'
 import type { PostcardBackStamp } from './postcardBackStamp'
-import { backFace, paletteFor, paletteOf, useStampArt, type Lang } from './postcardStamps'
+import { paletteFor, paletteOf, useBackFace, type Lang } from './postcardStamps'
 
 /**
  * "Place & date" under the preview: the back's own stamp, small, and the place
@@ -17,8 +17,7 @@ export function PlacePill({ scene, stamp, lang, label, onClick }: {
   label: string
   onClick: () => void
 }) {
-  const art = useStampArt(stamp?.cityId != null)
-  const face = backFace(stamp, lang, art)
+  const face = useBackFace(stamp, lang, false)
   const words = [face.place, face.date].filter((word): word is string => !!word)
   return (
     <button type="button" className="creator-back-place" data-testid="creator-back-place" aria-haspopup="dialog"

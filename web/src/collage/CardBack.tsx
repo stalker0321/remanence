@@ -2,16 +2,16 @@ import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type RefO
 import { css } from './paint'
 import type { Scene, SceneText } from './prepare'
 import type { PostcardBackStamp } from './postcardBackStamp'
+import { RasterPlate, RasterStamp } from './RasterPrint'
 import {
   BACK_TEXT,
   STAMP_INDEX,
   STOCK,
-  backFace,
   inkOf,
   paletteFor,
   paletteOf,
   senderHandle,
-  useStampArt,
+  useBackFace,
   type ArtLayer,
   type BackFace,
   type Lang,
@@ -249,8 +249,7 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   /** In the middle of the opening turn: a letter is read afterwards, so its lines stay empty. */
   unwritten?: boolean
 }) {
-  const art = useStampArt(stamp?.cityId != null)
-  const face = backFace(stamp, lang, art)
+  const face = useBackFace(stamp, lang)
   const palette = paletteOf(paletteFor(frontColors(scene)))
   const handle = senderHandle(scene.provenance)
   const written = unwritten ? [] : [
@@ -264,16 +263,20 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   const [letterBox, letterStep] = useLetterStep(letter)
   return (
     <section className="card-back" data-layout={letter ? 'letter' : 'composition-a'}
-      data-plate={face.engraving || face.plateLoading ? face.city!.id : 'remanence'} data-art={face.layers === null ? 'loading' : undefined}
+      data-plate={face.engraving || face.rasterPlate || face.plateLoading ? face.city!.id : 'remanence'}
+      data-art={face.layers === null && face.rasterStamp === null ? 'loading' : undefined}
       style={style} aria-label={copy.title}>
       <div className="card-back-frame" style={{ borderColor: rule }} aria-hidden="true"><span style={{ borderColor: rule }} /></div>
       {/* Every back carries its plate in one place, letter or not, at one quiet tone (owner, 13 December 2026). */}
       {/* A city's plate that is still on its way leaves the paper blank rather than flash the mark. */}
-      {face.engraving
+      {face.rasterPlate
+        ? <RasterPlate plate={face.rasterPlate} ink={palette.ink} tone={PLATE_TONE} />
+        : face.engraving
         ? <Engraving plate={face.engraving} ink={palette.ink} className="card-back-plate card-back-engraving" tone={PLATE_TONE} />
         : face.plateLoading ? null
         : <Engraving plate={STAMP_INDEX.mark} ink="#323536" depth="#212322" className="card-back-plate card-back-mark" tone={PLATE_MARK_TONE} mark />}
-      {onStampTap ? (
+      {/* A generated stamp is its city's only print: nothing to cycle through. */}
+      {onStampTap && face.count > 1 ? (
         <button type="button" className="card-back-stamp" aria-label={stampLabel} title={stampLabel} onClick={onStampTap}>
           <StampPrint face={face} palette={palette} />
         </button>
@@ -336,6 +339,10 @@ function Layers({ layers, palette }: { layers: readonly ArtLayer[]; palette: Pal
 
 /** One small colour print in its perforated frame, the study's 90 x 108 stamp. */
 export function StampPrint({ face, palette }: { face: BackFace; palette: Palette }) {
+  return face.rasterStamp ? <RasterStamp stamp={face.rasterStamp} palette={palette} /> : <DrawnStamp face={face} palette={palette} />
+}
+
+function DrawnStamp({ face, palette }: { face: BackFace; palette: Palette }) {
   const id = useId().replace(/:/g, '')
   const frame = STAMP_INDEX.frame
   const footer = stampFooter(face.stampTitle, face.stampValue)

@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -40,16 +41,22 @@ internal fun OfferBackToOpening(
     val gate = LocalOpeningGate.current ?: return
     val art = rememberPostcardStampArt() ?: return
     val fonts = rememberBackFonts()
+    val assets = LocalContext.current.assets
     val lang = StampLang.of(LocalConfiguration.current.locales[0])
     val from = stringResource(R.string.postcard_back_from)
     LaunchedEffect(gate, scene, stamp) {
         val print = try {
             withContext(Dispatchers.Default) {
+                val face = art.backFace(stamp, lang)
+                val palette = art.palette(PostcardStamps.paletteFor(PostcardStamps.frontColors(scene)))
+                val prints = face.raster?.let {
+                    RasterArt.prints(RasterArt.open(assets), it, palette, RasterArt.bucket(gate.cardWidthPx * 0.245f), fonts.serifBold)
+                } ?: RasterPrints.NONE
                 printPostcardBack(
-                    art, art.backFace(stamp, lang), art.palette(PostcardStamps.paletteFor(PostcardStamps.frontColors(scene))), fonts,
+                    art, face, palette, fonts,
                     // A letter is read after the card has opened, never glimpsed in the turn.
                     handle = if (hasLetter || selfAddressed) null else PostcardStamps.senderHandle(scene),
-                    from = from, written = !hasLetter, width = gate.cardWidthPx, ratio = gate.cardRatio,
+                    from = from, written = !hasLetter, width = gate.cardWidthPx, ratio = gate.cardRatio, prints = prints,
                 )
             }
         } catch (cancelled: CancellationException) {
@@ -71,7 +78,7 @@ internal fun OfferBackToOpening(
  */
 internal fun printPostcardBack(
     art: PostcardStampArt, face: BackFace, palette: StampPalette, fonts: BackFonts,
-    handle: String?, from: String, written: Boolean, width: Int, ratio: Float,
+    handle: String?, from: String, written: Boolean, width: Int, ratio: Float, prints: RasterPrints = RasterPrints.NONE,
 ): Bitmap {
     val height = (width / ratio).roundToInt().coerceAtLeast(1)
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -84,7 +91,7 @@ internal fun printPostcardBack(
         drawBackFrame(rule, (size.minDimension / 300f).coerceAtLeast(1f))
         val form = if (ratio > 1f) BackForm.wide(size) else BackForm.upright(size)
         val px = form.px
-        translate(form.plateLeft, form.plateTop) { drawPlate(art, face, palette, px * form.plateScale) }
+        translate(form.plateLeft, form.plateTop) { drawPlate(art, face, palette, px * form.plateScale, prints) }
         val right = form.right
         // The postmark goes down first: the stamp lies over the ends of its waves.
         val postWidth = 64f * px
@@ -92,8 +99,8 @@ internal fun printPostcardBack(
             drawPostmark(art, face, accent.copy(alpha = 0.87f), fonts)
         }
         val stampWidth = 24.5f * px
-        box(right - (9.45f + 24.5f) * px, 9.45f * px, stampWidth, stampWidth * art.frame.height / art.frame.width) {
-            drawStamp(art, face, palette, fonts)
+        box(right - (9.45f + 24.5f) * px, 9.45f * px, stampWidth, stampWidth * stampAspect(art, face, prints)) {
+            drawStamp(art, face, palette, fonts, prints)
         }
         val lines = if (written) listOfNotNull(handle, face.place, face.date.takeIf { it.isNotEmpty() }) else emptyList()
         repeat(BACK_LINES) { index ->

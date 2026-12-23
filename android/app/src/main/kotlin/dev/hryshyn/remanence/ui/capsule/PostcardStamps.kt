@@ -24,7 +24,9 @@ import kotlinx.serialization.json.jsonPrimitive
  * every other place and the large Remanence mark (V4). Drawn once by
  * `tools/postcard-stamps/generate.mjs` into `assets/postcard/stamp_art.json`,
  * byte-for-byte the site's `postcardStampArt.json`; the rules below are the
- * site's `postcardStamps.ts`.
+ * site's `postcardStamps.ts`. Cities in `assets/postcard/raster_manifest.json`
+ * wear generated artwork instead (`RasterArt.kt`), the stamp and the engraving
+ * each on its own; whatever is not there is drawn as before.
  */
 internal enum class StampLang { EN, RU, UK;
     companion object {
@@ -59,7 +61,9 @@ internal data class StampCity(
     val nation: String,
     val value: String,
     val engraving: Plate?,
+    /** Its drawn prints; none for a city that only has generated artwork. */
     val stamps: List<StampArt>,
+    val raster: RasterCity? = null,
 )
 
 /** One tested ink set; roles are `ink accent sky dusk sun brick sand white`. */
@@ -104,6 +108,9 @@ internal data class BackFace(
     val stampValue: String,
     val stampLine: String,
 ) {
+    /** The city's generated artwork; [art] and [engraving] stand in for what of it is missing. */
+    val raster: RasterCity? get() = city?.raster
+
     /** "Rome · 13.06.2026", "Rome", "13.06.2026", or null. */
     val placeLine: String?
         get() = listOfNotNull(place, date.takeIf { it.isNotEmpty() }).takeIf { it.isNotEmpty() }?.joinToString(" · ")
@@ -125,7 +132,35 @@ internal class PostcardStampArt(
     fun matchCity(query: String): StampCity? {
         val wanted = fold(query)
         if (wanted.isEmpty()) return null
-        return cities.firstOrNull { city -> keys(city).any { it == wanted } }
+        return cities.firstOrNull { city -> keys(city).any { it == wanted } } ?: matchRasterCity(query)
+    }
+
+    /** A city with generated artwork by any spelling, spaces and hyphens aside. */
+    fun matchRasterCity(query: String?): StampCity? {
+        val wanted = rasterKey(query ?: return null)
+        if (wanted.isEmpty()) return null
+        return cities.firstOrNull { city -> city.raster != null && names(city).any { rasterKey(it) == wanted } }
+    }
+
+    /**
+     * The city on this back: the one sealed by id, else one with generated artwork that the
+     * id or the sender's own words name (a card sealed before the city was curated).
+     */
+    fun cityOf(stamp: PostcardBackStamp?): StampCity? = cityById(stamp?.cityId) ?: matchRasterCity(stamp?.cityId ?: stamp?.place)
+
+    /** The drawn cities with their generated artwork attached, then the cities only the manifest knows. */
+    fun withRaster(raster: List<RasterCity>): PostcardStampArt {
+        if (raster.isEmpty()) return this
+        val bySlug = raster.associateBy { it.slug }
+        val merged = cities.map { city -> bySlug[city.id]?.let { city.copy(aliases = city.aliases + it.aliases, raster = it) } ?: city }
+        val ids = cities.mapTo(HashSet()) { it.id }
+        val added = raster.filter { it.slug !in ids }.map {
+            StampCity(
+                id = it.slug, names = StampLang.entries.associateWith { lang -> it.names[lang] ?: it.stampLabel }, aliases = it.aliases,
+                latin = it.stampLabel, nation = it.country, value = it.stampPrice, engraving = null, stamps = emptyList(), raster = it,
+            )
+        }
+        return PostcardStampArt(stock, text, palettes, frame, postmark, mark, merged + added, neutral)
     }
 
     /** Cities whose name, Latin name or spelling starts with or contains the query; all when empty. */
@@ -137,8 +172,8 @@ internal class PostcardStampArt(
         return starts + within
     }
 
-    /** The stamps a back can cycle through: the city's own, or the neutral prints. */
-    fun stampsFor(stamp: PostcardBackStamp?): List<StampArt> = cityById(stamp?.cityId)?.stamps ?: neutral
+    /** The drawn stamps a back can cycle through: the city's own, or the neutral prints. */
+    fun stampsFor(stamp: PostcardBackStamp?): List<StampArt> = cityOf(stamp)?.stamps?.ifEmpty { null } ?: neutral
 
     /** How many prints a tap on the stamp cycles through. */
     fun variantCount(stamp: PostcardBackStamp?): Int = minOf(PostcardBackStamp.VARIANTS, stampsFor(stamp).size)
@@ -147,8 +182,8 @@ internal class PostcardStampArt(
     fun nextVariant(stamp: PostcardBackStamp?): Int = ((stamp?.variant ?: 0) + 1) % variantCount(stamp)
 
     fun backFace(stamp: PostcardBackStamp?, lang: StampLang): BackFace {
-        val city = cityById(stamp?.cityId)
-        val stamps = city?.stamps ?: neutral
+        val city = cityOf(stamp)
+        val stamps = city?.stamps?.ifEmpty { null } ?: neutral
         val variant = minOf(stamp?.variant ?: 0, PostcardBackStamp.VARIANTS - 1) % stamps.size
         val art = stamps[variant]
         val custom = stamp?.place
@@ -179,8 +214,9 @@ internal class PostcardStampArt(
 
     fun palette(id: String): StampPalette = palettes[id] ?: palettes.getValue("coal")
 
-    private fun keys(city: StampCity): List<String> =
-        (listOf(city.id, city.latin) + city.aliases + city.names.values).map(::fold)
+    private fun names(city: StampCity): List<String> = listOf(city.id, city.latin) + city.aliases + city.names.values
+
+    private fun keys(city: StampCity): List<String> = names(city).map(::fold)
 
     companion object {
         fun parse(text: String): PostcardStampArt {
@@ -283,9 +319,14 @@ internal object PostcardStamps {
 
     /** Parses the asset on first use, blocking the caller: call it off the main thread. */
     fun art(assets: AssetManager): PostcardStampArt = cached ?: synchronized(this) {
-        cached ?: PostcardStampArt.parse(assets.open(ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() })
-            .also { cached = it }
+        cached ?: PostcardStampArt.parse(assets.text(ASSET)).withRaster(rasterCities(assets)).also { cached = it }
     }
+
+    private fun AssetManager.text(path: String) = open(path).bufferedReader(Charsets.UTF_8).use { it.readText() }
+
+    /** An unreadable manifest costs the generated artwork, never the drawn cities. */
+    private fun rasterCities(assets: AssetManager): List<RasterCity> =
+        runCatching { parseRasterManifest(assets.text(RasterArt.MANIFEST)) }.getOrDefault(emptyList())
 
     fun install(art: PostcardStampArt) { synchronized(this) { cached = art } }
 

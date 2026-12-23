@@ -123,14 +123,16 @@ internal fun PostcardBack(
         if (maxWidth <= 0.dp || maxHeight <= 0.dp) return@BoxWithConstraints
         val u = maxWidth.value / 100f
         val heightU = maxHeight.value / u
+        val stampPx = with(androidx.compose.ui.platform.LocalDensity.current) { (24.5f * u).dp.toPx() }
+        val prints = rememberRasterPrints(face?.raster, palette, stampPx, fonts)
         // Frame and, without a letter, the quiet plate under everything else.
         val plateTag = when {
-            face?.engraving != null -> "card_back_plate_${face.city?.id}"
+            face?.engraving != null || face?.raster?.engraving != null -> "card_back_plate_${face.city?.id}"
             else -> "card_back_plate_remanence"
         }
         Canvas(Modifier.fillMaxSize().testTag(plateTag)) {
             drawBackFrame(rule, 1.dp.toPx())
-            if (art != null && palette != null && face != null) drawPlate(art, face, palette, size.width / 100f)
+            if (art != null && palette != null && face != null) drawPlate(art, face, palette, size.width / 100f, prints)
         }
         if (art != null && face != null && palette != null) {
             // The postmark goes down first: the stamp lies over the ends of its waves.
@@ -140,18 +142,25 @@ internal fun PostcardBack(
                 Modifier.absoluteOffset((10.2f * u).dp, (11.2f * u).dp).size(postWidth.dp, postHeight.dp)
                     .testTag("card_back_postmark"),
             ) { drawPostmark(art, face, accent.copy(alpha = 0.87f), fonts) }
-            val stampLabel = stringResource(
-                if (onStampTap != null) R.string.postcard_back_stamp_change else R.string.postcard_back_stamp,
-                face.art.names[lang] ?: face.art.motif, face.variant + 1, face.count,
-            )
+            // A generated stamp is its city's only print: nothing to cycle through.
+            val generated = face.raster?.takeIf { it.stamp != null && (prints.stamp != null || prints.loading) }
+            val stampTap = onStampTap.takeIf { generated == null }
+            val stampLabel = if (generated != null) {
+                stringResource(R.string.postcard_back_stamp, face.city?.names?.get(lang) ?: generated.stampLabel, 1, 1)
+            } else {
+                stringResource(
+                    if (stampTap != null) R.string.postcard_back_stamp_change else R.string.postcard_back_stamp,
+                    face.art.names[lang] ?: face.art.motif, face.variant + 1, face.count,
+                )
+            }
             val stampWidth = 24.5f * u
-            val stampHeight = stampWidth * art.frame.height / art.frame.width
+            val stampHeight = stampWidth * stampAspect(art, face, prints)
             Box(
                 Modifier.absoluteOffset(((100f - 9.45f - 24.5f) * u).dp, (9.45f * u).dp)
                     .size(stampWidth.dp, stampHeight.dp)
                     .then(
-                        if (onStampTap != null) {
-                            Modifier.clickable(role = Role.Button, onClickLabel = stampLabel, onClick = onStampTap)
+                        if (stampTap != null) {
+                            Modifier.clickable(role = Role.Button, onClickLabel = stampLabel, onClick = stampTap)
                         } else {
                             Modifier
                         },
@@ -159,7 +168,7 @@ internal fun PostcardBack(
                     .semantics { contentDescription = stampLabel }
                     .testTag("card_back_stamp"),
             ) {
-                Canvas(Modifier.fillMaxSize()) { drawStamp(art, face, palette, fonts) }
+                Canvas(Modifier.fillMaxSize()) { drawStamp(art, face, palette, fonts, prints) }
             }
             if (onPostmarkTap != null) {
                 val label = stringResource(R.string.postcard_back_postmark)
@@ -252,7 +261,9 @@ internal fun PostcardStampThumb(scene: CollageRenderer.Scene, stamp: PostcardBac
     val face = remember(art, stamp, lang) { art.backFace(stamp, lang) }
     val palette = remember(art, scene) { art.palette(PostcardStamps.paletteFor(PostcardStamps.frontColors(scene))) }
     val fonts = rememberBackFonts()
-    Canvas(modifier.size(width.dp, (width * art.frame.height / art.frame.width).dp)) { drawStamp(art, face, palette, fonts) }
+    val stampPx = with(androidx.compose.ui.platform.LocalDensity.current) { width.dp.toPx() }
+    val prints = rememberRasterPrints(face.raster?.takeIf { it.stamp != null }, palette, stampPx, fonts, plate = false)
+    Canvas(modifier.size(width.dp, (width * stampAspect(art, face, prints)).dp)) { drawStamp(art, face, palette, fonts, prints) }
 }
 
 /**
@@ -466,9 +477,15 @@ internal fun DrawScope.drawBackFrame(rule: Color, hairline: Float) {
  * width. Every back carries it in one place, letter or not, at one quiet tone
  * (owner, 13 December 2026).
  */
-internal fun DrawScope.drawPlate(art: PostcardStampArt, face: BackFace, palette: StampPalette, px: Float) {
+internal fun DrawScope.drawPlate(
+    art: PostcardStampArt, face: BackFace, palette: StampPalette, px: Float, prints: RasterPrints = RasterPrints.NONE,
+) {
     val engraving = face.engraving
-    if (engraving != null) {
+    if (prints.plate != null) {
+        drawRasterPlate(prints.plate, palette.ink, px)
+    } else if (prints.loading && face.raster?.engraving != null) {
+        // On its way: the paper stays blank rather than flash another plate.
+    } else if (engraving != null) {
         drawEngraving(engraving, Color(palette.ink), Color(0xFF34393E), PLATE_TONE, 17.5f * px, 68f * px, 65f * px, mark = false)
     } else {
         drawEngraving(art.mark, Color(0xFF323536), Color(0xFF212322), PLATE_MARK_TONE, 15f * px, 62f * px, 70f * px, mark = true)
@@ -512,8 +529,12 @@ internal fun DrawScope.svgText(
     }
 }
 
-/** One small colour print in its perforated frame, the study's 90 x 108 stamp. */
-internal fun DrawScope.drawStamp(art: PostcardStampArt, face: BackFace, palette: StampPalette, fonts: BackFonts) {
+/** One small colour print in its perforated frame: the city's generated stamp, or the study's 90 x 108 one. */
+internal fun DrawScope.drawStamp(
+    art: PostcardStampArt, face: BackFace, palette: StampPalette, fonts: BackFonts, prints: RasterPrints = RasterPrints.NONE,
+) {
+    if (prints.stamp != null) return drawRasterStamp(prints.stamp)
+    if (prints.loading && face.raster?.stamp != null) return
     val frame = art.frame
     val k = size.width / frame.width
     val ink = Color(palette.ink)

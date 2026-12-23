@@ -1,6 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import artUrl from './postcardStampArt.json?url'
 import index from './postcardStampIndex.json'
+import rasterManifest from './postcardRasterManifest.json'
+import { parseRasterManifest, rasterKey, rasterUrl, useRasterImage, type RasterCity, type RasterFile } from './rasterArt'
 import { SENDER_PREFIX } from './model'
 import { postmarkDate, STAMP_VARIANTS, type PostcardBackStamp } from './postcardBackStamp'
 
@@ -17,6 +19,10 @@ import { postmarkDate, STAMP_VARIANTS, type PostcardBackStamp } from './postcard
  * city drawing), so search, matching and labels stay synchronous. The 1.3 MB
  * drawing is a hashed asset outside the offline shell, fetched once when a
  * city's back is first shown and kept in memory (`useStampArt`).
+ *
+ * Cities in `postcardRasterManifest.json` wear generated artwork instead
+ * (rasterArt.ts), the stamp and the engraving each on its own: whatever the
+ * manifest or the network does not give is drawn as before.
  */
 
 export type InkRole = 'ink' | 'accent' | 'sky' | 'dusk' | 'sun' | 'brick' | 'sand' | 'white'
@@ -59,11 +65,13 @@ export interface StampCity {
   value: string
   /** The full art has a landmark plate for it. */
   engraved: boolean
+  /** Its drawn prints; none for a city that only has generated artwork. */
   stamps: StampInfo[]
+  raster?: RasterCity
 }
 
 /** A city in the full art (`postcardStampArt.json`). */
-export interface ArtCity extends Omit<StampCity, 'engraved' | 'stamps'> {
+export interface ArtCity extends Omit<StampCity, 'engraved' | 'stamps' | 'raster'> {
   engraving?: Plate
   stamps: StampArt[]
 }
@@ -93,7 +101,30 @@ export const STAMP_INDEX = index as unknown as StampIndex
 export const STOCK = STAMP_INDEX.stock
 /** Body ink on the stock: 12.5:1, legible whatever the front looks like. */
 export const BACK_TEXT = STAMP_INDEX.text
-export const CITIES: readonly StampCity[] = STAMP_INDEX.cities
+export let CITIES: readonly StampCity[] = withRaster(STAMP_INDEX.cities, parseRasterManifest(rasterManifest))
+
+/** The drawn cities with their generated artwork attached, then the cities only the manifest knows. */
+export function withRaster(drawn: readonly StampCity[], raster: readonly RasterCity[]): StampCity[] {
+  const bySlug = new Map(raster.map((entry) => [entry.slug, entry]))
+  const ids = new Set(drawn.map((city) => city.id))
+  return [
+    ...drawn.map((city) => {
+      const entry = bySlug.get(city.id)
+      return entry ? { ...city, aliases: [...city.aliases, ...entry.aliases], raster: entry } : city
+    }),
+    ...raster.filter((entry) => !ids.has(entry.slug)).map((entry): StampCity => ({
+      id: entry.slug,
+      names: entry.names ?? { en: entry.stampLabel, ru: entry.stampLabel, uk: entry.stampLabel },
+      aliases: entry.aliases, latin: entry.stampLabel, nation: entry.country, value: entry.stampPrice,
+      engraved: false, stamps: [], raster: entry,
+    })),
+  ]
+}
+
+/** Another manifest, for tests. */
+export function installRasterManifest(manifest: unknown): void {
+  CITIES = withRaster(STAMP_INDEX.cities, parseRasterManifest(manifest))
+}
 export const NEUTRAL_STAMPS: readonly StampArt[] = STAMP_INDEX.neutral
 
 let loadedArt: Registry | null = null
@@ -162,7 +193,23 @@ export function matchCity(query: string): StampCity | null {
   return CITIES.find((city) =>
     city.id === wanted || fold(city.latin) === wanted || city.aliases.some((alias) => fold(alias) === wanted) ||
     Object.values(city.names).some((name) => fold(name) === wanted),
-  ) ?? null
+  ) ?? matchRasterCity(query)
+}
+
+/** A city with generated artwork by any spelling, spaces and hyphens aside. */
+export function matchRasterCity(query: string | null | undefined): StampCity | null {
+  const wanted = rasterKey(query ?? '')
+  if (wanted === '') return null
+  return CITIES.find((city) => city.raster !== undefined &&
+    [city.id, city.latin, ...city.aliases, ...Object.values(city.names)].some((name) => rasterKey(name) === wanted)) ?? null
+}
+
+/**
+ * The city on this back: the one sealed by id, else one with generated artwork
+ * that the id or the sender's own words name (a card sealed before the city was curated).
+ */
+export function cityOf(stamp: PostcardBackStamp | null | undefined): StampCity | null {
+  return cityById(stamp?.cityId) ?? matchRasterCity(stamp?.cityId ?? stamp?.place)
 }
 
 /** Cities whose name, Latin name or spelling starts with or contains the query; all when empty. */
@@ -175,9 +222,13 @@ export function searchCities(query: string): StampCity[] {
   return [...starts, ...within]
 }
 
-/** The stamps a back can cycle through: the city's own, or the neutral prints. */
+/** The drawn stamps a back can cycle through: the city's own, or the neutral prints. */
 export function stampsFor(stamp: PostcardBackStamp | null | undefined): readonly StampInfo[] {
-  return cityById(stamp?.cityId)?.stamps ?? NEUTRAL_STAMPS
+  return printsOf(cityOf(stamp))
+}
+
+function printsOf(city: StampCity | null): readonly StampInfo[] {
+  return city !== null && city.stamps.length > 0 ? city.stamps : NEUTRAL_STAMPS
 }
 
 /** The next variant a tap on the stamp shows, wrapping at the end of the set. */
@@ -209,16 +260,28 @@ export interface BackFace {
   stampTitle: string
   stampValue: string
   stampLine: string
+  /** The generated stamp, printed instead of [layers]; it is the city's only print. */
+  rasterStamp: { url: string; label: string; price: string } | null
+  /** The generated engraving, printed instead of [engraving]. */
+  rasterPlate: { url: string; file: RasterFile } | null
 }
 
+/** Generated artwork that could not be fetched: the drawn art stands in for it. */
+export interface RasterMissing { stamp?: boolean; plate?: boolean }
+
 /** [art] is the full drawing (`stampArt()`), null while it loads: names and labels never wait for it. */
-export function backFace(stamp: PostcardBackStamp | null | undefined, lang: Lang, art: Registry | null = loadedArt): BackFace {
-  const city = cityById(stamp?.cityId)
-  const stamps: readonly StampInfo[] = city?.stamps ?? NEUTRAL_STAMPS
+export function backFace(stamp: PostcardBackStamp | null | undefined, lang: Lang, art: Registry | null = loadedArt, missing: RasterMissing = {}): BackFace {
+  const city = cityOf(stamp)
+  const stamps = printsOf(city)
+  const raster = city?.raster
+  const rasterStamp = raster?.stamp && !missing.stamp
+    ? { url: rasterUrl('stamps', raster.slug, raster.stamp), label: raster.stampLabel, price: raster.stampPrice } : null
+  const rasterPlate = raster?.engraving && !missing.plate
+    ? { url: rasterUrl('engravings', raster.slug, raster.engraving), file: raster.engraving } : null
   const variant = Math.min(stamp?.variant ?? 0, STAMP_VARIANTS - 1) % stamps.length
   const info = stamps[variant]!
   const drawn = city === null ? null : art?.cities.find((entry) => entry.id === city.id) ?? null
-  const layers = city === null ? NEUTRAL_STAMPS[variant]!.layers : drawn?.stamps[variant]?.layers ?? null
+  const layers = city === null || city.stamps.length === 0 ? NEUTRAL_STAMPS[variant]!.layers : drawn?.stamps[variant]?.layers ?? null
   const custom = stamp?.place ?? null
   // A slug from a newer registry still names the place, set in title case.
   const unknownSlug = city === null && stamp?.cityId ? titleSlug(stamp.cityId) : null
@@ -227,12 +290,12 @@ export function backFace(stamp: PostcardBackStamp | null | undefined, lang: Lang
   const inscription = city && custom === null ? city.latin : place !== null ? place.toLocaleUpperCase(lang) : 'REMANENCE'
   return {
     city,
-    art: { motif: info.motif, names: info.names },
+    art: rasterStamp ? { motif: rasterStamp.label, names: city!.names } : { motif: info.motif, names: info.names },
     layers,
-    variant,
-    count: stamps.length,
-    engraving: drawn?.engraving ?? null,
-    plateLoading: city !== null && city.engraved && drawn === null,
+    variant: rasterStamp ? 0 : variant,
+    count: rasterStamp ? 1 : stamps.length,
+    engraving: rasterPlate ? null : drawn?.engraving ?? null,
+    plateLoading: rasterPlate === null && city !== null && city.engraved && drawn === null,
     place,
     date,
     inscription,
@@ -240,7 +303,26 @@ export function backFace(stamp: PostcardBackStamp | null | undefined, lang: Lang
     stampTitle: city ? city.latin : 'REMANENCE',
     stampValue: city ? city.value : (stamp?.dateIso?.slice(0, 4) ?? ''),
     stampLine: city ? `${city.nation} · ${info.motif}` : info.motif,
+    rasterStamp,
+    rasterPlate,
   }
+}
+
+/**
+ * The face for a component. It asks for the city's generated files, and for the
+ * full drawing only when something of the city is still drawn from it.
+ * [plate] is false for chrome that shows the stamp alone.
+ */
+export function useBackFace(stamp: PostcardBackStamp | null | undefined, lang: Lang, plate = true): BackFace {
+  const wanted = backFace(stamp, lang, null)
+  const missing: RasterMissing = {
+    stamp: useRasterImage(wanted.rasterStamp?.url ?? null).status === 'failed',
+    plate: useRasterImage(plate ? wanted.rasterPlate?.url ?? null : null).status === 'failed',
+  }
+  const face = backFace(stamp, lang, null, missing)
+  const drawnStamp = face.rasterStamp === null && face.layers === null
+  const art = useStampArt(drawnStamp || (plate && face.plateLoading))
+  return art === null ? face : backFace(stamp, lang, art, missing)
 }
 
 function titleSlug(slug: string): string {

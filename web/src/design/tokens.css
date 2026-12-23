@@ -43,7 +43,7 @@ input,textarea { min-width:0; }
 .main-nav .ui-icon { display:none; }
 .main-nav .nav-phone { display:none; }
 .header-tools { display:flex; gap:.6rem; align-items:center; min-width:0; }
-.account-link { display:flex; align-items:center; gap:.4rem; min-height:44px; text-decoration:none; font-size:.83rem; max-width:12rem; }
+.account-link { display:flex; align-items:center; justify-content:center; gap:.4rem; min-width:44px; min-height:44px; text-decoration:none; font-size:.83rem; max-width:12rem; }
 .account-link span { overflow-wrap:anywhere; }
 .account-link[aria-current] { text-decoration:underline; }
 .header-tools .language-trigger { font-size:.72rem; padding:.5rem; border-color:transparent; text-decoration:none; }
@@ -94,7 +94,7 @@ input,textarea { min-width:0; }
 .action-card--create { background:var(--sand); box-shadow:0 4px 0 var(--sand-edge); }
 .action-index { display:flex; gap:.6rem; align-items:center; margin-bottom:1.8rem; font-size:.72rem; color:var(--muted); }
 .action-index .ui-icon { width:1.3rem; height:1.3rem; }
-.action-card h2 { margin:0 0 1.2rem; max-width:9ch; font-size:clamp(1.9rem,4.2vw,3.3rem); letter-spacing:-.015em; line-height:1.1; }
+.action-card h2 { margin:0 0 1.2rem; max-width:11ch; font-size:clamp(1.9rem,4.2vw,3.3rem); letter-spacing:-.015em; line-height:1.1; }
 .action-card p { max-width:26ch; margin:0; font-size:.95rem; }
 .action-card-footer { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; width:100%; margin-top:auto; padding-top:2rem; font-size:.86rem; }
 .action-card-footer>span:first-child { flex:1 1 12ch; min-width:min(100%,12ch); overflow-wrap:anywhere; }

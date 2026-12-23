@@ -126,13 +126,27 @@ function Orchid({ copy, sound, prefix, allowed, returnMark }: { copy: LandingCop
   </>
 }
 
-/** The real card back: stamp, cancellation, double hairline frame, imprint. */
-function BackPrint({ stamp = 'rome', children }: { stamp?: string; children?: ReactNode }) {
+/** The real card back (collage/CardBack.tsx): frame, engraving, the postmark under the stamp, imprint. */
+function BackPrint({ stamp = 'rome', ink = '#1d3962', children }: { stamp?: string; ink?: string; children?: ReactNode }) {
   return <>
-    <span className="lp-frame" /><Icon id={stamp} className="lp-stamp" /><Icon id={`${stamp}-mark`} className="lp-cancel" />
+    <span className="lp-frame" />
+    <svg aria-hidden="true" className="lp-etching" style={{ color: ink }}><use href={`#lp-etch-${stamp}`} /></svg>
+    <Icon id={`${stamp}-mark`} className="lp-cancel" /><Icon id={stamp} className="lp-stamp" />
     <span className="lp-imprint">REMANENCE</span>
     {children}
   </>
+}
+
+/** The address block of a back without a letter: four ruled lines, one thing to a line, the last left empty. */
+function BackForm({ from, place }: { from: string; place: string }) {
+  return (
+    <span className="lp-form">
+      <span className="lp-field"><small>{from}</small><span>@luca</span></span>
+      <span className="lp-field"><span>{place}</span></span>
+      <span className="lp-field"><span>13.06.2026</span></span>
+      <span className="lp-field" />
+    </span>
+  )
 }
 
 function Hero({ copy, sound, actions }: { copy: LandingCopy; sound: LandingSound; actions: ReactNode }) {
@@ -250,10 +264,7 @@ function Hero({ copy, sound, actions }: { copy: LandingCopy; sound: LandingSound
       <div className="lp-experience">
         <div className="lp-stage" data-face={face}>
           <button className="lp-under lp-stock" type="button" aria-label={copy.readLetter} inert={!living} onClick={() => show('back')}>
-            <BackPrint>
-              <svg className="lp-etching" aria-hidden="true" style={{ color: '#1d3962' }}><use href="#lp-etch-rome" /></svg>
-              <span className="lp-form"><span className="lp-field"><small>{copy.from}</small> <span>@luca</span></span><span className="lp-field lp-where"><span>{copy.rome} · 13.06.2026</span></span></span>
-            </BackPrint>
+            <BackPrint><BackForm from={copy.from} place={copy.rome} /></BackPrint>
           </button>
           <div className="lp-mount" ref={mount}>
             <div className="lp-tilt" ref={tilt}>
@@ -294,10 +305,10 @@ function Hero({ copy, sound, actions }: { copy: LandingCopy; sound: LandingSound
   )
 }
 
-/** [stamp, accent, ink, plate]; Rome and Kyoto have an engraving in the app, the rest print the V4 mark. */
+/** [stamp, accent, ink]: the app's own stamps, engravings and palettes. */
 const CITIES = [
-  ['rome', '#305d99', '#1d3962', 'etch-rome'], ['paris', '#842d47', '#501e32', 'etch-mark'],
-  ['kyoto', '#8a5a18', '#583912', 'etch-kyoto'], ['venice', '#3d6a4e', '#243f2e', 'etch-mark'],
+  ['rome', '#305d99', '#1d3962'], ['paris', '#842d47', '#501e32'],
+  ['kyoto', '#8a5a18', '#583912'], ['venice', '#3d6a4e', '#243f2e'],
 ] as const
 
 function Collection({ copy, sound }: { copy: LandingCopy; sound: LandingSound }) {
@@ -336,7 +347,7 @@ function Collection({ copy, sound }: { copy: LandingCopy; sound: LandingSound })
     return () => { node.removeEventListener('scroll', mark); observer?.disconnect() }
   }, [])
 
-  const [stamp, accent, ink, plate] = CITIES[city]!
+  const [stamp, accent, ink] = CITIES[city]!
   const name = copy.cities[city]!
   const restamp = () => {
     setCity((city + 1) % CITIES.length)
@@ -379,11 +390,7 @@ function Collection({ copy, sound }: { copy: LandingCopy; sound: LandingSound })
         </article>
         <button ref={sampler} className="lp-sampler lp-stock" type="button" aria-live="polite" aria-label={`${name}. ${copy.changeStamp}`}
           style={{ '--cancel': accent } as CSSProperties} onClick={restamp}>
-          <span className="lp-frame" />
-          <svg aria-hidden="true" className={plate === 'etch-mark' ? 'lp-etching lp-mark' : 'lp-etching'} style={{ color: ink }}><use href={`#lp-${plate}`} /></svg>
-          <Icon id={stamp} className="lp-stamp" /><Icon id={`${stamp}-mark`} className="lp-cancel" />
-          <span className="lp-form"><span className="lp-field"><small>{copy.from}</small> <span>@luca</span></span><span className="lp-field lp-where"><span className="lp-place">{name} · 13.06.2026</span></span></span>
-          <span className="lp-imprint">REMANENCE</span>
+          <BackPrint stamp={stamp} ink={ink}><BackForm from={copy.from} place={name} /></BackPrint>
         </button>
       </div>
       <div className="lp-index">
@@ -422,7 +429,7 @@ export function Landing({ language, onLanguage, onEnter }: LandingProps) {
   useEffect(() => {
     document.title = copy.title
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
-    const added = !meta
+    const before = meta?.content
     if (!meta) {
       meta = document.createElement('meta')
       meta.name = 'description'
@@ -431,7 +438,8 @@ export function Landing({ language, onLanguage, onEnter }: LandingProps) {
     meta.content = copy.description
     return () => {
       document.title = 'Remanence'
-      if (added) meta.remove()
+      if (before === undefined) meta.remove()
+      else meta.content = before
     }
   }, [copy])
 
@@ -468,7 +476,7 @@ export function Landing({ language, onLanguage, onEnter }: LandingProps) {
         </header>
         <Hero copy={copy} sound={sound} actions={
           <div className="lp-actions">
-            {PLAY_LISTED ? play(copy.getOnPlay) : cta('create', 'primary', 'browser', copy.makePostcard)}
+            {PLAY_LISTED ? play(copy.getOnPlay) : cta('create', 'primary', 'make', copy.makePostcard)}
             {cta('scan', 'secondary', 'scan', copy.openPostcard)}
           </div>
         } />
@@ -505,7 +513,7 @@ export function Landing({ language, onLanguage, onEnter }: LandingProps) {
           <Icon id="waves" className="lp-waves" />
           <h2 id="lp-close">{copy.closing}</h2>
           <div className="lp-actions">
-            {PLAY_LISTED ? play('Google Play') : cta('create', 'primary', 'browser', copy.openWebApp)}
+            {PLAY_LISTED ? play('Google Play') : cta('create', 'primary', 'make', copy.makePostcard)}
             {PLAY_LISTED ? cta('create', 'secondary', 'browser', copy.openWebApp) : cta('code', 'secondary', 'code', copy.haveCode)}
           </div>
         </section>
@@ -517,7 +525,7 @@ export function Landing({ language, onLanguage, onEnter }: LandingProps) {
           <a href={CONTACT_MAIL}>{copy.contact}</a>
           {PLAY_LISTED ? <><span>·</span><a href={LANDING_ENTRIES.code} onClick={entryClick('code', onEnter)}>{copy.haveCode}</a></> : null}
         </div>
-        <p>{copy.installed}</p>
+        <p>{copy.inBrowser}</p>
       </footer>
     </div>
   )

@@ -8,6 +8,8 @@ import { isAppPath, parseRoute } from '../src/router/route'
 import { hasSavedDeviceSession, type DeviceSessionPort } from '../src/session/device'
 import { isLandingOutput, shellBundleFiles } from '../tools/static-shell.mjs'
 import { LANDING_COPY, LANDING_LANGUAGES } from '../src/landing/copy'
+import { LANDING_SPRITE } from '../src/landing/sprite'
+import { BACK_LINES } from '../src/collage/CardBack'
 import { CONTACT_MAIL, PLAY_LISTED, PRIVACY_PATH } from '../src/landing/links'
 import { languages } from '../src/i18n/catalog'
 
@@ -140,6 +142,30 @@ describe('landing copy and links', () => {
     }
     expect(LANDING_COPY.uk.headlineA).not.toBe(LANDING_COPY.ru.headlineA)
     expect(LANDING_COPY.uk.position(2, 5)).toBe('Позиція 2 з 5')
+  })
+
+  it('keeps to the current product terms and numbers', () => {
+    const all = JSON.stringify(LANDING_COPY)
+    expect(all).not.toMatch(/3[–-]5|3 (?:to|до) 5|\b130\b|подписк|підписк|subscription/i)
+    for (const language of languages) expect(LANDING_COPY[language].steps[1]).toContain('3–4')
+    expect(LANDING_COPY.en.steps[2]).toContain('picture side')
+    expect(LANDING_COPY.ru.steps[2]).toMatch(/сторону с\u00a0картинкой/)
+    expect(LANDING_COPY.uk.steps[2]).toMatch(/бік із\u00a0картинкою/)
+  })
+
+  it('draws the app\'s card back: its engravings, four ruled lines, the postmark under the stamp', () => {
+    const art = JSON.parse(readFileSync(new URL('../src/collage/postcardStampArt.json', import.meta.url), 'utf8')) as
+      { cities: { id: string; engraving?: { layers: { d: string }[] } }[] }
+    for (const id of ['rome', 'paris', 'kyoto', 'venice']) {
+      expect(LANDING_SPRITE).toContain(`id="lp-etch-${id}"`)
+      for (const layer of art.cities.find((city) => city.id === id)!.engraving!.layers) expect(LANDING_SPRITE).toContain(layer.d)
+    }
+    const source = readFileSync(new URL('../src/landing/landing.tsx', import.meta.url), 'utf8')
+    const form = source.slice(source.indexOf('function BackForm'), source.indexOf('function Hero'))
+    expect(form.match(/className="lp-field"/g)).toHaveLength(BACK_LINES)
+    const css = readFileSync(new URL('../src/landing/landing.css', import.meta.url), 'utf8')
+    const layer = (name: string) => Number(new RegExp(`\\.lp \\.${name} \\{[^}]*z-index:(\\d)`).exec(css)?.[1])
+    expect(layer('lp-cancel')).toBeLessThan(layer('lp-stamp'))
   })
 
   it('links only to real places', () => {

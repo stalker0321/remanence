@@ -2,8 +2,8 @@ import type { Language } from '../i18n/catalog'
 
 /**
  * Landing copy. Kept in the lazy landing chunk (not the app catalog), so the
- * app bundle never carries marketing text. ru and en come from the design
- * handoff; uk follows the app's Ukrainian voice ("листівка", "застосунок").
+ * app bundle never carries marketing text. Terms follow
+ * docs/copy-style.md: the picture side, 3 to 4 photos, a letter.
  */
 export interface LandingCopy {
   title: string
@@ -47,12 +47,12 @@ export interface LandingCopy {
   closing: string
   privacy: string
   contact: string
-  installed: string
+  inBrowser: string
 }
 
 const ru: LandingCopy = {
   title: 'Remanence · Бумажная открытка, которая оживает',
-  description: 'Спрячьте в бумажной открытке фотографии, видео, свой голос и письмо.',
+  description: 'Наведите камеру на\u00a0открытку, и\u00a0откроются фото, видео, голос и\u00a0письмо.',
   languageGroup: 'Язык',
   signIn: 'Войти',
   home: 'Remanence, наверх',
@@ -78,7 +78,7 @@ const ru: LandingCopy = {
   haveCode: 'У меня есть код',
   howA: 'Как это',
   howB: 'работает',
-  steps: ['Выберите бумажную открытку', 'Добавьте фото, видео и голос', 'Наведите камеру на открытку'],
+  steps: ['Выберите бумажную открытку', 'Добавьте 3–4\u00a0фото, голос и\u00a0письмо. Одно фото можно заменить видео', 'Подарите её. Чтобы открыть, нужно навести камеру на\u00a0сторону с\u00a0картинкой'],
   stylesA: 'Свой стиль',
   stylesB: 'и марка города',
   collection: 'Коллекция открыток',
@@ -92,12 +92,12 @@ const ru: LandingCopy = {
   closing: 'Подарок, который хочется оставить на столе',
   privacy: 'Конфиденциальность',
   contact: 'Контакты',
-  installed: 'После установки — сразу в приложение.',
+  inBrowser: 'Работает прямо в браузере, устанавливать ничего не нужно.',
 }
 
 const en: LandingCopy = {
   title: 'Remanence · Real postcards, alive inside',
-  description: 'Tuck photos, a video, your voice and a letter inside a paper postcard.',
+  description: 'Point a camera at the postcard to open its photos, video, voice and letter.',
   languageGroup: 'Language',
   signIn: 'Sign in',
   home: 'Remanence, back to top',
@@ -123,9 +123,9 @@ const en: LandingCopy = {
   haveCode: 'I have a code',
   howA: 'How it',
   howB: 'works',
-  steps: ['Pick a paper postcard', 'Add photos, video and your voice', 'Scan the card to open it'],
-  stylesA: 'Editorial styles',
-  stylesB: '& city stamps',
+  steps: ['Pick a paper postcard', 'Add 3–4\u00a0photos, your voice and a\u00a0letter. One photo can be a\u00a0video', 'Give it to someone. They point a camera at the picture side to open it'],
+  stylesA: 'Your own style',
+  stylesB: 'and a city stamp',
   collection: 'Postcard collection',
   styleNames: ['Red lacquer', 'Sunlit travertine', 'Dusk orchid', 'Film strip'],
   firstMorning: 'Our first morning.',
@@ -137,12 +137,12 @@ const en: LandingCopy = {
   closing: 'A gift worth keeping on the table',
   privacy: 'Privacy',
   contact: 'Contact',
-  installed: 'Once installed, you’ll go straight to the app.',
+  inBrowser: 'Works right in your browser, nothing to install.',
 }
 
 const uk: LandingCopy = {
   title: 'Remanence · Паперова листівка, що оживає',
-  description: 'Сховайте в паперовій листівці фотографії, відео, свій голос і лист.',
+  description: 'Наведіть камеру на\u00a0листівку, і\u00a0відкриються фото, відео, голос і\u00a0лист.',
   languageGroup: 'Мова',
   signIn: 'Увійти',
   home: 'Remanence, нагору',
@@ -168,7 +168,7 @@ const uk: LandingCopy = {
   haveCode: 'У мене є код',
   howA: 'Як це',
   howB: 'працює',
-  steps: ['Оберіть паперову листівку', 'Додайте фото, відео і голос', 'Наведіть камеру на листівку'],
+  steps: ['Оберіть паперову листівку', 'Додайте 3–4\u00a0фото, голос і\u00a0лист. Одне фото можна замінити відео', 'Подаруйте її. Щоб відкрити, треба навести камеру на\u00a0бік із\u00a0картинкою'],
   stylesA: 'Свій стиль',
   stylesB: 'і марка міста',
   collection: 'Колекція листівок',
@@ -182,7 +182,7 @@ const uk: LandingCopy = {
   closing: 'Подарунок, який хочеться залишити на столі',
   privacy: 'Конфіденційність',
   contact: 'Контакти',
-  installed: 'Після встановлення — одразу в застосунок.',
+  inBrowser: 'Працює просто в браузері, встановлювати нічого не треба.',
 }
 
 export const LANDING_COPY: Record<Language, LandingCopy> = { ru, en, uk }

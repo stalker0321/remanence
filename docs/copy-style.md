@@ -16,7 +16,7 @@ warm, plain and short.
   frame, ideally in even light", not "Position the postcard fully within the
   frame under even lighting."
 - **Avoid direct address where you can.** Buttons are verbs ("send
-  postcard"), hints describe ("3 to 5 photos"). Where address is needed, use
+  postcard"), hints describe ("3 to 4 photos"). Where address is needed, use
   the polite form (ru «вы», uk «ви», de «Sie»…): recipients are often older
   relatives.
 - **Errors are clear first.** Say what happened and what to do next. No

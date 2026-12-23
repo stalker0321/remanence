@@ -29,6 +29,16 @@ describe('languages', () => {
     for (const locale of [ru, uk, context]) expect(Object.keys(locale).sort()).toEqual(Object.keys(en).sort())
   })
 
+  it('keeps placeholders and vocabulary consistent (docs/copy-style.md glossary)', () => {
+    const holes = (text: string) => [...text.matchAll(/\{\w+\}/g)].map(String).sort()
+    for (const key of messageKeys) {
+      expect(holes(ru[key]), `ru:${key}`).toEqual(holes(en[key]))
+      expect(holes(uk[key]), `uk:${key}`).toEqual(holes(en[key]))
+      expect(uk[key], `uk:${key}`).not.toMatch(/[ыэъё]|отримувач|лицьов/i)
+      expect(ru[key], `ru:${key}`).not.toMatch(/[іїєґ]|лицев/i)
+    }
+  })
+
   it('has the same keys in English, Russian, and Ukrainian', () => {
     for (const language of languages) {
       for (const key of messageKeys) {

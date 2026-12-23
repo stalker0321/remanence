@@ -156,7 +156,7 @@ describe('first-gift copy', () => {
     }
   })
   it('keeps the offline retry wording', () => {
-    expect(translate('ru', 'giftOfflineRetry')).toBe('нужен интернет · проверить снова')
+    expect(translate('ru', 'giftOfflineRetry')).toBe('нужен интернет · попробовать снова')
   })
   it('splits the accent', () => {
     expect(accentParts('a _postcard_ for you')).toEqual([
@@ -211,6 +211,6 @@ describe('the page', () => {
   it('stays a paper page when the config is missing', () => {
     const html = renderToStaticMarkup(createElement(GiftUnavailable, { t: (key) => translate('ru', key), onRetry: () => undefined }))
     expect(html).toContain('class="claim-paper"')
-    expect(html).toContain('нужен интернет · проверить снова')
+    expect(html).toContain('нужен интернет · попробовать снова')
   })
 })

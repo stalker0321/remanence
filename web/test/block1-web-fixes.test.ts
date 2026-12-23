@@ -52,7 +52,7 @@ describe('W2: a server error is not "nothing arrived"', () => {
   })
   it('shows the calm retry notice, not the empty-index one', () => {
     expect(explainScan(new PendingIncomingError(503))).toBe('scanLoadIncomplete')
-    expect(translate('ru', 'scanLoadIncomplete')).toBe('не всё загрузилось · проверить снова')
+    expect(translate('ru', 'scanLoadIncomplete')).toBe('не всё загрузилось · попробовать снова')
     expect(translate('en', 'scanLoadIncomplete')).toBe('couldn’t load everything · try again')
     expect(translate('ru', 'scanLoadIncomplete')).not.toBe(translate('ru', 'emptyIndex'))
   })
@@ -68,7 +68,7 @@ describe('W3: /c without config is never blank', () => {
   })
   it('has the specified copy', () => {
     expect(translate('ru', 'giftPageTitle')).toBe('открытка с кодом')
-    expect(translate('ru', 'giftOfflineRetry')).toBe('нужен интернет · проверить снова')
+    expect(translate('ru', 'giftOfflineRetry')).toBe('нужен интернет · попробовать снова')
     expect(translate('en', 'giftPageTitle')).toBe('postcard with a code')
     expect(translate('en', 'giftOfflineRetry')).toBe('internet needed · try again')
   })

@@ -31,7 +31,7 @@ class MediaStringsParityTest {
         // Receiver gets a dedicated instruction; existing sender instruction stays correct.
         listOf("values", "values-ru", "values-uk").forEach { locale ->
             val sender = File(root, "$locale/create_flow.xml").readText()
-            val expected = when (locale) { "values-ru" -> "лицевую сторону открытки"; "values-uk" -> "лицьовий бік листівки"; else -> "picture side of the postcard" }
+            val expected = when (locale) { "values-ru" -> "сторону открытки с картинкой"; "values-uk" -> "бік листівки з картинкою"; else -> "picture side of the postcard" }
             assertTrue(sender.contains(expected))
             assertFalse(File(root, "$locale/receiver_scan_strings.xml").readText().contains(expected))
         }

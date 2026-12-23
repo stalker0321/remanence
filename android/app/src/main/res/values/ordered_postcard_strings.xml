@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
-    <string name="ordered_counter_pill_cd">printed postcards in balance: %1$d</string>
+    <string name="ordered_counter_pill_cd">printed postcard credits: %1$d</string>
     <string name="ordered_counter_title">printed postcards, mailed</string>
-    <string name="ordered_counter_explain">no paper postcard at hand? pick a cover in the app — we print it and mail it for you.</string>
-    <string name="ordered_counter_separate">works separately from the own-card limit.</string>
-    <string name="ordered_pack_each_3">about $4.30 a postcard</string>
-    <string name="ordered_pack_each_5">about $4 a postcard</string>
+    <string name="ordered_counter_explain">no paper postcard at hand? pick a cover and we’ll print it and mail it for you. one credit is one postcard, printing and delivery included</string>
+    <string name="ordered_counter_separate">sending your own postcards doesn’t use these credits</string>
+    <string name="ordered_pack_each_3">about $4.30 each</string>
+    <string name="ordered_pack_each_5">about $4 each</string>
     <string name="ordered_pack_add_cd">add %1$s</string>
     <string name="ordered_counter_added">added to balance: +%1$d</string>
-    <string name="ordered_counter_lab_note">test mode: payment isn’t connected, packs are added for free</string>
+    <string name="ordered_counter_lab_note">test mode: credits are added without payment</string>
     <string name="ordered_promo_label">promo code</string>
     <string name="ordered_promo_hint">promo or friend’s code</string>
     <string name="ordered_promo_apply">apply</string>
-    <string name="ordered_promo_ok">code accepted — +1 postcard in balance</string>
-    <string name="ordered_promo_used">this code is already used</string>
-    <string name="ordered_promo_unknown">no such code — check the letters</string>
+    <string name="ordered_promo_ok">code accepted: +1 postcard credit</string>
+    <string name="ordered_promo_used">you’ve already used this code</string>
+    <string name="ordered_promo_unknown">there’s no such code. check the letters</string>
     <string name="ordered_promo_empty">enter a code</string>
     <string name="ordered_promo_lab_hint">in test mode the codes remanence and beta work</string>
     <string name="ordered_sheet_close">close</string>
@@ -23,16 +23,16 @@
     <string name="ordered_mode_own">your own card</string>
     <string name="ordered_mode_order">order delivery</string>
     <string name="ordered_mode_balance">balance: %1$d</string>
-    <string name="ordered_trial_left">%1$d of %2$d free own-card sends left</string>
-    <string name="ordered_trial_last">last free own-card send</string>
-    <string name="ordered_unlocked_line">full version is open — own cards without limits</string>
-    <string name="ordered_exhausted_title">free own-card sends are used up</string>
-    <string name="ordered_exhausted_body">three of your own cards went out for free. the full version attaches a remanence to any paper postcard without limits — everything you put together stays here.</string>
+    <string name="ordered_trial_left">%1$d of %2$d free sends left</string>
+    <string name="ordered_trial_last">this is your last free send</string>
+    <string name="ordered_unlocked_line">the full version is open, send as many of your own postcards as you like</string>
+    <string name="ordered_exhausted_title">you’ve used all your free sends</string>
+    <string name="ordered_exhausted_body">with the full version you can attach a remanence to any paper postcard, as often as you like. everything you’ve put together stays here</string>
     <string name="ordered_unlock">open the full version</string>
     <string name="ordered_unlock_lab">test mode: opens right away, no payment</string>
-    <string name="ordered_exhausted_to_order">an ordered postcard can go out without a subscription</string>
-    <string name="ordered_sent_trial_none">that was the last free own-card send</string>
-    <string name="ordered_order_explain">no card of your own at hand? describe a picture or pick a ready cover — we print it and mail it to them.</string>
+    <string name="ordered_exhausted_to_order">or order a printed postcard, it doesn’t need the full version</string>
+    <string name="ordered_sent_trial_none">that was your last free send</string>
+    <string name="ordered_order_explain">no postcard of your own at hand? describe a picture or pick a ready cover, and we’ll print it and mail it to them</string>
     <string name="ordered_order_status_none">printing and mail delivery · ~$5</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 days on the way</string>
@@ -68,46 +68,46 @@
     <string name="ordered_preview_front">cover</string>
     <string name="ordered_preview_back">back</string>
     <string name="ordered_flip_hint">tap the card to turn it over</string>
-    <string name="ordered_preview_inside">photos, letter and song inside aren’t printed — they open when the postcard is scanned</string>
+    <string name="ordered_preview_inside">the photos, letter and song aren’t printed. they open when the postcard is scanned</string>
     <string name="ordered_back_message">scan this postcard in remanence to open what’s inside</string>
     <string name="ordered_back_to_options">back to options</string>
     <string name="ordered_postmark_empty">place and date not set</string>
     <string name="ordered_next_address">next · address</string>
     <string name="ordered_other_cover">another cover</string>
     <string name="ordered_address_title">where should it go?</string>
-    <string name="ordered_address_lede">only the print service sees the address. the recipient won’t be shown it</string>
+    <string name="ordered_address_lede">only the print service sees the address, we don’t show it to the recipient</string>
     <string name="ordered_address_name">recipient’s name</string>
     <string name="ordered_address_street">street, flat</string>
     <string name="ordered_address_city">city</string>
     <string name="ordered_address_postal">postcode</string>
     <string name="ordered_address_country">country</string>
     <string name="ordered_review_cta">review</string>
-    <string name="ordered_review_title">all correct?</string>
+    <string name="ordered_review_title">is everything right?</string>
     <string name="ordered_review_cover">cover</string>
     <string name="ordered_review_address">address</string>
     <string name="ordered_review_transit">on the way</string>
     <string name="ordered_review_transit_value">5–9 days</string>
     <string name="ordered_review_card">the postcard</string>
-    <string name="ordered_review_from_balance">1 from balance</string>
+    <string name="ordered_review_from_balance">1 credit</string>
     <string name="ordered_review_spend">taken from balance</string>
     <string name="ordered_review_spend_value">1 · %1$d left</string>
     <string name="ordered_review_pay">to pay</string>
     <string name="ordered_review_pay_none">nothing</string>
-    <string name="ordered_review_pay_lab">free in test mode</string>
+    <string name="ordered_review_pay_lab">test mode, nothing to pay</string>
     <string name="ordered_review_topup">top up balance</string>
     <string name="ordered_submit">send to print</string>
     <string name="ordered_rendering_title">preparing the postcard</string>
     <string name="ordered_rendering_lede">a few seconds</string>
     <string name="ordered_rendering_step_redraw">redrawing the cover for print</string>
     <string name="ordered_rendering_step_check">checking a phone will recognise the cover</string>
-    <string name="ordered_rendering_step_print">handing over to print</string>
-    <string name="ordered_texture_failed">the picture is too plain to print. pick another one.</string>
+    <string name="ordered_rendering_step_print">sending it to print</string>
+    <string name="ordered_texture_failed">this picture is too plain for a phone to recognise. pick another one</string>
     <string name="ordered_done_kicker">done</string>
-    <string name="ordered_done_title">the postcard goes by mail</string>
-    <string name="ordered_done_body">your remanence stays closed until the postcard arrives. they scan it — and everything opens.</string>
-    <string name="ordered_done_spent">taken from balance: 1 · %1$d left</string>
-    <string name="ordered_done_trial_untouched">free own-card sends untouched: %1$d of %2$d left</string>
-    <string name="ordered_done_trial_separate">the own-card limit doesn’t apply — ordered postcards are separate</string>
+    <string name="ordered_done_title">your postcard will go by mail</string>
+    <string name="ordered_done_body">your remanence stays closed until the postcard arrives. once they scan it, everything opens</string>
+    <string name="ordered_done_spent">1 credit used · %1$d left</string>
+    <string name="ordered_done_trial_untouched">your free sends are still here: %1$d of %2$d left</string>
+    <string name="ordered_done_trial_separate">ordered postcards don’t use free sends</string>
     <string name="ordered_done_lab">test mode: nothing was paid or mailed</string>
     <string name="ordered_home">home</string>
     <string name="ordered_lab_title">postcard billing lab (beta)</string>
@@ -119,16 +119,16 @@
     <string name="ordered_lab_lock">lock full version</string>
     <string name="ordered_lab_balance_zero">reset printed balance to 0</string>
     <string name="ordered_lab_promos_reset">forget used promo codes</string>
-    <plurals name="ordered_postcards"><item quantity="one">%1$d postcard</item><item quantity="other">%1$d postcards</item></plurals>
-    <plurals name="ordered_counter_balance"><item quantity="one">balance: %1$d postcard</item><item quantity="other">balance: %1$d postcards</item></plurals>
-    <plurals name="ordered_order_status_balance"><item quantity="one">%1$d postcard in balance — we’ll use it for this one</item><item quantity="other">%1$d postcards in balance — we’ll use one for this</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d free own-card send left</item><item quantity="other">%1$d free own-card sends left</item></plurals>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d postcard credit</item><item quantity="other">%1$d postcard credits</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">balance: %1$d postcard credit</item><item quantity="other">balance: %1$d postcard credits</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">you have %1$d postcard credit, this postcard will use it</item><item quantity="other">you have %1$d postcard credits, this postcard will use one</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d free send left</item><item quantity="other">%1$d free sends left</item></plurals>
     <string name="ordered_trial_info_cd">how free sends work</string>
     <string name="ordered_trial_info_title">free sends</string>
-    <string name="ordered_trial_info_free">the first three sends with your own postcards are free. each postcard you send uses one</string>
-    <string name="ordered_trial_info_full">the full version lets you send with your own postcards without limits. the price isn’t set yet</string>
-    <string name="ordered_trial_info_beta">in the beta nothing is charged: the full version opens for free</string>
-    <string name="ordered_trial_info_ordered">ordered printed postcards are separate. each is paid for on its own and doesn’t use free sends</string>
+    <string name="ordered_trial_info_free">your first three sends with your own postcards are free. each postcard uses one</string>
+    <string name="ordered_trial_info_full">with the full version you can send your own postcards without limits. we’ll announce the price later</string>
+    <string name="ordered_trial_info_beta">during the beta the full version opens without payment</string>
+    <string name="ordered_trial_info_ordered">ordered printed postcards are separate. you pay for them on their own, and they don’t use free sends</string>
     <string-array name="ordered_prompt_ideas">
         <item>a quiet harbour at sunrise, small white boats</item>
         <item>our kitchen window, tea and the first snow</item>

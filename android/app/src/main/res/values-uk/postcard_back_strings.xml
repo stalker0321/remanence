@@ -16,7 +16,7 @@
     <string name="place_date_own_place">«%1$s» потрапить на штемпель як ваше місце</string>
     <string name="place_date_date">дата</string>
     <string name="place_date_today">сьогодні</string>
-    <string name="place_date_pick">вибрати дату</string>
+    <string name="place_date_pick">обрати дату</string>
     <string name="place_date_reset">скинути</string>
     <string name="place_date_done">готово</string>
     <string name="place_date_cancel">скасувати</string>

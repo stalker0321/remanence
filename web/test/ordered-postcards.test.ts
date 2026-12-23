@@ -415,6 +415,6 @@ describe('ordered i18n parity', () => {
     for (const language of languages) for (const n of [0, 1, 2, 5, 11, 21, 22]) {
       expect(messageKeys).toContain(pluralKey(language, 'orderedPostcards', n))
     }
-    expect(catalog.ru[pluralKey('ru', 'orderedPostcards', 2)]).toBe('{n} открытки')
+    expect(catalog.ru[pluralKey('ru', 'orderedPostcards', 2)]).toBe('{n} отправления')
   })
 })

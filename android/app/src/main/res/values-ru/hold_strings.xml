@@ -2,7 +2,7 @@
 <resources>
     <string name="hold_home_open_title">вам пришла открытка?</string>
     <string name="hold_home_make_title">есть кому отправить?</string>
-    <string name="hold_home_open_body">сфотографируйте лицевую сторону, и откроется то, что вам прислали</string>
+    <string name="hold_home_open_body">сфотографируйте сторону с картинкой, и откроется то, что вам прислали</string>
     <string name="hold_home_make_body">соберите что-то своё для того, о ком думаете</string>
     <string name="hold_make">собрать открытку</string>
     <string name="hold_scan">открыть открытку</string>
@@ -15,7 +15,7 @@
     <string name="hold_confirm">да, верно</string>
     <string name="hold_change">другой человек</string>
     <string name="hold_capture_title">какую открытку отправите?</string>
-    <string name="hold_scan_title">покажите лицевую сторону</string>
+    <string name="hold_scan_title">покажите сторону с картинкой</string>
     <string name="hold_content_title">частичка вашего мира</string>
     <string name="hold_compose_title">какой вариант ближе?</string>
     <string name="hold_selected_title">пусть будет этот</string>
@@ -26,7 +26,7 @@
     <string name="hold_recognizing">ищем вашу открытку</string>
     <string name="hold_preparing_title">готовим</string>
     <string name="hold_publishing_title">прикрепляем к открытке</string>
-    <string name="hold_nomatch">не получилось открыть. держите лицевую сторону целиком в кадре, при хорошем свете и без бликов. возможно, её ещё не отправили</string>
+    <string name="hold_nomatch">не получилось открыть. держите сторону с картинкой целиком в кадре, при хорошем свете и без бликов. возможно, открытку ещё не отправили</string>
     <string name="hold_back">назад</string>
     <string name="hold_back_to_home">на главную</string>
     <string name="hold_close">закрыть</string>
@@ -59,17 +59,17 @@
     <string name="hold_capture_processing">обрабатываем снимок…</string>
     <string name="hold_capture_accepted">снимок готов</string>
     <string name="hold_capture_failed_title">не получилось</string>
-    <string name="hold_capture_failed_body">что-то пошло не так со снимком</string>
+    <string name="hold_capture_failed_body">что-то пошло не так со снимком. попробуйте снять ещё раз</string>
     <string name="hold_capture_rejected_title">этот снимок пока не подходит</string>
     <string name="hold_capture_reason_card_too_small">подойдите ближе, чтобы все четыре края оставались видны</string>
-    <string name="hold_capture_reason_crop_uncertain">покажите все четыре угла и края, чтобы ничего не закрывало открытку</string>
+    <string name="hold_capture_reason_crop_uncertain">не видно краёв открытки. положите её на однотонный фон, чтобы были видны все четыре угла</string>
     <string name="hold_capture_reason_angle_uncertain">держите телефон параллельно открытке</string>
     <string name="hold_capture_reason_resolution_insufficient">подойдите ближе и держите открытку целиком в кадре</string>
     <string name="hold_capture_reason_too_blurry">держите телефон неподвижно, пока камера фокусируется</string>
     <string name="hold_capture_reason_too_dark">слишком темно. нужен свет поярче и поровнее</string>
     <string name="hold_capture_reason_glare_excessive">мешает блик. наклоните открытку или отодвиньте свет</string>
-    <string name="hold_capture_reason_features_insufficient">мало деталей. нужен фокус, хороший свет и вся открытка внутри рамки</string>
-    <string name="hold_capture_reason_already_sent">вы уже отправляли эту открытку этому человеку. выберите другую</string>
+    <string name="hold_capture_reason_features_insufficient">на снимке мало деталей. добавьте света, дождитесь фокуса и снимите открытку целиком</string>
+    <string name="hold_capture_reason_already_sent">вы уже отправляли этому человеку такую открытку. возьмите другую, чтобы они не перепутались</string>
     <string name="hold_scan_opening">открываем вашу открытку…</string>
     <string name="hold_scan_index_body">чтобы проверить открытку, нужен интернет. подключитесь и попробуйте снова</string>
     <string name="hold_scan_material_online">открытка найдена. загружаем то, что внутри</string>

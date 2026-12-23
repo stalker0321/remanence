@@ -14,6 +14,6 @@
     <string name="send_publication_limit">отправки закончились</string>
     <string name="send_publication_unavailable">не получилось проверить лимит отправок, открытка не отправлена</string>
     <string name="send_publication_unknown">не получилось проверить, ушла ли открытка. загляните в историю, прежде чем отправлять снова</string>
-    <string name="send_publication_saved">открытка сохранена как была. повтор не создаст вторую</string>
-    <string name="send_publication_pending_recovery">отсюда повторить нельзя. загляните в историю. если там пусто, это ещё не значит, что не отправилось</string>
+    <string name="send_publication_saved">открытка сохранена. если попробовать ещё раз, вторая не появится</string>
+    <string name="send_publication_pending_recovery">отсюда повторить нельзя. сначала загляните в историю. если открытки там пока нет, она ещё может появиться</string>
 </resources>

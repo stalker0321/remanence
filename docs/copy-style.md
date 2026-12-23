@@ -1,8 +1,7 @@
 # Interface copy: voice and translation
 
 Applies to the web app (`web/src/i18n/locales/*.json`) and the Android app
-(`android/app/src/main/res/values*/*.xml`). Pending-gift strings
-(`pending_strings.xml`) still need this pass before that feature ships.
+(`android/app/src/main/res/values*/*.xml`).
 
 ## Voice
 
@@ -37,10 +36,14 @@ warm, plain and short.
 | concept | en | ru | uk |
 |---|---|---|---|
 | the physical card | postcard | открытка | листівка |
-| its picture side | picture side | лицевая сторона | лицьовий бік |
+| its picture side | picture side | сторона с картинкой | бік із картинкою |
 | front / back of an ordered card | cover / back | обложка / оборот | обкладинка / зворот |
 | the digital object | remanence | реманенс | реманенс |
-| public name | username | имя | ім’я |
+| public name | username | ник | нік |
+| the person it goes to | recipient | получатель | одержувач |
+| sending your own card, as a count | free sends | бесплатные отправки | безкоштовні відправлення |
+| a prepaid printed card, as a count | postcard credits | отправления | відправлення |
+| a card we print and mail | ordered postcard | печатная открытка | друкована листівка |
 | passkey | passkey | ключ доступа | ключ доступу |
 | make one | make a postcard | собрать открытку | зібрати листівку |
 | the content inside | photos and words | фото и слова | фото й слова |
@@ -48,6 +51,9 @@ warm, plain and short.
 
 Use the platform's own word for "passkey" in each language (what Google and
 Apple show in system dialogs).
+
+Never call postcard credits free: they may have been paid for. "Free" belongs
+only to the trial for sending your own cards.
 
 ## Adding a language
 

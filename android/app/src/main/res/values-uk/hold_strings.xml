@@ -2,7 +2,7 @@
 <resources>
     <string name="hold_home_open_title">вам прийшла листівка?</string>
     <string name="hold_home_make_title">є кому надіслати?</string>
-    <string name="hold_home_open_body">сфотографуйте лицьовий бік, і відкриється те, що вам надіслали</string>
+    <string name="hold_home_open_body">сфотографуйте бік із картинкою, і відкриється те, що вам надіслали</string>
     <string name="hold_home_make_body">зберіть щось своє для того, про кого думаєте</string>
     <string name="hold_make">зібрати листівку</string>
     <string name="hold_scan">відкрити листівку</string>
@@ -15,7 +15,7 @@
     <string name="hold_confirm">так, правильно</string>
     <string name="hold_change">інша людина</string>
     <string name="hold_capture_title">яку листівку надішлете?</string>
-    <string name="hold_scan_title">покажіть лицьовий бік</string>
+    <string name="hold_scan_title">покажіть бік із картинкою</string>
     <string name="hold_content_title">частинка вашого світу</string>
     <string name="hold_compose_title">який варіант ближчий?</string>
     <string name="hold_selected_title">хай буде цей</string>
@@ -26,7 +26,7 @@
     <string name="hold_recognizing">шукаємо вашу листівку</string>
     <string name="hold_preparing_title">готуємо</string>
     <string name="hold_publishing_title">прикріплюємо до листівки</string>
-    <string name="hold_nomatch">не вдалося відкрити. тримайте лицьовий бік повністю в кадрі, при гарному світлі й без відблисків. можливо, її ще не надіслали</string>
+    <string name="hold_nomatch">не вдалося відкрити. тримайте бік із картинкою повністю в кадрі, при гарному світлі й без відблисків. можливо, листівку ще не надіслали</string>
     <string name="hold_back">назад</string>
     <string name="hold_back_to_home">на головну</string>
     <string name="hold_close">закрити</string>
@@ -37,7 +37,7 @@
     <string name="hold_no_handle">людини з таким ніком немає. перевірте й спробуйте знову</string>
     <string name="hold_logout">вийти</string>
     <string name="hold_looking_up">шукаємо…</string>
-    <string name="hold_choose_photos">вибрати фото</string>
+    <string name="hold_choose_photos">обрати фото</string>
     <string name="hold_previous_photo">попереднє</string>
     <string name="hold_next_photo">наступне</string>
     <string name="hold_about_short">докладніше ↑</string>
@@ -59,17 +59,17 @@
     <string name="hold_capture_processing">обробляємо знімок…</string>
     <string name="hold_capture_accepted">знімок готовий</string>
     <string name="hold_capture_failed_title">не вийшло</string>
-    <string name="hold_capture_failed_body">щось пішло не так зі знімком</string>
+    <string name="hold_capture_failed_body">щось пішло не так зі знімком. спробуйте зняти ще раз</string>
     <string name="hold_capture_rejected_title">цей знімок поки не підходить</string>
     <string name="hold_capture_reason_card_too_small">підійдіть ближче, щоб усі чотири краї залишалися видимими</string>
-    <string name="hold_capture_reason_crop_uncertain">покажіть усі чотири кути й краї, щоб ніщо не закривало листівку</string>
+    <string name="hold_capture_reason_crop_uncertain">не видно країв листівки. покладіть її на однотонне тло, щоб було видно всі чотири кути</string>
     <string name="hold_capture_reason_angle_uncertain">тримайте телефон паралельно листівці</string>
     <string name="hold_capture_reason_resolution_insufficient">підійдіть ближче й тримайте листівку повністю в кадрі</string>
     <string name="hold_capture_reason_too_blurry">тримайте телефон нерухомо, поки камера фокусується</string>
     <string name="hold_capture_reason_too_dark">надто темно. потрібне яскравіше й рівніше світло</string>
     <string name="hold_capture_reason_glare_excessive">заважає відблиск. нахиліть листівку або відсуньте світло</string>
-    <string name="hold_capture_reason_features_insufficient">замало деталей. потрібні фокус, добре світло й уся листівка в рамці</string>
-    <string name="hold_capture_reason_already_sent">ви вже надсилали цю листівку цій людині. оберіть іншу</string>
+    <string name="hold_capture_reason_features_insufficient">на знімку замало деталей. додайте світла, дочекайтеся фокуса й зніміть листівку повністю</string>
+    <string name="hold_capture_reason_already_sent">ви вже надсилали цій людині таку листівку. візьміть іншу, щоб вони не переплуталися</string>
     <string name="hold_scan_opening">відкриваємо вашу листівку…</string>
     <string name="hold_scan_index_body">щоб перевірити листівку, потрібен інтернет. під’єднайтеся й спробуйте знову</string>
     <string name="hold_scan_material_online">листівку знайдено. завантажуємо те, що всередині</string>

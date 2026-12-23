@@ -195,8 +195,8 @@ class ScanCaptureRetryUiTest {
             val locale = ApplicationProvider.getApplicationContext<Context>().resources.configuration.locales[0].language
             // The live hint on the frame says how to aim (Astra's scanner); the title names the side.
             val copy = when (locale) {
-                "ru" -> "покажите лицевую сторону"
-                "uk" -> "покажіть лицьовий бік"
+                "ru" -> "покажите сторону с картинкой"
+                "uk" -> "покажіть бік із картинкою"
                 else -> "show us the front"
             }
             composeRule.onNodeWithText(copy).performScrollTo().assertIsDisplayed()

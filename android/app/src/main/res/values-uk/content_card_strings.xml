@@ -3,7 +3,7 @@
     <!-- Content screen v2: the card builder. -->
     <string name="content_add_photo">+ фото</string>
     <string name="content_add_video">+ відео</string>
-    <string name="content_media_empty">до 4 фото та відео</string>
+    <string name="content_media_empty">до 4 фото й відео</string>
     <string name="content_media_video">відео</string>
     <string name="content_media_of">%1$d з 4</string>
     <string name="content_photo_remove">прибрати фото %1$d</string>
@@ -13,26 +13,26 @@
     <string name="content_sound_clear">прибрати звук</string>
     <string name="content_sound_done">готово</string>
     <string name="content_letter_hint">написати листа на звороті</string>
-    <string name="content_choose_design">обрати дизайн</string>
+    <string name="content_choose_design">переглянути варіанти</string>
     <plurals name="content_media_photos"><item quantity="one">%1$d фото</item><item quantity="few">%1$d фото</item><item quantity="many">%1$d фото</item><item quantity="other">%1$d фото</item></plurals>
     <string name="content_title">вміст</string>
-    <string name="content_tray_title">фото і відео</string>
+    <string name="content_tray_title">фото й відео</string>
     <string name="content_pick_photos">обрати фото</string>
     <string name="content_more_photos">додати фото</string>
     <string name="content_record_video">записати відео</string>
-    <string name="content_tray_full">щоб додати інший кадр, приберіть один із чотирьох.</string>
+    <string name="content_tray_full">щоб додати інший кадр, приберіть один із чотирьох</string>
     <string name="content_text_empty">записка</string>
     <string name="content_text_note">записка</string>
     <string name="content_text_letter">лист</string>
     <string name="content_text_add">додати текст</string>
-    <string name="content_text_placeholder">хочу, щоб ти пам’ятав…</string>
+    <string name="content_text_placeholder">хай це залишиться з тобою…</string>
     <string name="content_sound_title">звук</string>
     <string name="content_sound_caption">пісня або голос</string>
     <string name="content_cover_loading">шукаємо обкладинку</string>
-    <string name="content_song_service">відкривається в сервісі</string>
+    <string name="content_song_service">відкриється в музичному сервісі</string>
     <string name="content_sound_music">музика</string>
-    <string name="content_side_note_body">якщо в дизайні забракне місця, текст перейде на зворот.</string>
-    <string name="content_side_letter_body">спереду залишиться початок зі знаком перевороту. на звороті — весь лист.</string>
+    <string name="content_side_note_body">якщо текст не вміститься, він перейде на зворот</string>
+    <string name="content_side_letter_body">спереду буде початок, а весь лист — на звороті</string>
     <plurals name="content_needs_photos"><item quantity="one">потрібно ще %1$d фото</item><item quantity="few">потрібно ще %1$d фото</item><item quantity="many">потрібно ще %1$d фото</item><item quantity="other">потрібно ще %1$d фото</item></plurals>
     <string name="content_voice_title">голосовий запис</string>
     <string name="content_voice_record">записати голос</string>
@@ -40,5 +40,5 @@
     <string name="content_song_replace">замінити пісню</string>
     <string name="content_song_pick">обрати пісню</string>
     <string name="content_cancel">скасувати</string>
-    <string name="content_song_replaces">обрана пісня замінить поточний звук.</string>
+    <string name="content_song_replaces">обрана пісня замінить поточний звук</string>
 </resources>

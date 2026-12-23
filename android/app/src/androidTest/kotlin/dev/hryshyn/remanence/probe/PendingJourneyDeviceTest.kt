@@ -112,7 +112,7 @@ class PendingJourneyDeviceTest {
         mountEntry("ru") {
             PendingCodeEntryButton(onOpenCodeEntry = {}, enabled = true)
         }
-        rule.onNodeWithText("На открытке есть код").assertIsDisplayed()
+        rule.onNodeWithText("на открытке есть код").assertIsDisplayed()
         rule.onNodeWithText("the card has a code").assertDoesNotExist()
         capture("pending-code-entry-ru")
     }
@@ -121,7 +121,7 @@ class PendingJourneyDeviceTest {
         mountEntry("uk") {
             PendingCodeEntryButton(onOpenCodeEntry = {}, enabled = true)
         }
-        rule.onNodeWithText("На листівці є код").assertIsDisplayed()
+        rule.onNodeWithText("на листівці є код").assertIsDisplayed()
         capture("pending-code-entry-uk")
     }
 

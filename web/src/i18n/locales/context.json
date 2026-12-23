@@ -83,6 +83,7 @@
   "openChecking": "Scan page status while the postcard is being opened.",
   "openDenied": "Scan page error notice when the postcard can no longer be opened.",
   "openUnconfirmed": "Scan page error notice when opening could not be confirmed; check connection and retry.",
+  "openUnsupported": "Scan error when the postcard was made with a newer format than this web build understands.",
   "openSignIn": "Scan page error notice asking the user to sign in again to open the postcard.",
   "registrationPaused": "Account page notice when new account registration is paused.",
   "accountExistingOnly": "Account page signed-out paragraph; signing in works, new accounts are paused.",

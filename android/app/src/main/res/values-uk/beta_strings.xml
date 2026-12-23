@@ -14,7 +14,7 @@
     <string name="beta_unblock">розблокувати @%1$s</string>
     <string name="beta_unblocked">відправника розблоковано</string>
     <string name="beta_report">поскаржитися на відправника</string>
-    <string name="beta_report_received">дякуємо, ми розберемося. фото й нотатки до скарги не додавалися</string>
+    <string name="beta_report_received">дякуємо, ми розберемося. фото й тексти до скарги не додавалися</string>
     <string name="beta_reason_spam">спам</string>
     <string name="beta_reason_harassment">цькування</string>
     <string name="beta_reason_content">неприйнятний вміст</string>

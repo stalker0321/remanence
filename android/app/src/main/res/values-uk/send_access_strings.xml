@@ -11,9 +11,9 @@
     <string name="send_access_self">собі: залишилося %1$d з 2 безкоштовних</string>
     <string name="send_access_other">іншим: залишилося %1$d з 2 безкоштовних</string>
     <string name="send_access_advisory">остаточно це перевіряється під час надсилання</string>
-    <string name="send_publication_limit">надсилання закінчилися</string>
-    <string name="send_publication_unavailable">не вдалося перевірити ліміт надсилань, листівку не надіслано</string>
-    <string name="send_publication_unknown">не вдалося перевірити, чи пішла листівка. загляньте в історію, перш ніж надсилати знову</string>
-    <string name="send_publication_saved">листівку збережено як була. повтор не створить другу</string>
-    <string name="send_publication_pending_recovery">звідси повторити не можна. загляньте в історію. якщо там порожньо, це ще не означає, що не надіслалося</string>
+    <string name="send_publication_limit">відправлення закінчилися</string>
+    <string name="send_publication_unavailable">не вдалося перевірити ліміт відправлень, листівку не надіслано</string>
+    <string name="send_publication_unknown">не вдалося перевірити, чи надіслано листівку. загляньте в історію, перш ніж надсилати знову</string>
+    <string name="send_publication_saved">листівку збережено. якщо спробувати ще раз, друга не з’явиться</string>
+    <string name="send_publication_pending_recovery">звідси повторити не можна. спершу загляньте в історію. якщо листівки там поки немає, вона ще може з’явитися</string>
 </resources>

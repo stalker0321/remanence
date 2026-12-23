@@ -88,7 +88,7 @@ class QualityRejectionPanelTest {
                 QualityReason.CARD_TOO_SMALL to
                     "move closer, keeping all four edges in view",
                 QualityReason.CROP_UNCERTAIN to
-                    "show all four corners and edges, with nothing covering the postcard",
+                    "couldn’t make out the edges. put the postcard on a plain background so all four corners show",
                 QualityReason.ANGLE_UNCERTAIN to
                     "hold the phone parallel to the postcard",
                 QualityReason.RESOLUTION_INSUFFICIENT to
@@ -97,9 +97,9 @@ class QualityRejectionPanelTest {
                 QualityReason.TOO_DARK to "it’s too dark. find brighter, even light",
                 QualityReason.GLARE_EXCESSIVE to "there’s glare. tilt the postcard or move the light",
                 QualityReason.FEATURES_INSUFFICIENT to
-                    "not enough detail. focus, good light and the whole postcard inside the outline",
+                    "the photo is missing detail. add some light, let the camera focus and keep the whole postcard in the frame",
                 QualityReason.ALREADY_SENT_TO_RECIPIENT to
-                    "you’ve already sent this postcard to this person. choose a different one",
+                    "you’ve already sent this postcard to this person. pick a different one so they don’t get mixed up",
             ),
             QualityReason.entries.associateWith { guidanceFor(it) },
         )

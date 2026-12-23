@@ -125,7 +125,7 @@ class OrderedPostcardsUxTest {
     @Test fun homePillShowsABalanceAboveZero() {
         composeRule.setContent { HoldTheme { HomeScreen(BackendHealthUiState.AVAILABLE, publicEntry = true, printedBalance = 4) } }
         composeRule.onNodeWithTag("home_printed_pill").assertIsDisplayed()
-        composeRule.onNodeWithTag("home_printed_pill").assertContentDescriptionEquals("printed postcards in balance: 4")
+        composeRule.onNodeWithTag("home_printed_pill").assertContentDescriptionEquals("printed postcard credits: 4")
     }
 
     @Test fun homeHasNoPillWhenTheFeatureIsOff() {
@@ -138,7 +138,7 @@ class OrderedPostcardsUxTest {
     @Test fun counterSheetHasPromoFieldOpenByDefaultAndNoGiftRow() {
         composeRule.setContent { HoldTheme { PrintedCounterSheetContent(billing, onClose = {}) } }
         composeRule.onNodeWithText("printed postcards, mailed").assertIsDisplayed()
-        composeRule.onNodeWithTag("counter_balance").assertTextEquals("balance: 0 postcards")
+        composeRule.onNodeWithTag("counter_balance").assertTextEquals("balance: 0 postcard credits")
         composeRule.onNodeWithTag("counter_separate_note").assertExists()
         composeRule.onNodeWithTag("counter_promo_field").assertExists()
         composeRule.onNodeWithTag("counter_promo_apply").assertExists()
@@ -152,7 +152,7 @@ class OrderedPostcardsUxTest {
         composeRule.waitUntil(2_000) { billing.state.value.printedBalance == 3 }
         composeRule.onNodeWithTag("counter_pack_1").performScrollTo().performClick()
         composeRule.waitUntil(2_000) { billing.state.value.printedBalance == 4 }
-        composeRule.onNodeWithTag("counter_balance").assertTextEquals("balance: 4 postcards")
+        composeRule.onNodeWithTag("counter_balance").assertTextEquals("balance: 4 postcard credits")
         composeRule.onNodeWithTag("counter_flash").assertTextEquals("added to balance: +1")
         assertEquals(3, billing.state.value.ownCardTrialRemaining)
     }
@@ -166,11 +166,11 @@ class OrderedPostcardsUxTest {
         }
         apply("remanence")
         composeRule.waitUntil(2_000) { billing.state.value.printedBalance == 1 }
-        composeRule.onNodeWithTag("counter_promo_message").assertTextEquals("code accepted — +1 postcard in balance")
+        composeRule.onNodeWithTag("counter_promo_message").assertTextEquals("code accepted: +1 postcard credit")
         apply("REMANENCE")
-        composeRule.onNodeWithTag("counter_promo_message").assertTextEquals("this code is already used")
+        composeRule.onNodeWithTag("counter_promo_message").assertTextEquals("you’ve already used this code")
         apply("WHATEVER")
-        composeRule.onNodeWithTag("counter_promo_message").assertTextEquals("no such code — check the letters")
+        composeRule.onNodeWithTag("counter_promo_message").assertTextEquals("there’s no such code. check the letters")
         assertEquals(1, billing.state.value.printedBalance)
     }
 
@@ -203,7 +203,7 @@ class OrderedPostcardsUxTest {
         setAttach()
         composeRule.onNodeWithTag("fake_camera").assertExists()
         composeRule.onNodeWithTag("own_trial_line").assertExists()
-        composeRule.onNodeWithText("3 of 3 free own-card sends left").assertIsDisplayed()
+        composeRule.onNodeWithText("3 of 3 free sends left").assertIsDisplayed()
     }
 
     @Test fun ownTabOnLastTrialSendShowsTheWarmLine() {
@@ -211,7 +211,7 @@ class OrderedPostcardsUxTest {
         setAttach()
         composeRule.onNodeWithTag("fake_camera").assertExists()
         composeRule.onNodeWithTag("own_trial_last").assertExists()
-        composeRule.onNodeWithText("last free own-card send").assertIsDisplayed()
+        composeRule.onNodeWithText("this is your last free send").assertIsDisplayed()
     }
 
     @Test fun ownTabWithFullVersionIsPureCamera() {
@@ -228,7 +228,7 @@ class OrderedPostcardsUxTest {
         setAttach()
         composeRule.onNodeWithTag("fake_camera").assertDoesNotExist()
         composeRule.onNodeWithTag("own_exhausted").assertExists()
-        composeRule.onNodeWithText("free own-card sends are used up").assertIsDisplayed()
+        composeRule.onNodeWithText("you’ve used all your free sends").assertIsDisplayed()
         composeRule.onNodeWithTag("own_unlock").performClick()
         composeRule.waitUntil(2_000) { billing.state.value.fullVersion }
         composeRule.onNodeWithTag("fake_camera").assertExists()
@@ -263,7 +263,7 @@ class OrderedPostcardsUxTest {
     @Test fun orderStatusSaysBalanceWithoutFreeWording() {
         billing.setPrintedBalance(2)
         setAttach().attachMode = AttachMode.ORDER
-        composeRule.onNodeWithText("2 postcards in balance", substring = true).assertExists()
+        composeRule.onNodeWithText("you have 2 postcard credits", substring = true).assertExists()
         composeRule.onAllNodesWithText("free", substring = true, ignoreCase = true).assertCountEquals(0)
     }
 
@@ -272,11 +272,11 @@ class OrderedPostcardsUxTest {
     @Test fun sentFooterShowsRemainingOrLast() {
         var remaining by androidx.compose.runtime.mutableIntStateOf(2)
         composeRule.setContent { HoldTheme { SentTrialFooter(remaining) } }
-        composeRule.onNodeWithText("2 free own-card sends left").assertIsDisplayed()
+        composeRule.onNodeWithText("2 free sends left").assertIsDisplayed()
         remaining = 1
-        composeRule.onNodeWithText("1 free own-card send left").assertIsDisplayed()
+        composeRule.onNodeWithText("1 free send left").assertIsDisplayed()
         remaining = 0
-        composeRule.onNodeWithText("that was the last free own-card send").assertIsDisplayed()
+        composeRule.onNodeWithText("that was your last free send").assertIsDisplayed()
     }
 
     @Test fun settingsLabRowsDriveTheStore() {

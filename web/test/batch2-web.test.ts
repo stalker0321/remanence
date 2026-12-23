@@ -47,10 +47,10 @@ describe('safe preferences', () => {
 })
 
 describe('delivery id and scan copy', () => {
-  it('names the 5-digit locator a delivery id, never a code', () => {
-    expect(catalog.en.historyCode).toBe('delivery id')
-    expect(catalog.ru.historyCode).toBe('идентификатор доставки')
-    expect(catalog.uk.historyCode).toBe('ідентифікатор доставки')
+  it('names the 5-digit locator a delivery number, never a code', () => {
+    expect(catalog.en.historyCode).toBe('delivery number')
+    expect(catalog.ru.historyCode).toBe('номер отправки')
+    expect(catalog.uk.historyCode).toBe('номер відправлення')
     for (const language of languages) {
       expect(catalog[language].historyCopy).not.toMatch(/\bcode\b|код/i)
       expect(catalog[language].historyNoCode).not.toMatch(/\bcode\b|код/i)

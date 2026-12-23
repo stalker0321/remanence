@@ -14,7 +14,7 @@
     <string name="beta_unblock">unblock @%1$s</string>
     <string name="beta_unblocked">sender unblocked</string>
     <string name="beta_report">report sender</string>
-    <string name="beta_report_received">thanks, we’ll look into it. no photos or notes were sent with the report</string>
+    <string name="beta_report_received">thanks, we’ll look into it. no photos or words were sent with the report</string>
     <string name="beta_reason_spam">spam</string>
     <string name="beta_reason_harassment">harassment</string>
     <string name="beta_reason_content">inappropriate content</string>

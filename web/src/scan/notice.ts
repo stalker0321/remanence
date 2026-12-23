@@ -66,6 +66,7 @@ export function explainScan(error: unknown): MessageKey {
   if (error instanceof CollageError) {
     if (error.code === 'STALE') return 'scanCancelled'
     if (error.code === 'GRANT') return 'keysLocked'
+    if (error.code === 'UNSUPPORTED') return 'openUnsupported'
     return 'integrityFailed'
   }
   if (error instanceof SyncError) {

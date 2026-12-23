@@ -1,5 +1,5 @@
 <resources>
     <string name="capsule_audit_preparing_scan">getting the camera ready…</string>
-    <string name="capsule_audit_unsupported">this version can’t show this postcard</string>
-    <string name="capsule_audit_unsupported_detail">update remanence and try again. nothing in the postcard has changed</string>
+    <string name="capsule_audit_unsupported">this version can’t show this postcard yet</string>
+    <string name="capsule_audit_unsupported_detail">update remanence and open the postcard again. what’s inside won’t change</string>
 </resources>

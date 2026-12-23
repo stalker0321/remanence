@@ -14,6 +14,6 @@
     <string name="send_publication_limit">you’ve run out of sends</string>
     <string name="send_publication_unavailable">couldn’t check your sending limit, so it wasn’t sent</string>
     <string name="send_publication_unknown">couldn’t confirm it was sent. check history before sending again</string>
-    <string name="send_publication_saved">your postcard is kept as it was. trying again won’t create a second one</string>
-    <string name="send_publication_pending_recovery">this can’t be retried from here. check history first. if it’s not there yet, that doesn’t mean it failed</string>
+    <string name="send_publication_saved">your postcard is saved. trying again won’t create a second one</string>
+    <string name="send_publication_pending_recovery">you can’t retry from here. check history first. if the postcard isn’t there yet, it may still be on its way</string>
 </resources>

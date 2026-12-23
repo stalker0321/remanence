@@ -128,6 +128,7 @@ describe('receive postcard', () => {
     )).rejects.toMatchObject({ code: 'RECOGNITION_UNAVAILABLE' })
     expect(session.getSnapshot().phase).toBe('keys-unlocked')
     expect(explainScan(new CollageError('INTEGRITY'))).toBe('integrityFailed')
+    expect(explainScan(new CollageError('UNSUPPORTED'))).toBe('openUnsupported')
   })
 
   it('keeps a recognized postcard closed when the body or the session is gone', async () => {

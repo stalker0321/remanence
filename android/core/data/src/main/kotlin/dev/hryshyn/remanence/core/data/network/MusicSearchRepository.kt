@@ -26,10 +26,10 @@ import okio.Buffer
  * One search hit.
  *
  * [recordingMbid] is the canonical MusicBrainz *recording* id the catalog
- * already stores (T062). It is the only provider identifier on this DTO and
- * exists solely so the sender can address cover art itself; it is never an
- * identity, never logged, and it carries no artwork URL, digest or byte. Null
- * means the catalog has no stored id for the track — it is never derived.
+ * already stores (T062) and [releaseMbid] the release whose cover stands for it.
+ * They exist solely to ask for cover art; they are never an identity, never
+ * logged, and carry no artwork URL, digest or byte. Null means the catalog has no
+ * stored id, or that an older server did not say — it is never derived.
  */
 data class MusicTrackHit(
     val id: String,
@@ -41,6 +41,7 @@ data class MusicTrackHit(
     val durationMs: Long?,
     val artworkAvailable: Boolean,
     val recordingMbid: String? = null,
+    val releaseMbid: String? = null,
 ) {
     override fun toString(): String =
         "MusicTrackHit(id=$id, artists=${artists.size}, version=${version != null})"
@@ -90,6 +91,7 @@ private data class MusicSearchResultItemDto(
     val durationMs: Long? = null,
     val artworkAvailable: Boolean = false,
     val recordingMbid: String? = null,
+    val releaseMbid: String? = null,
 )
 
 @Serializable
@@ -130,6 +132,8 @@ class MusicSearchRepository internal constructor(
         val requestBuilder = Request.Builder()
             .url(url)
             .header("Accept", "application/json")
+            // Servers name the release only to clients that ask; older ones ignore this.
+            .header("X-Remanence-Music-Fields", "release-mbid")
             .get()
         if (accessToken != null) {
             requestBuilder.header(AUTHORIZATION_HEADER, BEARER_PREFIX + accessToken)
@@ -180,13 +184,8 @@ class MusicSearchRepository internal constructor(
                         year = item.year,
                         durationMs = item.durationMs,
                         artworkAvailable = item.artworkAvailable,
-                        recordingMbid = item.recordingMbid?.let { raw ->
-                            val parsed = UUID.fromString(raw)
-                            require(parsed.toString() == raw) {
-                                "recording mbid must be canonical"
-                            }
-                            parsed.toString()
-                        },
+                        recordingMbid = item.recordingMbid?.also { require(isCanonicalUuid(it)) },
+                        releaseMbid = item.releaseMbid?.also { require(isCanonicalUuid(it)) },
                     )
                 }
             } catch (_: IllegalArgumentException) {

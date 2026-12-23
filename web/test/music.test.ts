@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AuthError } from '../src/auth/errors'
-import type { ApiRequest, ApiResult, ApiTransport } from '../src/auth/http'
-import { MusicDraft, musicLine, searchMusic } from '../src/create/music'
+import { fetchTransport, type ApiRequest, type ApiResult, type ApiTransport } from '../src/auth/http'
+import { coverIdsOf, MusicDraft, musicLine, searchMusic, serverCovers } from '../src/create/music'
 import { SessionStore } from '../src/session/session'
 
 const ACCOUNT = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
@@ -85,6 +85,47 @@ describe('music search', () => {
     expect(quiet.hits[0]?.recordingMbid).toBeNull()
     const empty = await searchMusic(session, scripted(() => ({ status: 200, body: page([]) })).transport, 'none')
     expect(empty).toEqual({ kind: 'page', hits: [], total: 0 })
+  })
+
+  it('reads the release when the server names one, and does without it', async () => {
+    const session = new SessionStore()
+    unlock(session)
+    const read = async (extra: object) => {
+      const found = await searchMusic(session, scripted(() => ({ status: 200, body: page([{ ...hit(), ...extra }]) })).transport, 'night')
+      return found.kind === 'page' ? found.hits[0]?.releaseMbid : undefined
+    }
+    expect(await read({ releaseMbid: OTHER })).toBe(OTHER)
+    expect(await read({ releaseMbid: null })).toBeNull()
+    expect(await read({})).toBeNull()
+    await expect(read({ releaseMbid: 'x' })).rejects.toMatchObject({ code: 'MUSIC_REJECTED' })
+  })
+
+  it('looks for a cover even when the catalog does not claim one', () => {
+    const found = { ...hit(), artworkAvailable: false }
+    expect(coverIdsOf(found)).toEqual({ trackId: ID, recording: MBID, release: null })
+    expect(coverIdsOf({ ...found, releaseMbid: OTHER })?.release).toBe(OTHER)
+    expect(coverIdsOf({ ...found, recordingMbid: null })).toBeNull()
+    expect(coverIdsOf(null)).toBeNull()
+  })
+
+  it('asks the server for the release and the cover on the wire', async () => {
+    const session = new SessionStore()
+    unlock(session)
+    const fetcher = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify(page([])), {
+      status: 200, headers: { 'content-type': 'image/jpeg', 'x-remanence-cover-url': 'https://archive.org/download/x/y.jpg' },
+    }))
+    vi.stubGlobal('fetch', fetcher)
+    try {
+      const transport = fetchTransport('')
+      await searchMusic(session, transport, 'night')
+      expect((fetcher.mock.calls[0]![1].headers as Record<string, string>)['x-remanence-music-fields']).toBe('release-mbid')
+      const covers = serverCovers(session, transport)
+      expect(await covers(MBID, OTHER, new AbortController().signal)).toMatchObject({ status: 200, contentType: 'image/jpeg', coverUrl: 'https://archive.org/download/x/y.jpg' })
+      await covers(MBID, null, new AbortController().signal)
+      expect(fetcher.mock.calls.slice(1).map(([url]) => url)).toEqual([`/music/v1/cover?recording=${MBID}&release=${OTHER}`, `/music/v1/cover?recording=${MBID}`])
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('rejects a bad page and treats an outage as unavailable', async () => {

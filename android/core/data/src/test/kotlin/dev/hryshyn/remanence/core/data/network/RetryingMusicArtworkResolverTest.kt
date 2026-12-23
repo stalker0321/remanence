@@ -15,7 +15,7 @@ class RetryingMusicArtworkResolverTest {
     private var requests = 0
 
     private fun answering(vararg answers: MusicArtworkResolution) = RetryingMusicArtworkResolver(
-        MusicArtworkResolver { answers[requests++] },
+        MusicArtworkResolver { _, _ -> answers[requests++] },
     )
 
     private fun failed(reason: MusicArtworkReason) = MusicArtworkResolution.Unavailable(reason)
@@ -27,7 +27,7 @@ class RetryingMusicArtworkResolverTest {
 
     @Test
     fun aBusyServiceAndALostConnectionAreTriedAgain() = runTest {
-        val outcome = answering(failed(MusicArtworkReason.HTTP_ERROR), failed(MusicArtworkReason.NETWORK), cover).resolveOutcome("song")
+        val outcome = answering(failed(MusicArtworkReason.HTTP_ERROR), failed(MusicArtworkReason.NETWORK), cover).resolveOutcome("song", null)
         assertSame(cover, outcome)
         assertEquals(3, requests)
         assertEquals(3_000L, currentTime)
@@ -35,7 +35,7 @@ class RetryingMusicArtworkResolverTest {
 
     @Test
     fun theLastFailureIsReportedAfterThreeTries() = runTest {
-        val outcome = answering(*Array(3) { failed(MusicArtworkReason.HTTP_ERROR) }).resolveOutcome("song")
+        val outcome = answering(*Array(3) { failed(MusicArtworkReason.HTTP_ERROR) }).resolveOutcome("song", null)
         assertEquals(failed(MusicArtworkReason.HTTP_ERROR), outcome)
         assertEquals(3, requests)
     }
@@ -44,7 +44,7 @@ class RetryingMusicArtworkResolverTest {
     fun aDefiniteAnswerIsFinal() = runTest {
         for (reason in MusicArtworkReason.entries - setOf(MusicArtworkReason.RESOLVED, MusicArtworkReason.NETWORK, MusicArtworkReason.HTTP_ERROR)) {
             requests = 0
-            assertEquals(failed(reason), answering(failed(reason)).resolveOutcome("song"))
+            assertEquals(failed(reason), answering(failed(reason)).resolveOutcome("song", null))
             assertEquals(1, requests)
         }
         assertEquals(0L, currentTime)
@@ -52,16 +52,16 @@ class RetryingMusicArtworkResolverTest {
 
     @Test
     fun aSilentServiceCostsOneTryNotTheCover() = runTest {
-        val resolver = RetryingMusicArtworkResolver(MusicArtworkResolver { if (requests++ == 0) awaitCancellation() else cover })
-        assertIs<MusicArtworkResolution.Resolved>(resolver.resolveOutcome("song"))
+        val resolver = RetryingMusicArtworkResolver(MusicArtworkResolver { _, _ -> if (requests++ == 0) awaitCancellation() else cover })
+        assertIs<MusicArtworkResolution.Resolved>(resolver.resolveOutcome("song", null))
         assertEquals(9_000L, currentTime)
     }
 
     @Test
     fun returningToASongShowsItsCoverAtOnce() = runTest {
         val resolver = answering(cover)
-        resolver.resolveOutcome("song")
-        assertSame(cover, resolver.resolveOutcome("song"))
+        resolver.resolveOutcome("song", null)
+        assertSame(cover, resolver.resolveOutcome("song", null))
         assertEquals(1, requests)
     }
 }

@@ -81,6 +81,20 @@ class MusicBrainzCoverArtResolverTest {
     }
 
     @Test
+    fun aKnownReleaseSkipsMusicBrainzAndAFailedOneDoesNot() = runTest {
+        server.enqueue(image())
+        val direct = assertIs<CoverArtResolution.Resolved>(resolver(sealShape = { true }).resolve(RECORDING_MBID, OTHER_RELEASE_GROUP))
+        assertEquals(server.url("/release/$OTHER_RELEASE_GROUP/front-500").toString(), direct.artwork.url)
+        assertEquals(1, server.requestCount)
+
+        server.enqueue(MockResponse.Builder().code(404).build())
+        server.enqueue(json(recordingJson()))
+        server.enqueue(image())
+        val fallback = assertIs<CoverArtResolution.Resolved>(resolver(sealShape = { true }).resolve(RECORDING_MBID, OTHER_RELEASE_GROUP))
+        assertEquals(server.url("/release-group/$RELEASE_GROUP/front-500").toString(), fallback.artwork.url)
+    }
+
+    @Test
     fun shippedShapeRuleRejectsAPlainHttpSealTarget() = runTest {
         server.enqueue(json(recordingJson()))
         server.enqueue(image())

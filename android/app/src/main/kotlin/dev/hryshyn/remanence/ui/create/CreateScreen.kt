@@ -846,7 +846,7 @@ private fun ContentStepContent(
 internal enum class ContentSheetKind { TEXT, SOUND }
 
 /** How long "choose a design" waits for a cover that is still loading. */
-internal const val COVER_GRACE_MS = 2_300L
+internal const val COVER_GRACE_MS = 2_000L
 
 /** In the cover's place while the picked song's cover is being looked up. */
 @Composable

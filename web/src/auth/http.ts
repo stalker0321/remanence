@@ -42,11 +42,15 @@ export interface ByteRequest {
   token?: string
   signal?: AbortSignal
   maxBytes: number
+  query?: Record<string, string>
 }
 
 export interface ByteResult {
   status: number
   body: Uint8Array
+  contentType?: string | null
+  /** Where the archive keeps the song cover in `body` (`/music/v1/cover` only). */
+  coverUrl?: string | null
 }
 
 export interface ByteTransport {
@@ -148,7 +152,7 @@ export function fetchTransport(origin: string): ApiTransport & ByteTransport & U
       if (input.token) headers.authorization = `Bearer ${input.token}`
       let response: Response
       try {
-        response = await fetch(endpoint(base, input.path), {
+        response = await fetch(endpoint(base, input.path, input.query), {
           method: 'GET',
           headers,
           credentials: 'omit',
@@ -161,7 +165,12 @@ export function fetchTransport(origin: string): ApiTransport & ByteTransport & U
         if (error instanceof AuthError) throw error
         throw new AuthError('TRANSPORT_FAILED')
       }
-      return { status: response.status, body: await readBoundedBytes(response, input.maxBytes) }
+      return {
+        status: response.status,
+        body: await readBoundedBytes(response, input.maxBytes),
+        contentType: response.headers.get('content-type'),
+        coverUrl: response.headers.get('x-remanence-cover-url'),
+      }
     },
     async request(input) {
       if (input.path.startsWith('/v2/') && input.method !== 'POST' && !GIFT_GET_PATH.test(input.path)) throw new AuthError('TRANSPORT_FAILED')
@@ -170,6 +179,8 @@ export function fetchTransport(origin: string): ApiTransport & ByteTransport & U
         [PROFILE_HEADER]: PROFILE_VALUE,
       }
       if (input.body !== undefined) headers['content-type'] = 'application/json'
+      // Servers name a song's release only to clients that ask; older ones ignore this.
+      if (input.path === '/music/v1/search') headers['x-remanence-music-fields'] = 'release-mbid'
       if (input.token) headers.authorization = `Bearer ${input.token}`
       if (input.idempotencyKey !== undefined) {
         // Exactly one Idempotency-Key, only on the JSON draft POST, validated
@@ -235,11 +246,11 @@ function endpoint(origin: string, path: string, query?: Record<string, string>):
 
 /**
  * Dots are legal in a handle. A `.` or `..` segment is not a handle.
- * The music search route is the one path outside `/v1/`.
+ * The music routes are the ones outside `/v1/`.
  */
 function safeApiPath(path: string): boolean {
   if (path.includes('?') || path.includes('#') || path.includes('%')) return false
-  if (path === '/music/v1/search') return true
+  if (path === '/music/v1/search' || path === '/music/v1/cover') return true
   const pendingCancel = PENDING_CANCEL_PATH.exec(path)
   if (pendingCancel && isCanonicalUuid(pendingCancel[1] as string)) return true
   if (GIFT_POST_PATH.test(path) || GIFT_GET_PATH.test(path)) return true

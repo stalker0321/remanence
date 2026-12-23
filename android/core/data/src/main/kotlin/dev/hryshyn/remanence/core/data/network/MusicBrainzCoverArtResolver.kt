@@ -16,12 +16,11 @@ import dev.hryshyn.remanence.core.model.GeneratorExpression
 /**
  * Sender-side cover descriptor resolution (T062).
  *
- * The backend exposes only the canonical MusicBrainz *recording* MBID; it never
- * fetches, proxies, caches or stores artwork bytes or artwork URLs (V5
- * invariant I1). This client is the missing other half: an **unauthenticated,
- * direct** client that turns a recording MBID into deterministic
- * release-group cover metadata, fetches the Cover Art Archive bytes on-device,
- * and hands back a descriptor ready to seal as
+ * The way to a cover that needs no Remanence server: an **unauthenticated,
+ * direct** client that asks the Cover Art Archive for the release the search
+ * named, or turns a recording MBID into deterministic release-group cover
+ * metadata, fetches the bytes on-device, and hands back a descriptor ready to
+ * seal as
  * [GeneratorExpression.ArtworkRef].
  *
  * Rules enforced here (V5 artwork contract T2–T7):
@@ -121,6 +120,57 @@ fun hasStableSealableShape(url: HttpUrl): Boolean {
     return full.length <= GeneratorExpression.ARTWORK_URL_MAX
 }
 
+/**
+ * Checks fetched cover bytes and describes them for sealing. The digest and the
+ * size come from the bytes in hand, whoever delivered them.
+ */
+internal fun sealableCover(
+    bytes: ByteArray,
+    contentType: String?,
+    sealedUrl: HttpUrl?,
+    boundsReader: ImageBoundsReader,
+): CoverArtResolution {
+    val mimeType = contentType?.substringBefore(';')?.trim()?.lowercase()
+        ?.takeIf { it in GeneratorExpression.ARTWORK_MIME_TYPES }
+        ?: return CoverArtResolution.Unavailable(CoverArtResolution.Reason.UNSUPPORTED_MEDIA_TYPE)
+    val sides = 1..GeneratorExpression.ARTWORK_DIM_MAX
+    val size = boundsReader.decodeBounds(bytes)?.takeIf { it.width in sides && it.height in sides }
+        ?: return CoverArtResolution.Unavailable(CoverArtResolution.Reason.DECODE_FAILED)
+    if (sealedUrl == null) {
+        return CoverArtResolution.Unavailable(CoverArtResolution.Reason.STABLE_URL_UNAVAILABLE)
+    }
+    return CoverArtResolution.Resolved(
+        GeneratorExpression.ArtworkRef(
+            provider = MusicBrainzCoverArtResolver.COVER_ART_PROVIDER,
+            url = sealedUrl.toString(),
+            sha256 = MessageDigest.getInstance("SHA-256").digest(bytes),
+            mimeType = mimeType,
+            width = size.width,
+            height = size.height,
+        ),
+        bytes,
+    )
+}
+
+internal fun isCanonicalUuid(value: String): Boolean = try {
+    UUID.fromString(value).toString() == value
+} catch (_: IllegalArgumentException) {
+    false
+}
+
+internal fun readBounded(response: okhttp3.Response, maxBytes: Int): ByteArray? {
+    val source = response.body.source()
+    val buffer = Buffer()
+    var total = 0
+    while (true) {
+        val read = source.read(buffer, (maxBytes + 1 - total).toLong())
+        if (read == -1L) break
+        total += read.toInt()
+        if (total > maxBytes) return null
+    }
+    return buffer.readByteArray()
+}
+
 sealed interface CoverArtResolution {
     /**
      * Validated descriptor plus the exact fetched, verified image bytes
@@ -206,13 +256,24 @@ class MusicBrainzCoverArtResolver(
      * propagates, so the selection path degrades to text mode instead of
      * failing the music flow.
      */
-    suspend fun resolve(recordingMbid: String?): CoverArtResolution {
+    suspend fun resolve(recordingMbid: String?, releaseMbid: String? = null): CoverArtResolution {
         val mbid = recordingMbid?.trim()?.takeIf { it.isNotEmpty() }
             ?: return unavailable(CoverArtResolution.Reason.NO_RECORDING_ID)
         if (!isCanonicalUuid(mbid)) {
             return unavailable(CoverArtResolution.Reason.NO_RECORDING_ID)
         }
 
+        // A known release needs no lookup: MusicBrainz is the slow, often busy step.
+        if (releaseMbid == null || !isCanonicalUuid(releaseMbid)) return resolveByRecording(mbid)
+        val known = resolveCover("release/$releaseMbid")
+        if (known is CoverArtResolution.Resolved) return known
+        val other = resolveByRecording(mbid)
+        // Trouble with the release may pass, so it must not end as a definite "no cover".
+        val passing = known == unavailable(CoverArtResolution.Reason.NETWORK) || known == unavailable(CoverArtResolution.Reason.HTTP_ERROR)
+        return if (other is CoverArtResolution.Unavailable && passing) known else other
+    }
+
+    private suspend fun resolveByRecording(mbid: String): CoverArtResolution {
         val groups = synchronized(knownGroups) { knownGroups[mbid] }
             ?: when (val found = releaseGroups(mbid)) {
                 is ReleaseGroups.Failed -> return unavailable(found.reason)
@@ -221,7 +282,7 @@ class MusicBrainzCoverArtResolver(
         // The earliest album often has no front image; the next ones are asked in the same fixed order.
         var outcome = unavailable(CoverArtResolution.Reason.NO_RELEASE_GROUP)
         for (releaseGroupId in groups) {
-            outcome = resolveCover(releaseGroupId)
+            outcome = resolveCover("release-group/$releaseGroupId")
             if (outcome != unavailable(CoverArtResolution.Reason.NO_COVER)) break
         }
         return outcome
@@ -273,8 +334,8 @@ class MusicBrainzCoverArtResolver(
         return if (ids.isEmpty()) ReleaseGroups.Failed(CoverArtResolution.Reason.NO_RELEASE_GROUP) else ReleaseGroups.Found(ids)
     }
 
-    private suspend fun resolveCover(releaseGroupId: String): CoverArtResolution {
-        val coverUrl = coverArtBaseUrl.resolve("release-group/$releaseGroupId/$COVER_THUMB")
+    private suspend fun resolveCover(path: String): CoverArtResolution {
+        val coverUrl = coverArtBaseUrl.resolve("$path/$COVER_THUMB")
             ?: return unavailable(CoverArtResolution.Reason.NO_COVER)
 
         val cover = when (val outcome = fetch(coverUrl, MAX_IMAGE_BYTES)) {
@@ -291,34 +352,8 @@ class MusicBrainzCoverArtResolver(
                 return unavailable(CoverArtResolution.Reason.OVERSIZED)
             cover.body == null -> return unavailable(CoverArtResolution.Reason.HTTP_ERROR)
         }
-        val bytes = cover.body
-        val mimeType = normalizeImageMediaType(cover.contentType)
-            ?: return unavailable(CoverArtResolution.Reason.UNSUPPORTED_MEDIA_TYPE)
-        val size = boundsReader.decodeBounds(bytes)
-            ?: return unavailable(CoverArtResolution.Reason.DECODE_FAILED)
-        if (size.width !in 1..GeneratorExpression.ARTWORK_DIM_MAX ||
-            size.height !in 1..GeneratorExpression.ARTWORK_DIM_MAX
-        ) {
-            return unavailable(CoverArtResolution.Reason.DECODE_FAILED)
-        }
-
-        val sealedUrl = stableSealableUrl(cover.hops, hostPolicy)
-            ?: return unavailable(CoverArtResolution.Reason.STABLE_URL_UNAVAILABLE)
-        if (!sealShapeCheck(sealedUrl)) {
-            return unavailable(CoverArtResolution.Reason.STABLE_URL_UNAVAILABLE)
-        }
-
-        return CoverArtResolution.Resolved(
-            GeneratorExpression.ArtworkRef(
-                provider = COVER_ART_PROVIDER,
-                url = sealedUrl.toString(),
-                sha256 = sha256(bytes),
-                mimeType = mimeType,
-                width = size.width,
-                height = size.height,
-            ),
-            bytes,
-        )
+        val sealedUrl = stableSealableUrl(cover.hops, hostPolicy)?.takeIf(sealShapeCheck)
+        return sealableCover(cover.body, cover.contentType, sealedUrl, boundsReader)
     }
 
     /**
@@ -419,33 +454,6 @@ class MusicBrainzCoverArtResolver(
                 }
             }
         }
-    }
-
-    private fun readBounded(response: okhttp3.Response, maxBytes: Int): ByteArray? {
-        val source = response.body.source()
-        val buffer = Buffer()
-        var total = 0
-        while (true) {
-            val read = source.read(buffer, (maxBytes + 1 - total).toLong())
-            if (read == -1L) break
-            total += read.toInt()
-            if (total > maxBytes) return null
-        }
-        return buffer.readByteArray()
-    }
-
-    private fun sha256(bytes: ByteArray): ByteArray =
-        MessageDigest.getInstance("SHA-256").digest(bytes)
-
-    private fun isCanonicalUuid(value: String): Boolean = try {
-        UUID.fromString(value).toString() == value
-    } catch (_: IllegalArgumentException) {
-        false
-    }
-
-    private fun normalizeImageMediaType(contentType: String?): String? {
-        val base = contentType?.substringBefore(';')?.trim()?.lowercase() ?: return null
-        return if (base in GeneratorExpression.ARTWORK_MIME_TYPES) base else null
     }
 
     private sealed interface CoverFetch {

@@ -176,14 +176,18 @@ class ProductionApiStack private constructor(
         MusicSearchRepository(authenticatedClient, baseUrl, requestLeaseProvider)
 
     /**
-     * T062 sender artwork descriptor source: a direct, unauthenticated
-     * MusicBrainz/CAA client on a **bare** client (no bearer, no
-     * authenticator, redirects disabled so every hop is re-validated by the
-     * resolver itself). The Remanence backend is never asked for artwork
-     * bytes, URLs or digests (V5 invariant I1).
+     * T062 sender artwork descriptor source: the server's cover route, and next to
+     * it a direct, unauthenticated MusicBrainz/CAA client on a **bare** client (no
+     * bearer, no authenticator, redirects disabled so every hop is re-validated by
+     * the resolver itself) for when the server is older, silent or in trouble.
      */
     val musicArtworkResolver: MusicArtworkResolver =
-        RetryingMusicArtworkResolver(MusicBrainzCoverArtResolver(sharedBaseClient).asMusicArtworkResolver())
+        RetryingMusicArtworkResolver(
+            HedgedMusicArtworkResolver(
+                first = ServerCoverArtResolver(authenticatedClient, baseUrl, requestLeaseProvider),
+                second = MusicBrainzCoverArtResolver(sharedBaseClient).asMusicArtworkResolver(),
+            ),
+        )
 
     /** Shared v2 pending repositories (reuse [pendingAuthenticatedClient] / [sharedBaseClient]). */
     val pendingIncomingRepository: PendingIncomingRepository by lazy {

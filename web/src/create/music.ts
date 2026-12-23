@@ -1,5 +1,6 @@
 import { AuthError } from '../auth/errors'
-import type { ApiTransport } from '../auth/http'
+import type { ApiTransport, ByteTransport } from '../auth/http'
+import { MAX_COVER_BYTES, type ServerCovers } from '../collage/cover'
 import type { SessionStore } from '../session/session'
 
 /** Server bounds: 100 Unicode code points, first page only. */
@@ -9,7 +10,7 @@ export const MUSIC_PAGE_OFFSET = 0
 export const MUSIC_SEARCH_DEBOUNCE_MS = 300
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
-const HIT_KEYS = ['id', 'title', 'artists', 'version', 'release', 'year', 'durationMs', 'artworkAvailable', 'recordingMbid']
+const HIT_KEYS = ['id', 'title', 'artists', 'version', 'release', 'year', 'durationMs', 'artworkAvailable', 'recordingMbid', 'releaseMbid']
 
 export interface MusicHit {
   id: string
@@ -21,6 +22,8 @@ export interface MusicHit {
   durationMs: number | null
   artworkAvailable: boolean
   recordingMbid: string | null
+  /** The release whose cover stands for the song; absent when the server did not name one. */
+  releaseMbid?: string | null
 }
 
 export type MusicSearch = { kind: 'empty' } | { kind: 'page'; hits: readonly MusicHit[]; total: number }
@@ -66,6 +69,30 @@ export async function searchMusic(
   const page = readPage(result.body)
   if (!page) throw new AuthError('MUSIC_REJECTED')
   return page
+}
+
+/**
+ * What to look a song's cover up by, or null when there is nothing to go by.
+ * `artworkAvailable` does not decide: the full catalog cannot know it and says false.
+ */
+export function coverIdsOf(hit: MusicHit | null): { trackId: string; recording: string; release: string | null } | null {
+  if (hit === null || hit.recordingMbid === null) return null
+  return { trackId: hit.id, recording: hit.recordingMbid, release: hit.releaseMbid ?? null }
+}
+
+/** The server's cover route for the signed-in account (`GET /music/v1/cover`). */
+export function serverCovers(session: SessionStore, transport: ApiTransport & Partial<ByteTransport>): ServerCovers {
+  return async (recording, release, signal) => {
+    const secrets = session.secretsFor(session.getSnapshot().generation)
+    if (!secrets || transport.requestBytes === undefined) throw new AuthError('ILLEGAL_PHASE')
+    return transport.requestBytes({
+      path: '/music/v1/cover',
+      token: secrets.accessToken,
+      signal,
+      maxBytes: MAX_COVER_BYTES,
+      query: release === null ? { recording } : { recording, release },
+    })
+  }
 }
 
 /** Android `CapsuleTrackSnapshotV1`: the song as it rides inside the sealed manifest. */
@@ -201,11 +228,9 @@ function readHit(value: unknown): MusicHit | null {
     if (typeof body.artworkAvailable !== 'boolean') return null
     artworkAvailable = body.artworkAvailable
   }
-  let recordingMbid: string | null = null
-  if (Object.hasOwn(body, 'recordingMbid') && body.recordingMbid !== null) {
-    if (typeof body.recordingMbid !== 'string' || !UUID.test(body.recordingMbid)) return null
-    recordingMbid = body.recordingMbid
-  }
+  const recordingMbid = optionalMbid(body, 'recordingMbid')
+  const releaseMbid = optionalMbid(body, 'releaseMbid')
+  if (recordingMbid === undefined || releaseMbid === undefined) return null
   return {
     id: body.id,
     title: body.title,
@@ -216,7 +241,14 @@ function readHit(value: unknown): MusicHit | null {
     durationMs,
     artworkAvailable,
     recordingMbid,
+    releaseMbid,
   }
+}
+
+function optionalMbid(body: Record<string, unknown>, key: string): string | null | undefined {
+  const value = body[key]
+  if (value === undefined || value === null) return null
+  return typeof value === 'string' && UUID.test(value) ? value : undefined
 }
 
 function optionalText(body: Record<string, unknown>, key: string): string | null | undefined {

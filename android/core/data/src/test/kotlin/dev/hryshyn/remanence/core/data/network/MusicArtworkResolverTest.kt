@@ -39,7 +39,7 @@ class MusicArtworkResolverTest {
         server.enqueue(json(recordingJson()))
         server.enqueue(image())
 
-        val outcome = adapter().resolveOutcome(RECORDING_MBID)
+        val outcome = adapter().resolveOutcome(RECORDING_MBID, null)
 
         val resolved = assertIs<MusicArtworkResolution.Resolved>(outcome)
         assertTrue(coverBytes.contentEquals(resolved.bytes))
@@ -67,7 +67,7 @@ class MusicArtworkResolverTest {
 
     @Test
     fun nullMbidMapsToNoRecordingIdWithZeroRequests() = runTest {
-        val outcome = adapter().resolveOutcome(null)
+        val outcome = adapter().resolveOutcome(null, null)
 
         assertEquals(
             MusicArtworkResolution.Unavailable(MusicArtworkReason.NO_RECORDING_ID),
@@ -78,7 +78,7 @@ class MusicArtworkResolverTest {
 
     @Test
     fun blankMbidMapsToNoRecordingIdWithZeroRequests() = runTest {
-        val outcome = adapter().resolveOutcome("   ")
+        val outcome = adapter().resolveOutcome("   ", null)
 
         assertEquals(
             MusicArtworkResolution.Unavailable(MusicArtworkReason.NO_RECORDING_ID),
@@ -91,7 +91,7 @@ class MusicArtworkResolverTest {
     fun failedFetchMapsToTheMappedPublicReason() = runTest {
         server.enqueue(MockResponse.Builder().code(404).build())
 
-        val outcome = adapter().resolveOutcome(RECORDING_MBID)
+        val outcome = adapter().resolveOutcome(RECORDING_MBID, null)
 
         assertEquals(
             MusicArtworkResolution.Unavailable(MusicArtworkReason.NO_RELEASE_GROUP),

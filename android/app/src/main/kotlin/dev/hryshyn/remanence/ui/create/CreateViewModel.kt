@@ -482,6 +482,7 @@ class CreateViewModel(
         _musicArtworkBitmap.asStateFlow()
 
     private var musicArtworkEpoch = 0
+    private var musicArtworkJob: kotlinx.coroutines.Job? = null
 
     /** Which sound is on the postcard (and sealed). The other draft, if any, stays in memory. */
     enum class SoundKind { NONE, VOICE, SONG }
@@ -725,6 +726,9 @@ class CreateViewModel(
         hit: dev.hryshyn.remanence.core.data.network.MusicTrackHit?,
     ) {
         val epoch = ++musicArtworkEpoch
+        // The previous song's lookup would only use up the services' patience.
+        musicArtworkJob?.cancel()
+        musicArtworkJob = null
         isResolvingMusicArtwork = false
         arrivedCover = null
         _musicArtwork.value = null
@@ -744,10 +748,10 @@ class CreateViewModel(
                 return
             }
         isResolvingMusicArtwork = true
-        viewModelScope.launch {
+        musicArtworkJob = viewModelScope.launch {
             val outcome = try {
                 withTimeoutOrNull(ARTWORK_RESOLVE_LIMIT_MS) {
-                    resolver.resolveOutcome(recordingMbid)
+                    resolver.resolveOutcome(recordingMbid, hit.releaseMbid)
                 } ?: dev.hryshyn.remanence.core.data.network.MusicArtworkResolution.Unavailable(
                     dev.hryshyn.remanence.core.data.network.MusicArtworkReason.NETWORK,
                 )

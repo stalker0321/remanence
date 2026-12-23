@@ -33,7 +33,7 @@ import { fetchPendingIncoming } from '../sync/pendingIncoming'
 import type { RecognitionIndex } from '../scan/recognitionIndex'
 import { canvasTextMeasurer } from '../collage/measure'
 import type { CreatorComposerPhoto } from '../collage/CreatorComposer'
-import { resolveCover } from '../collage/cover'
+import { resolveCover, type HeldCover } from '../collage/cover'
 import type { ArtworkRef } from '../collage/model'
 import type { CreatorFreeze } from '../create/creatorFreeze'
 import { CreatorImageBridge, browserImageDecode, type CreatorImageDecode } from '../create/creatorImages'
@@ -57,7 +57,7 @@ import { PhotoIntake, PhotoNormalizer, type PhotoCodec, type IntakeFence, type I
 import { PhotoIntakeActivity } from '../create/intakeActivity'
 import { LETTER_COUNT_FROM, splitLetter, type LetterSplit } from '../create/letter'
 import type { PostcardBackStamp } from '../collage/postcardBackStamp'
-import { MUSIC_QUERY_MAX_CODE_POINTS, MUSIC_SEARCH_DEBOUNCE_MS, musicLine, MusicDraft, searchMusic, trackSnapshotOf } from '../create/music'
+import { coverIdsOf, MUSIC_QUERY_MAX_CODE_POINTS, MUSIC_SEARCH_DEBOUNCE_MS, musicLine, MusicDraft, searchMusic, serverCovers, trackSnapshotOf } from '../create/music'
 import type { NoteDraft } from '../create/note'
 import { CREATOR_MEDIA_MAX, type PhotoDraft } from '../create/photos'
 import { arrayBuffer } from '../protocol/bytes'
@@ -352,7 +352,7 @@ export function App({
 }
 
 /** How long "Choose a design" waits for a cover that is still loading. */
-const COVER_GRACE_MS = 2_300
+const COVER_GRACE_MS = 2_000
 const NO_BILLING = () => () => {}
 const NO_ENTITLEMENTS = (): PostcardEntitlements | null => null
 
@@ -864,16 +864,19 @@ export function Create({
   const activeVoice = soundKind === 'voice' ? voice : null
   // One stable snapshot per picked song, so the composer replans only when the song changes.
   const selectedTrack = useMemo(() => (selectedMusic === null ? null : trackSnapshotOf(selectedMusic)), [selectedMusic])
-  // The picked song's cover, found on this device like on Android (MusicBrainz, Cover Art Archive).
+  // The picked song's cover, looked for as soon as the song is picked.
   const [cover, setCover] = useState<{ trackId: string; ref: ArtworkRef; image: ImageBitmap } | null>(null)
-  const coverTrackId = selectedMusic !== null && selectedMusic.artworkAvailable && selectedMusic.recordingMbid !== null ? selectedMusic.id : null
-  const coverMbid = coverTrackId === null ? null : selectedMusic?.recordingMbid ?? null
+  const coverIds = coverIdsOf(selectedMusic)
+  const coverTrackId = coverIds?.trackId ?? null
+  const coverMbid = coverIds?.recording ?? null
+  const coverRelease = coverIds?.release ?? null
   // The song whose cover is still being looked up. The step to the designs waits for it, briefly.
   const [coverPending, setCoverPending] = useState<string | null>(null)
   const coverLoading = coverTrackId !== null && coverPending === coverTrackId
   const [waitingForCover, setWaitingForCover] = useState(false)
   // A chosen design is not redrawn: a cover that comes after the choice stays aside until it is undone.
   const lateCover = useRef<{ trackId: string; ref: ArtworkRef; image: ImageBitmap } | null>(null)
+  const keptCovers = useRef(new Map<string, HeldCover>())
   const dropLateCover = (): void => { lateCover.current?.image.close(); lateCover.current = null }
   useEffect(() => {
     dropLateCover()
@@ -884,7 +887,7 @@ export function Create({
     }
     const abort = new AbortController()
     void (async () => {
-      const held = await resolveCover(coverMbid, abort.signal)
+      const held = await resolveCover(coverMbid, abort.signal, undefined, { release: coverRelease, server: serverCovers(store, transport), kept: keptCovers.current })
       if (abort.signal.aborted) return
       if (held === null) { setCoverPending(null); return }
       try {
@@ -899,7 +902,7 @@ export function Create({
       }
     })()
     return () => abort.abort()
-  }, [coverTrackId, coverMbid])
+  }, [coverTrackId, coverMbid, coverRelease])
   useEffect(() => () => {
     dropLateCover()
     setCover((prev) => { prev?.image.close(); return null })
@@ -921,6 +924,7 @@ export function Create({
     setVideoState(null)
     setDesignUrl(null)
     dropLateCover()
+    keptCovers.current.clear()
     setCover((prev) => { prev?.image.close(); return null })
   }, [boundAccount])
   // The video's first frame sits among the photos; it must not outlive the cleared video.

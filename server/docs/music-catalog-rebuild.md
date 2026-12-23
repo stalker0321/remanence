@@ -59,4 +59,6 @@ popularity. A broad query looks there first; otherwise a famous song with a late
 id would never reach the ranked pool. Search detects all of this at runtime, and
 older catalogs keep their previous behaviour.
 
-`release_mbid` is stored but not in the search API, which exposes recording ids only.
+The search API names `release_mbid` as `releaseMbid` only to clients that send
+`X-Remanence-Music-Fields: release-mbid`: released clients refuse a page with an
+unknown key. With it, a cover takes no lookup (`src/remanence/music/covers.py`).

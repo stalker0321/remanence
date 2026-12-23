@@ -71,6 +71,7 @@ class Candidate:
     # ``is_canonical`` (0/1) also when it was built without the canonical dump.
     popularity: float | None = None
     is_canonical: int | None = None
+    release_mbid: str | None = None
 
     @cached_property
     def words(self) -> tuple[str, ...]:

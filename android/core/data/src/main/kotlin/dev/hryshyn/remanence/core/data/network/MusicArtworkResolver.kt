@@ -11,12 +11,16 @@ import dev.hryshyn.remanence.core.model.GeneratorExpression
  * `Unavailable` carries one bounded public reason. Absence never blocks the
  * music flow and never fabricates a provider.
  *
- * Implementations talk directly to the music provider; the Remanence backend
- * is never asked for bytes or URLs (V5 invariant I1).
+ * The Remanence server finds and keeps covers ([ServerCoverArtResolver]); this
+ * device asks the archive itself when the server cannot ([HedgedMusicArtworkResolver]).
+ * What is sealed is the archive's own address either way, never the server's.
  */
 fun interface MusicArtworkResolver {
-    /** Typed resolution outcome for [recordingMbid]; never throws. */
-    suspend fun resolveOutcome(recordingMbid: String?): MusicArtworkResolution
+    /**
+     * Typed resolution outcome for [recordingMbid]; never throws. [releaseMbid] is the
+     * release whose cover stands for it, or null when the server did not name one.
+     */
+    suspend fun resolveOutcome(recordingMbid: String?, releaseMbid: String?): MusicArtworkResolution
 }
 
 /**
@@ -76,11 +80,9 @@ fun artworkResolveDiagnostic(reason: MusicArtworkReason): String = "reason=${rea
 
 /** Production adapter: typed outcome with the verified bytes retained. */
 fun MusicBrainzCoverArtResolver.asMusicArtworkResolver(): MusicArtworkResolver =
-    MusicArtworkResolver { recordingMbid ->
-        when (val outcome = resolve(recordingMbid)) {
-            is CoverArtResolution.Resolved ->
-                MusicArtworkResolution.Resolved(outcome.artwork, outcome.bytes.copyOf())
-            is CoverArtResolution.Unavailable ->
-                MusicArtworkResolution.Unavailable(outcome.reason.toArtworkReason())
-        }
-    }
+    MusicArtworkResolver { recordingMbid, releaseMbid -> resolve(recordingMbid, releaseMbid).toArtworkResolution() }
+
+internal fun CoverArtResolution.toArtworkResolution(): MusicArtworkResolution = when (this) {
+    is CoverArtResolution.Resolved -> MusicArtworkResolution.Resolved(artwork, bytes.copyOf())
+    is CoverArtResolution.Unavailable -> MusicArtworkResolution.Unavailable(reason.toArtworkReason())
+}

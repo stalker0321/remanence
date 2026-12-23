@@ -1,14 +1,13 @@
 """Public music search response schemas (ARCHITECTURE-v1 sections 26-27).
 
 The client sees own track data: id (own RemanenceTrackId), title, artists,
-version, release, year, durationMs, artworkAvailable — plus exactly one
-provider identifier, ``recordingMbid`` (T062).
+version, release, year, durationMs, artworkAvailable — plus the provider
+identifier ``recordingMbid`` (T062), with which it asks for cover art.
 
-``recordingMbid`` is the canonical MusicBrainz *recording* id the catalog
-already stores. It is metadata only: it lets the sender client resolve and
-fetch cover art itself. No artwork URL, artwork digest, artwork byte, release
-id, release-group id or any other provider identifier is ever exposed here, and
-the backend never fetches, proxies, caches or stores artwork (V5 invariant I1).
+``releaseMbid`` names the release whose cover stands for the recording. It is
+sent only to clients that ask for it (see ``music.FIELDS_HEADER``): released
+clients refuse a hit with a key they do not know, and would lose all of search.
+No artwork URL, digest or byte and no other provider identifier appears here.
 """
 
 from __future__ import annotations
@@ -32,14 +31,15 @@ class MusicSearchResultItem(BaseModel):
     durationMs: int | None = None
     artworkAvailable: bool = False
     recordingMbid: str | None = None
+    releaseMbid: str | None = None
 
-    @field_validator("recordingMbid", mode="after")
+    @field_validator("recordingMbid", "releaseMbid", mode="after")
     @classmethod
-    def _canonical_recording_mbid(cls, value: str | None) -> str | None:
+    def _canonical_mbid(cls, value: str | None) -> str | None:
         try:
             return parse_optional_recording_mbid(value)
         except ValueError:
-            raise ValueError("invalid recordingMbid") from None
+            raise ValueError("invalid MBID") from None
 
     @field_validator("title")
     @classmethod

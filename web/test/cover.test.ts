@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { canonicalCoverUrl, fetchSealedCover, pickReleaseGroup, resolveCover } from '../src/collage/cover'
+import { canonicalCoverUrl, fetchSealedCover, pickReleaseGroup, resolveCover, type HeldCover, type ServerCovers } from '../src/collage/cover'
 
 describe('song covers', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -73,6 +73,62 @@ describe('song covers', () => {
     const busy = serve(() => { abort.abort(); return new Response(null, { status: 503 }) })
     expect(await resolveCover(RECORDING, abort.signal, [60_000])).toBeNull()
     expect(busy).toHaveBeenCalledTimes(1)
+  })
+
+  const RELEASE = '44444444-4444-4444-8444-444444444444'
+  const STABLE = 'https://archive.org/download/x/y.jpg'
+  const answer = (status: number, coverUrl: string | null = STABLE, contentType = 'image/jpeg') =>
+    vi.fn<ServerCovers>(async () => ({ status, body: new Uint8Array([1, 2, 3]), contentType, coverUrl }))
+  const silent = () => vi.fn<ServerCovers>((_recording, _release, signal) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted')))))
+
+  it('asks the archive for a known release without MusicBrainz, and falls back when it has no cover', async () => {
+    const direct = serve(image)
+    expect(await resolveCover(RECORDING, undefined, [], { release: RELEASE })).not.toBeNull()
+    expect(direct.mock.calls).toEqual([[`https://coverartarchive.org/release/${RELEASE}/front-500`, expect.anything()]])
+    const fallback = serve(() => new Response(null, { status: 404 }), metadata, image)
+    expect(await resolveCover(RECORDING, undefined, [], { release: RELEASE })).not.toBeNull()
+    expect(fallback).toHaveBeenCalledTimes(3)
+    // Trouble with the release is not a "no cover": it is tried again.
+    const passing = serve(() => new Response(null, { status: 503 }), () => new Response(null, { status: 404 }), image)
+    expect(await resolveCover(RECORDING, undefined, [0], { release: RELEASE })).not.toBeNull()
+    expect(passing).toHaveBeenCalledTimes(3)
+  })
+
+  it('takes the server\'s cover, sealing the archive address, and believes its "none"', async () => {
+    const fetcher = serve()
+    const server = answer(200)
+    expect((await resolveCover(RECORDING, undefined, [], { server, release: RELEASE }))?.ref).toMatchObject({ provider: 'coverartarchive', url: STABLE, width: 500 })
+    expect(server.mock.calls[0]!.slice(0, 2)).toEqual([RECORDING, RELEASE])
+    expect(await resolveCover(RECORDING, undefined, [], { server: answer(204, null) })).toBeNull()
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('asks the archive itself when the server is older, in trouble, untrustworthy or silent', async () => {
+    const refusing = vi.fn<ServerCovers>(async () => { throw new Error('offline') })
+    for (const server of [answer(404), answer(503), refusing, answer(200, 'https://evil.example/y.jpg'), answer(200, null), answer(200, STABLE, 'text/html'), silent()]) {
+      const fetcher = serve(metadata, image)
+      expect((await resolveCover(RECORDING, undefined, [], { server, patienceMs: 10 }))?.ref.url).toBe(STABLE)
+      expect(fetcher).toHaveBeenCalledTimes(2)
+    }
+  })
+
+  it('still waits for a slow server when the device finds nothing', async () => {
+    serve(() => new Response(null, { status: 404 }))
+    const slow = vi.fn<ServerCovers>(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 40))
+      return { status: 200, body: new Uint8Array([1]), contentType: 'image/jpeg', coverUrl: STABLE }
+    })
+    expect(await resolveCover(RECORDING, undefined, [], { server: slow, patienceMs: 5 })).not.toBeNull()
+  })
+
+  it('shows the cover of a recent song at once and forgets old ones', async () => {
+    serve()
+    const kept = new Map<string, HeldCover>()
+    const server = answer(200)
+    const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`
+    for (const n of [1, 1, 2, 3, 4, 5, 6, 7]) await resolveCover(id(n), undefined, [], { server, kept })
+    expect(server).toHaveBeenCalledTimes(7)
+    expect([...kept.keys()]).toEqual([2, 3, 4, 5, 6, 7].map(id))
   })
 
   it('keeps a downloaded cover only when its bytes hash to the sealed digest', async () => {

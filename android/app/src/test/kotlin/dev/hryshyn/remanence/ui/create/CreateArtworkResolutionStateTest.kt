@@ -81,12 +81,14 @@ class CreateArtworkResolutionStateTest {
     )
 
     private var calls = 0
+    private val releases = mutableListOf<String?>()
     private var scripted: MusicArtworkResolution =
         MusicArtworkResolution.Resolved(descriptor, jpeg)
     private lateinit var handler: suspend (String?) -> MusicArtworkResolution
 
-    private val fakeResolver = MusicArtworkResolver { mbid: String? ->
+    private val fakeResolver = MusicArtworkResolver { mbid, release ->
         calls++
+        releases += release
         handler(mbid)
     }
 
@@ -209,7 +211,7 @@ class CreateArtworkResolutionStateTest {
 
     @Test
     fun throwingResolverMapsToNetworkReason() {
-        val throwing = MusicArtworkResolver { _: String? -> throw IOException("boom") }
+        val throwing = MusicArtworkResolver { _, _ -> throw IOException("boom") }
         val roots = AccountScopedFileRoots(stagingDir)
         val vm = CreateViewModel(
             directory = SelfDirectory(),
@@ -269,6 +271,27 @@ class CreateArtworkResolutionStateTest {
         assertEquals(MusicArtworkReason.NO_COVER, vm.musicArtworkReason.value)
         assertNull(vm.musicArtwork.value)
         assertNull(vm.musicArtworkBitmap.value)
+    }
+
+    @Test
+    fun theReleaseGoesAlongAndChangingTheSongStopsTheOldLookup() {
+        var stopped = false
+        handler = {
+            if (calls == 1) {
+                try { kotlinx.coroutines.awaitCancellation() } finally { stopped = true }
+            }
+            scripted
+        }
+        val vm = viewModel()
+
+        vm.setMusicSelection(hit().copy(releaseMbid = LIVE_MBID))
+        assertTrue(vm.isResolvingMusicArtwork)
+        vm.setMusicSelection(hit(id = "be30e36b-2222-4222-8222-000000000002"))
+
+        assertTrue(stopped)
+        assertEquals(listOf(LIVE_MBID, null), releases)
+        assertEquals(descriptor, vm.musicArtwork.value)
+        assertTrue(!vm.isResolvingMusicArtwork)
     }
 
     @Test

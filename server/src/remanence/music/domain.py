@@ -187,10 +187,10 @@ class TrackSearchResult:
     Provider metadata exposure is deliberately narrow: the only provider
     identifier on the wire is the canonical MusicBrainz *recording* MBID
     (``recording_mbid`` → ``recordingMbid``), exposed so the sender client can
-    address cover art itself without the backend fetching, proxying, caching or
-    storing artwork (T062 / V5 artwork invariant I1). No artwork URL, no
-    digest, no image bytes, and no other provider id (Spotify/Apple/Deezer,
-    release or release-group ids) is ever exposed here.
+    ask for cover art (T062), and, only for clients that ask for it, the release
+    whose cover stands for the recording (``release_mbid``; ``None`` when the
+    catalog does not know one). No artwork URL, no digest, no image bytes, and no
+    other provider id (Spotify/Apple/Deezer, release-group ids) is exposed here.
     """
 
     id: uuid.UUID
@@ -202,6 +202,7 @@ class TrackSearchResult:
     duration_ms: int | None = None
     artwork_available: bool = False
     recording_mbid: str | None = None
+    release_mbid: str | None = None
 
     @classmethod
     def from_track(cls, track: MusicTrack) -> "TrackSearchResult":

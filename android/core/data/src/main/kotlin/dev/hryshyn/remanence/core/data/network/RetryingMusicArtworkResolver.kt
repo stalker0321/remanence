@@ -20,13 +20,13 @@ class RetryingMusicArtworkResolver(
         override fun removeEldestEntry(eldest: Map.Entry<String, MusicArtworkResolution.Resolved>): Boolean = size > KEPT_COVERS
     }
 
-    override suspend fun resolveOutcome(recordingMbid: String?): MusicArtworkResolution {
+    override suspend fun resolveOutcome(recordingMbid: String?, releaseMbid: String?): MusicArtworkResolution {
         if (recordingMbid != null) synchronized(kept) { kept[recordingMbid] }?.let { return it }
-        var outcome = attempt(recordingMbid)
+        var outcome = attempt(recordingMbid, releaseMbid)
         for (pause in delaysMs) {
             if (!isTemporary(outcome)) break
             delay(pause)
-            outcome = attempt(recordingMbid)
+            outcome = attempt(recordingMbid, releaseMbid)
         }
         val resolved = outcome as? MusicArtworkResolution.Resolved
         if (recordingMbid != null && resolved != null && resolved.bytes.size <= KEPT_COVER_BYTES) {
@@ -35,8 +35,8 @@ class RetryingMusicArtworkResolver(
         return outcome
     }
 
-    private suspend fun attempt(recordingMbid: String?): MusicArtworkResolution =
-        withTimeoutOrNull(attemptTimeoutMs) { delegate.resolveOutcome(recordingMbid) }
+    private suspend fun attempt(recordingMbid: String?, releaseMbid: String?): MusicArtworkResolution =
+        withTimeoutOrNull(attemptTimeoutMs) { delegate.resolveOutcome(recordingMbid, releaseMbid) }
             ?: MusicArtworkResolution.Unavailable(MusicArtworkReason.NETWORK)
 
     private fun isTemporary(outcome: MusicArtworkResolution): Boolean =

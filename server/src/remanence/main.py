@@ -34,7 +34,9 @@ from remanence.capsules.upload_reservations import (
     build_upload_reservation_manager,
 )
 from remanence.db.session import build_engine, build_session_factory
+from remanence.music.covers import CoverService, build_cover_service
 from remanence.music.search.composition import build_music_search
+from remanence.music.search.full_catalog import FullCatalogSearch
 from remanence.music.search.in_memory import InMemoryMusicSearch
 from remanence.music.search.staging import PostgresStagingSearch
 from remanence.settings import AppMode, MusicSearchBackend, Settings
@@ -51,6 +53,7 @@ def create_app(
     ciphertext_stager: CiphertextStager | None = None,
     upload_reservations: UploadReservationManager | None = None,
     music_search=None,
+    music_covers: CoverService | None = None,
     pending_ctx: dict | None = None,
 ) -> FastAPI:
     resolved = Settings() if settings is None else settings
@@ -188,6 +191,8 @@ def create_app(
             except Exception:
                 app.state.pending_registry_ready = False
         yield
+        if music_covers is not None:
+            music_covers.close()
         if engine is not None:
             engine.dispose()
 
@@ -215,6 +220,11 @@ def create_app(
         app.state.ciphertext_stager = ciphertext_stager
     if music_search is not None:
         app.state.music_search = music_search
+    if music_covers is None and resolved.mode is not AppMode.TEST and isinstance(music_search, FullCatalogSearch):
+        # Tests never reach the network: they hand in a service of their own.
+        music_covers = build_cover_service(music_search)
+    if music_covers is not None:
+        app.state.music_covers = music_covers
 
     @app.exception_handler(DatabaseUnavailableError)
     def _database_unavailable(request: Request, exc: DatabaseUnavailableError) -> JSONResponse:

@@ -15,21 +15,30 @@ limit (60/min, burst 10) yields ``RATE_LIMITED`` (429, retryable,
 ``Retry-After``); unauthenticated requests fail 401 before rate limiting.
 Overly broad staging queries fail closed 503 rather than materializing
 unbounded candidate sets.
+
+``GET /music/v1/cover?recording=...&release=...`` answers with the song's cover
+(see ``remanence.music.covers``): 200 with the image and its stable address in
+``X-Remanence-Cover-Url``, 204 when there is none, 503 when it is not known yet.
 """
 
 from __future__ import annotations
 
+import asyncio
 import re
 import urllib.parse
 import uuid
 
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import JSONResponse
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse, Response
+from sqlalchemy.orm import Session
 
-from remanence.api.dependencies import AuthenticatedPrincipal, get_authenticated_principal
+from remanence.api.dependencies import AuthenticatedPrincipal, get_authenticated_principal, get_db_session
 from remanence.api.music_schemas import MusicSearchResponse, MusicSearchResultItem
 from remanence.api.problems import problem_response
 from remanence.api.rate_limit import TokenBucketLimiter
+from remanence.music.covers import CoverUnavailableError
+from remanence.music.domain import parse_optional_recording_mbid
 from remanence.music.ports import (
     SEARCH_LIMIT_DEFAULT,
     SEARCH_LIMIT_MAX,
@@ -46,6 +55,13 @@ from remanence.settings import AppMode
 router = APIRouter()
 
 _ALLOWED_QUERY_KEYS = frozenset({"q", "limit", "offset"})
+# A client that understands more than the first contract names the extra fields here.
+# A header, because older servers ignore it while they refuse unknown parameters.
+FIELDS_HEADER = "X-Remanence-Music-Fields"
+RELEASE_FIELD = "release-mbid"
+COVER_URL_HEADER = "X-Remanence-Cover-Url"
+# How long a request waits; the lookup itself goes on, so a retry finds its answer.
+COVER_WAIT_SECONDS = 6.0
 _LIMIT_RE = re.compile(r"^[0-9]+$")
 
 # Per-user rate limit for the authenticated search route: 60/min, burst 10,
@@ -54,12 +70,14 @@ _LIMIT_RE = re.compile(r"^[0-9]+$")
 _RATE_LIMIT_BURST = 10
 _RATE_LIMIT_MAX_USERS = 10_000
 _music_search_limiter = TokenBucketLimiter(per_minute=60, burst=_RATE_LIMIT_BURST, max_keys=_RATE_LIMIT_MAX_USERS)
+_cover_limiter = TokenBucketLimiter(per_minute=60, burst=20, max_keys=_RATE_LIMIT_MAX_USERS)
 _rate_limit_buckets = _music_search_limiter._buckets
 
 
 def reset_music_search_rate_limiter() -> None:
     """Clear all rate-limit state (tests only)."""
     _music_search_limiter.reset()
+    _cover_limiter.reset()
 
 
 def check_music_search_rate_limit(user_id: uuid.UUID) -> tuple[bool, int]:
@@ -170,12 +188,58 @@ def search_music(
                 durationMs=hit.duration_ms,
                 artworkAvailable=bool(hit.artwork_available),
                 recordingMbid=hit.recording_mbid,
+                releaseMbid=hit.release_mbid,
             )
             for hit in hits
         ]
-        return MusicSearchResponse(results=items, total=total, offset=offset)
+        page = MusicSearchResponse(results=items, total=total, offset=offset)
+        asked = {name.strip() for name in request.headers.get(FIELDS_HEADER, "").split(",")}
+        hidden = None if RELEASE_FIELD in asked else {"results": {"__all__": {"releaseMbid"}}}
+        return JSONResponse(page.model_dump(mode="json", exclude=hidden))
     except Exception:
         return problem_response(request, "INTERNAL_ERROR")
+
+
+def parse_cover_query(request: Request) -> tuple[str, str | None]:
+    params = request.query_params.multi_items()
+    values = dict(params)
+    if len(values) != len(params) or not {"recording"} <= set(values) <= {"recording", "release"}:
+        raise ValueError("invalid query")
+    release = values.get("release")
+    return parse_optional_recording_mbid(values["recording"]), parse_optional_recording_mbid(release)
+
+
+@router.get("/music/v1/cover", response_class=Response)
+async def music_cover(
+    request: Request,
+    principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
+    db: Session = Depends(get_db_session),
+) -> Response:
+    try:
+        recording, release = parse_cover_query(request)
+    except ValueError:
+        return problem_response(request, "VALIDATION_FAILED")
+    covers = getattr(request.app.state, "music_covers", None)
+    if covers is None:
+        return problem_response(request, "INTERNAL_UNAVAILABLE")
+    allowed, retry_after = _cover_limiter.check(principal.user_id)
+    if not allowed:
+        return problem_response(request, "RATE_LIMITED", extra_headers={"Retry-After": str(retry_after)})
+    # Authentication is done: do not hold its connection while an upstream thinks.
+    await run_in_threadpool(db.close)
+    try:
+        lookup = asyncio.wrap_future(covers.request(recording, release))
+        # Shielded: one client giving up must not cancel the others' lookup.
+        cover = await asyncio.wait_for(asyncio.shield(lookup), COVER_WAIT_SECONDS)
+    except (CoverUnavailableError, TimeoutError):
+        return problem_response(request, "INTERNAL_UNAVAILABLE", extra_headers={"Cache-Control": "no-store"})
+    if cover is None:
+        return Response(status_code=204, headers={"Cache-Control": "private, max-age=600"})
+    return Response(cover.data, media_type=cover.media_type, headers={
+        COVER_URL_HEADER: cover.url,
+        "Cache-Control": "private, max-age=86400",
+        "X-Content-Type-Options": "nosniff",
+    })
 
 
 def build_fixture_music_search(mode: AppMode = AppMode.TEST) -> InMemoryMusicSearch:

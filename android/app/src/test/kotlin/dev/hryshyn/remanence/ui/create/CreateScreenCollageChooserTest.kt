@@ -1671,7 +1671,7 @@ class CreateScreenCollageChooserTest {
         val vm = viewModel(
             originals = originals,
             withFactory = true,
-            artworkResolver = dev.hryshyn.remanence.core.data.network.MusicArtworkResolver {
+            artworkResolver = dev.hryshyn.remanence.core.data.network.MusicArtworkResolver { _, _ ->
                 artworkGate.await()
             },
         )
@@ -1719,7 +1719,7 @@ class CreateScreenCollageChooserTest {
         val gate = CompletableDeferred<dev.hryshyn.remanence.core.data.network.MusicArtworkResolution>()
         val vm = viewModel(
             ids.associateWith { id -> ByteArray(64) { ((it * 31 + id.hashCode()) and 0xFF).toByte() } }, withFactory = true,
-            artworkResolver = dev.hryshyn.remanence.core.data.network.MusicArtworkResolver { gate.await() },
+            artworkResolver = dev.hryshyn.remanence.core.data.network.MusicArtworkResolver { _, _ -> gate.await() },
         )
         driveToContent(vm, ids)
         composeRule.setContent { CreateScreen(viewModel = vm, adapterFactory = null, requestPermissionOnAttach = false) }

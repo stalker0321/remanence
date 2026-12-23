@@ -14,7 +14,8 @@ import time
 import uuid
 from pathlib import Path
 
-from remanence.music.domain import TrackSearchResult, normalize_text
+from remanence.music.domain import TrackSearchResult, normalize_text, parse_optional_recording_mbid
+from remanence.music.ingestion.identity import track_id_for_recording
 from remanence.music.ports import MusicSearchError, MusicSearchUnavailableError, SEARCH_LIMIT_MAX, SEARCH_OFFSET_MAX, SEARCH_QUERY_MAX_LENGTH
 from remanence.music.search.rerank import Candidate, fold_words, rerank
 
@@ -27,6 +28,9 @@ REACHABLE = SEARCH_OFFSET_MAX + SEARCH_LIMIT_MAX
 # Counting nine million matches of "l" takes seconds, and the web client rejects
 # totals above a million, so counting stops there.
 TOTAL_MAX = 1_000_000
+# Takes of one song read, and named, when one of them has to lend its cover.
+SAME_SONG_POOL = 200
+SAME_SONG_MAX = 20
 # Longer queries are broad only when they spell out a much-recorded title.
 _MAX_SPLIT_WORDS = 4
 
@@ -76,9 +80,21 @@ def _popular_expressions(words, expression):
     return ((f'normalized_title : ^ "{" ".join(words)}"', 0.2), (expression, 0.4))
 
 
-def _has_popularity(connection):
-    columns = {row[1] for row in connection.execute("PRAGMA table_info(tracks)")}
-    return {"popularity_score", "is_canonical"} <= columns
+# Columns of newer catalogs, by the Candidate field they fill.
+_OPTIONAL_COLUMNS = {"popularity": "popularity_score", "is_canonical": "is_canonical", "release_mbid": "release_mbid"}
+
+
+def _optional_columns(connection):
+    present = {row[1] for row in connection.execute("PRAGMA table_info(tracks)")}
+    return {field: column for field, column in _OPTIONAL_COLUMNS.items() if column in present}
+
+
+def _mbid_or_none(value):
+    """A broken release id costs the song a shortcut, not the whole page."""
+    try:
+        return parse_optional_recording_mbid(value)
+    except ValueError:
+        return None
 
 
 def _has_popular_index(connection):
@@ -153,7 +169,8 @@ class FullCatalogSearch:
             if matches > len(pool) and total >= REACHABLE:
                 total = matches - (len(pool) - total)
             return [TrackSearchResult(id=uuid.UUID(c.id), title=c.title, artists=c.artists,
-                     duration_ms=c.duration_ms, version=c.version, recording_mbid=c.recording_mbid)
+                     duration_ms=c.duration_ms, version=c.version, recording_mbid=c.recording_mbid,
+                     release_mbid=_mbid_or_none(c.release_mbid))
                     for c in ranked[offset:offset + limit]], total
         except sqlite3.Error as error:
             raise MusicSearchUnavailableError("full catalog search unavailable") from error
@@ -194,8 +211,43 @@ class FullCatalogSearch:
     @staticmethod
     def _read(connection, recording_ids):
         marks = ",".join("?" * len(recording_ids))
-        extra = ",popularity_score,is_canonical" if _has_popularity(connection) else ""
+        optional = _optional_columns(connection)
+        extra = "".join(f",{column}" for column in optional.values())
         rows = connection.execute(
             "SELECT recording_id,id,title,artists,duration_ms,version,recording_mbid,canonical_rank"
             f"{extra} FROM tracks WHERE recording_id IN ({marks})", recording_ids)
-        return [Candidate(*row[:3], tuple(json.loads(row[3])), *row[4:]) for row in rows]
+        return [Candidate(*row[:3], tuple(json.loads(row[3])), *row[4:8], **dict(zip(optional, row[8:]))) for row in rows]
+
+    def same_song_recordings(self, recording_mbid: str) -> list[str]:
+        """Other recordings of the same song, best known first, for borrowing a cover.
+
+        Strict on purpose: the same title, artists and kind of take. Empty when the
+        catalog does not hold the recording or cannot answer in time.
+        """
+        connection = None
+        deadline = time.monotonic() + self.timeout_seconds
+        try:
+            connection = self._connect()
+            connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 10000)
+            row = connection.execute("SELECT recording_id FROM tracks WHERE id=?",
+                                     (str(track_id_for_recording(recording_mbid)),)).fetchone()
+            if row is None:
+                return []
+            song = self._read(connection, [row[0]])[0]
+            if not song.core or not song.primary_artist:
+                return []
+            match = (f'normalized_title : ^ "{" ".join(song.core)}"'
+                     f' AND search_artists : "{" ".join(song.primary_artist)}"')
+            ids = [found for found, in connection.execute(
+                "SELECT rowid FROM track_fts WHERE track_fts MATCH ? ORDER BY rowid LIMIT ?", (match, SAME_SONG_POOL))]
+            same = [c for c in self._read(connection, ids)
+                    if c.recording_id != song.recording_id and c.recording_mbid
+                    and c.core == song.core and c.artist_words == song.artist_words
+                    and c.variant_words == song.variant_words]
+            same.sort(key=lambda c: (-(c.popularity or 0), c.canonical_rank, len(c.extras), c.recording_id))
+            return [c.recording_mbid for c in same[:SAME_SONG_MAX]]
+        except sqlite3.Error:
+            return []
+        finally:
+            if connection is not None:
+                connection.close()

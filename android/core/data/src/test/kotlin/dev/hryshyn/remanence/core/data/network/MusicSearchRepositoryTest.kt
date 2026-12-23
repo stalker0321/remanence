@@ -357,6 +357,22 @@ class MusicSearchRepositoryTest {
         }
         """.trimIndent()
 
+    @Test
+    fun theReleaseIsAskedForAndOptional() = runTest {
+        withServer { server ->
+            server.enqueue(json(200, recordingMbidJson(RECORDING_MBID).replace("\"recordingMbid\"", "\"releaseMbid\": \"$RELEASE_MBID\", \"recordingMbid\"")))
+            server.enqueue(json(200, recordingMbidJson(RECORDING_MBID).replace("\"recordingMbid\"", "\"releaseMbid\": null, \"recordingMbid\"")))
+            server.enqueue(json(200, recordingMbidJson(RECORDING_MBID))) // an older server
+
+            val found = List(3) {
+                assertIs<MusicSearchResult.Hits>(repository(server).search("505", accessToken = ACCESS_TOKEN)).page.hits[0].releaseMbid
+            }
+
+            assertEquals(listOf(RELEASE_MBID, null, null), found)
+            assertEquals("release-mbid", server.takeRequest().headers["X-Remanence-Music-Fields"])
+        }
+    }
+
     private fun recordingMbidJson(recordingMbid: String?): String {
         val mbidLine = if (recordingMbid != null) {
             ",\n              \"recordingMbid\": \"$recordingMbid\""
@@ -384,6 +400,7 @@ class MusicSearchRepositoryTest {
     }
 
     private companion object {
+        const val RELEASE_MBID = "a29bc8d9-9b3e-3a13-98c9-257dd4020eb0"
         const val RECORDING_MBID = "46fe768c-7b38-4147-9f02-815b9f0759e2"
         const val ACCESS_TOKEN = "pm_at_live"
         const val PRIVATE_DETAIL = "private-request-detail-secret"

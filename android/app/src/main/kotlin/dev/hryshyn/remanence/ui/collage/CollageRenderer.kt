@@ -199,7 +199,7 @@ object CollageRenderer {
         val provenance: List<SceneProvenance> = emptyList(),
         /** Authored decor planes (v4 only; v3 scenes carry none). */
         val decor: List<SceneDecor> = emptyList(),
-        /** Pack 5 only. */
+        /** Packs 5 and 6 only. */
         val art: CardArt.SceneArt? = null,
     )
 

@@ -27,10 +27,19 @@ export interface CollageStyle {
   music: TextRole
   tracking: number
   surfaceMode: string
-  /** Pack 5 only: up to four more colours, for the parts a layout names by number. */
+  /** Packs 5 and 6: up to four more colours, for the parts a layout names by number. */
   accents?: string[]
+  /** Pack 6: the card back's own inks; absent, the front's most colourful paint picks a palette. */
+  back?: BackTones
   /** Character styles only: how the word sits in the card; absent keeps the sealed mark as is. */
   wordmark?: Wordmark
+}
+
+/** Android `StyleRegistry.BackTones`: a stamp palette (`postcardStamps.ts`) with its ink and accent replaced. */
+export interface BackTones {
+  base: 'blue' | 'coal' | 'wine' | 'ochre' | 'sage'
+  ink: string
+  accent: string
 }
 
 /**
@@ -48,13 +57,14 @@ export interface Wordmark {
 
 export const CHARACTER_VERSION = 'character-1'
 
-/** The postcard packs' styles (grammars 28–50), Android `PACK1_VERSION` … `PACK5_VERSION`. */
+/** The postcard packs' styles (grammars 28–52), Android `PACK1_VERSION` … `PACK6_VERSION`. */
 export const PACK1_VERSION = 'postcards-1-v1'
 export const PACK2_VERSION = 'postcards-2-v1'
 export const PACK3_VERSION = 'postcards-3-v1'
 export const PACK4_VERSION = 'postcards-4-v1'
 export const PACK5_VERSION = 'postcards-5-v1'
-const PACK_VERSIONS = new Set([PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, PACK5_VERSION])
+export const PACK6_VERSION = 'postcards-6-v1'
+const PACK_VERSIONS = new Set([PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, PACK5_VERSION, PACK6_VERSION])
 
 /**
  * Android `PostcardPacks.enabled`: the packs are live, so senders get
@@ -169,6 +179,12 @@ export function canonicalStyleBytes(style: CollageStyle): Uint8Array {
   if (style.accents) {
     out.int(style.accents.length)
     for (const accent of style.accents) out.str(accent)
+  }
+  if (style.back) {
+    out.str('back')
+    out.str(style.back.base)
+    out.str(style.back.ink)
+    out.str(style.back.accent)
   }
   return out.finish()
 }

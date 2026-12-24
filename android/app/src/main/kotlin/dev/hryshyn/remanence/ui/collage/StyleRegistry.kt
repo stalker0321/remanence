@@ -92,8 +92,10 @@ object StyleRegistry {
         val surfaceMode: String,
         /** Character styles only: how the word sits in the capsule; null keeps the sealed mark as is. */
         val wordmark: Wordmark? = null,
-        /** Pack 5 only: up to four more colours, for the parts a layout names by number. */
+        /** Packs 5 and 6: up to four more colours, for the parts a layout names by number. */
         val accents: List<String> = emptyList(),
+        /** Pack 6: the card back's own inks; null lets the front's most colourful paint pick a palette. */
+        val back: BackTones? = null,
     ) {
         val rolesInCanonicalOrder: List<TextStyle> get() = listOf(brand, sender, note, music)
 
@@ -116,7 +118,10 @@ object StyleRegistry {
         }
     }
 
-    private val PACK_VERSIONS = setOf(PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, PACK5_VERSION)
+    private val PACK_VERSIONS = setOf(PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, PACK5_VERSION, PACK6_VERSION)
+
+    /** A stamp palette of `PostcardStampArt` ([base]) with its ink and accent replaced. */
+    data class BackTones(val base: String, val ink: String, val accent: String)
 
     enum class BrandCase { LOWER, UPPER, TITLE }
 
@@ -1352,12 +1357,12 @@ object StyleRegistry {
             surfaceMode = "flat",
             wordmark = Wordmark(BrandCase.TITLE, ink = "#ff8a3d", align = GeneratorExpression.MarkAlign.LEFT, swapWithSender = true),
         ),
-    ) + refinedStyles() + pack1Styles() + pack2Styles() + pack3Styles() + pack4Styles() + pack5Styles()).associateBy { it.id }
+    ) + refinedStyles() + pack1Styles() + pack2Styles() + pack3Styles() + pack4Styles() + pack5Styles() + pack6Styles()).associateBy { it.id }
 
     /**
      * Bundled style ids: the 33 frozen treatments, their refinements ([refinedStyles]) and the
-     * character styles across the 14 active groups, plus the 56 postcard-pack styles of grammars
-     * 28–50 ([PostcardPacks]).
+     * character styles across the 14 active groups, plus the 66 postcard-pack styles of grammars
+     * 28–52 ([PostcardPacks]).
      */
     val ids: Set<String> get() = stylesById.keys
 
@@ -1402,6 +1407,12 @@ object StyleRegistry {
         if (style.accents.isNotEmpty()) {
             out.putInt(style.accents.size)
             style.accents.forEach(out::putString)
+        }
+        style.back?.let { back ->
+            out.putString("back")
+            out.putString(back.base)
+            out.putString(back.ink)
+            out.putString(back.accent)
         }
         return out.toByteArray()
     }

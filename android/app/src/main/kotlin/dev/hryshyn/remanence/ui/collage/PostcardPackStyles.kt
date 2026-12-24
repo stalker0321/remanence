@@ -1,6 +1,7 @@
 package dev.hryshyn.remanence.ui.collage
 
 import dev.hryshyn.remanence.core.model.GeneratorExpression
+import dev.hryshyn.remanence.ui.collage.StyleRegistry.BackTones
 import dev.hryshyn.remanence.ui.collage.StyleRegistry.BrandCase
 import dev.hryshyn.remanence.ui.collage.StyleRegistry.Palette
 import dev.hryshyn.remanence.ui.collage.StyleRegistry.Style
@@ -10,7 +11,8 @@ import dev.hryshyn.remanence.ui.collage.StyleRegistry.Wordmark
 /**
  * The founder-approved postcard packs (12 December 2026): twelve styles
  * each for grammars 28–32, 33–37 and 38–42, three or two per grammar, and
- * eight for grammars 43–45; and pack 5 (22 December), twelve for grammars 46–50. The
+ * eight for grammars 43–45; and pack 5 (22 December), twelve for grammars 46–50;
+ * and pack 6 (24 December), five each for grammars 51 and 52. The
  * site's `styles.json` carries the same records and `style-digests-v1.json`
  * pins their STYD01 digests on both platforms.
  *
@@ -27,6 +29,7 @@ internal const val PACK2_VERSION = "postcards-2-v1"
 internal const val PACK3_VERSION = "postcards-3-v1"
 internal const val PACK4_VERSION = "postcards-4-v1"
 internal const val PACK5_VERSION = "postcards-5-v1"
+internal const val PACK6_VERSION = "postcards-6-v1"
 
 internal fun pack1Styles(): List<Style> = listOf(
     // Лён
@@ -664,5 +667,144 @@ internal fun pack5Styles(): List<Style> = listOf(
         music = TextStyle("StudySerif", 19, 700, false),
         tracking = -0.035, surfaceMode = "flat",
         wordmark = Wordmark(BrandCase.TITLE, ink = "#ffe08a", align = GeneratorExpression.MarkAlign.CENTER, orientation = GeneratorExpression.MarkOrientation.VERTICAL_DOWN),
+    ),
+)
+
+/**
+ * Pack 6 (24 December 2026), grammars 51 and 52: eight clean dark palettes,
+ * two of them on both layouts. The photos are never tinted. The first accent
+ * of the signs is the ink on the mast; the trail's four accents are its sheets
+ * from the second nearest to the farthest (the nearest is the edge colour).
+ */
+internal fun pack6Styles(): List<Style> = listOf(
+    // Полночный хром
+    Style(
+        id = "midnight-chrome", version = PACK6_VERSION, grammar = 51,
+        palette = Palette("#14249b", "#dce6ff", "#c9d6f6", "#0a1668", "#080f52", "#c9d6f6"),
+        brand = TextStyle("Gothic", 50, 700, false),
+        sender = TextStyle("Gothic", 16, 400, false),
+        note = TextStyle("Gothic", 16, 400, false),
+        music = TextStyle("Gothic", 20, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#0a1668", align = GeneratorExpression.MarkAlign.LEFT, orientation = GeneratorExpression.MarkOrientation.VERTICAL_DOWN),
+        accents = listOf("#0a1668"),
+        back = BackTones("blue", ink = "#14249b", accent = "#2a3fb4"),
+    ),
+    // Сажа и апельсин
+    Style(
+        id = "soot-orange", version = PACK6_VERSION, grammar = 51,
+        palette = Palette("#141210", "#f6efe0", "#f6efe0", "#15120e", "#2b2620", "#ff7a1a"),
+        brand = TextStyle("Gothic", 50, 700, false),
+        sender = TextStyle("Gothic", 16, 400, false),
+        note = TextStyle("Gothic", 16, 400, false),
+        music = TextStyle("Gothic", 20, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#1a0d02", align = GeneratorExpression.MarkAlign.LEFT, orientation = GeneratorExpression.MarkOrientation.VERTICAL_DOWN),
+        accents = listOf("#1a0d02"),
+        back = BackTones("ochre", ink = "#7a3305", accent = "#b34e0c"),
+    ),
+    // Уличный фонарь
+    Style(
+        id = "street-lamp", version = PACK6_VERSION, grammar = 51,
+        palette = Palette("#4b2b07", "#ffd98f", "#ffbe2e", "#2a1702", "#1f1103", "#ffbe2e"),
+        brand = TextStyle("Gothic", 50, 700, false),
+        sender = TextStyle("Gothic", 16, 400, false),
+        note = TextStyle("Gothic", 16, 400, false),
+        music = TextStyle("Gothic", 20, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#2a1702", align = GeneratorExpression.MarkAlign.LEFT, orientation = GeneratorExpression.MarkOrientation.VERTICAL_DOWN),
+        accents = listOf("#2a1702"),
+        back = BackTones("ochre", ink = "#5e3a05", accent = "#8d5c04"),
+    ),
+    // Фиалка и лайм
+    Style(
+        id = "violet-lime", version = PACK6_VERSION, grammar = 51,
+        palette = Palette("#2a1170", "#e4ff8a", "#ccff12", "#1e0a55", "#150638", "#ccff12"),
+        brand = TextStyle("Gothic", 50, 700, false),
+        sender = TextStyle("Gothic", 16, 400, false),
+        note = TextStyle("Gothic", 16, 400, false),
+        music = TextStyle("Gothic", 20, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#1e0a55", align = GeneratorExpression.MarkAlign.LEFT, orientation = GeneratorExpression.MarkOrientation.VERTICAL_DOWN),
+        accents = listOf("#1e0a55"),
+        back = BackTones("blue", ink = "#2a1170", accent = "#5a2bc8"),
+    ),
+    // Петроль и розовый
+    Style(
+        id = "petrol-pink", version = PACK6_VERSION, grammar = 51,
+        palette = Palette("#06414a", "#ffd3e0", "#ff6c97", "#2b0411", "#021d22", "#ff6c97"),
+        brand = TextStyle("Gothic", 50, 700, false),
+        sender = TextStyle("Gothic", 16, 400, false),
+        note = TextStyle("Gothic", 16, 400, false),
+        music = TextStyle("Gothic", 20, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#2b0411", align = GeneratorExpression.MarkAlign.LEFT, orientation = GeneratorExpression.MarkOrientation.VERTICAL_DOWN),
+        accents = listOf("#2b0411"),
+        back = BackTones("wine", ink = "#06414a", accent = "#0a6672"),
+    ),
+    // Бургунди и латунь
+    Style(
+        id = "burgundy-brass", version = PACK6_VERSION, grammar = 52,
+        palette = Palette("#64102d", "#ffe3d6", "#ddb46a", "#38060f", "#64102d", "#ddb46a"),
+        brand = TextStyle("Gothic", 60, 700, false),
+        sender = TextStyle("Gothic", 16, 400, false),
+        note = TextStyle("Gothic", 19, 400, false),
+        music = TextStyle("Gothic", 20, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#ffe3d6", align = GeneratorExpression.MarkAlign.LEFT),
+        accents = listOf("#c7965f", "#b07854", "#9a5948", "#843b3d"),
+        back = BackTones("wine", ink = "#64102d", accent = "#8a1636"),
+    ),
+    // Хвоя и мята
+    Style(
+        id = "pine-mint", version = PACK6_VERSION, grammar = 52,
+        palette = Palette("#0c3526", "#d6fbe4", "#93edb8", "#062015", "#0c3526", "#93edb8"),
+        brand = TextStyle("Gothic", 60, 700, false),
+        sender = TextStyle("Gothic", 16, 400, false),
+        note = TextStyle("Gothic", 19, 400, false),
+        music = TextStyle("Gothic", 20, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#d6fbe4", align = GeneratorExpression.MarkAlign.LEFT),
+        accents = listOf("#7acb9d", "#61a982", "#488767", "#30664d"),
+        back = BackTones("sage", ink = "#0c3526", accent = "#1c6b47"),
+    ),
+    // Чёрное и белое
+    Style(
+        id = "black-white", version = PACK6_VERSION, grammar = 52,
+        palette = Palette("#0a0a0b", "#ffffff", "#ffffff", "#0a0a0b", "#0a0a0b", "#ffffff"),
+        brand = TextStyle("Gothic", 60, 700, false),
+        sender = TextStyle("Gothic", 16, 400, false),
+        note = TextStyle("Gothic", 19, 400, false),
+        music = TextStyle("Gothic", 20, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#ffffff", align = GeneratorExpression.MarkAlign.LEFT),
+        accents = listOf("#d2d2d2", "#a5a5a5", "#787878", "#4b4b4b"),
+        back = BackTones("coal", ink = "#17181a", accent = "#46484d"),
+    ),
+    // Сажа и апельсин
+    Style(
+        id = "soot-orange-trail", version = PACK6_VERSION, grammar = 52,
+        palette = Palette("#141210", "#f6efe0", "#f6efe0", "#15120e", "#141210", "#ff7a1a"),
+        brand = TextStyle("Gothic", 60, 700, false),
+        sender = TextStyle("Gothic", 16, 400, false),
+        note = TextStyle("Gothic", 19, 400, false),
+        music = TextStyle("Gothic", 20, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#f6efe0", align = GeneratorExpression.MarkAlign.LEFT),
+        accents = listOf("#d46718", "#a95416", "#7d4114", "#522d13"),
+        back = BackTones("ochre", ink = "#7a3305", accent = "#b34e0c"),
+    ),
+    // Фиалка и лайм
+    Style(
+        id = "violet-lime-trail", version = PACK6_VERSION, grammar = 52,
+        palette = Palette("#2a1170", "#ede6ff", "#ccff12", "#1e0a55", "#2a1170", "#ccff12"),
+        brand = TextStyle("Gothic", 60, 700, false),
+        sender = TextStyle("Gothic", 16, 400, false),
+        note = TextStyle("Gothic", 19, 400, false),
+        music = TextStyle("Gothic", 20, 700, false),
+        tracking = -0.05, surfaceMode = "flat",
+        wordmark = Wordmark(BrandCase.TITLE, ink = "#ede6ff", align = GeneratorExpression.MarkAlign.LEFT),
+        accents = listOf("#aed323", "#90a735", "#737c46", "#555057"),
+        back = BackTones("blue", ink = "#2a1170", accent = "#5a2bc8"),
     ),
 )

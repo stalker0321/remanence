@@ -36,7 +36,7 @@ import { mountRect } from './mount'
 import { layoutCreatorNote, wrapNoteLines, type CreatorNoteFace, type CreatorNoteLayout } from './creatorNote'
 import { brandDisplay, markFitTracking, offeredToSenders, opaqueColor, POSTCARD_PACKS_OFFERED, roleTextType, styleById, styleIds, type CollageStyle, type Wordmark } from './styles'
 import type { Scene, SceneProvenance } from './prepare'
-import { moodOrderKey, styleFit, type PhotoMood } from './photoMood'
+import { moodOrderKey, opensAtNight, styleFit, type PhotoMood } from './photoMood'
 import { solveCropDetailed, type CollageAnalysis } from './analysis/cropSolver'
 import { assign, assignmentOk, hasProminentFace, isObjectPhoto, matrixCell } from './analysis/resolve'
 
@@ -479,7 +479,7 @@ function voiceMode(planned: string, region: Rect): string {
  * typography mirrors the adapter's `textType` (`line = ceil(size*1.12)`)
  * while measurement/fit stays with the injected browser measurer.
  */
-/** `g28`…`g50`: the postcard packs, whose bands keep the form they were drawn with. */
+/** `g28`…`g52`: the postcard packs, whose bands keep the form they were drawn with. */
 function isPackGrammar(grammarId: string): boolean {
   return PACK_GRAMMAR_IDS.includes(Number(grammarId.slice(1)))
 }
@@ -638,7 +638,7 @@ export interface ChoicesInput {
    * region the note overflows is not offered.
    */
   wholeText?: string | null
-  /** Offers the postcard packs, grammars 28–50 (tests, review); `POSTCARD_PACKS_OFFERED` otherwise. */
+  /** Offers the postcard packs, grammars 28–52 (tests, review); `POSTCARD_PACKS_OFFERED` otherwise. */
   packsOffered?: boolean
   /**
    * The photos' analyses (faces, objects, fields), keyed by content id. With
@@ -907,8 +907,10 @@ function arrange(views: CreatorCandidateView[], seed: string, mood: PhotoMood | 
   }
   // A grammar is as fitting as the style it opens with; its own seeded place still counts.
   const grammarKey = (grammar: string): number => moodOrderKey(fit!.get(byGrammar.get(grammar)![0]!.styleId), chance(rank(seed, grammar)))
+  // A night set brings its own layouts up beside the reliable ones.
+  const tier = (grammar: string): number => FIRST_TIER.has(grammar) || opensAtNight(grammar, mood) ? 0 : 1
   const grammars = [...byGrammar.keys()].sort((a, b) =>
-    (FIRST_TIER.has(a) ? 0 : 1) - (FIRST_TIER.has(b) ? 0 : 1) || (fit === null ? 0 : grammarKey(a) - grammarKey(b))
+    tier(a) - tier(b) || (fit === null ? 0 : grammarKey(a) - grammarKey(b))
       || compare(rank(seed, a), rank(seed, b)) || a.localeCompare(b))
   const deepest = Math.max(0, ...[...byGrammar.values()].map((list) => list.length))
   const out: CreatorCandidateView[] = []

@@ -3,7 +3,7 @@ import type { NoteSetting } from './creatorNote'
 import type { Rect } from './model'
 import type { Plan } from './planGrammars'
 import type { ScenePhoto, SceneProvenance } from './prepare'
-import { opaqueColor, type CollageStyle } from './styles'
+import { opaqueColor, type BackTones, type CollageStyle } from './styles'
 
 /**
  * Pack 5's art in a style's colours: what the creator's and the recipient's
@@ -14,6 +14,8 @@ export interface SceneArt extends Pick<CardArt, 'under' | 'over' | 'turns' | 'ba
   inks: Record<ArtInk, number>
   /** The plane the note is written on; null is the paper. */
   noteGround: number | null
+  /** The back's own inks, when the style names them. */
+  back: BackTones | null
 }
 
 export function artInk(style: CollageStyle, ink: ArtInk): number {
@@ -38,6 +40,7 @@ export function sceneArt(art: CardArt, style: CollageStyle): SceneArt {
     bandRadius: art.bandRadius,
     inks: Object.fromEntries(INKS.map((ink) => [ink, artInk(style, ink)])) as Record<ArtInk, number>,
     noteGround: art.noteGround === null ? null : artInk(style, art.noteGround),
+    back: style.back ?? null,
   }
 }
 

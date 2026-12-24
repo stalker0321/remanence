@@ -11,7 +11,7 @@ import { captureFrozenRenderedPlan } from '../src/collage/frozenRenderedPlan'
 import { buildFrozenExpression } from '../src/collage/frozenExpression'
 import { encodeContentManifest } from '../src/collage/manifest'
 import { parseContentManifest } from '../src/collage/wire'
-import { styleById } from '../src/collage/styles'
+import { styleById, styleIds } from '../src/collage/styles'
 import { freezeSelection } from '../src/create/creatorFreeze'
 import { protoBytes } from '../src/protocol/proto'
 import type { ResolvedExpression } from '../src/collage/model'
@@ -40,6 +40,7 @@ import {
   matchCity,
   nextVariant,
   paletteFor,
+  tonedPalette,
   searchCities,
   senderHandle,
   stampsFor,
@@ -375,6 +376,16 @@ describe('bundled city stamps and the V4 fallback', () => {
     expect(contrast(BACK_TEXT, STOCK)).toBeGreaterThan(12)
     for (const id of Object.keys(STAMP_INDEX.palettes) as PaletteId[]) {
       const palette = STAMP_INDEX.palettes[id]
+      expect(contrast(palette.ink, STOCK), `${id} ink`).toBeGreaterThanOrEqual(7)
+      expect(contrast(palette.accent, STOCK), `${id} accent`).toBeGreaterThanOrEqual(4.5)
+    }
+    // Pack 6 names the back's inks itself; one object per set keeps a drawn stamp from being drawn again.
+    const night = styleIds().map((id) => styleById(id)!).filter((style) => style.back !== undefined)
+    expect(night).toHaveLength(10)
+    for (const { id, back } of night) {
+      const palette = tonedPalette(back!)
+      expect(palette, id).toEqual({ ...STAMP_INDEX.palettes[back!.base], ink: back!.ink, accent: back!.accent })
+      expect(tonedPalette(back!), id).toBe(palette)
       expect(contrast(palette.ink, STOCK), `${id} ink`).toBeGreaterThanOrEqual(7)
       expect(contrast(palette.accent, STOCK), `${id} accent`).toBeGreaterThanOrEqual(4.5)
     }

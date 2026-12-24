@@ -5,6 +5,7 @@ import index from './postcardStampIndex.json'
 import rasterManifest from './postcardRasterManifest.json'
 import { parseRasterManifest, rasterKey, rasterUrl, useRasterImage, type RasterCity, type RasterFile } from './rasterArt'
 import { SENDER_PREFIX } from './model'
+import type { BackTones } from './styles'
 import { postmarkDate, STAMP_VARIANTS, type PostcardBackStamp } from './postcardBackStamp'
 
 /**
@@ -361,6 +362,16 @@ export function paletteFor(colors: readonly number[]): PaletteId {
 
 export function paletteOf(id: PaletteId): Palette {
   return STAMP_INDEX.palettes[id]
+}
+
+const tonedPalettes = new Map<string, Palette>()
+
+/** A tested palette with a style's own ink and accent; one object per set, so a drawn stamp is not drawn again. */
+export function tonedPalette(tones: BackTones): Palette {
+  const key = `${tones.base}/${tones.ink}/${tones.accent}`
+  let palette = tonedPalettes.get(key)
+  if (palette === undefined) tonedPalettes.set(key, palette = { ...paletteOf(tones.base), ink: tones.ink, accent: tones.accent })
+  return palette
 }
 
 /** A role name or a literal colour from the drawing, in this palette. */

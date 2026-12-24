@@ -43,8 +43,24 @@ class PhotoMoodTest {
         assertTrue(best(rave, 20).map(::paper).average() < 0.3)
         assertTrue(best(coast, 20).map(::paper).average() > 0.75)
         // The web's golden lists: both platforms rank alike.
-        assertEquals(listOf("rain-check", "blue-letter-sound", "porto-petrol", "radio-iris", "midnight-sleeve", "dusk-orchid"), best(rave, 6))
+        assertEquals(listOf("petrol-pink", "violet-lime-trail", "violet-lime", "midnight-chrome", "burgundy-brass", "street-lamp", "pine-mint", "rain-check"), best(rave, 8))
         assertEquals(listOf("registration", "folio", "ultraviolet", "celadon-mist", "linen", "saffron-r2"), best(coast, 6))
         assertEquals(StyleRegistry.ids, StyleMood.fit(mood(rave)).keys)
+    }
+
+    @Test
+    fun afterDarkStylesRiseForANightSetAndStayLowByDay() {
+        val night = StyleRegistry.ids.filter { StyleRegistry.style(it)!!.version == PACK6_VERSION }
+        // A rave, a concert in red light, a night street, black and white after dark.
+        for (mood in listOf(PhotoMood(1.0, 1.0, 0.45, 0.6), PhotoMood(0.95, 0.8, 0.7, 0.6), PhotoMood(0.9, 0.6, 0.5, 0.7), PhotoMood(0.9, 0.02, 0.5, 0.9))) {
+            val fit = StyleMood.fit(mood)
+            assertTrue("$mood", night.minOf { fit.getValue(it) } > 0.75)
+        }
+        val noon = StyleMood.fit(mood(coast))
+        assertTrue(night.maxOf { noon.getValue(it) } < 0.35)
+        assertTrue(StyleMood.opensAtNight("g51", mood(rave)))
+        assertTrue(!StyleMood.opensAtNight("g52", mood(coast)))
+        assertTrue(!StyleMood.opensAtNight("g50", mood(rave)))
+        assertTrue(!StyleMood.opensAtNight("g51", null))
     }
 }

@@ -1,9 +1,10 @@
 import { polygonArea } from './cardArt'
 import { pack5 } from './pack5'
+import { pack6 } from './pack6'
 import { CANVAS_HEIGHT, CANVAS_WIDTH, anyCollision, applicability, type GrammarDef, type Plan, type PlanDecor, type PlanInput, type PlanMark, type PlanRect, type PlanTile } from './planGrammars'
 
 /**
- * The founder-approved postcard packs (12 December 2026, the fifth 22 December): Android
+ * The founder-approved postcard packs (12 December 2026, the fifth 22 December, the sixth 24 December): Android
  * `PostcardPacks` line for line, each layout at fixed print coordinates on
  * the 360 × 640 canvas. All are checked against
  * `test/postcard-packs-reference.json`, generated from the founder's specs.
@@ -37,6 +38,10 @@ import { CANVAS_HEIGHT, CANVAS_WIDTH, anyCollision, applicability, type GrammarD
  * sealed card. g48, g49 and g50 can seat the video square; the slide floor is
  * 38% (its mounts take the rest).
  *
+ * Pack 6 (g51–g52): signs, trail, in `pack6.ts`. Three or four media, note and
+ * sound optional, the video square in tile 0; drawn as pack 5 is. The trail's
+ * floor is 38% too (its card sheets take the rest).
+ *
  * Old receivers cannot open these styles, so senders see them only when
  * offered (`POSTCARD_PACKS_OFFERED` in `styles.ts`, Android `PostcardPacks.enabled`).
  */
@@ -46,8 +51,11 @@ export const PACK2_GRAMMAR_IDS = [33, 34, 35, 36, 37] as const
 export const PACK3_GRAMMAR_IDS = [38, 39, 40, 41, 42] as const
 export const PACK4_GRAMMAR_IDS = [43, 44, 45] as const
 export const PACK5_GRAMMAR_IDS = [46, 47, 48, 49, 50] as const
-/** Pack 5, pack 4, pack 3, the pack-2 specialists, then pack 1, as Android enumerates them. */
-export const PACK_GRAMMAR_IDS: number[] = [...PACK5_GRAMMAR_IDS, ...PACK4_GRAMMAR_IDS, ...PACK3_GRAMMAR_IDS, ...PACK2_GRAMMAR_IDS, ...PACK1_GRAMMAR_IDS]
+export const PACK6_GRAMMAR_IDS = [51, 52] as const
+/** The grammars that draw beyond their sealed rectangles. */
+const ART_GRAMMAR_IDS: number[] = [...PACK6_GRAMMAR_IDS, ...PACK5_GRAMMAR_IDS]
+/** Pack 6, pack 5, pack 4, pack 3, the pack-2 specialists, then pack 1, as Android enumerates them. */
+export const PACK_GRAMMAR_IDS: number[] = [...PACK6_GRAMMAR_IDS, ...PACK5_GRAMMAR_IDS, ...PACK4_GRAMMAR_IDS, ...PACK3_GRAMMAR_IDS, ...PACK2_GRAMMAR_IDS, ...PACK1_GRAMMAR_IDS]
 
 export const PACK_DEFS: GrammarDef[] = [
   { id: 28, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
@@ -73,14 +81,16 @@ export const PACK_DEFS: GrammarDef[] = [
   { id: 48, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
   { id: 49, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
   { id: 50, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
+  { id: 51, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
+  { id: 52, music: 'optional', artwork: 'optional', note: 'optional', counts: [3, 4] },
 ]
 
 /** Android `FrozenResolve.MIN_PHOTO_SHARE`. */
 export const MIN_PHOTO_SHARE = 0.42
 
-/** The photo floor each grammar's layouts must clear (frozen 42%, the passe-partout 33%, the slides 38%). */
+/** The photo floor each grammar's layouts must clear (frozen 42%, the passe-partout 33%, the slides and the trail 38%). */
 export function minPhotoShare(gid: number): number {
-  return gid === 29 ? 0.33 : gid === 49 ? 0.38 : MIN_PHOTO_SHARE
+  return gid === 29 ? 0.33 : gid === 49 || gid === 52 ? 0.38 : MIN_PHOTO_SHARE
 }
 
 export function isPackGrammar(gid: number): boolean {
@@ -97,7 +107,7 @@ function hasText(value: string | null | undefined): boolean {
 
 /**
  * Grammars that apply to `d` with `posterId` as the video square's frame:
- * pack 5, pack 4, pack 3, the pack-2 specialists, then pack 1.
+ * pack 6, pack 5, pack 4, pack 3, the pack-2 specialists, then pack 1.
  */
 export function packEligible(d: PlanInput, posterId: string | null): number[] {
   const photos = d.photos
@@ -107,7 +117,7 @@ export function packEligible(d: PlanInput, posterId: string | null): number[] {
   const a = photos.filter((photo) => photo.id !== posterId).map((photo) => photo.width / photo.height)
   // Pack 3 sorts the ratios for admission only; the solver still matches photos to tiles.
   const s = [...a].sort((x, y) => x - y)
-  // Packs 3 and 5 seat a poster only when it is the exactly square video frame.
+  // Packs 3, 5 and 6 seat a poster only when it is the exactly square video frame.
   const seat = posterId === null || video
   const within = (x: number, lo: number, hi: number) => x >= lo && x <= hi
   const note = hasText(d.note) ? d.note : null
@@ -121,7 +131,9 @@ export function packEligible(d: PlanInput, posterId: string | null): number[] {
     if (gid === 43 || gid === 45) return posterId === null
     if (gid === 44) return video
     if (gid === 46 || gid === 47) return posterId === null
-    if (gid === 48) return seat
+    if (gid === 48 || gid === 52) return seat
+    // The signs' left photo is always narrow; of three photos the right one is tall as well.
+    if (gid === 51) return seat && s[0]! <= 0.8 && (photos.length === 4 || s[1]! <= 1.05)
     // The four-photo slides and pinwheel each hold one narrow frame: without an upright photo it would cut a face or a subject.
     if (gid === 49 || gid === 50) return seat && (photos.length === 3 || s[0]! <= 0.8)
     if (d.sender.trim() === '') return false
@@ -185,14 +197,14 @@ function tileArea(tile: PlanTile): number {
 let layouts: Map<string, Plan> | null = null
 
 /**
- * The drawn layout behind a sealed pack-5 card, by its grammar and branch
+ * The drawn layout behind a sealed pack-5 or pack-6 card, by its grammar and branch
  * names; null for a branch this build does not know. The art of a card is
  * never on the wire, so this is where a recipient finds it.
  */
 export function cardLayout(grammarId: string, branch: string): Plan | null {
   if (layouts === null) {
     layouts = new Map()
-    for (const gid of PACK5_GRAMMAR_IDS) for (const count of [3, 4]) {
+    for (const gid of ART_GRAMMAR_IDS) for (const count of [3, 4]) {
       for (const note of [true, false]) for (const sound of [true, false]) for (const video of [true, false]) {
         const plan = packGeometry(gid, count, note, sound, video)
         if (plan !== null) layouts.set(`g${gid}/${plan.branch}`, plan)
@@ -204,7 +216,7 @@ export function cardLayout(grammarId: string, branch: string): Plan | null {
 
 /** Whether a grammar draws beyond its sealed rectangles, so its cards need {@link cardLayout}. */
 export function hasCardArt(grammarId: string): boolean {
-  return (PACK5_GRAMMAR_IDS as readonly number[]).includes(Number(grammarId.slice(1)))
+  return ART_GRAMMAR_IDS.includes(Number(grammarId.slice(1)))
 }
 
 /**
@@ -220,7 +232,7 @@ export function packGeometry(gid: number, count: number, hasNote: boolean, hasSo
   if (gid <= 32) {
     plan = pack1(gid, count, hasNote, hasSound)
   } else if (gid >= 46) {
-    plan = pack5(gid, count, hasNote, hasSound, video)
+    plan = (gid >= 51 ? pack6 : pack5)(gid, count, hasNote, hasSound, video)
     // A video layout holds exactly one video-square tile.
     if (plan !== null && video && plan.tiles.filter((tile) => videoTile(tile.rect.width, tile.rect.height)).length !== 1) return null
   } else if (gid >= 43) {

@@ -102,7 +102,7 @@ internal fun PostcardBack(
     val art = rememberPostcardStampArt()
     val lang = StampLang.of(LocalConfiguration.current.locales[0])
     val face = remember(art, stamp, lang) { art?.backFace(stamp, lang) }
-    val palette = remember(art, scene) { art?.palette(PostcardStamps.paletteFor(PostcardStamps.frontColors(scene))) }
+    val palette = remember(art, scene) { art?.palette(scene) }
     val stock = Color(art?.stock ?: STOCK)
     val textInk = Color(art?.text ?: BACK_TEXT)
     val accent = palette?.let { Color(it.accent) } ?: textInk
@@ -257,7 +257,7 @@ internal fun PostcardStampThumb(scene: CollageRenderer.Scene, stamp: PostcardBac
     val art = rememberPostcardStampArt() ?: return
     val lang = StampLang.of(LocalConfiguration.current.locales[0])
     val face = remember(art, stamp, lang) { art.backFace(stamp, lang) }
-    val palette = remember(art, scene) { art.palette(PostcardStamps.paletteFor(PostcardStamps.frontColors(scene))) }
+    val palette = remember(art, scene) { art.palette(scene) }
     val fonts = rememberBackFonts()
     val stampPx = with(androidx.compose.ui.platform.LocalDensity.current) { width.dp.toPx() }
     val prints = rememberRasterPrints(face.raster?.takeIf { it.stamp != null }, palette, stampPx, fonts, plate = false)

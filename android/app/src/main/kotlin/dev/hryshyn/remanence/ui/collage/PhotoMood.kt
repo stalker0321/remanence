@@ -87,6 +87,16 @@ internal object StyleMood {
     /** Darkness leads, contrast matters least. */
     private val WEIGHTS = doubleArrayOf(0.4, 0.25, 0.2, 0.15)
 
+    /** How much closer the after-dark styles (pack 6) stand to a night set than their palettes alone say. */
+    private const val NIGHT_LIFT = 0.15
+
+    /** 0 by day … 1 for a set shot after dark: concerts, clubs, night streets. */
+    private fun nightness(mood: PhotoMood): Double = ((mood.darkness - 0.6) / 0.3).coerceIn(0.0, 1.0)
+
+    /** The layouts drawn for the night, and whether these photos call for them; the site's `opensAtNight`. */
+    fun opensAtNight(grammarId: String, mood: PhotoMood?): Boolean =
+        mood != null && nightness(mood) >= 0.5 && (grammarId == "g51" || grammarId == "g52")
+
     /** The palette decides more than chance, yet the draft's own order still shows through. */
     private const val MOOD_SHARE = 0.65
 
@@ -105,8 +115,9 @@ internal object StyleMood {
      */
     fun fit(mood: PhotoMood): Map<String, Double> {
         val wanted = doubleArrayOf(mood.darkness, mood.vividness, mood.warmth, mood.contrast)
+        val lift = NIGHT_LIFT * nightness(mood)
         val near = DoubleArray(ids.size) { index ->
-            var distance = 0.0
+            var distance = if (StyleRegistry.style(ids[index])!!.version == PACK6_VERSION) -lift else 0.0
             for (dim in 0 until 4) distance += WEIGHTS[dim] * abs(dims[dim][index] - wanted[dim])
             -distance
         }

@@ -33,8 +33,8 @@ import kotlin.math.min
  */
 internal object Pack5 {
 
-    /** One layout before the content decides which of its regions it keeps. */
-    private class Sheet(
+    /** One layout before the content decides which of its regions it keeps; [Pack6] draws on it too. */
+    class Sheet(
         val slug: String,
         val tiles: List<Tile>,
         val brand: Rect,
@@ -45,6 +45,7 @@ internal object Pack5 {
         val art: CardArt,
         val brandAxis: String = "horizontal",
         val brandAlign: String = "center",
+        val senderAxis: String = "horizontal",
     )
 
     fun plan(gid: Int, n: Int, hasNote: Boolean, hasSound: Boolean, video: Boolean): Plan? {
@@ -58,27 +59,31 @@ internal object Pack5 {
             50 -> pinwheel(four, hasNote, hasSound)
             else -> return null
         }
-        return Plan(
+        return sheetPlan(sheet, n, hasNote, hasSound, video)
+    }
+
+    /** The plan of a sheet; its branch names the content shape, and with it the drawing. */
+    fun sheetPlan(sheet: Sheet, n: Int, hasNote: Boolean, hasSound: Boolean, video: Boolean): Plan =
+        Plan(
             branch = "${sheet.slug}-$n" + (if (hasNote) "-note" else "") + (if (hasSound) "-band" else "") + (if (video) "-video" else ""),
             tiles = sheet.tiles.mapIndexed { index, tile -> tile.copy(photoId = "$index") },
             note = if (hasNote) Note(sheet.note, "short") else null,
             music = if (hasSound) Music(sheet.band, "plate") else null,
             provenance = listOf(
                 Mark("Remanence", sheet.brand, 26.0, sheet.brandAxis, sheet.brandAlign, false, 700, "StudySans"),
-                Mark("sender", sheet.sender, 14.0, "horizontal", sheet.senderAlign, false, 400, "StudySans"),
+                Mark("sender", sheet.sender, 14.0, sheet.senderAxis, sheet.senderAlign, false, 400, "StudySans"),
             ),
             decor = emptyList(),
             art = sheet.art,
         )
-    }
 
-    private fun r(x: Double, y: Double, w: Double, h: Double) = Rect(x, y, w, h)
+    fun r(x: Double, y: Double, w: Double, h: Double) = Rect(x, y, w, h)
 
-    private fun r(x: Int, y: Int, w: Int, h: Int) = Rect(x.toDouble(), y.toDouble(), w.toDouble(), h.toDouble())
+    fun r(x: Int, y: Int, w: Int, h: Int) = Rect(x.toDouble(), y.toDouble(), w.toDouble(), h.toDouble())
 
     private fun round(value: Double): Double = Math.round(value).toDouble()
 
-    private fun box(x: Double, y: Double, w: Double, h: Double) = Tile("", r(x, y, w, h), "rect", listOf(1.0))
+    fun box(x: Double, y: Double, w: Double, h: Double) = Tile("", r(x, y, w, h), "rect", listOf(1.0))
 
     /** A photo cut to a polygon: its whole-unit bounding box and the outline inside it. */
     private fun cutTile(points: List<Double>): Tile {
@@ -91,8 +96,8 @@ internal object Pack5 {
         return Tile("", r(x, y, w, h), "rect", listOf(1.0), clip = points.mapIndexed { i, v -> if (i % 2 == 0) (v - x) / w else (v - y) / h })
     }
 
-    private fun plane(x: Double, y: Double, w: Double, h: Double, fill: Ink) =
-        Shape.Polygon(listOf(x, y, x + w, y, x + w, y + h, x, y + h), fill, 1.0)
+    fun plane(x: Double, y: Double, w: Double, h: Double, fill: Ink, alpha: Double = 1.0) =
+        Shape.Polygon(listOf(x, y, x + w, y, x + w, y + h, x, y + h), fill, alpha)
 
     // ------------------------------------------------------------------ g46
 

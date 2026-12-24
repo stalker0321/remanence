@@ -1,8 +1,8 @@
 import { Icon } from '../ui/Primitives'
-import { StampPrint, frontColors } from './CardBack'
+import { StampPrint, backPalette } from './CardBack'
 import type { Scene } from './prepare'
 import type { PostcardBackStamp } from './postcardBackStamp'
-import { paletteFor, paletteOf, useBackFace, type Lang } from './postcardStamps'
+import { useBackFace, type Lang } from './postcardStamps'
 
 /**
  * "Place & date" under the preview: the back's own stamp, small, and the place
@@ -22,7 +22,7 @@ export function PlacePill({ scene, stamp, lang, label, onClick }: {
   return (
     <button type="button" className="creator-back-place" data-testid="creator-back-place" aria-haspopup="dialog"
       aria-label={words.length > 0 ? `${label}: ${words.join(' · ')}` : label} onClick={onClick}>
-      <span className="place-pill-stamp" aria-hidden="true"><StampPrint face={face} palette={paletteOf(paletteFor(frontColors(scene)))} /></span>
+      <span className="place-pill-stamp" aria-hidden="true"><StampPrint face={face} palette={backPalette(scene)} /></span>
       <span className="place-pill-words"><span className="place-pill-line">
         {words.length > 0 ? words.map((word) => <span key={word}>{word}</span>) : <span>{label}</span>}
       </span></span>

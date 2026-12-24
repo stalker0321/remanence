@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # Every bundled style, keyed by its grammar: the 33 frozen treatments, their
-# refinements, the character styles and the postcard-pack styles (grammars 28-50).
+# refinements, the character styles and the postcard-pack styles (grammars 28-52).
 # Mirrors protocol/fixtures/style-digests-v1.json and web/src/collage/styles.json;
 # tests/test_anonymous_telemetry.py fails if they drift apart.
 STYLES: dict[str, frozenset[str]] = {
@@ -45,6 +45,9 @@ STYLES: dict[str, frozenset[str]] = {
     "g48": frozenset({"lipstick", "fig-serif", "four-inks"}),
     "g49": frozenset({"safelight", "lightbox"}),
     "g50": frozenset({"lilac-axis", "cherry-sky"}),
+    "g51": frozenset({"midnight-chrome", "soot-orange", "street-lamp", "violet-lime", "petrol-pink"}),
+    "g52": frozenset({"burgundy-brass", "pine-mint", "black-white", "soot-orange-trail",
+                     "violet-lime-trail"}),
 }
 Index = Annotated[int, Field(ge=0, le=127)]
 FaceCoordinate = Annotated[int, Field(ge=0, le=16)]

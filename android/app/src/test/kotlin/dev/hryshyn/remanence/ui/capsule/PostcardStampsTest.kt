@@ -4,6 +4,9 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.hryshyn.remanence.core.model.PostcardBackStamp
+import dev.hryshyn.remanence.ui.collage.CardArt
+import dev.hryshyn.remanence.ui.collage.CollageRenderer
+import dev.hryshyn.remanence.ui.collage.StyleRegistry
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -147,6 +150,29 @@ class PostcardStampsTest {
         assertEquals(listOf("INARI", "YASAKA", "KINKAKU-JI", "INARI"), motifs)
         assertEquals(4, art.variantCount(null))
         assertEquals(3, art.variantCount(PostcardBackStamp(cityId = "rome")))
+    }
+
+    @Test
+    fun nightStylesInkTheBackInTheirOwnTones() {
+        fun luminance(color: Int): Double = listOf(16, 8, 0).map { ((color shr it) and 255) / 255.0 }
+            .map { if (it <= 0.03928) it / 12.92 else Math.pow((it + 0.055) / 1.055, 2.4) }.let { (r, g, b) -> 0.2126 * r + 0.7152 * g + 0.0722 * b }
+        fun contrast(ink: Int) = (luminance(art.stock) + 0.05) / (luminance(ink) + 0.05)
+        val night = StyleRegistry.ids.mapNotNull(StyleRegistry::style).filter { it.back != null }
+        assertEquals(10, night.size)
+        for (style in night) {
+            val tones = style.back!!
+            val scene = CollageRenderer.Scene(
+                canvasWidth = 360, canvasHeight = 640, styleId = style.id, grammarId = "g${style.grammar}", paper = 0, ink = 0, sound = 0, soundInk = 0,
+                photos = emptyList(), note = null, music = null, artwork = null, art = CardArt.sceneArt(CardArt(), style),
+            )
+            val palette = art.palette(scene)
+            assertEquals(style.id, parseHex(tones.ink), palette.ink)
+            assertEquals(style.id, parseHex(tones.accent), palette.accent)
+            assertEquals(style.id, art.palette(tones.base).roles - setOf("ink", "accent"), palette.roles - setOf("ink", "accent"))
+            assertTrue(style.id, contrast(palette.ink) >= 7 && contrast(palette.accent) >= 4.5)
+            // The generated stamps are repainted too, also where the base is their own blue.
+            assertTrue(style.id, RasterPalette.of(palette).recolor)
+        }
     }
 
     @Test

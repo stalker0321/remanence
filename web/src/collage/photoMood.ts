@@ -1,4 +1,4 @@
-import { styleById, styleIds } from './styles'
+import { PACK6_VERSION, styleById, styleIds } from './styles'
 
 /**
  * The mood of a photo set and how well each bundled style's palette suits it.
@@ -131,6 +131,19 @@ function places(values: readonly number[]): number[] {
 /** Darkness leads, contrast matters least. */
 const WEIGHTS = [0.4, 0.25, 0.2, 0.15] as const
 
+/** How much closer the after-dark styles (pack 6) stand to a night set than their palettes alone say. */
+const NIGHT_LIFT = 0.15
+
+/** 0 by day … 1 for a set shot after dark: concerts, clubs, night streets. */
+function nightness(mood: PhotoMood): number {
+  return clamp((mood.darkness - 0.6) / 0.3)
+}
+
+/** The layouts drawn for the night, and whether these photos call for them; Android `StyleMood.opensAtNight`. */
+export function opensAtNight(grammarId: string, mood: PhotoMood | null): boolean {
+  return mood !== null && nightness(mood) >= 0.5 && (grammarId === 'g51' || grammarId === 'g52')
+}
+
 let profiles: { ids: string[]; dims: number[][] } | null = null
 
 function styleProfiles(): { ids: string[]; dims: number[][] } {
@@ -149,8 +162,9 @@ function styleProfiles(): { ids: string[]; dims: number[][] } {
 export function styleFit(mood: PhotoMood): Map<string, number> {
   const { ids, dims } = styleProfiles()
   const wanted = [mood.darkness, mood.vividness, mood.warmth, mood.contrast]
-  const near = ids.map((_, index) => {
-    let distance = 0
+  const lift = NIGHT_LIFT * nightness(mood)
+  const near = ids.map((id, index) => {
+    let distance = styleById(id)!.version === PACK6_VERSION ? -lift : 0
     for (let dim = 0; dim < 4; dim++) distance += WEIGHTS[dim]! * Math.abs(dims[dim]![index]! - wanted[dim]!)
     return -distance
   })

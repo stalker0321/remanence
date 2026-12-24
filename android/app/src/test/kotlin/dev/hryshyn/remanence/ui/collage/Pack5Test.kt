@@ -149,13 +149,13 @@ class Pack5Test {
         }
     }
 
-    @Test fun threePhotosWithNoteAndSongRender() = check(3, music = true, video = false, note = "Ещё тоннель, и море.", expected = 12)
+    @Test fun threePhotosWithNoteAndSongRender() = check(3, music = true, video = false, note = "Ещё тоннель, и море.", expected = 22)
 
-    @Test fun fourPhotosWithNoteRender() = check(4, music = false, video = false, note = "Ещё тоннель, и море.", expected = 12)
+    @Test fun fourPhotosWithNoteRender() = check(4, music = false, video = false, note = "Ещё тоннель, и море.", expected = 22)
 
-    @Test fun fourPhotosWithSongRender() = check(4, music = true, video = false, note = null, expected = 12)
+    @Test fun fourPhotosWithSongRender() = check(4, music = true, video = false, note = null, expected = 22)
 
-    @Test fun videoSquareLayoutsRender() = check(4, music = true, video = true, note = "Ещё тоннель, и море.", expected = 7)
+    @Test fun videoSquareLayoutsRender() = check(4, music = true, video = true, note = "Ещё тоннель, и море.", expected = 17)
 
     @Test
     fun olderScenesCarryNoArt() {

@@ -27,6 +27,7 @@ internal fun CollageCandidate.variantKey(): CollageVariantKey = CollageVariantKe
  *
  * With a [PhotoMood] the palettes that suit the photos move forward inside this scheme:
  * a grammar opens with a fitting style, and fitting grammars come earlier in their tier.
+ * A night set also brings the after-dark layouts (g51, g52) into the first tier.
  * The seeded rank still takes part, so two drafts of the same photos differ.
  */
 internal class CollageVariantOrder(private val draftSeed: String) {
@@ -40,7 +41,7 @@ internal class CollageVariantOrder(private val draftSeed: String) {
                 styles.sortedWith(compareBy({ key(it.variantKey().styleId, rank(grammar, it.variantKey().styleId)) },
                     { rank(grammar, it.variantKey().styleId) }, { it.variantKey().styleId }))
             }
-        val grammars = byGrammar.keys.sortedWith(compareBy({ if (it in FIRST_TIER) 0 else 1 },
+        val grammars = byGrammar.keys.sortedWith(compareBy({ if (it in FIRST_TIER || StyleMood.opensAtNight(it, mood)) 0 else 1 },
             // A grammar is as fitting as the style it opens with.
             { key(byGrammar.getValue(it).first().variantKey().styleId, rank(it, null)) }, { rank(it, null) }, { it }))
         val depth = byGrammar.values.maxOfOrNull { it.size } ?: 0

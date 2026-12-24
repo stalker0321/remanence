@@ -18,7 +18,8 @@ import type { Plan, PlanMark, PlanRect, PlanTile } from './planGrammars'
 
 type Box = [number, number, number, number]
 
-interface Sheet {
+/** One hand-drawn layout before the content decides which of its regions it keeps; pack 6 draws on it too. */
+export interface Sheet {
   slug: string
   tiles: Array<Omit<PlanTile, 'photoId' | 'zooms'>>
   brand: PlanRect
@@ -28,14 +29,15 @@ interface Sheet {
   brandAxis?: string
   brandAlign?: string
   senderAlign: string
+  senderAxis?: string
   art: Partial<CardArt>
 }
 
-function r(x: number, y: number, width: number, height: number): PlanRect {
+export function r(x: number, y: number, width: number, height: number): PlanRect {
   return { x, y, width, height }
 }
 
-function box(x: number, y: number, width: number, height: number): Sheet['tiles'][number] {
+export function box(x: number, y: number, width: number, height: number): Sheet['tiles'][number] {
   return { rect: r(x, y, width, height), shape: 'rect' }
 }
 
@@ -51,7 +53,7 @@ function cutTile(points: number[]): Sheet['tiles'][number] {
 }
 
 const polygon = (points: number[], fill: ArtInk, alpha = 1): ArtShape => ({ kind: 'polygon', points, fill, alpha })
-const plane = (x: number, y: number, w: number, h: number, fill: ArtInk): ArtShape => polygon([x, y, x + w, y, x + w, y + h, x, y + h], fill)
+export const plane = (x: number, y: number, w: number, h: number, fill: ArtInk, alpha = 1): ArtShape => polygon([x, y, x + w, y, x + w, y + h, x, y + h], fill, alpha)
 
 export function pack5(gid: number, n: number, hasNote: boolean, hasSound: boolean, video: boolean): Plan | null {
   if ((n !== 3 && n !== 4) || (video && gid < 48)) return null
@@ -62,7 +64,11 @@ export function pack5(gid: number, n: number, hasNote: boolean, hasSound: boolea
     : gid === 49 ? slides(four, hasNote, hasSound)
     : gid === 50 ? pinwheel(four, hasNote, hasSound)
     : null
-  if (sheet === null) return null
+  return sheet === null ? null : sheetPlan(gid, sheet, n, hasNote, hasSound, video)
+}
+
+/** The plan of a sheet; its branch names the content shape, and with it the drawing. */
+export function sheetPlan(gid: number, sheet: Sheet, n: number, hasNote: boolean, hasSound: boolean, video: boolean): Plan {
   const mark = (role: string, rect: PlanRect, size: number, orientation: string, align: string, weight: number): PlanMark =>
     ({ role, rect, size, orientation, align, italic: false, weight, font: 'StudySans' })
   return {
@@ -73,7 +79,7 @@ export function pack5(gid: number, n: number, hasNote: boolean, hasSound: boolea
     music: hasSound ? { rect: sheet.band, mode: 'plate' } : null,
     provenance: [
       mark('Remanence', sheet.brand, 26, sheet.brandAxis ?? 'horizontal', sheet.brandAlign ?? 'center', 700),
-      mark('sender', sheet.sender, 14, 'horizontal', sheet.senderAlign, 400),
+      mark('sender', sheet.sender, 14, sheet.senderAxis ?? 'horizontal', sheet.senderAlign, 400),
     ],
     decor: [],
     art: {

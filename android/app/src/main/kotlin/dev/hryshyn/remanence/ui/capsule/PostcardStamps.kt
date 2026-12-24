@@ -213,6 +213,14 @@ internal class PostcardStampArt(
 
     fun palette(id: String): StampPalette = palettes[id] ?: palettes.getValue("coal")
 
+    /** The back's inks for a front: the style's own when it names them, else the palette the front's paints pick. */
+    fun palette(scene: CollageRenderer.Scene): StampPalette {
+        val tones = scene.art?.back ?: return palette(PostcardStamps.paletteFor(PostcardStamps.frontColors(scene)))
+        // Its own id: these are not the inks the generated artwork was painted in.
+        return StampPalette("${tones.base}/${tones.ink}",
+            palette(tones.base).roles + mapOf("ink" to parseHex(tones.ink), "accent" to parseHex(tones.accent)))
+    }
+
     private fun names(city: StampCity): List<String> = listOf(city.id, city.latin) + city.aliases + city.names.values
 
     private fun keys(city: StampCity): List<String> = names(city).map(::fold)

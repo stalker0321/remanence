@@ -11,7 +11,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * What the postcard pack 5 (g46–g50) draws beyond the sealed rectangles:
+ * What the postcard packs 5 and 6 (g46–g52) draw beyond the sealed rectangles:
  * polygon-cut and turned photos, folds, slide mounts, colour planes, turned
  * text and a wordmark set in syllables. The site's `cardArt.ts` and
  * `cardScene.ts` line for line.
@@ -87,6 +87,8 @@ data class CardArt(
         val inks: Map<Ink, Int>,
         /** The plane the note is written on; null is the paper. */
         val noteGround: Int?,
+        /** The back's own inks, when the style names them. */
+        val back: StyleRegistry.BackTones? = null,
     )
 
     /** How a note is set: aligned, standing on its capitals, turned with its region. */
@@ -146,6 +148,7 @@ data class CardArt(
             bandRadius = art.bandRadius,
             inks = Ink.entries.associateWith { color(style, it) },
             noteGround = art.noteGround?.let { color(style, it) },
+            back = style.back,
         )
 
         fun noteSetting(art: CardArt, type: GeneratorExpression.TextType): NoteSetting = NoteSetting(

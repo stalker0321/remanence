@@ -10,6 +10,7 @@ import {
   inkOf,
   paletteFor,
   paletteOf,
+  tonedPalette,
   senderHandle,
   useBackFace,
   type ArtLayer,
@@ -234,6 +235,12 @@ export function frontColors(scene: Scene): number[] {
     ...(scene.art ? [scene.art.inks.surface, scene.art.inks.edge] : [])]
 }
 
+/** The back's inks: the style's own when it names them, else the palette its front's paints pick. */
+export function backPalette(scene: Scene): Palette {
+  const tones = scene.art?.back ?? null
+  return tones === null ? paletteOf(paletteFor(frontColors(scene))) : tonedPalette(tones)
+}
+
 export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostmarkTap, selfAddressed = false, unwritten = false }: {
   scene: Scene
   letter: string | null
@@ -250,7 +257,7 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   unwritten?: boolean
 }) {
   const face = useBackFace(stamp, lang)
-  const palette = paletteOf(paletteFor(frontColors(scene)))
+  const palette = backPalette(scene)
   const handle = senderHandle(scene.provenance)
   const written = unwritten ? [] : [
     { kind: 'sender', text: selfAddressed ? null : handle },

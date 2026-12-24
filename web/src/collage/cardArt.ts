@@ -1,7 +1,7 @@
 import type { Rect } from './model'
 
 /**
- * What the postcard pack 5 (g46–g50) draws beyond the sealed rectangles:
+ * What the postcard packs 5 and 6 (g46–g52) draw beyond the sealed rectangles:
  * polygon-cut and turned photos, folds, slide mounts, colour planes, turned
  * text and a wordmark set in syllables. Android `CardArt.kt` line for line.
  *

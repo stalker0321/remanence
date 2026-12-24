@@ -165,7 +165,9 @@ class CollageVariantOrderTest {
             assertEquals(all.size, dark.size)
             assertEquals(dark, order.arrangePrepared(all.reversed(), night))
             assertEquals(grammars, dark.take(grammars.size).map { it.variantKey().grammarId }.toSet())
-            assertTrue(dark.take(8).all { it.variantKey().grammarId in CollageVariantOrder.FIRST_TIER })
+            // The after-dark layouts join the reliable ones for a night set, and only for it.
+            assertTrue(dark.take(10).all { it.variantKey().grammarId in CollageVariantOrder.FIRST_TIER + setOf("g51", "g52") })
+            assertTrue(light.take(8).all { it.variantKey().grammarId in CollageVariantOrder.FIRST_TIER })
             assertTrue("draft $draft", dark.take(12).map(::paper).average() < light.take(12).map(::paper).average() - 0.2)
         }
         // The draft still decides between equals: two drafts of the same photos differ.

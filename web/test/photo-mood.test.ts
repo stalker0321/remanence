@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { creatorChoices, type ChoicesInput } from '../src/collage/creatorPreview'
 import { combineMoods, moodOfPixels, styleFit, type PhotoMood } from '../src/collage/photoMood'
 import type { TextMeasurer } from '../src/collage/prepare'
-import { styleById, styleIds } from '../src/collage/styles'
+import { PACK6_VERSION, styleById, styleIds } from '../src/collage/styles'
 
 /** The same scenes, numbers and names as Android's `PhotoMoodTest`. */
 function scene(...parts: Array<[count: number, r: number, g: number, b: number]>): number[] {
@@ -53,9 +53,28 @@ describe('photo mood', () => {
     const papers = (pixels: number[]) => mean(best(moodOfPixels(pixels)!, 20).map(luma))
     expect(papers(RAVE)).toBeLessThan(0.3)
     expect(papers(COAST)).toBeGreaterThan(0.75)
-    expect(best(moodOfPixels(RAVE)!, 6)).toEqual(GOLDEN_RAVE)
+    expect(best(moodOfPixels(RAVE)!, 8)).toEqual(GOLDEN_RAVE)
     expect(best(moodOfPixels(COAST)!, 6)).toEqual(GOLDEN_COAST)
     expect(styleFit(moodOfPixels(RAVE)!).size).toBe(styleIds().length)
+  })
+
+  it('brings the after-dark styles up for a night set and leaves them low by day', () => {
+    const night = styleIds().filter((id) => styleById(id)!.version === PACK6_VERSION)
+    // A rave, a concert in red light, a night street, black and white after dark.
+    for (const [darkness, vividness, warmth, contrast] of [[1, 1, 0.45, 0.6], [0.95, 0.8, 0.7, 0.6], [0.9, 0.6, 0.5, 0.7], [0.9, 0.02, 0.5, 0.9]]) {
+      const fit = styleFit({ darkness: darkness!, vividness: vividness!, warmth: warmth!, contrast: contrast! })
+      expect(Math.min(...night.map((id) => fit.get(id)!))).toBeGreaterThan(0.75)
+    }
+    const noon = styleFit(moodOfPixels(COAST)!)
+    expect(Math.max(...night.map((id) => noon.get(id)!))).toBeLessThan(0.35)
+    for (let draft = 0; draft < 20; draft++) {
+      const dark = creatorChoices(choices({ seed: `night-${draft}`, mood: moodOfPixels(RAVE) })).map((view) => view.grammarId)
+      const light = creatorChoices(choices({ seed: `night-${draft}`, mood: moodOfPixels(COAST) })).map((view) => view.grammarId)
+      for (const grammar of ['g51', 'g52']) {
+        expect(dark.indexOf(grammar), `${grammar} draft ${draft}`).toBeLessThan(8)
+        expect(light.indexOf(grammar), `${grammar} draft ${draft}`).toBeGreaterThan(7)
+      }
+    }
   })
 
   it('only reorders the offered layouts and still opens with one card per grammar', () => {
@@ -73,5 +92,5 @@ describe('photo mood', () => {
   })
 })
 
-const GOLDEN_RAVE = ['rain-check', 'blue-letter-sound', 'porto-petrol', 'radio-iris', 'midnight-sleeve', 'dusk-orchid']
+const GOLDEN_RAVE = ['petrol-pink', 'violet-lime-trail', 'violet-lime', 'midnight-chrome', 'burgundy-brass', 'street-lamp', 'pine-mint', 'rain-check']
 const GOLDEN_COAST = ['registration', 'folio', 'ultraviolet', 'celadon-mist', 'linen', 'saffron-r2']

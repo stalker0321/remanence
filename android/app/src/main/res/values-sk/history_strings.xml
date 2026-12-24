@@ -27,15 +27,15 @@
     <string name="history_recent_empty">ľudia, ktorým ste už poslali pohľadnicu, sa zobrazia tu</string>
     <string name="history_self">sebe</string>
     <string name="history_recipient">príjemca</string>
-    <string name="history_status_draft">koncept, neodoslaná</string>
-    <string name="history_status_aborted">koncept zastavený, neodoslaná</string>
+    <string name="history_status_draft">koncept, neodoslaný</string>
+    <string name="history_status_aborted">koncept zastavený, neodoslaný</string>
     <string name="history_status_ready">odoslaná, ešte neotvorená</string>
     <string name="history_status_opened">otvorená</string>
     <string name="history_status_revoked">zrušená</string>
     <string name="history_status_pending">odoslaná, čaká na príjemcu</string>
     <string name="history_status_claimed">prijatá</string>
     <string name="history_status_cancelled">zrušená</string>
-    <string name="history_status_expired">platnosť vypršala</string>
+    <string name="history_status_expired">po platnosti</string>
     <string name="history_status_unknown">bez podrobností</string>
     <string name="history_code_label">kód pohľadnice</string>
 </resources>

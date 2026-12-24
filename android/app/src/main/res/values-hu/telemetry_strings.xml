@@ -3,6 +3,6 @@
     <string name="telemetry_optional">nem kötelező. bármelyiket bármikor be- vagy kikapcsolhatja a beállításokban</string>
     <string name="telemetry_design">annak megosztása, milyen képeslap-elrendezéseket nézek meg és választok</string>
     <string name="telemetry_crops">annak megosztása, hogyan vágom ki a fotókat, a kép nagyvonalú elemzésével</string>
-    <string name="telemetry_disclosure">fotók, szövegek és fiókadatok nem kerülnek elküldésre. a kivágási jelentések egy kis fókusztérképet és nagyvonalú arckereteket tartalmaznak. bármelyik bármikor kikapcsolható, de a már elküldött jelentések nem vonhatók vissza. mint minden alkalmazásnál, maga a kapcsolat látható a hálózat számára</string>
+    <string name="telemetry_disclosure">nem küldünk fotókat, szövegeket vagy fiókadatokat. a kivágási jelentések egy kis fókusztérképet és nagyvonalú arckereteket tartalmaznak. bármelyik bármikor kikapcsolható, de a már elküldött jelentések nem vonhatók vissza. mint minden alkalmazásnál, maga a kapcsolat látható a hálózat számára</string>
     <string name="telemetry_save_failed">nem sikerült menteni ezt a választást, ezért a megosztás egyelőre ki van kapcsolva. az alkalmazás újraindítása után ellenőrizze ezeket a beállításokat</string>
 </resources>

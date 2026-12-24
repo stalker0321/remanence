@@ -4,7 +4,7 @@
     <string name="create_audit_guard">αυτό το βήμα δεν είναι πλέον διαθέσιμο. επιστρέψτε και δοκιμάστε ξανά</string>
     <string name="create_audit_publish_error">δεν ήταν δυνατή η προετοιμασία της καρτ ποστάλ. οι επιλογές σας διατηρήθηκαν, δοκιμάστε ξανά</string>
     <string name="create_audit_upload_retry">η αποστολή χρειάζεται άλλη μία προσπάθεια</string>
-    <string name="create_audit_upload_terminal">δεν ήταν δυνατή η αποστολή αυτής της καρτ ποστάλ</string>
+    <string name="create_audit_upload_terminal">η καρτ ποστάλ δεν μπόρεσε να σταλεί</string>
     <string name="create_audit_upload_pending">κρυπτογραφήθηκε και περιμένει αποστολή. θα ολοκληρωθεί στο παρασκήνιο</string>
     <string name="create_audit_retry">επανάληψη αποστολής</string>
     <string name="create_audit_return_home">αρχική</string>
@@ -26,7 +26,7 @@
     <string name="create_audit_lookup_server">κάτι πήγε στραβά. δοκιμάστε ξανά</string>
     <string name="create_audit_recent_identity">δεν ήταν δυνατή η επιβεβαίωση αυτού του ατόμου. ελέγξτε το όνομα χρήστη και αναζητήστε ξανά</string>
     <string name="create_audit_photos_count">επιλέξτε 3 έως 4 φωτογραφίες για να συνεχίσετε</string>
-    <string name="create_audit_photos_unreadable">μια φωτογραφία δεν μπόρεσε να διαβαστεί. επιλέξτε τη ξανά ή διαλέξτε άλλη</string>
+    <string name="create_audit_photos_unreadable">μια φωτογραφία δεν μπόρεσε να διαβαστεί. επιλέξτε την ξανά ή διαλέξτε άλλη</string>
     <string name="create_audit_photos_duplicate">επιλέξτε διαφορετικές φωτογραφίες</string>
     <string name="create_audit_preview_unavailable">η προεπισκόπηση δεν είναι διαθέσιμη. επιστρέψτε και δοκιμάστε ξανά</string>
     <string name="create_audit_thumbnail_failed">χωρίς προεπισκόπηση</string>

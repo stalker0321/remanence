@@ -1,11 +1,11 @@
 <resources>
-    <string name="media_collage_description">a saját remanence</string>
+    <string name="media_collage_description">az Ön remanence emléke</string>
     <string name="media_crop_photo">%1$d / %2$d. fotó kivágása</string>
     <string name="media_crop_position">kivágás: %1$d%% balról, %2$d%% felülről, szélesség %3$d%%, magasság %4$d%%</string>
-    <string name="media_crop_left">kivágás mozgatása balra</string>
-    <string name="media_crop_right">kivágás mozgatása jobbra</string>
-    <string name="media_crop_up">kivágás mozgatása felfelé</string>
-    <string name="media_crop_down">kivágás mozgatása lefelé</string>
+    <string name="media_crop_left">kivágás balra</string>
+    <string name="media_crop_right">kivágás jobbra</string>
+    <string name="media_crop_up">kivágás felfelé</string>
+    <string name="media_crop_down">kivágás lefelé</string>
     <string name="media_crop_zoom_in">nagyítás</string>
     <string name="media_crop_zoom_out">kicsinyítés</string>
     <string name="media_crop_hint">húzza és nagyítsa a fotót</string>

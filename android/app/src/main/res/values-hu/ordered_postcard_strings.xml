@@ -5,8 +5,8 @@
     <string name="ordered_counter_title">bélyegek nyomtatott képeslapokhoz</string>
     <string name="ordered_counter_explain">kinyomtatjuk a tervét, és postán elküldjük</string>
     <string name="ordered_counter_separate">saját papír képeslaphoz nem kell bélyeg</string>
-    <string name="ordered_pack_each_3">kb. $4.30 bélyegenként</string>
-    <string name="ordered_pack_each_5">kb. $4 bélyegenként</string>
+    <string name="ordered_pack_each_3">kb. 4,30 $ bélyegenként</string>
+    <string name="ordered_pack_each_5">kb. 4 $ bélyegenként</string>
     <string name="ordered_pack_add_cd">%1$s hozzáadása</string>
     <string name="ordered_counter_added">a bélyegfüzetbe került: +%1$d</string>
     <string name="ordered_counter_lab_note">tesztmód: a bélyegek fizetés nélkül íródnak jóvá</string>
@@ -21,12 +21,12 @@
     <string name="ordered_sheet_close">bezárás</string>
     <string name="ordered_mode_switch_cd">küldés módja</string>
     <string name="ordered_mode_own">saját képeslap</string>
-    <string name="ordered_mode_order">küldés rendelése</string>
+    <string name="ordered_mode_order">postázás rendelése</string>
     <string name="ordered_mode_balance">bélyeg: %1$d</string>
     <string name="ordered_trial_left">ingyenes küldések: %1$d / %2$d maradt</string>
     <string name="ordered_trial_last">ez az utolsó ingyenes küldés</string>
     <string name="ordered_exhausted_title">elfogytak az ingyenes küldések</string>
-    <string name="ordered_exhausted_body">a teljes verzióval bármelyik papír képeslaphoz hozzákapcsolható egy remanence, ahányszor csak szeretné. minden, amit összeállított, itt marad</string>
+    <string name="ordered_exhausted_body">a teljes verzióval bármelyik papír képeslaphoz hozzákapcsolható egy remanence emlék, ahányszor csak szeretné. minden, amit összeállított, itt marad</string>
     <string name="ordered_unlock">teljes verzió megnyitása</string>
     <string name="ordered_unlock_lab">tesztmód: azonnal megnyílik, fizetés nélkül</string>
     <string name="ordered_exhausted_to_order">vagy rendeljen nyomtatott képeslapot, ahhoz nem kell teljes verzió</string>
@@ -60,7 +60,7 @@
     <string name="ordered_choose">borító kiválasztása</string>
     <string name="ordered_pick_variant">válasszon egy változatot</string>
     <string name="ordered_ready_hint">válasszon egy kész borítót</string>
-    <string name="ordered_own_collage">a saját remanence</string>
+    <string name="ordered_own_collage">az Ön remanence emléke</string>
     <string name="ordered_preview_kicker">nyomtatott képeslap %1$s részére</string>
     <string name="ordered_preview_kicker_plain">nyomtatott képeslap</string>
     <string name="ordered_preview_title">így érkezik meg</string>
@@ -102,10 +102,10 @@
     <string name="ordered_texture_failed">ez a kép túl egyszerű ahhoz, hogy a telefon felismerje. válasszon másikat</string>
     <string name="ordered_done_kicker">kész</string>
     <string name="ordered_done_title">a képeslap postán indul útnak</string>
-    <string name="ordered_done_body">a remanence zárva marad, amíg a képeslap meg nem érkezik. amint a címzett beolvassa, minden megnyílik</string>
+    <string name="ordered_done_body">a remanence emlék zárva marad, amíg a képeslap meg nem érkezik. amint a címzett beolvassa, minden megnyílik</string>
     <string name="ordered_done_spent">1 bélyeg felhasználva · %1$d maradt</string>
     <string name="ordered_done_trial_untouched">az ingyenes küldései megmaradtak: %1$d / %2$d maradt</string>
-    <string name="ordered_done_trial_separate">a nyomtatott képeslapok nem használják fel az ingyenes küldéseket</string>
+    <string name="ordered_done_trial_separate">a nyomtatott képeslap nem fogyaszt ingyenes küldést</string>
     <string name="ordered_done_lab">tesztmód: nem történt fizetés és postázás</string>
     <string name="ordered_home">kezdőlap</string>
     <string name="ordered_lab_title">képeslap-fizetési labor (béta)</string>
@@ -121,7 +121,7 @@
     <plurals name="ordered_counter_balance"><item quantity="one">%1$d bélyege van</item><item quantity="other">%1$d bélyege van</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">%1$d bélyege van, ez a képeslap ezt használja fel</item><item quantity="other">%1$d bélyege van, ez a képeslap egyet használ fel</item></plurals>
     <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d ingyenes küldés maradt</item><item quantity="other">%1$d ingyenes küldés maradt</item></plurals>
-    <string name="ordered_trial_info_cd">hogyan működnek az ingyenes küldések</string>
+    <string name="ordered_trial_info_cd">az ingyenes küldések működése</string>
     <string name="ordered_trial_info_title">ingyenes küldések</string>
     <string name="ordered_trial_info_free">az első három saját képeslap küldése ingyenes. minden képeslap egyet használ fel</string>
     <string name="ordered_trial_info_full">a teljes verzióval korlátlanul küldhet saját képeslapokat. az árat később jelentjük be</string>
@@ -149,7 +149,7 @@
     <string name="ordered_reply_undo">kivétel</string>
     <string name="ordered_reply_lab">tesztmód: a bélyeg akkor jelenik meg, ha a képeslapot ezen az eszközön nyitják meg</string>
     <string name="ordered_reply_from">küldte: %1$s</string>
-    <string name="ordered_reply_take">válaszbélyeg, elvétel</string>
+    <string name="ordered_reply_take">válaszbélyeg átvétele</string>
     <string name="ordered_reply_face">válaszhoz</string>
     <string name="ordered_reply_received">válaszbélyeg</string>
     <plurals name="ordered_printed_cards"><item quantity="one">%1$d nyomtatott képeslap</item><item quantity="other">%1$d nyomtatott képeslap</item></plurals>

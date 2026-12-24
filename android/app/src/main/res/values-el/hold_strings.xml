@@ -56,7 +56,7 @@
     <string name="hold_capture_binding">ενεργοποίηση κάμερας…</string>
     <string name="hold_capture_capturing">λήψη φωτογραφίας…</string>
     <string name="hold_capture_processing">επεξεργασία φωτογραφίας…</string>
-    <string name="hold_capture_accepted">η φωτογραφία είναι έτοιμη</string>
+    <string name="hold_capture_accepted">έγινε</string>
     <string name="hold_capture_failed_title">δεν πέτυχε</string>
     <string name="hold_capture_failed_body">κάτι πήγε στραβά με τη φωτογραφία. δοκιμάστε να τη βγάλετε ξανά</string>
     <string name="hold_capture_rejected_title">αυτή η φωτογραφία δεν κάνει ακόμα</string>

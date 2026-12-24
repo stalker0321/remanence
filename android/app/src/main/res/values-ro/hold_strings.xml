@@ -9,10 +9,10 @@
     <string name="hold_auth_title">să începem</string>
     <string name="hold_recipient_title">pentru cine este?</string>
     <string name="hold_recipient_body">căutați după numele de utilizator</string>
-    <string name="hold_recipient_handle">numele de utilizator al destinatarului</string>
+    <string name="hold_recipient_handle">numele de utilizator</string>
     <string name="hold_confirm_title">aceasta este persoana?</string>
     <string name="hold_confirm_body">doar acest cont o va putea deschide</string>
-    <string name="hold_confirm">da, aceasta este</string>
+    <string name="hold_confirm">da, aceasta e persoana</string>
     <string name="hold_change">altă persoană</string>
     <string name="hold_capture_title">cartea poștală pe care o trimiteți</string>
     <string name="hold_scan_title">arătați partea cu imaginea</string>
@@ -30,7 +30,7 @@
     <string name="hold_back">înapoi</string>
     <string name="hold_back_to_home">acasă</string>
     <string name="hold_close">închideți</string>
-    <string name="hold_collage_content_description">propriul remanence</string>
+    <string name="hold_collage_content_description">amintirea remanence</string>
     <string name="hold_retry">încercați din nou</string>
     <string name="hold_find">căutați</string>
     <string name="hold_note">câteva cuvinte, dacă doriți</string>
@@ -56,7 +56,7 @@
     <string name="hold_capture_binding">pornim camera…</string>
     <string name="hold_capture_capturing">fotografiem…</string>
     <string name="hold_capture_processing">procesăm fotografia…</string>
-    <string name="hold_capture_accepted">fotografia este gata</string>
+    <string name="hold_capture_accepted">gata</string>
     <string name="hold_capture_failed_title">nu a funcționat</string>
     <string name="hold_capture_failed_body">ceva nu a mers bine cu fotografia. încercați să o faceți din nou</string>
     <string name="hold_capture_rejected_title">această fotografie nu se potrivește încă</string>

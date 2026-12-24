@@ -30,7 +30,7 @@
     <string name="hold_back">vissza</string>
     <string name="hold_back_to_home">kezdőlap</string>
     <string name="hold_close">bezárás</string>
-    <string name="hold_collage_content_description">a saját remanence</string>
+    <string name="hold_collage_content_description">az Ön remanence emléke</string>
     <string name="hold_retry">újrapróbálás</string>
     <string name="hold_find">keresés</string>
     <string name="hold_note">néhány szó, ha szeretné</string>
@@ -66,8 +66,8 @@
     <string name="hold_capture_reason_resolution_insufficient">menjen közelebb, és tartsa a teljes képeslapot a keretben</string>
     <string name="hold_capture_reason_too_blurry">tartsa mozdulatlanul a telefont, amíg fókuszál</string>
     <string name="hold_capture_reason_too_dark">túl sötét van. keressen világosabb, egyenletes fényt</string>
-    <string name="hold_capture_reason_glare_excessive">tükröződik a fény. döntse meg a képeslapot, vagy mozduljon el a fénytől</string>
-    <string name="hold_capture_reason_features_insufficient">a fotón kevés a részlet. adjon több fényt, várja meg a fókuszt, és tartsa a teljes képeslapot a keretben</string>
+    <string name="hold_capture_reason_glare_excessive">tükröződik a fény. döntse meg a képeslapot, vagy tegye máshová a lámpát</string>
+    <string name="hold_capture_reason_features_insufficient">a fotón kevés a részlet. világítsa meg jobban, várja meg a fókuszt, és tartsa a teljes képeslapot a keretben</string>
     <string name="hold_capture_reason_already_sent">ezt a képeslapot már elküldte ennek a személynek. válasszon másikat, hogy ne keveredjenek össze</string>
     <string name="hold_scan_opening">a képeslap megnyitása…</string>
     <string name="hold_scan_index_body">a képeslap ellenőrzéséhez internet szükséges. csatlakozzon, és próbálja újra</string>
@@ -85,6 +85,6 @@
     <string name="hold_chooser_claim">a feladó által megadott név: %1$s (nincs megerősítve)</string>
     <string name="hold_chooser_rescan">inkább újbóli beolvasás</string>
     <string name="hold_chooser_unknown_date">ismeretlen dátum</string>
-    <string name="hold_language_system">rendszer szerinti</string>
+    <string name="hold_language_system">rendszer</string>
     <string name="hold_language_label">nyelv</string>
 </resources>

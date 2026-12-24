@@ -12,7 +12,7 @@
     <string name="send_access_other">másoknak: %1$d / 2 ingyenes maradt</string>
     <string name="send_access_advisory">a végső ellenőrzés a küldéskor történik</string>
     <string name="send_publication_limit">elfogytak a küldések</string>
-    <string name="send_publication_unavailable">nem sikerült ellenőrizni a küldési korlátot, ezért nem lett elküldve</string>
+    <string name="send_publication_unavailable">nem sikerült ellenőrizni a küldési korlátot, ezért nem küldtük el</string>
     <string name="send_publication_unknown">nem sikerült megerősíteni a küldést. újbóli küldés előtt nézze meg az előzményeket</string>
     <string name="send_publication_saved">a képeslap el van mentve. az újrapróbálás nem hoz létre másodikat</string>
     <string name="send_publication_pending_recovery">innen nem lehet újrapróbálni. először nézze meg az előzményeket. ha a képeslap még nincs ott, lehet, hogy még úton van</string>

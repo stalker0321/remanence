@@ -3,7 +3,7 @@
     <string name="scan_live_hint_searching">încadrați toată cartea poștală</string>
     <string name="scan_live_hint_closer">puțin mai aproape</string>
     <string name="scan_live_hint_farther">puțin mai departe</string>
-    <string name="scan_live_hint_steady">țineți nemișcat o secundă</string>
+    <string name="scan_live_hint_steady">țineți telefonul nemișcat o secundă</string>
     <string name="scan_live_hint_glare">există reflexii, înclinați ușor</string>
     <string name="scan_live_hint_ready">gata de scanat</string>
     <string name="scan_camera_allow_manual">permiteți camera</string>

@@ -21,7 +21,7 @@
     <string name="create_back_to_expression">vissza az elrendezéshez</string>
     <string name="create_note_too_long">ez egy kicsit hosszú, próbálja lerövidíteni</string>
     <string name="create_published_title">minden kész</string>
-    <string name="create_published_body">a remanence el lett küldve. most adja postára a papír képeslapot: amikor megérkezik, a címzett lefotózza, és meglátja, mit tett bele</string>
+    <string name="create_published_body">a remanence emlék elküldve. most adja postára a papír képeslapot: amikor megérkezik, a címzett lefotózza, és meglátja, mit tett bele</string>
     <string name="create_published_cancel">küldés visszavonása</string>
     <string name="create_front_for">%1$s részére</string>
     <string name="create_cancelled_title">küldés visszavonva</string>

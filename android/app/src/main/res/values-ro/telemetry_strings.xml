@@ -1,5 +1,5 @@
 <resources>
-    <string name="telemetry_title">ajutați la îmbunătățirea remanence</string>
+    <string name="telemetry_title">ajutați să îmbunătățim remanence</string>
     <string name="telemetry_optional">opțional. puteți activa sau dezactiva oricare dintre ele din setări oricând</string>
     <string name="telemetry_design">trimit informații despre variantele pe care le privesc și le aleg</string>
     <string name="telemetry_crops">trimit informații despre cum încadrez fotografiile, cu o analiză aproximativă a imaginii</string>

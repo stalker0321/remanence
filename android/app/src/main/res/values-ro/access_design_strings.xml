@@ -9,6 +9,6 @@
     <string name="access_keys_detail">sunteți în cont. confirmați cu cheia de acces pentru a deschide cărțile poștale pe acest telefon</string>
     <string name="access_setup_detail">salvați o cheie de acces ca să păstrați cărțile poștale, chiar și pe un telefon nou</string>
     <string name="access_manager_detail">alegeți orice manager de parole preferați. nu trebuie să fie cel cu care vă conectați</string>
-    <string name="access_code_option">folosiți un cod de recuperare</string>
+    <string name="access_code_option">folosiți în schimb un cod de recuperare</string>
     <string name="access_verified_detail">cheia de acces a fost verificată. puteți continua</string>
 </resources>

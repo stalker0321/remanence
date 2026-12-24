@@ -1,5 +1,5 @@
 <resources>
-    <string name="beta_privacy_policy">politica de confidențialitate</string>
+    <string name="beta_privacy_policy">confidențialitate</string>
     <string name="beta_terms">termeni de utilizare</string>
     <string name="beta_delete_account">solicitați ștergerea contului</string>
     <string name="beta_external_failed">nu am putut deschide aplicația. scrieți-ne la hello@remanence.to</string>

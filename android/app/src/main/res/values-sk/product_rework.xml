@@ -3,7 +3,7 @@
     <string name="rework_setup_step">krok %1$d z %2$d</string>
     <string name="rework_welcome_title">niečo len pre vás</string>
     <string name="rework_welcome_detail">začnite cez Google, aby ste poslali pohľadnicu alebo otvorili tú, ktorú vám poslali</string>
-    <string name="rework_existing_account">už máte účet? prihlásiť sa prístupovým kľúčom</string>
+    <string name="rework_existing_account">už máte účet? prihláste sa prístupovým kľúčom</string>
     <string name="rework_new_account">vytvoriť účet</string>
     <string name="rework_signin_title">vitajte späť</string>
     <string name="rework_signin_detail">použite svoj prístupový kľúč, aby ste sa vrátili k pohľadniciam</string>

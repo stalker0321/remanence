@@ -63,7 +63,7 @@
     <string name="pending_recipient_change">αλλαγή παραλήπτη</string>
     <string name="pending_sender_entry">δεν είναι ακόμα εδώ</string>
     <string name="pending_sender_title">αποστολή στον αριθμό τηλεφώνου</string>
-    <string name="pending_sender_body">θα υπάρχει κωδικός στην καρτ ποστάλ και θα την ανοίξει με αυτόν τον αριθμό</string>
+    <string name="pending_sender_body">ο παραλήπτης θα βρει κωδικό στην καρτ ποστάλ και θα την ανοίξει με αυτόν τον αριθμό</string>
     <string name="pending_sender_email">email</string>
     <string name="pending_sender_phone">τηλέφωνο</string>
     <string name="pending_sender_email_hint">email</string>
@@ -72,7 +72,7 @@
     <string name="pending_sender_cancel">πίσω</string>
     <string name="pending_sender_done">τέλος</string>
     <string name="pending_sender_working">αποστολή…</string>
-    <string name="pending_sender_code_note">γράψτε τον ακριβώς όπως είναι στην καρτ ποστάλ. παύει να ισχύει μόλις ανοίξει η καρτ ποστάλ</string>
+    <string name="pending_sender_code_note">γράψτε τον στην καρτ ποστάλ ακριβώς όπως είναι. παύει να ισχύει μόλις ανοίξει η καρτ ποστάλ</string>
     <string name="pending_sender_known_v1">αυτό το άτομο είναι ήδη εδώ, οπότε θα σταλεί με τον συνηθισμένο τρόπο</string>
     <string name="pending_sender_deferred">έγινε. ολοκληρώστε την καρτ ποστάλ και θα σας δώσουμε τον κωδικό για να τον γράψετε πάνω της</string>
     <string name="pending_sender_invalid">αυτός ο αριθμός δεν κάνει. ελέγξτε τον ή δοκιμάστε με τον κωδικό χώρας</string>
@@ -112,7 +112,7 @@
     <string name="pending_sender_phone_body">για κάποιον που δεν είναι ακόμα εδώ. θα ανοίξει την καρτ ποστάλ με αυτόν τον αριθμό</string>
     <string name="pending_sender_next">επόμενο</string>
     <string name="pending_sender_confirm_title">αποστολή σε αυτόν τον αριθμό;</string>
-    <string name="pending_sender_confirm_body">θα λάβουν την καρτ ποστάλ με έναν κωδικό στην πίσω πλευρά και θα την ανοίξουν με αυτόν τον αριθμό. ελέγξτε τον ακόμα μία φορά</string>
+    <string name="pending_sender_confirm_body">ο παραλήπτης θα λάβει την καρτ ποστάλ με έναν κωδικό στην πίσω πλευρά και θα την ανοίξει με αυτόν τον αριθμό. ελέγξτε τον ακόμα μία φορά</string>
     <string name="pending_sender_confirm_send">ναι, αποστολή εδώ</string>
     <string name="pending_sender_confirm_change">αλλαγή</string>
     <string name="pending_card_copy">αντιγραφή κωδικού</string>

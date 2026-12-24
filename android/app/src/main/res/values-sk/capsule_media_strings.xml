@@ -1,5 +1,5 @@
 <resources>
-    <string name="media_collage_description">váš remanence</string>
+    <string name="media_collage_description">vaša spomienka remanence</string>
     <string name="media_crop_photo">orezať fotku %1$d z %2$d</string>
     <string name="media_crop_position">výrez: %1$d%% zľava, %2$d%% zhora, šírka %3$d%%, výška %4$d%%</string>
     <string name="media_crop_left">posunúť výrez doľava</string>

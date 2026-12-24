@@ -11,12 +11,12 @@
     <string name="rework_handle_detail">με αυτό θα σας βρίσκουν οι άλλοι</string>
     <string name="rework_create_key_title">κρατήστε δικά σας όσα σας ανήκουν</string>
     <string name="rework_create_key_detail">επιλέξτε πού θα αποθηκευτεί το κλειδί πρόσβασής σας. μετά θα ελέγξουμε αν μπορεί να προστατεύσει τις καρτ ποστάλ σας</string>
-    <string name="rework_create_key">δημιουργία κλειδιού πρόσβασης</string>
+    <string name="rework_create_key">νέο κλειδί πρόσβασης</string>
     <string name="rework_verify_title">το κλειδί πρόσβασής σας αποθηκεύτηκε</string>
     <string name="rework_verify_detail">επιλέξτε το ίδιο κλειδί πρόσβασης για να ελεγχθεί και να ολοκληρωθεί</string>
     <string name="rework_verify_key">έλεγχος κλειδιού πρόσβασης</string>
     <string name="rework_verify_retry">η νέα προσπάθεια χρησιμοποιεί το ίδιο κλειδί πρόσβασης, δεν θα δημιουργήσει νέο</string>
-    <string name="rework_capability_title">αυτό το κλειδί πρόσβασης δεν μπορεί να ολοκληρώσει τη ρύθμιση</string>
+    <string name="rework_capability_title">η ρύθμιση δεν γίνεται με αυτό το κλειδί πρόσβασης</string>
     <string name="rework_creation_unknown_title">ας ελέγξουμε τι αποθηκεύτηκε</string>
     <string name="rework_creation_unknown_detail">το κλειδί πρόσβασής σας ίσως αποθηκεύτηκε, αλλά δεν λάβαμε επιβεβαίωση. ελέγξτε πριν συνεχίσετε και μην δημιουργήσετε άλλο</string>
     <string name="rework_finishing_title">ολοκλήρωση του λογαριασμού σας</string>

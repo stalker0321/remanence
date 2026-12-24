@@ -5,8 +5,8 @@
     <string name="ordered_counter_title">timbre pentru cărți poștale tipărite</string>
     <string name="ordered_counter_explain">tipărim designul și îl trimitem prin poștă</string>
     <string name="ordered_counter_separate">propria carte poștală din hârtie nu are nevoie de timbru</string>
-    <string name="ordered_pack_each_3">aprox. $4,30 pe timbru</string>
-    <string name="ordered_pack_each_5">aprox. $4 pe timbru</string>
+    <string name="ordered_pack_each_3">aprox. 4,30 $ pe timbru</string>
+    <string name="ordered_pack_each_5">aprox. 4 $ pe timbru</string>
     <string name="ordered_pack_add_cd">adăugați %1$s</string>
     <string name="ordered_counter_added">adăugat în carnet: +%1$d</string>
     <string name="ordered_counter_lab_note">mod de test: timbrele se adaugă fără plată</string>
@@ -26,7 +26,7 @@
     <string name="ordered_trial_left">trimiteri gratuite: %1$d din %2$d rămase</string>
     <string name="ordered_trial_last">aceasta este ultima trimitere gratuită</string>
     <string name="ordered_exhausted_title">ați folosit toate trimiterile gratuite</string>
-    <string name="ordered_exhausted_body">cu versiunea completă puteți atașa un remanence la orice carte poștală din hârtie, de câte ori doriți. tot ce ați pregătit rămâne aici</string>
+    <string name="ordered_exhausted_body">cu versiunea completă puteți atașa o amintire remanence la orice carte poștală din hârtie, de câte ori doriți. tot ce ați pregătit rămâne aici</string>
     <string name="ordered_unlock">deschideți versiunea completă</string>
     <string name="ordered_unlock_lab">mod de test: se deschide imediat, fără plată</string>
     <string name="ordered_exhausted_to_order">sau comandați o carte poștală tipărită, nu are nevoie de versiunea completă</string>
@@ -60,7 +60,7 @@
     <string name="ordered_choose">alegeți această copertă</string>
     <string name="ordered_pick_variant">alegeți o variantă</string>
     <string name="ordered_ready_hint">alegeți o copertă gata făcută</string>
-    <string name="ordered_own_collage">propriul remanence</string>
+    <string name="ordered_own_collage">amintirea remanence</string>
     <string name="ordered_preview_kicker">carte poștală tipărită pentru %1$s</string>
     <string name="ordered_preview_kicker_plain">carte poștală tipărită</string>
     <string name="ordered_preview_title">așa va ajunge</string>
@@ -68,7 +68,7 @@
     <string name="ordered_preview_back">verso</string>
     <string name="ordered_flip_hint">atingeți cartea poștală pentru a o întoarce</string>
     <string name="ordered_preview_inside">fotografiile, scrisoarea și melodia nu se tipăresc. ele se deschid când este scanată cartea poștală</string>
-    <string name="ordered_back_message">scanați această carte poștală în remanence pentru a vedea ce este înăuntru</string>
+    <string name="ordered_back_message">scanați această carte poștală în aplicația remanence pentru a vedea ce este înăuntru</string>
     <string name="ordered_postmark_empty">locul și data nu sunt setate</string>
     <string name="ordered_next_address">mai departe · adresă</string>
     <string name="ordered_other_cover">altă copertă</string>
@@ -102,7 +102,7 @@
     <string name="ordered_texture_failed">această imagine este prea simplă pentru a fi recunoscută de telefon. alegeți alta</string>
     <string name="ordered_done_kicker">gata</string>
     <string name="ordered_done_title">cartea poștală va pleca prin poștă</string>
-    <string name="ordered_done_body">acest remanence rămâne închis până ajunge cartea poștală. odată scanată, totul se deschide</string>
+    <string name="ordered_done_body">amintirea remanence rămâne închisă până ajunge cartea poștală. după scanarea cărții, totul se deschide</string>
     <string name="ordered_done_spent">1 timbru folosit · %1$d rămase</string>
     <string name="ordered_done_trial_untouched">trimiterile gratuite au rămas intacte: %1$d din %2$d rămase</string>
     <string name="ordered_done_trial_separate">cărțile poștale tipărite nu folosesc trimiteri gratuite</string>
@@ -112,7 +112,7 @@
     <string name="ordered_lab_status">trimiteri gratuite: %1$d din %2$d · timbre: %3$d</string>
     <string name="ordered_lab_status_full">versiune completă: deschisă · timbre: %1$d</string>
     <string name="ordered_lab_trial_reset">resetați trimiterile gratuite la 3</string>
-    <string name="ordered_lab_trial_zero">setați trimiterile gratuite la 0</string>
+    <string name="ordered_lab_trial_zero">setați gratuite la 0</string>
     <string name="ordered_lab_unlock">deschideți versiunea completă</string>
     <string name="ordered_lab_lock">închideți versiunea completă</string>
     <string name="ordered_lab_balance_zero">resetați timbrele la 0</string>
@@ -120,8 +120,8 @@
     <plurals name="ordered_postcards"><item quantity="one">%1$d timbru</item><item quantity="few">%1$d timbre</item><item quantity="other">%1$d de timbre</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">aveți %1$d timbru</item><item quantity="few">aveți %1$d timbre</item><item quantity="other">aveți %1$d de timbre</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">aveți %1$d timbru, această carte poștală îl va folosi</item><item quantity="few">aveți %1$d timbre, această carte poștală va folosi unul</item><item quantity="other">aveți %1$d de timbre, această carte poștală va folosi unul</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">a mai rămas %1$d trimitere gratuită</item><item quantity="few">au mai rămas %1$d trimiteri gratuite</item><item quantity="other">au mai rămas %1$d de trimiteri gratuite</item></plurals>
-    <string name="ordered_trial_info_cd">cum funcționează trimiterile gratuite</string>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">încă %1$d trimitere gratuită</item><item quantity="few">încă %1$d trimiteri gratuite</item><item quantity="other">încă %1$d de trimiteri gratuite</item></plurals>
+    <string name="ordered_trial_info_cd">despre trimiterile gratuite</string>
     <string name="ordered_trial_info_title">trimiteri gratuite</string>
     <string name="ordered_trial_info_free">primele trei trimiteri cu propriile cărți poștale sunt gratuite. fiecare carte poștală folosește una</string>
     <string name="ordered_trial_info_full">cu versiunea completă puteți trimite propriile cărți poștale fără limite. vom anunța prețul mai târziu</string>

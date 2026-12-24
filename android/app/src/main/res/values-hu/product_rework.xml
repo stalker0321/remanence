@@ -16,9 +16,9 @@
     <string name="rework_verify_detail">válassza ki ugyanazt az azonosítókulcsot az ellenőrzéshez és a befejezéshez</string>
     <string name="rework_verify_key">azonosítókulcs ellenőrzése</string>
     <string name="rework_verify_retry">az újrapróbálás ugyanazt az azonosítókulcsot használja, nem hoz létre újat</string>
-    <string name="rework_capability_title">ez az azonosítókulcs nem tudja befejezni a beállítást</string>
+    <string name="rework_capability_title">ezzel az azonosítókulccsal nem fejezhető be</string>
     <string name="rework_creation_unknown_title">ellenőrizzük, mi lett elmentve</string>
-    <string name="rework_creation_unknown_detail">az azonosítókulcsa lehet, hogy elmentődött, de nem kaptunk megerősítést. ellenőrizze a folytatás előtt, és ne hozzon létre másikat</string>
+    <string name="rework_creation_unknown_detail">lehet, hogy az azonosítókulcsa elmentődött, de nem kaptunk megerősítést. ellenőrizze a folytatás előtt, és ne hozzon létre másikat</string>
     <string name="rework_finishing_title">a fiók befejezése</string>
     <string name="rework_nav_home">kezdőlap</string>
     <string name="rework_nav_sent">előzmények</string>

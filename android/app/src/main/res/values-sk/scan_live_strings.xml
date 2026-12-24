@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="scan_live_hint_searching">zaberte celú pohľadnicu</string>
+    <string name="scan_live_hint_searching">celá pohľadnica v zábere</string>
     <string name="scan_live_hint_closer">trochu bližšie</string>
     <string name="scan_live_hint_farther">trochu ďalej</string>
     <string name="scan_live_hint_steady">chvíľu sa nehýbte</string>

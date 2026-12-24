@@ -12,10 +12,10 @@
     <string name="beta_block">αποκλεισμός αποστολέα</string>
     <string name="beta_blocked">ο αποστολέας αποκλείστηκε</string>
     <string name="beta_unblock">άρση αποκλεισμού για @%1$s</string>
-    <string name="beta_unblocked">ο αποκλεισμός του αποστολέα ήρθη</string>
+    <string name="beta_unblocked">άρθηκε ο αποκλεισμός</string>
     <string name="beta_report">αναφορά αποστολέα</string>
     <string name="beta_report_received">ευχαριστούμε, θα το εξετάσουμε. με την αναφορά δεν στάλθηκαν φωτογραφίες ή λόγια</string>
-    <string name="beta_reason_spam">ανεπιθύμητα μηνύματα</string>
+    <string name="beta_reason_spam">ανεπιθύμητα</string>
     <string name="beta_reason_harassment">παρενόχληση</string>
     <string name="beta_reason_content">ακατάλληλο περιεχόμενο</string>
     <string name="beta_reason_other">άλλο</string>

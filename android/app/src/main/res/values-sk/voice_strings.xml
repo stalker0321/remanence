@@ -5,7 +5,7 @@
     <string name="capsule_voice_pause">pozastaviť hlasovú správu</string>
     <!-- ADR-021: recording a voice note in the sound step. -->
     <string name="create_sound_voice">hlas</string>
-    <string name="voice_listen_own">vypočuť</string>
+    <string name="voice_listen_own">vypočuť si</string>
     <string name="voice_pause_own">pauza</string>
     <string name="voice_rerecord">nahrať znova</string>
     <string name="voice_delete">zmazať</string>

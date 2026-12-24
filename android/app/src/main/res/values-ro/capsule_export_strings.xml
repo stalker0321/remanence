@@ -1,7 +1,7 @@
 <resources>
     <string name="capsule_export_share">distribuiți</string>
     <string name="capsule_export_apps">distribuiți într-o aplicație</string>
-    <string name="capsule_export_file">salvați ca imagine</string>
+    <string name="capsule_export_file">salvați imaginea</string>
     <string name="capsule_export_warning">astfel se salvează ca imagine ceea ce vedeți pe ecran. oricine primește imaginea o poate vedea, nu mai este criptată</string>
     <string name="capsule_export_working">pregătim…</string>
     <string name="capsule_export_failed">nu am putut salva imaginea. lăsați cartea poștală deschisă și încercați din nou</string>

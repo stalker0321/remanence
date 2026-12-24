@@ -11,7 +11,7 @@
     <string name="voice_delete">διαγραφή</string>
     <string name="voice_hint">έως ένα λεπτό. παίζει απευθείας από τη λωρίδα πάνω στην καρτ ποστάλ</string>
     <string name="voice_replaces_song">μια καρτ ποστάλ χωράει έναν ήχο: το φωνητικό μήνυμα παίρνει τη θέση του τραγουδιού</string>
-    <string name="voice_denied">δεν υπάρχει πρόσβαση στο μικρόφωνο. επιτρέψτε την στις ρυθμίσεις και δοκιμάστε ξανά</string>
+    <string name="voice_denied">δεν υπάρχει πρόσβαση στο μικρόφωνο. επιτρέψτε τη στις ρυθμίσεις και δοκιμάστε ξανά</string>
     <string name="voice_failed">η ηχογράφηση δεν πέτυχε. δοκιμάστε ξανά</string>
     <string name="voice_too_large">η ηχογράφηση είναι πολύ μεγάλη. δοκιμάστε μια πιο σύντομη</string>
     <string name="voice_elapsed">%1$s / %2$s</string>

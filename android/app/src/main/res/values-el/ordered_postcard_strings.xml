@@ -5,8 +5,8 @@
     <string name="ordered_counter_title">γραμματόσημα για τυπωμένες καρτ ποστάλ</string>
     <string name="ordered_counter_explain">τυπώνουμε το σχέδιό σας και το στέλνουμε ταχυδρομικώς</string>
     <string name="ordered_counter_separate">η δική σας χάρτινη καρτ ποστάλ δεν χρειάζεται γραμματόσημο</string>
-    <string name="ordered_pack_each_3">περίπου $4,30 ανά γραμματόσημο</string>
-    <string name="ordered_pack_each_5">περίπου $4 ανά γραμματόσημο</string>
+    <string name="ordered_pack_each_3">περίπου 4,30 $ ανά γραμματόσημο</string>
+    <string name="ordered_pack_each_5">περίπου 4 $ ανά γραμματόσημο</string>
     <string name="ordered_pack_add_cd">προσθήκη: %1$s</string>
     <string name="ordered_counter_added">προστέθηκαν στο βιβλιαράκι σας: +%1$d</string>
     <string name="ordered_counter_lab_note">δοκιμαστική λειτουργία: τα γραμματόσημα προστίθενται χωρίς πληρωμή</string>
@@ -77,7 +77,7 @@
     <string name="ordered_address_name">όνομα παραλήπτη</string>
     <string name="ordered_address_street">οδός, διαμέρισμα</string>
     <string name="ordered_address_city">πόλη</string>
-    <string name="ordered_address_postal">ταχυδρομικός κώδικας</string>
+    <string name="ordered_address_postal">ταχ. κώδικας</string>
     <string name="ordered_address_country">χώρα</string>
     <string name="ordered_review_cta">έλεγχος</string>
     <string name="ordered_review_title">είναι όλα σωστά;</string>
@@ -92,7 +92,7 @@
     <string name="ordered_review_pay">προς πληρωμή</string>
     <string name="ordered_review_pay_none">τίποτα</string>
     <string name="ordered_review_pay_lab">δοκιμαστική λειτουργία, χωρίς πληρωμή</string>
-    <string name="ordered_review_topup">απόκτηση γραμματοσήμων</string>
+    <string name="ordered_review_topup">πάρτε γραμματόσημα</string>
     <string name="ordered_submit">αποστολή για εκτύπωση</string>
     <string name="ordered_rendering_title">προετοιμασία της καρτ ποστάλ</string>
     <string name="ordered_rendering_lede">λίγα δευτερόλεπτα</string>
@@ -103,7 +103,7 @@
     <string name="ordered_done_kicker">έτοιμο</string>
     <string name="ordered_done_title">η καρτ ποστάλ σας θα σταλεί ταχυδρομικώς</string>
     <string name="ordered_done_body">το remanence σας μένει κλειστό μέχρι να φτάσει η καρτ ποστάλ. μόλις τη σκανάρει ο παραλήπτης, ανοίγουν όλα</string>
-    <string name="ordered_done_spent">χρησιμοποιήθηκε 1 γραμματόσημο · απομένουν %1$d</string>
+    <string name="ordered_done_spent">ξοδεύτηκε 1 γραμματόσημο · μένουν %1$d</string>
     <string name="ordered_done_trial_untouched">οι δωρεάν αποστολές σας μένουν ανέπαφες: απομένουν %1$d από %2$d</string>
     <string name="ordered_done_trial_separate">οι τυπωμένες καρτ ποστάλ δεν καταναλώνουν δωρεάν αποστολές</string>
     <string name="ordered_done_lab">δοκιμαστική λειτουργία: δεν έγινε πληρωμή ούτε αποστολή</string>
@@ -116,7 +116,7 @@
     <string name="ordered_lab_unlock">άνοιγμα πλήρους έκδοσης</string>
     <string name="ordered_lab_lock">κλείσιμο πλήρους έκδοσης</string>
     <string name="ordered_lab_balance_zero">μηδενισμός γραμματοσήμων</string>
-    <string name="ordered_lab_promos_reset">διαγραφή χρησιμοποιημένων κωδικών προσφοράς</string>
+    <string name="ordered_lab_promos_reset">μηδενισμός κωδικών προσφοράς</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d γραμματόσημο</item><item quantity="other">%1$d γραμματόσημα</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">έχετε %1$d γραμματόσημο</item><item quantity="other">έχετε %1$d γραμματόσημα</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">έχετε %1$d γραμματόσημο, αυτή η καρτ ποστάλ θα το χρησιμοποιήσει</item><item quantity="other">έχετε %1$d γραμματόσημα, αυτή η καρτ ποστάλ θα χρησιμοποιήσει ένα</item></plurals>

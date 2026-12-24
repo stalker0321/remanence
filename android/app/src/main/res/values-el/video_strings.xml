@@ -13,7 +13,7 @@
     <string name="video_rerecord">νέα εγγραφή</string>
     <string name="video_delete">διαγραφή</string>
     <string name="video_photos_full">το βίντεο παίρνει τη θέση μιας φωτογραφίας. αφαιρέστε μια φωτογραφία για να γράψετε βίντεο</string>
-    <string name="video_denied">δεν υπάρχει πρόσβαση στην κάμερα. επιτρέψτε την στις ρυθμίσεις και δοκιμάστε ξανά</string>
+    <string name="video_denied">δεν υπάρχει πρόσβαση στην κάμερα. επιτρέψτε τη στις ρυθμίσεις και δοκιμάστε ξανά</string>
     <string name="video_failed">το βίντεο δεν γράφτηκε. δοκιμάστε ξανά</string>
     <string name="video_too_large">το βίντεο βγήκε πολύ μεγάλο. γράψτε ένα πιο σύντομο</string>
     <string name="video_too_short">το βίντεο είναι πολύ σύντομο. γράψτε τουλάχιστον ένα δευτερόλεπτο</string>

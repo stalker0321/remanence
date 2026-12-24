@@ -6,7 +6,7 @@
     <string name="history_unavailable">το ιστορικό δεν είναι διαθέσιμο ακόμα. δοκιμάστε αργότερα</string>
     <string name="history_sign_in">συνδεθείτε ξανά</string>
     <string name="history_refresh">ανανέωση</string>
-    <string name="history_more">εμφάνιση περισσότερων</string>
+    <string name="history_more">περισσότερα</string>
     <string name="history_created">δημιουργήθηκε %1$s</string>
     <string name="history_published">στάλθηκε %1$s</string>
     <string name="history_expires">λήγει %1$s</string>

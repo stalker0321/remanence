@@ -9,6 +9,6 @@
     <string name="access_keys_detail">be van jelentkezve. erősítse meg azonosítókulccsal, hogy ezen a telefonon is megnyithassa a képeslapjait</string>
     <string name="access_setup_detail">mentsen el egy azonosítókulcsot, hogy a képeslapjai egy új telefonon is megmaradjanak</string>
     <string name="access_manager_detail">válasszon bármilyen jelszókezelőt. nem kell ugyanannak lennie, amellyel bejelentkezik</string>
-    <string name="access_code_option">helyreállító kód használata inkább</string>
+    <string name="access_code_option">inkább helyreállító kód használata</string>
     <string name="access_verified_detail">az azonosítókulcs ellenőrizve. folytathatja</string>
 </resources>

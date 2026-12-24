@@ -1,5 +1,5 @@
 <resources>
     <string name="capsule_audit_preparing_scan">pregătim camera…</string>
     <string name="capsule_audit_unsupported">această versiune nu poate afișa încă această carte poștală</string>
-    <string name="capsule_audit_unsupported_detail">actualizați remanence și deschideți din nou cartea poștală. ce este înăuntru nu se va schimba</string>
+    <string name="capsule_audit_unsupported_detail">actualizați aplicația remanence și deschideți din nou cartea poștală. ce este înăuntru nu se va schimba</string>
 </resources>

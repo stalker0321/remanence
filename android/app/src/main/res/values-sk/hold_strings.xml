@@ -8,7 +8,7 @@
     <string name="hold_scan">otvoriť pohľadnicu</string>
     <string name="hold_auth_title">poďme na to</string>
     <string name="hold_recipient_title">pre koho je?</string>
-    <string name="hold_recipient_body">nájdite človeka podľa používateľského mena</string>
+    <string name="hold_recipient_body">nájdite podľa používateľského mena</string>
     <string name="hold_recipient_handle">používateľské meno príjemcu</string>
     <string name="hold_confirm_title">je to správny človek?</string>
     <string name="hold_confirm_body">otvoriť ju bude môcť len tento účet</string>
@@ -30,7 +30,7 @@
     <string name="hold_back">späť</string>
     <string name="hold_back_to_home">domov</string>
     <string name="hold_close">zavrieť</string>
-    <string name="hold_collage_content_description">váš remanence</string>
+    <string name="hold_collage_content_description">vaša spomienka remanence</string>
     <string name="hold_retry">skúsiť znova</string>
     <string name="hold_find">nájsť</string>
     <string name="hold_note">pár slov, ak chcete</string>
@@ -60,10 +60,10 @@
     <string name="hold_capture_failed_title">nepodarilo sa to</string>
     <string name="hold_capture_failed_body">s fotkou sa niečo pokazilo. skúste ju urobiť znova</string>
     <string name="hold_capture_rejected_title">táto fotka zatiaľ nevyhovuje</string>
-    <string name="hold_capture_reason_card_too_small">choďte bližšie, aby zostali viditeľné všetky štyri okraje</string>
+    <string name="hold_capture_reason_card_too_small">priblížte sa tak, aby zostali viditeľné všetky štyri okraje</string>
     <string name="hold_capture_reason_crop_uncertain">nepodarilo sa rozoznať okraje. položte pohľadnicu na jednofarebný podklad, aby bolo vidieť všetky štyri rohy</string>
     <string name="hold_capture_reason_angle_uncertain">držte telefón rovnobežne s pohľadnicou</string>
-    <string name="hold_capture_reason_resolution_insufficient">choďte bližšie a udržte celú pohľadnicu v zábere</string>
+    <string name="hold_capture_reason_resolution_insufficient">priblížte sa a udržte celú pohľadnicu v zábere</string>
     <string name="hold_capture_reason_too_blurry">držte telefón nehybne, kým fotoaparát zaostrí</string>
     <string name="hold_capture_reason_too_dark">je príliš tma. nájdite jasnejšie a rovnomernejšie svetlo</string>
     <string name="hold_capture_reason_glare_excessive">prekáža odlesk. nakloňte pohľadnicu alebo posuňte svetlo</string>

@@ -9,7 +9,7 @@
     <string name="create_audit_retry">încercați din nou trimiterea</string>
     <string name="create_audit_return_home">acasă</string>
     <string name="create_audit_revoke_inflight">anulăm…</string>
-    <string name="create_audit_revoke_success">anulat. dacă destinatarul a deschis-o deja, copia sa rămâne la el</string>
+    <string name="create_audit_revoke_success">anulată. dacă destinatarul a deschis-o deja, copia sa rămâne la el</string>
     <string name="create_audit_revoke_title">anulați această carte poștală?</string>
     <string name="create_audit_revoke_body">aceasta oprește livrarea dacă destinatarul nu a primit-o încă. o copie deja deschisă rămâne la el</string>
     <string name="create_audit_revoke_confirm">da, anulați</string>

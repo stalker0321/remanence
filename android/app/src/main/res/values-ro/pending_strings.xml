@@ -16,7 +16,7 @@
     <string name="pending_code_continue_proof">continuați</string>
     <string name="pending_gift_resume">continuați cu cartea poștală salvată</string>
     <string name="pending_code_notfound">nu există nicio carte poștală cu acest cod. verificați simbolurile și încercați din nou</string>
-    <string name="pending_code_network">nu există conexiune cu remanence. verificați internetul și încercați din nou</string>
+    <string name="pending_code_network">nu există conexiune cu serviciul remanence. verificați internetul și încercați din nou</string>
     <string name="pending_code_generic">nu a funcționat. încercați din nou</string>
     <!-- T186 receiving proof + claim flow (frozen R7/R8/R9/R10). -->
     <string name="pending_proof_working">verificăm…</string>
@@ -40,7 +40,7 @@
     <string name="pending_proof_claimed_title">cartea poștală vă aparține</string>
     <string name="pending_proof_claimed_body">acum fotografiați-o pentru a o deschide</string>
     <string name="pending_proof_claimed_partial">încă finalizăm o verificare. fotografiați cartea poștală pentru a o deschide</string>
-    <string name="pending_proof_network">nu există conexiune cu remanence. verificați internetul și încercați din nou</string>
+    <string name="pending_proof_network">nu există conexiune cu serviciul remanence. verificați internetul și încercați din nou</string>
     <string name="pending_proof_notfound">această carte poștală nu este disponibilă</string>
     <string name="pending_proof_session">conectați-vă din nou</string>
     <string name="pending_proof_expired">timpul a expirat. începeți din nou</string>
@@ -56,7 +56,7 @@
     <string name="pending_handle_setup_committed">salvat. revenim la trimitere…</string>
     <string name="pending_handle_setup_invalid">acest nume de utilizator nu funcționează. trebuie 3–30 de litere latine mici, cifre, puncte sau linii de subliniere</string>
     <string name="pending_handle_setup_conflict">acest nume de utilizator este deja folosit, încercați altul</string>
-    <string name="pending_handle_setup_network">nu există conexiune cu remanence. verificați internetul și încercați din nou</string>
+    <string name="pending_handle_setup_network">nu există conexiune cu serviciul remanence. verificați internetul și încercați din nou</string>
     <string name="pending_handle_setup_session">conectați-vă din nou</string>
     <string name="pending_handle_setup_generic">nu a funcționat. încercați din nou</string>
     <!-- T186 v2 sender (isolated EMAIL/PHONE → R1 freeze → R3/R4/R5 → handwritten code). -->
@@ -76,7 +76,7 @@
     <string name="pending_sender_known_v1">această persoană este deja aici, așa că va fi trimisă în modul obișnuit</string>
     <string name="pending_sender_deferred">înțeles. finalizați cartea poștală și vă vom da codul pe care să îl scrieți pe ea</string>
     <string name="pending_sender_invalid">acest număr nu funcționează. verificați-l sau încercați cu prefixul țării</string>
-    <string name="pending_sender_network">nu există conexiune cu remanence. verificați internetul și încercați din nou</string>
+    <string name="pending_sender_network">nu există conexiune cu serviciul remanence. verificați internetul și încercați din nou</string>
     <string name="pending_sender_session">conectați-vă din nou</string>
     <string name="pending_sender_conflict">această carte poștală a fost deja trimisă</string>
     <string name="pending_sender_blocked">trimiterea cu cod va funcționa în următoarea actualizare de test</string>

@@ -9,6 +9,6 @@
     <string name="access_keys_detail">συνδεθήκατε. επιβεβαιώστε με το κλειδί πρόσβασής σας για να ανοίγετε τις καρτ ποστάλ σας σε αυτό το τηλέφωνο</string>
     <string name="access_setup_detail">αποθηκεύστε ένα κλειδί πρόσβασης ώστε οι καρτ ποστάλ σας να μένουν μαζί σας, ακόμα και σε νέο τηλέφωνο</string>
     <string name="access_manager_detail">επιλέξτε όποιον διαχειριστή κωδικών πρόσβασης θέλετε. δεν χρειάζεται να είναι αυτός με τον οποίο συνδέεστε</string>
-    <string name="access_code_option">χρήση κωδικού επαναφοράς</string>
+    <string name="access_code_option">εναλλακτικά, με κωδικό επαναφοράς</string>
     <string name="access_verified_detail">το κλειδί πρόσβασής σας ελέγχθηκε. μπορείτε να συνεχίσετε</string>
 </resources>

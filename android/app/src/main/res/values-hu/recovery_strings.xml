@@ -4,7 +4,7 @@
     <string name="recovery_failed">nem sikerült visszaállítani a hozzáférést. ellenőrizze az internetkapcsolatot, és próbálja újra</string>
     <string name="recovery_old_android">az azonosítókulcsokhoz Android 9 vagy újabb szükséges</string>
     <string name="recovery_verified">a hozzáférés el van mentve és ellenőrizve. nem szükséges helyreállító kódot megőrizni</string>
-    <string name="recovery_verification_pending">az azonosítókulcs el van mentve, de még nincs ellenőrizve. próbálja újra ugyanannak az ellenőrzését</string>
+    <string name="recovery_verification_pending">az azonosítókulcs el van mentve, de még nincs ellenőrizve. próbálja újra ugyanazzal a kulccsal</string>
     <string name="recovery_show_code">helyreállító kód megjelenítése</string>
     <string name="recovery_another_manager">másik jelszókezelő választása</string>
     <string name="recovery_restored">hozzáférés visszaállítva</string>

@@ -271,7 +271,7 @@
 .lp .lp-phone .lp-mini-voice { aspect-ratio:4.4 }
 
 .lp .lp-collection { --width:min(54vw,228px); --gap:clamp(16px,5vw,26px); text-align:center }
-.lp .lp-collection h2 { font-size:clamp(25px,7.56vw,46px) }
+.lp .lp-collection h2 { font-size:clamp(25px,7.56vw,46px); padding-inline:var(--gutter); text-wrap:balance }
 .lp .lp-rail {
   display:flex; align-items:stretch; gap:var(--gap); width:100%; padding:34px var(--gutter) 29px;
   overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; scroll-padding-inline:var(--gutter);
@@ -423,7 +423,7 @@
   .lp .lp-sun svg { width:min(43vw,690px); top:-13%; right:-14%; opacity:.175; filter:blur(10px); transform:rotate(-4deg) }
   .lp .lp-sun svg+svg { left:-16%; bottom:-33%; opacity:.125; filter:blur(14px); transform:rotate(185deg) scale(1.13) }
 
-  .lp h2,.lp .lp-collection h2 { font-size:clamp(46px,4.6vw,66px); line-height:1; text-align:left }
+  .lp h2,.lp .lp-collection h2 { font-size:clamp(46px,4.6vw,66px); line-height:1; text-align:left; padding-inline:0 }
   .lp .lp-how { padding-block:104px 112px; border-top:0 }
   .lp ol { margin-top:52px }
   .lp li { gap:26px }

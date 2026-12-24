@@ -65,7 +65,10 @@ enum class AppLocale(val languageTag: String, val endonym: String) {
          * directory, its tag here and in `res/xml/locales_config.xml`.
          * AppLocaleTest and `tools/l10n_check.py` fail when the three differ.
          */
-        val SHIPPED_TAGS: Set<String> = setOf("en", "ru", "uk")
+        val SHIPPED_TAGS: Set<String> = setOf(
+            "en", "cs", "da", "de", "et", "es", "fr", "hr", "it", "lv", "lt", "hu", "nl",
+            "nb", "pl", "pt", "ro", "sk", "sl", "fi", "sv", "el", "bg", "ru", "uk",
+        )
 
         /** Ordered options as rendered by [LanguageSwitchRow]: SYSTEM, then the shipped languages. */
         val options: List<AppLocale> = entries.filter { it == SYSTEM || it.languageTag in SHIPPED_TAGS }

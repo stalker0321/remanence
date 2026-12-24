@@ -3,9 +3,10 @@
 For whoever translates Remanence into the 22 new languages. English is the
 source, Russian shows the intended tone. House style: [copy-style.md](copy-style.md).
 
-**Status.** The terms below are fixed for the first pass: use them exactly, so
-no two screens name one thing differently. They have not been read by native
-speakers yet. If one sounds wrong, change it here first, then everywhere.
+**Status.** All 22 languages are translated, edited in a second pass and enabled
+on Android and the web. Both passes were made by language models; native speakers
+have not read them yet. Use the terms below exactly, so no two screens name one
+thing differently. If one sounds wrong, change it here first, then everywhere.
 The passkey terms are the ones Google's own help used on 2026-12-24.
 
 ## 1. What the words mean
@@ -34,8 +35,15 @@ Three rules decide most doubts:
 3. **The keepsake is a remanence.** In the 22 languages the word stays Latin and
    uninflected. If grammar needs an ending, put a native noun in front
    ("the keepsake Remanence") or rebuild the sentence.
-   Used so far: de „Ihr Remanence-Andenken“, fr « votre souvenir remanence »,
-   es «tu recuerdo remanence», it «il tuo ricordo remanence».
+   The keepsake: de „Ihr Remanence-Andenken“, fr « votre souvenir remanence »,
+   es «tu recuerdo remanence», it «il tuo ricordo remanence», pt «a sua recordação
+   remanence», pl „twoja pamiątka remanence”, cs „vaše vzpomínka remanence“,
+   sk „vaša spomienka remanence“, hu „az Ön remanence emléke”, ro „amintirea
+   remanence”, fi ”muisto remanence”, et „mälestus remanence“.
+   The app or the service takes its own noun where the case must show: cs „aplikace /
+   služba remanence“, sk „aplikácia / služba remanence“, ro „aplicația / serviciul
+   remanence”, hr „aplikacija / usluga remanence”, et „rakendus / teenus remanence“,
+   fi ”sovellus / palvelu remanence”, hu „remanence alkalmazás / szolgáltatás”.
 
 ## 2. Terms
 
@@ -292,6 +300,7 @@ python3 tools/l10n_pack.py import de.pack.json
 python3 tools/l10n_check.py --lang de
 ```
 
+All 22 are in; this is the way to redo one or to add another.
 On the web the language appears in the pickers as soon as its two JSON files
 exist. On Android add the code to `AppLocale.SHIPPED_TAGS` and to
 `res/xml/locales_config.xml`. Then run `python3 tools/l10n_check.py --all`, the

@@ -92,17 +92,17 @@ class Checker(Base):
         self.assert_error(path, '"Мне пришла открытка"', '"Мне пришла открытка по почте"', "21 at most")
 
     def test_registries(self):
-        shutil.copytree(self.repo.values("ru"), self.repo.values("bg"))
+        shutil.rmtree(self.repo.values("bg"))
         code, out = self.run_check("--all")
         self.assertEqual(1, code)
         self.assertIn("AppLocale.SHIPPED_TAGS: differs", out)
         self.assertIn("locales_config.xml: differs", out)
 
     def test_a_language_without_files_fails_when_asked_for(self):
-        missing = next((lang for lang in check.PLURALS if not self.repo.values(lang).is_dir()), None)
-        if missing is None:
-            self.skipTest("every language is translated")
-        self.assertEqual(1, self.run_check("--lang", missing)[0])
+        shutil.rmtree(self.repo.values("bg"))
+        (self.repo.web / "bg.json").unlink()
+        (self.repo.landing / "bg.json").unlink()
+        self.assertEqual(1, self.run_check("--lang", "bg")[0])
 
 
 class Packs(Base):

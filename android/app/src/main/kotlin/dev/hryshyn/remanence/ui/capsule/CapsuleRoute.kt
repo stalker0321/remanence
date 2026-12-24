@@ -1,6 +1,9 @@
 package dev.hryshyn.remanence.ui.capsule
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,12 +23,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.hryshyn.remanence.ui.motion.AstraMotionSpec
+import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
 import com.google.crypto.tink.KeysetHandle
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
@@ -122,6 +128,8 @@ internal fun CapsuleRoute(
      * display never waits for it.
      */
     onSupportedReady: (capsuleId: String) -> Unit = {},
+    /** Whether a reply stamp waits behind this postcard; its edge then looks out from under the card. */
+    hasReplyStamp: (capsuleId: String) -> Boolean = { false },
     modifier: Modifier = Modifier,
 ) {
     var state by remember(grantId) {
@@ -322,6 +330,24 @@ internal fun CapsuleRoute(
         if (settled) openingGate?.open(backComing = collage)
     }
 
+    // A card with a stamp behind it slides off its stamp before the route closes.
+    val leaving = remember(grantId) { Animatable(0f) }
+    var closing by remember(grantId) { mutableStateOf(false) }
+    val replyStamp = remember(supportedReadyId) {
+        supportedReadyId?.takeIf(hasReplyStamp)?.let { id -> ReplyStampBehind(id) { leaving.value } }
+    }
+    val slides = rememberAstraMotion() == AstraMotionSpec.Resolved.FULL
+    val closeNow by rememberUpdatedState(onClose)
+    LaunchedEffect(closing) {
+        if (!closing) return@LaunchedEffect
+        // The photo pager has no sheet to slide.
+        val sheet = (state as? CapsuleRouteState.Ready)?.presentation !is CapsulePresentation.Photos
+        if (slides && sheet) leaving.animateTo(1f, tween(340, easing = CubicBezierEasing(.4f, 0f, .7f, .2f)))
+        closeNow()
+    }
+    val close: () -> Unit = if (replyStamp != null) ({ closing = true }) else onClose
+    // Always registered, so the turned back of a collage still answers Back first.
+    BackHandler(enabled = replyStamp != null, onBack = close)
     when (val current = state) {
         CapsuleRouteState.Loading -> RouteBusy(onClose = onClose)
 
@@ -333,18 +359,19 @@ internal fun CapsuleRoute(
 
         is CapsuleRouteState.Ready -> when (val presentation = current.presentation) {
             is CapsulePresentation.Photos ->
-                CapsuleScreen(state = presentation.state, onClose = onClose, modifier = modifier,
+                CapsuleScreen(state = presentation.state, onClose = close, modifier = modifier,
                     validateExport = validateLiveGrant)
             is CapsulePresentation.Ber1 ->
-                Ber1PresentationHost(state = presentation.state, onClose = onClose, modifier = modifier,
-                    validateExport = validateLiveGrant)
+                Ber1PresentationHost(state = presentation.state, onClose = close, modifier = modifier,
+                    validateExport = validateLiveGrant, replyStamp = replyStamp)
             is CapsulePresentation.Collage ->
                 CollagePresentationHost(
                     state = presentation.state,
                     contentDescription = stringResource(R.string.hold_collage_content_description),
-                    onClose = onClose,
+                    onClose = close,
                     modifier = modifier,
                     validateExport = validateLiveGrant,
+                    replyStamp = replyStamp,
                 )
             is CapsulePresentation.Unsupported ->
                 Ber1UnsupportedPresentation(

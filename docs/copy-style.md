@@ -42,7 +42,9 @@ warm, plain and short.
 | public name | username | ник | нік |
 | the person it goes to | recipient | получатель | одержувач |
 | sending your own card, as a count | free sends | бесплатные отправки | безкоштовні відправлення |
-| a prepaid printed card, as a count | postcard credits | отправления | відправлення |
+| the prepaid currency: 1 = one printed postcard, mailed | stamp | марка | марка |
+| a stamp slipped behind a sent card, for the answer | reply stamp | марка на ответ | марка на відповідь |
+| the city stamp drawn on a card's back | city stamp | марка города | марка міста |
 | a card we print and mail | ordered postcard | печатная открытка | друкована листівка |
 | passkey | passkey | ключ доступа | ключ доступу |
 | make one | make a postcard | собрать открытку | зібрати листівку |
@@ -52,8 +54,21 @@ warm, plain and short.
 Use the platform's own word for "passkey" in each language (what Google and
 Apple show in system dialogs).
 
-Never call postcard credits free: they may have been paid for. "Free" belongs
-only to the trial for sending your own cards.
+**Stamp** alone is always the currency. One stamp pays for one printed postcard,
+mailing included, and nothing else: "1 марка = 1 печатная открытка с доставкой
+почтой". The Remanence logo is on it, and it is counted with a number, never by
+repeating the picture. They are kept in the **stamp booklet** (книжка марок /
+книжка марок).
+
+The **city stamp** is a drawing on the back of a card. It costs nothing, is not
+counted, and always keeps its second word (марка города / марка міста), so the
+two are never mixed up. "Credits" and "отправления" are not used for either.
+
+Your own paper card needs no stamp: say so wherever the two choices meet ("для
+своей бумажной открытки марка не нужна"). Its trial is counted in free sends.
+
+Never call stamps free: they may have been paid for. "Free" belongs only to the
+trial for sending your own cards.
 
 ## Adding a language
 

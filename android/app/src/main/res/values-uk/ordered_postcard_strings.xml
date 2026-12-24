@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
-    <string name="ordered_counter_pill_cd">друковані листівки, відправлень на рахунку: %1$d</string>
-    <string name="ordered_counter_title">друковані листівки з доставкою</string>
-    <string name="ordered_counter_explain">немає під рукою паперової листівки? оберіть обкладинку, а ми надрукуємо її й надішлемо поштою. одне відправлення — це одна листівка разом із друком і доставкою</string>
-    <string name="ordered_counter_separate">надсилання своїх листівок їх не витрачає</string>
-    <string name="ordered_pack_each_3">по ~$4.30 за кожне</string>
-    <string name="ordered_pack_each_5">по ~$4 за кожне</string>
-    <string name="ordered_pack_add_cd">додати %1$s</string>
-    <string name="ordered_counter_added">додано на рахунок: +%1$d</string>
-    <string name="ordered_counter_lab_note">тестовий режим: відправлення додаються без оплати</string>
+    <string name="ordered_counter_pill_cd">марок на рахунку: %1$d, відкрити книжку марок</string>
+    <string name="ordered_counter_title">марки на друковані листівки</string>
+    <string name="ordered_counter_explain">надрукуємо ваш дизайн і надішлемо поштою</string>
+    <string name="ordered_counter_separate">для своєї паперової листівки марка не потрібна</string>
+    <string name="ordered_pack_each_3">по ~$4.30 за марку</string>
+    <string name="ordered_pack_each_5">по ~$4 за марку</string>
+    <string name="ordered_pack_add_cd">додати: %1$s</string>
+    <string name="ordered_counter_added">додано до книжки: +%1$d</string>
+    <string name="ordered_counter_lab_note">тестовий режим: марки додаються без оплати</string>
     <string name="ordered_promo_label">промокод</string>
     <string name="ordered_promo_hint">промокод або код друга</string>
     <string name="ordered_promo_apply">застосувати</string>
-    <string name="ordered_promo_ok">код прийнято: +1 відправлення</string>
+    <string name="ordered_promo_ok">код прийнято: +1 марка</string>
     <string name="ordered_promo_used">цей код ви вже застосовували</string>
     <string name="ordered_promo_unknown">такого коду немає. перевірте літери</string>
     <string name="ordered_promo_empty">введіть код</string>
@@ -22,7 +22,7 @@
     <string name="ordered_mode_switch_cd">як надіслати</string>
     <string name="ordered_mode_own">своя листівка</string>
     <string name="ordered_mode_order">замовити доставку</string>
-    <string name="ordered_mode_balance">на рахунку: %1$d</string>
+    <string name="ordered_mode_balance">марок: %1$d</string>
     <string name="ordered_trial_left">безкоштовні відправлення: залишилося %1$d з %2$d</string>
     <string name="ordered_trial_last">це останнє безкоштовне відправлення</string>
     <string name="ordered_exhausted_title">безкоштовні відправлення закінчилися</string>
@@ -86,13 +86,13 @@
     <string name="ordered_review_transit">у дорозі</string>
     <string name="ordered_review_transit_value">5–9 днів</string>
     <string name="ordered_review_card">листівка</string>
-    <string name="ordered_review_from_balance">1 відправлення</string>
-    <string name="ordered_review_spend">спишемо з рахунку</string>
+    <string name="ordered_review_from_balance">1 марка</string>
+    <string name="ordered_review_spend">візьмемо з книжки</string>
     <string name="ordered_review_spend_value">1 · залишиться %1$d</string>
     <string name="ordered_review_pay">до сплати</string>
     <string name="ordered_review_pay_none">нічого</string>
     <string name="ordered_review_pay_lab">тестовий режим, платити не треба</string>
-    <string name="ordered_review_topup">поповнити рахунок</string>
+    <string name="ordered_review_topup">взяти марки</string>
     <string name="ordered_submit">надіслати в друк</string>
     <string name="ordered_rendering_title">готуємо листівку</string>
     <string name="ordered_rendering_lede">кілька секунд</string>
@@ -103,30 +103,30 @@
     <string name="ordered_done_kicker">готово</string>
     <string name="ordered_done_title">листівка поїде поштою</string>
     <string name="ordered_done_body">реманенс відкриється, коли листівка прийде й одержувач її відсканує</string>
-    <string name="ordered_done_spent">використано 1 відправлення · залишилося %1$d</string>
+    <string name="ordered_done_spent">використано 1 марку · залишилося %1$d</string>
     <string name="ordered_done_trial_untouched">безкоштовні відправлення на місці: залишилося %1$d з %2$d</string>
     <string name="ordered_done_trial_separate">друковані листівки не витрачають безкоштовні відправлення</string>
     <string name="ordered_done_lab">тестовий режим: нічого не оплачено й не надіслано</string>
     <string name="ordered_home">на головну</string>
     <string name="ordered_lab_title">лабораторія оплати (бета)</string>
-    <string name="ordered_lab_status">свої безкоштовно: %1$d з %2$d · на рахунку: %3$d</string>
-    <string name="ordered_lab_status_full">повну версію відкрито · на рахунку: %1$d</string>
+    <string name="ordered_lab_status">свої безкоштовно: %1$d з %2$d · марок: %3$d</string>
+    <string name="ordered_lab_status_full">повну версію відкрито · марок: %1$d</string>
     <string name="ordered_lab_trial_reset">повернути 3 безкоштовні відправлення</string>
     <string name="ordered_lab_trial_zero">обнулити безкоштовні відправлення</string>
     <string name="ordered_lab_unlock">відкрити повну версію</string>
     <string name="ordered_lab_lock">закрити повну версію</string>
-    <string name="ordered_lab_balance_zero">обнулити рахунок друкованих листівок</string>
+    <string name="ordered_lab_balance_zero">обнулити марки</string>
     <string name="ordered_lab_promos_reset">забути застосовані промокоди</string>
-    <plurals name="ordered_postcards"><item quantity="one">%1$d відправлення</item><item quantity="few">%1$d відправлення</item><item quantity="many">%1$d відправлень</item><item quantity="other">%1$d відправлення</item></plurals>
-    <plurals name="ordered_counter_balance"><item quantity="one">на рахунку: %1$d відправлення</item><item quantity="few">на рахунку: %1$d відправлення</item><item quantity="many">на рахунку: %1$d відправлень</item><item quantity="other">на рахунку: %1$d відправлення</item></plurals>
-    <plurals name="ordered_order_status_balance"><item quantity="one">на рахунку %1$d відправлення, на цю листівку піде одне</item><item quantity="few">на рахунку %1$d відправлення, на цю листівку піде одне</item><item quantity="many">на рахунку %1$d відправлень, на цю листівку піде одне</item><item quantity="other">на рахунку %1$d відправлення, на цю листівку піде одне</item></plurals>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d марка</item><item quantity="few">%1$d марки</item><item quantity="many">%1$d марок</item><item quantity="other">%1$d марки</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">у вас %1$d марка</item><item quantity="few">у вас %1$d марки</item><item quantity="many">у вас %1$d марок</item><item quantity="other">у вас %1$d марки</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">у вас %1$d марка, на цю листівку піде одна</item><item quantity="few">у вас %1$d марки, на цю листівку піде одна</item><item quantity="many">у вас %1$d марок, на цю листівку піде одна</item><item quantity="other">у вас %1$d марки, на цю листівку піде одна</item></plurals>
     <plurals name="ordered_sent_trial_left"><item quantity="one">залишилося %1$d безкоштовне відправлення</item><item quantity="few">залишилося %1$d безкоштовні відправлення</item><item quantity="many">залишилося %1$d безкоштовних відправлень</item><item quantity="other">залишилося %1$d безкоштовні відправлення</item></plurals>
     <string name="ordered_trial_info_cd">як працюють безкоштовні відправлення</string>
     <string name="ordered_trial_info_title">безкоштовні відправлення</string>
     <string name="ordered_trial_info_free">перші три відправлення своїх листівок безкоштовні. одна листівка — одне відправлення</string>
     <string name="ordered_trial_info_full">з повною версією свої листівки можна надсилати без обмежень. ціну оголосимо пізніше</string>
     <string name="ordered_trial_info_beta">поки триває бета, повна версія відкривається без оплати</string>
-    <string name="ordered_trial_info_ordered">друковані листівки з доставкою рахуються окремо. вони оплачуються самі по собі й не витрачають безкоштовні відправлення</string>
+    <string name="ordered_trial_info_ordered">для друкованих листівок потрібні марки: 1 марка — це 1 листівка з доставкою поштою. безкоштовні відправлення вони не витрачають</string>
     <string-array name="ordered_prompt_ideas">
         <item>тиха гавань на світанку й білі човни</item>
         <item>вікно кухні, чай і перший сніг</item>
@@ -134,4 +134,23 @@
         <item>лимонне дерево біля старих синіх дверей</item>
         <item>два велосипеди біля моря на заході сонця</item>
     </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 марка = 1 друкована листівка з доставкою поштою</string>
+    <string name="ordered_booklet_title">книжка марок</string>
+    <string name="ordered_booklet_empty">поки порожньо</string>
+    <string name="ordered_booklet_more">і ще %1$d</string>
+    <string name="ordered_stamp_word">листівка</string>
+    <string name="ordered_reply_title">покласти марку на відповідь</string>
+    <string name="ordered_reply_hint">%1$s зможе відповісти вам листівкою</string>
+    <string name="ordered_reply_hint_plain">вона з’явиться, коли листівку відкриють</string>
+    <string name="ordered_reply_empty">книжка порожня, спочатку візьміть марку</string>
+    <string name="ordered_reply_attached">марка лежить за листівкою</string>
+    <string name="ordered_reply_left">залишилося марок: %1$d</string>
+    <string name="ordered_reply_undo">дістати</string>
+    <string name="ordered_reply_lab">тестовий режим: марка з’явиться, якщо відкрити листівку на цьому пристрої</string>
+    <string name="ordered_reply_from">від %1$s</string>
+    <string name="ordered_reply_take">марка на відповідь, забрати</string>
+    <string name="ordered_reply_face">на відповідь</string>
+    <string name="ordered_reply_received">марка на відповідь</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d друкована листівка</item><item quantity="few">%1$d друковані листівки</item><item quantity="many">%1$d друкованих листівок</item><item quantity="other">%1$d друковані листівки</item></plurals>
 </resources>

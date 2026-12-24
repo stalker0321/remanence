@@ -36,6 +36,7 @@ export interface HeldArtwork {
 export type ArtworkSource = (ref: ArtworkRef, signal?: AbortSignal) => Promise<HeldArtwork | null>
 
 export interface OpenedPostcard {
+  capsuleId?: string
   scene: Scene
   photos: Map<string, Uint8Array>
   artwork: Uint8Array | null
@@ -200,6 +201,7 @@ export async function openGrantedPostcard(
     const kept = new Map<string, Uint8Array>()
     for (const [id, bytes] of photoPlain) kept.set(id, bytes.slice())
     return {
+      capsuleId: capsule.capsuleId,
       scene: prepared.scene,
       photos: kept,
       artwork: cover && held ? held.bytes.slice() : null,

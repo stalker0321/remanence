@@ -131,6 +131,7 @@ internal fun Ber1PresentationHost(
     validateExport: () -> Unit = {},
     openTrackUrl: ((String) -> Boolean)? = null,
     exportFactory: @Composable (() -> Unit) -> CapsuleImageExport = { rememberCapsuleImageExport(it) },
+    replyStamp: ReplyStampBehind? = null,
 ) {
     if (!state.isOpen) return
     var exportReady by remember(state) { mutableStateOf(false) }
@@ -139,7 +140,7 @@ internal fun Ber1PresentationHost(
     val export = exportFactory { check(state.isOpen && exportReady); validateExport() }
     val musicAction = rememberTrackServiceAction(state.track, openTrackUrl)
     CapsuleSheetFrame(export, enabled = state.isOpen && exportReady, ratio = 360f / 640f,
-        onClose = { state.close(); onClose() }, modifier = modifier, closeTag = "capsule_ber1_close",
+        onClose = { state.close(); onClose() }, modifier = modifier, closeTag = "capsule_ber1_close", replyStamp = replyStamp,
         actions = { if (exportReady) CapsuleListenAction(state.track, musicAction) }) { sheetModifier ->
         BoxWithConstraints(sheetModifier) {
             val captionScale = maxWidth.value / 360f

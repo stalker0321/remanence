@@ -13,6 +13,8 @@ export interface UrlPort {
 }
 
 export interface HeldSheet {
+  /** Which postcard this is, for a reply stamp that waits behind it. */
+  capsuleId?: string | null
   scene: Scene
   photos: ReadonlyMap<string, string>
   artwork: string | null
@@ -95,7 +97,7 @@ export class PresentationMemory {
         film = this.urls.create(copy, 'video/mp4')
         this.#urls.push(film)
       }
-      const held = { scene: opened.scene, photos, artwork, letter: opened.letter, backStamp: opened.backStamp ?? null, selfAddressed: opened.selfAddressed ?? false, voice: opened.voice, sound, video: opened.video, film }
+      const held = { capsuleId: opened.capsuleId ?? null, scene: opened.scene, photos, artwork, letter: opened.letter, backStamp: opened.backStamp ?? null, selfAddressed: opened.selfAddressed ?? false, voice: opened.voice, sound, video: opened.video, film }
       this.#sheet = held
       this.#emit()
       return held

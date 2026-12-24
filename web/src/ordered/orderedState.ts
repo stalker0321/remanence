@@ -51,6 +51,8 @@ export interface OrderedSnapshot {
   /** 0 = not started, 1..3 = print-prep steps done. */
   readonly renderStep: number
   readonly receipt: Extract<PrintOrderResult, { kind: 'placed' }> | null
+  /** The placed order; a reply stamp is kept under it. */
+  readonly orderId: string | null
   readonly orderFailed: boolean
   readonly ownCollage: CoverVariant | null
 }
@@ -58,7 +60,7 @@ export interface OrderedSnapshot {
 const initial: OrderedSnapshot = {
   attachMode: 'own', active: false, stage: 'preview', sheetOpen: false, readyTab: false, stylesOpen: false, prompt: '', style: 'watercolor',
   round: 0, variants: [], generating: false, picked: null, chosen: null, showBack: false, address: EMPTY_ADDRESS,
-  renderStep: 0, receipt: null, orderFailed: false, ownCollage: null,
+  renderStep: 0, receipt: null, orderId: null, orderFailed: false, ownCollage: null,
 }
 
 /** What the step shows as a whole; a change of it is a change of screen. */
@@ -176,12 +178,13 @@ export class OrderedPostcardState {
     this.set({ renderStep: 2 })
     await wait(stepDelayMs)
     const a = this.state.address
+    const orderId = crypto.randomUUID()
     const placed = billing === null ? null : await billing.placePrintOrder({
-      orderId: crypto.randomUUID(), coverId: v.id, recipientName: a.name, street: a.street, city: a.city, postalCode: a.postalCode, country: a.country,
+      orderId, coverId: v.id, recipientName: a.name, street: a.street, city: a.city, postalCode: a.postalCode, country: a.country,
     })
     if (run !== this.submitting) return
     if (placed?.kind === 'failed') { this.set({ orderFailed: true, stage: 'review' }); return }
-    this.set({ receipt: placed, renderStep: 3 })
+    this.set({ receipt: placed, orderId, renderStep: 3 })
     await wait(stepDelayMs)
     if (run !== this.submitting) return
     this.set({ stage: 'done' })

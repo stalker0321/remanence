@@ -155,6 +155,9 @@ class OrderedPostcardState(
     /** 0 = not started, 1..3 = rendering steps done. */
     var renderStep by mutableIntStateOf(0)
     var receipt by mutableStateOf<PrintOrderResult.Placed?>(null)
+    /** The placed order; a reply stamp is kept under it. */
+    var orderId by mutableStateOf<String?>(null)
+        private set
     var orderFailed by mutableStateOf(false)
 
     /** The real render of the sender's chosen collage, once [offerOwnCollage] delivered it. */
@@ -235,9 +238,11 @@ class OrderedPostcardState(
         if (!r.textureOk) { textureFailed = true; stage = OrderedStage.PREVIEW; return }
         renderStep = 2; delay(stepDelayMs)
         val a = address
-        val placed = billing?.placePrintOrder(PrintOrderRequest(UUID.randomUUID().toString(), v.id, a.name, a.street, a.city, a.postalCode, a.country))
+        val id = UUID.randomUUID().toString()
+        val placed = billing?.placePrintOrder(PrintOrderRequest(id, v.id, a.name, a.street, a.city, a.postalCode, a.country))
         if (placed is PrintOrderResult.Failed) { orderFailed = true; stage = OrderedStage.REVIEW; return }
         receipt = placed as? PrintOrderResult.Placed
+        orderId = id
         result = r; renderStep = 3; delay(stepDelayMs)
         stage = OrderedStage.DONE
     }
@@ -252,6 +257,8 @@ fun OrderedPostcardFlow(
     recipientLabel: String?,
     onHome: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The signed-in sender's "@name", written on a reply stamp. */
+    senderLabel: String? = null,
 ) {
     val scope = rememberCoroutineScope()
     var counterOpen by rememberSaveable { mutableStateOf(false) }
@@ -276,7 +283,7 @@ fun OrderedPostcardFlow(
                 state.launchSubmit(billing, StepDelayMs, scope)
             }
             OrderedStage.RENDERING -> RenderingStep(state)
-            OrderedStage.DONE -> DoneStep(state, billing, onHome)
+            OrderedStage.DONE -> DoneStep(state, billing, senderLabel, recipientLabel, onHome)
         }
         }
         }
@@ -699,7 +706,7 @@ private fun RenderingStep(state: OrderedPostcardState) {
 }
 
 @Composable
-private fun ColumnScope.DoneStep(state: OrderedPostcardState, billing: PostcardBilling?, onHome: () -> Unit) {
+private fun ColumnScope.DoneStep(state: OrderedPostcardState, billing: PostcardBilling?, senderLabel: String?, recipientLabel: String?, onHome: () -> Unit) {
     val ent = billing?.state?.collectAsStateWithLifecycle()?.value
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("ordered_done"),
         horizontalAlignment = Alignment.CenterHorizontally) {
@@ -723,6 +730,11 @@ private fun ColumnScope.DoneStep(state: OrderedPostcardState, billing: PostcardB
         lines.forEach { (text, tag) ->
             Text(text, style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(vertical = 2.dp).testTag(tag))
+        }
+        val orderId = state.orderId
+        if (billing != null && orderId != null) {
+            Spacer(Modifier.height(18.dp))
+            ReplyStampCard(billing, orderId, from = senderLabel, recipient = recipientLabel)
         }
     }
     HoldButton(onHome, Modifier.fillMaxWidth().padding(top = 10.dp).testTag("ordered_home")) { Text(stringResource(R.string.ordered_home)) }

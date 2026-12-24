@@ -9,6 +9,8 @@ import {
   type PrintedPack,
   type PromoResult,
   type PurchaseResult,
+  type ReceivedReplyStamp,
+  type ReplyStamp,
 } from './postcardBilling'
 
 /** The slice of `Storage` the lab needs; every call may throw (private mode, quota, disabled storage). */
@@ -29,10 +31,29 @@ interface Stored {
   balance: number
   usedCodes: string[]
   countedSends: string[]
+  replyStamps: StoredReplyStamp[]
 }
+
+interface StoredReplyStamp extends ReplyStamp { readonly id: string }
 
 const clampInt = (value: unknown, min: number, max: number, fallback: number): number =>
   typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.trunc(value))) : fallback
+
+/** Every waiting stamp is kept (it was paid for); only old received ones are forgotten. */
+function trimReplyStamps(all: StoredReplyStamp[]): StoredReplyStamp[] {
+  let spare = all.filter((s) => s.state === 'received').length - MAX_REMEMBERED_SENDS
+  return spare <= 0 ? all : all.filter((s) => s.state === 'waiting' || spare-- <= 0)
+}
+
+function replyStamps(value: unknown): StoredReplyStamp[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((entry: unknown): StoredReplyStamp[] => {
+    if (typeof entry !== 'object' || entry === null) return []
+    const { id, from, state } = entry as Record<string, unknown>
+    if (typeof id !== 'string' || (state !== 'waiting' && state !== 'received')) return []
+    return [{ id, from: typeof from === 'string' ? from : null, state }]
+  })
+}
 
 const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []
 
@@ -90,6 +111,42 @@ export class LocalLabPostcardBilling implements PostcardBilling, PostcardBilling
     return { kind: 'placed', paidFromBalance: fromBalance, entitlements }
   }
 
+  attachReplyStamp(sendId: string, from: string | null): 'attached' | 'no-stamps' {
+    this.reload()
+    const id = sendId.toLowerCase()
+    if (this.data.replyStamps.some((s) => s.id === id)) return 'attached'
+    if (this.data.balance < 1) return 'no-stamps'
+    this.write({ balance: this.data.balance - 1, replyStamps: [...this.data.replyStamps, { id, from, state: 'waiting' }] })
+    return 'attached'
+  }
+
+  detachReplyStamp(sendId: string): boolean {
+    this.reload()
+    const id = sendId.toLowerCase()
+    if (!this.data.replyStamps.some((s) => s.id === id && s.state === 'waiting')) return false
+    this.write({ balance: this.data.balance + 1, replyStamps: this.data.replyStamps.filter((s) => s.id !== id) })
+    return true
+  }
+
+  replyStamp(sendId: string): ReplyStamp | null {
+    const found = this.data.replyStamps.find((s) => s.id === sendId.toLowerCase())
+    return found ? { from: found.from, state: found.state } : null
+  }
+
+  receiveReplyStamp(sendId: string): ReceivedReplyStamp | null {
+    this.reload()
+    const id = sendId.toLowerCase()
+    const found = this.data.replyStamps.find((s) => s.id === id && s.state === 'waiting')
+    if (!found) return null
+    const balanceBefore = this.data.balance
+    // The credit and the "received" mark are one write: neither can happen without the other.
+    this.write({
+      balance: balanceBefore + 1,
+      replyStamps: trimReplyStamps(this.data.replyStamps.map((s) => s.id === id ? { ...s, state: 'received' } : s)),
+    })
+    return { from: found.from, balanceBefore }
+  }
+
   setOwnCardTrial(remaining: number): void {
     this.write({ trial: clampInt(remaining, 0, OWN_CARD_TRIAL_SENDS, OWN_CARD_TRIAL_SENDS) })
   }
@@ -110,12 +167,23 @@ export class LocalLabPostcardBilling implements PostcardBilling, PostcardBilling
     return { ownCardTrialRemaining: this.data.trial, fullVersion: this.data.full, printedBalance: this.data.balance }
   }
 
-  private read(): Stored {
-    const fresh: Stored = {
-      trial: DEFAULT_ENTITLEMENTS.ownCardTrialRemaining, full: false, balance: 0, usedCodes: [], countedSends: [],
-    }
+  /** Another tab may have moved a stamp since; unreadable storage keeps what this page knows. */
+  private reload(): void {
     let raw: string | null = null
-    try { raw = this.storage?.getItem(LAB_STORAGE_KEY) ?? null } catch { return fresh }
+    try { raw = this.storage?.getItem(LAB_STORAGE_KEY) ?? null } catch { return }
+    if (raw !== null) this.data = this.parse(raw)
+  }
+
+  private read(): Stored {
+    let raw: string | null = null
+    try { raw = this.storage?.getItem(LAB_STORAGE_KEY) ?? null } catch { /* starts fresh */ }
+    return this.parse(raw)
+  }
+
+  private parse(raw: string | null): Stored {
+    const fresh: Stored = {
+      trial: DEFAULT_ENTITLEMENTS.ownCardTrialRemaining, full: false, balance: 0, usedCodes: [], countedSends: [], replyStamps: [],
+    }
     if (raw === null) return fresh
     try {
       const parsed = JSON.parse(raw) as Partial<Record<keyof Stored, unknown>> | null
@@ -126,6 +194,7 @@ export class LocalLabPostcardBilling implements PostcardBilling, PostcardBilling
         balance: clampInt(parsed.balance, 0, Number.MAX_SAFE_INTEGER, 0),
         usedCodes: strings(parsed.usedCodes),
         countedSends: strings(parsed.countedSends).slice(-MAX_REMEMBERED_SENDS),
+        replyStamps: replyStamps(parsed.replyStamps),
       }
     } catch {
       return fresh

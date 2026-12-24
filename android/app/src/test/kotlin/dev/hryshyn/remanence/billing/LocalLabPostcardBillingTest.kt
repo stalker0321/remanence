@@ -120,5 +120,33 @@ class LocalLabPostcardBillingTest {
         assertTrue(PostcardBillingProvider.forBuild(context) is LocalLabPostcardBilling) // unit tests run debug
     }
 
+    @Test fun aReplyStampLeavesTheBookletOnceAndComesBackOnce() {
+        assertFalse(billing.attachReplyStamp("Capsule-1", "@anya"))
+        assertNull(billing.replyStamp("Capsule-1"))
+        billing.setPrintedBalance(2)
+        assertTrue(billing.attachReplyStamp("Capsule-1", "@anya"))
+        billing.attachReplyStamp("capsule-1", "@other") // the same postcard, however its id is written
+        assertEquals(1, billing.state.value.printedBalance)
+        assertEquals(ReplyStamp("@anya", received = false), billing.replyStamp("CAPSULE-1"))
+        billing.detachReplyStamp("capsule-1"); billing.detachReplyStamp("capsule-1")
+        assertEquals(2, billing.state.value.printedBalance)
+        assertNull(billing.receiveReplyStamp("capsule-1"))
+    }
+
+    @Test fun aReceivedReplyStampIsCreditedOnceAcrossRestartsAndCannotBeTakenOutAgain() {
+        billing.setPrintedBalance(3)
+        billing.attachReplyStamp("capsule-1", null)
+        val again = LocalLabPostcardBilling.create(context)
+        assertEquals(ReceivedReplyStamp(null, balanceBefore = 2), again.receiveReplyStamp("capsule-1"))
+        assertEquals(3, again.state.value.printedBalance)
+        assertNull(again.receiveReplyStamp("capsule-1"))
+        val third = LocalLabPostcardBilling.create(context)
+        assertNull(third.receiveReplyStamp("CAPSULE-1"))
+        third.detachReplyStamp("capsule-1")
+        third.attachReplyStamp("capsule-1", null)
+        assertEquals(3, third.state.value.printedBalance)
+        assertEquals(true, third.replyStamp("capsule-1")?.received)
+    }
+
     private fun order() = PrintOrderRequest("o1", "ready-1", "A", "B 1", "Kyiv", "01001", "UA")
 }

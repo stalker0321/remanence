@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
-    <string name="ordered_counter_pill_cd">printed postcard credits: %1$d</string>
-    <string name="ordered_counter_title">printed postcards, mailed</string>
-    <string name="ordered_counter_explain">no paper postcard at hand? pick a cover and we’ll print it and mail it for you. one credit is one postcard, printing and delivery included</string>
-    <string name="ordered_counter_separate">sending your own postcards doesn’t use these credits</string>
-    <string name="ordered_pack_each_3">about $4.30 each</string>
-    <string name="ordered_pack_each_5">about $4 each</string>
+    <string name="ordered_counter_pill_cd">stamps: %1$d, open the stamp booklet</string>
+    <string name="ordered_counter_title">stamps for printed postcards</string>
+    <string name="ordered_counter_explain">we print your design and mail it</string>
+    <string name="ordered_counter_separate">your own paper postcard needs no stamp</string>
+    <string name="ordered_pack_each_3">about $4.30 per stamp</string>
+    <string name="ordered_pack_each_5">about $4 per stamp</string>
     <string name="ordered_pack_add_cd">add %1$s</string>
-    <string name="ordered_counter_added">added to balance: +%1$d</string>
-    <string name="ordered_counter_lab_note">test mode: credits are added without payment</string>
+    <string name="ordered_counter_added">added to your booklet: +%1$d</string>
+    <string name="ordered_counter_lab_note">test mode: stamps are added without payment</string>
     <string name="ordered_promo_label">promo code</string>
     <string name="ordered_promo_hint">promo or friend’s code</string>
     <string name="ordered_promo_apply">apply</string>
-    <string name="ordered_promo_ok">code accepted: +1 postcard credit</string>
+    <string name="ordered_promo_ok">code accepted: +1 stamp</string>
     <string name="ordered_promo_used">you’ve already used this code</string>
     <string name="ordered_promo_unknown">there’s no such code. check the letters</string>
     <string name="ordered_promo_empty">enter a code</string>
@@ -22,7 +22,7 @@
     <string name="ordered_mode_switch_cd">how to send</string>
     <string name="ordered_mode_own">your own card</string>
     <string name="ordered_mode_order">order delivery</string>
-    <string name="ordered_mode_balance">balance: %1$d</string>
+    <string name="ordered_mode_balance">stamps: %1$d</string>
     <string name="ordered_trial_left">%1$d of %2$d free sends left</string>
     <string name="ordered_trial_last">this is your last free send</string>
     <string name="ordered_exhausted_title">you’ve used all your free sends</string>
@@ -86,13 +86,13 @@
     <string name="ordered_review_transit">on the way</string>
     <string name="ordered_review_transit_value">5–9 days</string>
     <string name="ordered_review_card">the postcard</string>
-    <string name="ordered_review_from_balance">1 credit</string>
-    <string name="ordered_review_spend">taken from balance</string>
+    <string name="ordered_review_from_balance">1 stamp</string>
+    <string name="ordered_review_spend">from your booklet</string>
     <string name="ordered_review_spend_value">1 · %1$d left</string>
     <string name="ordered_review_pay">to pay</string>
     <string name="ordered_review_pay_none">nothing</string>
     <string name="ordered_review_pay_lab">test mode, nothing to pay</string>
-    <string name="ordered_review_topup">top up balance</string>
+    <string name="ordered_review_topup">get stamps</string>
     <string name="ordered_submit">send to print</string>
     <string name="ordered_rendering_title">preparing the postcard</string>
     <string name="ordered_rendering_lede">a few seconds</string>
@@ -103,30 +103,30 @@
     <string name="ordered_done_kicker">done</string>
     <string name="ordered_done_title">your postcard will go by mail</string>
     <string name="ordered_done_body">your remanence stays closed until the postcard arrives. once they scan it, everything opens</string>
-    <string name="ordered_done_spent">1 credit used · %1$d left</string>
+    <string name="ordered_done_spent">1 stamp used · %1$d left</string>
     <string name="ordered_done_trial_untouched">your free sends are still here: %1$d of %2$d left</string>
     <string name="ordered_done_trial_separate">ordered postcards don’t use free sends</string>
     <string name="ordered_done_lab">test mode: nothing was paid or mailed</string>
     <string name="ordered_home">home</string>
     <string name="ordered_lab_title">postcard billing lab (beta)</string>
-    <string name="ordered_lab_status">own-card trial: %1$d of %2$d · printed balance: %3$d</string>
-    <string name="ordered_lab_status_full">full version: open · printed balance: %1$d</string>
+    <string name="ordered_lab_status">own-card trial: %1$d of %2$d · stamps: %3$d</string>
+    <string name="ordered_lab_status_full">full version: open · stamps: %1$d</string>
     <string name="ordered_lab_trial_reset">reset own-card trial to 3</string>
     <string name="ordered_lab_trial_zero">set trial to 0</string>
     <string name="ordered_lab_unlock">unlock full version</string>
     <string name="ordered_lab_lock">lock full version</string>
-    <string name="ordered_lab_balance_zero">reset printed balance to 0</string>
+    <string name="ordered_lab_balance_zero">reset stamps to 0</string>
     <string name="ordered_lab_promos_reset">forget used promo codes</string>
-    <plurals name="ordered_postcards"><item quantity="one">%1$d postcard credit</item><item quantity="other">%1$d postcard credits</item></plurals>
-    <plurals name="ordered_counter_balance"><item quantity="one">balance: %1$d postcard credit</item><item quantity="other">balance: %1$d postcard credits</item></plurals>
-    <plurals name="ordered_order_status_balance"><item quantity="one">you have %1$d postcard credit, this postcard will use it</item><item quantity="other">you have %1$d postcard credits, this postcard will use one</item></plurals>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d stamp</item><item quantity="other">%1$d stamps</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">you have %1$d stamp</item><item quantity="other">you have %1$d stamps</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">you have %1$d stamp, this postcard will use it</item><item quantity="other">you have %1$d stamps, this postcard will use one</item></plurals>
     <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d free send left</item><item quantity="other">%1$d free sends left</item></plurals>
     <string name="ordered_trial_info_cd">how free sends work</string>
     <string name="ordered_trial_info_title">free sends</string>
     <string name="ordered_trial_info_free">your first three sends with your own postcards are free. each postcard uses one</string>
     <string name="ordered_trial_info_full">with the full version you can send your own postcards without limits. we’ll announce the price later</string>
     <string name="ordered_trial_info_beta">during the beta the full version opens without payment</string>
-    <string name="ordered_trial_info_ordered">ordered printed postcards are separate. you pay for them on their own, and they don’t use free sends</string>
+    <string name="ordered_trial_info_ordered">printed postcards use stamps instead: 1 stamp is 1 postcard, printed and mailed. free sends stay as they are</string>
     <string-array name="ordered_prompt_ideas">
         <item>a quiet harbour at sunrise, small white boats</item>
         <item>our kitchen window, tea and the first snow</item>
@@ -134,4 +134,23 @@
         <item>a lemon tree by an old blue door</item>
         <item>two bicycles by the sea at dusk</item>
     </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 stamp = 1 printed postcard mailed</string>
+    <string name="ordered_booklet_title">stamp booklet</string>
+    <string name="ordered_booklet_empty">empty for now</string>
+    <string name="ordered_booklet_more">and %1$d more</string>
+    <string name="ordered_stamp_word">postcard</string>
+    <string name="ordered_reply_title">slip in a reply stamp</string>
+    <string name="ordered_reply_hint">so %1$s can answer you with a postcard</string>
+    <string name="ordered_reply_hint_plain">it shows up when the postcard is opened</string>
+    <string name="ordered_reply_empty">your booklet is empty, get a stamp first</string>
+    <string name="ordered_reply_attached">the stamp is behind the postcard</string>
+    <string name="ordered_reply_left">stamps left: %1$d</string>
+    <string name="ordered_reply_undo">take it out</string>
+    <string name="ordered_reply_lab">test mode: the stamp shows up if the postcard is opened on this device</string>
+    <string name="ordered_reply_from">from %1$s</string>
+    <string name="ordered_reply_take">reply stamp, take it</string>
+    <string name="ordered_reply_face">for a reply</string>
+    <string name="ordered_reply_received">reply stamp</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d printed postcard</item><item quantity="other">%1$d printed postcards</item></plurals>
 </resources>

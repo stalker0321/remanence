@@ -47,7 +47,7 @@ class OrderedPostcardsUxTest {
         composeRule.onNodeWithTag("trial_info_sheet").assertDoesNotExist()
         composeRule.onNodeWithTag("trial_info").assertContentDescriptionEquals("how free sends work").performClick()
         composeRule.onNodeWithText("free sends").assertIsDisplayed()
-        composeRule.onNodeWithText("ordered printed postcards are separate", substring = true).assertExists()
+        composeRule.onNodeWithText("printed postcards use stamps instead", substring = true).assertExists()
     }
 
     @Test fun coverSheetShowsTheChosenStyleAndTypesAnIdeaIntoTheEmptyPrompt() {
@@ -125,7 +125,7 @@ class OrderedPostcardsUxTest {
     @Test fun homePillShowsABalanceAboveZero() {
         composeRule.setContent { HoldTheme { HomeScreen(BackendHealthUiState.AVAILABLE, publicEntry = true, printedBalance = 4) } }
         composeRule.onNodeWithTag("home_printed_pill").assertIsDisplayed()
-        composeRule.onNodeWithTag("home_printed_pill").assertContentDescriptionEquals("printed postcard credits: 4")
+        composeRule.onNodeWithTag("home_printed_pill").assertContentDescriptionEquals("stamps: 4, open the stamp booklet")
     }
 
     @Test fun homeHasNoPillWhenTheFeatureIsOff() {
@@ -137,9 +137,10 @@ class OrderedPostcardsUxTest {
 
     @Test fun counterSheetHasPromoFieldOpenByDefaultAndNoGiftRow() {
         composeRule.setContent { HoldTheme { PrintedCounterSheetContent(billing, onClose = {}) } }
-        composeRule.onNodeWithText("printed postcards, mailed").assertIsDisplayed()
-        composeRule.onNodeWithTag("counter_balance").assertTextEquals("balance: 0 postcard credits")
-        composeRule.onNodeWithTag("counter_separate_note").assertExists()
+        composeRule.onNodeWithText("stamps for printed postcards").assertIsDisplayed()
+        composeRule.onNodeWithTag("counter_balance").assertTextEquals("empty for now")
+        composeRule.onNodeWithText("1 stamp = 1 printed postcard mailed").assertExists()
+        composeRule.onNodeWithTag("counter_separate_note").assertTextEquals("your own paper postcard needs no stamp")
         composeRule.onNodeWithTag("counter_promo_field").assertExists()
         composeRule.onNodeWithTag("counter_promo_apply").assertExists()
         composeRule.onAllNodesWithText("gift", substring = true, ignoreCase = true).assertCountEquals(0)
@@ -152,8 +153,8 @@ class OrderedPostcardsUxTest {
         composeRule.waitUntil(2_000) { billing.state.value.printedBalance == 3 }
         composeRule.onNodeWithTag("counter_pack_1").performScrollTo().performClick()
         composeRule.waitUntil(2_000) { billing.state.value.printedBalance == 4 }
-        composeRule.onNodeWithTag("counter_balance").assertTextEquals("balance: 4 postcard credits")
-        composeRule.onNodeWithTag("counter_flash").assertTextEquals("added to balance: +1")
+        composeRule.onNodeWithTag("counter_balance").assertTextEquals("you have 4 stamps")
+        composeRule.onNodeWithTag("counter_flash").assertTextEquals("added to your booklet: +1")
         assertEquals(3, billing.state.value.ownCardTrialRemaining)
     }
 
@@ -166,7 +167,7 @@ class OrderedPostcardsUxTest {
         }
         apply("remanence")
         composeRule.waitUntil(2_000) { billing.state.value.printedBalance == 1 }
-        composeRule.onNodeWithTag("counter_promo_message").assertTextEquals("code accepted: +1 postcard credit")
+        composeRule.onNodeWithTag("counter_promo_message").assertTextEquals("code accepted: +1 stamp")
         apply("REMANENCE")
         composeRule.onNodeWithTag("counter_promo_message").assertTextEquals("you’ve already used this code")
         apply("WHATEVER")
@@ -195,7 +196,7 @@ class OrderedPostcardsUxTest {
         composeRule.onNodeWithText("order delivery").assertIsDisplayed()
         composeRule.onNodeWithTag("attach_mode_balance", useUnmergedTree = true).assertDoesNotExist()
         composeRule.runOnIdle { billing.setPrintedBalance(2) }
-        composeRule.onNodeWithTag("attach_mode_balance", useUnmergedTree = true).assertTextEquals("balance: 2")
+        composeRule.onNodeWithTag("attach_mode_balance", useUnmergedTree = true).assertTextEquals("stamps: 2")
         composeRule.onNodeWithTag("attach_mode_switch").onChildren().filter(hasText("free", substring = true, ignoreCase = true)).assertCountEquals(0)
     }
 
@@ -263,7 +264,7 @@ class OrderedPostcardsUxTest {
     @Test fun orderStatusSaysBalanceWithoutFreeWording() {
         billing.setPrintedBalance(2)
         setAttach().attachMode = AttachMode.ORDER
-        composeRule.onNodeWithText("you have 2 postcard credits", substring = true).assertExists()
+        composeRule.onNodeWithText("you have 2 stamps, this postcard will use one", substring = true).assertExists()
         composeRule.onAllNodesWithText("free", substring = true, ignoreCase = true).assertCountEquals(0)
     }
 

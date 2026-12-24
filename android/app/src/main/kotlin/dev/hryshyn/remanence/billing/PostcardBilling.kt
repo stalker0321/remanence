@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 /**
  * What the account may do right now. Two parallel, independent ledgers:
  *  - the own-card trial ([ownCardTrialRemaining] of [OWN_CARD_TRIAL_SENDS]) or the unlocked full version;
- *  - the printed-postcard balance (prepaid printed + mailed postcards).
+ *  - the stamps ([printedBalance]): 1 stamp = 1 printed postcard, mailed.
  * Spending one never touches the other.
  */
 data class PostcardEntitlements(
@@ -39,6 +39,12 @@ sealed interface PromoResult {
     data object Unknown : PromoResult
     data object Empty : PromoResult
 }
+
+/** A stamp put behind a sent postcard for the reply; [received] for good once that postcard was opened here. */
+data class ReplyStamp(val from: String?, val received: Boolean)
+
+/** One reply stamp credited just now; [balanceBefore] lets the reveal count N -> N+1. */
+data class ReceivedReplyStamp(val from: String?, val balanceBefore: Int)
 
 /** Everything the print service needs; the cover is referenced, never uploaded here. */
 data class PrintOrderRequest(
@@ -94,6 +100,23 @@ interface PostcardBilling {
 
     /** Spends 1 printed postcard when the balance has one; otherwise checks out (free in the lab). Never touches the trial. */
     suspend fun placePrintOrder(order: PrintOrderRequest): PrintOrderResult
+
+    /**
+     * Takes one stamp and puts it behind the sent postcard [sendId] (its
+     * capsule id, or the order id). One per postcard: a second call changes
+     * nothing. False when there is no stamp to take. Local to this device
+     * until the server carries reply stamps; nothing about it is in the sealed
+     * postcard.
+     */
+    fun attachReplyStamp(sendId: String, from: String?): Boolean
+
+    /** Takes a stamp that still waits back into the balance; false when there is none to take. */
+    fun detachReplyStamp(sendId: String): Boolean
+
+    fun replyStamp(sendId: String): ReplyStamp?
+
+    /** The postcard was opened: credits its waiting stamp exactly once, else null. */
+    fun receiveReplyStamp(sendId: String): ReceivedReplyStamp?
 }
 
 /** QA-only controls for on-device testing. Only lab implementations offer it. */

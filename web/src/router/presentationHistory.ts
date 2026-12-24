@@ -39,6 +39,7 @@ export class PresentationHistory {
   #listeners = new Set<() => void>()
   #moving = false
   #initialized = false
+  #settled: (() => void) | null = null
 
   constructor(private readonly port: HistoryPort = browserHistory) {}
   subscribe = (listener: () => void): (() => void) => {
@@ -92,9 +93,23 @@ export class PresentationHistory {
     close()
   }
 
+  /** Runs `then` once no history step of a closed card is still under way (a push meanwhile would be undone). */
+  whenSettled(then: () => void): void {
+    if (this.#moving) this.#settled = then
+    else then()
+  }
+
   /** Called for native popstate/hashchange, never for pushState itself. */
   navigated = (): void => {
     this.#moving = false
+    this.#follow()
+    if (this.#moving) return
+    const settled = this.#settled
+    this.#settled = null
+    settled?.()
+  }
+
+  #follow(): void {
     const current = marker(this.port.state())
     const active = this.#active
     if (active) {

@@ -54,6 +54,33 @@ class LocalLabPostcardBilling(private val prefs: SharedPreferences) : PostcardBi
         PrintOrderResult.Placed(paidFromBalance = fromBalance, entitlements = after)
     }
 
+    override fun attachReplyStamp(sendId: String, from: String?): Boolean = synchronized(this) {
+        if (replyStamp(sendId) != null) return true
+        if (_state.value.printedBalance < 1) return false
+        write({ putString(replyKey(sendId), WAITING + from.orEmpty()) }) { it.copy(printedBalance = it.printedBalance - 1) }
+        true
+    }
+
+    override fun detachReplyStamp(sendId: String): Boolean = synchronized(this) {
+        if (replyStamp(sendId)?.received != false) return false
+        write({ remove(replyKey(sendId)) }) { it.copy(printedBalance = it.printedBalance + 1) }
+        true
+    }
+
+    override fun replyStamp(sendId: String): ReplyStamp? = prefs.getString(replyKey(sendId), null)?.let { stored ->
+        ReplyStamp(from = stored.drop(1).ifEmpty { null }, received = stored.startsWith(RECEIVED))
+    }
+
+    override fun receiveReplyStamp(sendId: String): ReceivedReplyStamp? = synchronized(this) {
+        val stamp = replyStamp(sendId)?.takeUnless { it.received } ?: return null
+        val before = _state.value.printedBalance
+        // The credit and the "received" mark are one edit: neither can happen without the other.
+        write({ putString(replyKey(sendId), RECEIVED + stamp.from.orEmpty()) }) { it.copy(printedBalance = before + 1) }
+        ReceivedReplyStamp(stamp.from, before)
+    }
+
+    private fun replyKey(sendId: String) = KEY_REPLY_PREFIX + sendId.lowercase()
+
     override fun setOwnCardTrial(remaining: Int) {
         synchronized(this) { write { it.copy(ownCardTrialRemaining = remaining.coerceIn(0, PostcardEntitlements.OWN_CARD_TRIAL_SENDS)) } }
     }
@@ -78,9 +105,12 @@ class LocalLabPostcardBilling(private val prefs: SharedPreferences) : PostcardBi
         printedBalance = prefs.getInt(KEY_BALANCE, 0),
     )
 
-    private inline fun write(change: (PostcardEntitlements) -> PostcardEntitlements): PostcardEntitlements {
+    private inline fun write(
+        also: SharedPreferences.Editor.() -> Unit = {},
+        change: (PostcardEntitlements) -> PostcardEntitlements,
+    ): PostcardEntitlements {
         val next = change(_state.value)
-        prefs.edit().putInt(KEY_TRIAL, next.ownCardTrialRemaining).putBoolean(KEY_FULL, next.fullVersion)
+        prefs.edit().apply(also).putInt(KEY_TRIAL, next.ownCardTrialRemaining).putBoolean(KEY_FULL, next.fullVersion)
             .putInt(KEY_BALANCE, next.printedBalance).apply()
         _state.value = next
         return next
@@ -95,6 +125,9 @@ class LocalLabPostcardBilling(private val prefs: SharedPreferences) : PostcardBi
         private const val KEY_BALANCE = "printed_balance"
         private const val KEY_USED_CODES = "used_promo_codes"
         private const val KEY_COUNTED_SENDS = "counted_send_ids"
+        private const val KEY_REPLY_PREFIX = "reply_stamp:"
+        private const val WAITING = "w"
+        private const val RECEIVED = "r"
         private const val MAX_REMEMBERED_SENDS = 64
 
         fun create(context: Context) =

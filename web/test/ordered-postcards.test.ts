@@ -14,7 +14,7 @@ import { OrderedPostcardState } from '../src/ordered/orderedState'
 import { COVER_ART_STYLES, ownCollageCover, readyCatalog } from '../src/ordered/coverArt'
 import { STYLE_ART, styleArtSvg } from '../src/ordered/StyleArt'
 import { coverStyleArtJson } from '../tools/cover-style-art.mjs'
-import { pluralKey } from '../src/ordered/copy'
+import { plural, pluralKey } from '../src/ordered/copy'
 
 function memory(): LabStorage & { values: Map<string, string> } {
   const values = new Map<string, string>()
@@ -212,7 +212,7 @@ describe('attach switch', () => {
     const ru = html(createElement(AttachModeSwitch, { mode: 'order', printedBalance: 3, onMode: () => {}, t: tr('ru') }))
     expect(ru).toContain('своя открытка')
     expect(ru).toContain('заказать отправку')
-    expect(ru).toContain('на счету: 3')
+    expect(ru).toContain('марок: 3')
   })
 })
 
@@ -383,6 +383,47 @@ describe('counter sheet and Home pill', () => {
     const out = html(createElement(PrintedPostcardPill, { balance: 0, onClick: () => {}, t: tr('en') }))
     expect(out).toContain('data-testid="home_printed_pill"')
     expect(out).toContain('>0<')
+    expect(out).toContain('is-muted')
+  })
+
+  it('the pill is always one logo stamp and the number, never a stack', () => {
+    for (const balance of [0, 1, 5, 12]) {
+      const out = html(createElement(PrintedPostcardPill, { balance, onClick: () => {}, t: tr('ru') }))
+      expect(out.match(/<svg/g)).toHaveLength(1)
+      expect(out).toContain(`>${balance}<`)
+      expect(out.includes('is-muted')).toBe(balance === 0)
+    }
+  })
+
+  it('the booklet says exactly the approved words', () => {
+    const words = {
+      ru: ['марки на печатные открытки', 'напечатаем ваш дизайн и отправим почтой', '1 марка = 1 печатная открытка с доставкой почтой', 'для своей бумажной открытки марка не нужна'],
+      en: ['stamps for printed postcards', 'we print your design and mail it', '1 stamp = 1 printed postcard mailed', 'your own paper postcard needs no stamp'],
+      uk: ['марки на друковані листівки', 'надрукуємо ваш дизайн і надішлемо поштою', '1 марка = 1 друкована листівка з доставкою поштою', 'для своєї паперової листівки марка не потрібна'],
+    }
+    for (const language of languages) {
+      const [title, ...body] = words[language]
+      const out = html(createElement(PrintedCounterContent, { billing: new LocalLabPostcardBilling(memory()), t: tr(language), language }))
+      expect(catalog[language].orderedCounterTitle).toBe(title)
+      for (const line of body) expect(out).toContain(line)
+    }
+  })
+
+  it('the booklet draws ten stamps at most and counts the rest', () => {
+    const billing = new LocalLabPostcardBilling(memory())
+    billing.setPrintedBalance(12)
+    const out = html(createElement(PrintedCounterContent, { billing, t: tr('ru'), language: 'ru' }))
+    expect(out.match(/booklet-stamp"/g)).toHaveLength(10)
+    expect(out).toContain('и ещё 2')
+    expect(out).toContain('у вас 12 марок')
+  })
+
+  it('no ordered copy still counts "sends" or "credits" for printed postcards', () => {
+    for (const language of languages) for (const key of messageKeys) {
+      if (/^ordered(Pill|Counter|Pack|Mode|OrderStatus|Review|DoneSpent|Lab(Status|Balance)|Postcards|PromoOk)/.test(key)) {
+        expect(catalog[language][key], `${language}:${key}`).not.toMatch(/credit|кредит|отправлени|відправлен/i)
+      }
+    }
   })
 
   it('Home carries the pill and nothing else of the feature (no banner, no trial text)', () => {
@@ -415,6 +456,8 @@ describe('ordered i18n parity', () => {
     for (const language of languages) for (const n of [0, 1, 2, 5, 11, 21, 22]) {
       expect(messageKeys).toContain(pluralKey(language, 'orderedPostcards', n))
     }
-    expect(catalog.ru[pluralKey('ru', 'orderedPostcards', 2)]).toBe('{n} отправления')
+    expect([1, 2, 5, 11, 21, 22, 25].map((n) => plural(tr('ru'), 'ru', 'orderedPostcards', n))).toEqual(['1 марка', '2 марки', '5 марок', '11 марок', '21 марка', '22 марки', '25 марок'])
+    expect([1, 2, 5, 11, 21].map((n) => plural(tr('uk'), 'uk', 'orderedPostcards', n))).toEqual(['1 марка', '2 марки', '5 марок', '11 марок', '21 марка'])
+    expect([1, 2].map((n) => plural(tr('en'), 'en', 'orderedPostcards', n))).toEqual(['1 stamp', '2 stamps'])
   })
 })

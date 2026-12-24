@@ -13,7 +13,8 @@ const statuses: Record<HistoryStatus, MessageKey> = {
   CANCELLED: 'historyCancelledState', EXPIRED: 'historyExpired', UNSUPPORTED: 'historyUnsupported',
 }
 /** Mounted with an owner/generation key: private rows never survive a session change. */
-export function HistoryPage({ store, transport, t, language }: {
+export function HistoryPage({ store, transport, t, language, onCancelled }: {
+  onCancelled?: (capsuleId: string) => void
   store: SessionStore; transport: ApiTransport; t: Translate; language: Language
 }) {
   const owner = useRef(store.getSnapshot())
@@ -68,6 +69,8 @@ export function HistoryPage({ store, transport, t, language }: {
     setNotice('historyCancelling')
     try {
       await cancelOutgoing(store, transport, row, controller.signal)
+      // A reply stamp behind a cancelled postcard goes back to its owner.
+      onCancelled?.(row.capsule_id)
       if (!alive()) return
       setNotice('historyCancelled')
     } catch (error) {

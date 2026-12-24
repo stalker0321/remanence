@@ -16,6 +16,7 @@ import dev.hryshyn.remanence.ui.collage.StyleRegistry
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableSharedFlow
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -129,12 +130,16 @@ class CollageRouteTest {
         return (plan as GeneratorEditorialRows.PlanResult.Planned).expression
     }
 
+    private var backs: androidx.activity.OnBackPressedDispatcher? = null
+
     private fun setContent(
         source: CapsuleContentReader,
         revocations: MutableSharedFlow<String> = MutableSharedFlow(extraBufferCapacity = 8),
         onClose: () -> Unit = {},
+        hasReplyStamp: (String) -> Boolean = { false },
     ) {
         composeRule.setContent {
+            backs = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
             MaterialTheme {
                 CapsuleRoute(
                     grantId = "grant-1",
@@ -142,6 +147,7 @@ class CollageRouteTest {
                     validateLiveGrant = {},
                     revocations = revocations,
                     onClose = onClose,
+                    hasReplyStamp = hasReplyStamp,
                 )
             }
         }
@@ -201,6 +207,53 @@ class CollageRouteTest {
 
         composeRule.onNodeWithTag("capsule_collage_close").performClick()
         assertTrue("close callback must fire", closed)
+    }
+
+    private fun openWithStamp(onClose: () -> Unit) {
+        setContent(FakeSource(admission = CapsulePresentationAdmission.Ber1(v3Expression())), onClose = onClose,
+            hasReplyStamp = { it == "capsule-1" })
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("collage_canvas").assertExists()
+        composeRule.onNodeWithTag("peek_stamp").assertExists()
+    }
+
+    @Test
+    fun theStampBehindTheCardClosesItOnceHoweverOftenItIsTapped() {
+        var closed = 0
+        openWithStamp { closed++ }
+        composeRule.mainClock.autoAdvance = false
+        composeRule.onNodeWithTag("peek_stamp").performClick()
+        composeRule.mainClock.advanceTimeBy(100)
+        assertEquals("the card slides away first", 0, closed)
+        composeRule.onNodeWithTag("capsule_collage_close").performClick()
+        composeRule.mainClock.advanceTimeBy(1_000)
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun closeButtonWithAStampBehindClosesOnce() {
+        var closed = 0
+        openWithStamp { closed++ }
+        composeRule.onNodeWithTag("capsule_collage_close").performClick()
+        composeRule.waitForIdle()
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun backWithAStampBehindClosesOnce() {
+        var closed = 0
+        openWithStamp { closed++ }
+        composeRule.runOnIdle { backs!!.onBackPressed() }
+        composeRule.waitForIdle()
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun withoutAStampNothingPeeks() {
+        setContent(FakeSource(admission = CapsulePresentationAdmission.Ber1(v3Expression())))
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("collage_canvas").assertExists()
+        composeRule.onNodeWithTag("peek_stamp").assertDoesNotExist()
     }
 
     @Test

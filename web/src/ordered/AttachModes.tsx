@@ -5,20 +5,21 @@ import { Icon } from '../ui/Primitives'
 import { Sheet } from '../ui/Sheet'
 import { fill, plural } from './copy'
 import type { AttachMode } from './orderedState'
+import { LogoStamp } from './stampArt'
 import './ordered.css'
 
 type T = (key: MessageKey) => string
 
-/** Quiet Home pill: postcard mark, balance, "+". Shown at 0 too; it is the only Home surface of this feature. */
+/** Quiet Home pill: always one logo stamp, the count, "+". Pale at 0 and shown at 0 too; it is the only Home surface of this feature. */
 export function PrintedPostcardPill({ balance, onClick, t }: { balance: number; onClick: () => void; t: T }) {
   const label = fill(t('orderedPillLabel'), { n: balance })
   return <button type="button" className={`printed-pill${balance > 0 ? ' has-balance' : ''}`} data-testid="home_printed_pill"
     aria-label={label} title={label} aria-haspopup="dialog" onClick={onClick}>
-    <Icon name="postcard" /><span className="printed-pill-count" aria-hidden="true">{balance}</span><span className="printed-pill-plus" aria-hidden="true">+</span>
+    <LogoStamp muted={balance === 0} /><span className="printed-pill-count" aria-hidden="true">{balance}</span><span className="printed-pill-plus" aria-hidden="true">+</span>
   </button>
 }
 
-/** Native segmented switch: "your own card" | "order delivery" (with a neutral "balance: N" when N ≥ 1). */
+/** Native segmented switch: "your own card" | "order delivery" (with a neutral "stamps: N" when N ≥ 1). */
 export function AttachModeSwitch({ mode, printedBalance, onMode, disabled, t }: {
   mode: AttachMode; printedBalance: number; onMode: (mode: AttachMode) => void; disabled?: boolean; t: T
 }) {

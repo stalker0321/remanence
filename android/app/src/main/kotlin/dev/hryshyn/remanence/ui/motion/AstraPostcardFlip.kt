@@ -64,6 +64,7 @@ import dev.hryshyn.remanence.ui.scan.uprightRatio
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.min
@@ -79,6 +80,7 @@ class OpeningGate(
 ) {
     private val opened = CompletableDeferred<Unit>()
     private val back = CompletableDeferred<Bitmap?>()
+    private val landing = CompletableDeferred<Unit>()
 
     /** [backComing]: a print of the capsule's back is on its way through [offerBack]. */
     fun open(backComing: Boolean = false) {
@@ -90,6 +92,13 @@ class OpeningGate(
     fun offerBack(print: Bitmap?) {
         back.complete(print)
     }
+
+    internal fun land() {
+        landing.complete(Unit)
+    }
+
+    /** Returns once the card has turned and opened out, so nothing beside it moves before that. */
+    internal suspend fun awaitLanding() = landing.await()
 
     internal val isOpen: Boolean get() = opened.isCompleted
 
@@ -152,6 +161,11 @@ fun AstraPostcardFlip(
         repeat(2) { withFrameNanos { } }
         clock.animateTo(1f, tween(style.durationMs, easing = LinearEasing))
         back = null
+    }
+    LaunchedEffect(Unit) {
+        // Watched rather than called after the turn: a skip cancels that animation.
+        snapshotFlow { clock.value >= 1f }.first { it }
+        gate.land()
     }
     LaunchedEffect(Unit) {
         // A skip jumps straight to the last stage, so only the landing plays.

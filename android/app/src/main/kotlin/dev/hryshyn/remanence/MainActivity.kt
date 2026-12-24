@@ -91,6 +91,8 @@ class MainActivity : AppCompatActivity() {
             val factory = remember { RemanenceViewModelFactory(container) }
             val rootViewModel: RootViewModel = viewModel(factory = factory)
             val destination by rootViewModel.destination.collectAsStateWithLifecycle()
+            // A reply stamp just taken from a closed postcard; it is already credited.
+            val receivedStamp = remember { mutableStateOf<dev.hryshyn.remanence.billing.ReceivedReplyStamp?>(null) }
             HoldTheme {
                 // Transparent system bars use the same viewer mat as the
                 // capsule, so safe-area insets do not become white stripes.
@@ -101,6 +103,7 @@ class MainActivity : AppCompatActivity() {
                             container = container,
                             rootViewModel = rootViewModel,
                             appLocale = appLocale,
+                            onStampReceived = { receivedStamp.value = it },
                             onLocaleSelected = { locale ->
                                 // Real no-op for the active language: no
                                 // AppCompat write, no recompose churn, no
@@ -110,6 +113,10 @@ class MainActivity : AppCompatActivity() {
                                 if (locale != appLocale) appLocale = AppLocaleController.select(locale)
                             },
                         )
+                    }
+                    // Over Home, which the closed postcard already returned to, and under the system bars.
+                    receivedStamp.value?.let { gift ->
+                        dev.hryshyn.remanence.ui.create.ordered.ReplyStampReveal(gift, onDone = { receivedStamp.value = null })
                     }
                 }
             }
@@ -161,6 +168,8 @@ private fun RootSurface(
     container: AppContainer,
     rootViewModel: RootViewModel,
     appLocale: AppLocale,
+    /** The stamp a closed postcard gave, or null to clear it on sign-out. */
+    onStampReceived: (dev.hryshyn.remanence.billing.ReceivedReplyStamp?) -> Unit,
     onLocaleSelected: (AppLocale) -> Unit,
 ) {
     val factory = remember { RemanenceViewModelFactory(container) }
@@ -249,6 +258,7 @@ private fun RootSurface(
         }
     }
 
+    LaunchedEffect(authState) { if (authState !is AuthUiState.Authenticated) onStampReceived(null) }
     RootScreen(
         onOpenSettings = rootViewModel::openSettings,
         onOpenHistory = rootViewModel::openHistory,
@@ -479,6 +489,7 @@ private fun RootSurface(
                     },
                     onExit = rootViewModel::returnToHome,
                     billing = container.postcardBilling,
+                    senderLabel = (authState as? AuthUiState.Authenticated)?.handle?.let { "@$it" },
                     // Activity recreation disposes Compose while the root
                     // remains on Create. Only a stable route exit owns the
                     // Create session teardown; this preserves same-epoch
@@ -518,6 +529,8 @@ private fun RootSurface(
                 }
                 Unit
             }
+            // Set once the postcard was really shown: only then does closing it give its reply stamp.
+            var shownCapsuleId by rememberSaveable(grantId) { mutableStateOf<String?>(null) }
             dev.hryshyn.remanence.ui.capsule.CapsuleRoute(
                 grantId = grantId,
                 contentFactory = {
@@ -593,6 +606,8 @@ private fun RootSurface(
                 revocations = rootViewModel.capsuleRevocations,
                 onClose = {
                     wipePendingPhotos()
+                    // Credited here, before anything plays; a second close finds nothing to take.
+                    shownCapsuleId?.let { container.postcardBilling?.receiveReplyStamp(it) }?.let(onStampReceived)
                     rootViewModel.closeCapsule()
                 },
                 onFailure = {
@@ -605,7 +620,9 @@ private fun RootSurface(
                 // T186: genuine supported-presentation hook. Nonblocking: the
                 // container persists + schedules on its application scope and
                 // re-validates grant + owner; display never waits for it.
+                hasReplyStamp = { container.postcardBilling?.replyStamp(it)?.received == false },
                 onSupportedReady = { capsuleId ->
+                    shownCapsuleId = capsuleId
                     val owner = (authState as? AuthUiState.Authenticated)?.userId
                     if (owner != null) {
                         var grantLive = false

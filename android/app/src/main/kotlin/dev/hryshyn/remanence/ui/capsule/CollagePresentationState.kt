@@ -294,6 +294,7 @@ internal fun CollagePresentationHost(
     openTrackUrl: ((String) -> Boolean)? = null,
     validateExport: () -> Unit = {},
     exportFactory: @Composable (() -> Unit) -> CapsuleImageExport = { rememberCapsuleImageExport(it) },
+    replyStamp: ReplyStampBehind? = null,
 ) {
     when (val status = state.status) {
         CollagePresentationState.Status.Loading -> Unit
@@ -344,7 +345,7 @@ internal fun CollagePresentationHost(
                     }
                     CapsuleSheetFrame(export, enabled = state.status is CollagePresentationState.Status.Ready,
                         ratio = result.scene.canvasWidth.toFloat() / result.scene.canvasHeight, cardShadow = false,
-                        onClose = { state.close(); onClose() }, modifier = modifier, closeTag = "capsule_collage_close",
+                        onClose = { state.close(); onClose() }, modifier = modifier, closeTag = "capsule_collage_close", replyStamp = replyStamp,
                         extraNames = listOfNotNull(
                             letter?.let { "letter.txt" },
                             status.sound?.let { "voice.m4a" },

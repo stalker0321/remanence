@@ -10,6 +10,8 @@ import { coverSvg } from './coverSvg'
 import { StyleArt } from './StyleArt'
 import { addressComplete, postmarkLine, type OrderedPostcardState, type OrderedSnapshot, type PostalAddress } from './orderedState'
 import { PrintedCounterSheet } from './PrintedCounterSheet'
+import { ReplyStampCard } from './ReplyStamp'
+import { LogoStamp } from './stampArt'
 import type { PostcardBackStamp } from '../collage/postcardBackStamp'
 import './orderedFlow.css'
 
@@ -58,7 +60,7 @@ export function OrderIntro({ printedBalance, cover, onPickCover, t, language }: 
     </button>
     <p className="order-explain" data-testid="order_intro_explain">{t('orderedOrderExplain')}</p>
     <p className={`order-status${printedBalance >= 1 ? ' has-balance' : ''}`} data-testid="order_intro_status">
-      <Icon name="postcard" /><span>{printedBalance >= 1 ? plural(t, language, 'orderedOrderStatusBalance', printedBalance) : t('orderedOrderStatusNone')}</span>
+      {printedBalance >= 1 ? <LogoStamp /> : <Icon name="postcard" />}<span>{printedBalance >= 1 ? plural(t, language, 'orderedOrderStatusBalance', printedBalance) : t('orderedOrderStatusNone')}</span>
     </p>
     <ul className="order-facts">
       {(['orderedFactSize', 'orderedFactTransit', 'orderedFactAddress'] as const).map((key) => <li key={key}>{t(key)}</li>)}
@@ -284,7 +286,9 @@ function RenderingStep({ snap, t }: { snap: OrderedSnapshot; t: T }) {
   </div>
 }
 
-function DoneStep({ snap, billing, onHome, t }: { snap: OrderedSnapshot; billing: PostcardBilling | null; onHome: () => void; t: T }) {
+function DoneStep({ snap, billing, senderLabel, recipientLabel, onGetStamps, onHome, t }: {
+  snap: OrderedSnapshot; billing: PostcardBilling | null; senderLabel: string | null; recipientLabel: string | null; onGetStamps: () => void; onHome: () => void; t: T
+}) {
   const ent = useEntitlements(billing)
   const lines: [string, string][] = []
   if (snap.receipt?.paidFromBalance) lines.push([fill(t('orderedDoneSpent'), { n: snap.receipt.entitlements.printedBalance }), 'ordered_done_spent'])
@@ -298,6 +302,7 @@ function DoneStep({ snap, billing, onHome, t }: { snap: OrderedSnapshot; billing
     <h2>{t('orderedDoneTitle')}</h2>
     <p className="ordered-lede">{t('orderedDoneBody')}</p>
     <div className="ordered-done-lines">{lines.map(([text, tag]) => <p key={tag} data-testid={tag}>{text}</p>)}</div>
+    {billing && snap.orderId ? <ReplyStampCard billing={billing} sendId={snap.orderId} from={senderLabel} recipient={recipientLabel} onEmpty={onGetStamps} t={t} /> : null}
     <div className="ordered-actions">
       <button type="button" className="primary" data-testid="ordered_home" onClick={onHome}>{t('orderedHome')}</button>
     </div>
@@ -309,10 +314,12 @@ function DoneStep({ snap, billing, onHome, t }: { snap: OrderedSnapshot; billing
  * then preview → address → review → print prep → done. The cover sheet opens
  * from the empty cover, "choose a cover" and "another cover".
  */
-export function OrderedTab({ state, billing, backStamp, recipientLabel, onHome, t, language }: {
+export function OrderedTab({ state, billing, backStamp, senderLabel = null, recipientLabel, onHome, t, language }: {
   state: OrderedPostcardState
   billing: PostcardBilling | null
   backStamp: PostcardBackStamp | null
+  /** The signed-in sender's "@name", written on a reply stamp. */
+  senderLabel?: string | null
   recipientLabel: string | null
   onHome: () => void
   t: T
@@ -334,7 +341,7 @@ export function OrderedTab({ state, billing, backStamp, recipientLabel, onHome, 
         {snap.stage === 'address' ? <AddressStep state={state} snap={snap} t={t} /> : null}
         {snap.stage === 'review' ? <ReviewStep state={state} snap={snap} billing={billing} recipientLabel={recipientLabel} onTopUp={() => setCounterOpen(true)} t={t} /> : null}
         {snap.stage === 'rendering' ? <RenderingStep snap={snap} t={t} /> : null}
-        {snap.stage === 'done' ? <DoneStep snap={snap} billing={billing} onHome={onHome} t={t} /> : null}
+        {snap.stage === 'done' ? <DoneStep snap={snap} billing={billing} senderLabel={senderLabel} recipientLabel={recipientLabel} onGetStamps={() => setCounterOpen(true)} onHome={onHome} t={t} /> : null}
       </div>}
     {snap.sheetOpen ? <CoverPickerSheet state={state} snap={snap} t={t} /> : null}
     {counterOpen && billing ? <PrintedCounterSheet billing={billing} t={t} language={language} onClose={() => setCounterOpen(false)} /> : null}

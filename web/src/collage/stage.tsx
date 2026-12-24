@@ -16,12 +16,16 @@ import { ActionRow, Sheet } from '../ui/Sheet'
 import { useReveal, useCardTurn } from './motion'
 import { backMirror, revealStyleForSeed } from './reveal'
 import { LISTEN_SERVICES, listenUrl } from './listen'
+import { PeekingStamp } from '../ordered/ReplyStamp'
 
 export interface StagePorts {
   loadImage(url: string): Promise<PaintImage>
   loadFaces(scene: Scene): Promise<void>
   encode(canvas: HTMLCanvasElement): Promise<Blob | null>
 }
+
+/** The card slides off the table (tokens: ordered.css `.stage.is-leaving`). */
+const LEAVE_MS = 340
 
 type PaintState = 'loading' | 'ready' | 'failed'
 
@@ -43,12 +47,15 @@ export function CollageStage({
   ports,
   navigation,
   lang = 'en',
+  hasReplyStamp = false,
 }: {
   held: HeldSheet
   t: (key: MessageKey) => string
   onClose: () => void
   /** The reader's language, for the city names on the back. */
   lang?: Lang
+  /** A reply stamp waits behind this card: its edge shows, and closing the card (by it or not) reveals it. */
+  hasReplyStamp?: boolean
   ports?: Partial<StagePorts>
   navigation?: {
     index: number | null
@@ -105,6 +112,19 @@ export function CollageStage({
       : exportFailed
         ? t('sheetSaveFailed')
         : ''
+
+  // Only a card with a stamp behind it slides away before it closes; any other closes at once.
+  const [leaving, setLeaving] = useState(false)
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => { setLeaving(false); return () => clearTimeout(leaveTimer.current) }, [held])
+  function close(): void {
+    clearTimeout(leaveTimer.current)
+    if (!hasReplyStamp || leaving || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { onClose(); return }
+    setLeaving(true)
+    leaveTimer.current = setTimeout(onClose, LEAVE_MS)
+  }
+  const closeNow = useRef(close)
+  closeNow.current = close
 
   useEffect(() => {
     const target = canvas.current
@@ -201,7 +221,7 @@ export function CollageStage({
         event.preventDefault()
         // Like Back on Android: the back turns to the front before the card closes.
         if (turned) setTurnedOwner(null)
-        else onClose()
+        else closeNow.current()
         return
       }
       if (event.key !== 'Tab') return
@@ -218,7 +238,7 @@ export function CollageStage({
     }
     document.addEventListener('keydown', onKey, true)
     return () => document.removeEventListener('keydown', onKey, true)
-  }, [viewerOpen, openMenu, onClose, turned])
+  }, [viewerOpen, openMenu, turned])
 
   function openPhoto(index: number, trigger: HTMLButtonElement): void {
     restoreFocus.current = { trigger, owner: held }
@@ -287,13 +307,14 @@ export function CollageStage({
   }
 
   return (
-    <div ref={panel} className="stage" role="dialog" aria-modal="true" aria-label={t('sheetViewer')}>
+    <div ref={panel} className={`stage${leaving ? ' is-leaving' : ''}`} role="dialog" aria-modal="true" aria-label={t('sheetViewer')}>
       <div className="stage-main" inert={viewerOpen || openMenu !== null}>
-        <div className="stage-viewport">
+        <div className={`stage-viewport${hasReplyStamp ? ' has-stamp' : ''}`}>
           {/* The table under the card: only the reveal's shadow is drawn on it. */}
           <div className="reveal-table" aria-hidden="true"><div ref={tableRef} className="reveal-shadow"><div /></div></div>
           <div ref={sheetRef} className="sheet card-sides" data-turned={turned ? 'true' : undefined}
             data-reveal={revealing ? revealStyle : undefined} {...swipe}>
+            {hasReplyStamp && held.capsuleId && !revealing && paintState === 'ready' ? <PeekingStamp capsuleId={held.capsuleId} onTake={close} t={t} /> : null}
             <div ref={frontRef} className="sheet-front" inert={turned}>
             <canvas ref={canvas} width={held.scene.canvasWidth} height={held.scene.canvasHeight} />
             {held.scene.photos.map((item, index) => (
@@ -353,7 +374,7 @@ export function CollageStage({
             <button type="button" className="icon-action" aria-label={t('shareTitle')} title={t('shareTitle')} aria-haspopup="dialog" data-testid="share-open"
               disabled={paintState !== 'ready'} onClick={() => { setExportFailed(false); setMenu({ kind: 'share', owner: held }) }}><Icon name="share" /></button>
             <button ref={closeButton} type="button" className="icon-action" aria-label={t('closeSheet')} title={t('closeSheet')}
-              onClick={onClose}><Icon name="close" /></button>
+              onClick={close}><Icon name="close" /></button>
           </div>
         </div>
       </div>

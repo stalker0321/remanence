@@ -2,7 +2,7 @@
  * What the account may do right now (Android `PostcardEntitlements`). Two
  * parallel, independent ledgers:
  *  - the own-card trial (`ownCardTrialRemaining` of `OWN_CARD_TRIAL_SENDS`) or the unlocked full version;
- *  - the printed-postcard balance (prepaid printed + mailed postcards).
+ *  - the stamps (`printedBalance`): 1 stamp = 1 printed postcard, mailed.
  * Spending one never touches the other.
  */
 export interface PostcardEntitlements {
@@ -39,6 +39,12 @@ export type PromoResult =
   | { readonly kind: 'already-used' }
   | { readonly kind: 'unknown' }
   | { readonly kind: 'empty' }
+
+/** A stamp put behind a sent postcard for the reply. `waiting` until that postcard is opened, then `received` for good. */
+export interface ReplyStamp { readonly from: string | null; readonly state: 'waiting' | 'received' }
+
+/** One reply stamp credited just now; `balanceBefore` lets the reveal count N → N+1. */
+export interface ReceivedReplyStamp { readonly from: string | null; readonly balanceBefore: number }
 
 /** Everything the print service needs; the cover is referenced, never uploaded here. */
 export interface PrintOrderRequest {
@@ -85,6 +91,18 @@ export interface PostcardBilling {
   recordOwnCardSend(sendId: string): PostcardEntitlements
   /** Spends 1 printed postcard when the balance has one; otherwise checks out (free in the lab). Never touches the trial. */
   placePrintOrder(order: PrintOrderRequest): Promise<PrintOrderResult>
+  /**
+   * Takes one stamp and puts it behind the sent postcard `sendId` (its capsule
+   * id, or the order id). One per postcard: a second call changes nothing.
+   * Local to this device until the server carries reply stamps; nothing about
+   * it is in the sealed postcard.
+   */
+  attachReplyStamp(sendId: string, from: string | null): 'attached' | 'no-stamps'
+  /** Takes a stamp that still waits back into the balance; false when there is none to take. */
+  detachReplyStamp(sendId: string): boolean
+  replyStamp(sendId: string): ReplyStamp | null
+  /** The postcard was opened: credits its waiting stamp exactly once, else null. */
+  receiveReplyStamp(sendId: string): ReceivedReplyStamp | null
 }
 
 /** QA-only controls for in-browser testing. Only lab implementations offer it. */

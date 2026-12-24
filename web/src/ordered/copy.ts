@@ -1,6 +1,6 @@
 import type { Language, MessageKey } from '../i18n/catalog'
 
-type PluralBase = 'orderedPostcards' | 'orderedCounterBalance' | 'orderedOrderStatusBalance' | 'orderedSentTrialLeft'
+type PluralBase = 'orderedPostcards' | 'orderedPrintedCards' | 'orderedCounterBalance' | 'orderedOrderStatusBalance' | 'orderedSentTrialLeft'
 
 /** `{name}` placeholders filled from `vars`. */
 export function fill(text: string, vars: Readonly<Record<string, string | number>>): string {

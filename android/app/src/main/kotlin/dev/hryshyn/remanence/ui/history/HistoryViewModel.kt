@@ -42,6 +42,8 @@ class HistoryViewModel internal constructor(
     private val boundary: SessionBoundary,
     private val pendingEnabled: Boolean,
     scope: CoroutineScope? = null,
+    /** A postcard was cancelled: whatever this device put behind it comes back. */
+    private val onCancelled: (capsuleId: String) -> Unit = {},
 ) : ViewModel() {
     private val scope = scope ?: viewModelScope
     private var owner: UserId? = null
@@ -209,6 +211,8 @@ class HistoryViewModel internal constructor(
             val outcome = try { port.cancel(expectedOwner, item) }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { HistoryCancelResult.UNKNOWN }
+            // Before the ticket check: the postcard is taken back even if the list moved on.
+            if (outcome == HistoryCancelResult.SUCCEEDED) onCancelled(item.capsuleId)
             publish(ticket) {
                 if (outcome == HistoryCancelResult.SIGN_IN) {
                     retireRejectedSession()

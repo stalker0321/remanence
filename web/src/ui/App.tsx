@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { explainFailure, explainGoogle, explainRestore } from '../auth/notice'
 import { browserGoogleIdentity } from '../auth/googleBrowser'
 import { continueWithGoogle, type GoogleIdentityPort } from '../auth/google'
@@ -80,9 +80,10 @@ import { Sheet } from './Sheet'
 import { soundAfterTab, soundSummary, textKind, textPreview, traySlots, type ContentSheet } from '../create/contentBuilder'
 import { voiceLength } from '../collage/songBand'
 import type { VideoRecording } from '../create/videoSquare'
-import { canSendOwnCard, hasLabControls, type PostcardBilling, type PostcardEntitlements } from '../billing/postcardBilling'
+import { canSendOwnCard, hasLabControls, type PostcardBilling, type PostcardEntitlements, type ReceivedReplyStamp } from '../billing/postcardBilling'
 import { postcardBillingForBuild } from '../billing/provider'
 import { AttachModeSwitch, OwnExhaustedCard, OwnTrialLine, PrintedPostcardPill, SentTrialFooter } from '../ordered/AttachModes'
+import { ReplyStampCard, ReplyStampReveal } from '../ordered/ReplyStamp'
 import { OrderedPostcardState } from '../ordered/orderedState'
 import { ownCollageCover } from '../ordered/coverArt'
 
@@ -163,6 +164,26 @@ export function App({
   const layers = useSyncExternalStore(navigation.subscribe, navigation.getSnapshot)
   const presenting = view.phase === 'presentation-admitted' && held !== null
   const t = (key: MessageKey) => translate(view.language, key)
+  // A reply stamp behind the opened postcard is credited the moment that postcard closes, however it
+  // closes; the reveal only shows it. Signing out leaves the stamp waiting for the next opening.
+  const [replyStamp, setReplyStamp] = useState<ReceivedReplyStamp | null>(null)
+  const revealingStamp = useRef(false)
+  const openedCapsule = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    if (presenting) { openedCapsule.current = held?.capsuleId ?? null; return }
+    const capsuleId = openedCapsule.current
+    openedCapsule.current = null
+    if (capsuleId === null || view.phase !== 'keys-unlocked') return
+    const received = billing?.receiveReplyStamp(capsuleId) ?? null
+    if (received === null) return
+    revealingStamp.current = true
+    setReplyStamp(received)
+    navigation.whenSettled(() => { if (currentLocation().route !== 'home') navigate(href('home')) })
+  }, [presenting, held, view.phase, billing, navigation])
+  // An account that ends takes its scene with it.
+  useEffect(() => {
+    if (view.phase === 'signed-out') { revealingStamp.current = false; setReplyStamp(null) }
+  }, [view.phase])
   const content = useRef<HTMLElement>(null)
   const previousRoute = useRef(route)
   const [accountReturn, setAccountReturn] = useState<RouteName | null>(null)
@@ -236,7 +257,7 @@ export function App({
         if (location.recipient || (location.route !== 'account' && location.route !== 'create')) setLinkedRecipient(location.recipient)
       }
       // An opened postcard has its own reveal and never lingers under another screen.
-      if (memory.getSnapshot() !== null || location.route === shown) { shown = location.route; arrive(); return }
+      if (memory.getSnapshot() !== null || revealingStamp.current || location.route === shown) { shown = location.route; arrive(); return }
       shown = location.route
       const page = ROUTE_PAGES[location.route]
       if (!page) { dissolve(arrive); return }
@@ -264,7 +285,7 @@ export function App({
 
   return (
     <>
-    <div className="shell" inert={presenting} tabIndex={-1}>
+    <div className="shell" inert={presenting || replyStamp !== null} tabIndex={-1}>
       <button className="skip-content" onClick={() => content.current?.focus()}>{t('skipContent')}</button>
       <header className="bar">
         <a className="mark" href={href('home')} aria-label={`remanence · ${t('navHome')}`} aria-current={route === 'home' ? 'page' : undefined}>remanence</a>
@@ -290,7 +311,7 @@ export function App({
       {route === 'home' ? <Home t={t} signedIn={view.phase !== 'signed-out'} billing={billing} language={view.language} /> : null}
       {route === 'gift' && pendingServicePin ? <Suspense fallback={null}><GiftPage t={t} store={store} keys={keys} transport={transport} pin={pendingServicePin} language={view.language} /></Suspense> : null}
       {route === 'gift' && !pendingServicePin ? <GiftUnavailable t={t} onRetry={() => window.location.reload()} /> : null}
-      {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
+      {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} onCancelled={(capsuleId) => { billing?.detachReplyStamp(capsuleId) }} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
       {route === 'scan' ? (
         <Scan
           t={t}
@@ -342,7 +363,7 @@ export function App({
     </div>
     {presenting && held ? (
       <Suspense fallback={null}>
-        <CollageStage held={held} t={t} lang={view.language} onClose={() => navigation.closeSheet()} navigation={{
+        <CollageStage held={held} t={t} lang={view.language} hasReplyStamp={held.capsuleId ? billing?.replyStamp(held.capsuleId)?.state === 'waiting' : false} onClose={() => navigation.closeSheet()} navigation={{
           index: layers?.owner === held ? layers.index : null,
           open: (index) => navigation.openPhoto(index),
           select: (index) => navigation.selectPhoto(index),
@@ -350,6 +371,11 @@ export function App({
         }} />
       </Suspense>
     ) : null}
+    {replyStamp !== null && !presenting ? <ReplyStampReveal gift={replyStamp} t={t} onDone={() => {
+      revealingStamp.current = false
+      setReplyStamp(null)
+      requestAnimationFrame(() => content.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }))
+    }} /> : null}
     </>
   )
 }
@@ -801,6 +827,7 @@ export function Create({
 }) {
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot)
   const entitlements = useEntitlements(billing)
+  const [stampsOpen, setStampsOpen] = useState(false)
   // One ordered-postcard journey per Create visit; the "order delivery" tab renders it from a lazy chunk.
   const recents = useRecents(store, transport)
   const handleField = useRef<HTMLDivElement>(null)
@@ -1791,6 +1818,9 @@ export function Create({
               <>
                 <p className="field-hint">{t('sendMailPaper')}</p>
                 {entitlements !== null && !entitlements.fullVersion ? <SentTrialFooter remaining={entitlements.ownCardTrialRemaining} lab={billing?.isLab === true} t={t} language={view.language} /> : null}
+                {billing !== null && capsuleIdRef.current !== undefined ? <ReplyStampCard billing={billing} sendId={capsuleIdRef.current} opensHere from={view.handle ? `@${view.handle}` : null}
+                  recipient={confirmed && !confirmed.self ? `@${confirmed.handle}` : null} onEmpty={() => setStampsOpen(true)} t={t} /> : null}
+                {stampsOpen && billing !== null ? <Suspense fallback={null}><PrintedCounterSheet billing={billing} t={t} language={view.language} onClose={() => setStampsOpen(false)} /></Suspense> : null}
                 <button type="button" className="primary" data-testid="send_done" onClick={finishSend}>{t('sendDone')}</button>
               </>
             ) : null}
@@ -2130,7 +2160,7 @@ export function Create({
             </div>
             {attachMode === 'order' && createStep === 'postcard' ? <div className="attach-panel" role="tabpanel" id="attach-panel-order" aria-labelledby="attach-tab-order" data-testid="attach_panel_order">
               <Suspense fallback={<p className="field-hint">{t('photoLoading')}</p>}>
-                <OrderedTab state={ordered} billing={billing} backStamp={backStamp} recipientLabel={confirmed ? `@${confirmed.handle}` : null} t={t} language={view.language}
+                <OrderedTab state={ordered} billing={billing} backStamp={backStamp} senderLabel={view.handle ? `@${view.handle}` : null} recipientLabel={confirmed ? `@${confirmed.handle}` : null} t={t} language={view.language}
                   onHome={() => { finishSend(); navigate(href('home')) }} />
               </Suspense>
             </div> : null}

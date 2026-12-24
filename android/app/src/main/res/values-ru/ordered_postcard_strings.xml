@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
-    <string name="ordered_counter_pill_cd">печатные открытки, отправлений на счету: %1$d</string>
-    <string name="ordered_counter_title">печатные открытки с доставкой</string>
-    <string name="ordered_counter_explain">нет под рукой бумажной открытки? выберите обложку, а мы напечатаем её и отправим по почте. одно отправление — это одна открытка вместе с печатью и доставкой</string>
-    <string name="ordered_counter_separate">отправка своих открыток их не расходует</string>
-    <string name="ordered_pack_each_3">по ~$4.30 за каждое</string>
-    <string name="ordered_pack_each_5">по ~$4 за каждое</string>
-    <string name="ordered_pack_add_cd">добавить %1$s</string>
-    <string name="ordered_counter_added">добавлено на счёт: +%1$d</string>
-    <string name="ordered_counter_lab_note">тестовый режим: отправления добавляются без оплаты</string>
+    <string name="ordered_counter_pill_cd">марок на счету: %1$d, открыть книжку марок</string>
+    <string name="ordered_counter_title">марки на печатные открытки</string>
+    <string name="ordered_counter_explain">напечатаем ваш дизайн и отправим почтой</string>
+    <string name="ordered_counter_separate">для своей бумажной открытки марка не нужна</string>
+    <string name="ordered_pack_each_3">по ~$4.30 за марку</string>
+    <string name="ordered_pack_each_5">по ~$4 за марку</string>
+    <string name="ordered_pack_add_cd">добавить: %1$s</string>
+    <string name="ordered_counter_added">добавлено в книжку: +%1$d</string>
+    <string name="ordered_counter_lab_note">тестовый режим: марки добавляются без оплаты</string>
     <string name="ordered_promo_label">промокод</string>
     <string name="ordered_promo_hint">промокод или код друга</string>
     <string name="ordered_promo_apply">применить</string>
-    <string name="ordered_promo_ok">код принят: +1 отправление</string>
+    <string name="ordered_promo_ok">код принят: +1 марка</string>
     <string name="ordered_promo_used">этот код вы уже применяли</string>
     <string name="ordered_promo_unknown">такого кода нет. проверьте буквы</string>
     <string name="ordered_promo_empty">введите код</string>
@@ -22,7 +22,7 @@
     <string name="ordered_mode_switch_cd">как отправить</string>
     <string name="ordered_mode_own">своя открытка</string>
     <string name="ordered_mode_order">заказать отправку</string>
-    <string name="ordered_mode_balance">на счету: %1$d</string>
+    <string name="ordered_mode_balance">марок: %1$d</string>
     <string name="ordered_trial_left">бесплатные отправки: осталось %1$d из %2$d</string>
     <string name="ordered_trial_last">это последняя бесплатная отправка</string>
     <string name="ordered_exhausted_title">бесплатные отправки закончились</string>
@@ -86,13 +86,13 @@
     <string name="ordered_review_transit">в пути</string>
     <string name="ordered_review_transit_value">5–9 дней</string>
     <string name="ordered_review_card">открытка</string>
-    <string name="ordered_review_from_balance">1 отправление</string>
-    <string name="ordered_review_spend">спишем со счёта</string>
+    <string name="ordered_review_from_balance">1 марка</string>
+    <string name="ordered_review_spend">возьмём из книжки</string>
     <string name="ordered_review_spend_value">1 · останется %1$d</string>
     <string name="ordered_review_pay">к оплате</string>
     <string name="ordered_review_pay_none">ничего</string>
     <string name="ordered_review_pay_lab">тестовый режим, платить не нужно</string>
-    <string name="ordered_review_topup">пополнить счёт</string>
+    <string name="ordered_review_topup">взять марки</string>
     <string name="ordered_submit">отправить в печать</string>
     <string name="ordered_rendering_title">готовим открытку</string>
     <string name="ordered_rendering_lede">несколько секунд</string>
@@ -103,30 +103,30 @@
     <string name="ordered_done_kicker">готово</string>
     <string name="ordered_done_title">открытка поедет почтой</string>
     <string name="ordered_done_body">реманенс откроется, когда открытка придёт и получатель её отсканирует</string>
-    <string name="ordered_done_spent">использовано 1 отправление · осталось %1$d</string>
+    <string name="ordered_done_spent">использована 1 марка · осталось %1$d</string>
     <string name="ordered_done_trial_untouched">бесплатные отправки на месте: осталось %1$d из %2$d</string>
     <string name="ordered_done_trial_separate">печатные открытки не расходуют бесплатные отправки</string>
     <string name="ordered_done_lab">тестовый режим: ничего не оплачено и не отправлено</string>
     <string name="ordered_home">на главную</string>
     <string name="ordered_lab_title">лаборатория оплаты (бета)</string>
-    <string name="ordered_lab_status">свои бесплатно: %1$d из %2$d · на счету: %3$d</string>
-    <string name="ordered_lab_status_full">полная версия открыта · на счету: %1$d</string>
+    <string name="ordered_lab_status">свои бесплатно: %1$d из %2$d · марок: %3$d</string>
+    <string name="ordered_lab_status_full">полная версия открыта · марок: %1$d</string>
     <string name="ordered_lab_trial_reset">вернуть 3 бесплатные отправки</string>
     <string name="ordered_lab_trial_zero">обнулить бесплатные отправки</string>
     <string name="ordered_lab_unlock">открыть полную версию</string>
     <string name="ordered_lab_lock">закрыть полную версию</string>
-    <string name="ordered_lab_balance_zero">обнулить счёт печатных открыток</string>
+    <string name="ordered_lab_balance_zero">обнулить марки</string>
     <string name="ordered_lab_promos_reset">забыть применённые промокоды</string>
-    <plurals name="ordered_postcards"><item quantity="one">%1$d отправление</item><item quantity="few">%1$d отправления</item><item quantity="many">%1$d отправлений</item><item quantity="other">%1$d отправления</item></plurals>
-    <plurals name="ordered_counter_balance"><item quantity="one">на счету: %1$d отправление</item><item quantity="few">на счету: %1$d отправления</item><item quantity="many">на счету: %1$d отправлений</item><item quantity="other">на счету: %1$d отправления</item></plurals>
-    <plurals name="ordered_order_status_balance"><item quantity="one">на счету %1$d отправление, на эту открытку уйдёт одно</item><item quantity="few">на счету %1$d отправления, на эту открытку уйдёт одно</item><item quantity="many">на счету %1$d отправлений, на эту открытку уйдёт одно</item><item quantity="other">на счету %1$d отправления, на эту открытку уйдёт одно</item></plurals>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d марка</item><item quantity="few">%1$d марки</item><item quantity="many">%1$d марок</item><item quantity="other">%1$d марки</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">у вас %1$d марка</item><item quantity="few">у вас %1$d марки</item><item quantity="many">у вас %1$d марок</item><item quantity="other">у вас %1$d марки</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">у вас %1$d марка, на эту открытку уйдёт одна</item><item quantity="few">у вас %1$d марки, на эту открытку уйдёт одна</item><item quantity="many">у вас %1$d марок, на эту открытку уйдёт одна</item><item quantity="other">у вас %1$d марки, на эту открытку уйдёт одна</item></plurals>
     <plurals name="ordered_sent_trial_left"><item quantity="one">осталась %1$d бесплатная отправка</item><item quantity="few">осталось %1$d бесплатные отправки</item><item quantity="many">осталось %1$d бесплатных отправок</item><item quantity="other">осталось %1$d бесплатные отправки</item></plurals>
     <string name="ordered_trial_info_cd">как работают бесплатные отправки</string>
     <string name="ordered_trial_info_title">бесплатные отправки</string>
     <string name="ordered_trial_info_free">первые три отправки своих открыток бесплатные. одна открытка — одна отправка</string>
     <string name="ordered_trial_info_full">с полной версией свои открытки можно отправлять без ограничений. цену объявим позже</string>
     <string name="ordered_trial_info_beta">пока идёт бета, полная версия открывается без оплаты</string>
-    <string name="ordered_trial_info_ordered">печатные открытки с доставкой считаются отдельно. они оплачиваются сами по себе и не расходуют бесплатные отправки</string>
+    <string name="ordered_trial_info_ordered">для печатных открыток нужны марки: 1 марка — это 1 открытка с доставкой почтой. бесплатные отправки они не расходуют</string>
     <string-array name="ordered_prompt_ideas">
         <item>тихая гавань на рассвете и белые лодки</item>
         <item>окно кухни, чай и первый снег</item>
@@ -134,4 +134,23 @@
         <item>лимонное дерево у старой синей двери</item>
         <item>два велосипеда у моря на закате</item>
     </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 марка = 1 печатная открытка с доставкой почтой</string>
+    <string name="ordered_booklet_title">книжка марок</string>
+    <string name="ordered_booklet_empty">пока пусто</string>
+    <string name="ordered_booklet_more">и ещё %1$d</string>
+    <string name="ordered_stamp_word">открытка</string>
+    <string name="ordered_reply_title">положить марку на ответ</string>
+    <string name="ordered_reply_hint">%1$s сможет ответить вам открыткой</string>
+    <string name="ordered_reply_hint_plain">она появится, когда открытку откроют</string>
+    <string name="ordered_reply_empty">книжка пуста, сначала возьмите марку</string>
+    <string name="ordered_reply_attached">марка лежит за открыткой</string>
+    <string name="ordered_reply_left">осталось марок: %1$d</string>
+    <string name="ordered_reply_undo">достать</string>
+    <string name="ordered_reply_lab">тестовый режим: марка появится, если открыть открытку на этом устройстве</string>
+    <string name="ordered_reply_from">от %1$s</string>
+    <string name="ordered_reply_take">марка на ответ, забрать</string>
+    <string name="ordered_reply_face">на ответ</string>
+    <string name="ordered_reply_received">марка на ответ</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d печатная открытка</item><item quantity="few">%1$d печатные открытки</item><item quantity="many">%1$d печатных открыток</item><item quantity="other">%1$d печатные открытки</item></plurals>
 </resources>

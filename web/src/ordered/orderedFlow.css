@@ -126,16 +126,36 @@ button.ordered-flip:not(:disabled):hover { background:none; }
 .counter-sheet { display:grid; gap:.85rem; align-content:start; }
 .counter-sheet p { margin:0; }
 .counter-explain { font-size:.92rem; line-height:1.5; }
-.counter-balance { display:flex; align-items:center; gap:.55rem; font-size:1.05rem; }
-.counter-balance .ui-icon { width:1.3rem; height:1.3rem; }
 .counter-separate,.counter-lab-note { font-size:.8rem; color:var(--muted); }
 .counter-flash { padding:.45rem .8rem; border-radius:.7rem; background:var(--lilac); font-size:.85rem; justify-self:start; }
-.counter-packs { display:grid; gap:.5rem; }
-button.counter-pack { display:flex; align-items:center; gap:.8rem; width:100%; padding:.6rem .6rem .6rem 1rem; border-radius:1rem; background:#fff; border:1px solid var(--line); text-align:start; }
-button.counter-pack:not(:disabled):hover { background:#fff; border-color:var(--lilac-edge); }
-.counter-pack-words { display:grid; flex:1; min-width:0; }
-.counter-pack-words small { font-size:.75rem; color:var(--muted); }
-.counter-pack-price { color:var(--muted); font-size:.9rem; }
+.stamp-rule { display:grid; justify-items:start; gap:.5rem; }
+.stamp-rule p { font-size:1rem; line-height:1.4; }
+.stamp-rule-art { display:flex; align-items:center; gap:.7rem; font:400 1.5rem/1 StudySerif,serif; color:var(--muted); }
+.stamp-rule-art .big-stamp { width:2.6rem; }
+.stamp-rule-art > svg:last-child { width:5.1rem; overflow:visible; filter:drop-shadow(0 1px 1px #24273d33); }
+/* The booklet: a cover with staples, a page of stamps, and tear-off packs. */
+.booklet { position:relative; padding:0 .5rem .5rem 1.3rem; border-radius:.3rem .8rem .8rem .3rem; background:var(--lilac-deep); box-shadow:0 1px 1px #24273d33,0 9px 18px -8px #24273d66; }
+.booklet::before,.booklet::after { content:""; position:absolute; left:.5rem; width:3px; height:1.4rem; border-radius:2px; background:linear-gradient(90deg,#e8e7ee,#9a9db3); }
+.booklet::before { top:21%; } .booklet::after { bottom:21%; }
+.booklet-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.1rem .8rem; padding:.55rem .35rem .5rem .2rem; color:#fdfbf4; font:italic 400 1.15rem/1.2 StudySerif,serif; }
+.booklet-head span + span { font:400 .8rem/1.2 HoldSans,StudySans,sans-serif; color:#e7e5f4; }
+.booklet-page { display:grid; grid-template-columns:repeat(5,1fr); gap:.5rem; padding:.7rem .85rem; background:#fdfbf4; border-radius:2px 5px 0 0; }
+.booklet-page svg { display:block; width:100%; height:auto; }
+.booklet-page small { grid-column:1/-1; text-align:right; font-size:.75rem; color:var(--muted); }
+.booklet-stamp { animation:booklet-stick .42s cubic-bezier(.3,1.25,.5,1); }
+@keyframes booklet-stick { from { transform:translate(12px,60px) rotate(14deg) scale(1.3); opacity:0; } }
+button.booklet-pack { display:grid; grid-template-columns:5.2rem minmax(0,1fr) auto; gap:.7rem; width:100%; min-height:3.9rem; padding:.7rem .75rem .45rem; border:0; border-radius:0; text-align:start;
+  background:radial-gradient(circle,var(--lilac-deep) 2px,#0000 2.5px) 0 -1px/9px 7px repeat-x,#fdfbf4; }
+button.booklet-pack:last-child { border-radius:0 0 .3rem 2px; }
+button.booklet-pack:not(:disabled):hover { background:radial-gradient(circle,var(--lilac-deep) 2px,#0000 2.5px) 0 -1px/9px 7px repeat-x,#f3f1f7; }
+button.booklet-pack:focus-visible { outline-offset:-3px; }
+.booklet-pack-art { display:flex; }
+.booklet-pack-art .logo-stamp { flex:0 1 1.35rem; min-width:0; }
+.booklet-pack-words,.booklet-pack-price { display:grid; min-width:0; line-height:1.3; }
+.booklet-pack-words small { font:400 .74rem/1.35 HoldSans,StudySans,sans-serif; color:var(--muted); }
+.booklet-pack-price { font:400 1.15rem/1.1 StudySerif,serif; text-align:end; }
+@media (prefers-reduced-motion:reduce) { .booklet-stamp { animation:none; } }
+@media (max-width:360px) { button.booklet-pack { grid-template-columns:4rem minmax(0,1fr) auto; gap:.5rem; } }
 .counter-promo { display:grid; gap:.4rem; padding-top:.35rem; }
 .counter-promo label { font-size:.85rem; color:var(--muted); }
 .counter-promo-row { display:flex; gap:.5rem; }

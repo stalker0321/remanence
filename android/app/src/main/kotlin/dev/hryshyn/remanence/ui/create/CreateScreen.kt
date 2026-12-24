@@ -115,6 +115,8 @@ fun CreateScreen(
      * null keeps the plain camera step with no trial and no ordered path.
      */
     billing: dev.hryshyn.remanence.billing.PostcardBilling? = null,
+    /** The signed-in sender's "@name", written on a reply stamp. */
+    senderLabel: String? = null,
 ) {
     val step by viewModel.step.collectAsStateWithLifecycle()
     // Once a postcard has a recipient and a picture, leaving asks first:
@@ -197,6 +199,11 @@ fun CreateScreen(
         }
     }
 
+    // A cancelled postcard gives its reply stamp back.
+    if (postcardBilling != null) LaunchedEffect(revokeStatus, viewModel.capsuleId) {
+        if (revokeStatus is CreateViewModel.CapsuleRevokeStatus.Succeeded) postcardBilling.detachReplyStamp(viewModel.capsuleId)
+    }
+
     BackHandler(enabled = step == CreateViewModel.Step.RECIPIENT_CONFIRM) {
         viewModel.restartLookup()
     }
@@ -222,6 +229,7 @@ fun CreateScreen(
                 recipientLabel = orderedRecipient?.handle?.toDisplayString(),
                 onHome = onExit,
                 modifier = Modifier.weight(1f),
+                senderLabel = senderLabel,
             )
         }
     }
@@ -439,6 +447,12 @@ fun CreateScreen(
                         sentTrial?.let {
                             Spacer(Modifier.height(20.dp))
                             dev.hryshyn.remanence.ui.create.ordered.SentTrialFooter(it.ownCardTrialRemaining, lab = postcardBilling?.isLab == true)
+                        }
+                        if (postcardBilling != null) {
+                            val sentTo by viewModel.confirmedRecipient.collectAsStateWithLifecycle()
+                            Spacer(Modifier.height(20.dp))
+                            dev.hryshyn.remanence.ui.create.ordered.ReplyStampCard(postcardBilling, viewModel.capsuleId, from = senderLabel,
+                                recipient = sentTo?.handle?.toDisplayString()?.takeUnless { viewModel.isSelfAddressed }, opensHere = true)
                         }
                         Spacer(Modifier.height(28.dp))
                         ForwardAction(stringResource(R.string.create_audit_return_home), "create_published_home", onExit)

@@ -32,7 +32,7 @@ class OrderedPostcardsRuCopyTest {
         }
         composeRule.onNodeWithText("своя открытка").assertIsDisplayed()
         composeRule.onNodeWithText("заказать отправку").assertIsDisplayed()
-        composeRule.onNodeWithTag("attach_mode_balance", useUnmergedTree = true).assertTextEquals("на счету: 3")
+        composeRule.onNodeWithTag("attach_mode_balance", useUnmergedTree = true).assertTextEquals("марок: 3")
         composeRule.onNodeWithTag("attach_mode_switch").onChildren()
             .filter(hasText("бесплатн", substring = true, ignoreCase = true)).assertCountEquals(0)
         composeRule.onNodeWithText("бесплатные отправки: осталось 3 из 3").assertIsDisplayed()
@@ -40,8 +40,8 @@ class OrderedPostcardsRuCopyTest {
 
     @Test fun counterSheetTitleAndAlwaysOpenPromo() {
         composeRule.setContent { HoldTheme { PrintedCounterSheetContent(billing(), onClose = {}) } }
-        composeRule.onNodeWithText("печатные открытки с доставкой").assertIsDisplayed()
-        composeRule.onNodeWithTag("counter_balance").assertTextEquals("на счету: 0 отправлений")
+        composeRule.onNodeWithText("марки на печатные открытки").assertIsDisplayed()
+        composeRule.onNodeWithTag("counter_balance").assertTextEquals("пока пусто")
         composeRule.onNodeWithTag("counter_promo_field").assertExists()
         composeRule.onAllNodesWithText("подар", substring = true).assertCountEquals(0)
     }

@@ -39,9 +39,10 @@ internal class HistoryFakePort : OutgoingHistoryPort {
 class HistoryViewModelTest {
     private class Fixture(scope: TestScope, val pending: Boolean = true) {
         val port = HistoryFakePort()
+        val cancelled = mutableListOf<String>()
         val boundary = SessionBoundary()
         var lease: SessionRequestLease? = SessionRequestLease(UserId.parseRest(HISTORY_OWNER), 1)
-        val vm = HistoryViewModel(port, { lease }, { it == lease }, boundary, pending, scope)
+        val vm = HistoryViewModel(port, { lease }, { it == lease }, boundary, pending, scope, onCancelled = { cancelled += it })
         init { vm.bind(HISTORY_OWNER) }
     }
 
@@ -196,6 +197,18 @@ class HistoryViewModelTest {
             assertEquals(HistoryFailure.SIGN_IN, f.vm.state.value.error)
             assertNull(f.vm.codeForCopy(historyItem().key))
             assertNull(f.vm.recentForLookup(HISTORY_FRIEND))
+        }
+    }
+
+    @Test fun onlyASuccessfulCancellationReportsTheCapsuleAndExactlyOnce() = runTest {
+        for (outcome in HistoryCancelResult.entries) {
+            val f = Fixture(this)
+            f.port.cancellation = { outcome }
+            f.vm.refresh(); runCurrent()
+            f.vm.select(historyItem().key); f.vm.requestCancel(historyItem().key)
+            f.vm.confirmCancel(); runCurrent()
+            assertEquals(1, f.port.cancels)
+            assertEquals(if (outcome == HistoryCancelResult.SUCCEEDED) listOf(historyItem().capsuleId) else emptyList<String>(), f.cancelled)
         }
     }
 

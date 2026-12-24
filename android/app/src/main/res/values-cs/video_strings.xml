@@ -5,7 +5,7 @@
     <string name="capsule_video_pause">pozastavit video</string>
     <string name="capsule_video_resume">pokračovat ve videu</string>
     <string name="video_start">začít</string>
-    <string name="video_stop">stop</string>
+    <string name="video_stop">zastavit</string>
     <string name="video_flip_to_back">přepnout na zadní kameru</string>
     <string name="video_flip_to_front">přepnout na přední kameru</string>
     <string name="video_cancel">zrušit</string>

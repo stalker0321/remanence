@@ -1,11 +1,11 @@
 {
-  "title": "Remanence · Papírová pohlednice, která ožívá",
+  "title": "Remanence · Opravdové pohlednice, které ožívají",
   "description": "Namiřte kameru na\u00a0pohlednici: uvnitř se něco skrývá",
   "languageGroup": "Jazyk",
   "signIn": "Přihlásit se",
   "home": "Remanence, zpět nahoru",
-  "headlineA": "Papírová pohlednice,",
-  "headlineB": "která ožívá",
+  "headlineA": "Opravdové pohlednice,",
+  "headlineB": "které ožívají",
   "from": "Od",
   "rome": "Řím",
   "readLetter": "Přečíst dopis",
@@ -18,7 +18,7 @@
   "letter": [
     "Ještě jeden most.",
     "Pamatuješ, jak jsme se do\u00a0hotelu vraceli vždycky tou nejdelší cestou?",
-    "Jen se mi s\u00a0tebou chtělo jít ještě o\u00a0chvíli déle."
+    "Chtělo se mi s tebou jít ještě chvíli."
   ],
   "flip": "Otočit",
   "paper": "Papír",
@@ -56,7 +56,7 @@
   "firstMorning": "Naše první ráno.",
   "littleSun": "Trochu slunce pro tebe.",
   "romeToSea": "Z\u00a0Říma k\u00a0moři.",
-  "changeStamp": "Změnit známku",
+  "changeStamp": "Změnit známku města",
   "cities": [
     "Řím",
     "Paříž",

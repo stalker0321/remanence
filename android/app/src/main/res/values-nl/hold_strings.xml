@@ -26,7 +26,7 @@
     <string name="hold_recognizing">je ansichtkaart zoeken</string>
     <string name="hold_preparing_title">klaarmaken</string>
     <string name="hold_publishing_title">koppelen aan de ansichtkaart</string>
-    <string name="hold_nomatch">kon deze niet openen. houd de hele kant met de afbeelding in beeld, bij goed licht en zonder schittering. misschien is de kaart ook nog niet verstuurd</string>
+    <string name="hold_nomatch">kon de kaart niet openen. houd de hele kant met de afbeelding in beeld, bij goed licht en zonder schittering. misschien is de kaart ook nog niet verstuurd</string>
     <string name="hold_back">terug</string>
     <string name="hold_back_to_home">start</string>
     <string name="hold_close">sluiten</string>
@@ -39,7 +39,7 @@
     <string name="hold_looking_up">zoeken…</string>
     <string name="hold_previous_photo">vorige</string>
     <string name="hold_next_photo">volgende</string>
-    <string name="hold_about_short">over ↑</string>
+    <string name="hold_about_short">info ↑</string>
     <string name="hold_collapse">terug ↓</string>
     <string name="hold_inside">binnenin</string>
     <string name="hold_photo_summary">%1$d foto’s</string>
@@ -83,7 +83,7 @@
     <string name="hold_chooser_from">van %1$s</string>
     <string name="hold_chooser_unverified">afzender niet bevestigd</string>
     <string name="hold_chooser_claim">naam opgegeven door de afzender: %1$s (niet bevestigd)</string>
-    <string name="hold_chooser_rescan">toch opnieuw scannen</string>
+    <string name="hold_chooser_rescan">liever opnieuw scannen</string>
     <string name="hold_chooser_unknown_date">datum onbekend</string>
     <string name="hold_language_system">systeemtaal</string>
     <string name="hold_language_label">taal</string>

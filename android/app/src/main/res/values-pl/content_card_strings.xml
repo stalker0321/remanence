@@ -18,7 +18,7 @@
     <string name="content_text_note">notatka</string>
     <string name="content_text_letter">list</string>
     <string name="content_text_add">dodaj tekst</string>
-    <string name="content_text_placeholder">niech to z tobą zostanie…</string>
+    <string name="content_text_placeholder">zapamiętaj, proszę…</string>
     <string name="content_sound_title">dźwięk</string>
     <string name="content_sound_caption">piosenka lub głos</string>
     <string name="content_cover_loading">szukanie okładki</string>

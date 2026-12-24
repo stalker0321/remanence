@@ -9,7 +9,7 @@
     <string name="rework_signin_detail">gebruik je toegangssleutel om terug te gaan naar je ansichtkaarten</string>
     <string name="rework_signin_action">inloggen met een toegangssleutel</string>
     <string name="rework_handle_detail">mensen vinden je hiermee</string>
-    <string name="rework_create_key_title">houd wat van jou is, van jou</string>
+    <string name="rework_create_key_title">wat van jou is, blijft van jou</string>
     <string name="rework_create_key_detail">kies waar je je toegangssleutel opslaat. daarna controleren we of die je ansichtkaarten kan beschermen</string>
     <string name="rework_create_key">toegangssleutel maken</string>
     <string name="rework_verify_title">je toegangssleutel is opgeslagen</string>

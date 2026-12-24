@@ -9,9 +9,9 @@
     <string name="create_audit_retry">opnieuw versturen</string>
     <string name="create_audit_return_home">start</string>
     <string name="create_audit_revoke_inflight">annuleren…</string>
-    <string name="create_audit_revoke_success">geannuleerd. als de ontvanger de kaart al heeft geopend, blijft die kopie bewaard</string>
+    <string name="create_audit_revoke_success">geannuleerd. een al geopende kopie blijft bij de ontvanger</string>
     <string name="create_audit_revoke_title">deze ansichtkaart annuleren?</string>
-    <string name="create_audit_revoke_body">dit stopt de bezorging als de ontvanger de kaart nog niet heeft gekregen. een al geopende kopie blijft bewaard</string>
+    <string name="create_audit_revoke_body">dit stopt de bezorging als de ontvanger de kaart nog niet heeft gekregen. een al geopende kopie blijft bij de ontvanger</string>
     <string name="create_audit_revoke_confirm">ja, annuleren</string>
     <string name="create_audit_revoke_keep">behouden</string>
     <string name="create_audit_revoke_network">maak verbinding met internet en probeer het opnieuw</string>

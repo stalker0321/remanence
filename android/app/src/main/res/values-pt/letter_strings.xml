@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="capsule_letter_mark">continua no verso</string>
-    <string name="create_note_chars_left">restam %1$d</string>
+    <string name="create_note_chars_left">restantes: %1$d</string>
 </resources>

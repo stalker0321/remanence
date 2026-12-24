@@ -16,12 +16,12 @@
     <string name="create_photographs_count">3 až 4 fotky · %1$d</string>
     <string name="create_change_photographs">změnit fotky</string>
     <string name="create_review_title">vše je připraveno</string>
-    <string name="create_review_body">připojte ho a pak pošlete papírovou pohlednici poštou. příjemce ji vyfotí a uvidí vše, co je uvnitř</string>
+    <string name="create_review_body">nejdřív vše připojte, pak pošlete papírovou pohlednici poštou. příjemce ji vyfotí a uvidí, co je uvnitř</string>
     <string name="create_attach_capsule">připojit</string>
     <string name="create_back_to_expression">zpět k rozvržení</string>
     <string name="create_note_too_long">text je trochu dlouhý, zkuste ho zkrátit</string>
     <string name="create_published_title">hotovo</string>
-    <string name="create_published_body">váš remanence je odeslán. teď pošlete papírovou pohlednici poštou: až dorazí, příjemce ji vyfotí a uvidí, co je uvnitř</string>
+    <string name="create_published_body">vaše vzpomínka remanence je odeslaná. teď pošlete papírovou pohlednici poštou: až dorazí, příjemce ji vyfotí a uvidí, co je uvnitř</string>
     <string name="create_published_cancel">zrušit odeslání</string>
     <string name="create_front_for">pro %1$s</string>
     <string name="create_cancelled_title">odeslání zrušeno</string>

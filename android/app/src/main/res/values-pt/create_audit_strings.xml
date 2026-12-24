@@ -9,9 +9,9 @@
     <string name="create_audit_retry">tentar enviar novamente</string>
     <string name="create_audit_return_home">início</string>
     <string name="create_audit_revoke_inflight">a cancelar…</string>
-    <string name="create_audit_revoke_success">cancelado. se o destinatário já o abriu, a cópia continua com ele</string>
+    <string name="create_audit_revoke_success">cancelado. se o destinatário já o abriu, fica com a cópia</string>
     <string name="create_audit_revoke_title">cancelar este postal?</string>
-    <string name="create_audit_revoke_body">isto trava o envio se o destinatário ainda não o recebeu. uma cópia que já tenha sido aberta continua com ele</string>
+    <string name="create_audit_revoke_body">isto trava o envio se o destinatário ainda não o recebeu. uma cópia que já tenha sido aberta fica com o destinatário</string>
     <string name="create_audit_revoke_confirm">sim, cancelar</string>
     <string name="create_audit_revoke_keep">manter</string>
     <string name="create_audit_revoke_network">ligue-se à internet e tente novamente</string>

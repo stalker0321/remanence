@@ -63,7 +63,7 @@
     <string name="pending_recipient_change">zmień odbiorcę</string>
     <string name="pending_sender_entry">tej osoby jeszcze tu nie ma</string>
     <string name="pending_sender_title">wyślij na numer telefonu</string>
-    <string name="pending_sender_body">na pocztówce będzie kod, a otworzy ją ten numer</string>
+    <string name="pending_sender_body">odbiorca dostanie kod na pocztówce i otworzy ją przy użyciu tego numeru</string>
     <string name="pending_sender_email">e-mail</string>
     <string name="pending_sender_phone">telefon</string>
     <string name="pending_sender_email_hint">e-mail</string>
@@ -74,7 +74,7 @@
     <string name="pending_sender_working">wysyłanie…</string>
     <string name="pending_sender_code_note">przepisz go na pocztówkę dokładnie. przestanie działać po jej otwarciu</string>
     <string name="pending_sender_known_v1">ta osoba już tu jest, więc pocztówka pójdzie w zwykły sposób</string>
-    <string name="pending_sender_deferred">dobrze. dokończ pocztówkę, a damy ci kod do zapisania na niej</string>
+    <string name="pending_sender_deferred">dobrze. dokończ pocztówkę, a dostaniesz kod do przepisania na nią</string>
     <string name="pending_sender_invalid">ten numer nie pasuje. sprawdź go albo spróbuj z kodem kraju</string>
     <string name="pending_sender_network">brak połączenia z remanence. sprawdź internet i spróbuj ponownie</string>
     <string name="pending_sender_session">zaloguj się ponownie</string>
@@ -109,10 +109,10 @@
     <string name="pending_card_failed_title">nie udało się</string>
     <string name="pending_sender_mode_handle">nazwa użytkownika</string>
     <string name="pending_sender_mode_phone">numer telefonu</string>
-    <string name="pending_sender_phone_body">dla osoby, której jeszcze tu nie ma. otworzy pocztówkę tym numerem</string>
+    <string name="pending_sender_phone_body">dla osoby, której jeszcze tu nie ma. otworzy pocztówkę przy użyciu tego numeru</string>
     <string name="pending_sender_next">dalej</string>
     <string name="pending_sender_confirm_title">wysłać na ten numer?</string>
-    <string name="pending_sender_confirm_body">na odwrocie pocztówki będzie kod, a otworzy ją ten numer. sprawdź go jeszcze raz</string>
+    <string name="pending_sender_confirm_body">na odwrocie pocztówki będzie kod, a odbiorca otworzy ją przy użyciu tego numeru. sprawdź numer jeszcze raz</string>
     <string name="pending_sender_confirm_send">tak, wyślij na ten numer</string>
     <string name="pending_sender_confirm_change">zmień</string>
     <string name="pending_card_copy">skopiuj kod</string>

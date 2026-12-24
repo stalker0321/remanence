@@ -13,7 +13,7 @@
     <string name="create_selected_expression">wybrano</string>
     <string name="create_for_one_person">specjalnie dla tej osoby</string>
     <string name="create_choose_photographs">wybierz zdjęcia, które chcesz wysłać</string>
-    <string name="create_photographs_count">od 3 do 4 zdjęć · %1$d</string>
+    <string name="create_photographs_count">3–4 zdjęcia · %1$d</string>
     <string name="create_change_photographs">zmień zdjęcia</string>
     <string name="create_review_title">wszystko gotowe</string>
     <string name="create_review_body">dołącz, a potem wyślij papierową pocztówkę pocztą. odbiorca zrobi jej zdjęcie i zobaczy to, co jest w środku</string>
@@ -21,7 +21,7 @@
     <string name="create_back_to_expression">wróć do układu</string>
     <string name="create_note_too_long">tekst jest trochę za długi, spróbuj go skrócić</string>
     <string name="create_published_title">gotowe</string>
-    <string name="create_published_body">twój remanence został wysłany. teraz wyślij papierową pocztówkę pocztą: gdy dotrze, odbiorca zrobi jej zdjęcie i zobaczy to, co w środku</string>
+    <string name="create_published_body">twoja pamiątka remanence została wysłana. teraz wyślij papierową pocztówkę pocztą: gdy dotrze, odbiorca zrobi jej zdjęcie i zobaczy to, co w środku</string>
     <string name="create_published_cancel">anuluj wysyłkę</string>
     <string name="create_front_for">dla %1$s</string>
     <string name="create_cancelled_title">wysyłka anulowana</string>

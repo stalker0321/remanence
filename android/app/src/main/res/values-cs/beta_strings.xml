@@ -6,7 +6,7 @@
     <string name="beta_terms_title">před první pohlednicí</string>
     <string name="beta_terms_summary">posílejte jen to, co máte právo sdílet. žádné obtěžování, spam ani nezákonný obsah. příjemci mohou odesílatele zablokovat nebo nahlásit</string>
     <string name="beta_terms_agree">přijímám podmínky použití</string>
-    <string name="beta_network_failed">to neprošlo. zkontrolujte připojení a zkuste to znovu</string>
+    <string name="beta_network_failed">nepodařilo se to. zkontrolujte připojení a zkuste to znovu</string>
     <string name="beta_safety_title">blokování a nahlášení</string>
     <string name="beta_safety_detail">zadejte uživatelské jméno odesílatele pro zablokování nebo nahlášení. blokování nesmaže nic z toho, co už přišlo nebo je uloženo</string>
     <string name="beta_block">zablokovat odesílatele</string>

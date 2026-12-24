@@ -21,7 +21,7 @@
     <string name="create_back_to_expression">voltar à opção</string>
     <string name="create_note_too_long">está um pouco comprido, tente encurtá-lo</string>
     <string name="create_published_title">tudo pronto</string>
-    <string name="create_published_body">o seu remanence foi enviado. agora envie o postal em papel por correio: quando chegar, o destinatário tira uma foto e vê o que colocou lá dentro</string>
+    <string name="create_published_body">a sua recordação remanence foi enviada. agora envie o postal em papel por correio: quando chegar, o destinatário tira uma foto e vê o que colocou lá dentro</string>
     <string name="create_published_cancel">cancelar envio</string>
     <string name="create_front_for">para %1$s</string>
     <string name="create_cancelled_title">envio cancelado</string>

@@ -17,7 +17,7 @@
     <string name="place_date_date">datum</string>
     <string name="place_date_today">vandaag</string>
     <string name="place_date_pick">datum kiezen</string>
-    <string name="place_date_reset">wissen</string>
+    <string name="place_date_reset">herstellen</string>
     <string name="place_date_done">klaar</string>
     <string name="place_date_cancel">annuleren</string>
 </resources>

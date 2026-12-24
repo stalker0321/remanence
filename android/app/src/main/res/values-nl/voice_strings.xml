@@ -13,6 +13,6 @@
     <string name="voice_replaces_song">op een kaart past één geluid: het spraakbericht vervangt het nummer</string>
     <string name="voice_denied">geen toegang tot de microfoon. sta dit toe in instellingen en probeer het opnieuw</string>
     <string name="voice_failed">de opname is niet gelukt. probeer het opnieuw</string>
-    <string name="voice_too_large">de opname is te groot. maak een kortere</string>
+    <string name="voice_too_large">de opname is te groot. neem een kortere op</string>
     <string name="voice_elapsed">%1$s / %2$s</string>
 </resources>

@@ -7,11 +7,11 @@
     <string name="create_audit_upload_terminal">nie udało się wysłać tej pocztówki</string>
     <string name="create_audit_upload_pending">zaszyfrowane i czeka na wysłanie. dokończy się w tle</string>
     <string name="create_audit_retry">spróbuj wysłać ponownie</string>
-    <string name="create_audit_return_home">strona główna</string>
+    <string name="create_audit_return_home">start</string>
     <string name="create_audit_revoke_inflight">anulowanie…</string>
-    <string name="create_audit_revoke_success">anulowano. jeśli odbiorca już ją otworzył, jego kopia u niego zostanie</string>
+    <string name="create_audit_revoke_success">anulowano. jeśli pocztówka została już otwarta, kopia zostaje u odbiorcy</string>
     <string name="create_audit_revoke_title">anulować tę pocztówkę?</string>
-    <string name="create_audit_revoke_body">to zatrzyma dostarczenie, jeśli odbiorca jeszcze jej nie odebrał. już otwarta kopia pozostanie u niego</string>
+    <string name="create_audit_revoke_body">to zatrzyma dostarczenie, jeśli pocztówka nie została jeszcze odebrana. otwarta już kopia zostaje u odbiorcy</string>
     <string name="create_audit_revoke_confirm">tak, anuluj</string>
     <string name="create_audit_revoke_keep">zostaw</string>
     <string name="create_audit_revoke_network">połącz się z internetem i spróbuj ponownie</string>
@@ -25,7 +25,7 @@
     <string name="create_audit_lookup_failed">nie udało się teraz znaleźć tej osoby. spróbuj ponownie</string>
     <string name="create_audit_lookup_server">coś poszło nie tak. spróbuj ponownie</string>
     <string name="create_audit_recent_identity">nie udało się potwierdzić tej osoby. sprawdź nazwę użytkownika i poszukaj ponownie</string>
-    <string name="create_audit_photos_count">wybierz od 3 do 4 zdjęć, żeby kontynuować</string>
+    <string name="create_audit_photos_count">wybierz 3 lub 4 zdjęcia, żeby kontynuować</string>
     <string name="create_audit_photos_unreadable">nie udało się odczytać jednego ze zdjęć. wybierz je ponownie albo wskaż inne</string>
     <string name="create_audit_photos_duplicate">wybierz różne zdjęcia</string>
     <string name="create_audit_preview_unavailable">podgląd jest niedostępny. wróć i spróbuj ponownie</string>

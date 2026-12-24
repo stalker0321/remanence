@@ -2,14 +2,14 @@
 <resources>
     <string name="hold_home_open_title">recebeu um postal?</string>
     <string name="hold_home_make_title">tem alguém em mente?</string>
-    <string name="hold_home_open_body">tire uma foto ao lado da imagem para ver o que lhe enviaram</string>
+    <string name="hold_home_open_body">fotografe o lado da imagem para ver o que lhe enviaram</string>
     <string name="hold_home_make_body">prepare algo especial só para essa pessoa</string>
     <string name="hold_make">criar um postal</string>
     <string name="hold_scan">abrir um postal</string>
     <string name="hold_auth_title">vamos começar</string>
     <string name="hold_recipient_title">para quem é?</string>
     <string name="hold_recipient_body">procure pelo nome de utilizador</string>
-    <string name="hold_recipient_handle">nome de utilizador do destinatário</string>
+    <string name="hold_recipient_handle">nome de utilizador</string>
     <string name="hold_confirm_title">é esta a pessoa?</string>
     <string name="hold_confirm_body">só esta conta o poderá abrir</string>
     <string name="hold_confirm">sim, é esta pessoa</string>
@@ -26,11 +26,11 @@
     <string name="hold_recognizing">a procurar o seu postal</string>
     <string name="hold_preparing_title">a preparar</string>
     <string name="hold_publishing_title">a associar ao postal</string>
-    <string name="hold_nomatch">não foi possível abrir isto. mantenha todo o lado da imagem no enquadramento, com boa luz e sem reflexos. também pode ainda não ter sido enviado</string>
+    <string name="hold_nomatch">não foi possível abrir o postal. mantenha todo o lado da imagem no enquadramento, com boa luz e sem reflexos. também pode ainda não ter sido enviado</string>
     <string name="hold_back">voltar</string>
     <string name="hold_back_to_home">início</string>
     <string name="hold_close">fechar</string>
-    <string name="hold_collage_content_description">o seu remanence</string>
+    <string name="hold_collage_content_description">a sua recordação remanence</string>
     <string name="hold_retry">tentar novamente</string>
     <string name="hold_find">procurar</string>
     <string name="hold_note">algumas palavras, se quiser</string>
@@ -77,7 +77,7 @@
     <string name="hold_scan_stop">parar</string>
     <string name="hold_scan_recognizing_body">mantenha o postal por perto</string>
     <string name="hold_scan_still_hold">já está, pode pousar o telemóvel</string>
-    <string name="hold_scan_opening_body">a verificar se está pronto a abrir</string>
+    <string name="hold_scan_opening_body">a verificar se já se pode abrir</string>
     <string name="hold_scan_material_online_body">a transferir o que está lá dentro</string>
     <string name="hold_chooser_title">de quem é este postal?</string>
     <string name="hold_chooser_from">de %1$s</string>

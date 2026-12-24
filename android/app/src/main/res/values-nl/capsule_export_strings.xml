@@ -2,7 +2,7 @@
     <string name="capsule_export_share">delen</string>
     <string name="capsule_export_apps">delen met een app</string>
     <string name="capsule_export_file">afbeelding opslaan</string>
-    <string name="capsule_export_warning">hiermee sla je op wat je ziet als afbeelding. iedereen die deze afbeelding krijgt kan hem zien, hij is niet meer versleuteld</string>
+    <string name="capsule_export_warning">hiermee sla je wat je ziet op als afbeelding. iedereen die de afbeelding krijgt, kan die bekijken, want die is niet meer versleuteld</string>
     <string name="capsule_export_working">voorbereiden…</string>
     <string name="capsule_export_failed">kon de afbeelding niet opslaan. houd de ansichtkaart open en probeer het opnieuw</string>
     <string name="capsule_export_whole">hele ansichtkaart opslaan: %1$s</string>

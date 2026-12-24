@@ -16,7 +16,7 @@
     <string name="pending_code_continue_proof">continuar</string>
     <string name="pending_gift_resume">continuar com o postal guardado</string>
     <string name="pending_code_notfound">nenhum postal com este código. verifique os símbolos e tente novamente</string>
-    <string name="pending_code_network">sem ligação a remanence. verifique a internet e tente novamente</string>
+    <string name="pending_code_network">sem ligação ao remanence. verifique a internet e tente novamente</string>
     <string name="pending_code_generic">não funcionou. tente novamente</string>
     <!-- T186 receiving proof + claim flow (frozen R7/R8/R9/R10). -->
     <string name="pending_proof_working">a verificar…</string>
@@ -40,7 +40,7 @@
     <string name="pending_proof_claimed_title">o postal é seu</string>
     <string name="pending_proof_claimed_body">agora fotografe-o para o abrir</string>
     <string name="pending_proof_claimed_partial">ainda estamos a concluir uma verificação. fotografe o postal para o abrir</string>
-    <string name="pending_proof_network">sem ligação a remanence. verifique a internet e tente novamente</string>
+    <string name="pending_proof_network">sem ligação ao remanence. verifique a internet e tente novamente</string>
     <string name="pending_proof_notfound">este postal não está disponível</string>
     <string name="pending_proof_session">entre novamente</string>
     <string name="pending_proof_expired">o tempo esgotou-se. comece de novo</string>
@@ -56,14 +56,14 @@
     <string name="pending_handle_setup_committed">guardado. a voltar ao envio…</string>
     <string name="pending_handle_setup_invalid">esse nome de utilizador não funciona. 3–30 letras latinas minúsculas, números, pontos ou sublinhados</string>
     <string name="pending_handle_setup_conflict">este nome de utilizador já está ocupado, tente outro</string>
-    <string name="pending_handle_setup_network">sem ligação a remanence. verifique a internet e tente novamente</string>
+    <string name="pending_handle_setup_network">sem ligação ao remanence. verifique a internet e tente novamente</string>
     <string name="pending_handle_setup_session">entre novamente</string>
     <string name="pending_handle_setup_generic">não funcionou. tente novamente</string>
     <!-- T186 v2 sender (isolated EMAIL/PHONE → R1 freeze → R3/R4/R5 → handwritten code). -->
     <string name="pending_recipient_change">alterar destinatário</string>
     <string name="pending_sender_entry">esta pessoa ainda não está aqui</string>
     <string name="pending_sender_title">enviar para o número de telefone</string>
-    <string name="pending_sender_body">haverá um código no postal para o abrir com este número</string>
+    <string name="pending_sender_body">o destinatário recebe um código no postal e abre-o com este número</string>
     <string name="pending_sender_email">email</string>
     <string name="pending_sender_phone">telefone</string>
     <string name="pending_sender_email_hint">email</string>
@@ -76,7 +76,7 @@
     <string name="pending_sender_known_v1">esta pessoa já está aqui, por isso vai seguir da forma habitual</string>
     <string name="pending_sender_deferred">entendido. termine o postal e damos-lhe o código para escrever nele</string>
     <string name="pending_sender_invalid">esse número não funciona. verifique-o ou tente com o indicativo do país</string>
-    <string name="pending_sender_network">sem ligação a remanence. verifique a internet e tente novamente</string>
+    <string name="pending_sender_network">sem ligação ao remanence. verifique a internet e tente novamente</string>
     <string name="pending_sender_session">entre novamente</string>
     <string name="pending_sender_conflict">este postal já foi enviado</string>
     <string name="pending_sender_blocked">o envio com código vai funcionar na próxima atualização de teste</string>
@@ -109,10 +109,10 @@
     <string name="pending_card_failed_title">não funcionou</string>
     <string name="pending_sender_mode_handle">nome de utilizador</string>
     <string name="pending_sender_mode_phone">número de telefone</string>
-    <string name="pending_sender_phone_body">para alguém que ainda não está aqui. o postal será aberto com este número</string>
+    <string name="pending_sender_phone_body">para alguém que ainda não está aqui. o destinatário abre o postal com este número</string>
     <string name="pending_sender_next">seguinte</string>
     <string name="pending_sender_confirm_title">enviar para este número?</string>
-    <string name="pending_sender_confirm_body">o postal terá um código no verso e será aberto com este número. verifique mais uma vez</string>
+    <string name="pending_sender_confirm_body">o destinatário recebe o postal com um código no verso e abre-o com este número. verifique mais uma vez</string>
     <string name="pending_sender_confirm_send">sim, enviar para aqui</string>
     <string name="pending_sender_confirm_change">alterar</string>
     <string name="pending_card_copy">copiar o código</string>

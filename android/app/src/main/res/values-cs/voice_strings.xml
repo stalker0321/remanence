@@ -9,7 +9,7 @@
     <string name="voice_pause_own">pauza</string>
     <string name="voice_rerecord">nahrát znovu</string>
     <string name="voice_delete">smazat</string>
-    <string name="voice_hint">až minuta. přehrává se přímo z proužku na pohlednici</string>
+    <string name="voice_hint">nejvýš minuta. přehrává se přímo z proužku na pohlednici</string>
     <string name="voice_replaces_song">pohlednice pojme jen jeden zvuk: hlasová zpráva nahradí písničku</string>
     <string name="voice_denied">bez přístupu k mikrofonu. povolte ho v nastavení a zkuste to znovu</string>
     <string name="voice_failed">nahrávání se nepodařilo. zkuste to znovu</string>

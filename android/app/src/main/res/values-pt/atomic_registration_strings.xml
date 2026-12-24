@@ -1,5 +1,5 @@
 <resources>
-    <string name="atomic_registration_prf_unavailable">a chave de acesso foi guardada, mas não consegue proteger os seus postais. alguns gestores de palavras-passe, como o Bitwarden, ainda não suportam isto. use antes o Google Password Manager</string>
+    <string name="atomic_registration_prf_unavailable">a chave de acesso foi guardada, mas não consegue proteger os seus postais. alguns gestores de palavras-passe, como o Bitwarden, ainda não suportam isto. use antes o Gestor de Palavras-passe da Google</string>
     <string name="atomic_registration_failed">não foi possível concluir este passo. verifique a ligação e tente mais tarde</string>
     <string name="atomic_registration_unknown">a sua conta pode já estar guardada. verifique, repita o mesmo passo ou entre novamente</string>
     <string name="atomic_registration_reauthenticate">confirme novamente a sua conta Google para continuar</string>

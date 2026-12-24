@@ -24,7 +24,7 @@
     <string name="history_cancel_unavailable">deze kan niet worden geannuleerd</string>
     <string name="history_cancel_unknown">kon de annulering niet bevestigen. controleer de status voordat je het opnieuw probeert</string>
     <string name="history_recent">recent</string>
-    <string name="history_recent_empty">mensen naar wie je hebt gestuurd verschijnen hier</string>
+    <string name="history_recent_empty">mensen aan wie je iets hebt gestuurd, verschijnen hier</string>
     <string name="history_self">naar jezelf</string>
     <string name="history_recipient">ontvanger</string>
     <string name="history_status_draft">concept, niet verstuurd</string>

@@ -28,9 +28,9 @@
     <string name="hold_publishing_title">dołączanie do pocztówki</string>
     <string name="hold_nomatch">nie udało się otworzyć. trzymaj całą stronę z obrazkiem w kadrze, w dobrym świetle i bez odblasków. możliwe też, że pocztówka nie została jeszcze wysłana</string>
     <string name="hold_back">wróć</string>
-    <string name="hold_back_to_home">strona główna</string>
+    <string name="hold_back_to_home">start</string>
     <string name="hold_close">zamknij</string>
-    <string name="hold_collage_content_description">twój remanence</string>
+    <string name="hold_collage_content_description">twoja pamiątka remanence</string>
     <string name="hold_retry">spróbuj ponownie</string>
     <string name="hold_find">znajdź</string>
     <string name="hold_note">kilka słów, jeśli chcesz</string>

@@ -4,7 +4,7 @@
     <string name="send_access_loading">sprawdzanie…</string>
     <string name="send_access_unavailable">nie udało się teraz sprawdzić, ile pocztówek możesz wysłać</string>
     <string name="send_access_sign_in">zaloguj się ponownie, żeby sprawdzić</string>
-    <string name="send_access_return">strona główna</string>
+    <string name="send_access_return">start</string>
     <string name="send_access_refresh">odśwież</string>
     <string name="send_access_beta">podczas bety możesz wysyłać tyle pocztówek, ile chcesz</string>
     <string name="send_access_lifetime">dostęp na zawsze: wysyłaj tyle, ile chcesz, sobie i innym</string>

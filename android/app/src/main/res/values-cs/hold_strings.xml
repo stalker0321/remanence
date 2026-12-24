@@ -3,12 +3,12 @@
     <string name="hold_home_open_title">přišla vám pohlednice?</string>
     <string name="hold_home_make_title">myslíte na někoho?</string>
     <string name="hold_home_open_body">vyfoťte stranu s obrázkem a podívejte se, co vám přišlo</string>
-    <string name="hold_home_make_body">připravte něco vlastního pro toho, na koho myslíte</string>
+    <string name="hold_home_make_body">připravte něco jen pro toho, na koho myslíte</string>
     <string name="hold_make">vytvořit pohlednici</string>
     <string name="hold_scan">otevřít pohlednici</string>
     <string name="hold_auth_title">začněme</string>
     <string name="hold_recipient_title">pro koho je?</string>
-    <string name="hold_recipient_body">najděte příjemce podle uživatelského jména</string>
+    <string name="hold_recipient_body">hledejte podle uživatelského jména</string>
     <string name="hold_recipient_handle">uživatelské jméno příjemce</string>
     <string name="hold_confirm_title">je to ten správný člověk?</string>
     <string name="hold_confirm_body">otevřít ji bude moct jen tento účet</string>
@@ -30,7 +30,7 @@
     <string name="hold_back">zpět</string>
     <string name="hold_back_to_home">domů</string>
     <string name="hold_close">zavřít</string>
-    <string name="hold_collage_content_description">váš remanence</string>
+    <string name="hold_collage_content_description">vaše vzpomínka remanence</string>
     <string name="hold_retry">zkusit znovu</string>
     <string name="hold_find">najít</string>
     <string name="hold_note">pár slov, pokud chcete</string>
@@ -68,7 +68,7 @@
     <string name="hold_capture_reason_too_dark">je moc tma. najděte jasnější, rovnoměrné světlo</string>
     <string name="hold_capture_reason_glare_excessive">překáží odlesk. nakloňte pohlednici nebo změňte úhel světla</string>
     <string name="hold_capture_reason_features_insufficient">na snímku chybí detaily. přidejte světlo, počkejte na zaostření a vyfoťte celou pohlednici</string>
-    <string name="hold_capture_reason_already_sent">tato pohlednice už tomuto člověku šla. vyberte jinou, aby se nepletly</string>
+    <string name="hold_capture_reason_already_sent">tato pohlednice už byla tomuto člověku odeslána. vyberte jinou, aby se nepletly</string>
     <string name="hold_scan_opening">otevíráme vaši pohlednici…</string>
     <string name="hold_scan_index_body">k ověření této pohlednice je potřeba internet. připojte se a zkuste to znovu</string>
     <string name="hold_scan_material_online">nalezena. stahujeme, co je uvnitř</string>

@@ -1,5 +1,5 @@
 <resources>
-    <string name="telemetry_title">ajudar a melhorar remanence</string>
+    <string name="telemetry_title">ajudar a melhorar o remanence</string>
     <string name="telemetry_optional">opcional. pode ativar ou desativar qualquer uma nas definições a qualquer momento</string>
     <string name="telemetry_design">partilhar que disposições de postal vejo e escolho</string>
     <string name="telemetry_crops">partilhar como recorto as fotos, com uma análise aproximada da imagem</string>

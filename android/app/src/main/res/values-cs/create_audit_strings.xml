@@ -30,7 +30,7 @@
     <string name="create_audit_photos_duplicate">vyberte různé fotky</string>
     <string name="create_audit_preview_unavailable">náhled není dostupný. vraťte se zpět a zkuste to znovu</string>
     <string name="create_audit_thumbnail_failed">bez náhledu</string>
-    <string name="create_audit_capture_timeout">kamera neodpovídala moc dlouho. vyfoťte to znovu</string>
+    <string name="create_audit_capture_timeout">focení trvalo příliš dlouho. vyfoťte snímek znovu</string>
     <string name="create_audit_crop_grid">mřížka ořezu</string>
     <string name="create_audit_handle_rule">3–30 znaků: a–z, 0–9, _ nebo .</string>
     <string name="create_discard_title">zahodit tuto pohlednici?</string>

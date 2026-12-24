@@ -1,5 +1,5 @@
 <resources>
-    <string name="telemetry_title">pomoci zlepšit remanence</string>
+    <string name="telemetry_title">pomoct vylepšit aplikaci remanence</string>
     <string name="telemetry_optional">nepovinné. obojí můžete kdykoli zapnout nebo vypnout v nastavení</string>
     <string name="telemetry_design">sdílet, jaká rozvržení pohlednic si prohlížím a vybírám</string>
     <string name="telemetry_crops">sdílet, jak ořezávám fotky, včetně hrubé analýzy obrázku</string>

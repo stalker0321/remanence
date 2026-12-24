@@ -5,7 +5,7 @@
     <string name="ordered_counter_title">postzegels voor gedrukte ansichtkaarten</string>
     <string name="ordered_counter_explain">wij drukken je ontwerp en sturen het per post</string>
     <string name="ordered_counter_separate">voor je eigen papieren ansichtkaart is geen postzegel nodig</string>
-    <string name="ordered_pack_each_3">ongeveer $4.30 per postzegel</string>
+    <string name="ordered_pack_each_3">ongeveer $4,30 per postzegel</string>
     <string name="ordered_pack_each_5">ongeveer $4 per postzegel</string>
     <string name="ordered_pack_add_cd">%1$s toevoegen</string>
     <string name="ordered_counter_added">toegevoegd aan je boekje: +%1$d</string>
@@ -32,7 +32,7 @@
     <string name="ordered_exhausted_to_order">of bestel een gedrukte ansichtkaart, daar is de volledige versie niet voor nodig</string>
     <string name="ordered_sent_trial_none">dat was je laatste gratis verzending</string>
     <string name="ordered_order_explain">geen eigen ansichtkaart bij de hand? beschrijf een afbeelding of kies een kant-en-klare voorkant, dan drukken wij hem en sturen we hem per post</string>
-    <string name="ordered_order_status_none">drukken en bezorging per post · ~$5</string>
+    <string name="ordered_order_status_none">drukken en verzenden · ~$5</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 dagen onderweg</string>
     <string name="ordered_fact_address">alleen de drukkerij ziet het adres</string>
@@ -67,14 +67,14 @@
     <string name="ordered_preview_front">voorkant</string>
     <string name="ordered_preview_back">achterkant</string>
     <string name="ordered_flip_hint">tik op de kaart om hem om te draaien</string>
-    <string name="ordered_preview_inside">de foto’s, brief en muziek worden niet gedrukt. ze openen zodra de ansichtkaart wordt gescand</string>
+    <string name="ordered_preview_inside">de foto’s, de brief en het nummer worden niet gedrukt. ze openen zodra de ansichtkaart wordt gescand</string>
     <string name="ordered_back_message">scan deze ansichtkaart in remanence om te zien wat erin zit</string>
     <string name="ordered_postmark_empty">plaats en datum niet ingevuld</string>
     <string name="ordered_next_address">volgende · adres</string>
     <string name="ordered_other_cover">andere voorkant</string>
     <string name="ordered_address_title">waar mag hij naartoe?</string>
     <string name="ordered_address_lede">alleen de drukkerij ziet het adres, we laten het niet aan de ontvanger zien</string>
-    <string name="ordered_address_name">naam van ontvanger</string>
+    <string name="ordered_address_name">naam van de ontvanger</string>
     <string name="ordered_address_street">straat en huisnummer</string>
     <string name="ordered_address_city">plaats</string>
     <string name="ordered_address_postal">postcode</string>
@@ -93,7 +93,7 @@
     <string name="ordered_review_pay_none">niets</string>
     <string name="ordered_review_pay_lab">testmodus, niets te betalen</string>
     <string name="ordered_review_topup">postzegels halen</string>
-    <string name="ordered_submit">naar de drukker sturen</string>
+    <string name="ordered_submit">naar de drukkerij sturen</string>
     <string name="ordered_rendering_title">ansichtkaart voorbereiden</string>
     <string name="ordered_rendering_lede">een paar seconden</string>
     <string name="ordered_rendering_step_redraw">voorkant klaarmaken voor druk</string>
@@ -109,7 +109,7 @@
     <string name="ordered_done_lab">testmodus: er is niets betaald of verstuurd</string>
     <string name="ordered_home">start</string>
     <string name="ordered_lab_title">betaallab voor ansichtkaarten (bèta)</string>
-    <string name="ordered_lab_status">eigen kaart proef: %1$d van %2$d · postzegels: %3$d</string>
+    <string name="ordered_lab_status">proef eigen kaart: %1$d van %2$d · postzegels: %3$d</string>
     <string name="ordered_lab_status_full">volledige versie: open · postzegels: %1$d</string>
     <string name="ordered_lab_trial_reset">gratis verzendingen terugzetten op 3</string>
     <string name="ordered_lab_trial_zero">proef op 0 zetten</string>
@@ -150,7 +150,7 @@
     <string name="ordered_reply_lab">testmodus: de postzegel verschijnt als de ansichtkaart op dit apparaat wordt geopend</string>
     <string name="ordered_reply_from">van %1$s</string>
     <string name="ordered_reply_take">antwoordpostzegel, pakken</string>
-    <string name="ordered_reply_face">voor antwoord</string>
+    <string name="ordered_reply_face">voor je antwoord</string>
     <string name="ordered_reply_received">antwoordpostzegel</string>
     <plurals name="ordered_printed_cards"><item quantity="one">%1$d gedrukte ansichtkaart</item><item quantity="other">%1$d gedrukte ansichtkaarten</item></plurals>
 </resources>

@@ -25,7 +25,7 @@
     <string name="rework_history_empty_title">tutaj zacznie się twoja pierwsza pocztówka</string>
     <string name="rework_history_empty_detail">po wysłaniu pocztówki zobaczysz tutaj, kiedy dotrze i zostanie otwarta</string>
     <string name="rework_history_make">zrób pocztówkę</string>
-    <string name="rework_preferences">ustawienia</string>
+    <string name="rework_preferences">preferencje</string>
     <string name="rework_optional_feedback">pomóż ulepszać remanence</string>
     <string name="rework_optional_feedback_detail">wybierz, czym chcesz się dzielić, jeśli w ogóle</string>
     <string name="rework_leave_title">dokończyć konfigurację później?</string>

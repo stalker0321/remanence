@@ -8,8 +8,8 @@
     <string name="send_access_refresh">atualizar</string>
     <string name="send_access_beta">durante a fase beta, pode enviar os postais que quiser</string>
     <string name="send_access_lifetime">acesso vitalício: envie quantos quiser, para si e para outros</string>
-    <string name="send_access_self">para si: restam %1$d de 2 gratuitos</string>
-    <string name="send_access_other">para outros: restam %1$d de 2 gratuitos</string>
+    <string name="send_access_self">para si: %1$d de 2 gratuitos disponíveis</string>
+    <string name="send_access_other">para outros: %1$d de 2 gratuitos disponíveis</string>
     <string name="send_access_advisory">a verificação final é feita ao enviar</string>
     <string name="send_publication_limit">esgotou os envios</string>
     <string name="send_publication_unavailable">não foi possível verificar o limite de envios, por isso não foi enviado</string>

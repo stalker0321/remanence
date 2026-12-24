@@ -6,8 +6,8 @@
     <string name="capsule_video_resume">video hervatten</string>
     <string name="video_start">starten</string>
     <string name="video_stop">stoppen</string>
-    <string name="video_flip_to_back">overschakelen naar de camera achterop</string>
-    <string name="video_flip_to_front">overschakelen naar de camera voorop</string>
+    <string name="video_flip_to_back">overschakelen naar de achtercamera</string>
+    <string name="video_flip_to_front">overschakelen naar de frontcamera</string>
     <string name="video_cancel">annuleren</string>
     <string name="video_close">sluiten</string>
     <string name="video_rerecord">opnieuw opnemen</string>

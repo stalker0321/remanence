@@ -63,7 +63,7 @@
     <string name="pending_recipient_change">změnit příjemce</string>
     <string name="pending_sender_entry">tento člověk tu ještě není</string>
     <string name="pending_sender_title">poslat na telefonní číslo</string>
-    <string name="pending_sender_body">na pohlednici bude kód a příjemce ji otevře s tímto číslem</string>
+    <string name="pending_sender_body">na pohlednici bude kód a příjemce ji otevře pomocí tohoto čísla</string>
     <string name="pending_sender_email">e-mail</string>
     <string name="pending_sender_phone">telefon</string>
     <string name="pending_sender_email_hint">e-mail</string>
@@ -109,10 +109,10 @@
     <string name="pending_card_failed_title">to se nepodařilo</string>
     <string name="pending_sender_mode_handle">uživatelské jméno</string>
     <string name="pending_sender_mode_phone">telefonní číslo</string>
-    <string name="pending_sender_phone_body">pro někoho, kdo tu ještě není. pohlednici otevře s tímto číslem</string>
+    <string name="pending_sender_phone_body">pro někoho, kdo tu ještě není. pohlednici otevře pomocí tohoto čísla</string>
     <string name="pending_sender_next">další</string>
     <string name="pending_sender_confirm_title">poslat na toto číslo?</string>
-    <string name="pending_sender_confirm_body">pohlednice bude mít na zadní straně kód a příjemce ji otevře s tímto číslem. zkontrolujte ho ještě jednou</string>
+    <string name="pending_sender_confirm_body">pohlednice bude mít na zadní straně kód a příjemce ji otevře pomocí tohoto čísla. zkontrolujte ho ještě jednou</string>
     <string name="pending_sender_confirm_send">ano, poslat sem</string>
     <string name="pending_sender_confirm_change">změnit</string>
     <string name="pending_card_copy">zkopírovat kód</string>

@@ -5,8 +5,8 @@
     <string name="ordered_counter_title">selos para postais impressos</string>
     <string name="ordered_counter_explain">imprimimos o seu postal e enviamo-lo por correio</string>
     <string name="ordered_counter_separate">o seu próprio postal em papel não precisa de selo</string>
-    <string name="ordered_pack_each_3">cerca de $4.30 por selo</string>
-    <string name="ordered_pack_each_5">cerca de $4 por selo</string>
+    <string name="ordered_pack_each_3">cerca de 4,30 $ por selo</string>
+    <string name="ordered_pack_each_5">cerca de 4 $ por selo</string>
     <string name="ordered_pack_add_cd">adicionar %1$s</string>
     <string name="ordered_counter_added">adicionado à carteira: +%1$d</string>
     <string name="ordered_counter_lab_note">modo de teste: os selos são adicionados sem pagamento</string>
@@ -23,16 +23,16 @@
     <string name="ordered_mode_own">o seu postal</string>
     <string name="ordered_mode_order">pedir envio</string>
     <string name="ordered_mode_balance">selos: %1$d</string>
-    <string name="ordered_trial_left">envios gratuitos: restam %1$d de %2$d</string>
+    <string name="ordered_trial_left">envios gratuitos restantes: %1$d de %2$d</string>
     <string name="ordered_trial_last">este é o seu último envio gratuito</string>
     <string name="ordered_exhausted_title">usou todos os seus envios gratuitos</string>
-    <string name="ordered_exhausted_body">com a versão completa pode associar um remanence a qualquer postal em papel, quantas vezes quiser. tudo o que preparou fica aqui</string>
+    <string name="ordered_exhausted_body">com a versão completa pode associar uma recordação remanence a qualquer postal em papel, quantas vezes quiser. tudo o que preparou fica aqui</string>
     <string name="ordered_unlock">abrir a versão completa</string>
     <string name="ordered_unlock_lab">modo de teste: abre de imediato, sem pagamento</string>
     <string name="ordered_exhausted_to_order">ou peça um postal impresso, não precisa da versão completa</string>
     <string name="ordered_sent_trial_none">esse foi o seu último envio gratuito</string>
-    <string name="ordered_order_explain">não tem um postal consigo? descreva uma imagem ou escolha uma capa pronta, e nós imprimimo-la e enviamo-la por correio</string>
-    <string name="ordered_order_status_none">impressão e envio por correio · ~$5</string>
+    <string name="ordered_order_explain">não tem um postal à mão? descreva uma imagem ou escolha uma capa pronta, e nós imprimimo-la e enviamo-la por correio</string>
+    <string name="ordered_order_status_none">impressão e envio por correio · ~5 $</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 dias a caminho</string>
     <string name="ordered_fact_address">só a tipografia vê a morada</string>
@@ -44,7 +44,7 @@
     <string name="ordered_prompt_label">o que deve aparecer na imagem?</string>
     <string name="ordered_style_watercolor">aguarela</string>
     <string name="ordered_style_risograph">risografia</string>
-    <string name="ordered_style_film">foto em película</string>
+    <string name="ordered_style_film">fotograma de filme</string>
     <string name="ordered_style_linocut">linogravura</string>
     <string name="ordered_style_pastel">pastel de óleo</string>
     <string name="ordered_style_label">com que técnica?</string>
@@ -60,7 +60,7 @@
     <string name="ordered_choose">usar esta capa</string>
     <string name="ordered_pick_variant">escolha uma opção</string>
     <string name="ordered_ready_hint">escolha uma capa pronta</string>
-    <string name="ordered_own_collage">o seu remanence</string>
+    <string name="ordered_own_collage">a sua recordação remanence</string>
     <string name="ordered_preview_kicker">postal impresso para %1$s</string>
     <string name="ordered_preview_kicker_plain">postal impresso</string>
     <string name="ordered_preview_title">é assim que chega</string>
@@ -68,7 +68,7 @@
     <string name="ordered_preview_back">verso</string>
     <string name="ordered_flip_hint">toque no postal para o virar</string>
     <string name="ordered_preview_inside">as fotos, a carta e a música não são impressas. abrem quando o postal for lido com a câmara</string>
-    <string name="ordered_back_message">aponte a câmara em remanence para abrir o que está lá dentro</string>
+    <string name="ordered_back_message">fotografe este postal no remanence para abrir o que está lá dentro</string>
     <string name="ordered_postmark_empty">local e data por definir</string>
     <string name="ordered_next_address">seguinte · morada</string>
     <string name="ordered_other_cover">outra capa</string>
@@ -88,7 +88,7 @@
     <string name="ordered_review_card">o postal</string>
     <string name="ordered_review_from_balance">1 selo</string>
     <string name="ordered_review_spend">da sua carteira</string>
-    <string name="ordered_review_spend_value">1 · restam %1$d</string>
+    <string name="ordered_review_spend_value">1 · restantes: %1$d</string>
     <string name="ordered_review_pay">a pagar</string>
     <string name="ordered_review_pay_none">nada</string>
     <string name="ordered_review_pay_lab">modo de teste, nada a pagar</string>
@@ -97,14 +97,14 @@
     <string name="ordered_rendering_title">a preparar o postal</string>
     <string name="ordered_rendering_lede">alguns segundos</string>
     <string name="ordered_rendering_step_redraw">a redesenhar a capa para impressão</string>
-    <string name="ordered_rendering_step_check">a verificar se o telemóvel reconhece a capa</string>
+    <string name="ordered_rendering_step_check">a verificar se um telemóvel vai reconhecer a capa</string>
     <string name="ordered_rendering_step_print">a enviar para impressão</string>
     <string name="ordered_texture_failed">esta imagem é demasiado simples para o telemóvel a reconhecer. escolha outra</string>
     <string name="ordered_done_kicker">feito</string>
     <string name="ordered_done_title">o seu postal vai seguir por correio</string>
-    <string name="ordered_done_body">o seu remanence fica fechado até o postal chegar. assim que o destinatário apontar a câmara, tudo se abre</string>
-    <string name="ordered_done_spent">1 selo usado · restam %1$d</string>
-    <string name="ordered_done_trial_untouched">os seus envios gratuitos continuam aqui: restam %1$d de %2$d</string>
+    <string name="ordered_done_body">a sua recordação remanence fica fechada até o postal chegar. assim que o destinatário apontar a câmara, tudo se abre</string>
+    <string name="ordered_done_spent">1 selo usado · restantes: %1$d</string>
+    <string name="ordered_done_trial_untouched">os seus envios gratuitos continuam aqui: %1$d de %2$d</string>
     <string name="ordered_done_trial_separate">os postais impressos não gastam envios gratuitos</string>
     <string name="ordered_done_lab">modo de teste: nada foi pago nem enviado por correio</string>
     <string name="ordered_home">início</string>
@@ -112,10 +112,10 @@
     <string name="ordered_lab_status">envios próprios gratuitos: %1$d de %2$d · selos: %3$d</string>
     <string name="ordered_lab_status_full">versão completa: aberta · selos: %1$d</string>
     <string name="ordered_lab_trial_reset">repor 3 envios gratuitos</string>
-    <string name="ordered_lab_trial_zero">colocar envios gratuitos a 0</string>
+    <string name="ordered_lab_trial_zero">pôr envios grátis a 0</string>
     <string name="ordered_lab_unlock">abrir versão completa</string>
     <string name="ordered_lab_lock">fechar versão completa</string>
-    <string name="ordered_lab_balance_zero">colocar selos a 0</string>
+    <string name="ordered_lab_balance_zero">repor selos a 0</string>
     <string name="ordered_lab_promos_reset">esquecer códigos promocionais usados</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d selo</item><item quantity="many">%1$d selos</item><item quantity="other">%1$d selos</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">tem %1$d selo</item><item quantity="many">tem %1$d selos</item><item quantity="other">tem %1$d selos</item></plurals>

@@ -1,5 +1,5 @@
 <resources>
-    <string name="media_collage_description">twój remanence</string>
+    <string name="media_collage_description">twoja pamiątka remanence</string>
     <string name="media_crop_photo">wykadruj zdjęcie %1$d z %2$d</string>
     <string name="media_crop_position">kadr: %1$d%% od lewej, %2$d%% od góry, szerokość %3$d%%, wysokość %4$d%%</string>
     <string name="media_crop_left">przesuń kadr w lewo</string>

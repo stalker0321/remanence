@@ -16,7 +16,7 @@
     <string name="rework_verify_detail">escolha a mesma chave de acesso para a verificar e concluir</string>
     <string name="rework_verify_key">verificar chave de acesso</string>
     <string name="rework_verify_retry">tentar novamente usa a mesma chave de acesso, não cria uma nova</string>
-    <string name="rework_capability_title">esta chave de acesso não consegue concluir a configuração</string>
+    <string name="rework_capability_title">esta chave de acesso não serve</string>
     <string name="rework_creation_unknown_title">vamos verificar o que ficou guardado</string>
     <string name="rework_creation_unknown_detail">a sua chave de acesso pode ter sido guardada, mas não recebemos confirmação. verifique antes de continuar e não crie outra</string>
     <string name="rework_finishing_title">a concluir a sua conta</string>
@@ -26,7 +26,7 @@
     <string name="rework_history_empty_detail">assim que enviar um postal, verá aqui quando chegar e for aberto</string>
     <string name="rework_history_make">criar um postal</string>
     <string name="rework_preferences">preferências</string>
-    <string name="rework_optional_feedback">ajudar a melhorar remanence</string>
+    <string name="rework_optional_feedback">ajudar a melhorar o remanence</string>
     <string name="rework_optional_feedback_detail">escolha o que quer partilhar, se quiser</string>
     <string name="rework_leave_title">terminar a configuração mais tarde?</string>
     <string name="rework_leave_detail">a sua chave de acesso fica onde a guardou. volte com a mesma conta Google para continuar</string>

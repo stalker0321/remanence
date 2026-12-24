@@ -2,12 +2,12 @@
     <string name="create_check_recipient">controleer de ontvanger</string>
     <string name="create_your_postcard">je ansichtkaart</string>
     <string name="create_capture_body">fotografeer de kant met de afbeelding van de ansichtkaart</string>
-    <string name="create_use_postcard">vastleggen &amp; versturen</string>
+    <string name="create_use_postcard">fotograferen &amp; versturen</string>
     <string name="create_this_one">deze</string>
     <string name="create_continue">doorgaan</string>
     <string name="create_style_option">stijl %1$d van %2$d</string>
     <string name="create_preparing_expressions">samenstellen…</string>
-    <string name="create_no_fitting_expression">deze foto’s en woorden hebben wat meer ruimte nodig. probeer een korter bericht of andere foto’s</string>
+    <string name="create_no_fitting_expression">deze foto’s en woorden hebben wat meer ruimte nodig. probeer een korter briefje of andere foto’s</string>
     <string name="create_previous_expression">vorige indeling</string>
     <string name="create_next_expression">volgende indeling</string>
     <string name="create_selected_expression">gekozen</string>
@@ -15,7 +15,7 @@
     <string name="create_choose_photographs">kies de foto’s die je wilt versturen</string>
     <string name="create_photographs_count">3 tot 4 foto’s · %1$d</string>
     <string name="create_change_photographs">foto’s aanpassen</string>
-    <string name="create_review_title">helemaal klaar</string>
+    <string name="create_review_title">klaar als jij het bent</string>
     <string name="create_review_body">koppel het en doe daarna de papieren ansichtkaart op de post. de ontvanger maakt er een foto van om te zien wat je hebt gekozen</string>
     <string name="create_attach_capsule">koppelen</string>
     <string name="create_back_to_expression">terug naar de indeling</string>

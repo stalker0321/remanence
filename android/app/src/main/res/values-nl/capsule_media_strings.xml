@@ -5,7 +5,7 @@
     <string name="media_crop_left">uitsnede naar links</string>
     <string name="media_crop_right">uitsnede naar rechts</string>
     <string name="media_crop_up">uitsnede omhoog</string>
-    <string name="media_crop_down">uitsnede omlaag verplaatsen</string>
+    <string name="media_crop_down">uitsnede omlaag</string>
     <string name="media_crop_zoom_in">inzoomen</string>
     <string name="media_crop_zoom_out">uitzoomen</string>
     <string name="media_crop_hint">versleep en zoom de foto</string>

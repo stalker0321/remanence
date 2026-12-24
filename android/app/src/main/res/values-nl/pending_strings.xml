@@ -62,8 +62,8 @@
     <!-- T186 v2 sender (isolated EMAIL/PHONE → R1 freeze → R3/R4/R5 → handwritten code). -->
     <string name="pending_recipient_change">ontvanger aanpassen</string>
     <string name="pending_sender_entry">diegene is hier nog niet</string>
-    <string name="pending_sender_title">versturen naar hun telefoonnummer</string>
-    <string name="pending_sender_body">ze krijgen een code op de ansichtkaart en openen die met dit nummer</string>
+    <string name="pending_sender_title">naar een telefoonnummer versturen</string>
+    <string name="pending_sender_body">de ontvanger krijgt een code op de ansichtkaart en opent die met dit nummer</string>
     <string name="pending_sender_email">e-mail</string>
     <string name="pending_sender_phone">telefoon</string>
     <string name="pending_sender_email_hint">e-mailadres</string>
@@ -112,7 +112,7 @@
     <string name="pending_sender_phone_body">voor iemand die hier nog niet is. diegene opent de ansichtkaart met dit nummer</string>
     <string name="pending_sender_next">volgende</string>
     <string name="pending_sender_confirm_title">naar dit nummer versturen?</string>
-    <string name="pending_sender_confirm_body">ze krijgen de ansichtkaart met een code op de achterkant en openen die met dit nummer. controleer het nog één keer</string>
+    <string name="pending_sender_confirm_body">de ontvanger krijgt de ansichtkaart met een code op de achterkant en opent die met dit nummer. controleer het nog één keer</string>
     <string name="pending_sender_confirm_send">ja, hiernaartoe sturen</string>
     <string name="pending_sender_confirm_change">aanpassen</string>
     <string name="pending_card_copy">code kopiëren</string>

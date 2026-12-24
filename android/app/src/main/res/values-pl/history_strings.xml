@@ -27,8 +27,8 @@
     <string name="history_recent_empty">tutaj pojawią się wcześniejsi odbiorcy</string>
     <string name="history_self">sobie</string>
     <string name="history_recipient">odbiorca</string>
-    <string name="history_status_draft">szkic, niewysłana</string>
-    <string name="history_status_aborted">szkic przerwany, niewysłana</string>
+    <string name="history_status_draft">szkic, niewysłany</string>
+    <string name="history_status_aborted">szkic przerwany, niewysłany</string>
     <string name="history_status_ready">wysłana, jeszcze nieotwarta</string>
     <string name="history_status_opened">otwarta</string>
     <string name="history_status_revoked">anulowana</string>

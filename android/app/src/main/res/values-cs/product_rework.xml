@@ -25,8 +25,8 @@
     <string name="rework_history_empty_title">tady začíná vaše první pohlednice</string>
     <string name="rework_history_empty_detail">jakmile pohlednici pošlete, uvidíte tu, kdy dorazila a byla otevřena</string>
     <string name="rework_history_make">vytvořit pohlednici</string>
-    <string name="rework_preferences">nastavení</string>
-    <string name="rework_optional_feedback">pomoci zlepšit remanence</string>
+    <string name="rework_preferences">předvolby</string>
+    <string name="rework_optional_feedback">pomoct vylepšit aplikaci remanence</string>
     <string name="rework_optional_feedback_detail">vyberte, co chcete sdílet, pokud vůbec něco</string>
     <string name="rework_leave_title">dokončit nastavení později?</string>
     <string name="rework_leave_detail">přístupový klíč zůstane tam, kde je uložený. vraťte se se stejným účtem Google a pokračujte</string>

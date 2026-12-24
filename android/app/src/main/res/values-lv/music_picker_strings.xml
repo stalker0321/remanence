@@ -9,7 +9,7 @@
     <string name="music_picker_results">atrasts: %1$d</string>
     <string name="music_picker_empty">nekas netika atrasts. pamēģiniet citu nosaukumu vai izpildītāju</string>
     <string name="music_picker_unavailable">mūzikas meklēšana pašlaik nav pieejama</string>
-    <string name="music_picker_rate_limited">mazliet uzgaidiet pirms meklējat vēlreiz</string>
+    <string name="music_picker_rate_limited">mazliet uzgaidiet, pirms meklēt vēlreiz</string>
     <string name="music_picker_auth_invalid">ieejiet vēlreiz, lai meklētu</string>
     <string name="music_picker_validation_failed">pamēģiniet citu vaicājumu</string>
     <string name="music_picker_error">meklēšana nepabeidzās. mēģiniet vēlreiz</string>

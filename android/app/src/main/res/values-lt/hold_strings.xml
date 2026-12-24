@@ -3,7 +3,7 @@
     <string name="hold_home_open_title">gavote atviruką?</string>
     <string name="hold_home_make_title">turite kam išsiųsti?</string>
     <string name="hold_home_open_body">nufotografuokite pusę su paveikslėliu, kad pamatytumėte, ką jums atsiuntė</string>
-    <string name="hold_home_make_body">sukurkite kažką asmeniško tam, apie ką galvojate</string>
+    <string name="hold_home_make_body">sukurkite ką nors asmeniško tam, apie ką galvojate</string>
     <string name="hold_make">sukurti atviruką</string>
     <string name="hold_scan">atidaryti atviruką</string>
     <string name="hold_auth_title">pradėkime</string>
@@ -56,7 +56,7 @@
     <string name="hold_capture_binding">įjungiama kamera…</string>
     <string name="hold_capture_capturing">fotografuojama…</string>
     <string name="hold_capture_processing">apdorojama nuotrauka…</string>
-    <string name="hold_capture_accepted">nuotrauka paruošta</string>
+    <string name="hold_capture_accepted">paruošta</string>
     <string name="hold_capture_failed_title">nepavyko</string>
     <string name="hold_capture_failed_body">kažkas nepavyko su nuotrauka. pabandykite nufotografuoti dar kartą</string>
     <string name="hold_capture_rejected_title">ši nuotrauka kol kas netinka</string>

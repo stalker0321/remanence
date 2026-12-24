@@ -8,7 +8,7 @@
     <string name="hold_scan">odpri razglednico</string>
     <string name="hold_auth_title">začnimo</string>
     <string name="hold_recipient_title">za koga je?</string>
-    <string name="hold_recipient_body">poiščite prejemnika po uporabniškem imenu</string>
+    <string name="hold_recipient_body">poiščite po uporabniškem imenu</string>
     <string name="hold_recipient_handle">uporabniško ime prejemnika</string>
     <string name="hold_confirm_title">je to prava oseba?</string>
     <string name="hold_confirm_body">odpre jo lahko samo ta račun</string>
@@ -56,7 +56,7 @@
     <string name="hold_capture_binding">vklapljanje kamere…</string>
     <string name="hold_capture_capturing">fotografiranje…</string>
     <string name="hold_capture_processing">obdelava fotografije…</string>
-    <string name="hold_capture_accepted">posnetek je pripravljen</string>
+    <string name="hold_capture_accepted">posneto</string>
     <string name="hold_capture_failed_title">to ni uspelo</string>
     <string name="hold_capture_failed_body">pri fotografiji je šlo nekaj narobe. poskusite fotografirati znova</string>
     <string name="hold_capture_rejected_title">ta fotografija še ne ustreza</string>

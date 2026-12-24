@@ -3,7 +3,7 @@
     <string name="rework_setup_step">%1$d žingsnis iš %2$d</string>
     <string name="rework_welcome_title">kai kas skirta tik jums</string>
     <string name="rework_welcome_detail">pradėkite su Google, kad išsiųstumėte atviruką arba atidarytumėte jums atsiųstą</string>
-    <string name="rework_existing_account">jau turite paskyrą? prisijungti prieigos raktu</string>
+    <string name="rework_existing_account">jau turite paskyrą? prisijunkite prieigos raktu</string>
     <string name="rework_new_account">sukurti paskyrą</string>
     <string name="rework_signin_title">sveiki sugrįžę</string>
     <string name="rework_signin_detail">naudokite prieigos raktą, kad grįžtumėte prie savo atvirukų</string>

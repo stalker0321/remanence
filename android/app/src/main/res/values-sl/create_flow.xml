@@ -20,7 +20,7 @@
     <string name="create_attach_capsule">pripni</string>
     <string name="create_back_to_expression">nazaj na postavitev</string>
     <string name="create_note_too_long">besedilo je malo predolgo, poskusite ga skrajšati</string>
-    <string name="create_published_title">vse je pripravljeno</string>
+    <string name="create_published_title">pripravljeno</string>
     <string name="create_published_body">vaš remanence je poslan. zdaj pošljite papirnato razglednico po pošti: ko prispe, jo bo prejemnik fotografiral in videl, kaj ste dali vanjo</string>
     <string name="create_published_cancel">prekliči pošiljanje</string>
     <string name="create_front_for">za %1$s</string>

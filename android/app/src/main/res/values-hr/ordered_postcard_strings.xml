@@ -26,7 +26,7 @@
     <string name="ordered_trial_left">besplatna slanja: preostalo %1$d od %2$d</string>
     <string name="ordered_trial_last">ovo je vaše posljednje besplatno slanje</string>
     <string name="ordered_exhausted_title">iskoristili ste sva besplatna slanja</string>
-    <string name="ordered_exhausted_body">uz punu verziju možete priložiti remanence uz bilo koju papirnatu razglednicu, koliko god puta želite. sve što ste složili ostaje ovdje</string>
+    <string name="ordered_exhausted_body">s punom verzijom možete dodati remanence bilo kojoj papirnatoj razglednici, koliko god puta želite. sve što ste složili ostaje ovdje</string>
     <string name="ordered_unlock">otvori punu verziju</string>
     <string name="ordered_unlock_lab">probni način: otvara se odmah, bez plaćanja</string>
     <string name="ordered_exhausted_to_order">ili naručite tiskanu razglednicu, za nju puna verzija nije potrebna</string>
@@ -109,10 +109,10 @@
     <string name="ordered_done_lab">probni način: ništa nije plaćeno niti poslano</string>
     <string name="ordered_home">početna</string>
     <string name="ordered_lab_title">laboratorij plaćanja (beta)</string>
-    <string name="ordered_lab_status">vlastite besplatno: %1$d od %2$d · marke: %3$d</string>
+    <string name="ordered_lab_status">proba vlastitih: %1$d od %2$d · marke: %3$d</string>
     <string name="ordered_lab_status_full">puna verzija: otvorena · marke: %1$d</string>
     <string name="ordered_lab_trial_reset">vrati besplatna slanja na 3</string>
-    <string name="ordered_lab_trial_zero">postavi besplatna slanja na 0</string>
+    <string name="ordered_lab_trial_zero">besplatna slanja: 0</string>
     <string name="ordered_lab_unlock">otvori punu verziju</string>
     <string name="ordered_lab_lock">zatvori punu verziju</string>
     <string name="ordered_lab_balance_zero">postavi marke na 0</string>

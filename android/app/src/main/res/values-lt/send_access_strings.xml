@@ -3,7 +3,7 @@
     <string name="send_access_title">siuntimas</string>
     <string name="send_access_loading">tikrinama…</string>
     <string name="send_access_unavailable">šiuo metu nepavyko patikrinti, kiek atvirukų galite išsiųsti</string>
-    <string name="send_access_sign_in">prisijunkite dar kartą, kad patikrintumėte</string>
+    <string name="send_access_sign_in">norėdami patikrinti, prisijunkite</string>
     <string name="send_access_return">į pradžią</string>
     <string name="send_access_refresh">atnaujinti</string>
     <string name="send_access_beta">kol vyksta beta versija, galite siųsti kiek tik norite</string>

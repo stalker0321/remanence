@@ -112,10 +112,10 @@
     <string name="ordered_lab_status">savi nemokami: %1$d iš %2$d · pašto ženklai: %3$d</string>
     <string name="ordered_lab_status_full">pilna versija: atidaryta · pašto ženklai: %1$d</string>
     <string name="ordered_lab_trial_reset">grąžinti 3 nemokamus siuntimus</string>
-    <string name="ordered_lab_trial_zero">nustatyti nemokamus siuntimus į 0</string>
+    <string name="ordered_lab_trial_zero">nemokami siuntimai: 0</string>
     <string name="ordered_lab_unlock">atidaryti pilną versiją</string>
     <string name="ordered_lab_lock">uždaryti pilną versiją</string>
-    <string name="ordered_lab_balance_zero">nustatyti pašto ženklus į 0</string>
+    <string name="ordered_lab_balance_zero">pašto ženklų: 0</string>
     <string name="ordered_lab_promos_reset">pamiršti panaudotus promo kodus</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d pašto ženklas</item><item quantity="few">%1$d pašto ženklai</item><item quantity="many">%1$d pašto ženklo</item><item quantity="other">%1$d pašto ženklų</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">turite %1$d pašto ženklą</item><item quantity="few">turite %1$d pašto ženklus</item><item quantity="many">turite %1$d pašto ženklo</item><item quantity="other">turite %1$d pašto ženklų</item></plurals>
@@ -135,7 +135,7 @@
         <item>du dviračiai prie jūros temstant</item>
     </string-array>
     <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
-    <string name="ordered_rule">1 pašto ženklas = 1 atspausdintas atvirukas su siuntimu paštu</string>
+    <string name="ordered_rule">1 pašto ženklas = 1 išsiųstas spausdintas atvirukas</string>
     <string name="ordered_booklet_title">pašto ženklų knygelė</string>
     <string name="ordered_booklet_empty">kol kas tuščia</string>
     <string name="ordered_booklet_more">ir dar %1$d</string>

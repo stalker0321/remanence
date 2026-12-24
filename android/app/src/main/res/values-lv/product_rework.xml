@@ -3,7 +3,7 @@
     <string name="rework_setup_step">%1$d. solis no %2$d</string>
     <string name="rework_welcome_title">kaut kas tieši jums</string>
     <string name="rework_welcome_detail">sāciet ar Google, lai nosūtītu pastkarti vai atvērtu jums atsūtīto</string>
-    <string name="rework_existing_account">jau ir konts? ieiet ar piekļuves atslēgu</string>
+    <string name="rework_existing_account">jau ir konts? ieejiet ar piekļuves atslēgu</string>
     <string name="rework_new_account">izveidot kontu</string>
     <string name="rework_signin_title">laipni lūdzam atpakaļ</string>
     <string name="rework_signin_detail">izmantojiet piekļuves atslēgu, lai atgrieztos pie savām pastkartēm</string>
@@ -18,7 +18,7 @@
     <string name="rework_verify_retry">atkārtots mēģinājums izmantos to pašu atslēgu, jaunu tas neveidos</string>
     <string name="rework_capability_title">šī piekļuves atslēga neder iestatīšanai</string>
     <string name="rework_creation_unknown_title">pārbaudīsim, kas saglabājās</string>
-    <string name="rework_creation_unknown_detail">piekļuves atslēga, iespējams, tika saglabāta, taču apstiprinājumu nesaņēmām. pārbaudiet pirms turpināt un neveidojiet vēl vienu</string>
+    <string name="rework_creation_unknown_detail">piekļuves atslēga, iespējams, tika saglabāta, taču apstiprinājumu nesaņēmām. pirms turpināt pārbaudiet un neveidojiet vēl vienu</string>
     <string name="rework_finishing_title">pabeidzam konta izveidi</string>
     <string name="rework_nav_home">sākums</string>
     <string name="rework_nav_sent">vēsture</string>

@@ -11,12 +11,12 @@
     <string name="create_previous_expression">предишен вариант</string>
     <string name="create_next_expression">следващ вариант</string>
     <string name="create_selected_expression">избран</string>
-    <string name="create_for_one_person">за човека, за когото мислите</string>
+    <string name="create_for_one_person">само за този човек</string>
     <string name="create_choose_photographs">изберете снимките, които искате да изпратите</string>
     <string name="create_photographs_count">от 3 до 4 снимки · %1$d</string>
     <string name="create_change_photographs">сменете снимките</string>
     <string name="create_review_title">всичко е готово</string>
-    <string name="create_review_body">прикачете го, след което пуснете хартиената картичка по пощата. получателят ще я снима, за да отвори това, което сте избрали</string>
+    <string name="create_review_body">прикачете го към картичката и пуснете хартиената по пощата. получателят ще я снима, за да отвори това, което сте избрали</string>
     <string name="create_attach_capsule">прикачете</string>
     <string name="create_back_to_expression">назад към варианта</string>
     <string name="create_note_too_long">това е малко дълго, опитайте да го съкратите</string>

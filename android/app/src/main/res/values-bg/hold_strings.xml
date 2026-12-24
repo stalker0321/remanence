@@ -9,7 +9,7 @@
     <string name="hold_auth_title">нека започнем</string>
     <string name="hold_recipient_title">за кого е?</string>
     <string name="hold_recipient_body">намерете човека по потребителско име</string>
-    <string name="hold_recipient_handle">потребителско име на получателя</string>
+    <string name="hold_recipient_handle">потребителско име</string>
     <string name="hold_confirm_title">това ли е човекът?</string>
     <string name="hold_confirm_body">само този профил ще може да я отвори</string>
     <string name="hold_confirm">да, това е</string>
@@ -56,7 +56,7 @@
     <string name="hold_capture_binding">пускаме камерата…</string>
     <string name="hold_capture_capturing">снимаме…</string>
     <string name="hold_capture_processing">обработваме снимката…</string>
-    <string name="hold_capture_accepted">снимката е готова</string>
+    <string name="hold_capture_accepted">готово</string>
     <string name="hold_capture_failed_title">не се получи</string>
     <string name="hold_capture_failed_body">нещо се обърка със снимката. опитайте да я направите отново</string>
     <string name="hold_capture_rejected_title">тази снимка засега не става</string>

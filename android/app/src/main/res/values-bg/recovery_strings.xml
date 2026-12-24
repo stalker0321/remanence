@@ -2,7 +2,7 @@
     <string name="recovery_title">запазете достъпа до картичките си</string>
     <string name="recovery_prf_missing">този ключ за достъп не може да защити картичките ви, затова достъпът още не е запазен. някои мениджъри на пароли, например Bitwarden, все още не поддържат това. използвайте Google Password Manager</string>
     <string name="recovery_failed">не успяхме да възстановим достъпа. проверете връзката си и опитайте отново</string>
-    <string name="recovery_old_android">ключовете за достъп изискват Android 9 или по-нова версия</string>
+    <string name="recovery_old_android">за ключове за достъп трябва Android 9 или по-нов</string>
     <string name="recovery_verified">достъпът е запазен и проверен. не е нужно да пазите код за възстановяване</string>
     <string name="recovery_verification_pending">ключът за достъп е запазен, но още не е проверен. опитайте отново, за да проверите същия</string>
     <string name="recovery_show_code">покажете код за възстановяване</string>

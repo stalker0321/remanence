@@ -63,7 +63,7 @@
     <string name="pending_recipient_change">muuda saajat</string>
     <string name="pending_sender_entry">teda pole veel siin</string>
     <string name="pending_sender_title">saatke tema telefoninumbrile</string>
-    <string name="pending_sender_body">postkaardile tuleb kood ja ta saab selle avada selle numbriga</string>
+    <string name="pending_sender_body">postkaardile tuleb kood ja ta saab postkaardi selle numbriga avada</string>
     <string name="pending_sender_email">e-post</string>
     <string name="pending_sender_phone">telefon</string>
     <string name="pending_sender_email_hint">e-post</string>
@@ -112,7 +112,7 @@
     <string name="pending_sender_phone_body">kellelegi, keda veel siin pole. ta avab postkaardi selle numbriga</string>
     <string name="pending_sender_next">edasi</string>
     <string name="pending_sender_confirm_title">kas saata sellele numbrile?</string>
-    <string name="pending_sender_confirm_body">postkaardi tagaküljele tuleb kood ja saaja saab selle avada selle numbriga. kontrollige see veel kord üle</string>
+    <string name="pending_sender_confirm_body">postkaardi tagaküljele tuleb kood ja saaja saab postkaardi selle numbriga avada. kontrollige number veel kord üle</string>
     <string name="pending_sender_confirm_send">jah, saada sellele numbrile</string>
     <string name="pending_sender_confirm_change">muuda</string>
     <string name="pending_card_copy">kopeeri kood</string>

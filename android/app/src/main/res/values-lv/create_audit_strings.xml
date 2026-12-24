@@ -5,7 +5,7 @@
     <string name="create_audit_publish_error">neizdevās sagatavot pastkarti. jūsu izvēles ir saglabātas, mēģiniet vēlreiz</string>
     <string name="create_audit_upload_retry">sūtīšanu vajag atkārtot</string>
     <string name="create_audit_upload_terminal">neizdevās nosūtīt šo pastkarti</string>
-    <string name="create_audit_upload_pending">šifrēta un gaida nosūtīšanu. tā pabeigsies fonā</string>
+    <string name="create_audit_upload_pending">šifrēta un gaida nosūtīšanu. sūtīšana pabeigsies fonā</string>
     <string name="create_audit_retry">mēģināt sūtīt vēlreiz</string>
     <string name="create_audit_return_home">uz sākumu</string>
     <string name="create_audit_revoke_inflight">atceļam…</string>

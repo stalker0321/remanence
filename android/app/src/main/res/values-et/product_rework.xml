@@ -9,7 +9,7 @@
     <string name="rework_signin_detail">kasutage oma postkaartide juurde naasmiseks pääsuvõtit</string>
     <string name="rework_signin_action">logi sisse pääsuvõtmega</string>
     <string name="rework_handle_detail">selle järgi leiavad inimesed teid üles</string>
-    <string name="rework_create_key_title">hoidke oma asjad endale</string>
+    <string name="rework_create_key_title">mis on teie, jäägu teile</string>
     <string name="rework_create_key_detail">valige, kuhu pääsuvõti salvestada. seejärel kontrollime, kas see saab teie postkaarte kaitsta</string>
     <string name="rework_create_key">loo pääsuvõti</string>
     <string name="rework_verify_title">teie pääsuvõti on salvestatud</string>

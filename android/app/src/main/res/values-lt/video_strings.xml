@@ -15,6 +15,6 @@
     <string name="video_photos_full">video užima vienos nuotraukos vietą. pašalinkite vieną nuotrauką, kad galėtumėte nufilmuoti</string>
     <string name="video_denied">nėra prieigos prie kameros. leiskite ją nustatymuose ir pabandykite dar kartą</string>
     <string name="video_failed">video neįsirašė. pabandykite dar kartą</string>
-    <string name="video_too_large">video gavosi per didelis. nufilmuokite trumpesnį</string>
+    <string name="video_too_large">video išėjo per didelis. nufilmuokite trumpesnį</string>
     <string name="video_too_short">video per trumpas. filmuokite bent sekundę</string>
 </resources>

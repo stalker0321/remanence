@@ -73,7 +73,7 @@
     <string name="pending_sender_done">končano</string>
     <string name="pending_sender_working">pošiljanje…</string>
     <string name="pending_sender_code_note">natančno jo prepišite na razglednico. ko se razglednica odpre, koda preneha veljati</string>
-    <string name="pending_sender_known_v1">ta oseba je že tukaj, zato bo šla po običajni poti</string>
+    <string name="pending_sender_known_v1">ta oseba je že tukaj, zato bo razglednica šla po običajni poti</string>
     <string name="pending_sender_deferred">v redu. dokončajte razglednico in dali vam bomo kodo, ki jo zapišete nanjo</string>
     <string name="pending_sender_invalid">ta številka ne deluje. preverite jo ali poskusite s kodo države</string>
     <string name="pending_sender_network">ni povezave z remanence. preverite internet in poskusite znova</string>

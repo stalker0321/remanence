@@ -8,8 +8,8 @@
     <string name="send_access_refresh">обновете</string>
     <string name="send_access_beta">по време на бетата можете да изпращате колкото пожелаете</string>
     <string name="send_access_lifetime">доживотен достъп: изпращайте колкото пожелаете, на себе си и на други</string>
-    <string name="send_access_self">на себе си: остават %1$d от 2 безплатни</string>
-    <string name="send_access_other">на други: остават %1$d от 2 безплатни</string>
+    <string name="send_access_self">на себе си: още %1$d от 2 безплатни</string>
+    <string name="send_access_other">на други: още %1$d от 2 безплатни</string>
     <string name="send_access_advisory">окончателната проверка става при изпращане</string>
     <string name="send_publication_limit">изпращанията ви свършиха</string>
     <string name="send_publication_unavailable">не успяхме да проверим лимита ви за изпращане, затова картичката не беше изпратена</string>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="capsule_letter_mark">продължава на гърба</string>
-    <string name="create_note_chars_left">остават %1$d</string>
+    <string name="create_note_chars_left">още %1$d</string>
 </resources>

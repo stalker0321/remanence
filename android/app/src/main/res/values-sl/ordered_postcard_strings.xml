@@ -59,7 +59,7 @@
     <string name="ordered_regenerate">ustvari še 4</string>
     <string name="ordered_choose">uporabi to naslovnico</string>
     <string name="ordered_pick_variant">izberite predlog</string>
-    <string name="ordered_ready_hint">izberite že pripravljeno naslovnico</string>
+    <string name="ordered_ready_hint">izberite gotovo naslovnico</string>
     <string name="ordered_own_collage">vaš remanence</string>
     <string name="ordered_preview_kicker">natisnjena razglednica za %1$s</string>
     <string name="ordered_preview_kicker_plain">natisnjena razglednica</string>
@@ -120,7 +120,7 @@
     <plurals name="ordered_postcards"><item quantity="one">%1$d znamka</item><item quantity="two">%1$d znamki</item><item quantity="few">%1$d znamke</item><item quantity="other">%1$d znamk</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">imate %1$d znamko</item><item quantity="two">imate %1$d znamki</item><item quantity="few">imate %1$d znamke</item><item quantity="other">imate %1$d znamk</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">imate %1$d znamko, ta razglednica jo bo porabila</item><item quantity="two">imate %1$d znamki, ta razglednica bo porabila eno</item><item quantity="few">imate %1$d znamke, ta razglednica bo porabila eno</item><item quantity="other">imate %1$d znamk, ta razglednica bo porabila eno</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">ostalo je še %1$d brezplačno pošiljanje</item><item quantity="two">ostali sta še %1$d brezplačni pošiljanji</item><item quantity="few">ostala so še %1$d brezplačna pošiljanja</item><item quantity="other">ostalo je še %1$d brezplačnih pošiljanj</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">še %1$d brezplačno pošiljanje</item><item quantity="two">še %1$d brezplačni pošiljanji</item><item quantity="few">še %1$d brezplačna pošiljanja</item><item quantity="other">še %1$d brezplačnih pošiljanj</item></plurals>
     <string name="ordered_trial_info_cd">kako delujejo brezplačna pošiljanja</string>
     <string name="ordered_trial_info_title">brezplačna pošiljanja</string>
     <string name="ordered_trial_info_free">vaša prva tri pošiljanja z lastnimi razglednicami so brezplačna. vsaka razglednica porabi eno</string>

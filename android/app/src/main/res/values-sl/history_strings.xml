@@ -17,7 +17,7 @@
     <string name="history_copied">kopirano</string>
     <string name="history_copy_failed">kode ni bilo mogoče kopirati</string>
     <string name="history_code_retired">ta koda ne velja več</string>
-    <string name="history_cancel_warning">če je bila že odprta ali shranjena, je preklic ne bo vzel nazaj</string>
+    <string name="history_cancel_warning">če je bila že odprta ali shranjena, je s preklicem ni mogoče vzeti nazaj</string>
     <string name="history_cancelling">preklicovanje…</string>
     <string name="history_cancel_success">preklicano</string>
     <string name="history_cancel_conflict">za preklic te razglednice je prepozno</string>

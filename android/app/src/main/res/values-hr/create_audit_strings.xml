@@ -30,7 +30,7 @@
     <string name="create_audit_photos_duplicate">odaberite različite fotografije</string>
     <string name="create_audit_preview_unavailable">pretpregled nije dostupan. vratite se i pokušajte ponovno</string>
     <string name="create_audit_thumbnail_failed">nema pretpregleda</string>
-    <string name="create_audit_capture_timeout">kamera je predugo čekala. fotografirajte ponovno</string>
+    <string name="create_audit_capture_timeout">kameri je trebalo predugo. fotografirajte ponovno</string>
     <string name="create_audit_crop_grid">mreža za izrez</string>
     <string name="create_audit_handle_rule">3–30 znakova: a–z, 0–9, _ ili .</string>
     <string name="create_discard_title">odbaciti ovu razglednicu?</string>

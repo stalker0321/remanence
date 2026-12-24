@@ -12,7 +12,7 @@
     <string name="pending_code_invalid">šis kods neder. pārbaudiet to un mēģiniet vēlreiz</string>
     <string name="pending_code_unavailable">atvēršana ar kodu šajā testa versijā vēl nav pieejama</string>
     <string name="pending_code_found_next">kods der. tagad apstipriniet, ka pastkarte ir jūsu</string>
-    <string name="pending_code_found_next_update">kods der. apstiprināt, ka pastkarte ir jūsu, varēs nākamajā testa atjauninājumā</string>
+    <string name="pending_code_found_next_update">kods der. apstiprināt, ka pastkarte ir jūsu, varēsiet nākamajā testa atjauninājumā</string>
     <string name="pending_code_continue_proof">turpināt</string>
     <string name="pending_gift_resume">turpināt ar saglabāto pastkarti</string>
     <string name="pending_code_notfound">nav pastkartes ar šādu kodu. pārbaudiet simbolus un mēģiniet vēlreiz</string>
@@ -45,7 +45,7 @@
     <string name="pending_proof_session">lūdzu, ieejiet vēlreiz</string>
     <string name="pending_proof_expired">laiks beidzās. sāciet no jauna</string>
     <string name="pending_proof_conflict">kāds jau ir pievienojis šo pastkarti</string>
-    <string name="pending_proof_blocked">pievienot pastkarti varēs nākamajā testa atjauninājumā</string>
+    <string name="pending_proof_blocked">pievienot pastkarti varēsiet nākamajā testa atjauninājumā</string>
     <string name="pending_proof_generic">tas neizdevās. mēģiniet vēlreiz</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">izvēlieties lietotājvārdu</string>

@@ -56,7 +56,7 @@
     <string name="hold_capture_binding">ieslēdzam kameru…</string>
     <string name="hold_capture_capturing">fotografējam…</string>
     <string name="hold_capture_processing">apstrādājam uzņēmumu…</string>
-    <string name="hold_capture_accepted">uzņēmums gatavs</string>
+    <string name="hold_capture_accepted">gatavs</string>
     <string name="hold_capture_failed_title">tas neizdevās</string>
     <string name="hold_capture_failed_body">ar uzņēmumu kaut kas nogāja greizi. mēģiniet nofotografēt vēlreiz</string>
     <string name="hold_capture_rejected_title">šis uzņēmums vēl nederēs</string>

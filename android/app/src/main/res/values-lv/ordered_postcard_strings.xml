@@ -112,7 +112,7 @@
     <string name="ordered_lab_status">savu pastkaršu izmēģinājums: %1$d no %2$d · pastmarkas: %3$d</string>
     <string name="ordered_lab_status_full">pilnā versija: atvērta · pastmarkas: %1$d</string>
     <string name="ordered_lab_trial_reset">atiestatīt bezmaksas sūtījumus uz 3</string>
-    <string name="ordered_lab_trial_zero">iestatīt bezmaksas sūtījumus uz 0</string>
+    <string name="ordered_lab_trial_zero">bezmaksas sūtījumi: 0</string>
     <string name="ordered_lab_unlock">atvērt pilno versiju</string>
     <string name="ordered_lab_lock">aizvērt pilno versiju</string>
     <string name="ordered_lab_balance_zero">atiestatīt pastmarkas uz 0</string>

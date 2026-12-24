@@ -11,8 +11,8 @@
     <string name="pending_code_cancel">назад</string>
     <string name="pending_code_invalid">този код не работи. проверете го и опитайте отново</string>
     <string name="pending_code_unavailable">отварянето с код все още не е налично в тази тестова версия</string>
-    <string name="pending_code_found_next">кодът пасна. сега потвърдете, че картичката е ваша</string>
-    <string name="pending_code_found_next_update">кодът пасна. ще можете да потвърдите, че картичката е ваша, в следващото тестово обновление</string>
+    <string name="pending_code_found_next">кодът съвпада. сега потвърдете, че картичката е ваша</string>
+    <string name="pending_code_found_next_update">кодът съвпада. ще можете да потвърдите, че картичката е ваша, в следващото тестово обновление</string>
     <string name="pending_code_continue_proof">продължете</string>
     <string name="pending_gift_resume">продължете със запазената картичка</string>
     <string name="pending_code_notfound">няма картичка с този код. проверете символите и опитайте отново</string>
@@ -93,8 +93,8 @@
     <string name="pending_card_phone_invalid">това не прилича на телефонен номер. опитайте с кода на държавата</string>
     <string name="pending_card_sms_title">въведете кода от SMS</string>
     <string name="pending_card_sms_body">ако до минута нищо не пристигне, проверете номера и опитайте отново</string>
-    <string name="pending_card_sms_wrong">този код не пасна. опитайте отново</string>
-    <string name="pending_card_wrong_code_title">кодът от картичката не пасва</string>
+    <string name="pending_card_sms_wrong">този код не съвпада. опитайте отново</string>
+    <string name="pending_card_wrong_code_title">кодът от картичката не съвпада</string>
     <string name="pending_card_wrong_code_body">проверете символите на гърба и го въведете отново. не е нужен нов SMS</string>
     <string name="pending_card_working">отваряме…</string>
     <string name="pending_card_done_title">вече е ваша</string>

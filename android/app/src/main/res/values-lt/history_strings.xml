@@ -35,7 +35,7 @@
     <string name="history_status_pending">išsiųstas, laukia gavėjo</string>
     <string name="history_status_claimed">gautas</string>
     <string name="history_status_cancelled">atšauktas</string>
-    <string name="history_status_expired">galiojimas baigėsi</string>
+    <string name="history_status_expired">nebegalioja</string>
     <string name="history_status_unknown">nėra informacijos</string>
     <string name="history_code_label">atviruko kodas</string>
 </resources>

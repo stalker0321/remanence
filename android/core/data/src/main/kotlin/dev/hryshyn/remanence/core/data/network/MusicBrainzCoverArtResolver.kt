@@ -122,9 +122,9 @@ fun hasStableSealableShape(url: HttpUrl): Boolean {
 
 /**
  * Checks fetched cover bytes and describes them for sealing. The digest and the
- * size come from the bytes in hand, whoever delivered them.
+ * size come from the bytes in hand.
  */
-internal fun sealableCover(
+private fun sealableCover(
     bytes: ByteArray,
     contentType: String?,
     sealedUrl: HttpUrl?,
@@ -337,7 +337,11 @@ class MusicBrainzCoverArtResolver(
     private suspend fun resolveCover(path: String): CoverArtResolution {
         val coverUrl = coverArtBaseUrl.resolve("$path/$COVER_THUMB")
             ?: return unavailable(CoverArtResolution.Reason.NO_COVER)
+        return download(coverUrl)
+    }
 
+    /** Fetches the image at [coverUrl], an address the caller has checked, and describes it for sealing. */
+    internal suspend fun download(coverUrl: HttpUrl): CoverArtResolution {
         val cover = when (val outcome = fetch(coverUrl, MAX_IMAGE_BYTES)) {
             is CoverFetch.Policy -> return unavailable(outcome.reason)
             is CoverFetch.Transport -> return unavailable(CoverArtResolution.Reason.NETWORK)

@@ -7,7 +7,10 @@ identifier ``recordingMbid`` (T062), with which it asks for cover art.
 ``releaseMbid`` names the release whose cover stands for the recording. It is
 sent only to clients that ask for it (see ``music.FIELDS_HEADER``): released
 clients refuse a hit with a key they do not know, and would lose all of search.
-No artwork URL, digest or byte and no other provider identifier appears here.
+No artwork URL, digest or byte and no other provider identifier appears on a hit.
+
+``MusicCoverResponse`` names where a cover lies in the archive; the image itself
+never comes from this server.
 """
 
 from __future__ import annotations
@@ -69,3 +72,9 @@ class MusicSearchResponse(BaseModel):
         if value < 0:
             raise ValueError("invalid page")
         return value
+
+
+class MusicCoverResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    url: str | None

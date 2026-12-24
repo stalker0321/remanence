@@ -24,7 +24,7 @@ class HedgedMusicArtworkResolverTest {
 
     private fun hedged(serverMs: Long, server: MusicArtworkResolution, directMs: Long = 0, second: MusicArtworkResolution = direct) =
         HedgedMusicArtworkResolver(
-            { _, _ -> delay(serverMs); server },
+            { _, _, _ -> delay(serverMs); server },
             { _, _ -> directRequests++; delay(directMs); second },
         )
 
@@ -57,5 +57,17 @@ class HedgedMusicArtworkResolverTest {
     @Test
     fun aLateServerFailureWaitsForTheDevice() = runTest {
         assertSame(direct, hedged(2_500, failed(MusicArtworkReason.NETWORK), 2_000).resolveOutcome("song", null))
+    }
+
+    @Test
+    fun aNamedAddressIsNotLookedForAgainUnlessItsImageFails() = runTest {
+        fun naming(outcome: MusicArtworkResolution) = HedgedMusicArtworkResolver(
+            { _, _, answered -> delay(1_500); answered(); delay(3_000); outcome },
+            { _, _ -> directRequests++; direct },
+        )
+        assertSame(fromServer, naming(fromServer).resolveOutcome("song", null))
+        assertEquals(0, directRequests)
+        assertSame(direct, naming(failed(MusicArtworkReason.HTTP_ERROR)).resolveOutcome("song", null))
+        assertEquals(1, directRequests)
     }
 }

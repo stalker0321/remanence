@@ -16,9 +16,11 @@ limit (60/min, burst 10) yields ``RATE_LIMITED`` (429, retryable,
 Overly broad staging queries fail closed 503 rather than materializing
 unbounded candidate sets.
 
-``GET /music/v1/cover?recording=...&release=...`` answers with the song's cover
-(see ``remanence.music.covers``): 200 with the image and its stable address in
-``X-Remanence-Cover-Url``, 204 when there is none, 503 when it is not known yet.
+``GET /music/v1/cover?recording=...&release=...`` answers with the address of the
+song's cover (see ``remanence.music.covers``), never with the image: 200
+``{"url": "https://archive.org/download/..."}``, 404 ``{"url": null}`` when there
+is none, 503 when it is not known yet. The ``url`` key tells "no cover" from the
+404 of an older server that has no such route.
 """
 
 from __future__ import annotations
@@ -30,11 +32,11 @@ import uuid
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from remanence.api.dependencies import AuthenticatedPrincipal, get_authenticated_principal, get_db_session
-from remanence.api.music_schemas import MusicSearchResponse, MusicSearchResultItem
+from remanence.api.music_schemas import MusicCoverResponse, MusicSearchResponse, MusicSearchResultItem
 from remanence.api.problems import problem_response
 from remanence.api.rate_limit import TokenBucketLimiter
 from remanence.music.covers import CoverUnavailableError
@@ -59,7 +61,6 @@ _ALLOWED_QUERY_KEYS = frozenset({"q", "limit", "offset"})
 # A header, because older servers ignore it while they refuse unknown parameters.
 FIELDS_HEADER = "X-Remanence-Music-Fields"
 RELEASE_FIELD = "release-mbid"
-COVER_URL_HEADER = "X-Remanence-Cover-Url"
 # How long a request waits; the lookup itself goes on, so a retry finds its answer.
 COVER_WAIT_SECONDS = 6.0
 _LIMIT_RE = re.compile(r"^[0-9]+$")
@@ -209,12 +210,12 @@ def parse_cover_query(request: Request) -> tuple[str, str | None]:
     return parse_optional_recording_mbid(values["recording"]), parse_optional_recording_mbid(release)
 
 
-@router.get("/music/v1/cover", response_class=Response)
+@router.get("/music/v1/cover", response_model=MusicCoverResponse)
 async def music_cover(
     request: Request,
     principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
     db: Session = Depends(get_db_session),
-) -> Response:
+) -> JSONResponse:
     try:
         recording, release = parse_cover_query(request)
     except ValueError:
@@ -230,15 +231,11 @@ async def music_cover(
     try:
         lookup = asyncio.wrap_future(covers.request(recording, release))
         # Shielded: one client giving up must not cancel the others' lookup.
-        cover = await asyncio.wait_for(asyncio.shield(lookup), COVER_WAIT_SECONDS)
+        url = await asyncio.wait_for(asyncio.shield(lookup), COVER_WAIT_SECONDS)
     except (CoverUnavailableError, TimeoutError):
         return problem_response(request, "INTERNAL_UNAVAILABLE", extra_headers={"Cache-Control": "no-store"})
-    if cover is None:
-        return Response(status_code=204, headers={"Cache-Control": "private, max-age=600"})
-    return Response(cover.data, media_type=cover.media_type, headers={
-        COVER_URL_HEADER: cover.url,
-        "Cache-Control": "private, max-age=86400",
-        "X-Content-Type-Options": "nosniff",
+    return JSONResponse({"url": url}, status_code=404 if url is None else 200, headers={
+        "Cache-Control": f"private, max-age={600 if url is None else 86400}",
     })
 
 

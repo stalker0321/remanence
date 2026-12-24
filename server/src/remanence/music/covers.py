@@ -1,8 +1,13 @@
-"""Song covers from the Cover Art Archive, found fast and kept for a while.
+"""Where a song's cover lies in the Cover Art Archive. Addresses only, never images.
 
-A postcard seals the stable ``archive.org`` address of its cover and the
-recipient's device downloads it from there, so only Cover Art Archive images are
-usable here: a picture from a shop's catalog (iTunes, Deezer) could not be sealed.
+The covers are other people's work, so no image byte passes through this server:
+it asks the archive with ``HEAD`` whether a cover is there, remembers the address,
+and the apps download the image from ``archive.org`` themselves. ``GET`` goes to the
+metadata services alone (see ``Upstream``).
+
+A postcard seals the stable ``archive.org`` address of its cover, so only Cover Art
+Archive images are usable: a picture from a shop's catalog (iTunes, Deezer) could
+not be sealed.
 
 Where the release with the cover comes from, cheapest first:
 
@@ -22,7 +27,6 @@ import time
 from collections import OrderedDict
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
-from dataclasses import dataclass
 from http.cookiejar import DefaultCookiePolicy
 from urllib.parse import urljoin, urlsplit
 
@@ -31,11 +35,13 @@ import requests
 COVER_ART = "https://coverartarchive.org"
 LISTENBRAINZ = "https://api.listenbrainz.org/1/metadata/recording/"
 MUSICBRAINZ = "https://musicbrainz.org/ws/2/recording/"
-ALLOWED_HOSTS = ("coverartarchive.org", "archive.org", "musicbrainz.org", "listenbrainz.org")
+# Disjoint on purpose: what is read with GET can never be a host that serves images.
+IMAGE_HOSTS = ("coverartarchive.org", "archive.org")  # HEAD only
+JSON_HOSTS = ("musicbrainz.org", "listenbrainz.org")
 USER_AGENT = "Remanence/1.0 ( https://remanence.to )"  # MusicBrainz asks for a contact
 
 THUMB = "front-500"
-MAX_IMAGE_BYTES = 2 * 1024 * 1024  # a 500 px thumbnail is about 60 KB
+IMAGE_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
 MAX_JSON_BYTES = 1024 * 1024
 MAX_URL_LENGTH = 512  # what a sealed postcard may carry
 MAX_REDIRECTS = 4
@@ -48,32 +54,19 @@ JOB_SECONDS = 10.0  # may outlive the request that began it; the retry finds the
 HIT_TTL = 24 * 3600.0
 MISS_TTL = 600.0
 FAILURE_TTL = 5.0
-CACHE_ENTRIES = 2000
-CACHE_BYTES = 48 * 1024 * 1024
+CACHE_ENTRIES = 10_000  # an address and its key: under 1 KB each
 WORKERS = 6
 MAX_IN_FLIGHT = 32
 
 _MBID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
-_SIGNATURES = {
-    "image/jpeg": lambda b: b.startswith(b"\xff\xd8\xff"),
-    "image/png": lambda b: b.startswith(b"\x89PNG\r\n\x1a\n"),
-    "image/webp": lambda b: b[:4] == b"RIFF" and b[8:12] == b"WEBP",
-}
 
 
 class CoverUnavailableError(RuntimeError):
     """No answer right now; asking again later may help."""
 
 
-@dataclass(frozen=True, slots=True)
-class Cover:
-    url: str
-    media_type: str
-    data: bytes
-
-
-def allowed_url(url: str) -> bool:
-    """https on the default port of a known host, without credentials."""
+def allowed_url(url: str, hosts: tuple[str, ...]) -> bool:
+    """https on the default port of one of ``hosts``, without credentials."""
     try:
         parts = urlsplit(url)
         port = parts.port
@@ -82,7 +75,7 @@ def allowed_url(url: str) -> bool:
     host = (parts.hostname or "").lower()
     return (parts.scheme == "https" and port in (None, 443)
             and parts.username is None and parts.password is None
-            and any(host == name or host.endswith("." + name) for name in ALLOWED_HOSTS))
+            and any(host == name or host.endswith("." + name) for name in hosts))
 
 
 def sealable_url(hops: list[str]) -> str | None:
@@ -96,7 +89,10 @@ def sealable_url(hops: list[str]) -> str | None:
 
 
 class Upstream:
-    """Bounded GETs. ``None`` is a definite no; trouble raises CoverUnavailableError."""
+    """Bounded requests: ``GET`` for metadata, ``HEAD`` for images.
+
+    ``None`` is a definite no; trouble raises CoverUnavailableError.
+    """
 
     def __init__(self, session: requests.Session | None = None):
         if session is None:
@@ -105,19 +101,49 @@ class Upstream:
             session.cookies.set_policy(DefaultCookiePolicy(allowed_domains=[]))
         self._session = session
 
-    def get(self, url: str, max_bytes: int, deadline: float,
-            params: dict[str, str] | None = None) -> tuple[bytes, str, list[str]] | None:
+    def json(self, url: str, deadline: float, params: dict[str, str]) -> bytes | None:
+        """The body of a metadata answer."""
+        def read(response: requests.Response) -> bytes | None:
+            body = bytearray()
+            for chunk in response.iter_content(65536):
+                body += chunk
+                if len(body) > MAX_JSON_BYTES:
+                    return None
+                if time.monotonic() > deadline:
+                    raise CoverUnavailableError("out of time")
+            return bytes(body)
+
+        return self._follow("GET", url, JSON_HOSTS, deadline, lambda response, _: read(response), params)
+
+    def locate(self, url: str, deadline: float) -> str | None:
+        """The stable address of the image behind ``url``, which is not downloaded."""
+        def address(response: requests.Response, hops: list[str]) -> str | None:
+            stable = sealable_url(hops)
+            if response.status_code != 200:
+                # This server does not do HEAD. The Cover Art Archive sent us here because it
+                # lists the cover, so its word stands; without an address nothing is known.
+                if stable is None:
+                    raise CoverUnavailableError("HEAD refused")
+                return stable
+            media_type = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
+            return stable if media_type in IMAGE_TYPES else None
+
+        return self._follow("HEAD", url, IMAGE_HOSTS, deadline, address)
+
+    def _follow[T](self, method: str, url: str, hosts: tuple[str, ...], deadline: float,
+                   read: Callable[[requests.Response, list[str]], T | None],
+                   params: dict[str, str] | None = None) -> T | None:
         hops = [url]
         while True:
             # Every hop is checked before it is requested: a redirect decides nothing by itself.
-            if not allowed_url(hops[-1]):
+            if not allowed_url(hops[-1], hosts):
                 return None
             left = deadline - time.monotonic()
             if left <= 0:
                 raise CoverUnavailableError("out of time")
             try:
-                with self._session.get(
-                        hops[-1], params=params if len(hops) == 1 else None, stream=True, allow_redirects=False,
+                with self._session.request(
+                        method, hops[-1], params=params if len(hops) == 1 else None, stream=True, allow_redirects=False,
                         headers={"User-Agent": USER_AGENT},
                         timeout=(min(CONNECT_TIMEOUT, left), min(READ_TIMEOUT, left))) as response:
                     status = response.status_code
@@ -129,19 +155,11 @@ class Upstream:
                         except ValueError:
                             return None
                         continue
+                    if status == 200 or (method == "HEAD" and status in (405, 501)):
+                        return read(response, hops)
                     if status in (408, 429) or status >= 500:
                         raise CoverUnavailableError("upstream busy")
-                    if status != 200:
-                        return None
-                    body = bytearray()
-                    for chunk in response.iter_content(65536):
-                        body += chunk
-                        if len(body) > max_bytes:
-                            return None
-                        if time.monotonic() > deadline:
-                            raise CoverUnavailableError("out of time")
-                    media_type = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
-                    return bytes(body), media_type, hops
+                    return None
             except requests.RequestException:
                 raise CoverUnavailableError("upstream unreachable") from None
 
@@ -155,7 +173,8 @@ class CoverFinder:
         self._musicbrainz_lock = threading.Lock()
         self._musicbrainz_next = 0.0
 
-    def find(self, recording: str, release: str | None, deadline: float) -> Cover | None:
+    def find(self, recording: str, release: str | None, deadline: float) -> str | None:
+        """The address of the song's cover."""
         tried: set[str] = set()
         trouble = False
         for source in (lambda: [f"release/{release}"] if release else [],
@@ -172,33 +191,22 @@ class CoverFinder:
                     continue
                 tried.add(path)
                 try:
-                    cover = self._image(path, deadline)
+                    url = self._upstream.locate(f"{COVER_ART}/{path}/{THUMB}", deadline)
                 except CoverUnavailableError:
                     trouble = True
                     continue
-                if cover is not None:
-                    return cover
+                if url is not None:
+                    return url
         if trouble:
             raise CoverUnavailableError("no source answered")
         return None
 
-    def _image(self, path: str, deadline: float) -> Cover | None:
-        answer = self._upstream.get(f"{COVER_ART}/{path}/{THUMB}", MAX_IMAGE_BYTES, deadline)
-        if answer is None:
-            return None
-        data, media_type, hops = answer
-        url = sealable_url(hops)
-        signature = _SIGNATURES.get(media_type)
-        if url is None or signature is None or not signature(data):
-            return None
-        return Cover(url, media_type, data)
-
     def _json(self, url: str, params: dict[str, str], deadline: float) -> dict:
-        answer = self._upstream.get(url, MAX_JSON_BYTES, min(deadline, time.monotonic() + LOOKUP_SECONDS), params)
+        answer = self._upstream.json(url, min(deadline, time.monotonic() + LOOKUP_SECONDS), params)
         if answer is None:
             return {}
         try:
-            body = json.loads(answer[0])
+            body = json.loads(answer)
         except ValueError:
             raise CoverUnavailableError("unreadable answer") from None
         return body if isinstance(body, dict) else {}
@@ -244,23 +252,22 @@ def _is_mbid(value: object) -> bool:
 class CoverService:
     """Shares one lookup between everybody asking for the same song, and remembers answers.
 
-    A cover is kept for a day, "there is none" for minutes, and trouble only for
+    An address is kept for a day, "there is none" for minutes, and trouble only for
     seconds, so that a hiccup upstream does not cost a song its cover.
     """
 
-    def __init__(self, find: Callable[[str, str | None, float], Cover | None], *,
+    def __init__(self, find: Callable[[str, str | None, float], str | None], *,
                  clock: Callable[[], float] = time.monotonic):
         self._find = find
         self._clock = clock
         self._lock = threading.Lock()
         self._running: dict[tuple[str, str | None], Future] = {}
         # key -> (expires, answer); the least recently used go first.
-        self._kept: OrderedDict[tuple[str, str | None], tuple[float, Cover | CoverUnavailableError | None]] = OrderedDict()
-        self._bytes = 0
+        self._kept: OrderedDict[tuple[str, str | None], tuple[float, str | CoverUnavailableError | None]] = OrderedDict()
         self._workers = ThreadPoolExecutor(WORKERS, thread_name_prefix="cover")
 
     def request(self, recording: str, release: str | None) -> Future:
-        """A future with the cover, or None; it raises CoverUnavailableError on trouble."""
+        """A future with the address, or None; it raises CoverUnavailableError on trouble."""
         key = (recording, release)
         with self._lock:
             kept = self._kept.get(key)
@@ -281,8 +288,8 @@ class CoverService:
             self._running[key] = future
             return future
 
-    def _work(self, key: tuple[str, str | None], deadline: float) -> Cover | None:
-        answer: Cover | CoverUnavailableError | None = CoverUnavailableError("lookup failed")
+    def _work(self, key: tuple[str, str | None], deadline: float) -> str | None:
+        answer: str | CoverUnavailableError | None = CoverUnavailableError("lookup failed")
         try:
             answer = self._find(*key, deadline)
         except CoverUnavailableError as error:
@@ -295,25 +302,15 @@ class CoverService:
             raise answer
         return answer
 
-    def _keep(self, key: tuple[str, str | None], answer: Cover | CoverUnavailableError | None) -> None:
-        ttl = HIT_TTL if isinstance(answer, Cover) else MISS_TTL if answer is None else FAILURE_TTL
-        self._forget(key)
+    def _keep(self, key: tuple[str, str | None], answer: str | CoverUnavailableError | None) -> None:
+        ttl = HIT_TTL if isinstance(answer, str) else MISS_TTL if answer is None else FAILURE_TTL
         self._kept[key] = (self._clock() + ttl, answer)
-        self._bytes += _size(answer)
-        while len(self._kept) > CACHE_ENTRIES or self._bytes > CACHE_BYTES:
-            self._forget(next(iter(self._kept)))
-
-    def _forget(self, key: tuple[str, str | None]) -> None:
-        old = self._kept.pop(key, None)
-        if old is not None:
-            self._bytes -= _size(old[1])
+        self._kept.move_to_end(key)
+        while len(self._kept) > CACHE_ENTRIES:
+            self._kept.popitem(last=False)
 
     def close(self) -> None:
         self._workers.shutdown(wait=False, cancel_futures=True)
-
-
-def _size(answer: object) -> int:
-    return len(answer.data) if isinstance(answer, Cover) else 0
 
 
 def build_cover_service(search: object) -> CoverService:

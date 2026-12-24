@@ -1,6 +1,6 @@
 import { AuthError } from '../auth/errors'
-import type { ApiTransport, ByteTransport } from '../auth/http'
-import { MAX_COVER_BYTES, type ServerCovers } from '../collage/cover'
+import type { ApiTransport } from '../auth/http'
+import type { ServerCovers } from '../collage/cover'
 import type { SessionStore } from '../session/session'
 
 /** Server bounds: 100 Unicode code points, first page only. */
@@ -81,15 +81,15 @@ export function coverIdsOf(hit: MusicHit | null): { trackId: string; recording: 
 }
 
 /** The server's cover route for the signed-in account (`GET /music/v1/cover`). */
-export function serverCovers(session: SessionStore, transport: ApiTransport & Partial<ByteTransport>): ServerCovers {
+export function serverCovers(session: SessionStore, transport: ApiTransport): ServerCovers {
   return async (recording, release, signal) => {
     const secrets = session.secretsFor(session.getSnapshot().generation)
-    if (!secrets || transport.requestBytes === undefined) throw new AuthError('ILLEGAL_PHASE')
-    return transport.requestBytes({
+    if (!secrets) throw new AuthError('ILLEGAL_PHASE')
+    return transport.request({
       path: '/music/v1/cover',
+      method: 'GET',
       token: secrets.accessToken,
       signal,
-      maxBytes: MAX_COVER_BYTES,
       query: release === null ? { recording } : { recording, release },
     })
   }

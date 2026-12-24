@@ -12,16 +12,15 @@ import requests
 from fastapi.testclient import TestClient
 
 from remanence.api.dependencies import AuthenticatedPrincipal, get_authenticated_principal, get_db_session
-from remanence.api.music import COVER_URL_HEADER, FIELDS_HEADER, reset_music_search_rate_limiter
+from remanence.api.music import FIELDS_HEADER, reset_music_search_rate_limiter
 from remanence.main import create_app
 from remanence.music import covers
 from remanence.music.catalog_build import DDL
-from remanence.music.covers import Cover, CoverFinder, CoverService, CoverUnavailableError, Upstream, allowed_url
+from remanence.music.covers import CoverFinder, CoverService, CoverUnavailableError, Upstream, allowed_url
 from remanence.music.ingestion.identity import track_id_for_recording
 from remanence.music.search.full_catalog import FullCatalogSearch
 from remanence.settings import AppMode, Settings
 
-JPEG = b"\xff\xd8\xff" + b"x" * 40
 CAA, ARCHIVE, NODE = "https://coverartarchive.org", "https://archive.org/download/mbid-x/x_thumb500.jpg", \
     "https://ia800.us.archive.org/1/items/mbid-x/x_thumb500.jpg"
 
@@ -39,17 +38,20 @@ class Response:
 
     def __enter__(self): return self
     def __exit__(self, *_): pass
-    def iter_content(self, size): return (self._body[i:i + size] for i in range(0, len(self._body), size))
+    def iter_content(self, size):
+        assert self._body is not None, "an image was read"
+        return (self._body[i:i + size] for i in range(0, len(self._body), size))
 
 
 class Session:
-    """Answers by URL; anything unknown is a 404. Keeps what was asked."""
+    """Answers by URL; anything unknown is a 404. Keeps what was asked. Images may only be asked for with HEAD."""
 
     def __init__(self, answers): self.answers, self.asked = answers, []
 
-    def get(self, url, *, params, allow_redirects, headers, timeout, stream):
+    def request(self, method, url, *, params, allow_redirects, headers, timeout, stream):
         assert allow_redirects is False and stream is True and all(0 < t <= 4 for t in timeout)
         assert headers["User-Agent"].startswith("Remanence/")
+        assert method == ("GET" if url.startswith((covers.LISTENBRAINZ, covers.MUSICBRAINZ)) else "HEAD"), url
         self.asked.append((url, params))
         answer = self.answers.get(url, Response(404))
         if isinstance(answer, Exception): raise answer
@@ -58,7 +60,7 @@ class Session:
 
 def image(path, final=None):
     return {f"{CAA}/{path}/front-500": Response(307, Location=ARCHIVE), ARCHIVE: Response(302, Location=NODE),
-            NODE: final or Response(200, JPEG, Content_Type="image/jpeg")}
+            NODE: final or Response(200, None, Content_Type="image/jpeg")}
 
 
 def listenbrainz(**known):
@@ -75,34 +77,34 @@ def find(answers, release=None, same_song=None, seconds=5):
 
 
 def test_known_release_needs_no_lookup():
-    cover, asked = find(image(f"release/{RELEASE}"), RELEASE)
-    assert cover == Cover(ARCHIVE, "image/jpeg", JPEG)  # the stable address, not the node's
+    url, asked = find(image(f"release/{RELEASE}"), RELEASE)
+    assert url == ARCHIVE  # the stable address, not the node's
     assert [url for url, _ in asked] == [f"{CAA}/release/{RELEASE}/front-500", ARCHIVE, NODE]
 
 
 def test_without_a_release_listenbrainz_names_one():
-    cover, asked = find(image(f"release/{OTHER}") | {covers.LISTENBRAINZ: listenbrainz(r1=OTHER)})
-    assert cover.url == ARCHIVE
+    url, asked = find(image(f"release/{OTHER}") | {covers.LISTENBRAINZ: listenbrainz(r1=OTHER)})
+    assert url == ARCHIVE
     assert asked[0] == (covers.LISTENBRAINZ, {"recording_mbids": RECORDING, "inc": "release"})
 
 
 def test_coverless_release_falls_through_to_another():
-    cover, _ = find(image(f"release/{OTHER}") | {covers.LISTENBRAINZ: listenbrainz(r1=OTHER)}, RELEASE)
-    assert cover is not None
+    url, _ = find(image(f"release/{OTHER}") | {covers.LISTENBRAINZ: listenbrainz(r1=OTHER)}, RELEASE)
+    assert url == ARCHIVE
 
 
 def test_other_takes_of_the_song_lend_their_cover():
-    cover, asked = find(image(f"release/{OTHER}") | {covers.LISTENBRAINZ: listenbrainz(r8=OTHER)}, None, lambda _: [mbid(7), mbid(8)])
-    assert cover is not None
+    url, asked = find(image(f"release/{OTHER}") | {covers.LISTENBRAINZ: listenbrainz(r8=OTHER)}, None, lambda _: [mbid(7), mbid(8)])
+    assert url == ARCHIVE
     assert asked[1][1]["recording_mbids"] == f"{mbid(7)},{mbid(8)}"
 
 
 def test_musicbrainz_is_last_and_earliest_group_first():
     groups = {"releases": [{"date": "1999", "release-group": {"id": mbid(5)}}, {"release-group": {"id": mbid(6)}},
                            {"date": "1975", "release-group": {"id": OTHER}}, {"release-group": None}, "junk"]}
-    cover, asked = find(image(f"release-group/{OTHER}") | {
+    url, asked = find(image(f"release-group/{OTHER}") | {
         covers.MUSICBRAINZ + RECORDING: Response(200, json.dumps(groups).encode())})
-    assert cover is not None
+    assert url == ARCHIVE
     assert [url for url, _ in asked][:3] == [covers.LISTENBRAINZ, covers.MUSICBRAINZ + RECORDING,
                                              f"{CAA}/release-group/{OTHER}/front-500"]
 
@@ -114,7 +116,7 @@ def test_no_cover_and_trouble_are_different_answers():
     assert find({f"{CAA}/release/{RELEASE}/front-500": requests.ConnectionError()}, RELEASE)[0] == "trouble"
     # Trouble with one source does not stop the next one.
     assert find(image(f"release/{OTHER}") | {covers.LISTENBRAINZ: listenbrainz(r1=OTHER),
-                                             f"{CAA}/release/{RELEASE}/front-500": Response(500)}, RELEASE)[0].data == JPEG
+                                             f"{CAA}/release/{RELEASE}/front-500": Response(500)}, RELEASE)[0] == ARCHIVE
 
 
 def test_musicbrainz_gets_one_request_a_second():
@@ -124,14 +126,25 @@ def test_musicbrainz_gets_one_request_a_second():
         finder._musicbrainz(RECORDING, time.monotonic() + 1)
 
 
-@pytest.mark.parametrize("final", [
-    Response(200, JPEG, Content_Type="text/html"),
-    Response(200, b"<html>", Content_Type="image/jpeg"),
-    Response(200, JPEG + b"x" * covers.MAX_IMAGE_BYTES, Content_Type="image/jpeg"),
-    Response(200, JPEG),
+@pytest.mark.parametrize("final,expected", [
+    (Response(200, None, Content_Type="text/html"), None),
+    (Response(200, None), None),
+    (Response(404), None),  # listed, but the file is gone
+    (Response(405), ARCHIVE),  # a node without HEAD: the archive's own redirect vouches for the cover
+    (Response(503), "trouble"),
 ])
-def test_only_a_bounded_real_image_passes(final):
-    assert find(image(f"release/{RELEASE}", final), RELEASE)[0] is None
+def test_the_last_hop_confirms_the_image_without_sending_it(final, expected):
+    assert find(image(f"release/{RELEASE}", final), RELEASE)[0] == expected
+
+
+def test_a_refused_head_without_an_address_is_not_an_absence():
+    assert find({f"{CAA}/release/{RELEASE}/front-500": Response(405)}, RELEASE)[0] == "trouble"
+
+
+def test_metadata_cannot_redirect_a_get_to_an_image():
+    url, asked = find({covers.LISTENBRAINZ: Response(302, Location=ARCHIVE), covers.MUSICBRAINZ + RECORDING: Response(302, Location=NODE)})
+    assert url is None and not {ARCHIVE, NODE} & {u for u, _ in asked}
+    assert not set(covers.IMAGE_HOSTS) & set(covers.JSON_HOSTS)
 
 
 @pytest.mark.parametrize("url", [
@@ -139,35 +152,32 @@ def test_only_a_bounded_real_image_passes(final):
     "https://archive.org:8443/x", "https://user@archive.org/x", "https://archive.org@evil.test/x", "file:///etc/passwd", "https://[",
 ])
 def test_redirects_cannot_leave_the_known_hosts(url):
-    assert not allowed_url(url)
-    cover, asked = find({f"{CAA}/release/{RELEASE}/front-500": Response(307, Location=url)}, RELEASE)
-    assert cover is None and url not in [u for u, _ in asked]
+    assert not allowed_url(url, covers.IMAGE_HOSTS)
+    found, asked = find({f"{CAA}/release/{RELEASE}/front-500": Response(307, Location=url)}, RELEASE)
+    assert found is None and url not in [u for u, _ in asked]
 
 
 def test_redirect_loop_and_unsealable_address_end():
     first = f"{CAA}/release/{RELEASE}/front-500"
     assert len([u for u, _ in find({first: Response(307, Location=first)}, RELEASE)[1] if u == first]) == covers.MAX_REDIRECTS + 1
-    direct = {first: Response(200, JPEG, Content_Type="image/jpeg")}
+    direct = {first: Response(200, None, Content_Type="image/jpeg")}
     assert find(direct, RELEASE)[0] is None
-    signed = {first: Response(307, Location=ARCHIVE + "?sig=1"), ARCHIVE + "?sig=1": Response(200, JPEG, Content_Type="image/jpeg")}
+    signed = {first: Response(307, Location=ARCHIVE + "?sig=1"), ARCHIVE + "?sig=1": Response(200, None, Content_Type="image/jpeg")}
     assert find(signed, RELEASE)[0] is None
-
-
-COVER = Cover(ARCHIVE, "image/jpeg", JPEG)
 
 
 def test_simultaneous_requests_share_one_lookup():
     gate, calls = threading.Event(), []
-    def lookup(*key): calls.append(key); gate.wait(5); return COVER
+    def lookup(*key): calls.append(key); gate.wait(5); return ARCHIVE
     service = CoverService(lookup)
     futures = [service.request(RECORDING, None) for _ in range(20)]
     gate.set()
-    assert all(f.result(5) is COVER for f in futures) and len(calls) == 1
-    assert service.request(RECORDING, None).result(5) is COVER and len(calls) == 1
+    assert all(f.result(5) is ARCHIVE for f in futures) and len(calls) == 1
+    assert service.request(RECORDING, None).result(5) is ARCHIVE and len(calls) == 1
     service.close()
 
 
-def test_cover_is_kept_long_absence_briefly_trouble_barely():
+def test_address_is_kept_long_absence_briefly_trouble_barely():
     now, answers, calls = [0.0], [], []
     def lookup(*_):
         calls.append(1)
@@ -177,7 +187,7 @@ def test_cover_is_kept_long_absence_briefly_trouble_barely():
     def ask(n):
         try: return service.request(mbid(n), None).result(5)
         except CoverUnavailableError: return "trouble"
-    for n, (answer, ttl) in enumerate([(COVER, covers.HIT_TTL), (None, covers.MISS_TTL),
+    for n, (answer, ttl) in enumerate([(ARCHIVE, covers.HIT_TTL), (None, covers.MISS_TTL),
                                        (CoverUnavailableError(), covers.FAILURE_TTL), (ValueError("bug"), covers.FAILURE_TTL)]):
         answers[:], calls[:], now[0] = [answer], [], 0.0
         for at, expected in ((0, 1), (ttl - 1, 1), (ttl + 1, 2)):
@@ -190,10 +200,10 @@ def test_cover_is_kept_long_absence_briefly_trouble_barely():
 
 
 def test_cache_and_queue_are_bounded(monkeypatch):
-    monkeypatch.setattr(covers, "CACHE_BYTES", 3 * len(JPEG))
-    service = CoverService(lambda *_: COVER)
+    monkeypatch.setattr(covers, "CACHE_ENTRIES", 3)
+    service = CoverService(lambda *_: ARCHIVE)
     for n in range(10): service.request(mbid(n), None).result(5)
-    assert len(service._kept) == 3 and service._bytes == 3 * len(JPEG)
+    assert len(service._kept) == 3 and mbid(9) in {key[0] for key in service._kept}
     service.close()
     gate = threading.Event()
     busy = CoverService(lambda *_: gate.wait(5) and None)
@@ -225,11 +235,10 @@ def client():
         if service: service.close()
 
 
-def test_route_serves_the_cover_with_its_address(client):
+def test_route_names_the_address_and_sends_no_image(client):
     asked, before = [], Db.closed
-    answer = client(lambda *key: asked.append(key[:2]) or COVER).get("/music/v1/cover", params={"recording": RECORDING, "release": RELEASE})
-    assert (answer.status_code, answer.content, answer.headers["content-type"]) == (200, JPEG, "image/jpeg")
-    assert answer.headers[COVER_URL_HEADER] == ARCHIVE
+    answer = client(lambda *key: asked.append(key[:2]) or ARCHIVE).get("/music/v1/cover", params={"recording": RECORDING, "release": RELEASE})
+    assert (answer.status_code, answer.json(), answer.headers["content-type"]) == (200, {"url": ARCHIVE}, "application/json")
     assert answer.headers["cache-control"] == "private, max-age=86400"
     assert asked == [(RECORDING, RELEASE)]
     assert Db.closed > before
@@ -237,13 +246,13 @@ def test_route_serves_the_cover_with_its_address(client):
 
 def test_route_tells_absence_from_trouble(client, monkeypatch):
     none = client(lambda *_: None).get("/music/v1/cover", params={"recording": RECORDING})
-    assert (none.status_code, none.content) == (204, b"")
+    assert (none.status_code, none.json()) == (404, {"url": None})  # the key: an older server's 404 has none
     def trouble(*_): raise CoverUnavailableError("secret detail")
     down = client(trouble).get("/music/v1/cover", params={"recording": RECORDING})
     assert (down.status_code, down.headers["cache-control"], down.json()["retryable"]) == (503, "no-store", True)
     assert "secret" not in down.text and RECORDING not in down.text
     monkeypatch.setattr("remanence.api.music.COVER_WAIT_SECONDS", 0.05)
-    slow = client(lambda *_: time.sleep(0.4) or COVER)
+    slow = client(lambda *_: time.sleep(0.4) or ARCHIVE)
     assert slow.get("/music/v1/cover", params={"recording": RECORDING}).status_code == 503
     time.sleep(0.6)  # the lookup went on, so the retry has its answer
     assert slow.get("/music/v1/cover", params={"recording": RECORDING}).status_code == 200
@@ -258,9 +267,9 @@ def test_route_refuses_anything_but_ids(client, query):
 
 
 def test_route_needs_auth_a_service_and_has_a_limit(client):
-    assert client(lambda *_: COVER, authenticated=False).get("/music/v1/cover", params={"recording": RECORDING}).status_code == 401
+    assert client(lambda *_: ARCHIVE, authenticated=False).get("/music/v1/cover", params={"recording": RECORDING}).status_code == 401
     assert client().get("/music/v1/cover", params={"recording": RECORDING}).status_code == 503
-    limited = client(lambda *_: COVER)
+    limited = client(lambda *_: ARCHIVE)
     codes = [limited.get("/music/v1/cover", params={"recording": RECORDING}).status_code for _ in range(30)]
     assert codes[:20] == [200] * 20 and 429 in codes
 

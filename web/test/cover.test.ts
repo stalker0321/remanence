@@ -22,6 +22,7 @@ describe('song covers', () => {
       .toBe('https://archive.org/download/mbid-956f/mbid-956f-34025419985_thumb500.jpg')
     expect(canonicalCoverUrl('https://archive.org/download/x/y.jpg')).toBe('https://archive.org/download/x/y.jpg')
     expect(canonicalCoverUrl('https://evil.example/0/items/x/y.jpg')).toBeNull()
+    expect(canonicalCoverUrl('https://archive.org:8443/download/x/y.jpg')).toBeNull()
     expect(canonicalCoverUrl('http://dn1.ca.archive.org/0/items/x/y.jpg')).toBeNull()
     expect(canonicalCoverUrl('https://dn1.ca.archive.org/0/items/x/y.jpg?t=1')).toBeNull()
   })
@@ -77,8 +78,7 @@ describe('song covers', () => {
 
   const RELEASE = '44444444-4444-4444-8444-444444444444'
   const STABLE = 'https://archive.org/download/x/y.jpg'
-  const answer = (status: number, coverUrl: string | null = STABLE, contentType = 'image/jpeg') =>
-    vi.fn<ServerCovers>(async () => ({ status, body: new Uint8Array([1, 2, 3]), contentType, coverUrl }))
+  const answer = (status: number, body: unknown = { url: STABLE }) => vi.fn<ServerCovers>(async () => ({ status, body }))
   const silent = () => vi.fn<ServerCovers>((_recording, _release, signal) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted')))))
 
   it('asks the archive for a known release without MusicBrainz, and falls back when it has no cover', async () => {
@@ -94,35 +94,64 @@ describe('song covers', () => {
     expect(passing).toHaveBeenCalledTimes(3)
   })
 
-  it('takes the server\'s cover, sealing the archive address, and believes its "none"', async () => {
-    const fetcher = serve()
+  it('downloads the cover from the address the server names, and believes its "none"', async () => {
+    const fetcher = serve(image)
     const server = answer(200)
-    expect((await resolveCover(RECORDING, undefined, [], { server, release: RELEASE }))?.ref).toMatchObject({ provider: 'coverartarchive', url: STABLE, width: 500 })
+    const cover = await resolveCover(RECORDING, undefined, [], { server, release: RELEASE })
+    expect(cover?.ref).toMatchObject({ provider: 'coverartarchive', url: STABLE, width: 500 })
+    expect(cover?.bytes).toEqual(new Uint8Array([1, 2, 3]))
     expect(server.mock.calls[0]!.slice(0, 2)).toEqual([RECORDING, RELEASE])
-    expect(await resolveCover(RECORDING, undefined, [], { server: answer(204, null) })).toBeNull()
-    expect(fetcher).not.toHaveBeenCalled()
+    expect(fetcher.mock.calls).toEqual([[STABLE, expect.objectContaining({ credentials: 'omit', referrerPolicy: 'no-referrer' })]])
+    expect(await resolveCover(RECORDING, undefined, [], { server: answer(404, { url: null }) })).toBeNull()
+    expect(fetcher).toHaveBeenCalledTimes(1)
   })
 
   it('asks the archive itself when the server is older, in trouble, untrustworthy or silent', async () => {
     const refusing = vi.fn<ServerCovers>(async () => { throw new Error('offline') })
-    for (const server of [answer(404), answer(503), refusing, answer(200, 'https://evil.example/y.jpg'), answer(200, null), answer(200, STABLE, 'text/html'), silent()]) {
+    const untrusted = ['https://evil.example/y.jpg', 'http://archive.org/download/x/y.jpg', `${STABLE}?sig=1`, 'https://archive.org:8443/download/x/y.jpg',
+      'https://user@archive.org/download/x/y.jpg', 'https://archive.org/download/../x/y.jpg', 'https://dn1.ca.archive.org/0/items/x/y.jpg',
+      `https://archive.org/download/${'x'.repeat(3000)}`, 7, null]
+    for (const server of [answer(404, { detail: 'Not Found' }), answer(404, null), answer(503, null), answer(200, null), refusing, silent(),
+      ...untrusted.map((url) => answer(200, { url }))]) {
       const fetcher = serve(metadata, image)
       expect((await resolveCover(RECORDING, undefined, [], { server, patienceMs: 10 }))?.ref.url).toBe(STABLE)
       expect(fetcher).toHaveBeenCalledTimes(2)
+      expect(fetcher.mock.calls[0]![0]).toContain('musicbrainz.org')
     }
   })
 
+  it('looks for the cover itself when the named address does not deliver an image', async () => {
+    const broken = [() => new Response(null, { status: 404 }), () => new Response(null, { status: 503 }), () => { throw new TypeError('network') },
+      () => new Response('<html>', { status: 200, headers: { 'content-type': 'text/html' } })]
+    for (const first of broken) {
+      const fetcher = serve(first, metadata, image)
+      expect(await resolveCover(RECORDING, undefined, [], { server: answer(200) })).not.toBeNull()
+      expect(fetcher).toHaveBeenCalledTimes(3)
+    }
+  })
+
+  it('does not look twice while a named image is still loading', async () => {
+    const fetcher = vi.fn(async (_url: string) => {
+      await new Promise((resolve) => setTimeout(resolve, 40))
+      return image()
+    })
+    serve()
+    vi.stubGlobal('fetch', fetcher)
+    expect(await resolveCover(RECORDING, undefined, [], { server: answer(200), patienceMs: 5 })).not.toBeNull()
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+
   it('still waits for a slow server when the device finds nothing', async () => {
-    serve(() => new Response(null, { status: 404 }))
+    serve(() => new Response(null, { status: 404 }), image)
     const slow = vi.fn<ServerCovers>(async () => {
       await new Promise((resolve) => setTimeout(resolve, 40))
-      return { status: 200, body: new Uint8Array([1]), contentType: 'image/jpeg', coverUrl: STABLE }
+      return { status: 200, body: { url: STABLE } }
     })
     expect(await resolveCover(RECORDING, undefined, [], { server: slow, patienceMs: 5 })).not.toBeNull()
   })
 
   it('shows the cover of a recent song at once and forgets old ones', async () => {
-    serve()
+    serve(...Array.from({ length: 7 }, () => image))
     const kept = new Map<string, HeldCover>()
     const server = answer(200)
     const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`

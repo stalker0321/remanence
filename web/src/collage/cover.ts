@@ -4,10 +4,11 @@ import { equalBytes } from './styles'
 
 /**
  * Song covers, the way Android handles them (`MusicBrainzCoverArtResolver`,
- * `HttpArtworkFetcher`). The server finds the sender's cover; when it is older,
- * silent or in trouble, this device asks the Cover Art Archive itself. Sealed are
- * the archive's stable URL, never the server's, and the SHA-256 and size of the
- * bytes; the recipient's device downloads that URL and keeps it only if they match.
+ * `HttpArtworkFetcher`). The server only names the address of the sender's cover;
+ * the image always comes from the archive itself, straight to this device. When the
+ * server is older, silent or in trouble, this device looks for the address as well.
+ * Sealed are the archive's stable URL and the SHA-256 and size of the bytes; the
+ * recipient's device downloads that URL and keeps it only if they match.
  */
 
 export const COVER_PROVIDER = 'coverartarchive'
@@ -28,13 +29,8 @@ export interface HeldCover {
   bytes: Uint8Array
 }
 
-/** Asks the server for a cover; it may refuse by throwing. */
-export type ServerCovers = (recording: string, release: string | null, signal: AbortSignal) => Promise<{
-  status: number
-  body: Uint8Array
-  contentType?: string | null
-  coverUrl?: string | null
-}>
+/** Asks the server where a cover lies; it may refuse by throwing. */
+export type ServerCovers = (recording: string, release: string | null, signal: AbortSignal) => Promise<{ status: number; body: unknown }>
 
 interface RecordingLookup {
   releases?: Array<{ date?: string | null; 'release-group'?: { id?: string } | null }>
@@ -67,7 +63,7 @@ export function canonicalCoverUrl(finalUrl: string): string | null {
   } catch {
     return null
   }
-  if (url.protocol !== 'https:' || url.search || url.hash || url.username || url.password) return null
+  if (url.protocol !== 'https:' || url.port || url.search || url.hash || url.username || url.password) return null
   if (url.hostname === 'archive.org' && url.pathname.startsWith('/download/')) return url.href
   const node = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.archive\.org$/.test(url.hostname)
   const match = /^\/\d+\/items\/([^/]+)\/([^/]+)$/.exec(url.pathname)
@@ -128,31 +124,63 @@ async function heldCover(bytes: Uint8Array | null, contentType: string | null, u
   return { ref: { provider: COVER_PROVIDER, url, sha256: await sha256(bytes), mimeType, width: size.width, height: size.height }, bytes }
 }
 
-async function serverCover(server: ServerCovers, recording: string, release: string | null, signal: AbortSignal): Promise<HeldCover | null> {
+async function get(url: string, signal: AbortSignal): Promise<Response> {
+  try {
+    return await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal })
+  } catch {
+    throw new CoverRetry()
+  }
+}
+
+async function read(response: Response, max: number): Promise<Uint8Array | null> {
+  try {
+    return await boundedBytes(response, max)
+  } catch {
+    throw new CoverRetry()
+  }
+}
+
+/** Downloads a cover from the archive. `sealed` is its stable address when that is already known. */
+async function image(url: string, signal: AbortSignal, sealed?: string): Promise<HeldCover | 'missing' | null> {
+  const cover = await get(url, signal)
+  if (refused(cover)) return 'missing'
+  return heldCover(await read(cover, MAX_COVER_BYTES), cover.headers.get('content-type'), sealed ?? canonicalCoverUrl(cover.url))
+}
+
+/** The address the server names, checked like any other; null is its "no cover". */
+async function serverAddress(server: ServerCovers, recording: string, release: string | null, signal: AbortSignal): Promise<string | null> {
   let answer: Awaited<ReturnType<ServerCovers>>
   try {
     answer = await server(recording, release, signal)
   } catch {
     throw new CoverRetry()
   }
-  if (answer.status === 204) return null
-  // Anything else, 404 from a server without this route included, says nothing about the cover.
-  if (answer.status !== 200) throw new CoverRetry()
-  const url = answer.coverUrl ?? null
-  const cover = url !== null && canonicalCoverUrl(url) === url ? await heldCover(answer.body, answer.contentType ?? null, url) : null
-  if (cover === null) throw new CoverRetry()
+  const url = (answer.body as { url?: unknown } | null | undefined)?.url
+  // A server without this route says 404 as well, but names no `url`: that tells nothing about the cover.
+  if (answer.status === 404 && url === null) return null
+  if (answer.status !== 200 || typeof url !== 'string' || url.length > ARTWORK_URL_MAX || canonicalCoverUrl(url) !== url) throw new CoverRetry()
+  return url
+}
+
+async function serverCover(server: ServerCovers, recording: string, release: string | null, signal: AbortSignal, answered: () => void): Promise<HeldCover | null> {
+  const url = await serverAddress(server, recording, release, signal)
+  if (url === null) return null
+  answered()
+  const cover = await image(url, signal, url)
+  if (cover === null || cover === 'missing') throw new CoverRetry()
   return cover
 }
 
-/** How long the server is asked alone. */
+/** How long the server's answer is waited for before this device asks as well. */
 const SERVER_PATIENCE_MS = 2_000
 
 /**
  * The server first; when it fails or stays silent this device asks as well, and the
- * cover that comes sooner wins. The server's "no cover" is believed: it has looked
- * in more places.
+ * cover that comes sooner wins. Once the server has named an address (`answered`),
+ * looking for it again would only load the same image twice, so the wait is over.
+ * The server's "no cover" is believed: it has looked in more places.
  */
-async function hedged(first: (() => Promise<HeldCover | null>) | null, second: () => Promise<HeldCover | null>, patienceMs: number): Promise<HeldCover | null> {
+async function hedged(first: ((answered: () => void) => Promise<HeldCover | null>) | null, second: () => Promise<HeldCover | null>, patienceMs: number): Promise<HeldCover | null> {
   if (first === null) return second()
   return new Promise((resolve, reject) => {
     let failed = 0
@@ -173,35 +201,16 @@ async function hedged(first: (() => Promise<HeldCover | null>) | null, second: (
       }, lost)
     }
     const timer = setTimeout(askSecond, patienceMs)
-    first().then((cover) => { clearTimeout(timer); resolve(cover) }, () => { askSecond(); lost() })
+    first(() => clearTimeout(timer)).then((cover) => { clearTimeout(timer); resolve(cover) }, () => { askSecond(); lost() })
   })
 }
 
 async function attemptCover(recordingMbid: string, releaseMbid: string | null, known: { groups: string[] | null }, signal: AbortSignal): Promise<HeldCover | null> {
-  const get = async (url: string): Promise<Response> => {
-    try {
-      return await fetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal })
-    } catch {
-      throw new CoverRetry()
-    }
-  }
-  const read = async (response: Response, max: number): Promise<Uint8Array | null> => {
-    try {
-      return await boundedBytes(response, max)
-    } catch {
-      throw new CoverRetry()
-    }
-  }
-  const image = async (path: string): Promise<HeldCover | 'missing' | null> => {
-    const cover = await get(`${COVER_ART}${path}/${COVER_THUMB}`)
-    if (refused(cover)) return 'missing'
-    return heldCover(await read(cover, MAX_COVER_BYTES), cover.headers.get('content-type'), canonicalCoverUrl(cover.url))
-  }
   // A known release needs no lookup: MusicBrainz is the slow, often busy step.
   let trouble = false
   if (releaseMbid !== null) {
     try {
-      const cover = await image(`release/${releaseMbid}`)
+      const cover = await image(`${COVER_ART}release/${releaseMbid}/${COVER_THUMB}`, signal)
       if (cover !== 'missing' && cover !== null) return cover
     } catch {
       trouble = true
@@ -212,14 +221,14 @@ async function attemptCover(recordingMbid: string, releaseMbid: string | null, k
     return null
   }
   if (known.groups === null) {
-    const metadata = await get(`${MUSICBRAINZ}${recordingMbid}?inc=releases+release-groups&fmt=json`)
+    const metadata = await get(`${MUSICBRAINZ}${recordingMbid}?inc=releases+release-groups&fmt=json`, signal)
     if (refused(metadata)) return none()
     const body = await read(metadata, MAX_METADATA_BYTES)
     if (body === null) return none()
     known.groups = releaseGroups(JSON.parse(new TextDecoder().decode(body)) as RecordingLookup).slice(0, MAX_RELEASE_GROUPS)
   }
   for (const releaseGroup of known.groups) {
-    const cover = await image(`release-group/${releaseGroup}`)
+    const cover = await image(`${COVER_ART}release-group/${releaseGroup}/${COVER_THUMB}`, signal)
     if (cover === 'missing') continue
     return cover ?? none()
   }
@@ -276,7 +285,7 @@ export async function resolveCover(
     signal?.addEventListener('abort', stop)
     try {
       const cover = await hedged(
-        server === null ? null : () => serverCover(server, recordingMbid, release, limit.signal),
+        server === null ? null : (answered) => serverCover(server, recordingMbid, release, limit.signal, answered),
         () => attemptCover(recordingMbid, release, known, limit.signal),
         sources.patienceMs ?? SERVER_PATIENCE_MS,
       )

@@ -11,9 +11,9 @@ import dev.hryshyn.remanence.core.model.GeneratorExpression
  * `Unavailable` carries one bounded public reason. Absence never blocks the
  * music flow and never fabricates a provider.
  *
- * The Remanence server finds and keeps covers ([ServerCoverArtResolver]); this
- * device asks the archive itself when the server cannot ([HedgedMusicArtworkResolver]).
- * What is sealed is the archive's own address either way, never the server's.
+ * The Remanence server only names the address of a cover ([ServerCoverArtResolver]);
+ * this device looks for it itself when the server cannot ([HedgedMusicArtworkResolver]).
+ * Either way the image comes straight from the archive, whose own address is sealed.
  */
 fun interface MusicArtworkResolver {
     /**

@@ -42,15 +42,11 @@ export interface ByteRequest {
   token?: string
   signal?: AbortSignal
   maxBytes: number
-  query?: Record<string, string>
 }
 
 export interface ByteResult {
   status: number
   body: Uint8Array
-  contentType?: string | null
-  /** Where the archive keeps the song cover in `body` (`/music/v1/cover` only). */
-  coverUrl?: string | null
 }
 
 export interface ByteTransport {
@@ -152,7 +148,7 @@ export function fetchTransport(origin: string): ApiTransport & ByteTransport & U
       if (input.token) headers.authorization = `Bearer ${input.token}`
       let response: Response
       try {
-        response = await fetch(endpoint(base, input.path, input.query), {
+        response = await fetch(endpoint(base, input.path), {
           method: 'GET',
           headers,
           credentials: 'omit',
@@ -165,12 +161,7 @@ export function fetchTransport(origin: string): ApiTransport & ByteTransport & U
         if (error instanceof AuthError) throw error
         throw new AuthError('TRANSPORT_FAILED')
       }
-      return {
-        status: response.status,
-        body: await readBoundedBytes(response, input.maxBytes),
-        contentType: response.headers.get('content-type'),
-        coverUrl: response.headers.get('x-remanence-cover-url'),
-      }
+      return { status: response.status, body: await readBoundedBytes(response, input.maxBytes) }
     },
     async request(input) {
       if (input.path.startsWith('/v2/') && input.method !== 'POST' && !GIFT_GET_PATH.test(input.path)) throw new AuthError('TRANSPORT_FAILED')

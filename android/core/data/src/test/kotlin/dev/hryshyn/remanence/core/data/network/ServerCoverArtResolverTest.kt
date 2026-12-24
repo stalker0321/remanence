@@ -11,6 +11,11 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 
 class ServerCoverArtResolverTest {
     private lateinit var server: MockWebServer
@@ -21,61 +26,100 @@ class ServerCoverArtResolverTest {
     @AfterTest
     fun tearDown() = server.close()
 
-    private fun resolver(size: ImageSize? = ImageSize(500, 500)) = ServerCoverArtResolver(
-        HttpClientFactory.create(), ApiBaseUrl.parse(server.url("/").toString()), null, ImageBoundsReader { size },
-    )
+    private val archiveRequests = mutableListOf<Request>()
+    private var archiveStatus = 200
+    private var archiveType = "image/jpeg"
 
-    private fun cover(url: String? = STABLE, type: String = "image/jpeg") = MockResponse.Builder().code(200)
-        .setHeader("Content-Type", type).body("cover").apply { if (url != null) setHeader("X-Remanence-Cover-Url", url) }.build()
+    /** Stands in for archive.org: the image client never reaches the network or the Remanence server. */
+    private val archiveClient = HttpClientFactory.create().newBuilder().addInterceptor { chain ->
+        archiveRequests += chain.request()
+        Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(archiveStatus).message("")
+            .body("cover".toResponseBody(archiveType.toMediaType())).build()
+    }.build()
+
+    private var answers = 0
+
+    private suspend fun resolve(recording: String = RECORDING, release: String? = null, size: ImageSize? = ImageSize(500, 500)) =
+        ServerCoverArtResolver(
+            HttpClientFactory.create(), ApiBaseUrl.parse(server.url("/").toString()),
+            MusicBrainzCoverArtResolver(archiveClient, ImageBoundsReader { size }),
+        ).resolveOutcome(recording, release) { answers++ }
+
+    private fun answer(code: Int, body: String) = server.enqueue(
+        MockResponse.Builder().code(code).setHeader("Content-Type", "application/json").body(body).build(),
+    )
 
     private fun failed(reason: MusicArtworkReason) = MusicArtworkResolution.Unavailable(reason)
 
     @Test
-    fun theArchiveAddressIsSealedWithTheDigestOfTheBytes() = runTest {
-        server.enqueue(cover())
-        val outcome = assertIs<MusicArtworkResolution.Resolved>(resolver().resolveOutcome(RECORDING, RELEASE))
+    fun theImageComesFromTheNamedArchiveAddress() = runTest {
+        answer(200, """{"url":"$STABLE"}""")
+        val outcome = assertIs<MusicArtworkResolution.Resolved>(resolve(release = RELEASE))
         assertEquals("coverartarchive", outcome.artwork.provider)
         assertEquals(STABLE, outcome.artwork.url)
+        assertEquals("cover", outcome.bytes.decodeToString())
         assertTrue(MessageDigest.getInstance("SHA-256").digest("cover".toByteArray()).contentEquals(outcome.artwork.sha256))
         val request = server.takeRequest()
         assertEquals("/music/v1/cover", request.url.encodedPath)
         assertEquals(RECORDING, request.url.queryParameter("recording"))
         assertEquals(RELEASE, request.url.queryParameter("release"))
+        assertEquals(STABLE, archiveRequests.single().url.toString())
+        assertNull(archiveRequests.single().header("Authorization"))
+        assertEquals(1, answers)
     }
 
     @Test
     fun anUnknownReleaseIsLeftOut() = runTest {
-        server.enqueue(cover())
-        resolver().resolveOutcome(RECORDING, null)
+        answer(200, """{"url":"$STABLE"}""")
+        resolve()
         assertNull(server.takeRequest().url.queryParameter("release"))
     }
 
     @Test
     fun onlyAStableArchiveAddressIsAccepted() = runTest {
-        for (url in listOf(null, "https://remanence.to/x.jpg", "http://archive.org/download/x/y.jpg", "$STABLE?sig=1",
-            "https://dn1.ca.archive.org/0/items/x/y.jpg", "https://archive.org.evil.test/download/x/y.jpg")) {
-            server.enqueue(cover(url))
-            assertEquals(failed(MusicArtworkReason.STABLE_URL_UNAVAILABLE), resolver().resolveOutcome(RECORDING, null), "$url")
+        for (url in listOf("", "https://remanence.to/x.jpg", "http://archive.org/download/x/y.jpg", "$STABLE?sig=1", "$STABLE#x",
+            "https://dn1.ca.archive.org/0/items/x/y.jpg", "https://archive.org.evil.test/download/x/y.jpg",
+            "https://archive.org:8443/download/x/y.jpg", "https://user@archive.org/download/x/y.jpg",
+            "https://archive.org/download/../x/y.jpg", "https://archive.org/download/" + "x".repeat(3000))) {
+            answer(200, """{"url":"$url"}""")
+            assertEquals(failed(MusicArtworkReason.STABLE_URL_UNAVAILABLE), resolve(), url)
         }
+        for (body in listOf("", "cover", "[]", "{}", """{"url":null}""", """{"url":7}""")) {
+            answer(200, body)
+            assertEquals(failed(MusicArtworkReason.STABLE_URL_UNAVAILABLE), resolve(), body)
+        }
+        assertEquals(0, archiveRequests.size)
+        assertEquals(0, answers)
     }
 
     @Test
     fun absenceIsFinalAndEverythingElseIsTemporary() = runTest {
-        server.enqueue(MockResponse.Builder().code(204).build())
-        assertEquals(failed(MusicArtworkReason.NO_COVER), resolver().resolveOutcome(RECORDING, null))
-        for (status in listOf(404, 429, 503)) { // 404: a server without this route
-            server.enqueue(MockResponse.Builder().code(status).build())
-            assertEquals(failed(MusicArtworkReason.HTTP_ERROR), resolver().resolveOutcome(RECORDING, null))
+        answer(404, """{"url":null}""")
+        assertEquals(failed(MusicArtworkReason.NO_COVER), resolve())
+        // The other 404s come from a server without this route.
+        for ((status, body) in listOf(404 to """{"detail":"Not Found"}""", 404 to "<html>", 404 to "", 429 to "", 503 to """{"url":null}""")) {
+            answer(status, body)
+            assertEquals(failed(MusicArtworkReason.HTTP_ERROR), resolve(), "$status $body")
+        }
+    }
+
+    @Test
+    fun anAddressThatDoesNotDeliverIsNeverADefiniteAbsence() = runTest {
+        for (status in listOf(404, 503)) {
+            archiveStatus = status
+            answer(200, """{"url":"$STABLE"}""")
+            assertEquals(failed(MusicArtworkReason.HTTP_ERROR), resolve())
         }
     }
 
     @Test
     fun badBytesAndBadIdsAreRefused() = runTest {
-        server.enqueue(cover(type = "text/html"))
-        assertEquals(failed(MusicArtworkReason.UNSUPPORTED_MEDIA_TYPE), resolver().resolveOutcome(RECORDING, null))
-        server.enqueue(cover())
-        assertEquals(failed(MusicArtworkReason.DECODE_FAILED), resolver(null).resolveOutcome(RECORDING, null))
-        assertEquals(failed(MusicArtworkReason.NO_RECORDING_ID), resolver().resolveOutcome("nope", null))
+        answer(200, """{"url":"$STABLE"}""")
+        assertEquals(failed(MusicArtworkReason.DECODE_FAILED), resolve(size = null))
+        archiveType = "text/html"
+        answer(200, """{"url":"$STABLE"}""")
+        assertEquals(failed(MusicArtworkReason.UNSUPPORTED_MEDIA_TYPE), resolve())
+        assertEquals(failed(MusicArtworkReason.NO_RECORDING_ID), resolve(recording = "nope"))
         assertEquals(2, server.requestCount)
     }
 

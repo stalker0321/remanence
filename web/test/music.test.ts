@@ -111,16 +111,15 @@ describe('music search', () => {
   it('asks the server for the release and the cover on the wire', async () => {
     const session = new SessionStore()
     unlock(session)
-    const fetcher = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify(page([])), {
-      status: 200, headers: { 'content-type': 'image/jpeg', 'x-remanence-cover-url': 'https://archive.org/download/x/y.jpg' },
-    }))
+    const fetcher = vi.fn(async (url: string, _init: RequestInit) => new Response(
+      JSON.stringify(url.includes('/cover') ? { url: 'https://archive.org/download/x/y.jpg' } : page([])), { status: 200 }))
     vi.stubGlobal('fetch', fetcher)
     try {
       const transport = fetchTransport('')
       await searchMusic(session, transport, 'night')
       expect((fetcher.mock.calls[0]![1].headers as Record<string, string>)['x-remanence-music-fields']).toBe('release-mbid')
       const covers = serverCovers(session, transport)
-      expect(await covers(MBID, OTHER, new AbortController().signal)).toMatchObject({ status: 200, contentType: 'image/jpeg', coverUrl: 'https://archive.org/download/x/y.jpg' })
+      expect(await covers(MBID, OTHER, new AbortController().signal)).toEqual({ status: 200, body: { url: 'https://archive.org/download/x/y.jpg' } })
       await covers(MBID, null, new AbortController().signal)
       expect(fetcher.mock.calls.slice(1).map(([url]) => url)).toEqual([`/music/v1/cover?recording=${MBID}&release=${OTHER}`, `/music/v1/cover?recording=${MBID}`])
     } finally {

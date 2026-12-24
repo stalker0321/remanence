@@ -39,12 +39,15 @@ import type { CreatorFreeze } from '../create/creatorFreeze'
 import { CreatorImageBridge, browserImageDecode, type CreatorImageDecode } from '../create/creatorImages'
 import { FrontHold, type FrontStill } from '../create/front'
 import { FrontFingerprintHold } from '../create/frontFingerprint'
-import { sendFeedback, sendExit } from '../create/sendFeedback'
+import { AuthError } from '../auth/errors'
+import { lostRequest } from '../auth/reach'
+import { sendFeedback, sendExit, sendRetryable } from '../create/sendFeedback'
 import { recordingBlocksStep } from '../create/stepGuard'
 import { resetCreateDraft } from '../create/finishDraft'
 import {
   SendAttemptController,
   nextCreateVisitEpoch,
+  preloadSend,
   sendVisitStillCurrent,
   type SendOutcome,
   type SendPortsFull,
@@ -556,6 +559,7 @@ export function Scan({
     setOpenStatus('scanPreparing')
     let senders = new Map<string, string>()
     let unreadable = 0
+    let unreached = false
     const attempt = ++operation.current
     const controller = new AbortController()
     openAbort.current?.abort()
@@ -587,6 +591,7 @@ export function Scan({
             },
             pendingServicePin,
             controller.signal,
+            () => { unreached = true },
           )
           const existingIds = new Set(incoming.items.map((item) => item.capsuleId))
           for (const item of pendingItems) {
@@ -599,7 +604,7 @@ export function Scan({
       }
       if (controller.signal.aborted) return
       if (incoming.items.length === 0) {
-        onNotice('emptyIndex')
+        onNotice(unreached ? 'scanLoadIncomplete' : 'emptyIndex')
         return
       }
       // T328: one transient pre-grant recognition index per match attempt,
@@ -657,7 +662,9 @@ export function Scan({
           onNotice('chooseSender')
         }
       } else if (!controller.signal.aborted && operation.current === attempt) {
-        onNotice(error instanceof ScanError && error.code === 'NO_MATCH' && unreadable > 0 ? 'noMatchUnreadable' : explainScan(error))
+        const noMatch = error instanceof ScanError && error.code === 'NO_MATCH'
+        // The photo is still held: "find the postcard" can be pressed again without a new shot.
+        onNotice(noMatch && unreached ? 'scanLoadIncomplete' : noMatch && unreadable > 0 ? 'noMatchUnreadable' : explainScan(error))
       }
     } finally {
       if (operation.current === attempt) { busy.current = false; setWorking(false) }
@@ -854,6 +861,12 @@ export function Create({
   const [soundChoice, setSoundChoice] = useState<SoundKind>('song')
   // The content step's editors open in sheets (Android Build 63).
   const [contentSheet, setContentSheet] = useState<ContentSheet | null>(null)
+  /** What the song search is doing; shown in its own sheet, which covers the page's notices. */
+  const [musicStatus, setMusicStatus] = useState<MessageKey | null>(null)
+  /** A recipient lookup that got no answer, for one tap to repeat. */
+  const [lookupLost, setLookupLost] = useState<{ mode: 'named' | 'self'; handle: string; expectedUserId?: string | undefined } | null>(null)
+  // Closing the song sheet ends its search; opening it again asks once more.
+  useEffect(() => { if (contentSheet !== 'sound') stopMusicSearch() }, [contentSheet])
   // The one photo picker; the tray's empty slots open it too.
   const photoInput = useRef<HTMLInputElement>(null)
   const draftMusic = confirmed ? music.selected() : null
@@ -1005,6 +1018,7 @@ export function Create({
   const [sendOutcome, setSendOutcome] = useState<SendOutcome | null>(null)
   const feedback = sendFeedback(sendOutcome)
   const sendControllerRef = useRef<SendAttemptController | null>(null)
+  const sentVisit = useRef<Omit<SendVisit, 'mounted'> | null>(null)
   const sendPortsRef = useRef<SendPortsFull | null>(null)
   const sendUploadCapable = typeof (transport as { uploadBytes?: unknown }).uploadBytes === 'function'
   sendPortsRef.current = {
@@ -1027,11 +1041,13 @@ export function Create({
     mountedCurrent: () => mounted.current,
   }
   if (sendControllerRef.current === null && keys !== undefined) {
-    sendControllerRef.current = new SendAttemptController(
+    const controller: SendAttemptController = new SendAttemptController(
       () => sendPortsRef.current as SendPortsFull,
       () => mounted.current,
-      (phase) => setSendPhase(phase),
+      // A retired attempt that ends late says nothing about the next postcard.
+      (phase) => { if (sendControllerRef.current === controller) setSendPhase(phase) },
     )
+    sendControllerRef.current = controller
   }
   function intakeFence(): IntakeFence {
     const current = store.getSnapshot()
@@ -1073,6 +1089,16 @@ export function Create({
    * the in-flight Send and stops every subsequent publication request. */
   function invalidateSend(): void {
     sendControllerRef.current?.invalidate()
+  }
+
+  /** The next postcard: the used controller, capsule id and epoch belong to the last one. */
+  function newSendVisit(): void {
+    sendControllerRef.current?.abort()
+    sendControllerRef.current = null
+    capsuleIdRef.current = crypto.randomUUID()
+    visitEpochRef.current = nextCreateVisitEpoch()
+    setSendOutcome(null)
+    setSendPhase('idle')
   }
 
   function forgetPhotos() {
@@ -1144,8 +1170,9 @@ export function Create({
     fpAttempt.current += 1
     frontFp.current.clear()
     setFpState('idle')
-    // Visit death also invalidates an in-flight Send (fences + best-effort abort).
-    sendControllerRef.current?.invalidate()
+    // Visit death also ends an in-flight Send (fences + best-effort abort), and
+    // its result must not hold the next postcard's steps closed.
+    if (sendControllerRef.current !== null && sendControllerRef.current.phase !== 'idle') newSendVisit()
     // Release a stuck busy so lock-during-work followed by unlock/reconfirm
     // can take again; the bumped attempt keeps a stale finally from clearing
     // a newer operation's busy state.
@@ -1240,6 +1267,7 @@ export function Create({
     }
     musicAbort.current?.abort()
     setMusicQuery('')
+    setMusicStatus(null)
   }, [open])
 
   // A route departure can release a pending reply before React's passive
@@ -1294,6 +1322,7 @@ export function Create({
     setDesignUrl(null)
     setCover((prev) => { prev?.image.close(); return null })
     recipient.restart()
+    if (sendPhase !== 'idle') newSendVisit()
     setCreateStep('content')
     setStamp((value) => value + 1)
     onNotice('errorRegion')
@@ -1318,12 +1347,7 @@ export function Create({
     forgetPhotos()
     frozenRef.current = null
     setBackStamp(null)
-    // A new visit: the terminal controller, capsule id and epoch belong to the sent postcard.
-    sendControllerRef.current = null
-    capsuleIdRef.current = crypto.randomUUID()
-    visitEpochRef.current = nextCreateVisitEpoch()
-    setSendOutcome(null)
-    setSendPhase('idle')
+    newSendVisit()
     setNoteAtLimit(false)
     setCreateStep('content')
     setStamp((value) => value + 1)
@@ -1345,7 +1369,7 @@ export function Create({
     // for a fresh photograph; the identity/content/crop ownership stays intact.
     if (createStep === 'postcard' && step !== 'postcard') closeCamera()
     // Each arrival at the attach step starts on "your own card"; the sheet never opens by itself.
-    if (step === 'postcard') void OrderedTab.preload().catch(() => undefined)
+    if (step === 'postcard') { void OrderedTab.preload().catch(() => undefined); void preloadSend().catch(() => undefined) }
     dissolve(() => {
       if (step === 'postcard' && createStep !== 'postcard') ordered.arrive()
       setCreateStep(step)
@@ -1427,10 +1451,24 @@ export function Create({
       fingerprint,
     }
     if (!controller.begin(visit)) return
+    sentVisit.current = visit
+    runSend(controller, visit)
+  }
+
+  /** The same sealed postcard again after a lost connection; nothing is made anew. */
+  function retrySend(): void {
+    const controller = sendControllerRef.current
+    const visit = sentVisit.current
+    if (!controller || !visit || !controller.retry()) return
+    setSendOutcome(null)
+    runSend(controller, visit)
+  }
+
+  function runSend(controller: SendAttemptController, visit: Omit<SendVisit, 'mounted'>): void {
     // Retire the old preparation notice immediately. This caveat remains true
     // even if the visit is abandoned and the guarded completion stays silent.
     onNotice('sendWorkingHelp')
-    const coherentVisit = (): boolean =>
+    const coherentVisit = (): boolean => sendControllerRef.current === controller &&
       sendVisitStillCurrent({ ...visit, mounted: mounted.current }, sendPortsRef.current as SendPortsFull)
     void (async () => {
       const outcome = await controller.run()
@@ -1552,19 +1590,35 @@ export function Create({
   function onMusicInput(value: string) {
     setMusicQuery(value)
     stopMusicSearch()
+    setMusicStatus(null)
     const trimmed = value.trim()
     if (trimmed.length === 0 || [...trimmed].length > MUSIC_QUERY_MAX_CODE_POINTS) {
       music.nextTicket()
       setStamp((next) => next + 1)
-      onNotice(trimmed.length === 0 ? 'errorRegion' : 'musicRejected')
+      if (trimmed.length > 0) setMusicStatus('musicRejected')
       return
     }
     const ticket = music.nextTicket()
+    setMusicStatus('musicSearching')
     setStamp((next) => next + 1)
     musicTimer.current = setTimeout(() => {
       musicTimer.current = null
       void runMusic(ticket, trimmed)
     }, MUSIC_SEARCH_DEBOUNCE_MS)
+  }
+
+  /** The same words again, at once: after a lost connection, or for a search the closed sheet stopped. */
+  function repeatMusicSearch(): void {
+    const query = musicQuery.trim()
+    if (query.length === 0 || [...query].length > MUSIC_QUERY_MAX_CODE_POINTS) return
+    stopMusicSearch()
+    setMusicStatus('musicSearching')
+    void runMusic(music.nextTicket(), query)
+  }
+
+  function openSoundSheet(): void {
+    setContentSheet('sound')
+    if (musicStatus === 'musicSearching') repeatMusicSearch()
   }
 
   async function runMusic(ticket: number, query: string) {
@@ -1577,12 +1631,13 @@ export function Create({
       if (!current()) return
       if (outcome.kind === 'empty') {
         music.offer(ticket, [])
+        setMusicStatus(null)
         return
       }
       if (!music.offer(ticket, outcome.hits)) return
-      onNotice(outcome.hits.length === 0 ? 'musicNone' : 'errorRegion')
+      setMusicStatus(outcome.hits.length === 0 ? 'musicNone' : null)
     } catch (error) {
-      if (current()) onNotice(explainFailure(error))
+      if (current()) setMusicStatus(lostRequest(error) ? 'musicUnreached' : explainFailure(error))
     } finally {
       if (current()) setStamp((next) => next + 1)
     }
@@ -1593,6 +1648,7 @@ export function Create({
     abort.current = null
     recipient.cancelPending()
     setBusy(false)
+    setLookupLost(null)
     setHandle(value)
     setStamp((next) => next + 1)
     onNotice('errorRegion')
@@ -1613,6 +1669,7 @@ export function Create({
       setStamp((value) => value + 1)
     }
     let found = false
+    setLookupLost(null)
     setBusy(true)
     setStamp((value) => value + 1)
     try {
@@ -1635,7 +1692,10 @@ export function Create({
         settle()
       }, () => window.scrollTo({ top: 0, behavior: 'instant' }))
     } catch (error) {
-      if (current()) onNotice(explainFailure(error))
+      if (current()) {
+        onNotice(lostRequest(error) ? 'recipientUnreached' : explainFailure(error))
+        if (lostRequest(error) || (error instanceof AuthError && error.code === 'DIRECTORY_REJECTED')) setLookupLost({ mode, handle: selectedHandle, expectedUserId })
+      }
     } finally {
       if (!found && current()) settle()
     }
@@ -1683,6 +1743,62 @@ export function Create({
     )
   }
 
+  const canRetry = sendPhase === 'terminal' && sendRetryable(sendOutcome)
+  // The last step: photograph the front, then send. One copy for both layouts of the step.
+  const photographAndSend = <>
+    <section className="front-section">
+      <h2>{t('createFrontTitle')}</h2><p>{t('createFrontHint')}</p>
+      {entitlements !== null ? <OwnTrialLine entitlements={entitlements} lab={billing?.isLab === true} t={t} /> : null}
+      <div ref={host} />
+      {pictured && fpState === 'idle' && sendPhase === 'idle' ? <p role="status">{t('frontHeld')}</p> : null}
+      {pictured && fpState === 'working' && sendPhase === 'idle' ? <p role="status">{t('frontWorking')}</p> : null}
+      {pictured && fpState === 'ready' && sendPhase === 'idle' ? <p role="status">{t('frontReady')}</p> : null}
+      {pictured && fpState === 'failed' ? <p role="alert">{t('frontScanFailed')}</p> : null}
+      {cameraFailure ? <CameraFeedback failure={cameraFailure} t={t} /> : null}
+      <div className="actions">
+        {live ? <>
+          <button type="button" className="primary" disabled={busy || sendPhase !== 'idle'} onClick={() => { void takeFront() }}>{t('takePicture')}</button>
+          <button type="button" disabled={busy || sendPhase !== 'idle'} onClick={closeCamera}>{t('closeCamera')}</button>
+        </> : <button type="button" className="primary" disabled={busy || sendPhase !== 'idle'} onClick={() => { void openCamera() }}>{t('useCamera')}</button>}
+      </div>
+    </section>
+      <div className="send-block">
+        {sendPhase === 'idle' && !sendReady ? <p className="field-hint">{t('createSendHint')}</p> : null}
+        <button
+          type="button"
+          data-testid="send_button"
+          disabled={!sendReady}
+          onClick={handleSend}
+        >
+          {t('sendAction')}
+        </button>
+        {sendPhase === 'working' ? (
+          <>
+            <p data-testid="send_state">{t('sendWorking')}</p>
+            <p data-testid="send_help">{t('sendWorkingHelp')}</p>
+          </>
+        ) : feedback ? (
+          <>
+            <p data-testid="send_state" role={feedback.help ? 'alert' : undefined}>{t(feedback.notice)}</p>
+            {feedback.help ? (
+              <>
+                <p data-testid="send_help">{t(feedback.help)}</p>
+                {canRetry ? <button type="button" className="primary" data-testid="send_retry" onClick={retrySend}>{t('sendRetry')}</button> : null}
+                {!canRetry || sendExit(feedback).target === 'history'
+                  ? <a className="button" data-testid="send_exit" href={href(sendExit(feedback).target)}>{t(sendExit(feedback).label)}</a> : null}
+              </>
+            ) : sendOutcome?.kind === 'sent' ? (
+              <>
+                <p className="field-hint">{t('sendMailPaper')}</p>
+                {entitlements !== null && !entitlements.fullVersion ? <SentTrialFooter remaining={entitlements.ownCardTrialRemaining} lab={billing?.isLab === true} t={t} language={view.language} /> : null}
+                <button type="button" className="primary" data-testid="send_done" onClick={finishSend}>{t('sendDone')}</button>
+              </>
+            ) : null}
+          </>
+        ) : null}
+      </div>
+  </>
+
   return (
     <section className={`card create-page${confirmed ? '' : ' recipient-picker'}`} data-workspace={confirmed ? createStep : undefined}>
       {!confirmed ? <StepTrail labels={['stepRecipient', 'stepCompose', 'stepPostcard']} current={0} t={t} /> : <nav className="workspace-nav" aria-label={t('createSteps')}><div className="workspace-steps">
@@ -1725,6 +1841,8 @@ export function Create({
             <button type="submit" className="primary" disabled={busy || handle.trim().length === 0}>{t(busy ? 'accountWorking' : 'lookupRecipient')}</button>
           </div>
         </form>
+        {lookupLost !== null && !busy ? <div className="actions"><button type="button" data-testid="lookup_retry"
+          onClick={() => { void lookup(lookupLost.mode, lookupLost.handle, lookupLost.expectedUserId) }}>{t('sendRetry')}</button></div> : null}
         <p className="choice-divider">{t('recipientDivider')}</p>
         <button type="button" className="self-choice" aria-label={t('forMyself')} disabled={busy || view.handle === null} onClick={() => { void lookup('self') }}><span><strong>{t('forMyself')}</strong>{view.handle ? <span>@{view.handle}</span> : null}<small>{t('recipientSelfHint')}</small></span><Icon name="arrow" /></button>
         </>
@@ -1833,7 +1951,7 @@ export function Create({
               const summary = soundSummary(soundKind, draftMusic !== null ? musicLine(draftMusic) : null, voice?.durationMs ?? null)
               return (
                 <button type="button" className={`content-card${summary.kind !== 'none' ? ' is-filled' : ''}`} data-testid="content-sound-open" aria-haspopup="dialog"
-                  disabled={sendPhase === 'working'} onClick={() => setContentSheet('sound')}>
+                  disabled={sendPhase === 'working'} onClick={openSoundSheet}>
                   <span className="content-card-mark">{summary.kind === 'song' && coverLoading ? <span className="cover-wait" data-testid="cover-wait" aria-hidden="true" /> : <Icon name={summary.kind === 'voice' ? 'mic' : 'music'} />}</span>
                   <span className="content-card-words">
                     <strong>{t('createMusicTitle')}</strong>
@@ -1959,6 +2077,10 @@ export function Create({
                 onChange={(event) => onMusicInput(event.target.value)}
               />
             </label>
+            {musicStatus === 'musicSearching' || musicStatus === 'musicNone' ? <p className="field-hint" role="status">{t(musicStatus)}</p>
+              : musicStatus !== null ? <div role="alert" data-testid="music_failed"><p>{t(musicStatus)}</p>
+                {musicStatus === 'musicRejected' && [...musicQuery.trim()].length > MUSIC_QUERY_MAX_CODE_POINTS ? null
+                  : <button type="button" onClick={repeatMusicSearch}>{t('sendRetry')}</button>}</div> : null}
             {draftMusic ? (
               <div>
                 <p>{musicLine(draftMusic)}</p>
@@ -1997,111 +2119,13 @@ export function Create({
             <figcaption><span>{t('createChosenDesign')}</span>
               <button type="button" className="quiet" disabled={sendPhase !== 'idle' || busy} onClick={() => showCreateStep('composition')}>{t('createBackComposition')}</button></figcaption>
           </figure> : null}
-          {billing === null ? <>
-          <section className="front-section">
-            <h2>{t('createFrontTitle')}</h2><p>{t('createFrontHint')}</p>
-            {entitlements !== null ? <OwnTrialLine entitlements={entitlements} t={t} /> : null}
-            <div ref={host} />
-            {pictured && fpState === 'idle' && sendPhase === 'idle' ? <p role="status">{t('frontHeld')}</p> : null}
-            {pictured && fpState === 'working' && sendPhase === 'idle' ? <p role="status">{t('frontWorking')}</p> : null}
-            {pictured && fpState === 'ready' && sendPhase === 'idle' ? <p role="status">{t('frontReady')}</p> : null}
-            {pictured && fpState === 'failed' ? <p role="alert">{t('frontScanFailed')}</p> : null}
-            {cameraFailure ? <CameraFeedback failure={cameraFailure} t={t} /> : null}
-            <div className="actions">
-              {live ? <>
-                <button type="button" className="primary" disabled={busy || sendPhase === 'working'} onClick={() => { void takeFront() }}>{t('takePicture')}</button>
-                <button type="button" disabled={busy} onClick={closeCamera}>{t('closeCamera')}</button>
-              </> : <button type="button" className="primary" disabled={busy} onClick={() => { void openCamera() }}>{t('useCamera')}</button>}
-            </div>
-          </section>
-            <div className="send-block">
-              {sendPhase === 'idle' && !sendReady ? <p className="field-hint">{t('createSendHint')}</p> : null}
-              <button
-                type="button"
-                data-testid="send_button"
-                disabled={!sendReady}
-                onClick={handleSend}
-              >
-                {t('sendAction')}
-              </button>
-              {sendPhase === 'working' ? (
-                <>
-                  <p data-testid="send_state">{t('sendWorking')}</p>
-                  <p data-testid="send_help">{t('sendWorkingHelp')}</p>
-                </>
-              ) : feedback ? (
-                <>
-                  <p data-testid="send_state" role={feedback.help ? 'alert' : undefined}>{t(feedback.notice)}</p>
-                  {feedback.help ? (
-                    <>
-                      <p data-testid="send_help">{t(feedback.help)}</p>
-                      <a className="button" data-testid="send_exit" href={href(sendExit(feedback).target)}>{t(sendExit(feedback).label)}</a>
-                    </>
-                  ) : sendOutcome?.kind === 'sent' ? (
-                    <>
-                      <p className="field-hint">{t('sendMailPaper')}</p>
-                      {entitlements !== null && !entitlements.fullVersion ? <SentTrialFooter remaining={entitlements.ownCardTrialRemaining} t={t} language={view.language} /> : null}
-                      <button type="button" className="primary" data-testid="send_done" onClick={finishSend}>{t('sendDone')}</button>
-                    </>
-                  ) : null}
-                </>
-              ) : null}
-            </div>
-          </> : <div className={`attach-step${orderedInFlow ? ' is-ordered' : ''}`} data-testid="attach_step">
+          {billing === null ? photographAndSend : <div className={`attach-step${orderedInFlow ? ' is-ordered' : ''}`} data-testid="attach_step">
             {!orderedInFlow ? <AttachModeSwitch mode={attachMode} printedBalance={entitlements?.printedBalance ?? 0} onMode={showAttachMode}
               disabled={sendPhase !== 'idle' || busy} t={t} /> : null}
             <div className="attach-panel" role="tabpanel" id="attach-panel-own" aria-labelledby="attach-tab-own" hidden={attachMode !== 'own'} data-testid="attach_panel_own">
             {ownCardBlocked && sendPhase === 'idle' && sendOutcome === null ? <OwnExhaustedCard lab={billing.isLab} t={t}
               onUnlock={() => { void billing.unlockFullVersion() }} onToOrder={() => showAttachMode('order')} /> : <>
-          <section className="front-section">
-            <h2>{t('createFrontTitle')}</h2><p>{t('createFrontHint')}</p>
-            {entitlements !== null ? <OwnTrialLine entitlements={entitlements} lab={billing?.isLab === true} t={t} /> : null}
-            <div ref={host} />
-            {pictured && fpState === 'idle' && sendPhase === 'idle' ? <p role="status">{t('frontHeld')}</p> : null}
-            {pictured && fpState === 'working' && sendPhase === 'idle' ? <p role="status">{t('frontWorking')}</p> : null}
-            {pictured && fpState === 'ready' && sendPhase === 'idle' ? <p role="status">{t('frontReady')}</p> : null}
-            {pictured && fpState === 'failed' ? <p role="alert">{t('frontScanFailed')}</p> : null}
-            {cameraFailure ? <CameraFeedback failure={cameraFailure} t={t} /> : null}
-            <div className="actions">
-              {live ? <>
-                <button type="button" className="primary" disabled={busy || sendPhase === 'working'} onClick={() => { void takeFront() }}>{t('takePicture')}</button>
-                <button type="button" disabled={busy} onClick={closeCamera}>{t('closeCamera')}</button>
-              </> : <button type="button" className="primary" disabled={busy} onClick={() => { void openCamera() }}>{t('useCamera')}</button>}
-            </div>
-          </section>
-            <div className="send-block">
-              {sendPhase === 'idle' && !sendReady ? <p className="field-hint">{t('createSendHint')}</p> : null}
-              <button
-                type="button"
-                data-testid="send_button"
-                disabled={!sendReady}
-                onClick={handleSend}
-              >
-                {t('sendAction')}
-              </button>
-              {sendPhase === 'working' ? (
-                <>
-                  <p data-testid="send_state">{t('sendWorking')}</p>
-                  <p data-testid="send_help">{t('sendWorkingHelp')}</p>
-                </>
-              ) : feedback ? (
-                <>
-                  <p data-testid="send_state" role={feedback.help ? 'alert' : undefined}>{t(feedback.notice)}</p>
-                  {feedback.help ? (
-                    <>
-                      <p data-testid="send_help">{t(feedback.help)}</p>
-                      <a className="button" data-testid="send_exit" href={href(sendExit(feedback).target)}>{t(sendExit(feedback).label)}</a>
-                    </>
-                  ) : sendOutcome?.kind === 'sent' ? (
-                    <>
-                      <p className="field-hint">{t('sendMailPaper')}</p>
-                      {entitlements !== null && !entitlements.fullVersion ? <SentTrialFooter remaining={entitlements.ownCardTrialRemaining} lab={billing?.isLab === true} t={t} language={view.language} /> : null}
-                      <button type="button" className="primary" data-testid="send_done" onClick={finishSend}>{t('sendDone')}</button>
-                    </>
-                  ) : null}
-                </>
-              ) : null}
-            </div>
+            {photographAndSend}
             </>}
             </div>
             {attachMode === 'order' && createStep === 'postcard' ? <div className="attach-panel" role="tabpanel" id="attach-panel-order" aria-labelledby="attach-tab-order" data-testid="attach_panel_order">

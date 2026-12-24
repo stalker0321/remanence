@@ -380,4 +380,52 @@ class PendingPublishFlowTest {
         val published = result as PendingPublishFlow.State.Published
         assertEquals("AB3DE", published.locatorCode)
     }
+
+    @Test
+    fun aRetryContinuesTheSameDeliveryAndSkipsWhatAlreadyArrived() = runTest {
+        val drafts = mutableListOf<String>()
+        val uploads = mutableListOf<String>()
+        val finals = mutableListOf<String>()
+        var draftDown = true
+        var secondBlobDown = true
+        var finalizeDown = true
+        val second = "cccccccc-dddd-eeee-ffff-000000000002"
+        val publisher = flow(
+            draft = PendingPublishFlow.DraftPort { _, _, _, _, _, _, _, _, key, _ ->
+                drafts += key
+                if (draftDown) PendingDraftResult.Failure(PendingPublishFailure.HTTP, 502, true)
+                else PendingDraftResult.Draft("0198f0a0-0000-7000-8000-00000000d401", "0f".repeat(32), 1798765432L)
+            },
+            blob = PendingPublishFlow.BlobPort { _, blobId, _, _, _, _ ->
+                uploads += blobId
+                if (blobId == second && secondBlobDown) {
+                    PendingBlobResult.Failure(PendingPublishFailure.NETWORK, retryable = true)
+                } else PendingBlobResult.Uploaded(blobId, 12L)
+            },
+            finalize = PendingPublishFlow.FinalizePort { deliveryId, _, _, _, key, _, _, _ ->
+                finals += key
+                if (finalizeDown) PendingFinalizeResult.Failure(PendingPublishFailure.NETWORK, retryable = true)
+                else PendingFinalizeResult.Finalized(deliveryId, "AB3DE", 1814317432L, "a•••@•••")
+            },
+            materialOverride = PendingPublishFlow.MaterialPort {
+                material().let { it.copy(artifacts = it.artifacts + it.artifacts[0].copy(blobId = second, ordinal = 1)) }
+            },
+        )
+        val progress = PendingPublishFlow.Progress()
+        suspend fun send() = publisher.publish(frozenPending(), capsule, "draft", "finalize", progress = progress)
+
+        assertEquals(PendingPublishFlow.State.Failed(PendingPublishFlow.Reason.NETWORK), send())
+        draftDown = false
+        assertEquals(PendingPublishFlow.State.Failed(PendingPublishFlow.Reason.NETWORK), send())
+        assertEquals(false, progress.finalizeStarted)
+        secondBlobDown = false
+        assertEquals(PendingPublishFlow.State.Failed(PendingPublishFlow.Reason.FINALIZE_UNKNOWN), send())
+        assertTrue(progress.finalizeStarted)
+        finalizeDown = false
+        assertTrue(send() is PendingPublishFlow.State.Published)
+
+        assertEquals(listOf("draft", "draft"), drafts)
+        assertEquals(listOf("cccccccc-dddd-eeee-ffff-000000000001", second, second), uploads)
+        assertEquals(listOf("finalize", "finalize"), finals)
+    }
 }

@@ -318,7 +318,7 @@ class PendingDeliveryPublishRepository internal constructor(
             .put(ciphertext.toRequestBody("application/octet-stream".toMediaType()))
             .build()
         return try {
-            client.executeResponseWithCallLifetime(request) { response ->
+            client.executeResponseWithCallLifetime(request, declaredSize) { response ->
                 interpretBlob(response, blobId)
             }
         } catch (cancelled: CancellationException) {

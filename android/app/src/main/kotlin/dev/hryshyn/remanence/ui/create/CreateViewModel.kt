@@ -219,11 +219,19 @@ class CreateViewModel(
         data class RetryableFailure(val errorCode: String?) : CreateUploadStatus
         data class TerminalFailure(val errorCode: String?) : CreateUploadStatus
         data object Published : CreateUploadStatus
-        data class PublicationIssue(val kind: PublicationIssueKind, val durable: Boolean) : CreateUploadStatus
+        data class PublicationIssue(
+            val kind: PublicationIssueKind,
+            val durable: Boolean,
+            /** A gift by code that this screen still holds and can continue. */
+            val retryable: Boolean = false,
+        ) : CreateUploadStatus
     }
     enum class PublicationIssueKind { LIMIT, ACCESS_UNAVAILABLE, UNKNOWN }
     // This is an invocation fence, not new key persistence or a pending outbox.
     private var pendingFinalizeAttempt: Pair<UserId, String>? = null
+
+    /** The sealed gift by code of this session while its sending can still be continued. */
+    private var pendingAttempt: dev.hryshyn.remanence.pending.PendingBoundaryPublish.Attempt? = null
     private var finalizingQueueRefused = false
 
     sealed interface CapsuleRevokeStatus {
@@ -1770,6 +1778,7 @@ class CreateViewModel(
         val previousCapsuleId = _capsuleId
         begunEpoch = epoch
         createSessionGeneration += 1
+        pendingAttempt = null
         deliveryGeneration += 1
         cancelDeliveryAndRetry()
         cancelPublishingLocked()
@@ -1852,6 +1861,7 @@ class CreateViewModel(
         // A pending-v2 attempt has no v1 outbox row. A late/null Room
         // projection must not erase its finalizer outcome or confirmed code.
         if (pendingFinalizeAttempt == (owner to capsuleId)) return
+        if (pendingAttempt?.capsuleId == capsuleId) return
         val localQueueFailure = _uploadStatus.value == CreateUploadStatus.RetryableFailure("QUEUE_FAILED")
         // ENCRYPTED proves durable recovery material, not scheduler admission.
         // Room may deliver this older staging projection after enqueue refused.
@@ -2394,6 +2404,7 @@ class CreateViewModel(
      */
     private fun freshDraftIdentity() {
         createSessionGeneration += 1
+        pendingAttempt = null
         deliveryGeneration += 1
         cancelDeliveryAndRetry()
         // FRONT baselines are immutable per capsule; never overwrite/delete
@@ -3499,6 +3510,7 @@ class CreateViewModel(
                 // instead of re-pinning a fresh lease, so a same-owner
                 // replacement across the staging awaits fails closed.
                 expectedLease = inputs.pendingLease,
+                onSealed = { attempt -> if (isPublishCurrent(generation)) pendingAttempt = attempt },
                 onFinalizeStarted = {
                     // Called BEFORE the final POST, including its cancellation/lost reply.
                     if (isPublishCurrent(generation) && sessionOwner == inputs.owner &&
@@ -3513,30 +3525,75 @@ class CreateViewModel(
             failPublishing("publishing failed", generation)
             return
         }
+        applyPendingResult(result, generation, inputs.owner, inputs.capsuleId)
+    }
+
+    private fun applyPendingResult(
+        result: dev.hryshyn.remanence.pending.PendingBoundaryPublish.Result,
+        generation: Long,
+        owner: UserId,
+        capsuleId: String,
+    ) {
+        // The first send ends on PUBLISHING, a retry on UPLOAD_PENDING.
+        if (generation != createSessionGeneration ||
+            (_step.value != Step.PUBLISHING && _step.value != Step.UPLOAD_PENDING)
+        ) return
         when (result) {
             is dev.hryshyn.remanence.pending.PendingBoundaryPublish.Result.Published -> {
-                if (!isPublishCurrent(generation)) return
+                pendingAttempt = null
                 _pendingPublication.value = PendingPublishedCode(
                     result.deliveryId, result.locatorCode, result.hint,
                 )
                 _step.value = Step.PUBLISHED
             }
             is dev.hryshyn.remanence.pending.PendingBoundaryPublish.Result.Failed -> {
-                if (!isPublishCurrent(generation)) return
-                if (pendingFinalizeAttempt == (inputs.owner to inputs.capsuleId)) {
+                val passing = result.reason in PASSING_PENDING_REASONS
+                if (!passing) pendingAttempt = null
+                if (pendingFinalizeAttempt == (owner to capsuleId)) {
                     showPendingPublicationIssue(when (result.reason) {
                         dev.hryshyn.remanence.pending.PendingBoundaryPublish.Reason.SEND_LIMIT_REACHED -> PublicationIssueKind.LIMIT
                         dev.hryshyn.remanence.pending.PendingBoundaryPublish.Reason.SEND_ACCESS_UNAVAILABLE -> PublicationIssueKind.ACCESS_UNAVAILABLE
                         else -> PublicationIssueKind.UNKNOWN
                     })
-                } else failPublishing(pendingBoundaryMessage(result.reason), generation)
+                } else if (pendingAttempt != null) {
+                    // Sealed and maybe half uploaded: the retry must continue this one, not seal another.
+                    _publishError.value = null
+                    _uploadStatus.value = CreateUploadStatus.RetryableFailure("PENDING_NETWORK")
+                    _step.value = Step.UPLOAD_PENDING
+                } else {
+                    _publishError.value = pendingBoundaryMessage(result.reason)
+                    _step.value = Step.CONTENT
+                }
+            }
+        }
+    }
+
+    /** One more try with the same sealed gift; a second tap while it runs does nothing. */
+    private fun retryPending(attempt: dev.hryshyn.remanence.pending.PendingBoundaryPublish.Attempt) {
+        val owner = sessionOwner ?: return
+        val ports = pendingBoundary ?: return
+        val generation = createSessionGeneration
+        _uploadRetrying.value = true
+        uploadRetryJob = viewModelScope.launch {
+            try {
+                val result = dev.hryshyn.remanence.pending.PendingBoundaryPublish.resume(
+                    attempt, ports.gate, ports.account, ports.draft, ports.blob, ports.finalize,
+                    onFinalizeStarted = {
+                        if (generation == createSessionGeneration) pendingFinalizeAttempt = owner to attempt.capsuleId
+                    },
+                )
+                applyPendingResult(result, generation, owner, attempt.capsuleId)
+            } finally {
+                if (generation == createSessionGeneration) _uploadRetrying.value = false
             }
         }
     }
 
     private fun showPendingPublicationIssue(kind: PublicationIssueKind) {
         _publishError.value = null
-        _uploadStatus.value = CreateUploadStatus.PublicationIssue(kind, durable = false)
+        _uploadStatus.value = CreateUploadStatus.PublicationIssue(
+            kind, durable = false, retryable = pendingAttempt != null,
+        )
         _step.value = Step.UPLOAD_PENDING
     }
 
@@ -3578,6 +3635,7 @@ class CreateViewModel(
     /** Retry transport only; the account/capsule row remains the sole source. */
     fun retryUpload() {
         if (_step.value != Step.UPLOAD_PENDING || _uploadRetrying.value) return
+        pendingAttempt?.let { retryPending(it); return }
         val owner = sessionOwner ?: return
         val capsule = _capsuleId
         val generation = createSessionGeneration
@@ -3688,6 +3746,7 @@ class CreateViewModel(
         // in-flight publication never outlive the surface; the cancelled job's
         // own NonCancellable cleanup guarantees staged plaintext removal.
         createSessionGeneration += 1
+        pendingAttempt = null
         deliveryGeneration += 1
         cancelDeliveryAndRetry()
         clearSelfRecipientState()
@@ -3815,3 +3874,10 @@ internal fun bindSlotRefusalToken(
         is GeneratorCreateBridge.SlotResult.Bound -> "bound"
     }
 }
+
+/** A gift by code that failed for one of these can be continued with the same sealed bytes. */
+private val PASSING_PENDING_REASONS = setOf(
+    dev.hryshyn.remanence.pending.PendingBoundaryPublish.Reason.NETWORK,
+    dev.hryshyn.remanence.pending.PendingBoundaryPublish.Reason.FINALIZE_UNKNOWN,
+    dev.hryshyn.remanence.pending.PendingBoundaryPublish.Reason.SEND_ACCESS_UNAVAILABLE,
+)

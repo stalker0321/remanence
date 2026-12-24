@@ -77,6 +77,23 @@ object PendingBoundaryPublish {
         data class Failed(val reason: Reason) : Result
     }
 
+    /**
+     * One sealed gift with its request keys and how far it got, held in memory
+     * by the caller. The server keeps the first draft's sealed bytes, so sealing
+     * again could never finish it: a retry goes through [resume] with this.
+     */
+    class Attempt internal constructor(
+        internal val frozen: PendingSendRouteFlow.FrozenIdentity.Pending,
+        val capsuleId: String,
+        internal val publication: PendingCapsulePublisher.Publication,
+        internal val lease: SessionRequestLease,
+    ) {
+        internal val draftKey = java.util.UUID.randomUUID().toString()
+        internal val finalizeKey = java.util.UUID.randomUUID().toString()
+        internal val progress = PendingPublishFlow.Progress()
+        val finalizeStarted: Boolean get() = progress.finalizeStarted
+    }
+
     private data class Txn(
         val lease: SessionRequestLease,
         val ownerId: String,
@@ -95,6 +112,7 @@ object PendingBoundaryPublish {
         finalizePort: PendingPublishFlow.FinalizePort,
         expectedLease: dev.hryshyn.remanence.core.data.network.SessionRequestLease? = null,
         onFinalizeStarted: () -> Unit = {},
+        onSealed: (Attempt) -> Unit = {},
     ): Result {
         if (!PendingServicePinConfig.usable(pin)) return Result.Failed(Reason.SERVICE_UNAVAILABLE)
         if (identity.userId.isBlank() || identity.bundleId.isBlank()) {
@@ -165,6 +183,23 @@ object PendingBoundaryPublish {
         // Crypto framing is local work past an await boundary: recheck
         // BEFORE the flow's first network side effect.
         if (!checkTxn(sessionGate, accountProvider, txn)) return Result.Failed(Reason.SESSION_CHANGED)
+        val attempt = Attempt(frozen, authored.capsuleId, publication, txn.lease)
+        onSealed(attempt)
+        return resume(attempt, sessionGate, accountProvider, draftPort, blobPort, finalizePort, onFinalizeStarted)
+    }
+
+    /** Sends [attempt], or continues it after a failure: same bytes, same keys, same session. */
+    @Suppress("LongParameterList")
+    suspend fun resume(
+        attempt: Attempt,
+        sessionGate: PendingRetirementSessionGate,
+        accountProvider: suspend () -> ProofAccount?,
+        draftPort: PendingPublishFlow.DraftPort,
+        blobPort: PendingPublishFlow.BlobPort,
+        finalizePort: PendingPublishFlow.FinalizePort,
+        onFinalizeStarted: () -> Unit = {},
+    ): Result {
+        val publication = attempt.publication
         val flow = PendingPublishFlow(
             draftPort = draftPort,
             blobPort = blobPort,
@@ -197,11 +232,10 @@ object PendingBoundaryPublish {
         )
         return when (
             val published = flow.publish(
-                frozen, authored.capsuleId,
-                java.util.UUID.randomUUID().toString(),
-                java.util.UUID.randomUUID().toString(),
-                txnLease = txn.lease,
+                attempt.frozen, attempt.capsuleId, attempt.draftKey, attempt.finalizeKey,
+                txnLease = attempt.lease,
                 onFinalizeStarted = onFinalizeStarted,
+                progress = attempt.progress,
             )
         ) {
             is PendingPublishFlow.State.Published ->

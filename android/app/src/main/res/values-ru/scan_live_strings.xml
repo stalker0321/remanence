@@ -8,4 +8,5 @@
     <string name="scan_live_hint_ready">можно снимать</string>
     <string name="scan_camera_allow_manual">разрешить камеру</string>
     <string name="scan_not_found_title">открытка не найдена</string>
+    <string name="scan_open_unconfirmed">не получилось подтвердить открытие. проверьте интернет и попробуйте снова</string>
 </resources>

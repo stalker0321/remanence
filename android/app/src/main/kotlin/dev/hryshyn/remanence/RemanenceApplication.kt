@@ -522,7 +522,11 @@ class AppContainer private constructor(
     private fun ordinaryAccessToken(): String? =
         apiStack.sessionRefreshCoordinator.openDomainAccessToken()?.takeIf { it.isNotBlank() }
 
-    /** Owner/incarnation-bound online first-open claim; null is fail-closed. */
+    /**
+     * Owner/incarnation-bound online first-open claim; null is fail-closed.
+     * A claim the server never answered throws, so the caller can offer a
+     * retry instead of reporting a denial.
+     */
     internal suspend fun claimIncomingFirstOpen(
         ownerUserId: UserId,
         capsuleId: dev.hryshyn.remanence.core.model.CapsuleId,
@@ -538,7 +542,8 @@ class AppContainer private constructor(
         ) {
             is dev.hryshyn.remanence.core.data.network.CapsuleFirstOpenResult.Success ->
                 result.open.firstOpenedAtEpochMs
-            is dev.hryshyn.remanence.core.data.network.CapsuleFirstOpenResult.Failure -> null
+            is dev.hryshyn.remanence.core.data.network.CapsuleFirstOpenResult.Failure ->
+                if (result.retryable) throw java.io.IOException("first open was not confirmed") else null
         }
     }
 

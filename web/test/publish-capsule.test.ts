@@ -214,6 +214,17 @@ describe('production publishCapsule', () => {
     expect(calls.uploads).toHaveLength(0)
   })
 
+  it('on resume goes from a READY draft straight to finalize with the same bytes', async () => {
+    const fixture = await buildSealedCapsuleFixture()
+    const { transport, calls } = makeTransport(fixture.capsule, { draft: { status: 409, body: { code: 'CAPSULE_STATE_INVALID' } } })
+    await expect(publish(fixture, transport, { resume: true })).resolves.toMatchObject({ capsuleId: fixture.capsule.capsuleId })
+    expect(calls.uploads).toHaveLength(0)
+    expect(calls.finalize).toHaveLength(1)
+    const other = makeTransport(fixture.capsule, { draft: { status: 409, body: { code: 'IDEMPOTENCY_CONFLICT' } } })
+    await expect(publish(fixture, other.transport, { resume: true })).rejects.toMatchObject({ stage: 'draft', code: 'IDEMPOTENCY_CONFLICT' })
+    expect(other.calls.finalize).toHaveLength(0)
+  })
+
   it('stops at the failing stage with a bounded error and no later request', async () => {
     const fixture = await buildSealedCapsuleFixture()
     const badUpload = makeTransport(fixture.capsule, { upload: () => ({ status: 400, body: { code: 'BLOB_HASH_MISMATCH' } }) })

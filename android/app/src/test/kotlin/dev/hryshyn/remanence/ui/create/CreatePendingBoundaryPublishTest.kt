@@ -207,6 +207,7 @@ class CreatePendingBoundaryPublishTest {
         gate: SwitchingGate,
         drafts: MutableList<String> = mutableListOf(),
         onBlob: (() -> Unit)? = null,
+        blobResult: ((String) -> PendingBlobResult)? = null,
         finalizer: (suspend (String) -> PendingFinalizeResult)? = null,
     ): CreateViewModel {
         val persistence = RecordingPersistence()
@@ -253,7 +254,7 @@ class CreatePendingBoundaryPublishTest {
                 },
                 blob = PendingPublishFlow.BlobPort { _, blobId, _, _, _, _ ->
                     onBlob?.invoke()
-                    PendingBlobResult.Uploaded(blobId, 11L)
+                    blobResult?.invoke(blobId) ?: PendingBlobResult.Uploaded(blobId, 11L)
                 },
                 finalize = PendingPublishFlow.FinalizePort { deliveryId, _, _, _, _, _, _, _ ->
                     finalizer?.invoke(deliveryId) ?: PendingFinalizeResult.Finalized(
@@ -286,10 +287,10 @@ class CreatePendingBoundaryPublishTest {
     @Test fun quotaDenialBlocksNewPendingInvocationAndKeepsHonestTypedState() = pendingStopped(
         dev.hryshyn.remanence.core.data.network.PendingPublishFailure.SEND_LIMIT_REACHED,
         CreateViewModel.PublicationIssueKind.LIMIT, 409, false)
-    @Test fun accessUnavailableBlocksNewCryptoInvocationAfterFinalizer() = pendingStopped(
+    @Test fun accessUnavailableKeepsTheSealedGiftForARetry() = pendingStopped(
         dev.hryshyn.remanence.core.data.network.PendingPublishFailure.SEND_ACCESS_UNAVAILABLE,
         CreateViewModel.PublicationIssueKind.ACCESS_UNAVAILABLE, 503, true)
-    @Test fun lostReplyBlocksNewCryptoInvocationWithoutClaimingFailure() = pendingStopped(
+    @Test fun lostReplyKeepsTheSealedGiftForARetryWithoutClaimingFailure() = pendingStopped(
         dev.hryshyn.remanence.core.data.network.PendingPublishFailure.NETWORK,
         CreateViewModel.PublicationIssueKind.UNKNOWN, null, true)
 
@@ -311,24 +312,28 @@ class CreatePendingBoundaryPublishTest {
         awaitTerminalPublish(vm)
         withTimeout(10_000) { launched.forEach { it.join() } }
         assertEquals(CreateViewModel.Step.UPLOAD_PENDING, vm.step.value)
-        assertEquals(CreateViewModel.CreateUploadStatus.PublicationIssue(expected, false), vm.uploadStatus.value)
+        assertEquals(CreateViewModel.CreateUploadStatus.PublicationIssue(expected, false, retryable), vm.uploadStatus.value)
         assertNull(vm.pendingPublication.value); assertNull(vm.publishError.value)
         compose.setContent { HoldTheme { CreateScreen(vm) } }
         compose.onNodeWithTag("create_upload_pending").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("create_publication_recovery").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("create_retry_upload").assertDoesNotExist()
+        if (retryable) compose.onNodeWithTag("create_retry_upload").performScrollTo().assertIsDisplayed()
+        else compose.onNodeWithTag("create_retry_upload").assertDoesNotExist()
         compose.onNodeWithTag("create_terminal_home").performScrollTo().assertIsDisplayed()
         CreateFrontFixture.attach(vm); vm.retryUpload()
         assertEquals(capsule, vm.capsuleId)
-        assertEquals(1, finalizations); assertEquals(listOf(capsule), drafts)
-        assertEquals(CreateViewModel.CreateUploadStatus.PublicationIssue(expected, false), vm.uploadStatus.value)
+        // The retry asks only for the last step again; nothing is drafted twice.
+        val asked = if (retryable) 2 else 1
+        withTimeout(10_000) { vm.uploadRetrying.first { !it } }
+        assertEquals(asked, finalizations); assertEquals(listOf(capsule), drafts)
+        assertEquals(CreateViewModel.CreateUploadStatus.PublicationIssue(expected, false, retryable), vm.uploadStatus.value)
         // Authored plaintext belongs to the completed invocation and was cleaned.
         assertTrue(stagingDir.walkTopDown().none { it.isFile && it.extension in setOf("jpg", "jpeg", "bin") })
         vm.beginSession(2L, "9d111111-2222-4333-8444-555555555555")
         assertEquals(CreateViewModel.CreateUploadStatus.NotStarted, vm.uploadStatus.value)
         assertEquals(CreateViewModel.Step.RECIPIENT_LOOKUP, vm.step.value)
-        CreateFrontFixture.attach(vm)
-        assertEquals(1, finalizations)
+        CreateFrontFixture.attach(vm); vm.retryUpload()
+        assertEquals(asked, finalizations)
     }
 
     @Test
@@ -401,5 +406,57 @@ class CreatePendingBoundaryPublishTest {
         // fence fails the publication: no code, no PUBLISHED step.
         assertNull(vm.pendingPublication.value)
         assertTrue(vm.step.value != CreateViewModel.Step.PUBLISHED)
+    }
+
+    @Test
+    fun aRetryAfterALostFinalizeReplyShowsTheCodeAndIgnoresASecondTap() = runBlocking {
+        val drafts = mutableListOf<String>()
+        var finalizations = 0
+        val reply = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val vm = viewModel(SwitchingGate(), drafts, finalizer = { deliveryId ->
+            finalizations++
+            if (finalizations == 1) {
+                PendingFinalizeResult.Failure(
+                    dev.hryshyn.remanence.core.data.network.PendingPublishFailure.NETWORK, null, true)
+            } else {
+                reply.await()
+                PendingFinalizeResult.Finalized(deliveryId, "AB3DE", 1814317432L, "a•••@•••")
+            }
+        })
+        authorToCompose(vm)
+        CreateFrontFixture.attach(vm)
+        awaitTerminalPublish(vm)
+        assertEquals(CreateViewModel.Step.UPLOAD_PENDING, vm.step.value)
+        vm.retryUpload(); vm.retryUpload(); vm.retryUpload()
+        reply.complete(Unit)
+        withTimeout(10_000) { vm.step.first { it == CreateViewModel.Step.PUBLISHED } }
+        assertEquals("AB3DE", vm.pendingPublication.value?.locatorCode)
+        assertEquals(2, finalizations)
+        assertEquals(1, drafts.size)
+        assertEquals(false, vm.uploadRetrying.value)
+    }
+
+    @Test
+    fun aDropDuringUploadContinuesFromTheBlobThatDidNotArrive() = runBlocking {
+        val drafts = mutableListOf<String>()
+        val uploads = mutableListOf<String>()
+        val vm = viewModel(SwitchingGate(), drafts, blobResult = { blobId ->
+            uploads += blobId
+            if (uploads.size == 2) {
+                PendingBlobResult.Failure(
+                    dev.hryshyn.remanence.core.data.network.PendingPublishFailure.HTTP, 503, true)
+            } else PendingBlobResult.Uploaded(blobId, 11L)
+        })
+        authorToCompose(vm)
+        CreateFrontFixture.attach(vm)
+        awaitTerminalPublish(vm)
+        assertEquals(CreateViewModel.Step.UPLOAD_PENDING, vm.step.value)
+        assertEquals(CreateViewModel.CreateUploadStatus.RetryableFailure("PENDING_NETWORK"), vm.uploadStatus.value)
+        vm.retryUpload()
+        withTimeout(10_000) { vm.step.first { it == CreateViewModel.Step.PUBLISHED } }
+        assertEquals("AB3DE", vm.pendingPublication.value?.locatorCode)
+        assertEquals(1, drafts.size)
+        assertEquals("only the lost blob goes twice", uploads.toSet().size + 1, uploads.size)
+        assertEquals(uploads[1], uploads[2])
     }
 }

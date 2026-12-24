@@ -6,6 +6,7 @@ export const syncCodes = [
   'OVERSIZED',
   'STALE',
   'SYNC_REJECTED',
+  'UNREACHED',
 ] as const
 
 export type SyncCode = (typeof syncCodes)[number]

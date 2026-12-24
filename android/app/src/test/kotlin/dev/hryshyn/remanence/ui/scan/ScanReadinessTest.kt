@@ -506,6 +506,83 @@ class ScanReadinessTest {
         assertEquals(0, persistence.decryptCalls)
     }
 
+    /** A postcard already on the phone; only its first opening still asks the server. */
+    private fun prepared(owner: UserId, capsule: CapsuleId, admission: suspend () -> Boolean) =
+        IncomingPresentationPreparationResult.Prepared(
+            dev.hryshyn.remanence.ui.capsule.PreparedIncomingPresentation(
+                ownerUserId = owner,
+                capsuleId = capsule,
+                selfAddressed = false,
+                material = dev.hryshyn.remanence.core.crypto.PreparedPresentationMaterial::class.java
+                    .declaredConstructors.single { it.parameterCount == 4 }
+                    .newInstance(
+                        PublishStatement.getDefaultInstance(),
+                        dev.hryshyn.remanence.core.crypto.CapsuleKeysetGenerator().generate(),
+                        dev.hryshyn.remanence.core.crypto.ContentManifestContent(
+                            protocolVersion = 2, photos = emptyList(), note = null,
+                            expression = null, trackSnapshot = null,
+                        ),
+                        emptyList<Any>(),
+                    ) as dev.hryshyn.remanence.core.crypto.PreparedPresentationMaterial,
+                admissionIdentity = dev.hryshyn.remanence.sync.CurrentRecipientEncryptionIdentity(
+                    owner, bundleId, identity.encryptionPrivateHandle,
+                ),
+                openAdmission = admission,
+                revocationBoundary = dev.hryshyn.remanence.core.data.db.RecipientTombstonePresentationBoundary(),
+            ),
+        )
+
+    @Test
+    fun anUnansweredFirstOpeningOffersARetryWithoutANewPhoto() {
+        val asked = AtomicInteger(0)
+        val reply = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val vm = viewModel(admission = {
+            if (asked.incrementAndGet() < 2) throw java.io.IOException("timeout")
+            reply.await()
+            true
+        })
+        captureMatchingPair(vm)
+        assertEquals(ScanMatchUiState.OpenUnconfirmed(capsuleUuid.toString()), vm.matchState.value)
+        composeRule.setContent {
+            MaterialTheme { ScanScreen(viewModel = vm, requestPermissionOnAttach = false) }
+        }
+        composeRule.onNodeWithTag("scan_open_unconfirmed").assertIsDisplayed()
+        composeRule.onNodeWithTag("scan_open_retry").assertIsDisplayed()
+
+        vm.retryOpen(); vm.retryOpen()
+        assertEquals(ScanMatchUiState.Matching, vm.matchState.value)
+        reply.complete(Unit)
+        awaitCondition("grant after the retry") { vm.terminal.value is ScanTerminalState.Granted }
+        assertEquals(2, asked.get())
+    }
+
+    @Test
+    fun aDeniedOpeningIsNotOfferedAsAConnectionProblem() {
+        val vm = viewModel(admission = { false })
+        captureMatchingPair(vm)
+        assertTrue(vm.matchState.value is ScanMatchUiState.RecaptureGuidance)
+        vm.retryOpen()
+        assertTrue(vm.matchState.value is ScanMatchUiState.RecaptureGuidance)
+    }
+
+    @Test
+    fun aLostAnswerAfterTheDownloadLeavesTheDownloadingScreen() {
+        seedIndexCached(ownerA)
+        val onPhone = AtomicBoolean(false)
+        val vm = viewModel(admission = { throw java.io.IOException("timeout") }, downloaded = onPhone)
+        captureMatchingPair(vm)
+        assertTrue(vm.matchState.value is ScanMatchUiState.MaterialPending)
+        onPhone.set(true)
+        kotlinx.coroutines.runBlocking {
+            database.incomingCapsuleDao().transitionMaterialStateForOwner(
+                ownerA.toRestString(), capsuleUuid.toString(), LocalMaterialState.MATERIAL_CACHED,
+            )
+        }
+        awaitCondition("retry offer") {
+            vm.matchState.value == ScanMatchUiState.OpenUnconfirmed(capsuleUuid.toString())
+        }
+    }
+
     private fun viewModel(
         includeCandidate: Boolean = true,
         scheduleGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null,
@@ -518,6 +595,8 @@ class ScanReadinessTest {
         processorCalls: AtomicInteger? = null,
         matcherCalls: AtomicInteger? = null,
         persistence: SealedFingerprintPersistence = NoPersistence(),
+        admission: (suspend () -> Boolean)? = null,
+        downloaded: AtomicBoolean = AtomicBoolean(true),
     ): ScanViewModel {
         val frontBytes = serializedSynthetic()
         val vm = ScanViewModel(
@@ -562,7 +641,7 @@ class ScanReadinessTest {
             incomingPresentationPreparation = null,
             incomingPrepareOverride = { owner, capsule ->
                 prepareCalls.incrementAndGet()
-                IncomingPresentationPreparationResult.Rejected(
+                if (admission != null && downloaded.get()) prepared(owner, capsule, admission) else IncomingPresentationPreparationResult.Rejected(
                     IncomingPresentationPreparationRejection.CAPSULE_STATE_INVALID,
                 )
             },

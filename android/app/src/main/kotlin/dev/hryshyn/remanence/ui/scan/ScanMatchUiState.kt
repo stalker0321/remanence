@@ -53,4 +53,10 @@ sealed interface ScanMatchUiState {
         val capsuleId: String,
         val connected: Boolean,
     ) : ScanMatchUiState
+
+    /**
+     * The postcard was recognized and is on the phone, but the server never
+     * answered its first opening. One tap asks again; no new photo is needed.
+     */
+    data class OpenUnconfirmed(val capsuleId: String) : ScanMatchUiState
 }

@@ -105,6 +105,19 @@ class PendingPublishFlow(
         val cardCode: String? = null,
     )
 
+    /**
+     * How far one sealed publication got. Passing the same object with the same
+     * material and keys continues it; the server's delivery is never made twice.
+     */
+    class Progress {
+        internal var deliveryId: String? = null
+        internal val uploaded = mutableSetOf<String>()
+
+        /** The finalize request was made: the gift may already be published. */
+        var finalizeStarted: Boolean = false
+            internal set
+    }
+
     fun interface MaterialPort {
         suspend fun material(
             frozen: PendingSendRouteFlow.FrozenIdentity.Pending,
@@ -225,18 +238,18 @@ class PendingPublishFlow(
         finalizeIdempotencyKey: String,
         txnLease: dev.hryshyn.remanence.core.data.network.SessionRequestLease? = null,
         onFinalizeStarted: () -> Unit = {},
+        progress: Progress = Progress(),
     ): State {
         _state.value = State.Drafting
-        var finalizing = false
         return try {
-            publishFlow(frozen, capsuleId, draftIdempotencyKey, finalizeIdempotencyKey, txnLease) {
-                finalizing = true
+            publishFlow(frozen, capsuleId, draftIdempotencyKey, finalizeIdempotencyKey, txnLease, progress) {
+                progress.finalizeStarted = true
                 onFinalizeStarted()
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            State.Failed(if (finalizing) Reason.FINALIZE_UNKNOWN else Reason.GENERIC).also { _state.value = it }
+            State.Failed(if (progress.finalizeStarted) Reason.FINALIZE_UNKNOWN else Reason.GENERIC).also { _state.value = it }
         }.also { _state.value = it }
     }
 
@@ -260,6 +273,7 @@ class PendingPublishFlow(
         draftKey: String,
         finalizeKey: String,
         txnLease: dev.hryshyn.remanence.core.data.network.SessionRequestLease?,
+        progress: Progress,
         onFinalizeStarted: () -> Unit,
     ): State {
         val txn = beginTxn(txnLease) ?: return State.Failed(Reason.SESSION_CHANGED)
@@ -288,25 +302,32 @@ class PendingPublishFlow(
             )
         }
         _state.value = State.Drafting
-        val draft = try {
-            draftPort.draft(
-                frozen.routeId, capsuleId, frozen.deliveryTargetId,
-                frozen.channel, frozen.normalizedDestination,
-                material.salt32, material.claimExpiresAt,
-                declarations, draftKey, draftToken,
-            )
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            return State.Failed(Reason.NETWORK)
-        }
-        if (!checkTxn(txn)) return State.Failed(Reason.SESSION_CHANGED)
-        val deliveryId = when (draft) {
-            is PendingDraftResult.Draft -> draft.deliveryId
-            is PendingDraftResult.Failure -> return State.Failed(mapFailure(draft.reason))
+        val deliveryId = progress.deliveryId ?: run {
+            val draft = try {
+                draftPort.draft(
+                    frozen.routeId, capsuleId, frozen.deliveryTargetId,
+                    frozen.channel, frozen.normalizedDestination,
+                    material.salt32, material.claimExpiresAt,
+                    declarations, draftKey, draftToken,
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                return State.Failed(Reason.NETWORK)
+            }
+            if (!checkTxn(txn)) return State.Failed(Reason.SESSION_CHANGED)
+            when (draft) {
+                is PendingDraftResult.Draft -> draft.deliveryId.also { progress.deliveryId = it }
+                is PendingDraftResult.Failure -> return State.Failed(mapFailure(draft.reason, draft.retryable))
+            }
         }
         var uploaded = 0
         for (artifact in material.artifacts) {
+            // Once finalize was asked for, the server takes no more blobs and needs none.
+            if (progress.finalizeStarted || artifact.blobId in progress.uploaded) {
+                uploaded += 1
+                continue
+            }
             _state.value = State.Uploading(uploaded, material.artifacts.size)
             // Same transaction owner/incarnation for every blob stage —
             // never a substituted lease — with a fresh bearer per call.
@@ -326,8 +347,12 @@ class PendingPublishFlow(
             }
             if (!checkTxn(txn)) return State.Failed(Reason.SESSION_CHANGED)
             when (uploadedResult) {
-                is PendingBlobResult.Uploaded -> uploaded += 1
-                is PendingBlobResult.Failure -> return State.Failed(mapFailure(uploadedResult.reason))
+                is PendingBlobResult.Uploaded -> {
+                    progress.uploaded += artifact.blobId
+                    uploaded += 1
+                }
+                is PendingBlobResult.Failure ->
+                    return State.Failed(mapFailure(uploadedResult.reason, uploadedResult.retryable))
             }
         }
         _state.value = State.Finalizing
@@ -362,7 +387,7 @@ class PendingPublishFlow(
         MessageDigest.getInstance("SHA-256").digest(bytes)
             .joinToString("") { "%02x".format(it) }
 
-    private fun mapFailure(reason: PendingPublishFailure): Reason = when (reason) {
+    private fun mapFailure(reason: PendingPublishFailure, retryable: Boolean): Reason = when (reason) {
         PendingPublishFailure.NETWORK,
         PendingPublishFailure.RATE_LIMITED,
         -> Reason.NETWORK
@@ -371,6 +396,7 @@ class PendingPublishFlow(
         PendingPublishFailure.PROTOCOL_UNSUPPORTED,
         -> Reason.BLOCKED
         PendingPublishFailure.IDEMPOTENCY_CONFLICT -> Reason.CONFLICT
-        else -> Reason.GENERIC
+        // A gateway or server outage passes like a lost connection does.
+        else -> if (retryable) Reason.NETWORK else Reason.GENERIC
     }
 }

@@ -115,7 +115,7 @@ class CapsuleBlobUploadRepository internal constructor(
             .let { requestLeaseProvider?.tag(it, requestLease!!) ?: it }
 
         return try {
-            client.newCall(httpRequest).executeAsync().use { response ->
+            client.newCall(httpRequest).allowTransfer(ciphertext.size.toLong()).executeAsync().use { response ->
                 interpret(response)
             }
         } catch (cancelled: CancellationException) {

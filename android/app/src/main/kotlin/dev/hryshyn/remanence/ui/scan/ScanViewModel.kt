@@ -58,6 +58,7 @@ import dev.hryshyn.remanence.core.recognition.SiftRootSiftMatcherPort
 import dev.hryshyn.remanence.ui.capsule.CapsulePresentationSource
 import dev.hryshyn.remanence.ui.capsule.IncomingPresentationPreparation
 import dev.hryshyn.remanence.ui.capsule.IncomingPresentationPreparationRejection
+import dev.hryshyn.remanence.ui.capsule.IncomingOpenAdmission
 import dev.hryshyn.remanence.ui.capsule.IncomingPresentationPreparationResult
 import dev.hryshyn.remanence.ui.capsule.PresentationGrantAuthority
 import dev.hryshyn.remanence.session.SessionBoundary
@@ -319,6 +320,7 @@ class ScanViewModel internal constructor(
      * beginSession/reset and by a successful grant. Generation-fenced.
      */
     private var pendingIncoming: PendingIncoming? = null
+    private var unconfirmedOpen: UnconfirmedOpen? = null
 
     private var pendingWatcherJob: Job? = null
     private var watchedPending: PendingIncoming? = null
@@ -344,6 +346,14 @@ class ScanViewModel internal constructor(
         val sessionBoundaryEpoch: Long,
     )
 
+    /** A recognized incoming postcard whose first opening got no answer. */
+    private data class UnconfirmedOpen(
+        val capsuleId: UUID,
+        val origin: CandidateOrigin,
+        val generation: Int,
+        val sessionBoundaryEpoch: Long,
+    )
+
     /**
      * Authenticated Scan entry starts a fresh FRONT-only session and
      * schedules the existing owner-scoped KEEP incoming chain. Same-epoch
@@ -360,6 +370,7 @@ class ScanViewModel internal constructor(
         cancelMatcherShadow()
         chooserContext = null
         pendingIncoming = null
+        unconfirmedOpen = null
         deliveryGeneration++
         captureSession.reset()
         presentationGrants.clearAll()
@@ -622,6 +633,7 @@ class ScanViewModel internal constructor(
         cancelMatcherShadow()
         chooserContext = null
         pendingIncoming = null
+        unconfirmedOpen = null
         deliveryGeneration++
         presentationGrants.clearAll()
         // FIX-STATE-05: an in-flight delivery/match can never write into the
@@ -1165,7 +1177,7 @@ class ScanViewModel internal constructor(
 
             ScanFlowResult.RecaptureRequired -> {
                 chooserContext = null
-                if (!publishPendingIfRecognized(generation, origin = null)) {
+                if (!publishHeldOpen(generation, origin = null)) {
                     _matchState.value = ScanMatchUiState.RecaptureGuidance(failedAttempts = 1)
                 }
             }
@@ -1187,12 +1199,35 @@ class ScanViewModel internal constructor(
             context.origin != chooser.origin
         ) return
         if (chooser.rows.none { it.candidateId == candidateId }) return
+        openRecognized(UUID.fromString(candidateId), chooser.origin, context.presentationSources)
+    }
+
+    /**
+     * Asks again about a recognized postcard whose first opening got no
+     * answer. The whole verification chain runs again; only the photo is kept.
+     */
+    fun retryOpen() {
+        if (_matchState.value !is ScanMatchUiState.OpenUnconfirmed) return
+        val held = unconfirmedOpen ?: return
+        if (held.generation != matchGeneration || held.sessionBoundaryEpoch != sessionBoundaryEpoch) return
+        openRecognized(
+            held.capsuleId,
+            held.origin,
+            mapOf(held.capsuleId to CapsulePresentationSource.INCOMING),
+        )
+    }
+
+    private fun openRecognized(
+        id: UUID,
+        origin: CandidateOrigin,
+        presentationSources: Map<UUID, CapsulePresentationSource>,
+    ) {
         val generation = ++matchGeneration
         chooserContext = null
+        unconfirmedOpen = null
         _matchState.value = ScanMatchUiState.Matching
         viewModelScope.launch {
-            val id = UUID.fromString(candidateId)
-            val source = context.presentationSources[id] ?: run {
+            val source = presentationSources[id] ?: run {
                 if (generation == matchGeneration) {
                     _matchState.value = ScanMatchUiState.RecaptureGuidance(failedAttempts = 2)
                 }
@@ -1202,11 +1237,11 @@ class ScanViewModel internal constructor(
                 capsuleId = id,
                 source = source,
                 generation = generation,
-                originHint = chooser.origin,
+                originHint = origin,
             )
             if (grantId == null) {
                 if (generation == matchGeneration) {
-                    if (!publishPendingIfRecognized(generation, chooser.origin)) {
+                    if (!publishHeldOpen(generation, origin)) {
                         _matchState.value = ScanMatchUiState.RecaptureGuidance(failedAttempts = 2)
                     }
                 }
@@ -1216,12 +1251,12 @@ class ScanViewModel internal constructor(
             applyResult(
                 ScanFlowResult.Granted(
                     capsuleId = id,
-                    origin = chooser.origin,
+                    origin = origin,
                     grantId = grantId,
                     compositeScore = Double.NaN,
                 ),
                 candidateHints = emptyMap(),
-                presentationSources = context.presentationSources,
+                presentationSources = presentationSources,
                 generation = generation,
             )
         }
@@ -1352,7 +1387,21 @@ class ScanViewModel internal constructor(
                 val incoming = prepared ?: return null
                 // The durable online admission happens before grant creation;
                 // the route repeats it as an idempotent replay check.
-                if (!incoming.admitForOpen()) return null
+                when (incoming.requestOpenAdmission()) {
+                    IncomingOpenAdmission.ADMITTED -> Unit
+                    IncomingOpenAdmission.DENIED -> return null
+                    IncomingOpenAdmission.UNCONFIRMED -> {
+                        if (generation == matchGeneration && sessionBoundaryIsCurrent(boundary)) {
+                            unconfirmedOpen = UnconfirmedOpen(
+                                capsuleId = capsuleId,
+                                origin = originHint ?: CandidateOrigin.SENDER_FALLBACK,
+                                generation = generation,
+                                sessionBoundaryEpoch = boundary,
+                            )
+                        }
+                        return null
+                    }
+                }
                 val preparation = incomingPresentationPreparation
                 if (preparation != null) {
                     preparation.admitPreparedForGrant(owner, CapsuleId(capsuleId), incoming) {
@@ -1861,6 +1910,16 @@ class ScanViewModel internal constructor(
         _matchState.compareAndSet(current, current.copy(connected = networkConnected()))
     }
 
+    /** A recognized postcard that did not open yet: unanswered, or still downloading. */
+    private fun publishHeldOpen(generation: Int, origin: CandidateOrigin?): Boolean {
+        val held = unconfirmedOpen?.takeIf {
+            it.generation == generation && it.sessionBoundaryEpoch == sessionBoundaryEpoch
+        } ?: return publishPendingIfRecognized(generation, origin)
+        pendingIncoming = null
+        _matchState.value = ScanMatchUiState.OpenUnconfirmed(held.capsuleId.toString())
+        return true
+    }
+
     private fun publishPendingIfRecognized(
         generation: Int,
         origin: CandidateOrigin?,
@@ -1917,7 +1976,14 @@ class ScanViewModel internal constructor(
                     source = CapsulePresentationSource.INCOMING,
                     generation = pending.generation,
                     originHint = pending.origin,
-                ) ?: return@collect
+                )
+                if (grantId == null) {
+                    // A lost answer must not leave the screen on "downloading".
+                    if (pending.generation == matchGeneration && unconfirmedOpen != null &&
+                        _matchState.value is ScanMatchUiState.MaterialPending
+                    ) publishHeldOpen(pending.generation, pending.origin)
+                    return@collect
+                }
                 applyResult(
                     result = ScanFlowResult.Granted(
                         capsuleId = pending.capsuleId,

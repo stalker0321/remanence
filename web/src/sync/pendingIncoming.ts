@@ -1,10 +1,15 @@
+import { AuthError } from '../auth/errors'
 import type { ApiTransport } from '../auth/http'
+import { unreachedStatus } from '../auth/reach'
 import { directoryBundle, verifyDomainSignature, type ServicePin } from '../gift/claim'
 import { CLAIM_BINDING_DOMAIN, PENDING_PUBLISH_DOMAIN, fromBase64, parseBinding, parseStatement, statementHash } from '../gift/wire'
 import type { IncomingCapsule } from './incoming'
 import { PendingIncomingError } from './pendingIncomingError'
 
 const MAX_ITEMS = 50
+
+/** The server answered, but not for this gift; the next one may still load. */
+class GiftBusy extends AuthError { constructor() { super('TRANSPORT_FAILED') } }
 
 export { PendingIncomingError }
 
@@ -26,6 +31,8 @@ export async function fetchPendingIncoming(
   account: { accountId: string; bundleId: string; encryptionPublicKeyset?: Uint8Array },
   pin: ServicePin,
   signal?: AbortSignal,
+  /** Some gifts could not be loaded: a scan without a match then proves nothing. */
+  onUnreached?: () => void,
 ): Promise<IncomingCapsule[]> {
   // ADR-021: first gifts with a voice note or a video square are listed only to a client that reads them.
   let feed
@@ -51,6 +58,11 @@ export async function fetchPendingIncoming(
       if (item) items.push(item)
     } catch (error) {
       if (signal?.aborted) throw error
+      if (error instanceof AuthError && error.code === 'TRANSPORT_FAILED') {
+        onUnreached?.()
+        // The connection is gone: do not wait out the limit once per gift.
+        if (!(error instanceof GiftBusy)) break
+      }
     }
   }
   return items
@@ -58,6 +70,7 @@ export async function fetchPendingIncoming(
   async function loadOne(deliveryId: string, capsuleId: string): Promise<IncomingCapsule | null> {
     const claim = await transport.request({ path: `/v2/pending-deliveries/${deliveryId}/claim`, method: 'GET', token: token(), signal })
     const control = await transport.request({ path: `/v2/pending-deliveries/${deliveryId}/control`, method: 'GET', token: token(), signal })
+    if (unreachedStatus(claim.status) || unreachedStatus(control.status)) throw new GiftBusy()
     if (claim.status !== 200 || control.status !== 200) return null
     const claimBody = claim.body as Record<string, string>
     const controlBody = control.body as Record<string, string>

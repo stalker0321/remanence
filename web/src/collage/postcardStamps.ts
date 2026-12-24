@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
+import { fetchAsset } from '../auth/reach'
 import artUrl from './postcardStampArt.json?url'
 import index from './postcardStampIndex.json'
 import rasterManifest from './postcardRasterManifest.json'
@@ -146,11 +147,8 @@ export function installStampArt(art: unknown): Registry {
 /** Fetches the full art once; a failed fetch (offline) is tried again on the next call. */
 export function loadStampArt(): Promise<Registry> {
   if (loadedArt !== null) return Promise.resolve(loadedArt)
-  pendingArt ??= fetch(artUrl, { credentials: 'omit' })
-    .then((response) => {
-      if (!response.ok) throw new Error(`stamp art ${response.status}`)
-      return response.json() as Promise<unknown>
-    })
+  pendingArt ??= fetchAsset(artUrl, { credentials: 'omit' })
+    .then((bytes) => JSON.parse(new TextDecoder().decode(bytes)) as unknown)
     .then((art) => installStampArt(art))
     .catch((error: unknown) => {
       pendingArt = null

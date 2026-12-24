@@ -16,4 +16,6 @@
     <string name="send_publication_unknown">не вдалося перевірити, чи надіслано листівку. загляньте в історію, перш ніж надсилати знову</string>
     <string name="send_publication_saved">листівку збережено. якщо спробувати ще раз, друга не з’явиться</string>
     <string name="send_publication_pending_recovery">звідси повторити не можна. спершу загляньте в історію. якщо листівки там поки немає, вона ще може з’явитися</string>
+    <string name="send_publication_unknown_retry">не вдалося перевірити, чи надіслано листівку</string>
+    <string name="send_publication_retry_here">спробуйте ще раз звідси, друга листівка не з’явиться</string>
 </resources>

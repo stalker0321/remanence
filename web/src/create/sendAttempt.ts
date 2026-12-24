@@ -6,7 +6,9 @@
  * `publishCapsule`, `fetchTransport` (ApiTransport & ByteTransport &
  * UploadTransport), `MemoryKeys`, the composer `CreatorFreeze` and the
  * T320 front-fingerprint holder's public `current()` accessor. One
- * admitted attempt per Create visit; no durable retry/outbox.
+ * postcard per Create visit; a failed send is retried in place with the
+ * SAME sealed capsule and key (`SendHold`), so it can never become a
+ * second postcard. In memory only; no durable outbox.
  *
  * Explicit caller policy (lead brief): capsuleId = one random UUID per
  * mounted Create visit; idempotencyKey = one random UUID per admitted
@@ -32,7 +34,8 @@ import type { FrontStill } from './front'
 import type { FrontFingerprintValue } from './frontFingerprint'
 import { SealCapsuleError } from './sealErrors'
 import { PublishCapsuleError } from '../sync/publishErrors'
-import type { sealCapsule } from './sealCapsule'
+import type { sealCapsule, SealedCapsule } from './sealCapsule'
+import { sendRetryable } from './sendFeedback'
 import type { publishCapsule } from '../sync/publishCapsule'
 
 // Sealing, publishing and expression building load on first Send, not at startup.
@@ -47,6 +50,22 @@ export function nextCreateVisitEpoch(): bigint {
   visitEpochCounter += 1n
   return visitEpochCounter
 }
+
+/** Fetches the send code ahead, while the connection is still good. */
+export function preloadSend(): Promise<unknown> {
+  return Promise.all([import('./sealCapsule'), import('../sync/publishCapsule'), import('../collage/frozenExpression')])
+}
+
+/** What one visit has already sealed and sent; a retry continues it instead of starting over. */
+export interface SendHold {
+  sealed: { capsule: SealedCapsule; idempotencyKey: string } | null
+  /** A publication with these bytes was started: the server may know them. */
+  published: boolean
+  /** The finalize request was made: the postcard may already be on its way. */
+  finalizeTried: boolean
+}
+
+export const newSendHold = (): SendHold => ({ sealed: null, published: false, finalizeTried: false })
 
 /** The synchronously captured, coherent one-visit Send input. */
 export interface SendVisit {
@@ -212,13 +231,14 @@ export async function deriveCandidateId(freeze: CreatorFreeze, epoch: bigint): P
 }
 
 /**
- * One admitted send attempt. Callers must invoke `send` at most once per
- * Create visit through the owning controller below.
+ * One admitted send attempt. `hold` belongs to the visit: passing it again
+ * continues the same postcard. Callers go through the owning controller below.
  */
 export async function runSendAttempt(
   visit: SendVisit,
   ports: SendPortsFull,
   signal: AbortSignal,
+  hold: SendHold = newSendHold(),
 ): Promise<SendOutcome> {
   const seal = ports.seal ?? sealCapsuleLazy
   const publish = ports.publish ?? publishCapsuleLazy
@@ -228,49 +248,52 @@ export async function runSendAttempt(
   const pre = sendPreflight(visit, ports)
   if (!pre.ok) return { kind: 'refused', stage: 'preflight', code: pre.reason }
 
-  const createdAtEpochSeconds = BigInt(Math.floor(Date.now() / 1000))
-  const idempotencyKey = crypto.randomUUID()
+  if (hold.sealed === null) {
+    const createdAtEpochSeconds = BigInt(Math.floor(Date.now() / 1000))
 
-  // ---- candidateId from the exact frozen selection + epoch ----
-  let candidateId: string
-  try {
-    candidateId = await deriveCandidateId(visit.freeze, visit.epoch)
-  } catch {
-    return { kind: 'refused', stage: 'preflight', code: 'expression' }
-  }
-  if (!visitCurrent(visit, ports)) return { kind: 'stale' }
-  if (signal.aborted) return { kind: 'stale' }
-
-  // ---- real seal (local) ----
-  let sealed
-  try {
-    sealed = await seal({
-      session: ports.session,
-      keys: ports.keys,
-      freeze: visit.freeze,
-      recipient: visit.recipient,
-      photos: visit.photos,
-      capsuleId: visit.capsuleId,
-      candidateId,
-      createdAtEpochSeconds,
-      epoch: visit.epoch,
-      frontFingerprint: visit.fingerprint.wire,
-      placeLabel: null,
-      letter: visit.letterText && visit.letterText.trim() !== '' ? visit.letterText : null,
-      backStamp: visit.backStamp ?? null,
-      voice: visit.voice ?? null,
-      video: visit.video ?? null,
-    })
-  } catch (error) {
-    if (error instanceof SealCapsuleError) {
-      return { kind: 'refused', stage: 'seal', code: error.code }
+    // ---- candidateId from the exact frozen selection + epoch ----
+    let candidateId: string
+    try {
+      candidateId = await deriveCandidateId(visit.freeze, visit.epoch)
+    } catch {
+      return { kind: 'refused', stage: 'preflight', code: 'expression' }
     }
-    return { kind: 'refused', stage: 'seal', code: 'unknown' }
-  }
-  if (!visitCurrent(visit, ports)) return { kind: 'stale' }
-  if (signal.aborted) return { kind: 'stale' }
+    if (!visitCurrent(visit, ports)) return { kind: 'stale' }
+    if (signal.aborted) return { kind: 'stale' }
 
-  // ---- exactly one real publication ----
+    // ---- real seal (local) ----
+    let capsule: SealedCapsule
+    try {
+      capsule = await seal({
+        session: ports.session,
+        keys: ports.keys,
+        freeze: visit.freeze,
+        recipient: visit.recipient,
+        photos: visit.photos,
+        capsuleId: visit.capsuleId,
+        candidateId,
+        createdAtEpochSeconds,
+        epoch: visit.epoch,
+        frontFingerprint: visit.fingerprint.wire,
+        placeLabel: null,
+        letter: visit.letterText && visit.letterText.trim() !== '' ? visit.letterText : null,
+        backStamp: visit.backStamp ?? null,
+        voice: visit.voice ?? null,
+        video: visit.video ?? null,
+      })
+    } catch (error) {
+      if (error instanceof SealCapsuleError) {
+        return { kind: 'refused', stage: 'seal', code: error.code }
+      }
+      return { kind: 'refused', stage: 'seal', code: 'unknown' }
+    }
+    if (!visitCurrent(visit, ports)) return { kind: 'stale' }
+    if (signal.aborted) return { kind: 'stale' }
+    hold.sealed = { capsule, idempotencyKey: crypto.randomUUID() }
+  }
+  const { capsule: sealed, idempotencyKey } = hold.sealed
+
+  // ---- one real publication ----
   // Bounded per-attempt transport guard around the UNCHANGED accepted
   // publisher: an in-visit edit/invalidation must prevent any NEW request
   // (further uploads / finalize) even if a request already reached the wire
@@ -279,6 +302,7 @@ export async function runSendAttempt(
   const guardedTransport = {
     request: async (input: Parameters<ApiTransport['request']>[0]) => {
       if (signal.aborted || !visitCurrent(visit, ports)) throw new AuthError('CANCELLED')
+      if (input.path.endsWith('/finalize')) hold.finalizeTried = true
       return ports.transport.request(input)
     },
     requestBytes: async (input: Parameters<ByteTransport['requestBytes']>[0]) => {
@@ -290,6 +314,8 @@ export async function runSendAttempt(
       return ports.transport.uploadBytes(input)
     },
   }
+  const resume = hold.published
+  hold.published = true
   try {
     const published = await publish({
       capsule: sealed,
@@ -297,6 +323,7 @@ export async function runSendAttempt(
       idempotencyKey,
       transport: guardedTransport,
       signal,
+      ...(resume ? { resume } : {}),
     })
     if (!visitCurrent(visit, ports)) return { kind: 'stale' }
     return { kind: 'sent', readyAt: published.readyAt, locator: published.locator }
@@ -313,23 +340,27 @@ export async function runSendAttempt(
       // existed: a received problem response at the draft stage.
       if (error.stage === 'draft' && error.status !== undefined &&
           error.category !== 'transport' && error.category !== 'cancelled') {
-        return { kind: 'refused', stage: 'draft', code: error.code ?? error.category }
+        const refused: SendOutcome = { kind: 'refused', stage: 'draft', code: error.code ?? error.category }
+        // Busy again after a lost finalize: that finalize may still have worked.
+        return hold.finalizeTried && sendRetryable(refused) ? { kind: 'unknown', stage: 'finalize', code: refused.code } : refused
       }
       // Upload/finalize trouble, lost finalize, mid-flight cancel, or a
       // transport failure: the result cannot prove absence of server effects.
-      return { kind: 'unknown', stage: error.stage, code: error.code ?? error.category }
+      return { kind: 'unknown', stage: hold.finalizeTried ? 'finalize' : error.stage, code: error.code ?? error.category }
     }
     return { kind: 'unknown', stage: 'publish', code: 'unknown' }
   }
 }
 
-/** Per-visit attempt gate: one admitted send per Create visit. */
+/** Per-visit gate: one postcard per Create visit, sent again only through `retry`. */
 export type SendPhase = 'idle' | 'working' | 'terminal'
 
 export class SendAttemptController {
   #phase: SendPhase = 'idle'
   #abort: AbortController | null = null
   #visit: SendVisit | null = null
+  #outcome: SendOutcome | null = null
+  readonly #hold = newSendHold()
 
   constructor(
     private readonly portsProvider: () => SendPortsFull,
@@ -352,6 +383,16 @@ export class SendAttemptController {
     return true
   }
 
+  /** Continues the same postcard after a failure that may pass. Refused while
+   * working (double tap), after success and after a definite refusal. */
+  retry(): boolean {
+    if (this.#phase !== 'terminal' || !sendRetryable(this.#outcome)) return false
+    this.#phase = 'working'
+    this.onPhase('working')
+    this.#abort = new AbortController()
+    return true
+  }
+
   abort(): void {
     this.#abort?.abort()
   }
@@ -364,7 +405,8 @@ export class SendAttemptController {
   async run(): Promise<SendOutcome> {
     const signal = this.#abort?.signal ?? new AbortController().signal
     const visit: SendVisit = { ...(this.#visit ?? { mounted: false } as SendVisit), mounted: this.isMounted() }
-    const outcome = await runSendAttempt(visit, this.portsProvider(), signal)
+    const outcome = await runSendAttempt(visit, this.portsProvider(), signal, this.#hold)
+    this.#outcome = outcome
     this.#phase = 'terminal'
     this.onPhase('terminal')
     return outcome

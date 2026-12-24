@@ -29,11 +29,10 @@ import { sendAccessProblem } from '../access/problems'
  * fails closed with no further request. A local abort never claims to roll back a
  * request the server already accepted.
  *
- * Known limitation: after a successful finalize whose response was lost,
- * restarting this one-attempt adapter from the draft raises
- * `CAPSULE_STATE_INVALID` because the server refuses a READY draft replay. That is
- * NEVER success and is not auto-retried; durable phase-aware retry is later outbox
- * work.
+ * After a finalize whose response was lost the server refuses the draft replay
+ * with `CAPSULE_STATE_INVALID`. That is NEVER success. Only a caller that sends
+ * the same sealed bytes again (`resume`) goes on to finalize, which the server
+ * answers READY for exactly those bytes and refuses for any others.
  */
 
 import { PublishCapsuleError, type PublishStage } from './publishErrors'
@@ -46,6 +45,8 @@ export interface PublishCapsuleInput {
   idempotencyKey: string
   transport: ApiTransport & UploadTransport
   signal?: AbortSignal
+  /** This exact capsule and key were already sent once and the result was lost. */
+  resume?: boolean
 }
 
 export interface PublishedCapsule {
@@ -296,8 +297,9 @@ export async function publishCapsule(input: PublishCapsuleInput): Promise<Publis
   } catch (error) {
     throw transportError('draft', error)
   }
-  if (draft.status !== 200 && draft.status !== 201) throw refuse('draft', categoryFor(problemCode(draft.body)), draft.status, problemCode(draft.body) ?? undefined)
-  const stored = readDraftReceipt(draft.body, owned)
+  const finalizedBefore = input.resume === true && draft.status === 409 && problemCode(draft.body) === 'CAPSULE_STATE_INVALID'
+  if (!finalizedBefore && draft.status !== 200 && draft.status !== 201) throw refuse('draft', categoryFor(problemCode(draft.body)), draft.status, problemCode(draft.body) ?? undefined)
+  const stored = finalizedBefore ? new Set(owned.blobs.map((blob) => blob.blobId)) : readDraftReceipt(draft.body, owned)
 
   // ---- step 2: PUT only DECLARED blobs (server STORED are skipped) ----
   for (const blob of owned.blobs) {

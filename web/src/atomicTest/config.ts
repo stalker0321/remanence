@@ -51,7 +51,7 @@ export function parseAtomicTestConfig(value: unknown, actualOrigin: string, secu
 export async function loadAtomicTestConfig(url: URL, actualOrigin: string, secureContext: boolean): Promise<AtomicTestConfig> {
   if (url.origin !== actualOrigin || url.search || url.hash) return fail('TEST configuration must be served from this entry origin.')
   let response: Response
-  try { response = await fetch(url, { cache: 'no-store', credentials: 'omit', redirect: 'error' }) }
+  try { response = await fetch(url, { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(10_000) }) }
   catch { return fail('Cannot load atomic-test-config.json. No registration started.') }
   if (response.status !== 200 || !/^application\/json(?:;|$)/i.test(response.headers.get('content-type') ?? '')) {
     await response.body?.cancel()

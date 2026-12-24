@@ -2,6 +2,7 @@
  * Same-origin frozen-matcher assets (the ONNX card localizer and the visual
  * vocabulary), loaded once per page next to the pinned OpenCV.js runtime.
  */
+import { fetchAsset } from '../../auth/reach'
 import { loadOpenCvModule } from '../opencvRuntime'
 import { createLocalizer, createVocabulary, type Cv, type Localizer, type Vocabulary } from './frozenMatcher'
 
@@ -17,9 +18,7 @@ export interface FrozenMatcherAssets {
 let assets: Promise<FrozenMatcherAssets> | null = null
 
 async function fetchBytes(name: string, signal?: AbortSignal): Promise<Uint8Array> {
-  const response = await fetch(`${BASE}${name}`, { credentials: 'omit', redirect: 'error', signal })
-  if (response.status !== 200) throw new Error('frozen matcher asset unavailable')
-  return new Uint8Array(await response.arrayBuffer())
+  return fetchAsset(`${BASE}${name}`, { credentials: 'omit', redirect: 'error' }, signal)
 }
 
 export function loadFrozenMatcher(signal?: AbortSignal): Promise<FrozenMatcherAssets> {

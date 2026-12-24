@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import vector from '../../protocol/fixtures/card-seal-v1.json'
 import { b64 } from '../../server/src/remanence/recovery/web/crypto.mjs'
-import { claimCardGift, verifyDomainSignature, type GiftDto } from '../src/gift/claim'
+import { AuthError } from '../src/auth/errors'
+import { claimCardGift, type ClaimHold, verifyDomainSignature, type GiftDto } from '../src/gift/claim'
 import { parseSeal } from '../src/gift/cardSeal'
 import {
   CLAIM_BINDING_DOMAIN, CLAIM_CHALLENGE_DOMAIN, CLAIMED_ENVELOPE_DOMAIN, PENDING_PUBLISH_DOMAIN,
@@ -291,6 +292,56 @@ describe('claimCardGift', () => {
     expect(resLegacy).toBe('refused')
     expect(maliciousCalls.some((c) => c.path.endsWith('/claim'))).toBe(false)
     expect(h.length).toBe(32)
+
+    // 3. An honest server whose claim replies are lost on the way: the same claim is sent again, never a new one.
+    const honestBinding = concat([
+      protoVarint(1, 1), protoVarint(2, 2),
+      protoBytes(3, uuidToBytes(seal.aad.capsuleId)),
+      protoBytes(4, uuidToBytes(seal.aad.deliveryTargetId)),
+      protoBytes(5, h2), protoBytes(6, realAc),
+      protoBytes(7, uuidToBytes(account)),
+      protoBytes(8, uuidToBytes(recipientId.bundleId)),
+      protoBytes(9, await statementHash(recipientEncBytes)),
+      protoBytes(10, uuidToBytes('55555555-5555-5555-5555-555555555555')),
+      protoVarint(11, Math.floor(Date.now() / 1000)), protoVarint(12, 1),
+      protoBytes(13, uuidToBytes(serviceKeyId)),
+    ])
+    const bindingSignature = await sign69(service.pair, CLAIM_BINDING_DOMAIN, honestBinding)
+    let lost = 3
+    let accepted: string | null = null
+    const claims: string[] = []
+    let options = 0
+    const flaky: ApiTransport = {
+      request: async (req) => {
+        if (req.path.endsWith('/claim/options')) {
+          // Once claimed, the server hands out no new challenge.
+          if (accepted !== null) return { status: 404, body: { code: 'GIFT_UNAVAILABLE' } }
+          options += 1
+          return { status: 200, body: { claim_challenge_b64: toBase64(challengeRaw), hpke_challenge_b64: toBase64(hpkeChallenge), claim_binding_b64: toBase64(honestBinding) } }
+        }
+        if (req.path.endsWith('/claim')) {
+          const sent = JSON.stringify(req.body)
+          claims.push(sent)
+          accepted ??= sent
+          if (lost-- > 0) throw new AuthError('TRANSPORT_FAILED')
+          if (sent !== accepted) return { status: 409, body: { code: 'IDEMPOTENCY_CONFLICT' } }
+          return { status: 200, body: { claim_binding_b64: toBase64(honestBinding), claim_signature_69_b64: toBase64(bindingSignature) } }
+        }
+        return maliciousTransport.request(req)
+      },
+    }
+    const held: ClaimHold = { claim: null }
+    const claimIt = () => claimCardGift({
+      session, keys: keysWithPub, transport: flaky, pin: { keyId: serviceKeyId, publicKeysetB64: toBase64(service.keyset) },
+      secret: vector.secret, gifts: [gift2], held,
+    })
+    await expect(claimIt()).rejects.toMatchObject({ code: 'TRANSPORT_FAILED' })
+    expect(held.claim).not.toBeNull()
+    expect(await claimIt()).toBe('claimed')
+    expect(held.claim).toBeNull()
+    expect(options).toBe(1)
+    expect(claims).toHaveLength(4)
+    expect(new Set(claims).size).toBe(1)
     recipientId.wipe()
     attackerId.wipe()
     recipientSeeds.encryption.fill(0)

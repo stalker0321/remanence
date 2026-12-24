@@ -162,7 +162,7 @@ class RecipientBlobDownloadRepository internal constructor(
         var retainDestination = false
         return try {
             val result = try {
-                client.executeResponseWithCallLifetime(httpRequest) { response ->
+                client.executeResponseWithCallLifetime(httpRequest, request.expectedCiphertextSize) { response ->
                     if (requestLease != null &&
                         requestLeaseProvider != null &&
                         !requestLeaseProvider.isLive(requestLease)

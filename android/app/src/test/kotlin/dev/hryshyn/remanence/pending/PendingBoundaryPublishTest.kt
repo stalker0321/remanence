@@ -303,4 +303,43 @@ class PendingBoundaryPublishTest {
         )
         assertTrue(drafts.isEmpty())
     }
+
+    @Test
+    fun aLostFinalizeReplyIsAskedAgainWithTheSameSealedGift() = runTest {
+        val gate = SwitchingGate()
+        val account: suspend () -> ProofAccount? = { ProofAccount(gate.owner, senderBundle) }
+        val sent = mutableListOf<List<String>>()
+        var drafts = 0
+        val draft = PendingPublishFlow.DraftPort { _, _, _, _, _, _, _, _, _, _ ->
+            drafts += 1
+            PendingDraftResult.Draft("0198f0a0-0000-7000-8000-00000000d401", "0f".repeat(32), 1798765432L)
+        }
+        val blob = PendingPublishFlow.BlobPort { _, blobId, _, _, _, _ -> PendingBlobResult.Uploaded(blobId, 11L) }
+        val finalize = PendingPublishFlow.FinalizePort { deliveryId, statement, signature, escrow, key, _, _, _ ->
+            sent += listOf(deliveryId, statement, signature, escrow, key)
+            if (sent.size == 1) {
+                PendingFinalizeResult.Failure(
+                    dev.hryshyn.remanence.core.data.network.PendingPublishFailure.NETWORK, retryable = true,
+                )
+            } else PendingFinalizeResult.Finalized(deliveryId, "AB3DE", 1814317432L, "a•••@•••")
+        }
+        var attempt: PendingBoundaryPublish.Attempt? = null
+        val first = PendingBoundaryPublish.run(
+            frozenPending(), authored(), identity(), testPin(), gate, account, draft, blob, finalize,
+            onSealed = { attempt = it },
+        )
+        assertEquals(PendingBoundaryPublish.Result.Failed(PendingBoundaryPublish.Reason.FINALIZE_UNKNOWN), first)
+        val again = PendingBoundaryPublish.resume(requireNotNull(attempt), gate, account, draft, blob, finalize)
+        assertTrue(again is PendingBoundaryPublish.Result.Published)
+        assertEquals(1, drafts)
+        assertEquals(2, sent.size)
+        assertEquals(sent[0], sent[1])
+        // Another sign-in may not continue it.
+        gate.epoch = 2L
+        assertEquals(
+            PendingBoundaryPublish.Result.Failed(PendingBoundaryPublish.Reason.SESSION_CHANGED),
+            PendingBoundaryPublish.resume(requireNotNull(attempt), gate, account, draft, blob, finalize),
+        )
+        assertEquals(2, sent.size)
+    }
 }

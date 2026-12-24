@@ -85,7 +85,7 @@ export function isCodeComplete(groups: readonly string[]): boolean {
   return joinedCode(groups).length === CODE_LENGTH
 }
 
-export type ClaimStep = 'code' | 'phone' | 'sms' | 'opening' | 'wrong-code' | 'done' | 'failed' | 'none'
+export type ClaimStep = 'code' | 'phone' | 'sms' | 'opening' | 'wrong-code' | 'done' | 'failed' | 'unreached' | 'none'
 
 /** What the paper and the progress line show. Signing in counts as the number step. */
 export type ClaimStage = 'code' | 'phone' | 'sms' | 'open'

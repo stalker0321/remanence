@@ -27,4 +27,18 @@ class HttpClientFactoryTest {
         assertNull(client.cache)
         assertEquals(Dns.SYSTEM, client.dns)
     }
+
+    @Test
+    fun aBlobGetsTimeForItsSizeWhileJsonKeepsTheClientLimit() {
+        assertEquals(45_000L, transferTimeoutMillis(0))
+        assertEquals(45_000L, transferTimeoutMillis(-1))
+        // 6 MB at 256 kbit/s.
+        assertEquals(241_608L, transferTimeoutMillis(6L * 1024 * 1024))
+        val client = HttpClientFactory.create()
+        val request = okhttp3.Request.Builder().url("https://api.example.test/").build()
+        val json = client.newCall(request)
+        val blob = client.newCall(request).allowTransfer(6L * 1024 * 1024)
+        assertEquals(45_000L, json.timeout().timeoutNanos() / 1_000_000)
+        assertEquals(241_608L, blob.timeout().timeoutNanos() / 1_000_000)
+    }
 }

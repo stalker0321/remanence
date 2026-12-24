@@ -1,5 +1,7 @@
-import type { ApiTransport } from '../auth/http'
+import { AuthError } from '../auth/errors'
+import type { ApiResult, ApiTransport } from '../auth/http'
 import type { MemoryKeys } from '../auth/memoryKeys'
+import { lostRequest, unreachedStatus } from '../auth/reach'
 import { sealRecipientEnvelope } from '../crypto/hpkeSeal'
 import { arrayBuffer } from '../protocol/bytes'
 import { parseEd25519PublicKeyset, tinkPrefixKeyId } from '../crypto/tink'
@@ -50,6 +52,7 @@ export async function verifyDomainSignature(publicKeyset: Uint8Array, domain: st
 
 export async function directoryBundle(transport: ApiTransport, token: string, bundleId: string, signal?: AbortSignal): Promise<{ userId: string; signing: Uint8Array; encryption: Uint8Array } | null> {
   const response = await transport.request({ path: `/v1/directory/key-bundles/${bundleId}`, method: 'GET', token, signal })
+  if (unreachedStatus(response.status)) throw new AuthError('TRANSPORT_FAILED')
   const root = response.status === 200 ? response.body as Record<string, unknown> | null : null
   if (!root || root.key_bundle_id !== bundleId || typeof root.user_id !== 'string'
     || root.status === 'REVOKED'
@@ -83,9 +86,21 @@ async function proveLocalHpkeOwnership(
 }
 
 /**
+ * A claim that was sent and never answered. The server may have accepted it, and
+ * then only the very same request gets the answer again; a new one is refused.
+ */
+export interface ClaimHold { claim: { accountId: string; deliveryId: string; body: Record<string, string>; bindingRaw: Uint8Array } | null }
+
+/** Pauses before the same claim is sent again by itself. */
+export const CLAIM_RESEND_DELAYS_MS: readonly number[] = [1_000, 3_000]
+
+/**
  * Tries the code on every gift of the proven number. The server never learns
  * which postcard this is. On a match the device seals the ordinary envelope to
  * its own key, proves the code, and the server signs the claim.
+ *
+ * Throws `TRANSPORT_FAILED` when the server could not be reached: nothing is
+ * lost, and the same call with the same `held` may be made again.
  */
 export async function claimCardGift(deps: {
   session: SessionStore
@@ -95,8 +110,10 @@ export async function claimCardGift(deps: {
   secret: string
   gifts: readonly GiftDto[]
   signal?: AbortSignal
+  /** Kept by the caller between tries of one visit. */
+  held?: ClaimHold
 }): Promise<ClaimOutcome> {
-  const { session, keys, transport, pin, secret, gifts, signal } = deps
+  const { session, keys, transport, pin, secret, gifts, signal, held = { claim: null } } = deps
   const view = session.getSnapshot()
   if (view.phase !== 'keys-unlocked' || view.accountId === null || view.bundleId === null) return 'stale'
   const generation = view.generation
@@ -147,7 +164,15 @@ export async function claimCardGift(deps: {
     if (!same(await keyCommitment(gift.capsule_id, gift.delivery_target_id, opened.keyset), statement.keyCommitment)) return 'refused'
     if (!same(await addressCommitment(opened.opening), statement.addressCommitment)) return 'refused'
 
+    const waiting = held.claim
+    if (waiting?.deliveryId === gift.delivery_id && waiting.accountId === caps!.accountId) {
+      const outcome = await sendClaim()
+      // Refused: the lost request never arrived, and its challenge is spent. Ask for a new one.
+      if (outcome === 'claimed') return outcome
+    }
+
     const options = await transport.request({ path: `/v2/pending-deliveries/${gift.delivery_id}/claim/options`, method: 'POST', token: token(), signal })
+    if (unreachedStatus(options.status)) throw new AuthError('TRANSPORT_FAILED')
     const body = options.status === 200 ? options.body as Record<string, unknown> | null : null
     if (!body || typeof body.claim_challenge_b64 !== 'string' || typeof body.hpke_challenge_b64 !== 'string' || typeof body.claim_binding_b64 !== 'string') return 'refused'
     const challengeRaw = fromBase64(body.claim_challenge_b64)
@@ -209,11 +234,10 @@ export async function claimCardGift(deps: {
       })
       if (!caps!.signClaimIntent) return 'refused'
       const signature = await caps!.signClaimIntent(intent)
-      const claimed = await transport.request({
-        path: `/v2/pending-deliveries/${gift.delivery_id}/claim`,
-        method: 'POST',
-        token: token(),
-        signal,
+      held.claim = {
+        accountId: caps!.accountId,
+        deliveryId: gift.delivery_id,
+        bindingRaw,
         body: {
           claim_intent_b64: toBase64(intent),
           claim_intent_signature_69_b64: toBase64(signature),
@@ -221,16 +245,38 @@ export async function claimCardGift(deps: {
           envelope_b64: toBase64(envelope),
           card_proof_b64: toBase64(opened.proof),
         },
-      })
-      const result = claimed.status === 200 ? claimed.body as Record<string, unknown> | null : null
-      if (!result || typeof result.claim_binding_b64 !== 'string' || typeof result.claim_signature_69_b64 !== 'string') return 'refused'
-      const signedBinding = fromBase64(result.claim_binding_b64)
-      if (!same(signedBinding, bindingRaw)) return 'refused'
-      const verified = await verifyDomainSignature(fromBase64(pin.publicKeysetB64), CLAIM_BINDING_DOMAIN, signedBinding, fromBase64(result.claim_signature_69_b64))
-      return verified ? 'claimed' : 'refused'
+      }
+      return await sendClaim()
     } finally {
       nonce.fill(0)
       intent?.fill(0)
+    }
+
+    /** Sends the held claim, the same bytes every time, until the server answers it. */
+    async function sendClaim(): Promise<ClaimOutcome> {
+      const claim = held.claim!
+      let claimed: ApiResult | null = null
+      for (let attempt = 0; claimed === null; attempt++) {
+        try {
+          const answer = await transport.request({
+            path: `/v2/pending-deliveries/${claim.deliveryId}/claim`, method: 'POST', token: token(), signal, body: claim.body,
+          })
+          if (!unreachedStatus(answer.status)) claimed = answer
+        } catch (error) {
+          if (!lostRequest(error)) throw error
+        }
+        if (claimed !== null) break
+        const pause = CLAIM_RESEND_DELAYS_MS[attempt]
+        if (pause === undefined || signal?.aborted) throw new AuthError('TRANSPORT_FAILED')
+        await new Promise((resolve) => setTimeout(resolve, pause))
+      }
+      held.claim = null
+      const result = claimed.status === 200 ? claimed.body as Record<string, unknown> | null : null
+      if (!result || typeof result.claim_binding_b64 !== 'string' || typeof result.claim_signature_69_b64 !== 'string') return 'refused'
+      const signedBinding = fromBase64(result.claim_binding_b64)
+      if (!same(signedBinding, claim.bindingRaw)) return 'refused'
+      const verified = await verifyDomainSignature(fromBase64(pin.publicKeysetB64), CLAIM_BINDING_DOMAIN, signedBinding, fromBase64(result.claim_signature_69_b64))
+      return verified ? 'claimed' : 'refused'
     }
   }
 }

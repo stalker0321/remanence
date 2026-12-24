@@ -25,6 +25,9 @@ import dev.hryshyn.remanence.ui.collage.SongBand
 import dev.hryshyn.remanence.ui.collage.rememberCollageTextMeasurer
 import dev.hryshyn.remanence.ui.capsule.music.rememberTrackServiceAction
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -126,6 +129,17 @@ class CollagePresentationState(
             check(!started) { "collage presentation already loaded" }
             started = true
         }
+        coroutineScope {
+            val cover = async { loadArtwork() }
+            try {
+                loadSealed(cover)
+            } finally {
+                cover.cancel()
+            }
+        }
+    }
+
+    private suspend fun loadSealed(cover: Deferred<ImageBitmap?>) {
         val decoded = LinkedHashMap<String, ImageBitmap>(expression.input.photos.size)
         try {
             for (photo in expression.input.photos) {
@@ -155,7 +169,7 @@ class CollagePresentationState(
                     decoded[photo.contentId] = bitmap
                 }
             }
-            val artworkBitmap = loadArtwork()
+            val artworkBitmap = cover.await()
             // On the GPU before the card turns, so the first frame of its back does not stall mid-flip.
             decoded.values.forEach { it.prepareToDraw() }
             artworkBitmap?.prepareToDraw()
@@ -193,8 +207,8 @@ class CollagePresentationState(
     }
 
     /**
-     * Fetches and decodes the sealed thumbnail cover after the photos are
-     * decoded (contract T8: after admission, off the open path). A cache hit by
+     * Fetches and decodes the sealed thumbnail cover while the photos decode,
+     * so a slow provider costs the opening as little as possible. A cache hit by
      * the sealed digest skips the fetch. Any fetch/verify/decode failure
      * returns null so the host renders the text/no-art layout; the verified
      * bytes are zeroized on every path. Cancellation propagates and cancels the
@@ -204,7 +218,13 @@ class CollagePresentationState(
         val descriptor = expression.musicRegion?.artwork ?: return null
         val fetcher = artworkFetcher ?: return null
         val bytes = artworkCache?.get(descriptor.sha256) ?: run {
-            val result = withTimeoutOrNull(artworkTimeoutMs) { fetcher.fetch(descriptor) }
+            val result = try {
+                withTimeoutOrNull(artworkTimeoutMs) { fetcher.fetch(descriptor) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
             when (result) {
                 is ArtworkFetchResult.Verified -> result.bytes
                 else -> return null
@@ -214,6 +234,10 @@ class CollagePresentationState(
             val bitmap = decoder.decode(bytes)
             if (bitmap != null) artworkCache?.put(descriptor.sha256, bytes)
             bitmap
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
         } finally {
             bytes.fill(0)
         }
@@ -247,7 +271,7 @@ class CollagePresentationState(
         const val DECODE_FAILURE_REASON = "the collage photos could not be decoded"
 
         /** Bounded cover-fetch budget; a slower provider degrades to no art. */
-        const val DEFAULT_ARTWORK_TIMEOUT_MS = 5_000L
+        const val DEFAULT_ARTWORK_TIMEOUT_MS = 3_000L
     }
 }
 

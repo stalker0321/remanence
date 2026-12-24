@@ -16,4 +16,6 @@
     <string name="send_publication_unknown">couldn’t confirm it was sent. check history before sending again</string>
     <string name="send_publication_saved">your postcard is saved. trying again won’t create a second one</string>
     <string name="send_publication_pending_recovery">you can’t retry from here. check history first. if the postcard isn’t there yet, it may still be on its way</string>
+    <string name="send_publication_unknown_retry">couldn’t confirm it was sent</string>
+    <string name="send_publication_retry_here">try again from here, it won’t create a second one</string>
 </resources>

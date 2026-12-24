@@ -258,6 +258,22 @@ class IncomingPresentationPreparationTest {
     }
 
     @Test
+    fun anUnansweredClaimIsToldFromADenialAndCanBeAskedAgain() = runBlocking {
+        suspend fun prepared(claim: suspend () -> Long?) =
+            requireType<IncomingPresentationPreparationResult.Prepared>(
+                preparation(firstOpenClaim = { _, _, _ -> claim() }).prepare(OWNER, CAPSULE),
+            ).presentation
+
+        val lost = prepared { throw java.io.IOException("timeout") }
+        assertEquals(IncomingOpenAdmission.UNCONFIRMED, lost.requestOpenAdmission())
+        assertTrue(runCatching { lost.loadPhoto(0) }.isFailure)
+        assertEquals(IncomingOpenAdmission.DENIED, prepared { null }.requestOpenAdmission())
+        val again = prepared { 1_700_000_000_002L }
+        assertEquals(IncomingOpenAdmission.ADMITTED, again.requestOpenAdmission())
+        again.close()
+    }
+
+    @Test
     fun serverConfirmedClaimPersistsAndAllowsKnownReplayOffline() = runBlocking {
         val claimCalls = AtomicInteger(0)
         val prepared = requireType<IncomingPresentationPreparationResult.Prepared>(

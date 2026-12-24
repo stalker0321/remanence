@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import * as ort from 'onnxruntime-web/wasm'
+import { fetchAsset } from '../../auth/reach'
 import { analyzePhoto, type AnalysisNets, type Cv } from './analyzePhoto'
 
 /**
@@ -29,9 +30,7 @@ function load(base: string): Promise<{ cv: Cv; nets: AnalysisNets }> {
     self.Module = { locateFile: (path: string) => `${base}opencv/${path}` }
     // Module workers have no importScripts: run the UMD loader as a classic
     // script against the worker global (indirect eval keeps it global).
-    const loader = await fetch(`${base}opencv/opencv.js`)
-    if (!loader.ok) throw new Error('opencv loader unavailable')
-    ;(0, eval)(await loader.text())
+    ;(0, eval)(new TextDecoder().decode(await fetchAsset(`${base}opencv/opencv.js`)))
     const cv: Cv = await Promise.resolve(self.cv)
     if (typeof cv.Mat !== 'function') {
       await new Promise<void>((resolve) => {
@@ -44,9 +43,7 @@ function load(base: string): Promise<{ cv: Cv; nets: AnalysisNets }> {
     // The wasm is served at /ort/ (tools/ort-wasm.mjs); the glue is bundled.
     ort.env.wasm.wasmPaths = { wasm: `${base}ort/ort-wasm-simd-threaded.wasm` }
     const session = async (name: string) => {
-      const response = await fetch(`${base}collage/${name}.onnx`)
-      if (!response.ok) throw new Error(`model ${name} unavailable`)
-      return ort.InferenceSession.create(new Uint8Array(await response.arrayBuffer()), { executionProviders: ['wasm'] })
+      return ort.InferenceSession.create(await fetchAsset(`${base}collage/${name}.onnx`), { executionProviders: ['wasm'] })
     }
     const nets: AnalysisNets = {
       yunet: await session('yunet'),

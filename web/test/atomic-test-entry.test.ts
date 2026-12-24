@@ -38,7 +38,7 @@ describe('dedicated TEST configuration, no ambient/public opt-in', () => {
     vi.stubGlobal('fetch', fetcher)
     expect(await loadAtomicTestConfig(new URL('/test/atomic-test-config.json', config.appOrigin), config.appOrigin, true)).toEqual(config)
     expect(fetcher.mock.calls[0]).toHaveLength(2)
-    expect((fetcher.mock.calls as unknown[][])[0]?.[1]).toEqual({ cache: 'no-store', credentials: 'omit', redirect: 'error' })
+    expect((fetcher.mock.calls as unknown[][])[0]?.[1]).toEqual({ cache: 'no-store', credentials: 'omit', redirect: 'error', signal: expect.any(AbortSignal) })
     await expect(loadAtomicTestConfig(new URL('https://other.invalid/config.json'), config.appOrigin, true)).rejects.toThrow(/entry origin/)
     expect(fetcher).toHaveBeenCalledTimes(1)
   })

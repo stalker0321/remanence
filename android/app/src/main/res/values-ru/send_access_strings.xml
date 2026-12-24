@@ -16,4 +16,6 @@
     <string name="send_publication_unknown">не получилось проверить, ушла ли открытка. загляните в историю, прежде чем отправлять снова</string>
     <string name="send_publication_saved">открытка сохранена. если попробовать ещё раз, вторая не появится</string>
     <string name="send_publication_pending_recovery">отсюда повторить нельзя. сначала загляните в историю. если открытки там пока нет, она ещё может появиться</string>
+    <string name="send_publication_unknown_retry">не получилось проверить, ушла ли открытка</string>
+    <string name="send_publication_retry_here">попробуйте ещё раз отсюда, вторая открытка не появится</string>
 </resources>

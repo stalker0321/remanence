@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from 'vitest'
 import hpkeVector from '../../protocol/fixtures/recipient-envelope-v1.json'
 import signatureVector from '../../protocol/fixtures/publish-signature-v1.json'
 import { b64 } from '../../server/src/remanence/recovery/web/crypto.mjs'
+import { AuthError } from '../src/auth/errors'
 import { MemoryKeys } from '../src/auth/memoryKeys'
 import { layoutCreatorNote } from '../src/collage/creatorNote'
 import { creatorScene, plannerFromTextMeasurer, previewCandidates } from '../src/collage/creatorPreview'
@@ -295,6 +296,24 @@ async function expectIndexRefusal(code: 'unavailable' | 'invalid' | 'stale', run
 }
 
 describe('buildRecognitionIndex', () => {
+  it('asks once more for a lost download, then reports it instead of calling the card unreadable', async () => {
+    const { sealed } = await sealWithWire(serializeSiftFingerprint(validFingerprint()))
+    for (const lost of [1, 2]) {
+      const fixture = recipientFixture(sealed)
+      const real = fixture.transport.requestBytes
+      let calls = 0
+      fixture.transport.requestBytes = async (input) => { if (++calls <= lost) throw new AuthError('TRANSPORT_FAILED'); return real(input) }
+      const build = buildRecognitionIndex({ session: fixture.session, keys: fixture.keys, transport: fixture.transport, catalog: fixture.catalog })
+      if (lost === 1) {
+        const index = await build
+        expect(index.skipped).toBe(0)
+        expect(index.entries()).toHaveLength(1)
+        index.dispose()
+      } else await expect(build).rejects.toMatchObject({ name: 'SyncError', code: 'UNREACHED' })
+      expect(calls).toBe(2)
+    }
+  })
+
   /** An unreadable card is left out of the index; nothing from it can match. */
   async function expectLeftOut(build: () => Promise<RecognitionIndex>): Promise<void> {
     const index = await build()

@@ -1,6 +1,7 @@
 import { unb64 } from '../../../server/src/remanence/recovery/web/crypto.mjs'
-import type { ByteTransport } from '../auth/http'
+import type { ByteResult, ByteTransport } from '../auth/http'
 import type { ApiTransport } from '../auth/http'
+import { lostRequest, unreachedStatus } from '../auth/reach'
 import { verifyPublishStatement } from '../crypto/publish'
 import { arrayBuffer, bytesToHex } from '../protocol/bytes'
 import { limits } from '../protocol/limits'
@@ -142,20 +143,34 @@ export async function downloadCiphertext(
     if (error instanceof SessionError) throw new SyncError('STALE')
     throw error
   }
-  const response = await transport.requestBytes({
-    path: item.pending
-      ? `/v2/pending-deliveries/${item.pending.deliveryId}/blobs/${blob.blobId}`
-      : `/v1/capsules/${item.capsuleId}/blobs/${blob.blobId}`,
-    token: accessToken,
-    signal,
-    maxBytes: blob.ciphertextSize,
-  })
-  try {
-    session.bind(generation)()
-  } catch (error) {
-    if (error instanceof SessionError) throw new SyncError('STALE')
-    throw error
+  const current = (): void => {
+    try {
+      session.bind(generation)()
+    } catch (error) {
+      if (error instanceof SessionError) throw new SyncError('STALE')
+      throw error
+    }
   }
+  const path = item.pending
+    ? `/v2/pending-deliveries/${item.pending.deliveryId}/blobs/${blob.blobId}`
+    : `/v1/capsules/${item.capsuleId}/blobs/${blob.blobId}`
+  const read = async (): Promise<ByteResult | null> => {
+    try {
+      const answer = await transport.requestBytes({ path, token: accessToken, signal, maxBytes: blob.ciphertextSize })
+      return unreachedStatus(answer.status) ? null : answer
+    } catch (error) {
+      if (lostRequest(error)) return null
+      throw error
+    }
+  }
+  // One lost download is ordinary on a train: ask once more before giving up on the card.
+  let response = await read()
+  current()
+  if (response === null && signal?.aborted !== true) {
+    response = await read()
+    current()
+  }
+  if (response === null) throw new SyncError(signal?.aborted === true ? 'CANCELLED' : 'UNREACHED')
   if (response.status !== 200 || response.body.length !== blob.ciphertextSize) throw new SyncError('SYNC_REJECTED')
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', arrayBuffer(response.body)))
   if (!same(digest, decode(blob.ciphertextSha256, 32))) throw new SyncError('HASH_MISMATCH')

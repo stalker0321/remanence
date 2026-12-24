@@ -132,6 +132,7 @@ fun ScanScreen(
         is ScanMatchUiState.Chooser -> ScanPane.CHOOSER
         is ScanMatchUiState.RecaptureGuidance -> ScanPane.NOT_FOUND
         is ScanMatchUiState.IndexUnavailable -> ScanPane.NO_INDEX
+        is ScanMatchUiState.OpenUnconfirmed -> ScanPane.UNCONFIRMED
     }
     // The root already carries Home -> Scan and the first mount never fades;
     // changes inside Scan dissolve like every other step. The waiting group
@@ -243,13 +244,24 @@ fun ScanScreen(
                     modifier = Modifier.testTag("scan_index_retry"),
                 ) { Text(stringResource(R.string.hold_retry)) }
             }
+            is ScanMatchUiState.OpenUnconfirmed -> Column {
+                Text(
+                    stringResource(R.string.scan_open_unconfirmed),
+                    modifier = Modifier.testTag("scan_open_unconfirmed"),
+                )
+                Spacer(Modifier.height(12.dp))
+                Button(
+                    onClick = viewModel::retryOpen,
+                    modifier = Modifier.testTag("scan_open_retry"),
+                ) { Text(stringResource(R.string.hold_retry)) }
+            }
         }
     }
     }
     }
 }
 
-private enum class ScanPane { CODE, CAPTURE, WAITING, CHOOSER, NOT_FOUND, NO_INDEX }
+private enum class ScanPane { CODE, CAPTURE, WAITING, CHOOSER, NOT_FOUND, NO_INDEX, UNCONFIRMED }
 
 /** The FRONT capture, rendered from its authoritative controller. */
 @Composable

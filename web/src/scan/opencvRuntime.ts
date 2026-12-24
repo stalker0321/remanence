@@ -114,6 +114,19 @@ function unavailable(message: string): Error {
   return new Error(`opencv-unavailable: ${message}`)
 }
 
+/** A script tag reports no progress; past this the download is dead, and the next try starts over. */
+const RUNTIME_LIMIT_MS = 180_000
+
+function withLimit(work: Promise<void>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  return Promise.race([work, new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      document.querySelector('script[data-opencv][data-opencv-state="loading"]')?.remove()
+      reject(unavailable('timeout'))
+    }, RUNTIME_LIMIT_MS)
+  })]).finally(() => clearTimeout(timer))
+}
+
 function loadScript(url: string): Promise<void> {
   return new Promise((resolve, reject) => {
     if (typeof document === 'undefined') {
@@ -431,11 +444,11 @@ export async function loadOpenCvModule(signal?: AbortSignal): Promise<RawCv> {
   if (signal?.aborted) throw unavailable('aborted')
   if (!modulePromise) {
     modulePromise = (async () => {
-      await loadScript(OPENCV_SCRIPT_URL)
+      await withLimit(loadScript(OPENCV_SCRIPT_URL))
       const candidate = window.cv
       if (!candidate) throw unavailable('no cv global')
       const cv = await Promise.resolve(candidate)
-      if (typeof cv.Mat !== 'function') await waitForRuntime(cv)
+      if (typeof cv.Mat !== 'function') await withLimit(waitForRuntime(cv))
       if (typeof cv.SIFT !== 'function' || typeof cv.dct !== 'function') throw unavailable('SIFT/dct not exported')
       return cv
     })().catch((error) => {

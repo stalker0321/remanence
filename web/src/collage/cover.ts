@@ -101,6 +101,8 @@ async function sha256(bytes: Uint8Array): Promise<Uint8Array> {
 
 /** One try may take this long before it counts as lost. */
 const ATTEMPT_TIMEOUT_MS = 8_000
+/** How long an opening postcard waits for its song's cover. */
+export const SEALED_COVER_WAIT_MS = 3_000
 /** Pauses before the second and third try; MusicBrainz asks for at most one request a second. */
 export const COVER_RETRY_DELAYS_MS: readonly number[] = [1_000, 2_000]
 /** Albums asked for a front image; the earliest often has none. */
@@ -309,8 +311,15 @@ export async function resolveCover(
  * The recipient's side: download a sealed cover and keep it only when the
  * bytes hash to the sealed SHA-256 and decode to the sealed size.
  */
-export async function fetchSealedCover(ref: ArtworkRef, signal?: AbortSignal): Promise<{ bytes: Uint8Array; width: number; height: number } | null> {
+export async function fetchSealedCover(ref: ArtworkRef, caller?: AbortSignal): Promise<{ bytes: Uint8Array; width: number; height: number } | null> {
   if (ref.provider !== COVER_PROVIDER || canonicalCoverUrl(ref.url) !== ref.url) return null
+  // The card waits for this: a slow archive must not hold it, the song is then named in text.
+  const limit = new AbortController()
+  const stop = () => limit.abort()
+  const timer = setTimeout(stop, SEALED_COVER_WAIT_MS)
+  if (caller?.aborted) stop()
+  caller?.addEventListener('abort', stop, { once: true })
+  const signal = limit.signal
   try {
     const response = await fetch(ref.url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal })
     if (!response.ok) return null
@@ -321,5 +330,8 @@ export async function fetchSealedCover(ref: ArtworkRef, signal?: AbortSignal): P
     return { bytes, width: size.width, height: size.height }
   } catch {
     return null
+  } finally {
+    clearTimeout(timer)
+    caller?.removeEventListener('abort', stop)
   }
 }

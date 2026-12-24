@@ -40,7 +40,7 @@ describe('cancel terminal wire and lifecycle without regeneration', () => {
     expect(send).toHaveBeenCalledExactlyOnceWith(`/v2/registration/reservations/${RESERVATION}/cancel`, {
       method: 'POST', headers: { accept: 'application/json', 'x-remanence-profile-version': '2',
         authorization: `Bearer rgs_${'A'.repeat(43)}`, 'content-type': 'application/json' },
-      body: '{"epoch":7}', credentials: 'omit', redirect: 'error', cache: 'no-store', signal: abort.signal,
+      body: '{"epoch":7}', credentials: 'omit', redirect: 'error', cache: 'no-store', signal: expect.any(AbortSignal),
     })
   })
 

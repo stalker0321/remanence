@@ -14,6 +14,32 @@ const PENDING_CANCEL_PATH = /^\/v2\/pending-deliveries\/([0-9a-f-]{36})\/cancel$
 const GIFT_POST_PATH = /^\/v2\/(?:phone-proofs(?:\/[0-9a-f-]{36}\/check)?|pending-deliveries\/[0-9a-f-]{36}\/claim(?:\/options)?)$/
 const GIFT_GET_PATH = /^\/v2\/(?:pending-incoming|pending-deliveries\/[0-9a-f-]{36}\/(?:claim|control|blobs\/[0-9a-f-]{36}))$/
 
+/**
+ * `fetch` has no time limit of its own: on a train a dead connection would hold
+ * a screen for minutes. Every call here ends by itself; a limit that runs out is
+ * TRANSPORT_FAILED (retry), only the caller's own abort is CANCELLED.
+ */
+export const REQUEST_TIMEOUT_MS = { read: 20_000, write: 30_000, music: 15_000 } as const
+/** A download may be slow but not silent: the limit restarts with every chunk. */
+export const DOWNLOAD_STALL_MS = 20_000
+/** Uploads report no progress, so their limit grows with the size (256 kbit/s is slow roaming). */
+export const uploadTimeoutMs = (bytes: number): number => 30_000 + Math.ceil(bytes / 32)
+
+interface Deadline { signal: AbortSignal; restart(): void; clear(): void }
+
+function deadline(caller: AbortSignal | undefined, ms: number): Deadline {
+  const controller = new AbortController()
+  const stop = () => controller.abort()
+  let timer = setTimeout(stop, ms)
+  if (caller?.aborted) stop()
+  else caller?.addEventListener('abort', stop, { once: true })
+  return {
+    signal: controller.signal,
+    restart: () => { clearTimeout(timer); timer = setTimeout(stop, ms) },
+    clear: () => { clearTimeout(timer); caller?.removeEventListener('abort', stop) },
+  }
+}
+
 export interface ApiResult {
   status: number
   body: unknown
@@ -104,64 +130,81 @@ export function fetchTransport(origin: string): ApiTransport & ByteTransport & U
         'idempotency-key': input.idempotencyKey,
         'x-remanence-ciphertext-sha256': base64url(digest),
       }
-      let response: Response
+      const limit = deadline(input.signal, uploadTimeoutMs(body.length))
       try {
-        response = await fetch(endpoint(base, input.path), {
-          method: 'PUT',
-          headers,
-          body,
-          credentials: 'omit',
-          redirect: 'error',
-          cache: 'no-store',
-          signal: input.signal,
-        })
-      } catch (error) {
+        let response: Response
+        try {
+          response = await fetch(endpoint(base, input.path), {
+            method: 'PUT',
+            headers,
+            body,
+            credentials: 'omit',
+            redirect: 'error',
+            cache: 'no-store',
+            signal: limit.signal,
+          })
+        } catch (error) {
+          if (input.signal?.aborted) throw new AuthError('CANCELLED')
+          if (error instanceof AuthError) throw error
+          throw new AuthError('TRANSPORT_FAILED')
+        }
+        // Resolved-success boundary: if the signal aborted while the request was in
+        // flight but fetch still resolved, this is NOT success.
         if (input.signal?.aborted) throw new AuthError('CANCELLED')
-        if (error instanceof AuthError) throw error
-        throw new AuthError('TRANSPORT_FAILED')
-      }
-      // Resolved-success boundary: if the signal aborted while the request was in
-      // flight but fetch still resolved, this is NOT success.
-      if (input.signal?.aborted) throw new AuthError('CANCELLED')
-      if (response.status === 204) return { status: 204, body: null }
-      let text: string
-      try {
-        text = await readBounded(response)
-      } catch (error) {
+        if (response.status === 204) return { status: 204, body: null }
+        let text: string
+        try {
+          text = await readBounded(response)
+        } catch (error) {
+          if (input.signal?.aborted) throw new AuthError('CANCELLED')
+          if (error instanceof AuthError) throw error
+          throw new AuthError('TRANSPORT_FAILED')
+        }
+        // Resolved-body boundary: a body that resolved while the signal aborted is
+        // still a cancellation, never a success.
         if (input.signal?.aborted) throw new AuthError('CANCELLED')
-        if (error instanceof AuthError) throw error
-        throw new AuthError('TRANSPORT_FAILED')
-      }
-      // Resolved-body boundary: a body that resolved while the signal aborted is
-      // still a cancellation, never a success.
-      if (input.signal?.aborted) throw new AuthError('CANCELLED')
-      if (text.length === 0) return { status: response.status, body: null }
-      try {
-        return { status: response.status, body: JSON.parse(text) as unknown }
-      } catch {
-        throw new AuthError('TRANSPORT_FAILED')
+        if (text.length === 0) return { status: response.status, body: null }
+        try {
+          return { status: response.status, body: JSON.parse(text) as unknown }
+        } catch {
+          throw new AuthError('TRANSPORT_FAILED')
+        }
+      } finally {
+        limit.clear()
       }
     },
     async requestBytes(input) {
       if (!Number.isInteger(input.maxBytes) || input.maxBytes < 1) throw new AuthError('TRANSPORT_FAILED')
       const headers: Record<string, string> = { [PROFILE_HEADER]: PROFILE_VALUE }
       if (input.token) headers.authorization = `Bearer ${input.token}`
-      let response: Response
+      const limit = deadline(input.signal, DOWNLOAD_STALL_MS)
       try {
-        response = await fetch(endpoint(base, input.path), {
-          method: 'GET',
-          headers,
-          credentials: 'omit',
-          redirect: 'error',
-          cache: 'no-store',
-          signal: input.signal,
-        })
-      } catch (error) {
-        if (input.signal?.aborted) throw new AuthError('CANCELLED')
-        if (error instanceof AuthError) throw error
-        throw new AuthError('TRANSPORT_FAILED')
+        let response: Response
+        try {
+          response = await fetch(endpoint(base, input.path), {
+            method: 'GET',
+            headers,
+            credentials: 'omit',
+            redirect: 'error',
+            cache: 'no-store',
+            signal: limit.signal,
+          })
+        } catch (error) {
+          if (input.signal?.aborted) throw new AuthError('CANCELLED')
+          if (error instanceof AuthError) throw error
+          throw new AuthError('TRANSPORT_FAILED')
+        }
+        limit.restart()
+        let body: Uint8Array
+        try {
+          body = await readBoundedBytes(response, input.maxBytes, limit.restart)
+        } catch (error) {
+          throw input.signal?.aborted ? new AuthError('CANCELLED') : error
+        }
+        return { status: response.status, body }
+      } finally {
+        limit.clear()
       }
-      return { status: response.status, body: await readBoundedBytes(response, input.maxBytes) }
     },
     async request(input) {
       if (input.path.startsWith('/v2/') && input.method !== 'POST' && !GIFT_GET_PATH.test(input.path)) throw new AuthError('TRANSPORT_FAILED')
@@ -181,34 +224,45 @@ export function fetchTransport(origin: string): ApiTransport & ByteTransport & U
         }
         headers['idempotency-key'] = input.idempotencyKey
       }
-      let response: Response
+      const limit = deadline(input.signal, input.path.startsWith('/music/') ? REQUEST_TIMEOUT_MS.music
+        : input.method === 'GET' ? REQUEST_TIMEOUT_MS.read : REQUEST_TIMEOUT_MS.write)
       try {
-        response = await fetch(endpoint(base, input.path, input.query), {
-          method: input.method,
-          headers,
-          body: input.body === undefined ? undefined : JSON.stringify(input.body),
-          credentials: 'omit',
-          redirect: 'error',
-          cache: 'no-store',
-          signal: input.signal,
-        })
-      } catch (error) {
-        if (input.signal?.aborted) throw new AuthError('CANCELLED')
-        if (error instanceof AuthError) throw error
-        throw new AuthError('TRANSPORT_FAILED')
-      }
-      // Proposed optional feature: an old server may return a non-JSON 404.
-      // Status alone hides it; do not interpret an HTML fallback as allowance.
-      if (input.path === '/v1/me/send-access' && input.method === 'GET' && response.status === 404) {
-        await response.body?.cancel().catch(() => undefined)
-        return { status: 404, body: null }
-      }
-      const text = await readBounded(response)
-      if (text.length === 0) return { status: response.status, body: null }
-      try {
-        return { status: response.status, body: JSON.parse(text) as unknown }
-      } catch {
-        throw new AuthError('TRANSPORT_FAILED')
+        let response: Response
+        try {
+          response = await fetch(endpoint(base, input.path, input.query), {
+            method: input.method,
+            headers,
+            body: input.body === undefined ? undefined : JSON.stringify(input.body),
+            credentials: 'omit',
+            redirect: 'error',
+            cache: 'no-store',
+            signal: limit.signal,
+          })
+        } catch (error) {
+          if (input.signal?.aborted) throw new AuthError('CANCELLED')
+          if (error instanceof AuthError) throw error
+          throw new AuthError('TRANSPORT_FAILED')
+        }
+        // Proposed optional feature: an old server may return a non-JSON 404.
+        // Status alone hides it; do not interpret an HTML fallback as allowance.
+        if (input.path === '/v1/me/send-access' && input.method === 'GET' && response.status === 404) {
+          await response.body?.cancel().catch(() => undefined)
+          return { status: 404, body: null }
+        }
+        let text: string
+        try {
+          text = await readBounded(response)
+        } catch (error) {
+          throw input.signal?.aborted ? new AuthError('CANCELLED') : error
+        }
+        if (text.length === 0) return { status: response.status, body: null }
+        try {
+          return { status: response.status, body: JSON.parse(text) as unknown }
+        } catch {
+          throw new AuthError('TRANSPORT_FAILED')
+        }
+      } finally {
+        limit.clear()
       }
     },
   }
@@ -277,7 +331,7 @@ function base64url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-async function readBoundedBytes(response: Response, maxBytes: number): Promise<Uint8Array> {
+async function readBoundedBytes(response: Response, maxBytes: number, onChunk: () => void): Promise<Uint8Array> {
   const reader = response.body?.getReader()
   if (!reader) return new Uint8Array()
   const chunks: Uint8Array[] = []
@@ -286,6 +340,7 @@ async function readBoundedBytes(response: Response, maxBytes: number): Promise<U
     for (;;) {
       const step = await reader.read()
       if (step.done) break
+      onChunk()
       total += step.value.byteLength
       if (total > maxBytes) {
         await reader.cancel()

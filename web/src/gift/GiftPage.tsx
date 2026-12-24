@@ -5,7 +5,8 @@ import type { MessageKey } from '../i18n/catalog'
 import { href } from '../router/route'
 import type { SessionStore } from '../session/session'
 import { Icon } from '../ui/Primitives'
-import { claimCardGift, type GiftDto, type ServicePin } from './claim'
+import { lostRequest, unreachedStatus } from '../auth/reach'
+import { claimCardGift, type ClaimHold, type GiftDto, type ServicePin } from './claim'
 import { parseCode, type ParsedCode } from './cardSeal'
 import { ClaimPaper } from './ClaimPaper'
 import {
@@ -49,6 +50,9 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
   const [busy, setBusy] = useState(false)
   const [slow, setSlow] = useState(false)
   const abort = useRef<AbortController | null>(null)
+  const hold = useRef<ClaimHold>({ claim: null })
+  /** `busy` reaches the buttons a render later; this stops a second tap at once. */
+  const inFlight = useRef(false)
   const prevAccountRef = useRef<string | null>(view.accountId)
   const boxes = useRef<(HTMLInputElement | null)[]>([])
   const pendingFocus = useRef<number | null>(null)
@@ -60,6 +64,7 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
     // Clear any held code when signing out from an account or switching accounts.
     if (prev !== null && prev !== view.accountId) {
       heldGift.code = null
+      hold.current = { claim: null }
       setCode(null)
       setGroups(splitGroups(''))
       setPhone('')
@@ -116,17 +121,26 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
     return parsed
   }
 
+  async function once(work: () => Promise<void>) {
+    if (inFlight.current) return
+    inFlight.current = true
+    try { await work() } finally { inFlight.current = false }
+  }
+
   async function open(secret: string, found: GiftDto[]) {
     setStep('opening')
     const controller = new AbortController()
     abort.current = controller
     try {
-      const outcome = await claimCardGift({ session: store, keys, transport, pin, secret, gifts: found, signal: controller.signal })
+      const outcome = await claimCardGift({ session: store, keys, transport, pin, secret, gifts: found, signal: controller.signal, held: hold.current })
       if (outcome === 'claimed') { heldGift.code = null; setStep('done') }
       else if (outcome === 'wrong-code') setStep('wrong-code')
       else { heldGift.code = null; setStep('failed') }
-    } catch {
-      if (!controller.signal.aborted) { heldGift.code = null; setStep('failed') }
+    } catch (error) {
+      if (controller.signal.aborted) return
+      // Lost on the way: the code, the proven number and the found gifts all stay for one more tap.
+      if (lostRequest(error)) setStep('unreached')
+      else { heldGift.code = null; setStep('failed') }
     }
   }
 
@@ -151,7 +165,7 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
         setNow(Date.now())
         setSms('')
         setStep('sms')
-      } else setInvalid(started.status === 429 ? 'giftRateLimited' : 'giftPhoneInvalid')
+      } else setInvalid(started.status === 429 ? 'giftRateLimited' : unreachedStatus(started.status) ? 'giftNetwork' : 'giftPhoneInvalid')
     } catch { setInvalid('giftNetwork') } finally { setBusy(false) }
   }
 
@@ -169,7 +183,7 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
         setGifts(found)
         if (found.length === 0) setStep('none')
         else await open(code.secret, found)
-      } else setInvalid(checked.status === 429 ? 'giftRateLimited' : 'giftSmsWrong')
+      } else setInvalid(checked.status === 429 ? 'giftRateLimited' : unreachedStatus(checked.status) ? 'giftNetwork' : 'giftSmsWrong')
     } catch { setInvalid('giftNetwork') } finally { setBusy(false) }
   }
 
@@ -225,7 +239,7 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
         event.preventDefault()
         const parsed = takeCode()
         if (!parsed) return
-        if (step === 'wrong-code') await open(parsed.secret, gifts)
+        if (step === 'wrong-code') await once(() => open(parsed.secret, gifts))
         else setStep('phone')
       }}>
         {heading(step === 'code' ? 'giftCodeTitle' : 'giftWrongCodeTitle', t(step === 'code' ? 'giftCodeBody' : 'giftWrongCodeBody'))}
@@ -252,7 +266,7 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
         ? <div className="gift-form">{heading('giftSignInTitle', t('giftSignInBody'))}
           <div className="actions"><a className="button primary" href={href('account')}>{t('giftSignIn')}<Icon name="arrow" /></a></div>
           <button type="button" className="quiet gift-quiet" onClick={() => setStep('code')}><Icon name="back" />{t('giftChangeCode')}</button></div>
-        : <form className="gift-form" noValidate onSubmit={(event) => { event.preventDefault(); void askSms() }}>
+        : <form className="gift-form" noValidate onSubmit={(event) => { event.preventDefault(); void once(askSms) }}>
           {heading('giftPhoneTitle', t('giftPhoneBody'))}
           <div className="gift-phone">
             <label className="gift-country">
@@ -271,7 +285,7 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
           {primary('giftSendSms', busy || phone.trim() === '')}
           <button type="button" className="quiet gift-quiet" onClick={() => { setInvalid(null); setStep('code') }}><Icon name="back" />{t('giftChangeCode')}</button>
         </form>) : null}
-      {step === 'sms' ? <form className="gift-form" noValidate onSubmit={(event) => { event.preventDefault(); void checkSms() }}>
+      {step === 'sms' ? <form className="gift-form" noValidate onSubmit={(event) => { event.preventDefault(); void once(checkSms) }}>
         {heading('giftSmsTitle', t('giftSmsBody').replace('{tel}', sentTo ?? ''))}
         <label>
           <span className="visually-hidden">{t('giftSmsLabel')}</span>
@@ -282,7 +296,7 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
         {primary('giftOpenPostcard', busy || sms.trim() === '')}
         <div className="gift-nosms">
           <p>{t('giftNoSms')}</p>
-          <button type="button" className="quiet gift-quiet" disabled={busy || wait > 0} onClick={() => void askSms()}>
+          <button type="button" className="quiet gift-quiet" disabled={busy || wait > 0} onClick={() => void once(askSms)}>
             {wait > 0 ? t('giftResendIn').replace('{s}', String(wait)) : t('giftResend')}
           </button>
           <button type="button" className="quiet gift-quiet" onClick={toPhone}>{t('giftChangeNumber')}</button>
@@ -295,6 +309,8 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
         <div className="actions"><a className="button primary" href={href('scan')}>{t('scan')}<Icon name="arrow" /></a></div></div> : null}
       {step === 'none' ? <div className="gift-form">{heading('giftNoneTitle', t('giftNoneBody'))}
         <div className="actions"><button type="button" className="primary" onClick={toPhone}>{t('giftChangeNumber')}</button></div></div> : null}
+      {step === 'unreached' && code ? <div className="gift-form">{heading('giftFailedTitle', t('giftNetwork'))}
+        <div className="actions"><button type="button" className="primary" onClick={() => void once(() => open(code.secret, gifts))}>{t('giftTryAgain')}</button></div></div> : null}
       {step === 'failed' ? <div className="gift-form">{heading('giftFailedTitle', t('giftFailedBody'))}
         <div className="actions"><button type="button" className="primary" onClick={toPhone}>{t('giftTryAgain')}</button></div></div> : null}
     </div>

@@ -428,6 +428,8 @@ export async function buildRecognitionIndex(deps: BuildRecognitionIndexDeps): Pr
           ciphertext = ownItem(await downloadCiphertext(session, transport, item.downloadItem, item.recognitionBlobId, signal))
         } catch (error) {
           if (error instanceof SyncError && (error.code === 'CANCELLED' || error.code === 'STALE')) refuse('stale')
+          // Not loaded is not unreadable: this may be the very card in the photo.
+          if (error instanceof SyncError && error.code === 'UNREACHED') throw error
           refuse('invalid')
         }
         fenceOrRefuse()

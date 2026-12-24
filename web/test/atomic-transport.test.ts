@@ -15,7 +15,7 @@ describe('isolated atomic exact transport', () => {
     expect(send.mock.calls[0]).toMatchObject(['https://example.test/v1/auth/google/verify', { method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store' }])
     expect(send.mock.calls[1]).toEqual([`https://example.test/v2/registration/reservations/${RESERVATION}`, {
       method: 'GET', headers: { accept: 'application/json', 'x-remanence-profile-version': '2', authorization: `Bearer ${token}` }, body: undefined,
-      credentials: 'omit', redirect: 'error', cache: 'no-store', signal: undefined,
+      credentials: 'omit', redirect: 'error', cache: 'no-store', signal: expect.any(AbortSignal),
     }])
     expect(send.mock.calls[2]).toMatchObject([`https://example.test/v2/registration/reservations/${RESERVATION}/finalize`, { method: 'POST' }])
   })

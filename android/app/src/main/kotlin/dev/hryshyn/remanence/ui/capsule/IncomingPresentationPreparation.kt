@@ -95,6 +95,9 @@ private class PreparedIncomingPresentationReady : IncomingPresentationPreparatio
         "IncomingPresentationPreparationResult.PreparedReady(<redacted>)"
 }
 
+/** [UNCONFIRMED]: the server never answered the first-open claim, so it can be asked again. */
+internal enum class IncomingOpenAdmission { ADMITTED, DENIED, UNCONFIRMED }
+
 /**
  * Closeable, scan/grant-independent handle for the next rendering checkpoint.
  * It owns the exact verified ciphertext snapshot and never exposes a path,
@@ -159,17 +162,26 @@ internal class PreparedIncomingPresentation internal constructor(
      * creates the content source. A false result is a safe local denial; it
      * never falls back to network or to a different capsule/session.
      */
-    internal suspend fun admitForOpen(): Boolean {
-        if (closed.get()) return false
-        val admitted = try {
-            openAdmission()
+    internal suspend fun admitForOpen(): Boolean =
+        requestOpenAdmission() == IncomingOpenAdmission.ADMITTED
+
+    /** [admitForOpen] that also tells a lost answer from a denial; both close the material. */
+    internal suspend fun requestOpenAdmission(): IncomingOpenAdmission {
+        if (closed.get()) return IncomingOpenAdmission.DENIED
+        val admission = try {
+            if (openAdmission()) IncomingOpenAdmission.ADMITTED else IncomingOpenAdmission.DENIED
         } catch (cancelled: CancellationException) {
             throw cancelled
+        } catch (_: IOException) {
+            IncomingOpenAdmission.UNCONFIRMED
         } catch (_: Exception) {
-            false
+            IncomingOpenAdmission.DENIED
         }
-        if (!admitted) close()
-        return admitted && !closed.get()
+        if (admission != IncomingOpenAdmission.ADMITTED) {
+            close()
+            return admission
+        }
+        return if (closed.get()) IncomingOpenAdmission.DENIED else admission
     }
 
     override fun close() {
@@ -646,6 +658,8 @@ internal class IncomingPresentationPreparation(
             firstOpenClaim(ownerUserId, capsuleId, expectedLease)
         } catch (cancelled: CancellationException) {
             throw cancelled
+        } catch (unanswered: IOException) {
+            throw unanswered
         } catch (_: Exception) {
             null
         } ?: return false

@@ -46,6 +46,7 @@ export class AtomicError extends Error {
 
 const actions = new Set<SetupAction>(['credential/options', 'credential/verify', 'setup/options', 'setup/verify', 'finalize', 'leave', 'cancel', 'restart'])
 const MAX_BYTES = 262144
+const REPLY_TIMEOUT_MS = 30_000
 export function atomicTransport(origin: string, send: typeof fetch = fetch): AtomicPort {
   let base = ''
   if (origin !== '') {
@@ -72,9 +73,14 @@ export function atomicTransport(origin: string, send: typeof fetch = fetch): Ato
       if (new TextEncoder().encode(body).length > MAX_BYTES) throw new AtomicError('TRANSPORT_FAILED')
       headers['content-type'] = 'application/json'
     }
+    // No limit of its own in `fetch`: a hung reply ends as TRANSPORT_FAILED, and the setup flow offers a retry.
+    const limit = new AbortController()
+    const stop = () => limit.abort()
+    const timer = setTimeout(stop, REPLY_TIMEOUT_MS)
+    input.signal?.addEventListener('abort', stop, { once: true })
     try {
       const response = await send(`${base}${path}`, { method: input.action === 'status' ? 'GET' : 'POST', headers, body,
-        credentials: 'omit', redirect: 'error', cache: 'no-store', signal: input.signal })
+        credentials: 'omit', redirect: 'error', cache: 'no-store', signal: limit.signal })
       if (input.signal?.aborted) { await response.body?.cancel(); throw new AtomicError('CANCELLED') }
       if (!/^application\/(?:problem\+)?json(?:;|$)/i.test(response.headers.get('content-type') ?? '')) {
         await response.body?.cancel(); throw new AtomicError('TRANSPORT_FAILED')
@@ -99,6 +105,9 @@ export function atomicTransport(origin: string, send: typeof fetch = fetch): Ato
       if (input.signal?.aborted) throw new AtomicError('CANCELLED')
       if (error instanceof AtomicError) throw error
       throw new AtomicError('TRANSPORT_FAILED')
+    } finally {
+      clearTimeout(timer)
+      input.signal?.removeEventListener('abort', stop)
     }
   } }
 }

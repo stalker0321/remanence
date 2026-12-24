@@ -105,7 +105,7 @@ describe('W4: recording and the step', () => {
 describe('W6: unknown send result and Done', () => {
   it('routes an unconfirmed result to History, others to Home', () => {
     const unknown = sendFeedback({ kind: 'unknown', stage: 'publish', code: 'unknown' })
-    expect(unknown?.help).toBe('sendUncertainHelp')
+    expect(unknown?.help).toBe('sendRetryHelp')
     expect(sendExit(unknown)).toEqual({ target: 'history', label: 'sendCheckDelivery' })
     expect(sendExit(sendFeedback({ kind: 'access-denied' } as never))).toEqual({ target: 'home', label: 'sendExit' })
     expect(sendExit(null).target).toBe('home')

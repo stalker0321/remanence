@@ -257,7 +257,11 @@ class PendingOwnedMaterialRepository internal constructor(
             return PendingBlobBytesResult.Failure(PendingMaterialFailure.VALIDATION_FAILED, retryable = false)
         }
         return try {
-            client.executeResponseWithCallLifetime(get("v2/pending-deliveries/$deliveryId/blobs/$blobId", accessToken)) { response ->
+            // The size is not known here; the largest blob sets the limit.
+            client.executeResponseWithCallLifetime(
+                get("v2/pending-deliveries/$deliveryId/blobs/$blobId", accessToken),
+                dev.hryshyn.remanence.core.model.ProtocolV1Limits.ENCRYPTED_PHOTO_MAX_CIPHERTEXT_BYTES,
+            ) { response ->
                 interpretBlob(response, blobId)
             }
         } catch (cancelled: CancellationException) {

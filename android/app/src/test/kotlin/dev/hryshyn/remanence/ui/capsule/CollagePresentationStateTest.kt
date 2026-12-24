@@ -379,4 +379,28 @@ class CollagePresentationStateTest {
         assertTrue(state.bitmaps.isEmpty())
         assertOwnedBytesZeroed()
     }
+
+    @Test
+    fun theCoverLoadsBesideThePhotosAndAFailingFetcherNeverBlocksTheCard() = runBlocking {
+        val coverAsked = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val state = CollagePresentationState(
+            expression = expressionV3Thumbnail(),
+            // The photos wait for the cover request: in sequence this would never finish.
+            loadPhoto = { contentId ->
+                kotlinx.coroutines.withTimeout(5_000) { coverAsked.await() }
+                contentId.toByteArray().also { owned += it }
+            },
+            decoder = okDecoder(),
+            artworkFetcher = ArtworkFetcher {
+                coverAsked.complete(Unit)
+                throw java.io.IOException("offline")
+            },
+        )
+        state.load()
+        val ready = state.status as? CollagePresentationState.Status.Ready
+            ?: error("expected Ready, got ${state.status}")
+        assertNull(ready.artwork)
+        assertEquals(setOf("p0", "p1", "p2"), ready.bitmaps.keys)
+        assertOwnedBytesZeroed()
+    }
 }

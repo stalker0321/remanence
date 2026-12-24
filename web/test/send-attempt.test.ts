@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from 'vitest'
 import hpkeVector from '../../protocol/fixtures/recipient-envelope-v1.json'
 import signatureVector from '../../protocol/fixtures/publish-signature-v1.json'
 import { b64 } from '../../server/src/remanence/recovery/web/crypto.mjs'
+import { AuthError } from '../src/auth/errors'
 import { MemoryKeys } from '../src/auth/memoryKeys'
 import { layoutCreatorNote } from '../src/collage/creatorNote'
 import { creatorScene, plannerFromTextMeasurer, previewCandidates } from '../src/collage/creatorPreview'
@@ -527,6 +528,114 @@ describe('SendAttemptController', () => {
     expect(outcome).toEqual({ kind: 'stale' })
     expect(publish).toHaveBeenCalledTimes(1)
     expect(seal).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('a send that failed on the road', () => {
+  /** A server that remembers: draft, stored blobs, READY; and a network that loses chosen replies. */
+  function road(lose: (step: string, count: number) => 'before' | 'after' | null) {
+    const seen = { drafts: [] as { key: string | undefined; body: string }[], uploads: [] as string[], finalizes: [] as string[] }
+    const capsules = new Map<string, { body: string; stored: Set<string>; ready: string | null }>()
+    const counts: Record<string, number> = {}
+    const through = async <T>(step: string, work: () => T): Promise<T> => {
+      counts[step] = (counts[step] ?? 0) + 1
+      const loss = lose(step, counts[step]!)
+      if (loss === 'before') throw new AuthError('TRANSPORT_FAILED')
+      const reply = work()
+      if (loss === 'after') throw new AuthError('TRANSPORT_FAILED')
+      return reply
+    }
+    const transport: SendPortsFull['transport'] = {
+      request: (input) => input.path === '/v1/capsules'
+        ? through('draft', () => {
+          const draft = input.body as { capsule_id: string; blobs: Array<{ blob_id: string }> }
+          const body = JSON.stringify(draft)
+          seen.drafts.push({ key: input.idempotencyKey, body })
+          const known = capsules.get(draft.capsule_id)
+          if (known?.ready) return { status: 409, body: { code: 'CAPSULE_STATE_INVALID' } }
+          if (known && known.body !== body) return { status: 409, body: { code: 'IDEMPOTENCY_CONFLICT' } }
+          const row = known ?? { body, stored: new Set<string>(), ready: null }
+          capsules.set(draft.capsule_id, row)
+          return { status: 201, body: { capsule_id: draft.capsule_id, state: 'DRAFT', draft_expires_at: '2026-10-20T00:00:00Z',
+            blobs: draft.blobs.map(({ blob_id }) => ({ blob_id, state: row.stored.has(blob_id) ? 'STORED' : 'DECLARED' })) } }
+        })
+        : through('finalize', () => {
+          const body = JSON.stringify(input.body)
+          seen.finalizes.push(body)
+          const row = [...capsules.values()][0]!
+          if (row.ready !== null && row.ready !== body) return { status: 409, body: { code: 'FINALIZE_CONFLICT' } }
+          row.ready = body
+          return { status: 200, body: { capsule_id: CAPSULE_ID, state: 'READY', ready_at: '2026-10-19T11:00:00Z' } }
+        }),
+      requestBytes: async () => { throw new Error('not used') },
+      uploadBytes: (input) => through('upload', () => {
+        const id = input.path.split('/').at(-1)!
+        seen.uploads.push(id)
+        ;[...capsules.values()][0]!.stored.add(id)
+        return { status: 204, body: null }
+      }),
+    }
+    return { transport, seen, capsules }
+  }
+
+  async function onTheRoad(lose: Parameters<typeof road>[0]) {
+    const { visit, ports } = await buildVisit()
+    const seal = vi.fn(sealCapsule)
+    ports.seal = seal
+    ports.publish = publishCapsule
+    const net = road(lose)
+    ports.transport = net.transport
+    const controller = new SendAttemptController(() => ports, () => true, () => {})
+    const { mounted: _mounted, ...clickVisit } = visit
+    expect(controller.begin(clickVisit)).toBe(true)
+    return { controller, seal, ...net, first: await controller.run() }
+  }
+
+  it('continues the same postcard after a lost upload, sending only what is missing', async () => {
+    const { controller, seal, seen, capsules, first } = await onTheRoad((step, count) => step === 'upload' && count === 3 ? 'before' : null)
+    expect(first).toEqual({ kind: 'unknown', stage: 'upload', code: 'transport' })
+    expect(controller.retry()).toBe(true)
+    // A second tap while the first retry runs does nothing.
+    expect(controller.retry()).toBe(false)
+    expect((await controller.run()).kind).toBe('sent')
+    expect(controller.retry()).toBe(false)
+    expect(seal).toHaveBeenCalledTimes(1)
+    expect(capsules.size).toBe(1)
+    expect(seen.drafts[1]).toEqual(seen.drafts[0])
+    expect(new Set(seen.uploads).size).toBe(seen.uploads.length)
+  })
+
+  it('turns a lost finalize reply into the same sent postcard, never a second one', async () => {
+    const { controller, seen, capsules, first } = await onTheRoad((step, count) => step === 'finalize' && count === 1 ? 'after' : null)
+    expect(first).toEqual({ kind: 'unknown', stage: 'finalize', code: 'transport' })
+    const uploads = seen.uploads.length
+    expect(controller.retry()).toBe(true)
+    expect((await controller.run()).kind).toBe('sent')
+    expect(capsules.size).toBe(1)
+    expect(seen.uploads).toHaveLength(uploads)
+    expect(seen.finalizes[1]).toBe(seen.finalizes[0])
+  })
+
+  it('keeps "may have gone through" while the retry itself cannot get past the draft', async () => {
+    const { controller } = await onTheRoad((step, count) => (step === 'finalize' && count === 1) || (step === 'draft' && count === 2) ? 'after' : null)
+    expect(controller.retry()).toBe(true)
+    expect(await controller.run()).toEqual({ kind: 'unknown', stage: 'finalize', code: 'transport' })
+    expect(controller.retry()).toBe(true)
+    expect((await controller.run()).kind).toBe('sent')
+  })
+
+  it('seals again when the send code itself did not load', async () => {
+    const { visit, ports } = await buildVisit()
+    let loads = 0
+    ports.seal = (async (input: SealCapsuleInput) => { if (loads++ === 0) throw new TypeError('Failed to fetch dynamically imported module'); return sealCapsule(input) }) as SendPortsFull['seal']
+    ports.publish = publishCapsule
+    ports.transport = road(() => null).transport
+    const controller = new SendAttemptController(() => ports, () => true, () => {})
+    const { mounted: _mounted, ...clickVisit } = visit
+    controller.begin(clickVisit)
+    expect(await controller.run()).toEqual({ kind: 'refused', stage: 'seal', code: 'unknown' })
+    expect(controller.retry()).toBe(true)
+    expect((await controller.run()).kind).toBe('sent')
   })
 })
 

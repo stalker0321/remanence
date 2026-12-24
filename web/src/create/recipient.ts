@@ -58,6 +58,8 @@ export async function lookupRecipient(
   readToken()
   if (result.status === 404) return { kind: 'not-found' }
   if (result.status === 422 && record(result.body)?.code === 'HANDLE_INVALID') throw new AuthError('HANDLE_INVALID')
+  // A server that is down has said nothing about this person.
+  if (result.status >= 500) throw new AuthError('TRANSPORT_FAILED')
   if (result.status !== 200) throw new AuthError('DIRECTORY_REJECTED')
   const snapshot = readSnapshot(result.body, handle)
   if (!snapshot) throw new AuthError('DIRECTORY_REJECTED')

@@ -73,6 +73,7 @@ export function explainScan(error: unknown): MessageKey {
     if (error.code === 'HASH_MISMATCH') return 'integrityFailed'
     if (error.code === 'STALE' || error.code === 'CANCELLED') return 'scanCancelled'
     if (error.code === 'INCOMPLETE') return 'incompleteIndex'
+    if (error.code === 'UNREACHED') return 'scanLoadIncomplete'
     return 'syncRejected'
   }
   return 'syncRejected'

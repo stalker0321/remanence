@@ -1,5 +1,6 @@
 import { AuthError } from '../auth/errors'
 import type { ApiTransport } from '../auth/http'
+import { unreachedStatus } from '../auth/reach'
 import type { ServerCovers } from '../collage/cover'
 import type { SessionStore } from '../session/session'
 
@@ -64,7 +65,7 @@ export async function searchMusic(
     query: { q: query, limit: String(MUSIC_PAGE_LIMIT), offset: String(MUSIC_PAGE_OFFSET) },
   })
   live()
-  if (result.status === 429 || result.status === 503) throw new AuthError('MUSIC_UNAVAILABLE')
+  if (unreachedStatus(result.status)) throw new AuthError('MUSIC_UNAVAILABLE')
   if (result.status !== 200) throw new AuthError('MUSIC_REJECTED')
   const page = readPage(result.body)
   if (!page) throw new AuthError('MUSIC_REJECTED')

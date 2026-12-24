@@ -22,9 +22,11 @@ import okhttp3.coroutines.executeAsync
 @OptIn(InternalCoroutinesApi::class) // Pinned coroutines: notification at cancellation, not completion after blocked IO.
 internal suspend fun <T> OkHttpClient.executeResponseWithCallLifetime(
     request: Request,
+    /** Size of the blob this call moves, up or down; 0 for JSON. */
+    transferBytes: Long = 0L,
     consume: suspend (Response) -> T,
 ): T = withContext(Dispatchers.IO) {
-    val call = newCall(request)
+    val call = newCall(request).also { if (transferBytes > 0L) it.allowTransfer(transferBytes) }
     val responseRef = AtomicReference<Response?>()
     val cancellationHandle = currentCoroutineContext()[Job]?.invokeOnCompletion(onCancelling = true, invokeImmediately = true) { cause ->
         if (cause is CancellationException) {

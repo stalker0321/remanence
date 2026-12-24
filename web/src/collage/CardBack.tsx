@@ -15,6 +15,7 @@ import {
   useBackFace,
   type ArtLayer,
   type BackFace,
+  localName,
   type Lang,
   type Palette,
   type Plate,
@@ -265,7 +266,7 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
     { kind: 'date', text: face.date },
   ].filter((line) => line.text)
   const rule = `color-mix(in srgb, ${palette.accent} 35%, transparent)`
-  const stampLabel = copy.stamp(face.art.names[lang], face.variant + 1, face.count)
+  const stampLabel = copy.stamp(localName(face.art.names, lang), face.variant + 1, face.count)
   const style: CSSProperties = { background: STOCK, color: BACK_TEXT }
   const [letterBox, letterStep] = useLetterStep(letter)
   return (

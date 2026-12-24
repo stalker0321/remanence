@@ -9,13 +9,14 @@ import { RecipientDraft } from '../../src/create/recipient'
 import { NoteDraft } from '../../src/create/note'
 import { PhotoDraft } from '../../src/create/photos'
 import { MusicDraft } from '../../src/create/music'
-import { catalog, type Language } from '../../src/i18n/catalog'
+import { catalog, languages, loadLanguage, type Language } from '../../src/i18n/catalog'
 import type { ApiTransport, ByteTransport } from '../../src/auth/http'
 import '../../src/design/tokens.css'
 
 const params = new URL(location.href).searchParams
 const stage = params.get('stage') || 'signedout'
-const lang = (['en', 'ru', 'uk'].includes(params.get('lang') || '') ? params.get('lang') : 'en') as Language
+const lang: Language = languages.find((language) => language === params.get('lang')) ?? 'en'
+await loadLanguage(lang)
 document.documentElement.style.fontSize = `${18 * Number(params.get('scale') || 1)}px`
 document.documentElement.lang = lang
 const ACCOUNT = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
@@ -57,7 +58,8 @@ if (stage === 'design') {
     suite: 'HPKE_X25519_HKDF_SHA256_AES256GCM__ED25519', protocolVersion: 1,
     encryptionPublicKeyset: 'SYNTHETIC_PUBLIC_ONLY', signingPublicKeyset: 'SYNTHETIC_PUBLIC_ONLY', directoryVersion: '0123456789abcdef', self: false })
   recipient.confirm()
-  note.edit({ en: 'A synthetic afternoon by the sea.', ru: 'Синтетический день у моря.', uk: 'Синтетичний день біля моря.' }[lang])
+  const notes: Partial<Record<Language, string>> = { ru: 'Синтетический день у моря.', uk: 'Синтетичний день біля моря.' }
+  note.edit(notes[lang] ?? 'A synthetic afternoon by the sea.')
 }
 const routes: Record<string, string> = { signedout: 'account', design: 'create', settings: 'settings', history: 'history' }
 const route = routes[stage] || 'account'

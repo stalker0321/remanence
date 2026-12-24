@@ -24,6 +24,7 @@ import { SessionStore } from '../../src/session/session'
 import type { Scene, TextMeasurer } from '../../src/collage/prepare'
 import '../../src/collage/creatorComposer.css'
 import './composerFonts.css'
+import { loadAllLanguages } from '../../src/i18n/catalog'
 
 export interface CheckResult {
   name: string
@@ -1236,4 +1237,4 @@ async function runTeardown(session: SessionStore): Promise<void> {
   assert('unlock restores the live preview', canvasState() === 'ready')
 }
 
-void main()
+void loadAllLanguages().then(main)

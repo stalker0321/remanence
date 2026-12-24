@@ -8,7 +8,9 @@ import { LETTER_MAX_UTF8_BYTES } from './collage/wire'
 import { LETTER_MAX_CHARS } from './create/letter'
 import { PhotoDraft } from './create/photos'
 import { RecipientDraft } from './create/recipient'
-import { readLanguage, writeLanguage, type PreferencePort } from './preferences/language'
+import { readLanguage, type PreferencePort } from './preferences/language'
+import { chooseLanguage } from './preferences/chooseLanguage'
+import { loadLanguage } from './i18n/catalog'
 import { safePreferences } from './preferences/safeStorage'
 import { SessionStore } from './session/session'
 import { App, WEB_SENDS_LETTER } from './ui/App'
@@ -19,7 +21,6 @@ import { verifyDeploymentWorker } from './deployment/worker'
 import { fetchTransport } from './auth/http'
 import { hasSavedDeviceSession, keepDeviceSession } from './session/device'
 import { enterApp, initialSurface, landingCandidate, surfaceAfterPop, withLandingMarker, type EntryUrl, type Surface } from './router/landingGate'
-import type { Language } from './i18n/catalog'
 import type { LandingProps } from './landing/landing'
 import './design/tokens.css'
 
@@ -27,6 +28,7 @@ const preferences: PreferencePort = safePreferences(() => window.localStorage)
 
 const language = readLanguage(preferences, navigator.languages ?? [navigator.language])
 document.documentElement.lang = language
+const languageLoad = loadLanguage(language)
 const store = new SessionStore(language)
 const keys = new MemoryKeys()
 keys.attach(store)
@@ -54,16 +56,11 @@ const entryUrl = (): EntryUrl => ({ pathname: location.pathname, search: locatio
 type LandingView = ComponentType<LandingProps>
 const landingLoad: Promise<LandingView | null> = landingCandidate(entryUrl(), window, base)
   ? hasSavedDeviceSession().then((saved) => saved ? null : // src/landing/landing.tsx is emitted as the lazy `assets/landing-*` chunk the worker never precaches.
-    import('./landing/landing').then((module) => module.Landing, () => null))
+    import('./landing/landing').then(async (module) => { await module.loadLandingCopy(language); return module.Landing }, () => null))
   : Promise.resolve(null)
 const signedIn = () => store.getSnapshot().phase !== 'signed-out'
 
 const reactRoot = createRoot(root)
-function chooseLanguage(language: Language) {
-  writeLanguage(preferences, language)
-  store.setLanguage(language)
-  document.documentElement.lang = language
-}
 function ConfiguredApplication({ config, controller, Landing, initial }: {
   config: DeploymentConfig | null
   controller: ServiceWorker | null
@@ -97,7 +94,7 @@ function ConfiguredApplication({ config, controller, Landing, initial }: {
     () => navigator.onLine !== false && (navigator.serviceWorker?.controller ?? null) === controller,
     () => setUnavailable(true), document))
   if (surface === 'landing' && Landing) {
-    return <Landing language={view.language} onLanguage={chooseLanguage} onEnter={(entry) => {
+    return <Landing language={view.language} onLanguage={(next) => { void chooseLanguage(preferences, store, next) }} onEnter={(entry) => {
       setSurface(enterApp(entry, history))
       window.scrollTo(0, 0)
     }} />
@@ -116,6 +113,11 @@ async function start() {
   // Like the app: this device stays signed in until sign-out.
   if (config && 'apiOrigin' in config) await keepDeviceSession(store, keys, fetchTransport(config.apiOrigin)).catch(() => undefined)
   const Landing = await landingLoad
+  // The copy could not be fetched: the interface is English, and says so to screen readers.
+  if (!await languageLoad) {
+    store.setLanguage('en')
+    document.documentElement.lang = 'en'
+  }
   const initial = Landing ? initialSurface(entryUrl(), window, signedIn(), base) : 'app'
   reactRoot.render(<StrictMode><ConfiguredApplication config={config} controller={controller} Landing={Landing} initial={initial} /></StrictMode>)
 }

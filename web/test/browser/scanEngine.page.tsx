@@ -47,7 +47,7 @@ import type { CameraPort, StillCapture } from '../../src/scan/camera'
 import { framedCardJpeg } from './framedCard'
 import { unavailableRecognition, type RecognitionEngine } from '../../src/scan/grant'
 import { bytesToHex } from '../../src/protocol/bytes'
-import { catalog as i18nCatalog, type MessageKey, type Language } from '../../src/i18n/catalog'
+import { catalog as i18nCatalog, loadAllLanguages, type MessageKey, type Language } from '../../src/i18n/catalog'
 import { b64 } from '../../../server/src/remanence/recovery/web/crypto.mjs'
 import hpkeVector from '../../../protocol/fixtures/recipient-envelope-v1.json'
 import signatureVector from '../../../protocol/fixtures/publish-signature-v1.json'
@@ -918,4 +918,4 @@ async function main(): Promise<void> {
   status.textContent = failures.length === 0 ? 'done' : 'failed'
 }
 
-void main()
+void loadAllLanguages().then(main)

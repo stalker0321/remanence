@@ -62,6 +62,15 @@ sealed interface AccountCapabilityState {
 private const val SCAN_FLEX = 1.25f
 private const val CREATE_FLEX = 0.83f
 
+/** More names than this no longer read as one flat row; the compact menu takes over. */
+private const val FLAT_LANGUAGE_OPTIONS = 5
+
+@Composable
+private fun HomeLanguageControl(publicEntry: Boolean, current: AppLocale, onSelect: (AppLocale) -> Unit) {
+    if (publicEntry || AppLocale.options.size > FLAT_LANGUAGE_OPTIONS) AccessLanguageControl(current, onSelect, showCurrent = false)
+    else LanguageSwitchRow(current, onSelect)
+}
+
 @Composable
 fun HomeScreen(
     state: BackendHealthUiState,
@@ -113,8 +122,7 @@ fun HomeScreen(
                 minSurfaceHeight = createFloor, tag = "create_action",
             )
             if (showLanguageSwitch) {
-                if (publicEntry) AccessLanguageControl(current = appLocale, onSelect = onLocaleSelected, showCurrent = false)
-                else LanguageSwitchRow(current = appLocale, onSelect = onLocaleSelected)
+                HomeLanguageControl(publicEntry, appLocale, onLocaleSelected)
             }
         }
         return
@@ -144,8 +152,7 @@ fun HomeScreen(
             .map { it.measure(wrap) }
         val langPlaceables = subcompose("homeLang") {
             if (showLanguageSwitch) {
-                if (publicEntry) AccessLanguageControl(current = appLocale, onSelect = onLocaleSelected, showCurrent = false)
-                else LanguageSwitchRow(current = appLocale, onSelect = onLocaleSelected)
+                HomeLanguageControl(publicEntry, appLocale, onLocaleSelected)
             }
         }.map { it.measure(wrap) }
         // Intrinsic pass: natural content heights; floors stay minima.

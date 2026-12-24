@@ -1,18 +1,13 @@
 import { languages, type Language } from '../i18n/catalog'
+import { LANGUAGE_NAMES } from '../i18n/languages'
 
 /**
  * T332 — pure language-option facts for the settings/header language UI.
  *
- * Each supported language is offered under its own endonym (language-invariant
+ * Each carried language is offered under its own endonym (language-invariant
  * copy: "English" reads the same whatever the current locale), so no new
  * translated strings are needed for the option names themselves.
  */
-export const LANGUAGE_NAMES: Record<Language, string> = {
-  en: 'English',
-  ru: 'Русский',
-  uk: 'Українська',
-}
-
 export interface LanguageOption {
   readonly code: Language
   readonly name: string

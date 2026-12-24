@@ -66,11 +66,11 @@ describe('delivery id and scan copy', () => {
 describe('photo + video count label', () => {
   const t = (language: 'en' | 'ru') => (key: Parameters<typeof photoCountLabel>[0] extends (k: infer K) => string ? K : never) => catalog[language][key]
   it('keeps the plain counter without a video', () => {
-    expect(photoCountLabel(t('en'), 3, false, 4)).toBe('3 to 4 photos · 3 / 4')
+    expect(photoCountLabel(t('en'), 'en', 3, false, 4)).toBe('3 to 4 photos · 3 / 4')
   })
   it('counts the first-frame tile toward four but not as a photo', () => {
-    expect(photoCountLabel(t('en'), 3, true, 4)).toBe('2 photos + video · 3 of 4')
-    expect(photoCountLabel(t('en'), 2, true, 4)).toBe('1 photo + video · 2 of 4')
-    expect(photoCountLabel(t('ru'), 3, true, 4)).toBe('2 фото + видео · 3 из 4')
+    expect(photoCountLabel(t('en'), 'en', 3, true, 4)).toBe('2 photos + video · 3 of 4')
+    expect(photoCountLabel(t('en'), 'en', 2, true, 4)).toBe('1 photo + video · 2 of 4')
+    expect(photoCountLabel(t('ru'), 'ru', 3, true, 4)).toBe('2 фото + видео · 3 из 4')
   })
 })

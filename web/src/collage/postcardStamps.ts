@@ -27,10 +27,15 @@ import { postmarkDate, STAMP_VARIANTS, type PostcardBackStamp } from './postcard
  * manifest or the network does not give is drawn as before.
  */
 
+import type { Language } from '../i18n/languages'
+
 export type InkRole = 'ink' | 'accent' | 'sky' | 'dusk' | 'sun' | 'brick' | 'sand' | 'white'
 export type PaletteId = 'blue' | 'coal' | 'wine' | 'ochre' | 'sage'
 export type Palette = Record<InkRole, string>
-export type Lang = 'en' | 'ru' | 'uk'
+export type Lang = Language
+/** City and print names are drawn data in three languages; every other reader gets the English one. */
+export type LocalNames = Record<'en' | 'ru' | 'uk', string>
+export const localName = (names: LocalNames, lang: Lang): string => (names as Partial<Record<Lang, string>>)[lang] ?? names.en
 
 export interface ArtLayer {
   d: string
@@ -44,7 +49,7 @@ export interface ArtLayer {
 /** A print's name; its drawing lives in the full art. */
 export interface StampInfo {
   motif: string
-  names: Record<Lang, string>
+  names: LocalNames
 }
 
 export interface StampArt extends StampInfo {
@@ -60,7 +65,7 @@ export interface Plate {
 /** A curated city as the index knows it: names, spellings, postage, no drawing. */
 export interface StampCity {
   id: string
-  names: Record<Lang, string>
+  names: LocalNames
   aliases: string[]
   latin: string
   nation: string
@@ -284,7 +289,7 @@ export function backFace(stamp: PostcardBackStamp | null | undefined, lang: Lang
   const custom = stamp?.place ?? null
   // A slug from a newer registry still names the place, set in title case.
   const unknownSlug = city === null && stamp?.cityId ? titleSlug(stamp.cityId) : null
-  const place = custom ?? (city ? city.names[lang] : unknownSlug)
+  const place = custom ?? (city ? localName(city.names, lang) : unknownSlug)
   const date = postmarkDate(stamp?.dateIso ?? null)
   const inscription = city && custom === null ? city.latin : place !== null ? place.toLocaleUpperCase(lang) : 'REMANENCE'
   return {

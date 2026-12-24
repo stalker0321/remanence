@@ -401,7 +401,7 @@ describe('counter sheet and Home pill', () => {
       en: ['stamps for printed postcards', 'we print your design and mail it', '1 stamp = 1 printed postcard mailed', 'your own paper postcard needs no stamp'],
       uk: ['марки на друковані листівки', 'надрукуємо ваш дизайн і надішлемо поштою', '1 марка = 1 друкована листівка з доставкою поштою', 'для своєї паперової листівки марка не потрібна'],
     }
-    for (const language of languages) {
+    for (const language of ['ru', 'en', 'uk'] as const) {
       const [title, ...body] = words[language]
       const out = html(createElement(PrintedCounterContent, { billing: new LocalLabPostcardBilling(memory()), t: tr(language), language }))
       expect(catalog[language].orderedCounterTitle).toBe(title)
@@ -454,7 +454,7 @@ describe('ordered i18n parity', () => {
 
   it('plural keys resolve for every count in every language', () => {
     for (const language of languages) for (const n of [0, 1, 2, 5, 11, 21, 22]) {
-      expect(messageKeys).toContain(pluralKey(language, 'orderedPostcards', n))
+      expect(catalog[language][pluralKey(language, 'orderedPostcards', n)], `${language} ${n}`).toContain('{n}')
     }
     expect([1, 2, 5, 11, 21, 22, 25].map((n) => plural(tr('ru'), 'ru', 'orderedPostcards', n))).toEqual(['1 марка', '2 марки', '5 марок', '11 марок', '21 марка', '22 марки', '25 марок'])
     expect([1, 2, 5, 11, 21].map((n) => plural(tr('uk'), 'uk', 'orderedPostcards', n))).toEqual(['1 марка', '2 марки', '5 марок', '11 марок', '21 марка'])

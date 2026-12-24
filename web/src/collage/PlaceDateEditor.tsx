@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { PLACE_MAX_CHARS, dateIsoValid, placeValid, todayIso, type PostcardBackStamp } from './postcardBackStamp'
-import { cityById, matchCity, searchCities, type Lang } from './postcardStamps'
+import { cityById, localName, matchCity, searchCities, type Lang } from './postcardStamps'
 import { haptics } from '../ui/haptics'
 
 export interface PlaceDateCopy {
@@ -35,7 +35,7 @@ export function PlaceDateEditor({ stamp, lang, copy, onDone, onCancel, today = t
   const id = useId()
   const field = useRef<HTMLInputElement>(null)
   const initialCity = cityById(stamp?.cityId)
-  const [query, setQuery] = useState(stamp?.place ?? initialCity?.names[lang] ?? '')
+  const [query, setQuery] = useState(stamp?.place ?? (initialCity ? localName(initialCity.names, lang) : ''))
   const [dateIso, setDateIso] = useState(stamp?.dateIso ?? today)
   const [picking, setPicking] = useState(stamp?.dateIso !== undefined && stamp?.dateIso !== null && stamp.dateIso !== today)
   const trimmed = query.trim()
@@ -73,7 +73,7 @@ export function PlaceDateEditor({ stamp, lang, copy, onDone, onCancel, today = t
         <div className="place-date-cities" role="group" aria-label={copy.suggestions}>
           {results.map((city) => (
             <button key={city.id} type="button" data-city={city.id}
-              onClick={() => { haptics.tick(); setQuery(city.names[lang]) }}>{city.names[lang]}</button>
+              onClick={() => { haptics.tick(); setQuery(localName(city.names, lang)) }}>{localName(city.names, lang)}</button>
           ))}
         </div>
       ) : null}

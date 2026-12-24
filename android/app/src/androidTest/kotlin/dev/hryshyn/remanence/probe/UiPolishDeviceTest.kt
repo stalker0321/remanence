@@ -61,7 +61,7 @@ class UiPolishDeviceTest {
         rule.onNodeWithTag("language_switch_row").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         capture("settings-overview")
         rule.onNodeWithTag("language_switch_row").performClick()
-        rule.onNodeWithTag("language_option_russian").assertIsDisplayed().performClick()
+        rule.onNodeWithTag("language_option_russian").performScrollTo().assertIsDisplayed().performClick()
         assertEquals(AppLocale.RUSSIAN, locale)
         rule.onNodeWithTag("language_select_group").assertDoesNotExist()
         rule.onNodeWithTag("settings_access_row").assertDoesNotExist()

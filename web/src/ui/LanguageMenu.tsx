@@ -1,12 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import type { Language, MessageKey } from '../i18n/catalog'
-import { LANGUAGE_NAMES, languageOptions, wrapIndex } from './languageOptions'
+import type { Language } from '../i18n/catalog'
+import { LANGUAGE_NAMES, shortLabel } from '../i18n/languages'
+import { languageOptions, wrapIndex } from './languageOptions'
 import './settings.css'
 
 export interface LanguageMenuProps {
   readonly language: Language
   readonly onSelect: (language: Language) => void
-  readonly t: (key: MessageKey) => string
+  /** The word "language" in the current language. */
+  readonly label: string
   readonly compact?: boolean
 }
 
@@ -19,7 +21,7 @@ export interface LanguageMenuProps {
  * It persists nothing itself: `onSelect` is the caller's existing language write
  * (`writeLanguage` + `setLanguage` + `document.lang`), unchanged.
  */
-export function LanguageMenu({ language, onSelect, t, compact = false }: LanguageMenuProps) {
+export function LanguageMenu({ language, onSelect, label, compact = false }: LanguageMenuProps) {
   const options = useMemo(() => languageOptions(), [])
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement | null>(null)
@@ -86,14 +88,14 @@ export function LanguageMenu({ language, onSelect, t, compact = false }: Languag
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        aria-label={t('language')}
+        aria-label={label}
         onClick={() => setOpen((value) => !value)}
         onKeyDown={onTriggerKeyDown}
       >
-        {compact ? language.toUpperCase() : LANGUAGE_NAMES[language]}
+        {compact ? shortLabel(language) : LANGUAGE_NAMES[language]}
       </button>
       {open ? (
-        <div className="language-list" role="listbox" id={listId} aria-label={t('language')}>
+        <div className="language-list" role="listbox" id={listId} aria-label={label}>
           {options.map((option, index) => (
             <button
               key={option.code}
@@ -102,6 +104,7 @@ export function LanguageMenu({ language, onSelect, t, compact = false }: Languag
               }}
               type="button"
               role="option"
+              lang={option.code}
               aria-selected={option.code === language}
               className="quiet language-option"
               onClick={() => choose(option.code)}

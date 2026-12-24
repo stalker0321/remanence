@@ -23,6 +23,7 @@ import dev.hryshyn.remanence.BuildConfig
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.ui.hold.*
 import dev.hryshyn.remanence.ui.locale.AppLocale
+import dev.hryshyn.remanence.ui.locale.localeLabel
 
 /** Overview first; values are not buttons and secondary detail stays behind one row. */
 @Composable
@@ -75,7 +76,7 @@ fun SettingsScreen(handle: String?, locale: AppLocale, onLocale: (AppLocale) -> 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SettingsLabel(stringResource(R.string.rework_preferences))
                 SettingsGroup {
-                    SettingsActionRow(stringResource(R.string.settings_design_language), stringResource(localeLabel(locale)),
+                    SettingsActionRow(stringResource(R.string.settings_design_language), localeLabel(locale),
                         { languages = true }, Modifier.testTag("language_switch_row"))
                 }
             }
@@ -125,20 +126,13 @@ fun SettingsScreen(handle: String?, locale: AppLocale, onLocale: (AppLocale) -> 
                         .selectable(locale == option, role = Role.RadioButton, onClick = { languages = false; onLocale(option) })
                         .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = locale == option, onClick = null)
-                        Text(stringResource(localeLabel(option)), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        Text(localeLabel(option), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }
         }, confirmButton = {}, dismissButton = {
             HoldTextButton(onClick = { languages = false }, modifier = Modifier.testTag("language_dialog_close")) { Text(stringResource(R.string.hold_close)) }
         })
-}
-
-internal fun localeLabel(locale: AppLocale) = when (locale) {
-    AppLocale.SYSTEM -> R.string.hold_language_system
-    AppLocale.ENGLISH -> R.string.hold_language_english
-    AppLocale.RUSSIAN -> R.string.hold_language_russian
-    AppLocale.UKRAINIAN -> R.string.hold_language_ukrainian
 }
 
 @Composable

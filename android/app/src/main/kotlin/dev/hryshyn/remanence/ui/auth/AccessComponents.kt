@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.ui.hold.*
 import dev.hryshyn.remanence.ui.locale.AppLocale
+import dev.hryshyn.remanence.ui.locale.localeLabel
 
 /** Quiet navigation and bounded content; the activity owns system/IME insets. */
 @Composable
@@ -55,27 +56,21 @@ fun AccessHeading(title: String, detail: String? = null) {
     }
 }
 
-/** Compact before sign-in; unlike a four-label row this survives large text/IME. */
+/** Compact before sign-in; unlike a row of labels this survives large text/IME. */
 @Composable
 fun AccessLanguageControl(current: AppLocale, onSelect: (AppLocale) -> Unit, showCurrent: Boolean = true) {
     var expanded by remember { mutableStateOf(false) }
-    fun label(locale: AppLocale) = when (locale) {
-        AppLocale.SYSTEM -> R.string.hold_language_system
-        AppLocale.ENGLISH -> R.string.hold_language_english
-        AppLocale.RUSSIAN -> R.string.hold_language_russian
-        AppLocale.UKRAINIAN -> R.string.hold_language_ukrainian
-    }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         HoldTextButton(onClick = { expanded = true }, modifier = Modifier.testTag("access_language")) {
             Text(
-                if (showCurrent) stringResource(R.string.hold_language_label) + " · " + stringResource(label(current))
+                if (showCurrent) stringResource(R.string.hold_language_label) + " · " + localeLabel(current)
                 else stringResource(R.string.hold_language_label),
                 color = HoldColors.Muted,
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             AppLocale.options.forEach { locale ->
-                DropdownMenuItem(text = { Text(stringResource(label(locale))) },
+                DropdownMenuItem(text = { Text(localeLabel(locale)) },
                     onClick = { expanded = false; onSelect(locale) },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("language_option_${locale.name.lowercase()}")
                         .semantics { selected = current == locale; role = Role.RadioButton })

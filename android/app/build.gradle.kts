@@ -174,6 +174,12 @@ android {
         resValues = true
     }
 
+    // The language is chosen inside the app. Play would otherwise deliver only
+    // the phone's own languages, and the picker would switch to missing strings.
+    bundle {
+        language { enableSplit = false }
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }

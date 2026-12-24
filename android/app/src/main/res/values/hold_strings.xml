@@ -86,8 +86,5 @@
     <string name="hold_chooser_rescan">scan again instead</string>
     <string name="hold_chooser_unknown_date">date unknown</string>
     <string name="hold_language_system">system</string>
-    <string name="hold_language_english">English</string>
-    <string name="hold_language_russian">Русский</string>
-    <string name="hold_language_ukrainian">Українська</string>
     <string name="hold_language_label">language</string>
 </resources>

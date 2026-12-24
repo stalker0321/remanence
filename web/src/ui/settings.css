@@ -46,6 +46,10 @@
   width: max-content;
   min-width: min(9.5rem, 100%);
   max-width: 100%;
+  /* Up to 25 languages: the list scrolls, the page does not grow. */
+  max-height: min(60vh, 26rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.35rem;
   background: var(--paper);
   border: 1px solid var(--line);

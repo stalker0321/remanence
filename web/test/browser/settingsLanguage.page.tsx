@@ -19,7 +19,8 @@ import { RecipientDraft } from '../../src/create/recipient'
 import { NoteDraft } from '../../src/create/note'
 import { PhotoDraft } from '../../src/create/photos'
 import { MusicDraft } from '../../src/create/music'
-import { catalog, type Language, type MessageKey } from '../../src/i18n/catalog'
+import { catalog, languages, loadAllLanguages, type Language, type MessageKey } from '../../src/i18n/catalog'
+import { LANGUAGE_NAMES } from '../../src/i18n/languages'
 import type { PreferencePort } from '../../src/preferences/language'
 import type { CameraPort } from '../../src/scan/camera'
 import '../../src/design/tokens.css'
@@ -140,8 +141,8 @@ async function run(): Promise<void> {
   click(trg)
   await waitFor(() => list() !== null, 'menu opens')
   assert('trigger opens a listbox', list()!.getAttribute('role') === 'listbox')
-  assert('three language options are offered', options().length === 3)
-  assert('options are named by their own endonyms', options().map((element) => element.textContent).join('|') === 'English|Русский|Українська')
+  assert('every shipped language is offered', options().length === languages.length)
+  assert('options are named by their own endonyms', options().map((element) => element.textContent).join('|') === languages.map((code) => LANGUAGE_NAMES[code]).join('|'))
   assert('current language option is marked selected', options().find((element) => element.textContent === 'English')!.getAttribute('aria-selected') === 'true')
   await waitFor(() => options().includes(document.activeElement as HTMLButtonElement), 'focus enters the list')
 
@@ -233,4 +234,4 @@ async function run(): Promise<void> {
   assert('back link navigates to home', window.location.hash === '#/' || window.location.hash === '')
 }
 
-main()
+void loadAllLanguages().then(main)

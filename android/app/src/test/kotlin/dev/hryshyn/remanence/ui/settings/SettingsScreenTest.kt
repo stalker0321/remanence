@@ -85,7 +85,7 @@ class SettingsScreenTest {
         for (line in 0 until layouts.single().lineCount) assertFalse(layouts.single().isLineEllipsized(line))
         compose.onNodeWithTag("language_switch_row").performScrollTo().performClick()
         compose.onNodeWithTag("language_option_ukrainian")
-            .assertIsDisplayed().assertIsSelected().assertHeightIsAtLeast(48.dp)
+            .performScrollTo().assertIsDisplayed().assertIsSelected().assertHeightIsAtLeast(48.dp)
         compose.onNodeWithTag("language_dialog_close").performClick()
         compose.onNodeWithTag("settings_logout").performScrollTo().assertIsDisplayed().performClick()
         assertFalse(loggedOut)

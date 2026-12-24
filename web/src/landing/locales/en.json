@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Real postcards, alive inside",
+  "description": "Point your camera at the\u00a0postcard: something is hidden inside",
+  "languageGroup": "Language",
+  "signIn": "Sign in",
+  "home": "Remanence, back to top",
+  "headlineA": "Real postcards,",
+  "headlineB": "alive inside",
+  "from": "From",
+  "rome": "Rome",
+  "readLetter": "Read the letter",
+  "bringToLife": "Bring the postcard to life",
+  "watchWithSound": "Watch with sound",
+  "mute": "Mute",
+  "playVoice": "Play voice note",
+  "pause": "Pause",
+  "oneMoreBridge": "One more bridge.",
+  "letter": [
+    "One more bridge.",
+    "Remember how we kept taking the long way back to the hotel?",
+    "I just wanted to walk a little longer with you."
+  ],
+  "flip": "Flip",
+  "paper": "Paper",
+  "alive": "Bring to life",
+  "getOnPlay": "Get on Google Play",
+  "gotPostcard": "I got a postcard",
+  "makePostcard": "Make a postcard",
+  "openWebApp": "Open web app",
+  "haveCode": "I have a code",
+  "howA": "How it",
+  "howB": "works",
+  "steps": [
+    {
+      "title": "Pick a postcard",
+      "text": "Any paper one will do"
+    },
+    {
+      "title": "Add photos, a\u00a0voice\u00a0note or a\u00a0letter",
+      "text": "It all hides behind the picture"
+    },
+    {
+      "title": "Send it",
+      "text": "When it arrives, they point a\u00a0camera at the picture side and the\u00a0postcard comes alive"
+    }
+  ],
+  "stylesA": "Your own style",
+  "stylesB": "and a city stamp",
+  "collection": "Postcard collection",
+  "styleNames": [
+    "Red lacquer",
+    "Sunlit travertine",
+    "Dusk orchid",
+    "Film strip"
+  ],
+  "firstMorning": "Our first morning.",
+  "littleSun": "A little sun for you.",
+  "romeToSea": "From Rome to the sea.",
+  "changeStamp": "Change stamp",
+  "cities": [
+    "Rome",
+    "Paris",
+    "Kyoto",
+    "Venice"
+  ],
+  "position": "Position {index} of {total}",
+  "closing": "A gift worth keeping on the table",
+  "privacy": "Privacy",
+  "contact": "Contact",
+  "inBrowser": "Works right in your browser, nothing to install."
+}

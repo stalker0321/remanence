@@ -54,7 +54,7 @@ export function Settings({ t, language, onSelectLanguage, handle, signedIn, sess
       <section className="card settings-group">
         <h2>{t('language')}</h2>
         <p>{t('languageHint')}</p>
-        <LanguageMenu language={language} onSelect={onSelectLanguage} t={t} />
+        <LanguageMenu language={language} onSelect={onSelectLanguage} label={t('language')} />
       </section>
       {billingLab ? <BillingLabSection billing={billingLab} t={t} /> : null}
       <ShellStatus t={t} details />

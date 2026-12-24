@@ -14,8 +14,7 @@ import org.w3c.dom.Element
  * is non-blank, and every language string referenced by the switch sources
  * exists in the default locale. It reads the real `hold_strings.xml` files,
  * so a dropped translation or stale reference fails here without pinning copy
- * text. Self-name labels (English/Русский/Українська) are intentionally
- * identical across locales; the group caption and System entry are localized.
+ * text. Languages' own names are not strings: they live in [AppLocale.endonym].
  */
 class HoldLanguageStringsParityTest {
 

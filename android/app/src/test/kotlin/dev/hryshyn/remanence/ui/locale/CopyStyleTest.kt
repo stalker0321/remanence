@@ -34,36 +34,49 @@ class CopyStyleTest {
     private val en = copy("values")
     private val ru = copy("values-ru")
     private val uk = copy("values-uk")
+    /** Every shipped translation, by language tag. */
+    private val translations = AppLocale.SHIPPED_TAGS.filter { it != "en" }.associateWith { copy("values-$it") }
+
+    /** CLDR categories a `<plurals>` needs; the same table is in tools/l10n_check.py. */
+    private fun pluralForms(tag: String): Set<String> = when (tag) {
+        "fr", "es", "it", "pt" -> setOf("one", "many", "other")
+        "ru", "uk", "pl", "cs", "sk", "lt" -> setOf("one", "few", "many", "other")
+        "ro", "hr" -> setOf("one", "few", "other")
+        "sl" -> setOf("one", "two", "few", "other")
+        "lv" -> setOf("zero", "one", "other")
+        else -> setOf("one", "other")
+    }
 
     @Test fun translationsHaveTheSameKeysPlaceholdersAndAllPluralForms() {
         val holes = Regex("%[1-9]\\$[ds]")
-        for ((locale, map) in listOf("ru" to ru, "uk" to uk)) {
+        for ((locale, map) in translations) {
             assertEquals(locale, en.keys.map { it.substringBefore('#') }.toSet(), map.keys.map { it.substringBefore('#') }.toSet())
             map.forEach { (key, text) ->
                 val source = en[key] ?: en.getValue(key.substringBefore('#') + "#other")
                 assertEquals("$locale $key", holes.findAll(source).map { it.value }.sorted().toList(), holes.findAll(text).map { it.value }.sorted().toList())
             }
             en.keys.filter { it.endsWith("#other") }.map { it.substringBefore('#') }.forEach { name ->
-                for (form in listOf("one", "few", "many", "other")) assertTrue("$locale $name#$form", "$name#$form" in map)
+                val forms = map.keys.filter { it.substringBefore('#') == name }.map { it.substringAfter('#') }.toSet()
+                assertEquals("$locale $name", pluralForms(locale), forms)
             }
         }
     }
 
     @Test fun everyStringStartsLowercaseAndHasNoClosingPeriod() {
-        // Google's button carries Google's wording; language names keep their own case; a rule lists "." as a symbol.
-        val exempt = setOf("mvp_google_continue", "hold_language_english", "hold_language_russian", "hold_language_ukrainian")
-        for ((locale, map) in listOf("en" to en, "ru" to ru, "uk" to uk)) map.filterKeys { it !in exempt }.forEach { (key, text) ->
+        // Google's button carries Google's wording; a rule lists "." as a symbol; German nouns are always capitals.
+        val exempt = setOf("mvp_google_continue")
+        for ((locale, map) in translations + ("en" to en)) map.filterKeys { it !in exempt }.forEach { (key, text) ->
             val first = text.first { it.isLetter() || it == '%' }
-            assertFalse("$locale $key: $text", first.isUpperCase())
+            assertFalse("$locale $key: $text", locale != "de" && first.isUpperCase())
             assertFalse("$locale $key: $text", Regex("[^. ]\\.$").containsMatchIn(text))
         }
     }
 
     @Test fun languagesDoNotLeakIntoEachOtherAndGlossaryHolds() {
-        ru.filterKeys { !it.startsWith("hold_language_") }.forEach { (key, text) ->
+        ru.forEach { (key, text) ->
             assertFalse("ru $key: $text", Regex("[іїєґ]|лицев|коллаж", RegexOption.IGNORE_CASE).containsMatchIn(text))
         }
-        uk.filterKeys { !it.startsWith("hold_language_") }.forEach { (key, text) ->
+        uk.forEach { (key, text) ->
             assertFalse("uk $key: $text", Regex("[ыэъё]|отримувач|лицьов|колаж", RegexOption.IGNORE_CASE).containsMatchIn(text))
         }
     }

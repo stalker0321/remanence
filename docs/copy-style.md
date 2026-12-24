@@ -72,11 +72,18 @@ trial for sending your own cards.
 
 ## Adding a language
 
-1. Copy `web/src/i18n/locales/en.json` to `<code>.json` and translate the
-   values. Keep every key; never add new ones. `context.json` says where
-   each string appears and how much room it has.
-2. Import it in `web/src/i18n/catalog.ts`, add the code to `languages`, and add
-   its name to `web/src/ui/languageOptions.ts`.
-3. Run the web tests: `test/i18n.test.ts` checks the house style and that the
-   keys match English. Any string left out falls back to English.
-4. Have a native speaker read it in the app, on a phone.
+Terms, address and plural forms for the 22 planned languages are in
+[europe-l10n-glossary.md](europe-l10n-glossary.md).
+
+1. `python3 tools/l10n_pack.py export --lang <code> --out <file>` gives one file
+   with every Android, web and landing text. Fill each `text`; `where` says
+   where the string appears and how much room it has.
+2. `python3 tools/l10n_pack.py import <file>` writes `values-<code>/`,
+   `web/src/i18n/locales/<code>.json` and `web/src/landing/locales/<code>.json`.
+   The web offers the language as soon as its files exist, each in its own chunk.
+3. On Android add the code to `AppLocale.SHIPPED_TAGS` and to
+   `res/xml/locales_config.xml`. A code outside the 25 planned ones also needs a
+   line in `web/src/i18n/languages.ts`, `AppLocale` and `tools/l10n_check.py`.
+4. `python3 tools/l10n_check.py --all`, the web tests, `CopyStyleTest` and
+   `AppLocaleTest`.
+5. Have a native speaker read it in the app, on a phone.

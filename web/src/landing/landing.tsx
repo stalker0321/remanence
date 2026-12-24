@@ -1,7 +1,9 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import type { Language } from '../i18n/catalog'
+import { fill } from '../i18n/plural'
+import { LanguageMenu } from '../ui/LanguageMenu'
 import { LANDING_ENTRIES, type LandingEntry } from '../router/landingGate'
-import { LANDING_COPY, LANDING_LANGUAGES, type LandingCopy, type LandingStep } from './copy'
+import { landingCopyNow, loadLandingCopy, type LandingCopy, type LandingStep } from './copy'
 import { CONTACT_MAIL, PLAY_LISTED, PLAY_URL, PRIVACY_PATH } from './links'
 import { LANDING_SPRITE } from './sprite'
 import { LandingSound, remaining, SAMPLE_SECONDS } from './sound'
@@ -395,7 +397,7 @@ function Collection({ copy, sound }: { copy: LandingCopy; sound: LandingSound })
       </div>
       <div className="lp-index">
         {stops.map((pos, i) => (
-          <button key={pos} type="button" aria-current={i === current} aria-label={copy.position(i + 1, stops.length)}
+          <button key={pos} type="button" aria-current={i === current} aria-label={fill(copy.position, { index: i + 1, total: stops.length })}
             onClick={() => rail.current?.scrollTo({ left: pos })} />
         ))}
       </div>
@@ -427,8 +429,20 @@ function entryClick(entry: LandingEntry, onEnter: (entry: LandingEntry) => void)
   }
 }
 
-export function Landing({ language, onLanguage, onEnter }: LandingProps) {
-  const copy = LANDING_COPY[language]
+/** The words on screen, with their language. A new choice keeps the old words until its own have arrived. */
+function useLandingCopy(language: Language): { language: Language; copy: LandingCopy } {
+  const now = landingCopyNow(language)
+  const [shown, setShown] = useState(() => ({ language, copy: now ?? landingCopyNow('en')! }))
+  useEffect(() => {
+    let current = true
+    void loadLandingCopy(language).then((copy) => { if (current) setShown({ language, copy }) })
+    return () => { current = false }
+  }, [language])
+  return now ? { language, copy: now } : shown
+}
+
+export function Landing({ language: chosen, onLanguage, onEnter }: LandingProps) {
+  const { language, copy } = useLandingCopy(chosen)
   const [sound] = useState(() => new LandingSound())
   useEffect(() => () => sound.dispose(), [sound])
 
@@ -474,13 +488,7 @@ export function Landing({ language, onLanguage, onEnter }: LandingProps) {
         <div className="lp-sun" aria-hidden="true"><svg><use href="#lp-shade" /></svg><svg><use href="#lp-shade" /></svg></div>
         <header className="lp-bounds">
           <a className="lp-wordmark" href="/" aria-label={copy.home} onClick={toTop}><Icon id="brand" />Remanence</a>
-          <div className="lp-languages" role="group" aria-label={copy.languageGroup}>
-            {LANDING_LANGUAGES.map((option, i) => <Fragment key={option.code}>
-              {i > 0 ? <span aria-hidden="true">/</span> : null}
-              <button type="button" lang={option.code} aria-pressed={option.code === language} aria-label={option.name}
-                onClick={() => onLanguage(option.code)}>{option.short}</button>
-            </Fragment>)}
-          </div>
+          <div className="lp-languages"><LanguageMenu language={language} onSelect={onLanguage} label={copy.languageGroup} compact /></div>
           <a className="lp-sign-in" href={LANDING_ENTRIES.signIn} onClick={entryClick('signIn', onEnter)}>{copy.signIn}</a>
         </header>
         <Hero copy={copy} sound={sound} actions={
@@ -538,4 +546,5 @@ export function Landing({ language, onLanguage, onEnter }: LandingProps) {
   )
 }
 
+export { loadLandingCopy }
 export default Landing

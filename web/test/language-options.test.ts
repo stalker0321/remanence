@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { LANGUAGE_NAMES, languageOptions, wrapIndex } from '../src/ui/languageOptions'
+import { languageOptions, wrapIndex } from '../src/ui/languageOptions'
+import { LANGUAGE_NAMES } from '../src/i18n/languages'
 import { catalog, languages, type Language } from '../src/i18n/catalog'
 
 describe('T332 language options', () => {
   it('offers exactly the supported languages, in catalog order', () => {
     const options = languageOptions()
     expect(options.map((option) => option.code)).toEqual([...languages])
-    expect(options.map((option) => option.code)).toEqual(['en', 'ru', 'uk'])
+    // Planned languages stay out of the pickers until their files exist.
+    expect(options[0]!.code).toBe('en')
+    expect(options.map((option) => option.code)).toEqual(expect.arrayContaining(['en', 'ru', 'uk']))
   })
 
   it('names every option by a non-empty, distinct endonym', () => {

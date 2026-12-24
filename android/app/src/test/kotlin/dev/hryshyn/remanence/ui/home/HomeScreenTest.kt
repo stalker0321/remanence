@@ -167,7 +167,7 @@ class HomeScreenTest {
             composeRule.onNodeWithTag("access_language")
                 .performScrollTo().assertIsDisplayed().performClick()
             composeRule.onNodeWithTag("language_option_${option.name.lowercase()}")
-                .assertIsDisplayed().performClick()
+                .performScrollTo().assertIsDisplayed().performClick()
             assertEquals(option, selected)
         }
         composeRule.onNodeWithTag("create_action").performScrollTo().assertIsDisplayed()
@@ -179,13 +179,13 @@ class HomeScreenTest {
         composeRule.setContent {
             HoldTheme { HomeScreen(BackendHealthUiState.AVAILABLE, publicEntry = true) }
         }
-        // The popup menu holds every choice once opened; all four
-        // options render without scrolling the page itself.
+        // The popup menu holds every choice once opened; a long list
+        // scrolls inside the menu, never the page itself.
         composeRule.onNodeWithTag("access_language")
             .performScrollTo().assertIsDisplayed().performClick()
         for (option in dev.hryshyn.remanence.ui.locale.AppLocale.options) {
             composeRule.onNodeWithTag("language_option_${option.name.lowercase()}")
-                .assertIsDisplayed()
+                .performScrollTo().assertIsDisplayed()
         }
     }
 

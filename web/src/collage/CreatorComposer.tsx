@@ -18,7 +18,7 @@ import { bytesToHex } from '../protocol/bytes'
 import { paintScene, type PaintImage } from './paint'
 import { CardBack, LetterMark, useSwipeFlip } from './CardBack'
 import { PlacePill } from './PlacePill'
-import { PlaceDateEditor, type PlaceDateCopy } from './PlaceDateEditor'
+import { PlaceDateEditor } from './PlaceDateEditor'
 import { useCardTurn } from './motion'
 import { Icon } from '../ui/Primitives'
 import { haptics } from '../ui/haptics'
@@ -26,11 +26,11 @@ import { nextVariant } from './postcardStamps'
 import { EMPTY_BACK_STAMP, type PostcardBackStamp } from './postcardBackStamp'
 import type { Scene, TextMeasurer } from './prepare'
 import { styleById } from './styles'
+import { composerCopy } from './composerCopy'
+import type { Language } from '../i18n/catalog'
 import type { SessionStore } from '../session/session'
 import type { TrackSnapshot } from '../create/music'
 import './creatorComposer.css'
-
-export type CreatorLang = 'en' | 'ru' | 'uk'
 
 export interface CreatorComposerPhoto {
   contentId: string
@@ -74,7 +74,7 @@ export interface CreatorComposerProps {
   senderHandle?: string
   ownerId: string
   session: SessionStore
-  lang: CreatorLang
+  lang: Language
   measurer: TextMeasurer
   /** Parent-visible freeze lifecycle: snapshot on freeze, null on every invalidation/teardown/unmount. */
   onFrozenChange?: (frozen: CreatorFreeze | null) => void
@@ -86,196 +86,6 @@ export interface CreatorComposerProps {
   selfAddressed?: boolean
   /** The sender tapped the stamp or set the place and date; null clears them. */
   onBackStampChange?: (stamp: PostcardBackStamp | null) => void
-}
-
-interface Copy {
-  prev: string
-  next: string
-  count: (index: number, total: number) => string
-  branch: (branch: string) => string
-  slot: (index: number) => string
-  zoomIn: string
-  zoomOut: string
-  panUp: string
-  panDown: string
-  panLeft: string
-  panRight: string
-  reset: string
-  freeze: string
-  preparing: string
-  frozen: (branch: string) => string
-  noRecipient: string
-  noSender: string
-  noteOverflow: string
-  noteMissing: string
-  noFit: string
-  letterMark: string
-  letterTitle: string
-  flip: string
-  backPlace: string
-  backFrom: string
-  stamp: (name: string, index: number, count: number) => string
-  postmark: string
-  placeDate: PlaceDateCopy
-  notReady: string
-  locked: string
-  empty: string
-  preview: string
-  /** Shown instead of an internal error; the detail stays in a data attribute for diagnostics. */
-  failed: string
-  adjustTitle: string
-  adjustHint: string
-  transform: (z: number, x: number, y: number) => string
-}
-
-const copy: Record<CreatorLang, Copy> = {
-  en: {
-    prev: 'previous layout',
-    next: 'next layout',
-    count: (index, total) => `layout ${index + 1} of ${total}`,
-    branch: (branch) => `Branch ${branch}`,
-    slot: (index) => `photo ${index + 1}`,
-    zoomIn: 'zoom in',
-    zoomOut: 'zoom out',
-    panUp: 'move up',
-    panDown: 'move down',
-    panLeft: 'move left',
-    panRight: 'move right',
-    reset: 'reset crop',
-    freeze: 'choose this layout',
-    preparing: 'preparing the preview…',
-    frozen: () => 'layout chosen. if you change it, choose it again',
-    noRecipient: 'confirm the recipient to choose a layout',
-    noSender: 'sign in again to choose a layout',
-    noteOverflow: 'the text doesn’t fit this layout. shorten it or choose another one',
-    noteMissing: 'add some text for this layout, or choose one without it',
-    noFit: 'these photos and words need a bit more room. try a shorter text or other photos',
-    letterMark: 'continued on the back',
-    letterTitle: 'the back of the postcard',
-    flip: 'turn over',
-    backPlace: 'place & date',
-    backFrom: 'from',
-    stamp: (name, index, count) => `stamp “${name}”, ${index} of ${count}. tap to change`,
-    postmark: 'change place and date',
-    placeDate: {
-      title: 'place and date',
-      place: 'city or your own place',
-      placeHint: 'for example, Rome',
-      suggestions: 'cities with their own stamps',
-      ownPlace: (place) => `“${place}” goes on the postmark as your own place`,
-      date: 'date',
-      today: 'today',
-      pickDate: 'choose a date',
-      reset: 'reset',
-      done: 'done',
-      cancel: 'cancel',
-    },
-    notReady: 'wait for the preview, then choose this layout',
-    locked: 'sign in again to keep going',
-    empty: 'add 3 or 4 photos to see the layouts',
-    preview: 'layout preview',
-    failed: 'couldn’t prepare this layout. try another one or add the photos again',
-    adjustTitle: 'adjust the photos', adjustHint: 'choose a photo and adjust the crop. the original stays as it is',
-    transform: (z, x, y) => `zoom ${z.toFixed(2)} · pan ${x.toFixed(1)} ${y.toFixed(1)}`,
-  },
-  ru: {
-    prev: 'предыдущий вариант',
-    next: 'следующий вариант',
-    count: (index, total) => `вариант ${index + 1} из ${total}`,
-    branch: (branch) => `Ветка ${branch}`,
-    slot: (index) => `фото ${index + 1}`,
-    zoomIn: 'приблизить',
-    zoomOut: 'отдалить',
-    panUp: 'вверх',
-    panDown: 'вниз',
-    panLeft: 'влево',
-    panRight: 'вправо',
-    reset: 'сбросить кадр',
-    freeze: 'выбрать этот вариант',
-    preparing: 'готовим предпросмотр…',
-    frozen: () => 'вариант выбран. если что-то изменить, его нужно выбрать снова',
-    noRecipient: 'подтвердите получателя, чтобы выбрать вариант',
-    noSender: 'войдите ещё раз, чтобы выбрать вариант',
-    noteOverflow: 'текст не помещается в этот вариант. сократите его или выберите другой',
-    noteMissing: 'добавьте текст для этого варианта или выберите вариант без него',
-    noFit: 'этим фото и словам не хватает места. попробуйте текст короче или другие фото',
-    letterMark: 'продолжение на обороте',
-    letterTitle: 'оборот открытки',
-    flip: 'перевернуть',
-    backPlace: 'место и дата',
-    backFrom: 'от',
-    stamp: (name, index, count) => `марка «${name}», ${index} из ${count}. нажмите, чтобы сменить`,
-    postmark: 'изменить место и дату',
-    placeDate: {
-      title: 'место и дата',
-      place: 'город или своё место',
-      placeHint: 'например, Рим',
-      suggestions: 'города со своими марками',
-      ownPlace: (place) => `«${place}» попадёт на штемпель как ваше место`,
-      date: 'дата',
-      today: 'сегодня',
-      pickDate: 'выбрать дату',
-      reset: 'сбросить',
-      done: 'готово',
-      cancel: 'отмена',
-    },
-    notReady: 'дождитесь предпросмотра, а потом выбирайте вариант',
-    locked: 'войдите ещё раз, чтобы продолжить',
-    empty: 'добавьте 3 или 4 фото, чтобы увидеть варианты',
-    preview: 'предпросмотр варианта',
-    failed: 'не получилось подготовить этот вариант. попробуйте другой или добавьте фото заново',
-    adjustTitle: 'поправить кадр', adjustHint: 'выберите фото и поправьте кадр. исходное фото не изменится',
-    transform: (z, x, y) => `масштаб ${z.toFixed(2)} · сдвиг ${x.toFixed(1)} ${y.toFixed(1)}`,
-  },
-  uk: {
-    prev: 'попередній варіант',
-    next: 'наступний варіант',
-    count: (index, total) => `варіант ${index + 1} з ${total}`,
-    branch: (branch) => `Гілка ${branch}`,
-    slot: (index) => `фото ${index + 1}`,
-    zoomIn: 'наблизити',
-    zoomOut: 'віддалити',
-    panUp: 'вгору',
-    panDown: 'вниз',
-    panLeft: 'ліворуч',
-    panRight: 'праворуч',
-    reset: 'скинути кадр',
-    freeze: 'обрати цей варіант',
-    preparing: 'готуємо попередній перегляд…',
-    frozen: () => 'варіант обрано. якщо щось змінити, його треба обрати знову',
-    noRecipient: 'підтвердьте одержувача, щоб обрати варіант',
-    noSender: 'увійдіть ще раз, щоб обрати варіант',
-    noteOverflow: 'текст не вміщується в цей варіант. скоротіть його або оберіть інший',
-    noteMissing: 'додайте текст для цього варіанта або оберіть варіант без нього',
-    noFit: 'цим фото й словам бракує місця. спробуйте коротший текст або інші фото',
-    letterMark: 'продовження на звороті',
-    letterTitle: 'зворот листівки',
-    flip: 'перевернути',
-    backPlace: 'місце й дата',
-    backFrom: 'від',
-    stamp: (name, index, count) => `марка «${name}», ${index} з ${count}. натисніть, щоб змінити`,
-    postmark: 'змінити місце й дату',
-    placeDate: {
-      title: 'місце й дата',
-      place: 'місто або своє місце',
-      placeHint: 'наприклад, Рим',
-      suggestions: 'міста з власними марками',
-      ownPlace: (place) => `«${place}» потрапить на штемпель як ваше місце`,
-      date: 'дата',
-      today: 'сьогодні',
-      pickDate: 'обрати дату',
-      reset: 'скинути',
-      done: 'готово',
-      cancel: 'скасувати',
-    },
-    notReady: 'дочекайтеся попереднього перегляду, а тоді обирайте варіант',
-    locked: 'увійдіть ще раз, щоб продовжити',
-    empty: 'додайте 3 або 4 фото, щоб побачити варіанти',
-    preview: 'попередній перегляд варіанта',
-    failed: 'не вдалося підготувати цей варіант. спробуйте інший або додайте фото знову',
-    adjustTitle: 'поправити кадр', adjustHint: 'оберіть фото й поправте кадр. оригінальне фото не зміниться',
-    transform: (z, x, y) => `масштаб ${z.toFixed(2)} · зсув ${x.toFixed(1)} ${y.toFixed(1)}`,
-  },
 }
 
 const IDENTITY_CROP: CropTransform = { z: 1, xPercent: 0, yPercent: 0 }
@@ -301,7 +111,7 @@ function measurerIdOf(measurer: TextMeasurer): number {
 }
 
 export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element {
-  const t = copy[props.lang]
+  const t = useMemo(() => composerCopy(props.lang), [props.lang])
   const onlyStyle = props.styleId
   /** One draft keeps one order of offered layouts. */
   const [seed] = useState(() => crypto.randomUUID())
@@ -973,7 +783,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
         {props.chooseLabel ?? t.freeze}
       </button>
       {frozen !== null ? (
-        <p data-testid="creator-frozen">{t.frozen(frozen.branchId)}</p>
+        <p data-testid="creator-frozen">{t.frozen}</p>
       ) : freezeError !== null ? (
         <p data-testid="creator-freeze-error">{freezeError}</p>
       ) : null}

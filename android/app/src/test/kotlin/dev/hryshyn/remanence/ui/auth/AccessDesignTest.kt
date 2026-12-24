@@ -134,12 +134,12 @@ class AccessDesignTest {
         capture("access-handle-ru-large")
     }
 
-    @Test fun languageControlExposesAllFourChoices() {
+    @Test fun languageControlExposesEveryChoice() {
         var selected = AppLocale.SYSTEM
         rule.setContent { HoldTheme { AccessLanguageControl(AppLocale.SYSTEM, { selected = it }) } }
         rule.onNodeWithTag("access_language").performClick()
-        AppLocale.options.forEach { rule.onNodeWithTag("language_option_${it.name.lowercase()}").assertIsDisplayed() }
-        rule.onNodeWithTag("language_option_ukrainian").performClick()
+        AppLocale.options.forEach { rule.onNodeWithTag("language_option_${it.name.lowercase()}").performScrollTo().assertIsDisplayed() }
+        rule.onNodeWithTag("language_option_ukrainian").performScrollTo().performClick()
         assertEquals(AppLocale.UKRAINIAN, selected)
     }
 

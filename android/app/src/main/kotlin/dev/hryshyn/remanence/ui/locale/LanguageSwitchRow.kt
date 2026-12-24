@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,7 +27,7 @@ import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.ui.hold.HoldColors
 
 /**
- * Discoverable in-app language switch (EN/RU/UK + System reset).
+ * Discoverable in-app language switch (every shipped language + System reset).
  *
  * Hold visual language: no new settings surface, no provider chrome — a flat
  * labeled group of text buttons in the ambient [HoldColors]/Hold typography
@@ -76,33 +77,18 @@ fun LanguageSwitchRow(
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            LanguageOption(
-                locale = AppLocale.SYSTEM,
-                label = stringResource(R.string.hold_language_system),
-                selected = current == AppLocale.SYSTEM,
-                onSelect = onSelect,
-            )
-            LanguageOption(
-                locale = AppLocale.ENGLISH,
-                label = stringResource(R.string.hold_language_english),
-                selected = current == AppLocale.ENGLISH,
-                onSelect = onSelect,
-            )
-            LanguageOption(
-                locale = AppLocale.RUSSIAN,
-                label = stringResource(R.string.hold_language_russian),
-                selected = current == AppLocale.RUSSIAN,
-                onSelect = onSelect,
-            )
-            LanguageOption(
-                locale = AppLocale.UKRAINIAN,
-                label = stringResource(R.string.hold_language_ukrainian),
-                selected = current == AppLocale.UKRAINIAN,
-                onSelect = onSelect,
-            )
+            AppLocale.options.forEach { locale ->
+                LanguageOption(locale, localeLabel(locale), selected = current == locale, onSelect = onSelect)
+            }
         }
     }
 }
+
+/** What a picker calls [locale]: its own name, or the localized "as in the system". */
+@Composable
+@ReadOnlyComposable
+internal fun localeLabel(locale: AppLocale): String =
+    if (locale == AppLocale.SYSTEM) stringResource(R.string.hold_language_system) else locale.endonym
 
 @Composable
 private fun LanguageOption(

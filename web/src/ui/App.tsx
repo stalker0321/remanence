@@ -12,7 +12,8 @@ import { browserPasskey, type PasskeyPort } from '../auth/passkey'
 import { restoreSignedInAccount } from '../auth/restore'
 import { type Language, type MessageKey } from '../i18n/catalog'
 import { phaseKey, translate } from '../i18n/translate'
-import { writeLanguage, type PreferencePort } from '../preferences/language'
+import type { PreferencePort } from '../preferences/language'
+import { chooseLanguage } from '../preferences/chooseLanguage'
 import { ROUTE_CHANGE, currentLocation, currentRoute, href, interceptLinks, navigate, onRouteChange, type LinkedRecipient, type RouteName } from '../router/route'
 import { PresentationHistory } from '../router/presentationHistory'
 import { LanguageMenu } from './LanguageMenu'
@@ -280,11 +281,7 @@ export function App({
     return () => { visits += 1; stopRoutes(); stopLinks(); stopSession() }
   }, [])
 
-  function chooseLanguage(language: Language) {
-    writeLanguage(preferences, language)
-    store.setLanguage(language)
-    document.documentElement.lang = language
-  }
+  const selectLanguage = (language: Language) => { void chooseLanguage(preferences, store, language) }
 
   return (
     <>
@@ -305,7 +302,7 @@ export function App({
         <a className="account-link" href={href('account')} aria-label={t('navAccount')} aria-current={route === 'account' ? 'page' : undefined}>
           <Icon name="key" /><span>{view.handle ? `@${view.handle}` : t('account')}</span>
         </a>
-        <LanguageMenu language={view.language} onSelect={chooseLanguage} t={t} compact />
+        <LanguageMenu language={view.language} onSelect={selectLanguage} label={t('language')} compact />
         </div>
       </header>
       {deploymentUnavailable ? <p className="notice notice--warning" role="alert" data-deployment-unavailable>{t('deploymentUnavailable')}</p> : null}
@@ -336,7 +333,7 @@ export function App({
         <Settings
           t={t}
           language={view.language}
-          onSelectLanguage={chooseLanguage}
+          onSelectLanguage={selectLanguage}
           handle={view.handle}
           signedIn={view.phase !== 'signed-out'}
           sessionState={view.phase === 'keys-unlocked' ? null : t(phaseKey(view.phase))}
@@ -1933,7 +1930,7 @@ export function Create({
           <section className="photo-draft content-tray" aria-busy={photoIntakePending} aria-labelledby="content-tray-title">
             <div className="content-tray-head">
               <h2 id="content-tray-title">{t('contentTrayTitle')}</h2>
-              <span className="content-tray-count">{photoCountLabel(t, photos.photos().length, video !== null, CREATOR_MEDIA_MAX)}</span>
+              <span className="content-tray-count">{photoCountLabel(t, view.language, photos.photos().length, video !== null, CREATOR_MEDIA_MAX)}</span>
             </div>
             <div className="content-slots">
               {/* The held frames are the list; the empty slots after them each open the picker. */}

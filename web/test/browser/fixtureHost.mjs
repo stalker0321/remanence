@@ -21,7 +21,12 @@ export async function fixtureHost(webDir, proof, entry, options = {}) {
   const executableSha256 = createHash('sha256').update(await readFile(executable)).digest('hex')
   assert.equal(executableSha256, '4fa61f0ba0b4f89b7bec242c32ca16d3bccf69dbfef0651924a9ba8fede5f9d6')
   await writeFile(join(work, 'index.html'), '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><script type="module" src="./entry.ts"></script></body></html>')
-  await writeFile(join(work, 'entry.ts'), `import ${JSON.stringify(join(web, 'test/browser', entry))}`)
+  await writeFile(join(work, 'entry.ts'), [
+    // Languages are fetched one by one in the app; a page may switch at any moment, so bring them first.
+    `import { loadAllLanguages } from ${JSON.stringify(join(web, 'src/i18n/catalog'))}`,
+    'await loadAllLanguages()',
+    `await import(${JSON.stringify(join(web, 'test/browser', entry))})`,
+  ].join('\n'))
   await writeFile(join(work, 'config.mjs'), `import react from ${JSON.stringify(requireTool.resolve('@vitejs/plugin-react', { paths: [web] }))};export default {root:${JSON.stringify(work)},plugins:[react()],build:{outDir:${JSON.stringify(join(work, 'dist'))}}}`)
   const built = spawnSync('npx', ['vite', 'build', '--config', join(work, 'config.mjs')], { cwd: web, encoding: 'utf8' })
   await writeFile(join(proof, 'build.log'), (built.stdout || '') + (built.stderr || ''))

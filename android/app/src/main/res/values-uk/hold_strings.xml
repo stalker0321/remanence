@@ -86,8 +86,5 @@
     <string name="hold_chooser_rescan">краще зняти ще раз</string>
     <string name="hold_chooser_unknown_date">дата невідома</string>
     <string name="hold_language_system">як у системі</string>
-    <string name="hold_language_english">English</string>
-    <string name="hold_language_russian">Русский</string>
-    <string name="hold_language_ukrainian">Українська</string>
     <string name="hold_language_label">мова</string>
 </resources>

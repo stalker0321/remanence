@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hryshyn.remanence.R
+import dev.hryshyn.remanence.ui.locale.AppLocale
 
 object HoldColors {
     val Paper = Color(0xFFF4F2EC)
@@ -83,7 +84,8 @@ private val HoldTypography = Typography(
 @Composable
 fun HoldTheme(content: @Composable () -> Unit) {
     val language = LocalConfiguration.current.locales[0].language
-    val typography = if (language == "ru" || language == "uk") {
+    // Translations run longer than English: the two largest sizes step down a notch.
+    val typography = if (AppLocale.fromLanguageTag(language) !in setOf(AppLocale.SYSTEM, AppLocale.ENGLISH)) {
         HoldTypography.copy(displayLarge = type(30, 36, -.2f), headlineLarge = type(30, 36, -.2f))
     } else HoldTypography
     MaterialTheme(

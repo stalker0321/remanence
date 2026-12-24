@@ -87,13 +87,13 @@ describe('the card on the done screen', () => {
     html(createElement(ReplyStampCard, { billing, sendId: ID, from: '@me', recipient, opensHere: true, onEmpty: () => {}, t: tr(language) }))
 
   it('offers the approved words, then a way back', () => {
-    const titles = { ru: 'положить марку на ответ', en: 'slip in a reply stamp', uk: 'покласти марку на відповідь' }
+    const titles: Partial<Record<Language, string>> = { ru: 'положить марку на ответ', en: 'slip in a reply stamp', uk: 'покласти марку на відповідь' }
     for (const language of languages) {
       const billing = new LocalLabPostcardBilling(memory())
       expect(card(billing, language)).toContain(tr(language)('orderedReplyEmpty'))
       billing.setPrintedBalance(1)
       const offer = card(billing, language)
-      expect(offer).toContain(titles[language])
+      expect(offer).toContain(titles[language] ?? tr(language)('orderedReplyTitle'))
       expect(offer).toContain('@anya')
       expect(card(billing, language, null)).toContain(tr(language)('orderedReplyHintPlain'))
       billing.attachReplyStamp(ID, '@me')

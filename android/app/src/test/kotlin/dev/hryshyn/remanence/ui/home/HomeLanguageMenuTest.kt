@@ -87,12 +87,12 @@ class HomeLanguageMenuTest {
         }
 
         composeRule.onNodeWithTag("access_language").performScrollTo().performClick()
-        composeRule.onNodeWithTag("language_option_system").assertIsDisplayed()
-        composeRule.onNodeWithTag("language_option_english").assertIsDisplayed()
-        composeRule.onNodeWithTag("language_option_russian").assertIsDisplayed()
-        composeRule.onNodeWithTag("language_option_ukrainian").assertIsDisplayed()
+        composeRule.onNodeWithTag("language_option_system").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("language_option_english").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("language_option_russian").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("language_option_ukrainian").performScrollTo().assertIsDisplayed()
 
-        composeRule.onNodeWithTag("language_option_russian").performClick()
+        composeRule.onNodeWithTag("language_option_russian").performScrollTo().performClick()
         assertEquals(AppLocale.RUSSIAN, selected)
         // Selecting dismisses the menu; the trigger now names the choice
         // (test locale is English, so the caption stays English).
@@ -107,8 +107,8 @@ class HomeLanguageMenuTest {
         composeRule.onNodeWithTag("access_language").performScrollTo().performClick()
         // Selected menu-item semantics (radio + selected) ride on the
         // option itself; only the current choice carries them.
-        composeRule.onNodeWithTag("language_option_russian").assertIsSelected()
-        composeRule.onNodeWithTag("language_option_english").assertIsDisplayed()
+        composeRule.onNodeWithTag("language_option_russian").performScrollTo().assertIsSelected()
+        composeRule.onNodeWithTag("language_option_english").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -117,7 +117,7 @@ class HomeLanguageMenuTest {
         mountPublicHome(AppLocale.RUSSIAN) { calls++ }
 
         composeRule.onNodeWithTag("access_language").performScrollTo().performClick()
-        composeRule.onNodeWithTag("language_option_russian").performClick()
+        composeRule.onNodeWithTag("language_option_russian").performScrollTo().performClick()
 
         // The menu itself only reports taps; the production funnel turns
         // the re-tap into a real no-op (no AppCompat write, covered by
@@ -147,7 +147,7 @@ class HomeLanguageMenuTest {
 
         for (option in listOf(AppLocale.ENGLISH, AppLocale.UKRAINIAN, AppLocale.RUSSIAN)) {
             composeRule.onNodeWithTag("access_language").performScrollTo().performClick()
-            composeRule.onNodeWithTag("language_option_${option.name.lowercase()}").performClick()
+            composeRule.onNodeWithTag("language_option_${option.name.lowercase()}").performScrollTo().performClick()
         }
 
         assertEquals(listOf(AppLocale.ENGLISH, AppLocale.UKRAINIAN, AppLocale.RUSSIAN), selected)

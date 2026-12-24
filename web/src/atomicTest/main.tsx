@@ -9,6 +9,7 @@ import { NoteDraft } from '../create/note'
 import { PhotoDraft } from '../create/photos'
 import { RecipientDraft } from '../create/recipient'
 import { readLanguage, type PreferencePort } from '../preferences/language'
+import { loadLanguage } from '../i18n/catalog'
 import { SessionStore } from '../session/session'
 import { startOnlineOnlyShell } from '../pwa/shell'
 import { App } from '../ui/App'
@@ -17,11 +18,12 @@ import { assertUncontrolledTestContext, AtomicTestConfigurationError, loadAtomic
 import { safePreferences } from '../preferences/safeStorage'
 import '../design/tokens.css'
 
+const preferences: PreferencePort = safePreferences(() => window.localStorage)
+const language = readLanguage(preferences)
+
 function TestApplication({ config }: { config: AtomicTestConfig }) {
   const [notice, setNotice] = useState<string | null>(null)
   const [ports] = useState(() => {
-    const preferences: PreferencePort = safePreferences(() => window.localStorage)
-    const language = readLanguage(preferences)
     document.documentElement.lang = language
     const store = new SessionStore(language), keys = new MemoryKeys(), memory = new PresentationMemory()
     const recipient = new RecipientDraft(), note = new NoteDraft(), photos = new PhotoDraft(), music = new MusicDraft()
@@ -47,6 +49,7 @@ async function start() {
     const base = new URL(import.meta.env.BASE_URL, window.location.origin)
     const config = await loadAtomicTestConfig(new URL('atomic-test-config.json', base), location.origin, window.isSecureContext)
     assertUncontrolledTestContext(Boolean(navigator.serviceWorker?.controller))
+    await loadLanguage(language)
     startOnlineOnlyShell()
     root.render(<StrictMode><TestApplication config={config} /></StrictMode>)
   } catch (error) {

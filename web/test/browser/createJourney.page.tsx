@@ -18,7 +18,7 @@ import { PhotoDraft } from '../../src/create/photos'
 import { RecipientDraft, type RecipientSnapshot } from '../../src/create/recipient'
 import { SessionStore } from '../../src/session/session'
 import { browserImageDecode, type CreatorImageDecode } from '../../src/create/creatorImages'
-import { catalog, type MessageKey, type Language } from '../../src/i18n/catalog'
+import { catalog, loadLanguage, type MessageKey, type Language } from '../../src/i18n/catalog'
 import type { ApiTransport } from '../../src/auth/http'
 import type { CameraPort } from '../../src/scan/camera'
 import '../../src/design/tokens.css'
@@ -285,6 +285,7 @@ async function main(): Promise<void> {
   const langParam = new URLSearchParams(window.location.search).get('lang')
   const lang: Language = langParam === 'ru' ? 'ru' : langParam === 'uk' ? 'uk' : 'en'
   try {
+    await loadLanguage(lang)
     await assertRealFonts()
     const files = [
       await gradientJpeg(800, 600, 40),

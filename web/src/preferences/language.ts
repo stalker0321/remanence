@@ -1,4 +1,5 @@
 import { languages, type Language } from '../i18n/catalog'
+import { languageOfTag } from '../i18n/languages'
 
 export const LANGUAGE_KEY = 'remanence.language'
 
@@ -17,8 +18,8 @@ export function readLanguage(port: PreferencePort, preferred: readonly string[] 
   const stored = port.get(LANGUAGE_KEY)
   if (isLanguage(stored)) return stored
   for (const tag of preferred) {
-    const base = tag.toLowerCase().split('-')[0] ?? ''
-    if (isLanguage(base)) return base
+    const language = languageOfTag(tag)
+    if (isLanguage(language)) return language
   }
   return 'en'
 }

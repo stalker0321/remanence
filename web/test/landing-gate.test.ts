@@ -7,11 +7,14 @@ import {
 import { isAppPath, parseRoute } from '../src/router/route'
 import { hasSavedDeviceSession, type DeviceSessionPort } from '../src/session/device'
 import { isLandingOutput, shellBundleFiles } from '../tools/static-shell.mjs'
-import { LANDING_COPY, LANDING_LANGUAGES } from '../src/landing/copy'
+import { landingLanguages, loadLandingCopy, type LandingCopy } from '../src/landing/copy'
+import { fill } from '../src/i18n/plural'
 import { LANDING_SPRITE } from '../src/landing/sprite'
 import { BACK_LINES } from '../src/collage/CardBack'
 import { CONTACT_MAIL, PLAY_LISTED, PRIVACY_PATH } from '../src/landing/links'
-import { languages } from '../src/i18n/catalog'
+import { languages, type Language } from '../src/i18n/catalog'
+
+const LANDING_COPY = Object.fromEntries(await Promise.all(landingLanguages.map(async (code) => [code, await loadLandingCopy(code)]))) as Record<Language, LandingCopy>
 
 const url = (pathname: string, search = '', hash = ''): EntryUrl => ({ pathname, search, hash })
 /** A probe shaped like `window`; matchMedia must work when called as a method only. */
@@ -130,7 +133,7 @@ describe('landing stays out of the app bundle and the service worker', () => {
 
 describe('landing copy and links', () => {
   it('speaks every app language with every line filled', () => {
-    expect(LANDING_LANGUAGES.map((option) => option.code).sort()).toEqual([...languages].sort())
+    expect([...landingLanguages].sort()).toEqual([...languages].sort())
     const keys = Object.keys(LANDING_COPY.en)
     for (const language of languages) {
       const copy = LANDING_COPY[language] as unknown as Record<string, unknown>
@@ -141,7 +144,7 @@ describe('landing copy and links', () => {
       }
     }
     expect(LANDING_COPY.uk.headlineA).not.toBe(LANDING_COPY.ru.headlineA)
-    expect(LANDING_COPY.uk.position(2, 5)).toBe('Позиція 2 з 5')
+    expect(fill(LANDING_COPY.uk.position, { index: 2, total: 5 })).toBe('Позиція 2 з 5')
   })
 
   it('keeps to the current product terms and numbers', () => {
@@ -157,8 +160,8 @@ describe('landing copy and links', () => {
     for (const language of languages) expect(LANDING_COPY[language].description, language).not.toMatch(contents)
     const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
     expect(html.split(`content="${LANDING_COPY.en.description.replaceAll('\u00a0', ' ')}"`)).toHaveLength(3)
-    expect(languages.map((language) => LANDING_COPY[language].gotPostcard).sort())
-      .toEqual(['I got a postcard', 'Мені прийшла листівка', 'Мне пришла открытка'].sort())
+    expect((['en', 'uk', 'ru'] as const).map((language) => LANDING_COPY[language].gotPostcard))
+      .toEqual(['I got a postcard', 'Мені прийшла листівка', 'Мне пришла открытка'])
     // Two buttons share one row on a 360px phone.
     for (const language of languages) expect(LANDING_COPY[language].gotPostcard.length).toBeLessThanOrEqual(21)
     expect(LANDING_COPY.ru.steps[2].title).toBe('Отправьте её')

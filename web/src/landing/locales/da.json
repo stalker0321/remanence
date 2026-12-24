@@ -33,7 +33,7 @@
   "steps": [
     {
       "title": "Vælg et postkort",
-      "text": "Ethvert papirpostkort kan bruges"
+      "text": "Alle papirpostkort kan bruges"
     },
     {
       "title": "Tilføj billeder, en talebesked eller et brev",
@@ -67,5 +67,5 @@
   "closing": "En gave, man gerne lader stå på bordet",
   "privacy": "Privatliv",
   "contact": "Kontakt",
-  "inBrowser": "Virker direkte i browseren, intet skal installeres."
+  "inBrowser": "Virker direkte i browseren, du skal ikke installere noget."
 }

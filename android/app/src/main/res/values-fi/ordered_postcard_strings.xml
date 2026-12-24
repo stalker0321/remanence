@@ -22,7 +22,7 @@
     <string name="ordered_mode_switch_cd">lähetystapa</string>
     <string name="ordered_mode_own">oma kortti</string>
     <string name="ordered_mode_order">tilaa postitus</string>
-    <string name="ordered_mode_balance">postimerkit %1$d</string>
+    <string name="ordered_mode_balance">postimerkit: %1$d</string>
     <string name="ordered_trial_left">ilmaisia lähetyksiä jäljellä %1$d / %2$d</string>
     <string name="ordered_trial_last">tämä on viimeinen ilmainen lähetyksesi</string>
     <string name="ordered_exhausted_title">ilmaiset lähetykset on käytetty</string>

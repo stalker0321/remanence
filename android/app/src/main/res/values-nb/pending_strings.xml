@@ -62,8 +62,8 @@
     <!-- T186 v2 sender (isolated EMAIL/PHONE → R1 freeze → R3/R4/R5 → handwritten code). -->
     <string name="pending_recipient_change">bytt mottaker</string>
     <string name="pending_sender_entry">de er ikke her ennå</string>
-    <string name="pending_sender_title">send til telefonnummeret deres</string>
-    <string name="pending_sender_body">de får en kode på postkortet og åpner det med dette nummeret</string>
+    <string name="pending_sender_title">send til telefonnummer</string>
+    <string name="pending_sender_body">mottakeren får en kode på postkortet og åpner det med dette nummeret</string>
     <string name="pending_sender_email">e-post</string>
     <string name="pending_sender_phone">telefon</string>
     <string name="pending_sender_email_hint">e-post</string>
@@ -109,10 +109,10 @@
     <string name="pending_card_failed_title">det gikk ikke</string>
     <string name="pending_sender_mode_handle">brukernavn</string>
     <string name="pending_sender_mode_phone">telefonnummer</string>
-    <string name="pending_sender_phone_body">til noen som ikke er her ennå. de åpner postkortet med dette nummeret</string>
+    <string name="pending_sender_phone_body">til noen som ikke er her ennå. mottakeren åpner postkortet med dette nummeret</string>
     <string name="pending_sender_next">neste</string>
     <string name="pending_sender_confirm_title">sende til dette nummeret?</string>
-    <string name="pending_sender_confirm_body">de får postkortet med en kode på baksiden og åpner det med dette nummeret. sjekk det én gang til</string>
+    <string name="pending_sender_confirm_body">mottakeren får postkortet med en kode på baksiden og åpner det med dette nummeret. sjekk det én gang til</string>
     <string name="pending_sender_confirm_send">ja, send hit</string>
     <string name="pending_sender_confirm_change">endre</string>
     <string name="pending_card_copy">kopier koden</string>

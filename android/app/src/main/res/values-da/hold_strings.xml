@@ -3,7 +3,7 @@
     <string name="hold_home_open_title">har du fået et postkort?</string>
     <string name="hold_home_make_title">tænker du på nogen?</string>
     <string name="hold_home_open_body">tag et foto af billedsiden for at se, hvad du har fået</string>
-    <string name="hold_home_make_body">sæt noget sammen bare til dem</string>
+    <string name="hold_home_make_body">sæt noget personligt sammen til modtageren</string>
     <string name="hold_make">lav et postkort</string>
     <string name="hold_scan">åbn et postkort</string>
     <string name="hold_auth_title">lad os få dig logget ind</string>
@@ -28,7 +28,7 @@
     <string name="hold_publishing_title">knytter til postkortet</string>
     <string name="hold_nomatch">kunne ikke åbne dette. hold hele billedsiden i rammen, i godt lys og uden genskin. det er måske heller ikke sendt endnu</string>
     <string name="hold_back">tilbage</string>
-    <string name="hold_back_to_home">forside</string>
+    <string name="hold_back_to_home">hjem</string>
     <string name="hold_close">luk</string>
     <string name="hold_collage_content_description">din remanence</string>
     <string name="hold_retry">prøv igen</string>
@@ -56,7 +56,7 @@
     <string name="hold_capture_binding">starter kameraet…</string>
     <string name="hold_capture_capturing">tager fotoet…</string>
     <string name="hold_capture_processing">behandler fotoet…</string>
-    <string name="hold_capture_accepted">foto klar</string>
+    <string name="hold_capture_accepted">foto taget</string>
     <string name="hold_capture_failed_title">det lykkedes ikke</string>
     <string name="hold_capture_failed_body">noget gik galt med fotoet. prøv at tage det igen</string>
     <string name="hold_capture_rejected_title">dette foto virker ikke endnu</string>
@@ -76,7 +76,7 @@
     <string name="hold_scan_again">scan igen</string>
     <string name="hold_scan_stop">stop</string>
     <string name="hold_scan_recognizing_body">hold postkortet i nærheden</string>
-    <string name="hold_scan_still_hold">foto klar, du kan lægge telefonen fra dig</string>
+    <string name="hold_scan_still_hold">billedet er taget, du kan lægge telefonen fra dig</string>
     <string name="hold_scan_opening_body">tjekker, at det er klar til at blive åbnet</string>
     <string name="hold_scan_material_online_body">henter det, der er indeni</string>
     <string name="hold_chooser_title">hvem er dette postkort fra?</string>

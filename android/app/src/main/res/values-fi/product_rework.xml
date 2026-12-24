@@ -28,7 +28,7 @@
     <string name="rework_preferences">asetukset</string>
     <string name="rework_optional_feedback">auta parantamaan sovellusta remanence</string>
     <string name="rework_optional_feedback_detail">valitse, mitä jaat, jos haluat jakaa mitään</string>
-    <string name="rework_leave_title">viimeistelläänkö käyttöönotto myöhemmin?</string>
+    <string name="rework_leave_title">jatketaanko myöhemmin?</string>
     <string name="rework_leave_detail">avainkoodisi pysyy tallessa siellä, minne sen tallensit. palaa samalla Google-tilillä jatkaaksesi</string>
     <string name="rework_keep_setup">jatka käyttöönottoa</string>
 </resources>

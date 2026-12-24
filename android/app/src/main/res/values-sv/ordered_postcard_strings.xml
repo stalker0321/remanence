@@ -3,7 +3,7 @@
     <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">frimärken: %1$d, öppna frimärkshäftet</string>
     <string name="ordered_counter_title">frimärken för tryckta vykort</string>
-    <string name="ordered_counter_explain">vi trycker din design och skickar med posten</string>
+    <string name="ordered_counter_explain">vi trycker din design och postar den</string>
     <string name="ordered_counter_separate">för ditt eget pappersvykort behövs inget frimärke</string>
     <string name="ordered_pack_each_3">ca $4.30 per frimärke</string>
     <string name="ordered_pack_each_5">ca $4 per frimärke</string>
@@ -105,7 +105,7 @@
     <string name="ordered_done_body">din remanence förblir stängd tills vykortet kommer fram. när det skannas öppnas allt</string>
     <string name="ordered_done_spent">1 frimärke använt · %1$d kvar</string>
     <string name="ordered_done_trial_untouched">dina gratis utskick är kvar: %1$d av %2$d kvar</string>
-    <string name="ordered_done_trial_separate">tryckta vykort använder inte gratis utskick</string>
+    <string name="ordered_done_trial_separate">tryckta vykort förbrukar inga gratis utskick</string>
     <string name="ordered_done_lab">testläge: inget betalades eller skickades</string>
     <string name="ordered_home">hem</string>
     <string name="ordered_lab_title">betalningslabb för vykort (beta)</string>

@@ -4,7 +4,7 @@
     <string name="beta_delete_account">begär borttagning av konto</string>
     <string name="beta_external_failed">kunde inte öppna appen. skriv till hello@remanence.to</string>
     <string name="beta_terms_title">före ditt första vykort</string>
-    <string name="beta_terms_summary">skicka bara sådant du har rätt att dela. inga trakasserier, inget skräp och inget olagligt innehåll. mottagare kan blockera eller anmäla en avsändare</string>
+    <string name="beta_terms_summary">skicka bara sådant du har rätt att dela. inga trakasserier, ingen skräppost och inget olagligt innehåll. mottagare kan blockera eller anmäla en avsändare</string>
     <string name="beta_terms_agree">jag godkänner användarvillkoren</string>
     <string name="beta_network_failed">det gick inte igenom. kontrollera anslutningen och försök igen</string>
     <string name="beta_safety_title">blockering och anmälningar</string>

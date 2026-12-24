@@ -11,7 +11,7 @@
     <string name="create_previous_expression">forrige layout</string>
     <string name="create_next_expression">næste layout</string>
     <string name="create_selected_expression">valgt</string>
-    <string name="create_for_one_person">kun til dem</string>
+    <string name="create_for_one_person">kun til modtageren</string>
     <string name="create_choose_photographs">vælg de fotos, du vil sende</string>
     <string name="create_photographs_count">3 til 4 fotos · %1$d</string>
     <string name="create_change_photographs">skift fotos</string>

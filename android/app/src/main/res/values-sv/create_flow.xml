@@ -15,13 +15,13 @@
     <string name="create_choose_photographs">välj fotona du vill skicka</string>
     <string name="create_photographs_count">3 till 4 foton · %1$d</string>
     <string name="create_change_photographs">byt foton</string>
-    <string name="create_review_title">klart när du är det</string>
-    <string name="create_review_body">fäst det och lägg sedan pappersvykortet på posten. mottagaren tar ett foto av det för att öppna det du valt</string>
+    <string name="create_review_title">redo när du är det</string>
+    <string name="create_review_body">fäst din remanence och posta sedan pappersvykortet. mottagaren tar ett foto av det för att öppna det du valt</string>
     <string name="create_attach_capsule">fäst</string>
     <string name="create_back_to_expression">tillbaka till layouten</string>
     <string name="create_note_too_long">det blev lite långt, prova att korta ned det</string>
     <string name="create_published_title">allt är klart</string>
-    <string name="create_published_body">din remanence är skickad. lägg nu pappersvykortet på posten: när det kommer fram tar mottagaren ett foto av det och ser vad du lagt inuti</string>
+    <string name="create_published_body">din remanence är skickad. posta nu pappersvykortet: när det kommer fram tar mottagaren ett foto av det och ser vad du lagt inuti</string>
     <string name="create_published_cancel">avbryt utskick</string>
     <string name="create_front_for">till %1$s</string>
     <string name="create_cancelled_title">utskick avbrutet</string>

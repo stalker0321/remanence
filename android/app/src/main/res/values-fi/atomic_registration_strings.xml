@@ -10,5 +10,5 @@
     <string name="atomic_registration_restart">aloita alusta</string>
     <string name="atomic_registration_check">tarkista</string>
     <string name="atomic_registration_retry">yritä uudelleen</string>
-    <string name="atomic_registration_leave">poistu rekisteröitymisestä</string>
+    <string name="atomic_registration_leave">keskeytä rekisteröityminen</string>
 </resources>

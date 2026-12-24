@@ -2,7 +2,7 @@
     <string name="recovery_title">behåll åtkomsten till dina vykort</string>
     <string name="recovery_prf_missing">den här nyckeln kan inte skydda dina vykort, så åtkomsten är inte sparad än. vissa lösenordshanterare, till exempel Bitwarden, klarar inte det här än. använd Google Lösenordshantering i stället</string>
     <string name="recovery_failed">kunde inte återställa åtkomsten. kontrollera anslutningen och försök igen</string>
-    <string name="recovery_old_android">nycklar kräver Android 9 eller nyare</string>
+    <string name="recovery_old_android">nycklar (passkeys) kräver Android 9 eller nyare</string>
     <string name="recovery_verified">åtkomsten är sparad och kontrollerad. du behöver inte spara någon återställningskod</string>
     <string name="recovery_verification_pending">nyckeln är sparad men inte kontrollerad än. försök igen för att kontrollera samma nyckel</string>
     <string name="recovery_show_code">visa en återställningskod</string>

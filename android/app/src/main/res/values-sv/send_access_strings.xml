@@ -14,8 +14,8 @@
     <string name="send_publication_limit">dina utskick är slut</string>
     <string name="send_publication_unavailable">kunde inte kontrollera hur många vykort du kan skicka, så det skickades inte</string>
     <string name="send_publication_unknown">kunde inte bekräfta att det skickades. kolla historiken innan du skickar igen</string>
-    <string name="send_publication_saved">ditt vykort är sparat. om du försöker igen skapas inget andra</string>
+    <string name="send_publication_saved">ditt vykort är sparat. ett nytt försök skapar inte ett till</string>
     <string name="send_publication_pending_recovery">du kan inte försöka igen härifrån. kolla historiken först. om vykortet inte syns där än kan det fortfarande vara på väg</string>
     <string name="send_publication_unknown_retry">kunde inte bekräfta att det skickades</string>
-    <string name="send_publication_retry_here">försök igen härifrån, det skapas inget andra</string>
+    <string name="send_publication_retry_here">försök igen härifrån, det skapas inget nytt</string>
 </resources>

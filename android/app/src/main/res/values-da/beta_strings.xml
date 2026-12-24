@@ -21,5 +21,5 @@
     <string name="beta_reason_other">andet</string>
     <string name="capsule_route_loading">åbner…</string>
     <string name="capsule_route_failure">kunne ikke åbne det</string>
-    <string name="capsule_route_closed">det lukkede automatisk</string>
+    <string name="capsule_route_closed">det blev lukket automatisk</string>
 </resources>

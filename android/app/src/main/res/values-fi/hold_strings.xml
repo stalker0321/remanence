@@ -60,10 +60,10 @@
     <string name="hold_capture_failed_title">tämä ei onnistunut</string>
     <string name="hold_capture_failed_body">kuvan kanssa meni jotain pieleen. yritä ottaa se uudelleen</string>
     <string name="hold_capture_rejected_title">tämä kuva ei vielä käy</string>
-    <string name="hold_capture_reason_card_too_small">tule lähemmäs niin, että kaikki neljä reunaa pysyvät näkyvissä</string>
+    <string name="hold_capture_reason_card_too_small">siirry lähemmäs niin, että kaikki neljä reunaa pysyvät näkyvissä</string>
     <string name="hold_capture_reason_crop_uncertain">reunoja ei saatu erotettua. laita postikortti tasaiselle taustalle niin, että kaikki neljä kulmaa näkyvät</string>
     <string name="hold_capture_reason_angle_uncertain">pidä puhelin samansuuntaisesti postikortin kanssa</string>
-    <string name="hold_capture_reason_resolution_insufficient">tule lähemmäs ja pidä koko postikortti kehyksessä</string>
+    <string name="hold_capture_reason_resolution_insufficient">siirry lähemmäs ja pidä koko postikortti kehyksessä</string>
     <string name="hold_capture_reason_too_blurry">pidä puhelin paikallaan tarkennuksen ajan</string>
     <string name="hold_capture_reason_too_dark">on liian pimeää. etsi kirkkaampi, tasainen valo</string>
     <string name="hold_capture_reason_glare_excessive">kuvassa on heijastusta. kallista postikorttia tai siirrä valoa</string>
@@ -85,6 +85,6 @@
     <string name="hold_chooser_claim">lähettäjän antama nimi: %1$s (ei vahvistettu)</string>
     <string name="hold_chooser_rescan">skannaa sen sijaan uudelleen</string>
     <string name="hold_chooser_unknown_date">päivämäärä tuntematon</string>
-    <string name="hold_language_system">järjestelmän kieli</string>
+    <string name="hold_language_system">järjestelmä</string>
     <string name="hold_language_label">kieli</string>
 </resources>

@@ -7,9 +7,9 @@
     <string name="create_audit_upload_terminal">kunne ikke sende dette postkort</string>
     <string name="create_audit_upload_pending">krypteret og venter på afsendelse. den fuldføres i baggrunden</string>
     <string name="create_audit_retry">prøv at sende igen</string>
-    <string name="create_audit_return_home">forside</string>
+    <string name="create_audit_return_home">hjem</string>
     <string name="create_audit_revoke_inflight">annullerer…</string>
-    <string name="create_audit_revoke_success">annulleret. hvis modtageren allerede har åbnet det, beholder de deres kopi</string>
+    <string name="create_audit_revoke_success">annulleret. hvis modtageren allerede har åbnet det, har de stadig deres kopi</string>
     <string name="create_audit_revoke_title">annuller dette postkort?</string>
     <string name="create_audit_revoke_body">dette stopper leveringen, hvis modtageren ikke har modtaget det endnu. en kopi, der allerede er åbnet, bliver hos modtageren</string>
     <string name="create_audit_revoke_confirm">ja, annuller</string>

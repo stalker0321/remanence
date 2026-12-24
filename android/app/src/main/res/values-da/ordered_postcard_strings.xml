@@ -96,7 +96,7 @@
     <string name="ordered_submit">send til tryk</string>
     <string name="ordered_rendering_title">forbereder postkortet</string>
     <string name="ordered_rendering_lede">et par sekunder</string>
-    <string name="ordered_rendering_step_redraw">gengiver forsiden til tryk</string>
+    <string name="ordered_rendering_step_redraw">gør forsiden klar til tryk</string>
     <string name="ordered_rendering_step_check">tjekker, at en telefon kan genkende forsiden</string>
     <string name="ordered_rendering_step_print">sender det til tryk</string>
     <string name="ordered_texture_failed">dette billede er for enkelt til, at en telefon kan genkende det. vælg et andet</string>
@@ -107,12 +107,12 @@
     <string name="ordered_done_trial_untouched">dine gratis afsendelser er her stadig: %1$d af %2$d tilbage</string>
     <string name="ordered_done_trial_separate">trykte postkort bruger ikke gratis afsendelser</string>
     <string name="ordered_done_lab">testtilstand: intet blev betalt eller sendt med posten</string>
-    <string name="ordered_home">forside</string>
+    <string name="ordered_home">hjem</string>
     <string name="ordered_lab_title">betalingslaboratorium (beta)</string>
-    <string name="ordered_lab_status">egne gratis: %1$d af %2$d · frimærker: %3$d</string>
+    <string name="ordered_lab_status">gratis med egne kort: %1$d af %2$d · frimærker: %3$d</string>
     <string name="ordered_lab_status_full">fuld version: åben · frimærker: %1$d</string>
     <string name="ordered_lab_trial_reset">nulstil gratis afsendelser til 3</string>
-    <string name="ordered_lab_trial_zero">sæt gratis afsendelser til 0</string>
+    <string name="ordered_lab_trial_zero">sæt gratis til 0</string>
     <string name="ordered_lab_unlock">åbn fuld version</string>
     <string name="ordered_lab_lock">lås fuld version</string>
     <string name="ordered_lab_balance_zero">nulstil frimærker til 0</string>

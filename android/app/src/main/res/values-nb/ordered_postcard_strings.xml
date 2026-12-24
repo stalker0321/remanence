@@ -26,7 +26,7 @@
     <string name="ordered_trial_left">%1$d av %2$d gratis sendinger igjen</string>
     <string name="ordered_trial_last">dette er din siste gratis sending</string>
     <string name="ordered_exhausted_title">du har brukt opp alle dine gratis sendinger</string>
-    <string name="ordered_exhausted_body">med fullversjonen kan du legge en remanence til hvilket som helst papirpostkort, så ofte du vil. alt du har laget, blir liggende her</string>
+    <string name="ordered_exhausted_body">med fullversjonen kan du knytte en remanence til hvilket som helst papirpostkort, så ofte du vil. alt du har laget, blir liggende her</string>
     <string name="ordered_unlock">åpne fullversjonen</string>
     <string name="ordered_unlock_lab">testmodus: åpnes med én gang, uten betaling</string>
     <string name="ordered_exhausted_to_order">eller bestill et trykt postkort, det krever ikke fullversjonen</string>

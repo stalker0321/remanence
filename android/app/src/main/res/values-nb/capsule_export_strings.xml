@@ -8,7 +8,7 @@
     <string name="capsule_export_whole">lagre hele postkortet: %1$s</string>
     <string name="capsule_export_item_picture">bilde</string>
     <string name="capsule_export_item_letter">brev</string>
-    <string name="capsule_export_item_voice">tale</string>
+    <string name="capsule_export_item_voice">talemelding</string>
     <string name="capsule_export_item_video">video</string>
     <string name="capsule_export_item_and">%1$s og %2$s</string>
 </resources>

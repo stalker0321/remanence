@@ -3,7 +3,7 @@
     <string name="rework_setup_step">steg %1$d av %2$d</string>
     <string name="rework_welcome_title">något bara för dig</string>
     <string name="rework_welcome_detail">börja med Google för att skicka ett vykort eller öppna ett som skickats till dig</string>
-    <string name="rework_existing_account">har du redan ett konto? logga in med en nyckel</string>
+    <string name="rework_existing_account">har du redan ett konto? logga in med en nyckel (passkey)</string>
     <string name="rework_new_account">skapa ett konto</string>
     <string name="rework_signin_title">välkommen tillbaka</string>
     <string name="rework_signin_detail">använd din nyckel för att komma tillbaka till dina vykort</string>
@@ -19,7 +19,7 @@
     <string name="rework_capability_title">den här nyckeln kan inte slutföra inställningen</string>
     <string name="rework_creation_unknown_title">låt oss kolla vad som sparades</string>
     <string name="rework_creation_unknown_detail">din nyckel kan ha sparats, men vi fick ingen bekräftelse. kontrollera innan du fortsätter och skapa ingen ny</string>
-    <string name="rework_finishing_title">gör klart ditt konto</string>
+    <string name="rework_finishing_title">slutför ditt konto</string>
     <string name="rework_nav_home">hem</string>
     <string name="rework_nav_sent">historik</string>
     <string name="rework_history_empty_title">ditt första vykort börjar här</string>

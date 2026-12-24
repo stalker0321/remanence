@@ -14,7 +14,7 @@
     <string name="send_publication_limit">du har brukt opp sendingene dine</string>
     <string name="send_publication_unavailable">klarte ikke å sjekke sendegrensen din, så det ble ikke sendt</string>
     <string name="send_publication_unknown">klarte ikke å bekrefte at det ble sendt. sjekk historikken før du sender igjen</string>
-    <string name="send_publication_saved">postkortet ditt er lagret. å prøve igjen oppretter ikke et ekstra</string>
+    <string name="send_publication_saved">postkortet ditt er lagret. hvis du prøver igjen, opprettes det ikke et ekstra</string>
     <string name="send_publication_pending_recovery">du kan ikke prøve igjen herfra. sjekk historikken først. hvis postkortet ikke er der ennå, kan det fortsatt være på vei</string>
     <string name="send_publication_unknown_retry">klarte ikke å bekrefte at det ble sendt</string>
     <string name="send_publication_retry_here">prøv igjen herfra, det opprettes ikke et ekstra</string>

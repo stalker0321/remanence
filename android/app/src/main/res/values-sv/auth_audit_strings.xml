@@ -3,8 +3,8 @@
     <string name="auth_network">kontrollera anslutningen och försök igen</string>
     <string name="auth_passkey_cancelled">steget med nyckeln slutfördes inte. om du inte stängde det själv, kontrollera inställningarna i lösenordshanteraren</string>
     <string name="auth_credential_missing">ingen matchande nyckel hittades. kontrollera vilken lösenordshanterare och vilket konto du valde</string>
-    <string name="auth_credential_not_configured">nycklar är inte inställda på den här telefonen. kontrollera inställningarna i lösenordshanteraren</string>
-    <string name="auth_credential_unavailable">nycklar är inte tillgängliga här. kontrollera systemuppdateringar och inställningarna i lösenordshanteraren</string>
+    <string name="auth_credential_not_configured">nycklar (passkeys) är inte inställda på den här telefonen. kontrollera inställningarna i lösenordshanteraren</string>
+    <string name="auth_credential_unavailable">nycklar (passkeys) är inte tillgängliga här. kontrollera systemuppdateringar och inställningarna i lösenordshanteraren</string>
     <string name="auth_credential_failed">lösenordshanteraren kunde inte slutföra det här steget. försök igen senare</string>
     <string name="auth_passkey_setup_failed">kunde inte ställa in nyckeln, inget ändrades. kontrollera anslutningen och försök igen</string>
 </resources>

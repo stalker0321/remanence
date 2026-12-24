@@ -4,7 +4,7 @@
     <string name="send_access_loading">tjekker…</string>
     <string name="send_access_unavailable">kunne ikke tjekke, hvor mange postkort du kan sende lige nu</string>
     <string name="send_access_sign_in">log ind igen for at tjekke</string>
-    <string name="send_access_return">forside</string>
+    <string name="send_access_return">hjem</string>
     <string name="send_access_refresh">opdater</string>
     <string name="send_access_beta">under betaen kan du sende så mange, du vil</string>
     <string name="send_access_lifetime">livstidsadgang: send så mange, du vil, til dig selv og til andre</string>
@@ -13,9 +13,9 @@
     <string name="send_access_advisory">det endelige tjek sker, når du sender</string>
     <string name="send_publication_limit">du har ikke flere afsendelser tilbage</string>
     <string name="send_publication_unavailable">kunne ikke tjekke din afsendelsesgrænse, så det blev ikke sendt</string>
-    <string name="send_publication_unknown">kunne ikke bekræfte, at det blev sendt. tjek historik, før du sender igen</string>
+    <string name="send_publication_unknown">kunne ikke bekræfte, at det blev sendt. tjek historikken, før du sender igen</string>
     <string name="send_publication_saved">dit postkort er gemt. at prøve igen opretter ikke et nyt</string>
-    <string name="send_publication_pending_recovery">du kan ikke prøve igen herfra. tjek historik først. hvis postkortet ikke er der endnu, er det måske stadig på vej</string>
+    <string name="send_publication_pending_recovery">du kan ikke prøve igen herfra. tjek historikken først. hvis postkortet ikke er der endnu, er det måske stadig på vej</string>
     <string name="send_publication_unknown_retry">kunne ikke bekræfte, at det blev sendt</string>
     <string name="send_publication_retry_here">prøv igen herfra, det opretter ikke et nyt</string>
 </resources>

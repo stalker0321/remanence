@@ -9,7 +9,7 @@
     <string name="create_audit_retry">försök skicka igen</string>
     <string name="create_audit_return_home">hem</string>
     <string name="create_audit_revoke_inflight">avbryter…</string>
-    <string name="create_audit_revoke_success">avbrutet. om mottagaren redan öppnat det finns kopian kvar hos dem</string>
+    <string name="create_audit_revoke_success">avbrutet. om det redan har öppnats finns mottagarens kopia kvar</string>
     <string name="create_audit_revoke_title">avbryta det här vykortet?</string>
     <string name="create_audit_revoke_body">det här stoppar leveransen om mottagaren inte har fått det än. en kopia som redan öppnats stannar kvar</string>
     <string name="create_audit_revoke_confirm">ja, avbryt</string>

@@ -9,9 +9,9 @@
     <string name="create_audit_retry">prøv å sende igjen</string>
     <string name="create_audit_return_home">hjem</string>
     <string name="create_audit_revoke_inflight">kansellerer…</string>
-    <string name="create_audit_revoke_success">kansellert. hvis mottakeren allerede har åpnet det, beholder de kopien sin</string>
+    <string name="create_audit_revoke_success">kansellert. hvis mottakeren allerede har åpnet det, har de fortsatt sin kopi</string>
     <string name="create_audit_revoke_title">kansellere dette postkortet?</string>
-    <string name="create_audit_revoke_body">dette stopper leveringen hvis de ikke har mottatt det ennå. en kopi de allerede har åpnet, blir hos dem</string>
+    <string name="create_audit_revoke_body">dette stopper leveringen hvis mottakeren ikke har fått det ennå. en kopi som allerede er åpnet, blir hos mottakeren</string>
     <string name="create_audit_revoke_confirm">ja, kanseller</string>
     <string name="create_audit_revoke_keep">behold det</string>
     <string name="create_audit_revoke_network">koble til internett og prøv igjen</string>

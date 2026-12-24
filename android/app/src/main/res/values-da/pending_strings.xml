@@ -16,7 +16,7 @@
     <string name="pending_code_continue_proof">fortsæt</string>
     <string name="pending_gift_resume">fortsæt med det gemte postkort</string>
     <string name="pending_code_notfound">intet postkort med denne kode. tjek tegnene, og prøv igen</string>
-    <string name="pending_code_network">ingen forbindelse til remanence. tjek dit internet, og prøv igen</string>
+    <string name="pending_code_network">ingen forbindelse til remanence. tjek din internetforbindelse, og prøv igen</string>
     <string name="pending_code_generic">det lykkedes ikke. prøv igen</string>
     <!-- T186 receiving proof + claim flow (frozen R7/R8/R9/R10). -->
     <string name="pending_proof_working">tjekker…</string>
@@ -40,7 +40,7 @@
     <string name="pending_proof_claimed_title">postkortet er dit</string>
     <string name="pending_proof_claimed_body">fotografer det nu for at åbne det</string>
     <string name="pending_proof_claimed_partial">vi er stadig ved at afslutte et tjek. fotografer postkortet for at åbne det</string>
-    <string name="pending_proof_network">ingen forbindelse til remanence. tjek dit internet, og prøv igen</string>
+    <string name="pending_proof_network">ingen forbindelse til remanence. tjek din internetforbindelse, og prøv igen</string>
     <string name="pending_proof_notfound">dette postkort er ikke tilgængeligt</string>
     <string name="pending_proof_session">log ind igen</string>
     <string name="pending_proof_expired">tiden løb ud. start forfra</string>
@@ -56,14 +56,14 @@
     <string name="pending_handle_setup_committed">gemt. tilbage til afsendelse…</string>
     <string name="pending_handle_setup_invalid">det brugernavn virker ikke. 3–30 små latinske bogstaver, tal, punktummer eller understregninger</string>
     <string name="pending_handle_setup_conflict">dette brugernavn er optaget, prøv et andet</string>
-    <string name="pending_handle_setup_network">ingen forbindelse til remanence. tjek dit internet, og prøv igen</string>
+    <string name="pending_handle_setup_network">ingen forbindelse til remanence. tjek din internetforbindelse, og prøv igen</string>
     <string name="pending_handle_setup_session">log ind igen</string>
     <string name="pending_handle_setup_generic">det lykkedes ikke. prøv igen</string>
     <!-- T186 v2 sender (isolated EMAIL/PHONE → R1 freeze → R3/R4/R5 → handwritten code). -->
     <string name="pending_recipient_change">skift modtager</string>
     <string name="pending_sender_entry">de er her ikke endnu</string>
     <string name="pending_sender_title">send til deres telefonnummer</string>
-    <string name="pending_sender_body">de får en kode på postkortet og åbner det med dette nummer</string>
+    <string name="pending_sender_body">modtageren får en kode på postkortet og åbner det med dette nummer</string>
     <string name="pending_sender_email">e-mail</string>
     <string name="pending_sender_phone">telefon</string>
     <string name="pending_sender_email_hint">e-mail</string>
@@ -76,7 +76,7 @@
     <string name="pending_sender_known_v1">denne person er her allerede, så det sendes på den sædvanlige måde</string>
     <string name="pending_sender_deferred">fint. gør postkortet færdigt, så giver vi dig koden, du skal skrive på det</string>
     <string name="pending_sender_invalid">det nummer virker ikke. tjek det, eller prøv med landekoden</string>
-    <string name="pending_sender_network">ingen forbindelse til remanence. tjek dit internet, og prøv igen</string>
+    <string name="pending_sender_network">ingen forbindelse til remanence. tjek din internetforbindelse, og prøv igen</string>
     <string name="pending_sender_session">log ind igen</string>
     <string name="pending_sender_conflict">dette postkort er allerede blevet sendt</string>
     <string name="pending_sender_blocked">afsendelse med kode virker i næste testopdatering</string>
@@ -101,7 +101,7 @@
     <string name="pending_card_done_body">ret nu kameraet mod postkortets billedside</string>
     <string name="pending_card_no_gift">der er intet til dette nummer. måske blev postkortet sendt til et andet, spørg den, der sendte det</string>
     <string name="pending_card_write_title">skriv dette på bagsiden af postkortet</string>
-    <string name="pending_card_write_body">præcis sådan her. uden den kan ingen åbne postkortet. du finder også koden i historik</string>
+    <string name="pending_card_write_body">præcis sådan her. uden den kan ingen åbne postkortet. du finder også koden i historikken</string>
     <string name="pending_sender_contacts">vælg fra kontakter</string>
     <string name="pending_card_step">trin %1$d af 3</string>
     <string name="pending_card_code_body">ni bogstaver og tal, præcis som de er skrevet på kortet</string>

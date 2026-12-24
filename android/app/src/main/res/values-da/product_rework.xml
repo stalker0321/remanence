@@ -20,7 +20,7 @@
     <string name="rework_creation_unknown_title">lad os tjekke, hvad der blev gemt</string>
     <string name="rework_creation_unknown_detail">din adgangsnøgle er måske blevet gemt, men vi fik ingen bekræftelse. tjek, før du fortsætter, og opret ikke en ny</string>
     <string name="rework_finishing_title">gør din konto færdig</string>
-    <string name="rework_nav_home">forside</string>
+    <string name="rework_nav_home">hjem</string>
     <string name="rework_nav_sent">historik</string>
     <string name="rework_history_empty_title">dit første postkort begynder her</string>
     <string name="rework_history_empty_detail">når du sender et postkort, kan du se her, når det kommer frem og bliver åbnet</string>

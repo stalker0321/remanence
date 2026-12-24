@@ -74,7 +74,7 @@
     <string name="pending_sender_working">skickar…</string>
     <string name="pending_sender_code_note">skriv den exakt på vykortet. den slutar fungera när vykortet har öppnats</string>
     <string name="pending_sender_known_v1">den här personen finns redan här, så det skickas på vanligt sätt</string>
-    <string name="pending_sender_deferred">uppfattat. gör klart vykortet så ger vi dig koden du ska skriva på det</string>
+    <string name="pending_sender_deferred">okej. gör klart vykortet så ger vi dig koden du ska skriva på det</string>
     <string name="pending_sender_invalid">det numret fungerar inte. kontrollera det, eller prova med landskod</string>
     <string name="pending_sender_network">ingen anslutning till remanence. kontrollera internet och försök igen</string>
     <string name="pending_sender_session">logga in igen</string>

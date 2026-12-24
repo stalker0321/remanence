@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">poslechnout hlasovou zprávu</string>
+    <string name="capsule_voice_pause">pozastavit hlasovou zprávu</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">hlas</string>
+    <string name="voice_listen_own">poslechnout</string>
+    <string name="voice_pause_own">pauza</string>
+    <string name="voice_rerecord">nahrát znovu</string>
+    <string name="voice_delete">smazat</string>
+    <string name="voice_hint">až minuta. přehrává se přímo z proužku na pohlednici</string>
+    <string name="voice_replaces_song">pohlednice pojme jen jeden zvuk: hlasová zpráva nahradí písničku</string>
+    <string name="voice_denied">bez přístupu k mikrofonu. povolte ho v nastavení a zkuste to znovu</string>
+    <string name="voice_failed">nahrávání se nepodařilo. zkuste to znovu</string>
+    <string name="voice_too_large">nahrávka je moc velká. zkuste kratší</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

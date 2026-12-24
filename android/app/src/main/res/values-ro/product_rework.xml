@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">pasul %1$d din %2$d</string>
+    <string name="rework_welcome_title">ceva doar pentru dumneavoastră</string>
+    <string name="rework_welcome_detail">începeți cu Google pentru a trimite o carte poștală sau pentru a deschide una primită</string>
+    <string name="rework_existing_account">aveți deja un cont? conectați-vă cu o cheie de acces</string>
+    <string name="rework_new_account">creați un cont</string>
+    <string name="rework_signin_title">bine ați revenit</string>
+    <string name="rework_signin_detail">folosiți cheia de acces pentru a reveni la cărțile poștale</string>
+    <string name="rework_signin_action">conectați-vă cu o cheie de acces</string>
+    <string name="rework_handle_detail">oamenii vă vor găsi după el</string>
+    <string name="rework_create_key_title">păstrați privat ce vă aparține</string>
+    <string name="rework_create_key_detail">alegeți unde să salvați cheia de acces. apoi vom verifica dacă poate proteja cărțile poștale</string>
+    <string name="rework_create_key">creați cheia de acces</string>
+    <string name="rework_verify_title">cheia de acces este salvată</string>
+    <string name="rework_verify_detail">alegeți aceeași cheie de acces pentru a o verifica și a finaliza</string>
+    <string name="rework_verify_key">verificați cheia de acces</string>
+    <string name="rework_verify_retry">reîncercarea folosește aceeași cheie de acces, nu va crea una nouă</string>
+    <string name="rework_capability_title">această cheie de acces nu poate finaliza configurarea</string>
+    <string name="rework_creation_unknown_title">să verificăm ce s-a salvat</string>
+    <string name="rework_creation_unknown_detail">este posibil ca cheia de acces să fi fost salvată, dar nu am primit confirmarea. verificați înainte de a continua și nu creați alta</string>
+    <string name="rework_finishing_title">finalizăm contul</string>
+    <string name="rework_nav_home">acasă</string>
+    <string name="rework_nav_sent">istoric</string>
+    <string name="rework_history_empty_title">prima carte poștală începe aici</string>
+    <string name="rework_history_empty_detail">după ce trimiteți o carte poștală, veți vedea aici când ajunge și când este deschisă</string>
+    <string name="rework_history_make">creați o carte poștală</string>
+    <string name="rework_preferences">preferințe</string>
+    <string name="rework_optional_feedback">ajutați la îmbunătățirea remanence</string>
+    <string name="rework_optional_feedback_detail">alegeți ce doriți să împărtășiți, dacă doriți</string>
+    <string name="rework_leave_title">finalizați configurarea mai târziu?</string>
+    <string name="rework_leave_detail">cheia de acces rămâne acolo unde ați salvat-o. reveniți cu același cont Google pentru a continua</string>
+    <string name="rework_keep_setup">continuați configurarea</string>
+</resources>

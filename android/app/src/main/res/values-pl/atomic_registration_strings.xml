@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">klucz dostępu został zapisany, ale nie może chronić twoich pocztówek. niektóre menedżery haseł, na przykład Bitwarden, jeszcze tego nie obsługują. użyj zamiast tego Menedżera haseł Google</string>
+    <string name="atomic_registration_failed">nie udało się zakończyć tego kroku. sprawdź połączenie i spróbuj później</string>
+    <string name="atomic_registration_unknown">twoje konto może być już zapisane. sprawdź, powtórz ten sam krok albo zaloguj się ponownie</string>
+    <string name="atomic_registration_reauthenticate">potwierdź ponownie swoje konto Google, żeby kontynuować</string>
+    <string name="atomic_registration_terminal">ta rejestracja się zakończyła. możesz zacząć nową</string>
+    <string name="atomic_registration_handle_error">wybierz wolną nazwę użytkownika: 3–30 liter łacińskich, cyfr, kropek lub podkreśleń</string>
+    <string name="atomic_registration_upgrade">zaktualizuj aplikację, żeby dokończyć rejestrację</string>
+    <string name="atomic_registration_closed">zakładanie nowych kont jest teraz wstrzymane. nadal możesz zalogować się na istniejące konto</string>
+    <string name="atomic_registration_restart">zacznij od nowa</string>
+    <string name="atomic_registration_check">sprawdź</string>
+    <string name="atomic_registration_retry">powtórz</string>
+    <string name="atomic_registration_leave">wyjdź z rejestracji</string>
+</resources>

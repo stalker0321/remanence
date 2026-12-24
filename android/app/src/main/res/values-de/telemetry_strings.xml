@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">helfen, Remanence zu verbessern</string>
+    <string name="telemetry_optional">optional. Sie können beides jederzeit in den Einstellungen ein- oder ausschalten</string>
+    <string name="telemetry_design">teilen, welche Postkartendesigns ich ansehe und wähle</string>
+    <string name="telemetry_crops">teilen, wie ich Fotos zuschneide, mit einer groben Bildanalyse</string>
+    <string name="telemetry_disclosure">es werden keine Fotos, Texte oder Kontodaten gesendet. Zuschnittberichte enthalten eine kleine Fokuskarte und grobe Gesichtsrahmen. Sie können beides jederzeit ausschalten, bereits gesendete Berichte lassen sich jedoch nicht zurückholen. wie bei jeder App ist die Verbindung selbst im Netzwerk sichtbar</string>
+    <string name="telemetry_save_failed">diese Auswahl konnte nicht gespeichert werden, daher bleibt das Teilen vorerst aus. prüfen Sie diese Einstellungen nach einem Neustart der App</string>
+</resources>

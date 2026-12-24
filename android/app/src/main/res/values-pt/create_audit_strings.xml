@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">a encriptar no seu telemóvel…</string>
+    <string name="create_audit_guard">este passo já não está disponível. volte atrás e tente novamente</string>
+    <string name="create_audit_publish_error">não foi possível preparar o postal. as suas escolhas foram mantidas, tente novamente</string>
+    <string name="create_audit_upload_retry">o envio precisa de outra tentativa</string>
+    <string name="create_audit_upload_terminal">não foi possível enviar este postal</string>
+    <string name="create_audit_upload_pending">encriptado e à espera de envio. vai terminar em segundo plano</string>
+    <string name="create_audit_retry">tentar enviar novamente</string>
+    <string name="create_audit_return_home">início</string>
+    <string name="create_audit_revoke_inflight">a cancelar…</string>
+    <string name="create_audit_revoke_success">cancelado. se o destinatário já o abriu, a cópia continua com ele</string>
+    <string name="create_audit_revoke_title">cancelar este postal?</string>
+    <string name="create_audit_revoke_body">isto trava o envio se o destinatário ainda não o recebeu. uma cópia que já tenha sido aberta continua com ele</string>
+    <string name="create_audit_revoke_confirm">sim, cancelar</string>
+    <string name="create_audit_revoke_keep">manter</string>
+    <string name="create_audit_revoke_network">ligue-se à internet e tente novamente</string>
+    <string name="create_audit_revoke_expired">já é demasiado tarde para cancelar este</string>
+    <string name="create_audit_session_expired">entre novamente</string>
+    <string name="create_audit_revoke_failed">não foi possível cancelar. tente novamente</string>
+    <string name="create_audit_lookup_missing">procure e confirme o destinatário novamente</string>
+    <string name="create_audit_lookup_back">voltar à pesquisa</string>
+    <string name="create_audit_lookup_network">verifique a ligação e tente novamente</string>
+    <string name="create_audit_lookup_signin">entre novamente para procurar esta pessoa</string>
+    <string name="create_audit_lookup_failed">não foi possível encontrar esta pessoa neste momento. tente novamente</string>
+    <string name="create_audit_lookup_server">algo correu mal. tente novamente</string>
+    <string name="create_audit_recent_identity">não foi possível confirmar esta pessoa. verifique o nome de utilizador e procure de novo</string>
+    <string name="create_audit_photos_count">escolha 3 a 4 fotos para continuar</string>
+    <string name="create_audit_photos_unreadable">não foi possível abrir uma foto. escolha-a novamente ou escolha outra</string>
+    <string name="create_audit_photos_duplicate">escolha fotos diferentes</string>
+    <string name="create_audit_preview_unavailable">a pré-visualização não está disponível. volte atrás e tente novamente</string>
+    <string name="create_audit_thumbnail_failed">sem pré-visualização</string>
+    <string name="create_audit_capture_timeout">a câmara demorou demasiado tempo. tire a foto novamente</string>
+    <string name="create_audit_crop_grid">grelha de recorte</string>
+    <string name="create_audit_handle_rule">3–30 caracteres: a–z, 0–9, _ ou .</string>
+    <string name="create_discard_title">deitar fora este postal?</string>
+    <string name="create_discard_body">o destinatário, as fotos e as palavras que escolheu aqui vão perder-se</string>
+    <string name="create_discard_confirm">deitar fora</string>
+    <string name="create_discard_keep">continuar</string>
+</resources>

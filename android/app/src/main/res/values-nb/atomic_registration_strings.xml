@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">passnøkkelen ble lagret, men den kan ikke beskytte postkortene dine. noen passordbehandlere, for eksempel Bitwarden, støtter ikke dette ennå. bruk Google Passordbehandling i stedet</string>
+    <string name="atomic_registration_failed">klarte ikke å fullføre dette steget. sjekk internettforbindelsen og prøv senere</string>
+    <string name="atomic_registration_unknown">kontoen din kan allerede være lagret. sjekk, prøv samme steg på nytt eller logg inn igjen</string>
+    <string name="atomic_registration_reauthenticate">bekreft Google-kontoen din på nytt for å fortsette</string>
+    <string name="atomic_registration_terminal">denne registreringen er avsluttet. du kan starte en ny</string>
+    <string name="atomic_registration_handle_error">velg et ledig brukernavn: 3–30 latinske bokstaver, sifre, punktum eller understreker</string>
+    <string name="atomic_registration_upgrade">oppdater appen for å fullføre registreringen</string>
+    <string name="atomic_registration_closed">nye kontoer er satt på pause foreløpig. du kan fortsatt logge inn på en eksisterende konto</string>
+    <string name="atomic_registration_restart">begynn på nytt</string>
+    <string name="atomic_registration_check">sjekk</string>
+    <string name="atomic_registration_retry">prøv igjen</string>
+    <string name="atomic_registration_leave">avslutt registrering</string>
+</resources>

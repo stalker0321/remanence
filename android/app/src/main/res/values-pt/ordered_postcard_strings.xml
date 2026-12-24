@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">selos: %1$d, abrir a carteira de selos</string>
+    <string name="ordered_counter_title">selos para postais impressos</string>
+    <string name="ordered_counter_explain">imprimimos o seu postal e enviamo-lo por correio</string>
+    <string name="ordered_counter_separate">o seu próprio postal em papel não precisa de selo</string>
+    <string name="ordered_pack_each_3">cerca de $4.30 por selo</string>
+    <string name="ordered_pack_each_5">cerca de $4 por selo</string>
+    <string name="ordered_pack_add_cd">adicionar %1$s</string>
+    <string name="ordered_counter_added">adicionado à carteira: +%1$d</string>
+    <string name="ordered_counter_lab_note">modo de teste: os selos são adicionados sem pagamento</string>
+    <string name="ordered_promo_label">código promocional</string>
+    <string name="ordered_promo_hint">código promocional ou de um amigo</string>
+    <string name="ordered_promo_apply">aplicar</string>
+    <string name="ordered_promo_ok">código aceite: +1 selo</string>
+    <string name="ordered_promo_used">já usou este código</string>
+    <string name="ordered_promo_unknown">esse código não existe. verifique as letras</string>
+    <string name="ordered_promo_empty">introduza um código</string>
+    <string name="ordered_promo_lab_hint">no modo de teste funcionam os códigos remanence e beta</string>
+    <string name="ordered_sheet_close">fechar</string>
+    <string name="ordered_mode_switch_cd">como enviar</string>
+    <string name="ordered_mode_own">o seu postal</string>
+    <string name="ordered_mode_order">pedir envio</string>
+    <string name="ordered_mode_balance">selos: %1$d</string>
+    <string name="ordered_trial_left">envios gratuitos: restam %1$d de %2$d</string>
+    <string name="ordered_trial_last">este é o seu último envio gratuito</string>
+    <string name="ordered_exhausted_title">usou todos os seus envios gratuitos</string>
+    <string name="ordered_exhausted_body">com a versão completa pode associar um remanence a qualquer postal em papel, quantas vezes quiser. tudo o que preparou fica aqui</string>
+    <string name="ordered_unlock">abrir a versão completa</string>
+    <string name="ordered_unlock_lab">modo de teste: abre de imediato, sem pagamento</string>
+    <string name="ordered_exhausted_to_order">ou peça um postal impresso, não precisa da versão completa</string>
+    <string name="ordered_sent_trial_none">esse foi o seu último envio gratuito</string>
+    <string name="ordered_order_explain">não tem um postal consigo? descreva uma imagem ou escolha uma capa pronta, e nós imprimimo-la e enviamo-la por correio</string>
+    <string name="ordered_order_status_none">impressão e envio por correio · ~$5</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">5–9 dias a caminho</string>
+    <string name="ordered_fact_address">só a tipografia vê a morada</string>
+    <string name="ordered_pick_cover">escolher capa</string>
+    <string name="ordered_cover_placeholder">a sua capa ficará aqui</string>
+    <string name="ordered_sheet_title">capa</string>
+    <string name="ordered_tab_prompt">descrever</string>
+    <string name="ordered_tab_ready">prontas</string>
+    <string name="ordered_prompt_label">o que deve aparecer na imagem?</string>
+    <string name="ordered_style_watercolor">aguarela</string>
+    <string name="ordered_style_risograph">risografia</string>
+    <string name="ordered_style_film">foto em película</string>
+    <string name="ordered_style_linocut">linogravura</string>
+    <string name="ordered_style_pastel">pastel de óleo</string>
+    <string name="ordered_style_label">com que técnica?</string>
+    <string name="ordered_styles_title">técnica</string>
+    <string name="ordered_styles_back">voltar</string>
+    <string name="ordered_mood_watercolor">aguadas transparentes, suave e sereno</string>
+    <string name="ordered_mood_risograph">duas tintas e grão, como um cartaz</string>
+    <string name="ordered_mood_film">uma imagem quente que parece uma memória</string>
+    <string name="ordered_mood_linocut">traços gravados, marcante e expressivo</string>
+    <string name="ordered_mood_pastel">pinceladas espessas, vivo e acolhedor</string>
+    <string name="ordered_generate">criar 4 opções</string>
+    <string name="ordered_regenerate">criar mais 4</string>
+    <string name="ordered_choose">usar esta capa</string>
+    <string name="ordered_pick_variant">escolha uma opção</string>
+    <string name="ordered_ready_hint">escolha uma capa pronta</string>
+    <string name="ordered_own_collage">o seu remanence</string>
+    <string name="ordered_preview_kicker">postal impresso para %1$s</string>
+    <string name="ordered_preview_kicker_plain">postal impresso</string>
+    <string name="ordered_preview_title">é assim que chega</string>
+    <string name="ordered_preview_front">capa</string>
+    <string name="ordered_preview_back">verso</string>
+    <string name="ordered_flip_hint">toque no postal para o virar</string>
+    <string name="ordered_preview_inside">as fotos, a carta e a música não são impressas. abrem quando o postal for lido com a câmara</string>
+    <string name="ordered_back_message">aponte a câmara em remanence para abrir o que está lá dentro</string>
+    <string name="ordered_postmark_empty">local e data por definir</string>
+    <string name="ordered_next_address">seguinte · morada</string>
+    <string name="ordered_other_cover">outra capa</string>
+    <string name="ordered_address_title">para onde vai?</string>
+    <string name="ordered_address_lede">só a tipografia vê a morada, não a mostramos ao destinatário</string>
+    <string name="ordered_address_name">nome do destinatário</string>
+    <string name="ordered_address_street">rua, número, andar</string>
+    <string name="ordered_address_city">cidade</string>
+    <string name="ordered_address_postal">código postal</string>
+    <string name="ordered_address_country">país</string>
+    <string name="ordered_review_cta">rever</string>
+    <string name="ordered_review_title">está tudo certo?</string>
+    <string name="ordered_review_cover">capa</string>
+    <string name="ordered_review_address">morada</string>
+    <string name="ordered_review_transit">a caminho</string>
+    <string name="ordered_review_transit_value">5–9 dias</string>
+    <string name="ordered_review_card">o postal</string>
+    <string name="ordered_review_from_balance">1 selo</string>
+    <string name="ordered_review_spend">da sua carteira</string>
+    <string name="ordered_review_spend_value">1 · restam %1$d</string>
+    <string name="ordered_review_pay">a pagar</string>
+    <string name="ordered_review_pay_none">nada</string>
+    <string name="ordered_review_pay_lab">modo de teste, nada a pagar</string>
+    <string name="ordered_review_topup">obter selos</string>
+    <string name="ordered_submit">enviar para impressão</string>
+    <string name="ordered_rendering_title">a preparar o postal</string>
+    <string name="ordered_rendering_lede">alguns segundos</string>
+    <string name="ordered_rendering_step_redraw">a redesenhar a capa para impressão</string>
+    <string name="ordered_rendering_step_check">a verificar se o telemóvel reconhece a capa</string>
+    <string name="ordered_rendering_step_print">a enviar para impressão</string>
+    <string name="ordered_texture_failed">esta imagem é demasiado simples para o telemóvel a reconhecer. escolha outra</string>
+    <string name="ordered_done_kicker">feito</string>
+    <string name="ordered_done_title">o seu postal vai seguir por correio</string>
+    <string name="ordered_done_body">o seu remanence fica fechado até o postal chegar. assim que o destinatário apontar a câmara, tudo se abre</string>
+    <string name="ordered_done_spent">1 selo usado · restam %1$d</string>
+    <string name="ordered_done_trial_untouched">os seus envios gratuitos continuam aqui: restam %1$d de %2$d</string>
+    <string name="ordered_done_trial_separate">os postais impressos não gastam envios gratuitos</string>
+    <string name="ordered_done_lab">modo de teste: nada foi pago nem enviado por correio</string>
+    <string name="ordered_home">início</string>
+    <string name="ordered_lab_title">laboratório de pagamentos (beta)</string>
+    <string name="ordered_lab_status">envios próprios gratuitos: %1$d de %2$d · selos: %3$d</string>
+    <string name="ordered_lab_status_full">versão completa: aberta · selos: %1$d</string>
+    <string name="ordered_lab_trial_reset">repor 3 envios gratuitos</string>
+    <string name="ordered_lab_trial_zero">colocar envios gratuitos a 0</string>
+    <string name="ordered_lab_unlock">abrir versão completa</string>
+    <string name="ordered_lab_lock">fechar versão completa</string>
+    <string name="ordered_lab_balance_zero">colocar selos a 0</string>
+    <string name="ordered_lab_promos_reset">esquecer códigos promocionais usados</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d selo</item><item quantity="many">%1$d selos</item><item quantity="other">%1$d selos</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">tem %1$d selo</item><item quantity="many">tem %1$d selos</item><item quantity="other">tem %1$d selos</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">tem %1$d selo, este postal vai usá-lo</item><item quantity="many">tem %1$d selos, este postal vai usar um</item><item quantity="other">tem %1$d selos, este postal vai usar um</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">resta %1$d envio gratuito</item><item quantity="many">restam %1$d envios gratuitos</item><item quantity="other">restam %1$d envios gratuitos</item></plurals>
+    <string name="ordered_trial_info_cd">como funcionam os envios gratuitos</string>
+    <string name="ordered_trial_info_title">envios gratuitos</string>
+    <string name="ordered_trial_info_free">os seus primeiros três envios com postais próprios são gratuitos. cada postal gasta um</string>
+    <string name="ordered_trial_info_full">com a versão completa pode enviar os seus próprios postais sem limites. anunciaremos o preço mais tarde</string>
+    <string name="ordered_trial_info_beta">durante a fase beta, a versão completa abre sem pagamento</string>
+    <string name="ordered_trial_info_ordered">os postais impressos usam selos: 1 selo vale 1 postal, impresso e enviado por correio. os envios gratuitos mantêm-se intactos</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>um porto tranquilo ao amanhecer, pequenos barcos brancos</item>
+        <item>a janela da nossa cozinha, chá e a primeira neve</item>
+        <item>montanhas na neblina da manhã e uma tenda vermelha</item>
+        <item>um limoeiro junto a uma velha porta azul</item>
+        <item>duas bicicletas junto ao mar ao entardecer</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 selo = 1 postal impresso enviado por correio</string>
+    <string name="ordered_booklet_title">carteira de selos</string>
+    <string name="ordered_booklet_empty">vazia por agora</string>
+    <string name="ordered_booklet_more">e mais %1$d</string>
+    <string name="ordered_stamp_word">postal</string>
+    <string name="ordered_reply_title">juntar um selo de resposta</string>
+    <string name="ordered_reply_hint">para que %1$s lhe possa responder com um postal</string>
+    <string name="ordered_reply_hint_plain">aparece quando o postal for aberto</string>
+    <string name="ordered_reply_empty">a carteira está vazia, obtenha primeiro um selo</string>
+    <string name="ordered_reply_attached">o selo está atrás do postal</string>
+    <string name="ordered_reply_left">selos restantes: %1$d</string>
+    <string name="ordered_reply_undo">retirar</string>
+    <string name="ordered_reply_lab">modo de teste: o selo aparece se o postal for aberto neste dispositivo</string>
+    <string name="ordered_reply_from">de %1$s</string>
+    <string name="ordered_reply_take">selo de resposta, guardar</string>
+    <string name="ordered_reply_face">para resposta</string>
+    <string name="ordered_reply_received">selo de resposta</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d postal impresso</item><item quantity="many">%1$d postais impressos</item><item quantity="other">%1$d postais impressos</item></plurals>
+</resources>

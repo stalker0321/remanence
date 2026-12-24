@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">%1$d žingsnis iš %2$d</string>
+    <string name="rework_welcome_title">kai kas skirta tik jums</string>
+    <string name="rework_welcome_detail">pradėkite su Google, kad išsiųstumėte atviruką arba atidarytumėte jums atsiųstą</string>
+    <string name="rework_existing_account">jau turite paskyrą? prisijungti prieigos raktu</string>
+    <string name="rework_new_account">sukurti paskyrą</string>
+    <string name="rework_signin_title">sveiki sugrįžę</string>
+    <string name="rework_signin_detail">naudokite prieigos raktą, kad grįžtumėte prie savo atvirukų</string>
+    <string name="rework_signin_action">prisijungti prieigos raktu</string>
+    <string name="rework_handle_detail">pagal jį kiti jus ras</string>
+    <string name="rework_create_key_title">tegu jūsų lieka tik jums</string>
+    <string name="rework_create_key_detail">pasirinkite, kur išsaugoti prieigos raktą. tada patikrinsime, ar jis gali apsaugoti jūsų atvirukus</string>
+    <string name="rework_create_key">sukurti prieigos raktą</string>
+    <string name="rework_verify_title">prieigos raktas išsaugotas</string>
+    <string name="rework_verify_detail">pasirinkite tą patį prieigos raktą, kad jį patikrintumėte ir užbaigtumėte</string>
+    <string name="rework_verify_key">patikrinti prieigos raktą</string>
+    <string name="rework_verify_retry">bandant dar kartą naudojamas tas pats prieigos raktas, naujas nebus sukurtas</string>
+    <string name="rework_capability_title">šis prieigos raktas netinka sąrankai užbaigti</string>
+    <string name="rework_creation_unknown_title">patikrinkime, kas išsaugota</string>
+    <string name="rework_creation_unknown_detail">prieigos raktas galėjo būti išsaugotas, bet negavome patvirtinimo. prieš tęsdami patikrinkite ir nekurkite kito</string>
+    <string name="rework_finishing_title">baigiama kurti paskyra</string>
+    <string name="rework_nav_home">pradžia</string>
+    <string name="rework_nav_sent">istorija</string>
+    <string name="rework_history_empty_title">čia prasidės jūsų pirmasis atvirukas</string>
+    <string name="rework_history_empty_detail">kai išsiųsite atviruką, čia matysite, kada jis bus gautas ir atidarytas</string>
+    <string name="rework_history_make">sukurti atviruką</string>
+    <string name="rework_preferences">nustatymai</string>
+    <string name="rework_optional_feedback">padėti tobulinti remanence</string>
+    <string name="rework_optional_feedback_detail">pasirinkite, kuo dalintis, jei norite</string>
+    <string name="rework_leave_title">baigti sąranką vėliau?</string>
+    <string name="rework_leave_detail">prieigos raktas liks ten, kur jį išsaugojote. grįžkite su ta pačia Google paskyra, kad galėtumėte tęsti</string>
+    <string name="rework_keep_setup">tęsti sąranką</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">η πίσω πλευρά της καρτ ποστάλ</string>
+    <string name="postcard_back_from">από</string>
+    <string name="postcard_back_stamp">γραμματόσημο πόλης «%1$s», %2$d από %3$d</string>
+    <string name="postcard_back_stamp_change">γραμματόσημο πόλης «%1$s», %2$d από %3$d. πατήστε για αλλαγή</string>
+    <string name="postcard_back_postmark">αλλαγή τόπου και ημερομηνίας</string>
+    <string name="postcard_flip">γυρίστε την</string>
+    <string name="postcard_flip_continued">πίσω πλευρά</string>
+    <string name="postcard_flip_to_front">επιστροφή μπροστά</string>
+    <string name="postcard_place_date">τόπος &amp; ημερομηνία</string>
+    <string name="place_date_title">τόπος και ημερομηνία</string>
+    <string name="place_date_place">πόλη ή δικό σας μέρος</string>
+    <string name="place_date_place_hint">για παράδειγμα, Ρώμη</string>
+    <string name="place_date_own_place">το «%1$s» θα μπει στη σφραγίδα ταχυδρομείου ως δικός σας τόπος</string>
+    <string name="place_date_date">ημερομηνία</string>
+    <string name="place_date_today">σήμερα</string>
+    <string name="place_date_pick">επιλογή ημερομηνίας</string>
+    <string name="place_date_reset">επαναφορά</string>
+    <string name="place_date_done">τέλος</string>
+    <string name="place_date_cancel">ακύρωση</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">sdílet</string>
+    <string name="capsule_export_apps">sdílet v aplikaci</string>
+    <string name="capsule_export_file">uložit obrázek</string>
+    <string name="capsule_export_warning">uloží se to, co vidíte, jako obrázek. uvidí ho každý, komu se dostane do rukou, už není zašifrovaný</string>
+    <string name="capsule_export_working">připravujeme…</string>
+    <string name="capsule_export_failed">nepodařilo se uložit obrázek. nechte pohlednici otevřenou a zkuste to znovu</string>
+    <string name="capsule_export_whole">uložit celou pohlednici: %1$s</string>
+    <string name="capsule_export_item_picture">obrázek</string>
+    <string name="capsule_export_item_letter">dopis</string>
+    <string name="capsule_export_item_voice">hlas</string>
+    <string name="capsule_export_item_video">video</string>
+    <string name="capsule_export_item_and">%1$s a %2$s</string>
+</resources>

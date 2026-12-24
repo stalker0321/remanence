@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">titkosítás a telefonon…</string>
+    <string name="create_audit_guard">ez a lépés már nem érhető el. lépjen vissza, és próbálja újra</string>
+    <string name="create_audit_publish_error">nem sikerült előkészíteni a képeslapot. a választásai megmaradtak, próbálja újra</string>
+    <string name="create_audit_upload_retry">a küldést újra kell próbálni</string>
+    <string name="create_audit_upload_terminal">nem sikerült elküldeni ezt a képeslapot</string>
+    <string name="create_audit_upload_pending">titkosítva, küldésre vár. a háttérben befejeződik</string>
+    <string name="create_audit_retry">küldés újrapróbálása</string>
+    <string name="create_audit_return_home">kezdőlap</string>
+    <string name="create_audit_revoke_inflight">visszavonás…</string>
+    <string name="create_audit_revoke_success">visszavonva. ha a címzett már megnyitotta, a példánya megmarad nála</string>
+    <string name="create_audit_revoke_title">visszavonja ezt a képeslapot?</string>
+    <string name="create_audit_revoke_body">ez leállítja a kézbesítést, ha a címzett még nem kapta meg. a már megnyitott példány megmarad nála</string>
+    <string name="create_audit_revoke_confirm">igen, visszavonás</string>
+    <string name="create_audit_revoke_keep">megtartás</string>
+    <string name="create_audit_revoke_network">csatlakozzon az internethez, és próbálja újra</string>
+    <string name="create_audit_revoke_expired">ezt már túl késő visszavonni</string>
+    <string name="create_audit_session_expired">jelentkezzen be újra</string>
+    <string name="create_audit_revoke_failed">nem sikerült visszavonni. próbálja újra</string>
+    <string name="create_audit_lookup_missing">keresse meg és erősítse meg újra a címzettet</string>
+    <string name="create_audit_lookup_back">vissza a kereséshez</string>
+    <string name="create_audit_lookup_network">ellenőrizze az internetkapcsolatot, és próbálja újra</string>
+    <string name="create_audit_lookup_signin">a személy megtalálásához jelentkezzen be újra</string>
+    <string name="create_audit_lookup_failed">most nem sikerült megtalálni ezt a személyt. próbálja újra</string>
+    <string name="create_audit_lookup_server">valami hiba történt. próbálja újra</string>
+    <string name="create_audit_recent_identity">nem sikerült megerősíteni ezt a személyt. ellenőrizze a felhasználónevet, és keressen újra</string>
+    <string name="create_audit_photos_count">a folytatáshoz válasszon 3–4 fotót</string>
+    <string name="create_audit_photos_unreadable">egy fotót nem sikerült beolvasni. válassza ki újra, vagy válasszon másikat</string>
+    <string name="create_audit_photos_duplicate">válasszon különböző fotókat</string>
+    <string name="create_audit_preview_unavailable">az előnézet nem érhető el. lépjen vissza, és próbálja újra</string>
+    <string name="create_audit_thumbnail_failed">nincs előnézet</string>
+    <string name="create_audit_capture_timeout">a kamera túl sokáig nem válaszolt. készítse el újra a fotót</string>
+    <string name="create_audit_crop_grid">vágási rács</string>
+    <string name="create_audit_handle_rule">3–30 karakter: a–z, 0–9, _ vagy .</string>
+    <string name="create_discard_title">eldobja ezt a képeslapot?</string>
+    <string name="create_discard_body">az itt kiválasztott címzett, fotók és szavak elvesznek</string>
+    <string name="create_discard_confirm">eldobás</string>
+    <string name="create_discard_keep">folytatás</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">beállítások</string>
+    <string name="mvp_handle_permanent">a felhasználónév nem módosítható</string>
+    <string name="mvp_recovery_not_ready">a hozzáférés még nincs ellenőrizve</string>
+    <string name="mvp_privacy_summary">a fotók és szavak még küldés előtt titkosítva lesznek a telefonján</string>
+    <string name="mvp_google_continue">Folytatás Google-fiókkal</string>
+    <string name="mvp_handle_title">válasszon felhasználónevet</string>
+    <string name="mvp_handle_label">felhasználónév</string>
+    <string name="mvp_continue">folytatás</string>
+    <string name="mvp_google_retry">nem sikerült bejelentkezni. próbálja újra</string>
+    <string name="mvp_google_conflict">ez a felhasználónév már foglalt lehet, vagy ehhez az e-mail-címhez már tartozik fiók</string>
+    <string name="mvp_setup_saved">a fiókja és a felhasználóneve el van mentve. már csak egy lépés maradt</string>
+    <string name="mvp_working">egy pillanat…</string>
+    <string name="mvp_retry_connection">újrapróbálás</string>
+</resources>

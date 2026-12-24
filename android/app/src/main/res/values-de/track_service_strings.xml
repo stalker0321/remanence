@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_service_title">anhören in</string>
+    <string name="track_no_handler">keine App auf diesem Telefon kann Musiklinks öffnen</string>
+    <string name="track_open_action">%1$s — %2$s anhören</string>
+</resources>

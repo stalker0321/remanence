@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">ohranite dostop do razglednic</string>
+    <string name="recovery_prf_missing">ta ključ za dostop ne more zaščititi vaših razglednic, zato dostop še ni shranjen. nekateri upravitelji gesel, na primer Bitwarden, tega še ne podpirajo. namesto tega uporabite Google Password Manager</string>
+    <string name="recovery_failed">dostopa ni bilo mogoče obnoviti. preverite internetno povezavo in poskusite znova</string>
+    <string name="recovery_old_android">ključi za dostop potrebujejo Android 9 ali novejši</string>
+    <string name="recovery_verified">dostop je shranjen in preverjen. kode za obnovitev vam ni treba hraniti</string>
+    <string name="recovery_verification_pending">ključ za dostop je shranjen, vendar še ni preverjen. poskusite znova, da preverite istega</string>
+    <string name="recovery_show_code">prikaži kodo za obnovitev</string>
+    <string name="recovery_another_manager">izberi drug upravitelj gesel</string>
+    <string name="recovery_restored">dostop je obnovljen</string>
+    <string name="recovery_restore_signed_in">obnovi s ključem za dostop</string>
+    <string name="recovery_code_label">koda za obnovitev</string>
+    <string name="recovery_code_restore">obnovi s kodo za obnovitev</string>
+    <string name="recovery_code_hint">dodatna varnostna kopija, ni obvezna. za uporabo se boste še vedno morali prijaviti</string>
+    <string name="recovery_hide_code">skrij kodo</string>
+</resources>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">steg %1$d av %2$d</string>
+    <string name="rework_welcome_title">något bara för dig</string>
+    <string name="rework_welcome_detail">börja med Google för att skicka ett vykort eller öppna ett som skickats till dig</string>
+    <string name="rework_existing_account">har du redan ett konto? logga in med en nyckel</string>
+    <string name="rework_new_account">skapa ett konto</string>
+    <string name="rework_signin_title">välkommen tillbaka</string>
+    <string name="rework_signin_detail">använd din nyckel för att komma tillbaka till dina vykort</string>
+    <string name="rework_signin_action">logga in med en nyckel</string>
+    <string name="rework_handle_detail">andra hittar dig med det</string>
+    <string name="rework_create_key_title">låt det som är ditt förbli ditt</string>
+    <string name="rework_create_key_detail">välj var du vill spara din nyckel (passkey). sedan kontrollerar vi att den kan skydda dina vykort</string>
+    <string name="rework_create_key">skapa nyckel</string>
+    <string name="rework_verify_title">din nyckel är sparad</string>
+    <string name="rework_verify_detail">välj samma nyckel för att kontrollera den och slutföra</string>
+    <string name="rework_verify_key">kontrollera nyckel</string>
+    <string name="rework_verify_retry">att försöka igen använder samma nyckel, det skapar ingen ny</string>
+    <string name="rework_capability_title">den här nyckeln kan inte slutföra inställningen</string>
+    <string name="rework_creation_unknown_title">låt oss kolla vad som sparades</string>
+    <string name="rework_creation_unknown_detail">din nyckel kan ha sparats, men vi fick ingen bekräftelse. kontrollera innan du fortsätter och skapa ingen ny</string>
+    <string name="rework_finishing_title">gör klart ditt konto</string>
+    <string name="rework_nav_home">hem</string>
+    <string name="rework_nav_sent">historik</string>
+    <string name="rework_history_empty_title">ditt första vykort börjar här</string>
+    <string name="rework_history_empty_detail">när du skickat ett vykort ser du här när det kommer fram och öppnas</string>
+    <string name="rework_history_make">skapa ett vykort</string>
+    <string name="rework_preferences">inställningar</string>
+    <string name="rework_optional_feedback">hjälp till att förbättra remanence</string>
+    <string name="rework_optional_feedback_detail">välj vad du vill dela, om något</string>
+    <string name="rework_leave_title">slutföra inställningen senare?</string>
+    <string name="rework_leave_detail">din nyckel stannar där du sparade den. kom tillbaka med samma Google-konto för att fortsätta</string>
+    <string name="rework_keep_setup">fortsätt inställningen</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">šifrujeme v telefóne…</string>
+    <string name="create_audit_guard">tento krok už nie je dostupný. vráťte sa a skúste to znova</string>
+    <string name="create_audit_publish_error">pohľadnicu sa nepodarilo pripraviť. váš výber zostal uložený, skúste to znova</string>
+    <string name="create_audit_upload_retry">odoslanie treba zopakovať</string>
+    <string name="create_audit_upload_terminal">túto pohľadnicu sa nepodarilo odoslať</string>
+    <string name="create_audit_upload_pending">zašifrované a čaká na odoslanie. dokončí sa na pozadí</string>
+    <string name="create_audit_retry">skúsiť odoslať znova</string>
+    <string name="create_audit_return_home">domov</string>
+    <string name="create_audit_revoke_inflight">rušíme…</string>
+    <string name="create_audit_revoke_success">zrušené. ak ju príjemca už otvoril, jeho kópia mu zostane</string>
+    <string name="create_audit_revoke_title">zrušiť túto pohľadnicu?</string>
+    <string name="create_audit_revoke_body">zastaví to doručenie, ak ju príjemca ešte nedostal. už otvorená kópia mu zostane</string>
+    <string name="create_audit_revoke_confirm">áno, zrušiť</string>
+    <string name="create_audit_revoke_keep">ponechať</string>
+    <string name="create_audit_revoke_network">pripojte sa na internet a skúste to znova</string>
+    <string name="create_audit_revoke_expired">túto pohľadnicu je už neskoro zrušiť</string>
+    <string name="create_audit_session_expired">prihláste sa prosím znova</string>
+    <string name="create_audit_revoke_failed">nepodarilo sa ju zrušiť. skúste to znova</string>
+    <string name="create_audit_lookup_missing">nájdite a potvrďte príjemcu znova</string>
+    <string name="create_audit_lookup_back">späť na hľadanie</string>
+    <string name="create_audit_lookup_network">skontrolujte pripojenie a skúste to znova</string>
+    <string name="create_audit_lookup_signin">na nájdenie tohto človeka sa prihláste znova</string>
+    <string name="create_audit_lookup_failed">tohto človeka sa teraz nepodarilo nájsť. skúste to znova</string>
+    <string name="create_audit_lookup_server">niečo sa pokazilo. skúste to znova</string>
+    <string name="create_audit_recent_identity">tohto človeka sa nepodarilo potvrdiť. skontrolujte používateľské meno a hľadajte znova</string>
+    <string name="create_audit_photos_count">na pokračovanie vyberte 3 až 4 fotky</string>
+    <string name="create_audit_photos_unreadable">jednu fotku sa nepodarilo prečítať. vyberte ju znova alebo zvoľte inú</string>
+    <string name="create_audit_photos_duplicate">vyberte rôzne fotky</string>
+    <string name="create_audit_preview_unavailable">náhľad nie je dostupný. vráťte sa a skúste to znova</string>
+    <string name="create_audit_thumbnail_failed">bez náhľadu</string>
+    <string name="create_audit_capture_timeout">fotoaparátu to trvalo pridlho. odfoťte to znova</string>
+    <string name="create_audit_crop_grid">mriežka výrezu</string>
+    <string name="create_audit_handle_rule">3–30 znakov: a–z, 0–9, _ alebo .</string>
+    <string name="create_discard_title">zahodiť túto pohľadnicu?</string>
+    <string name="create_discard_body">príjemca, fotky a slová, ktoré ste tu vybrali, sa stratia</string>
+    <string name="create_discard_confirm">zahodiť</string>
+    <string name="create_discard_keep">pokračovať</string>
+</resources>

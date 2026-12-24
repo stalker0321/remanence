@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">připravujeme kameru…</string>
+    <string name="capsule_audit_unsupported">tato verze tuto pohlednici ještě neumí zobrazit</string>
+    <string name="capsule_audit_unsupported_detail">aktualizujte remanence a otevřete pohlednici znovu. to, co je uvnitř, se nezmění</string>
+</resources>

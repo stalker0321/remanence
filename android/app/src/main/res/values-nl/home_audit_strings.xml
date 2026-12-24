@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">deze telefoon kan je ansichtkaarten nog niet openen. bevestig met je toegangssleutel om de toegang te herstellen</string>
+    <string name="home_audit_logout_title">uitloggen?</string>
+    <string name="home_audit_logout_cancel">ingelogd blijven</string>
+    <string name="home_audit_logout_detail">de volgende keer moet je op deze telefoon opnieuw inloggen en bevestigen met je toegangssleutel</string>
+</resources>

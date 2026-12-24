@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 karakter: a–z, 0–9, _ vagy .</string>
+    <string name="auth_network">ellenőrizze az internetkapcsolatot, és próbálja újra</string>
+    <string name="auth_passkey_cancelled">az azonosítókulcs lépése nem fejeződött be. ha nem maga zárta be, ellenőrizze a jelszókezelő beállításait</string>
+    <string name="auth_credential_missing">nem található megfelelő azonosítókulcs. ellenőrizze a kiválasztott jelszókezelőt és fiókot</string>
+    <string name="auth_credential_not_configured">ezen a telefonon nincsenek beállítva azonosítókulcsok. ellenőrizze a jelszókezelő beállításait</string>
+    <string name="auth_credential_unavailable">itt nem érhetők el az azonosítókulcsok. ellenőrizze a rendszerfrissítéseket és a jelszókezelő beállításait</string>
+    <string name="auth_credential_failed">a jelszókezelő nem tudta befejezni ezt a lépést. próbálja meg később</string>
+    <string name="auth_passkey_setup_failed">nem sikerült beállítani az azonosítókulcsot, semmi nem változott. ellenőrizze az internetkapcsolatot, és próbálja újra</string>
+</resources>

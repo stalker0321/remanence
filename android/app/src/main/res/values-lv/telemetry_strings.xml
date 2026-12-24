@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">palīdzēt uzlabot remanence</string>
+    <string name="telemetry_optional">pēc izvēles. katru no tām jebkurā brīdī var ieslēgt vai izslēgt iestatījumos</string>
+    <string name="telemetry_design">dalīties ar to, kādus pastkaršu noformējumus apskatu un izvēlos</string>
+    <string name="telemetry_crops">dalīties ar to, kā apgriežu foto, pievienojot aptuvenu attēla analīzi</string>
+    <string name="telemetry_disclosure">foto, teksts un konta dati netiek sūtīti. apgriešanas pārskatos ir maza fokusa karte un aptuveni seju rāmji. katru no tiem var izslēgt jebkurā brīdī, taču jau nosūtītos pārskatus nevar atsaukt. tāpat kā jebkurai lietotnei, pats savienojums ir redzams tīklā</string>
+    <string name="telemetry_save_failed">neizdevās saglabāt šo izvēli, tāpēc dalīšanās pagaidām ir izslēgta. pārbaudiet šos iestatījumus pēc lietotnes pārstartēšanas</string>
+</resources>

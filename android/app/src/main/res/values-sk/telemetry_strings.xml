@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">pomôcť zlepšiť remanence</string>
+    <string name="telemetry_optional">voliteľné. oboje môžete kedykoľvek zapnúť alebo vypnúť v nastaveniach</string>
+    <string name="telemetry_design">zdieľať, ktoré rozloženia pohľadníc si prezerám a vyberám</string>
+    <string name="telemetry_crops">zdieľať, ako orezávam fotky, spolu s hrubou analýzou obrázka</string>
+    <string name="telemetry_disclosure">žiadne fotky, texty ani údaje účtu sa neposielajú. správy o orezávaní obsahujú malú mapu zaostrenia a orientačné rámčeky tvárí. oboje môžete kedykoľvek vypnúť, ale už odoslané správy sa nedajú vziať späť. ako pri každej aplikácii, samotné pripojenie je v sieti viditeľné</string>
+    <string name="telemetry_save_failed">túto voľbu sa nepodarilo uložiť, takže zdieľanie je zatiaľ vypnuté. po reštartovaní aplikácie tieto nastavenia skontrolujte</string>
+</resources>

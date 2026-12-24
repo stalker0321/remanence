@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">sūtīšana</string>
+    <string name="send_access_loading">pārbaudām…</string>
+    <string name="send_access_unavailable">pašlaik neizdevās pārbaudīt, cik pastkaršu varat nosūtīt</string>
+    <string name="send_access_sign_in">ieejiet vēlreiz, lai pārbaudītu</string>
+    <string name="send_access_return">uz sākumu</string>
+    <string name="send_access_refresh">atjaunot</string>
+    <string name="send_access_beta">beta versijas laikā varat sūtīt tik daudz, cik vēlaties</string>
+    <string name="send_access_lifetime">mūža piekļuve: sūtiet tik daudz, cik vēlaties, gan sev, gan citiem</string>
+    <string name="send_access_self">sev: atlicis %1$d no 2 bezmaksas</string>
+    <string name="send_access_other">citiem: atlicis %1$d no 2 bezmaksas</string>
+    <string name="send_access_advisory">galīgā pārbaude notiek sūtīšanas brīdī</string>
+    <string name="send_publication_limit">sūtījumi ir beigušies</string>
+    <string name="send_publication_unavailable">neizdevās pārbaudīt sūtīšanas limitu, tāpēc pastkarte netika nosūtīta</string>
+    <string name="send_publication_unknown">neizdevās apstiprināt, vai tā nosūtīta. pirms sūtāt vēlreiz, pārbaudiet vēsturi</string>
+    <string name="send_publication_saved">jūsu pastkarte ir saglabāta. atkārtots mēģinājums neizveidos otru</string>
+    <string name="send_publication_pending_recovery">no šejienes nevar mēģināt vēlreiz. vispirms pārbaudiet vēsturi. ja pastkartes tur vēl nav, tā joprojām var būt ceļā</string>
+    <string name="send_publication_unknown_retry">neizdevās apstiprināt, vai tā nosūtīta</string>
+    <string name="send_publication_retry_here">mēģiniet vēlreiz no šejienes, otra pastkarte netiks izveidota</string>
+</resources>

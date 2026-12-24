@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">informativa sulla privacy</string>
+    <string name="beta_terms">condizioni d’uso</string>
+    <string name="beta_delete_account">richiedi eliminazione account</string>
+    <string name="beta_external_failed">non è stato possibile aprire l’app. scrivi a hello@remanence.to</string>
+    <string name="beta_terms_title">prima della tua prima cartolina</string>
+    <string name="beta_terms_summary">invia solo ciò che hai il diritto di condividere. niente molestie, spam o contenuti illegali. i destinatari possono bloccare o segnalare un mittente</string>
+    <string name="beta_terms_agree">accetto le condizioni d’uso</string>
+    <string name="beta_network_failed">non è andato a buon fine. controlla la connessione e riprova</string>
+    <string name="beta_safety_title">blocchi e segnalazioni</string>
+    <string name="beta_safety_detail">inserisci il nome utente di un mittente per bloccarlo o segnalarlo. il blocco non elimina ciò che hai già ricevuto o salvato</string>
+    <string name="beta_block">blocca mittente</string>
+    <string name="beta_blocked">mittente bloccato</string>
+    <string name="beta_unblock">sblocca @%1$s</string>
+    <string name="beta_unblocked">mittente sbloccato</string>
+    <string name="beta_report">segnala mittente</string>
+    <string name="beta_report_received">grazie, verificheremo. con la segnalazione non sono state inviate né foto né parole</string>
+    <string name="beta_reason_spam">spam</string>
+    <string name="beta_reason_harassment">molestie</string>
+    <string name="beta_reason_content">contenuto inappropriato</string>
+    <string name="beta_reason_other">altro</string>
+    <string name="capsule_route_loading">apertura…</string>
+    <string name="capsule_route_failure">non è stato possibile aprirla</string>
+    <string name="capsule_route_closed">si è chiusa automaticamente</string>
+</resources>

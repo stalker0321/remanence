@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">posłuchaj notatki głosowej</string>
+    <string name="capsule_voice_pause">wstrzymaj notatkę głosową</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">głos</string>
+    <string name="voice_listen_own">posłuchaj</string>
+    <string name="voice_pause_own">pauza</string>
+    <string name="voice_rerecord">nagraj ponownie</string>
+    <string name="voice_delete">usuń</string>
+    <string name="voice_hint">do minuty. odtwarza się bezpośrednio z pocztówki</string>
+    <string name="voice_replaces_song">na pocztówce mieści się jeden dźwięk: nagranie głosowe zastąpi piosenkę</string>
+    <string name="voice_denied">brak dostępu do mikrofonu. zezwól na niego w ustawieniach i spróbuj ponownie</string>
+    <string name="voice_failed">nagrywanie nie powiodło się. spróbuj ponownie</string>
+    <string name="voice_too_large">nagranie jest za duże. spróbuj nagrać krótsze</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

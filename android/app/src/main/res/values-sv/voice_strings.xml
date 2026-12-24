@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">lyssna på röstmeddelandet</string>
+    <string name="capsule_voice_pause">pausa röstmeddelandet</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">röst</string>
+    <string name="voice_listen_own">lyssna</string>
+    <string name="voice_pause_own">pausa</string>
+    <string name="voice_rerecord">spela in igen</string>
+    <string name="voice_delete">radera</string>
+    <string name="voice_hint">upp till en minut. det spelas upp från bandet på vykortet</string>
+    <string name="voice_replaces_song">ett vykort har ett ljud: röstmeddelandet tar låtens plats</string>
+    <string name="voice_denied">ingen åtkomst till mikrofonen. tillåt den i inställningarna och försök igen</string>
+    <string name="voice_failed">inspelningen fungerade inte. försök igen</string>
+    <string name="voice_too_large">inspelningen är för stor. prova en kortare</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

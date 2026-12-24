@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">hangjegyzet meghallgatása</string>
+    <string name="capsule_voice_pause">hangjegyzet szüneteltetése</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">hang</string>
+    <string name="voice_listen_own">meghallgatás</string>
+    <string name="voice_pause_own">szünet</string>
+    <string name="voice_rerecord">újrafelvétel</string>
+    <string name="voice_delete">törlés</string>
+    <string name="voice_hint">legfeljebb egy perc. közvetlenül a képeslap sávjáról játszható le</string>
+    <string name="voice_replaces_song">egy képeslapon egy hang lehet: a hangjegyzet veszi át a dal helyét</string>
+    <string name="voice_denied">nincs hozzáférés a mikrofonhoz. engedélyezze a beállításokban, és próbálja újra</string>
+    <string name="voice_failed">a felvétel nem sikerült. próbálja újra</string>
+    <string name="voice_too_large">a felvétel túl nagy. próbáljon rövidebbet</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

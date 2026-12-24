@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">klausīties balss ziņu</string>
+    <string name="capsule_voice_pause">apturēt balss ziņu</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">balss</string>
+    <string name="voice_listen_own">klausīties</string>
+    <string name="voice_pause_own">pauze</string>
+    <string name="voice_rerecord">ierakstīt vēlreiz</string>
+    <string name="voice_delete">dzēst</string>
+    <string name="voice_hint">līdz minūtei. to varēs atskaņot tieši no joslas uz pastkartes</string>
+    <string name="voice_replaces_song">uz pastkartes var būt viena skaņa: balss ziņa aizņems dziesmas vietu</string>
+    <string name="voice_denied">nav piekļuves mikrofonam. atļaujiet to iestatījumos un mēģiniet vēlreiz</string>
+    <string name="voice_failed">ieraksts neizdevās. mēģiniet vēlreiz</string>
+    <string name="voice_too_large">ieraksts ir pārāk liels. mēģiniet īsāku</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

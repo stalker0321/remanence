@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">bélyegek: %1$d, bélyegfüzet megnyitása</string>
+    <string name="ordered_counter_title">bélyegek nyomtatott képeslapokhoz</string>
+    <string name="ordered_counter_explain">kinyomtatjuk a tervét, és postán elküldjük</string>
+    <string name="ordered_counter_separate">saját papír képeslaphoz nem kell bélyeg</string>
+    <string name="ordered_pack_each_3">kb. $4.30 bélyegenként</string>
+    <string name="ordered_pack_each_5">kb. $4 bélyegenként</string>
+    <string name="ordered_pack_add_cd">%1$s hozzáadása</string>
+    <string name="ordered_counter_added">a bélyegfüzetbe került: +%1$d</string>
+    <string name="ordered_counter_lab_note">tesztmód: a bélyegek fizetés nélkül íródnak jóvá</string>
+    <string name="ordered_promo_label">promóciós kód</string>
+    <string name="ordered_promo_hint">promóciós kód vagy barát kódja</string>
+    <string name="ordered_promo_apply">alkalmazás</string>
+    <string name="ordered_promo_ok">kód elfogadva: +1 bélyeg</string>
+    <string name="ordered_promo_used">ezt a kódot már felhasználta</string>
+    <string name="ordered_promo_unknown">nincs ilyen kód. ellenőrizze a betűket</string>
+    <string name="ordered_promo_empty">írjon be egy kódot</string>
+    <string name="ordered_promo_lab_hint">tesztmódban a remanence és a beta kódok működnek</string>
+    <string name="ordered_sheet_close">bezárás</string>
+    <string name="ordered_mode_switch_cd">küldés módja</string>
+    <string name="ordered_mode_own">saját képeslap</string>
+    <string name="ordered_mode_order">küldés rendelése</string>
+    <string name="ordered_mode_balance">bélyeg: %1$d</string>
+    <string name="ordered_trial_left">ingyenes küldések: %1$d / %2$d maradt</string>
+    <string name="ordered_trial_last">ez az utolsó ingyenes küldés</string>
+    <string name="ordered_exhausted_title">elfogytak az ingyenes küldések</string>
+    <string name="ordered_exhausted_body">a teljes verzióval bármelyik papír képeslaphoz hozzákapcsolható egy remanence, ahányszor csak szeretné. minden, amit összeállított, itt marad</string>
+    <string name="ordered_unlock">teljes verzió megnyitása</string>
+    <string name="ordered_unlock_lab">tesztmód: azonnal megnyílik, fizetés nélkül</string>
+    <string name="ordered_exhausted_to_order">vagy rendeljen nyomtatott képeslapot, ahhoz nem kell teljes verzió</string>
+    <string name="ordered_sent_trial_none">ez volt az utolsó ingyenes küldés</string>
+    <string name="ordered_order_explain">nincs kéznél saját képeslap? írjon le egy képet, vagy válasszon kész borítót, mi pedig kinyomtatjuk és postán elküldjük a címzettnek</string>
+    <string name="ordered_order_status_none">nyomtatás és postai kézbesítés · ~$5</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">5–9 nap szállítás</string>
+    <string name="ordered_fact_address">a címet csak a nyomda látja</string>
+    <string name="ordered_pick_cover">borító választása</string>
+    <string name="ordered_cover_placeholder">ide kerül a borító</string>
+    <string name="ordered_sheet_title">borító</string>
+    <string name="ordered_tab_prompt">leírás</string>
+    <string name="ordered_tab_ready">kész borítók</string>
+    <string name="ordered_prompt_label">mi legyen a képen?</string>
+    <string name="ordered_style_watercolor">akvarell</string>
+    <string name="ordered_style_risograph">rizográfia</string>
+    <string name="ordered_style_film">filmkocka</string>
+    <string name="ordered_style_linocut">linómetszet</string>
+    <string name="ordered_style_pastel">olajpasztell</string>
+    <string name="ordered_style_label">milyen technikával?</string>
+    <string name="ordered_styles_title">technika</string>
+    <string name="ordered_styles_back">vissza</string>
+    <string name="ordered_mood_watercolor">áttetsző rétegek, lágy és nyugodt</string>
+    <string name="ordered_mood_risograph">két szín és szemcsézet, mint egy plakáton</string>
+    <string name="ordered_mood_film">meleg képkocka, mint egy emlék</string>
+    <string name="ordered_mood_linocut">vésett vonalak, határozott és kifejező</string>
+    <string name="ordered_mood_pastel">vastag vonások, élénk és meghitt</string>
+    <string name="ordered_generate">4 változat készítése</string>
+    <string name="ordered_regenerate">még 4 készítése</string>
+    <string name="ordered_choose">borító kiválasztása</string>
+    <string name="ordered_pick_variant">válasszon egy változatot</string>
+    <string name="ordered_ready_hint">válasszon egy kész borítót</string>
+    <string name="ordered_own_collage">a saját remanence</string>
+    <string name="ordered_preview_kicker">nyomtatott képeslap %1$s részére</string>
+    <string name="ordered_preview_kicker_plain">nyomtatott képeslap</string>
+    <string name="ordered_preview_title">így érkezik meg</string>
+    <string name="ordered_preview_front">borító</string>
+    <string name="ordered_preview_back">hátoldal</string>
+    <string name="ordered_flip_hint">koppintson a képeslapra a megfordításhoz</string>
+    <string name="ordered_preview_inside">a fotók, a levél és a dal nem kerülnek nyomtatásba. a képeslap beolvasásakor nyílnak meg</string>
+    <string name="ordered_back_message">olvassa be ezt a képeslapot a remanence alkalmazásban, hogy megnyíljon a tartalma</string>
+    <string name="ordered_postmark_empty">hely és dátum nincs megadva</string>
+    <string name="ordered_next_address">tovább · cím</string>
+    <string name="ordered_other_cover">másik borító</string>
+    <string name="ordered_address_title">hová küldjük?</string>
+    <string name="ordered_address_lede">a címet csak a nyomda látja, a címzettnek nem mutatjuk meg</string>
+    <string name="ordered_address_name">címzett neve</string>
+    <string name="ordered_address_street">utca, házszám, ajtó</string>
+    <string name="ordered_address_city">város</string>
+    <string name="ordered_address_postal">irányítószám</string>
+    <string name="ordered_address_country">ország</string>
+    <string name="ordered_review_cta">ellenőrzés</string>
+    <string name="ordered_review_title">minden rendben van?</string>
+    <string name="ordered_review_cover">borító</string>
+    <string name="ordered_review_address">cím</string>
+    <string name="ordered_review_transit">szállítási idő</string>
+    <string name="ordered_review_transit_value">5–9 nap</string>
+    <string name="ordered_review_card">a képeslap</string>
+    <string name="ordered_review_from_balance">1 bélyeg</string>
+    <string name="ordered_review_spend">a bélyegfüzetből</string>
+    <string name="ordered_review_spend_value">1 · %1$d marad</string>
+    <string name="ordered_review_pay">fizetendő</string>
+    <string name="ordered_review_pay_none">semmi</string>
+    <string name="ordered_review_pay_lab">tesztmód, nem kell fizetni</string>
+    <string name="ordered_review_topup">bélyegek szerzése</string>
+    <string name="ordered_submit">küldés nyomtatásba</string>
+    <string name="ordered_rendering_title">a képeslap előkészítése</string>
+    <string name="ordered_rendering_lede">néhány másodperc</string>
+    <string name="ordered_rendering_step_redraw">a borító újrarajzolása nyomtatáshoz</string>
+    <string name="ordered_rendering_step_check">annak ellenőrzése, hogy a telefon felismeri-e a borítót</string>
+    <string name="ordered_rendering_step_print">küldés nyomtatásba</string>
+    <string name="ordered_texture_failed">ez a kép túl egyszerű ahhoz, hogy a telefon felismerje. válasszon másikat</string>
+    <string name="ordered_done_kicker">kész</string>
+    <string name="ordered_done_title">a képeslap postán indul útnak</string>
+    <string name="ordered_done_body">a remanence zárva marad, amíg a képeslap meg nem érkezik. amint a címzett beolvassa, minden megnyílik</string>
+    <string name="ordered_done_spent">1 bélyeg felhasználva · %1$d maradt</string>
+    <string name="ordered_done_trial_untouched">az ingyenes küldései megmaradtak: %1$d / %2$d maradt</string>
+    <string name="ordered_done_trial_separate">a nyomtatott képeslapok nem használják fel az ingyenes küldéseket</string>
+    <string name="ordered_done_lab">tesztmód: nem történt fizetés és postázás</string>
+    <string name="ordered_home">kezdőlap</string>
+    <string name="ordered_lab_title">képeslap-fizetési labor (béta)</string>
+    <string name="ordered_lab_status">saját képeslap próba: %1$d / %2$d · bélyeg: %3$d</string>
+    <string name="ordered_lab_status_full">teljes verzió: nyitva · bélyeg: %1$d</string>
+    <string name="ordered_lab_trial_reset">saját próba visszaállítása 3-ra</string>
+    <string name="ordered_lab_trial_zero">próba nullázása</string>
+    <string name="ordered_lab_unlock">teljes verzió feloldása</string>
+    <string name="ordered_lab_lock">teljes verzió zárolása</string>
+    <string name="ordered_lab_balance_zero">bélyegek nullázása</string>
+    <string name="ordered_lab_promos_reset">felhasznált promóciós kódok elfelejtése</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d bélyeg</item><item quantity="other">%1$d bélyeg</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">%1$d bélyege van</item><item quantity="other">%1$d bélyege van</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">%1$d bélyege van, ez a képeslap ezt használja fel</item><item quantity="other">%1$d bélyege van, ez a képeslap egyet használ fel</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d ingyenes küldés maradt</item><item quantity="other">%1$d ingyenes küldés maradt</item></plurals>
+    <string name="ordered_trial_info_cd">hogyan működnek az ingyenes küldések</string>
+    <string name="ordered_trial_info_title">ingyenes küldések</string>
+    <string name="ordered_trial_info_free">az első három saját képeslap küldése ingyenes. minden képeslap egyet használ fel</string>
+    <string name="ordered_trial_info_full">a teljes verzióval korlátlanul küldhet saját képeslapokat. az árat később jelentjük be</string>
+    <string name="ordered_trial_info_beta">a béta ideje alatt a teljes verzió fizetés nélkül megnyílik</string>
+    <string name="ordered_trial_info_ordered">a nyomtatott képeslapokhoz bélyeg kell: 1 bélyeg 1 nyomtatott és postázott képeslap. az ingyenes küldések megmaradnak</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>csendes kikötő napfelkeltekor, kis fehér csónakok</item>
+        <item>a konyhaablakunk, tea és az első hó</item>
+        <item>hegyek reggeli ködben és egy piros sátor</item>
+        <item>citromfa egy régi kék ajtó mellett</item>
+        <item>két kerékpár a tengernél alkonyatkor</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 bélyeg = 1 nyomtatott, postázott képeslap</string>
+    <string name="ordered_booklet_title">bélyegfüzet</string>
+    <string name="ordered_booklet_empty">egyelőre üres</string>
+    <string name="ordered_booklet_more">és még %1$d</string>
+    <string name="ordered_stamp_word">képeslap</string>
+    <string name="ordered_reply_title">válaszbélyeg mellékelése</string>
+    <string name="ordered_reply_hint">hogy %1$s képeslappal tudjon válaszolni</string>
+    <string name="ordered_reply_hint_plain">akkor jelenik meg, amikor megnyitják a képeslapot</string>
+    <string name="ordered_reply_empty">a bélyegfüzet üres, először szerezzen be egy bélyeget</string>
+    <string name="ordered_reply_attached">a bélyeg a képeslap mögött van</string>
+    <string name="ordered_reply_left">maradt bélyeg: %1$d</string>
+    <string name="ordered_reply_undo">kivétel</string>
+    <string name="ordered_reply_lab">tesztmód: a bélyeg akkor jelenik meg, ha a képeslapot ezen az eszközön nyitják meg</string>
+    <string name="ordered_reply_from">küldte: %1$s</string>
+    <string name="ordered_reply_take">válaszbélyeg, elvétel</string>
+    <string name="ordered_reply_face">válaszhoz</string>
+    <string name="ordered_reply_received">válaszbélyeg</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d nyomtatott képeslap</item><item quantity="other">%1$d nyomtatott képeslap</item></plurals>
+</resources>

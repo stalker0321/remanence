@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">tilgang må settes opp</string>
+    <string name="settings_privacy_detail">personvern og kontodata</string>
+    <string name="settings_design_title">innstillinger</string>
+    <string name="settings_design_account">konto</string>
+    <string name="settings_design_language">språk</string>
+    <string name="settings_design_access">tilgang</string>
+    <string name="settings_design_privacy">personvern</string>
+    <string name="settings_design_logout">logg ut</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">la llave de acceso se guardó, pero no puede proteger tus postales. algunos gestores de contraseñas, como Bitwarden, todavía no pueden hacer esto. usa en su lugar el Gestor de contraseñas de Google</string>
+    <string name="atomic_registration_failed">no se pudo completar este paso. comprueba tu conexión e inténtalo más tarde</string>
+    <string name="atomic_registration_unknown">puede que tu cuenta ya esté guardada. compruébalo, repite el mismo paso o vuelve a iniciar sesión</string>
+    <string name="atomic_registration_reauthenticate">vuelve a confirmar tu cuenta de Google para continuar</string>
+    <string name="atomic_registration_terminal">este registro ha terminado. puedes empezar uno nuevo</string>
+    <string name="atomic_registration_handle_error">elige un nombre de usuario libre: de 3 a 30 letras latinas, números, puntos o guiones bajos</string>
+    <string name="atomic_registration_upgrade">actualiza la app para terminar el registro</string>
+    <string name="atomic_registration_closed">por ahora no se pueden crear cuentas nuevas. puedes seguir iniciando sesión en una existente</string>
+    <string name="atomic_registration_restart">empezar de nuevo</string>
+    <string name="atomic_registration_check">comprobar</string>
+    <string name="atomic_registration_retry">reintentar</string>
+    <string name="atomic_registration_leave">salir del registro</string>
+</resources>

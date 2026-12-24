@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">η πρόσβαση χρειάζεται ρύθμιση</string>
+    <string name="settings_privacy_detail">απόρρητο και δεδομένα λογαριασμού</string>
+    <string name="settings_design_title">ρυθμίσεις</string>
+    <string name="settings_design_account">λογαριασμός</string>
+    <string name="settings_design_language">γλώσσα</string>
+    <string name="settings_design_access">πρόσβαση</string>
+    <string name="settings_design_privacy">απόρρητο</string>
+    <string name="settings_design_logout">αποσύνδεση</string>
+</resources>

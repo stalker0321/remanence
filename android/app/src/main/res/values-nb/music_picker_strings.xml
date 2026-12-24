@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">en sang, hvis du vil</string>
+    <string name="music_picker_add">legg til en sang</string>
+    <string name="music_picker_search_title">finn en sang</string>
+    <string name="music_picker_search_hint">sang eller artist</string>
+    <string name="music_picker_idle">søk etter sang eller artist</string>
+    <string name="music_picker_loading">søker…</string>
+    <string name="music_picker_results">fant %1$d</string>
+    <string name="music_picker_empty">ingenting funnet. prøv en annen tittel eller artist</string>
+    <string name="music_picker_unavailable">musikksøk er ikke tilgjengelig akkurat nå</string>
+    <string name="music_picker_rate_limited">vent litt før du søker på nytt</string>
+    <string name="music_picker_auth_invalid">logg inn på nytt for å søke</string>
+    <string name="music_picker_validation_failed">prøv et annet søk</string>
+    <string name="music_picker_error">søket ble ikke fullført. prøv igjen</string>
+</resources>

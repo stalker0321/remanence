@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">ietveriet kadrā visu pastkarti</string>
+    <string name="scan_live_hint_closer">mazliet tuvāk</string>
+    <string name="scan_live_hint_farther">mazliet tālāk</string>
+    <string name="scan_live_hint_steady">turiet nekustīgi sekundi</string>
+    <string name="scan_live_hint_glare">ir atspīdums, mazliet pagrieziet</string>
+    <string name="scan_live_hint_ready">gatavs skenēšanai</string>
+    <string name="scan_camera_allow_manual">atļaut kameru</string>
+    <string name="scan_not_found_title">pastkarte netika atrasta</string>
+    <string name="scan_open_unconfirmed">neizdevās apstiprināt atvēršanu. pārbaudiet savienojumu un mēģiniet vēlreiz</string>
+</resources>

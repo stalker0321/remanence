@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">Empfänger prüfen</string>
+    <string name="create_your_postcard">Ihre Postkarte</string>
+    <string name="create_capture_body">fotografieren Sie die Bildseite der Postkarte</string>
+    <string name="create_use_postcard">aufnehmen &amp; senden</string>
+    <string name="create_this_one">dieses</string>
+    <string name="create_continue">weiter</string>
+    <string name="create_style_option">Stil %1$d von %2$d</string>
+    <string name="create_preparing_expressions">wird zusammengestellt…</string>
+    <string name="create_no_fitting_expression">diese Fotos und Worte brauchen etwas mehr Platz. versuchen Sie eine kürzere Notiz oder andere Fotos</string>
+    <string name="create_previous_expression">vorheriges Layout</string>
+    <string name="create_next_expression">nächstes Layout</string>
+    <string name="create_selected_expression">ausgewählt</string>
+    <string name="create_for_one_person">nur für diese Person</string>
+    <string name="create_choose_photographs">wählen Sie die Fotos, die Sie senden möchten</string>
+    <string name="create_photographs_count">3 bis 4 Fotos · %1$d</string>
+    <string name="create_change_photographs">Fotos ändern</string>
+    <string name="create_review_title">bereit, wenn Sie es sind</string>
+    <string name="create_review_body">verbinden Sie es und senden Sie dann die Papierpostkarte ab. der Empfänger fotografiert sie, um Ihre Auswahl zu öffnen</string>
+    <string name="create_attach_capsule">verbinden</string>
+    <string name="create_back_to_expression">zurück zum Layout</string>
+    <string name="create_note_too_long">das ist etwas zu lang, versuchen Sie es zu kürzen</string>
+    <string name="create_published_title">alles bereit</string>
+    <string name="create_published_body">Ihr Remanence wurde gesendet. senden Sie jetzt die Papierpostkarte ab: sobald sie ankommt, fotografiert der Empfänger sie und sieht, was darin steckt</string>
+    <string name="create_published_cancel">Versand stornieren</string>
+    <string name="create_front_for">für %1$s</string>
+    <string name="create_cancelled_title">Versand storniert</string>
+    <string name="create_for_self">an mich selbst</string>
+</resources>

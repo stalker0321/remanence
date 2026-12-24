@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ video</string>
+    <string name="content_media_of">%1$d din 4</string>
+    <string name="content_photo_remove">eliminați fotografia %1$d</string>
+    <string name="content_video_remove">eliminați videoclipul</string>
+    <string name="content_sound_voice">voce · %1$s</string>
+    <string name="content_sound_done">gata</string>
+    <string name="content_choose_design">vedeți variantele</string>
+    <string name="content_title">conținut</string>
+    <string name="content_tray_title">foto și video</string>
+    <string name="content_pick_photos">alegeți fotografii</string>
+    <string name="content_more_photos">adăugați fotografii</string>
+    <string name="content_record_video">înregistrați video</string>
+    <string name="content_tray_full">pentru a adăuga alt cadru, eliminați unul dintre cele patru</string>
+    <string name="content_text_empty">mesaj</string>
+    <string name="content_text_note">mesaj</string>
+    <string name="content_text_letter">scrisoare</string>
+    <string name="content_text_add">adăugați text</string>
+    <string name="content_text_placeholder">vreau să îți amintești…</string>
+    <string name="content_sound_title">sunet</string>
+    <string name="content_sound_caption">melodie sau voce</string>
+    <string name="content_cover_loading">căutăm coperta</string>
+    <string name="content_song_service">se deschide într-un serviciu de muzică</string>
+    <string name="content_sound_music">muzică</string>
+    <string name="content_side_note_body">dacă nu încape, textul trece pe verso</string>
+    <string name="content_side_letter_body">pe față apare începutul, iar toată scrisoarea este pe verso</string>
+    <plurals name="content_needs_photos"><item quantity="one">mai trebuie %1$d fotografie</item><item quantity="few">mai trebuie %1$d fotografii</item><item quantity="other">mai trebuie %1$d de fotografii</item></plurals>
+    <string name="content_voice_title">înregistrare vocală</string>
+    <string name="content_voice_record">înregistrați voce</string>
+    <string name="content_voice_finish">încheiați înregistrarea</string>
+    <string name="content_song_replace">înlocuiți melodia</string>
+    <string name="content_song_pick">alegeți o melodie</string>
+    <string name="content_cancel">anulați</string>
+    <string name="content_song_replaces">melodia aleasă va înlocui sunetul actual</string>
+</resources>

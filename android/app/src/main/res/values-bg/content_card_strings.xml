@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ видео</string>
+    <string name="content_media_of">%1$d от 4</string>
+    <string name="content_photo_remove">премахнете снимка %1$d</string>
+    <string name="content_video_remove">премахнете видеото</string>
+    <string name="content_sound_voice">глас · %1$s</string>
+    <string name="content_sound_done">готово</string>
+    <string name="content_choose_design">вижте вариантите</string>
+    <string name="content_title">съдържание</string>
+    <string name="content_tray_title">снимки и видео</string>
+    <string name="content_pick_photos">изберете снимки</string>
+    <string name="content_more_photos">добавете снимки</string>
+    <string name="content_record_video">запишете видео</string>
+    <string name="content_tray_full">за да добавите друг кадър, премахнете един от четирите</string>
+    <string name="content_text_empty">бележка</string>
+    <string name="content_text_note">бележка</string>
+    <string name="content_text_letter">писмо</string>
+    <string name="content_text_add">добавете текст</string>
+    <string name="content_text_placeholder">искам да помниш…</string>
+    <string name="content_sound_title">звук</string>
+    <string name="content_sound_caption">песен или вашият глас</string>
+    <string name="content_cover_loading">търсим обложката</string>
+    <string name="content_song_service">отваря се в музикална услуга</string>
+    <string name="content_sound_music">музика</string>
+    <string name="content_side_note_body">ако не се побере, текстът се премества на гърба</string>
+    <string name="content_side_letter_body">отпред се вижда началото, а цялото писмо е на гърба</string>
+    <plurals name="content_needs_photos"><item quantity="one">нужна е още %1$d снимка</item><item quantity="other">нужни са още %1$d снимки</item></plurals>
+    <string name="content_voice_title">гласов запис</string>
+    <string name="content_voice_record">запишете глас</string>
+    <string name="content_voice_finish">приключете записа</string>
+    <string name="content_song_replace">сменете песента</string>
+    <string name="content_song_pick">изберете песен</string>
+    <string name="content_cancel">отказ</string>
+    <string name="content_song_replaces">избраната песен заменя текущия звук</string>
+</resources>

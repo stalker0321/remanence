@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">διατηρήστε την πρόσβαση στις καρτ ποστάλ σας</string>
+    <string name="recovery_prf_missing">αυτό το κλειδί πρόσβασης δεν μπορεί να προστατεύσει τις καρτ ποστάλ σας, οπότε η πρόσβαση δεν έχει αποθηκευτεί ακόμα. ορισμένοι διαχειριστές κωδικών πρόσβασης, όπως το Bitwarden, δεν το υποστηρίζουν ακόμα. χρησιμοποιήστε το Google Password Manager</string>
+    <string name="recovery_failed">δεν ήταν δυνατή η επαναφορά της πρόσβασης. ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά</string>
+    <string name="recovery_old_android">τα κλειδιά πρόσβασης απαιτούν Android 9 ή νεότερο</string>
+    <string name="recovery_verified">η πρόσβαση αποθηκεύτηκε και ελέγχθηκε. δεν χρειάζεται να κρατήσετε κωδικό επαναφοράς</string>
+    <string name="recovery_verification_pending">το κλειδί πρόσβασης αποθηκεύτηκε αλλά δεν έχει ελεγχθεί ακόμα. δοκιμάστε ξανά για να ελέγξετε το ίδιο</string>
+    <string name="recovery_show_code">εμφάνιση κωδικού επαναφοράς</string>
+    <string name="recovery_another_manager">επιλογή άλλου διαχειριστή κωδικών πρόσβασης</string>
+    <string name="recovery_restored">η πρόσβαση επαναφέρθηκε</string>
+    <string name="recovery_restore_signed_in">επαναφορά με κλειδί πρόσβασης</string>
+    <string name="recovery_code_label">κωδικός επαναφοράς</string>
+    <string name="recovery_code_restore">επαναφορά με κωδικό επαναφοράς</string>
+    <string name="recovery_code_hint">εφεδρική επιλογή, δεν είναι υποχρεωτική. θα χρειαστεί και πάλι να συνδεθείτε για να τη χρησιμοποιήσετε</string>
+    <string name="recovery_hide_code">απόκρυψη κωδικού</string>
+</resources>

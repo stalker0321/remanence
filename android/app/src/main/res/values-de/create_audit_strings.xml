@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">wird auf Ihrem Telefon verschlüsselt…</string>
+    <string name="create_audit_guard">dieser Schritt ist nicht mehr verfügbar. gehen Sie zurück und versuchen Sie es erneut</string>
+    <string name="create_audit_publish_error">die Postkarte konnte nicht vorbereitet werden. Ihre Auswahl bleibt erhalten, versuchen Sie es erneut</string>
+    <string name="create_audit_upload_retry">der Versand muss erneut versucht werden</string>
+    <string name="create_audit_upload_terminal">diese Postkarte konnte nicht gesendet werden</string>
+    <string name="create_audit_upload_pending">verschlüsselt und wartet auf den Versand. er wird im Hintergrund abgeschlossen</string>
+    <string name="create_audit_retry">erneut senden</string>
+    <string name="create_audit_return_home">Startseite</string>
+    <string name="create_audit_revoke_inflight">wird storniert…</string>
+    <string name="create_audit_revoke_success">storniert. falls sie bereits geöffnet wurde, bleibt die Kopie beim Empfänger</string>
+    <string name="create_audit_revoke_title">diese Postkarte stornieren?</string>
+    <string name="create_audit_revoke_body">das stoppt die Zustellung, sofern sie noch nicht angekommen ist. eine bereits geöffnete Kopie bleibt erhalten</string>
+    <string name="create_audit_revoke_confirm">ja, stornieren</string>
+    <string name="create_audit_revoke_keep">behalten</string>
+    <string name="create_audit_revoke_network">verbinden Sie sich mit dem Internet und versuchen Sie es erneut</string>
+    <string name="create_audit_revoke_expired">es ist zu spät, diese Postkarte zu stornieren</string>
+    <string name="create_audit_session_expired">bitte melden Sie sich erneut an</string>
+    <string name="create_audit_revoke_failed">Stornierung fehlgeschlagen. versuchen Sie es erneut</string>
+    <string name="create_audit_lookup_missing">suchen und bestätigen Sie den Empfänger erneut</string>
+    <string name="create_audit_lookup_back">zurück zur Suche</string>
+    <string name="create_audit_lookup_network">prüfen Sie Ihre Verbindung und versuchen Sie es erneut</string>
+    <string name="create_audit_lookup_signin">melden Sie sich erneut an, um diese Person zu finden</string>
+    <string name="create_audit_lookup_failed">diese Person konnte gerade nicht gefunden werden. versuchen Sie es erneut</string>
+    <string name="create_audit_lookup_server">etwas ist schiefgelaufen. versuchen Sie es erneut</string>
+    <string name="create_audit_recent_identity">diese Person konnte nicht bestätigt werden. prüfen Sie den Benutzernamen und suchen Sie erneut</string>
+    <string name="create_audit_photos_count">wählen Sie 3 bis 4 Fotos, um fortzufahren</string>
+    <string name="create_audit_photos_unreadable">ein Foto konnte nicht gelesen werden. wählen Sie es erneut oder nehmen Sie ein anderes</string>
+    <string name="create_audit_photos_duplicate">wählen Sie verschiedene Fotos</string>
+    <string name="create_audit_preview_unavailable">die Vorschau ist nicht verfügbar. gehen Sie zurück und versuchen Sie es erneut</string>
+    <string name="create_audit_thumbnail_failed">keine Vorschau</string>
+    <string name="create_audit_capture_timeout">die Kamera hat zu lange gebraucht. nehmen Sie das Foto erneut auf</string>
+    <string name="create_audit_crop_grid">Zuschnittraster</string>
+    <string name="create_audit_handle_rule">3–30 Zeichen: a–z, 0–9, _ oder .</string>
+    <string name="create_discard_title">diese Postkarte verwerfen?</string>
+    <string name="create_discard_body">der Empfänger, die Fotos und die Worte, die Sie hier gewählt haben, gehen verloren</string>
+    <string name="create_discard_confirm">verwerfen</string>
+    <string name="create_discard_keep">weitermachen</string>
+</resources>

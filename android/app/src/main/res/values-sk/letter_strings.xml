@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="capsule_letter_mark">pokračovanie na zadnej strane</string>
+    <string name="create_note_chars_left">zostáva %1$d</string>
+</resources>

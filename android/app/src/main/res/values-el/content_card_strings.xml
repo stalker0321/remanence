@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ βίντεο</string>
+    <string name="content_media_of">%1$d από 4</string>
+    <string name="content_photo_remove">αφαίρεση φωτογραφίας %1$d</string>
+    <string name="content_video_remove">αφαίρεση βίντεο</string>
+    <string name="content_sound_voice">φωνή · %1$s</string>
+    <string name="content_sound_done">τέλος</string>
+    <string name="content_choose_design">δείτε τις διατάξεις</string>
+    <string name="content_title">περιεχόμενο</string>
+    <string name="content_tray_title">φωτογραφίες και βίντεο</string>
+    <string name="content_pick_photos">επιλογή φωτογραφιών</string>
+    <string name="content_more_photos">προσθήκη φωτογραφιών</string>
+    <string name="content_record_video">εγγραφή βίντεο</string>
+    <string name="content_tray_full">για να προσθέσετε άλλο καρέ, αφαιρέστε ένα από τα τέσσερα</string>
+    <string name="content_text_empty">σημείωμα</string>
+    <string name="content_text_note">σημείωμα</string>
+    <string name="content_text_letter">γράμμα</string>
+    <string name="content_text_add">προσθήκη κειμένου</string>
+    <string name="content_text_placeholder">θέλω να το θυμάσαι αυτό…</string>
+    <string name="content_sound_title">ήχος</string>
+    <string name="content_sound_caption">ένα τραγούδι ή η φωνή σας</string>
+    <string name="content_cover_loading">αναζήτηση εξωφύλλου</string>
+    <string name="content_song_service">ανοίγει σε υπηρεσία μουσικής</string>
+    <string name="content_sound_music">μουσική</string>
+    <string name="content_side_note_body">αν δεν χωρέσει, το κείμενο περνάει στην πίσω πλευρά</string>
+    <string name="content_side_letter_body">μπροστά φαίνεται η αρχή, ολόκληρο το γράμμα είναι στην πίσω πλευρά</string>
+    <plurals name="content_needs_photos"><item quantity="one">χρειάζεται ακόμα %1$d φωτογραφία</item><item quantity="other">χρειάζονται ακόμα %1$d φωτογραφίες</item></plurals>
+    <string name="content_voice_title">ηχογράφηση φωνής</string>
+    <string name="content_voice_record">ηχογράφηση φωνής</string>
+    <string name="content_voice_finish">ολοκλήρωση ηχογράφησης</string>
+    <string name="content_song_replace">αντικατάσταση τραγουδιού</string>
+    <string name="content_song_pick">επιλογή τραγουδιού</string>
+    <string name="content_cancel">ακύρωση</string>
+    <string name="content_song_replaces">το επιλεγμένο τραγούδι αντικαθιστά τον τρέχοντα ήχο</string>
+</resources>

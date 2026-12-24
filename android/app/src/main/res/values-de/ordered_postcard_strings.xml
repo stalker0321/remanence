@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">Briefmarken: %1$d, Briefmarkenheft öffnen</string>
+    <string name="ordered_counter_title">Briefmarken für gedruckte Postkarten</string>
+    <string name="ordered_counter_explain">wir drucken Ihr Design und versenden es per Post</string>
+    <string name="ordered_counter_separate">Ihre eigene Papierpostkarte braucht keine Briefmarke</string>
+    <string name="ordered_pack_each_3">etwa $4.30 pro Briefmarke</string>
+    <string name="ordered_pack_each_5">etwa $4 pro Briefmarke</string>
+    <string name="ordered_pack_add_cd">%1$s hinzufügen</string>
+    <string name="ordered_counter_added">zum Briefmarkenheft hinzugefügt: +%1$d</string>
+    <string name="ordered_counter_lab_note">Testmodus: Briefmarken werden ohne Zahlung hinzugefügt</string>
+    <string name="ordered_promo_label">Aktionscode</string>
+    <string name="ordered_promo_hint">Aktions- oder Freundescode</string>
+    <string name="ordered_promo_apply">einlösen</string>
+    <string name="ordered_promo_ok">Code eingelöst: +1 Briefmarke</string>
+    <string name="ordered_promo_used">Sie haben diesen Code bereits verwendet</string>
+    <string name="ordered_promo_unknown">diesen Code gibt es nicht. prüfen Sie die Buchstaben</string>
+    <string name="ordered_promo_empty">Code eingeben</string>
+    <string name="ordered_promo_lab_hint">im Testmodus funktionieren die Codes remanence und beta</string>
+    <string name="ordered_sheet_close">schließen</string>
+    <string name="ordered_mode_switch_cd">Versandart</string>
+    <string name="ordered_mode_own">eigene Postkarte</string>
+    <string name="ordered_mode_order">Versand bestellen</string>
+    <string name="ordered_mode_balance">Briefmarken: %1$d</string>
+    <string name="ordered_trial_left">noch %1$d von %2$d kostenlosen Sendungen übrig</string>
+    <string name="ordered_trial_last">das ist Ihre letzte kostenlose Sendung</string>
+    <string name="ordered_exhausted_title">Sie haben alle kostenlosen Sendungen aufgebraucht</string>
+    <string name="ordered_exhausted_body">mit der Vollversion können Sie ein Remanence so oft Sie möchten mit jeder Papierpostkarte verbinden. alles, was Sie zusammengestellt haben, bleibt hier</string>
+    <string name="ordered_unlock">Vollversion freischalten</string>
+    <string name="ordered_unlock_lab">Testmodus: wird sofort ohne Zahlung freigeschaltet</string>
+    <string name="ordered_exhausted_to_order">oder bestellen Sie eine gedruckte Postkarte, dafür ist die Vollversion nicht nötig</string>
+    <string name="ordered_sent_trial_none">das war Ihre letzte kostenlose Sendung</string>
+    <string name="ordered_order_explain">keine eigene Postkarte zur Hand? beschreiben Sie ein Bild oder wählen Sie ein fertiges Motiv, wir drucken es und senden es per Post</string>
+    <string name="ordered_order_status_none">Druck und Postversand · ~$5</string>
+    <string name="ordered_fact_size">A6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">5–9 Tage unterwegs</string>
+    <string name="ordered_fact_address">nur die Druckerei sieht die Adresse</string>
+    <string name="ordered_pick_cover">Motiv wählen</string>
+    <string name="ordered_cover_placeholder">hier erscheint Ihr Motiv</string>
+    <string name="ordered_sheet_title">Motiv</string>
+    <string name="ordered_tab_prompt">beschreiben</string>
+    <string name="ordered_tab_ready">fertige</string>
+    <string name="ordered_prompt_label">was soll auf dem Bild zu sehen sein?</string>
+    <string name="ordered_style_watercolor">Aquarell</string>
+    <string name="ordered_style_risograph">Risografie</string>
+    <string name="ordered_style_film">Filmbild</string>
+    <string name="ordered_style_linocut">Linolschnitt</string>
+    <string name="ordered_style_pastel">Ölpastell</string>
+    <string name="ordered_style_label">in welcher Technik?</string>
+    <string name="ordered_styles_title">Technik</string>
+    <string name="ordered_styles_back">zurück</string>
+    <string name="ordered_mood_watercolor">durchscheinende Farben, sanft und ruhig</string>
+    <string name="ordered_mood_risograph">zwei Farben und Körnung, wie ein Plakat</string>
+    <string name="ordered_mood_film">ein warmes Bild wie eine Erinnerung</string>
+    <string name="ordered_mood_linocut">geschnittene Linien, klar und ausdrucksstark</string>
+    <string name="ordered_mood_pastel">satte Striche, leuchtend und warm</string>
+    <string name="ordered_generate">4 Entwürfe erstellen</string>
+    <string name="ordered_regenerate">4 weitere erstellen</string>
+    <string name="ordered_choose">dieses Motiv verwenden</string>
+    <string name="ordered_pick_variant">Entwurf auswählen</string>
+    <string name="ordered_ready_hint">wählen Sie ein fertiges Motiv</string>
+    <string name="ordered_own_collage">Ihr Remanence</string>
+    <string name="ordered_preview_kicker">gedruckte Postkarte für %1$s</string>
+    <string name="ordered_preview_kicker_plain">gedruckte Postkarte</string>
+    <string name="ordered_preview_title">so kommt sie an</string>
+    <string name="ordered_preview_front">Motiv</string>
+    <string name="ordered_preview_back">Rückseite</string>
+    <string name="ordered_flip_hint">auf die Karte tippen zum Umdrehen</string>
+    <string name="ordered_preview_inside">Fotos, Brief und Lied werden nicht gedruckt. sie öffnen sich, wenn die Postkarte gescannt wird</string>
+    <string name="ordered_back_message">scannen Sie diese Postkarte in Remanence, um zu öffnen, was darin steckt</string>
+    <string name="ordered_postmark_empty">Ort und Datum nicht festgelegt</string>
+    <string name="ordered_next_address">weiter · Adresse</string>
+    <string name="ordered_other_cover">anderes Motiv</string>
+    <string name="ordered_address_title">wohin soll sie gehen?</string>
+    <string name="ordered_address_lede">nur die Druckerei sieht die Adresse, dem Empfänger zeigen wir sie nicht</string>
+    <string name="ordered_address_name">Name des Empfängers</string>
+    <string name="ordered_address_street">Straße, Wohnung</string>
+    <string name="ordered_address_city">Stadt</string>
+    <string name="ordered_address_postal">Postleitzahl</string>
+    <string name="ordered_address_country">Land</string>
+    <string name="ordered_review_cta">prüfen</string>
+    <string name="ordered_review_title">stimmt alles?</string>
+    <string name="ordered_review_cover">Motiv</string>
+    <string name="ordered_review_address">Adresse</string>
+    <string name="ordered_review_transit">unterwegs</string>
+    <string name="ordered_review_transit_value">5–9 Tage</string>
+    <string name="ordered_review_card">die Postkarte</string>
+    <string name="ordered_review_from_balance">1 Briefmarke</string>
+    <string name="ordered_review_spend">aus Ihrem Briefmarkenheft</string>
+    <string name="ordered_review_spend_value">1 · noch %1$d übrig</string>
+    <string name="ordered_review_pay">zu zahlen</string>
+    <string name="ordered_review_pay_none">nichts</string>
+    <string name="ordered_review_pay_lab">Testmodus, nichts zu zahlen</string>
+    <string name="ordered_review_topup">Briefmarken holen</string>
+    <string name="ordered_submit">in den Druck senden</string>
+    <string name="ordered_rendering_title">Postkarte wird vorbereitet</string>
+    <string name="ordered_rendering_lede">ein paar Sekunden</string>
+    <string name="ordered_rendering_step_redraw">Motiv wird für den Druck neu gezeichnet</string>
+    <string name="ordered_rendering_step_check">es wird geprüft, ob ein Telefon das Motiv erkennt</string>
+    <string name="ordered_rendering_step_print">wird an den Druck übergeben</string>
+    <string name="ordered_texture_failed">dieses Bild ist zu schlicht, damit ein Telefon es erkennt. wählen Sie ein anderes</string>
+    <string name="ordered_done_kicker">fertig</string>
+    <string name="ordered_done_title">Ihre Postkarte geht per Post auf den Weg</string>
+    <string name="ordered_done_body">Ihr Remanence bleibt geschlossen, bis die Postkarte ankommt. sobald sie gescannt wird, öffnet sich alles</string>
+    <string name="ordered_done_spent">1 Briefmarke verwendet · noch %1$d übrig</string>
+    <string name="ordered_done_trial_untouched">Ihre kostenlosen Sendungen bleiben erhalten: noch %1$d von %2$d übrig</string>
+    <string name="ordered_done_trial_separate">gedruckte Postkarten verbrauchen keine kostenlosen Sendungen</string>
+    <string name="ordered_done_lab">Testmodus: es wurde nichts bezahlt oder versendet</string>
+    <string name="ordered_home">Startseite</string>
+    <string name="ordered_lab_title">Zahlungslabor für Postkarten (Beta)</string>
+    <string name="ordered_lab_status">eigene kostenlos: %1$d von %2$d · Briefmarken: %3$d</string>
+    <string name="ordered_lab_status_full">Vollversion: offen · Briefmarken: %1$d</string>
+    <string name="ordered_lab_trial_reset">kostenlose Sendungen auf 3 zurücksetzen</string>
+    <string name="ordered_lab_trial_zero">kostenlose Sendungen auf 0 setzen</string>
+    <string name="ordered_lab_unlock">Vollversion freischalten</string>
+    <string name="ordered_lab_lock">Vollversion sperren</string>
+    <string name="ordered_lab_balance_zero">Briefmarken auf 0 zurücksetzen</string>
+    <string name="ordered_lab_promos_reset">verwendete Aktionscodes vergessen</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d Briefmarke</item><item quantity="other">%1$d Briefmarken</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">Sie haben %1$d Briefmarke</item><item quantity="other">Sie haben %1$d Briefmarken</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">Sie haben %1$d Briefmarke, diese Postkarte verbraucht sie</item><item quantity="other">Sie haben %1$d Briefmarken, diese Postkarte verbraucht eine</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">noch %1$d kostenlose Sendung übrig</item><item quantity="other">noch %1$d kostenlose Sendungen übrig</item></plurals>
+    <string name="ordered_trial_info_cd">wie kostenlose Sendungen funktionieren</string>
+    <string name="ordered_trial_info_title">kostenlose Sendungen</string>
+    <string name="ordered_trial_info_free">Ihre ersten drei Sendungen mit eigenen Postkarten sind kostenlos. jede Postkarte verbraucht eine</string>
+    <string name="ordered_trial_info_full">mit der Vollversion können Sie Ihre eigenen Postkarten unbegrenzt senden. den Preis geben wir später bekannt</string>
+    <string name="ordered_trial_info_beta">während der Beta wird die Vollversion ohne Zahlung freigeschaltet</string>
+    <string name="ordered_trial_info_ordered">für gedruckte Postkarten werden stattdessen Briefmarken verwendet: 1 Briefmarke ist 1 gedruckte Postkarte inklusive Postversand. kostenlose Sendungen bleiben davon unberührt</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>ein ruhiger Hafen bei Sonnenaufgang, kleine weiße Boote</item>
+        <item>unser Küchenfenster, Tee und der erste Schnee</item>
+        <item>Berge im Morgennebel und ein rotes Zelt</item>
+        <item>ein Zitronenbaum an einer alten blauen Tür</item>
+        <item>zwei Fahrräder am Meer in der Abenddämmerung</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 Briefmarke = 1 gedruckte Postkarte per Post</string>
+    <string name="ordered_booklet_title">Briefmarkenheft</string>
+    <string name="ordered_booklet_empty">noch leer</string>
+    <string name="ordered_booklet_more">und %1$d weitere</string>
+    <string name="ordered_stamp_word">Postkarte</string>
+    <string name="ordered_reply_title">Antwortmarke beilegen</string>
+    <string name="ordered_reply_hint">damit %1$s Ihnen mit einer Postkarte antworten kann</string>
+    <string name="ordered_reply_hint_plain">sie erscheint, wenn die Postkarte geöffnet wird</string>
+    <string name="ordered_reply_empty">Ihr Briefmarkenheft ist leer, holen Sie sich zuerst eine Briefmarke</string>
+    <string name="ordered_reply_attached">die Antwortmarke liegt hinter der Postkarte</string>
+    <string name="ordered_reply_left">übrige Briefmarken: %1$d</string>
+    <string name="ordered_reply_undo">herausnehmen</string>
+    <string name="ordered_reply_lab">Testmodus: die Antwortmarke erscheint, wenn die Postkarte auf diesem Gerät geöffnet wird</string>
+    <string name="ordered_reply_from">von %1$s</string>
+    <string name="ordered_reply_take">Antwortmarke, annehmen</string>
+    <string name="ordered_reply_face">als Antwort</string>
+    <string name="ordered_reply_received">Antwortmarke</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d gedruckte Postkarte</item><item quantity="other">%1$d gedruckte Postkarten</item></plurals>
+</resources>

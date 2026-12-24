@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">ρυθμίσεις</string>
+    <string name="mvp_handle_permanent">το όνομα χρήστη σας δεν μπορεί να αλλάξει</string>
+    <string name="mvp_recovery_not_ready">η πρόσβαση δεν έχει ελεγχθεί ακόμα</string>
+    <string name="mvp_privacy_summary">οι φωτογραφίες και τα λόγια κρυπτογραφούνται στο τηλέφωνό σας πριν σταλούν</string>
+    <string name="mvp_google_continue">Συνέχεια με Google</string>
+    <string name="mvp_handle_title">διαλέξτε όνομα χρήστη</string>
+    <string name="mvp_handle_label">όνομα χρήστη</string>
+    <string name="mvp_continue">συνέχεια</string>
+    <string name="mvp_google_retry">δεν ήταν δυνατή η σύνδεση. δοκιμάστε ξανά</string>
+    <string name="mvp_google_conflict">αυτό το όνομα χρήστη μπορεί να χρησιμοποιείται ήδη ή να υπάρχει ήδη λογαριασμός με αυτό το email</string>
+    <string name="mvp_setup_saved">ο λογαριασμός και το όνομα χρήστη σας αποθηκεύτηκαν. ένα βήμα ακόμα για να ολοκληρωθεί</string>
+    <string name="mvp_working">ένα λεπτό…</string>
+    <string name="mvp_retry_connection">δοκιμάστε ξανά</string>
+</resources>

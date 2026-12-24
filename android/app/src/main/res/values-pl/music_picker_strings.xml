@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">piosenka, jeśli chcesz</string>
+    <string name="music_picker_add">dodaj piosenkę</string>
+    <string name="music_picker_search_title">znajdź piosenkę</string>
+    <string name="music_picker_search_hint">piosenka lub wykonawca</string>
+    <string name="music_picker_idle">szukaj po tytule lub wykonawcy</string>
+    <string name="music_picker_loading">szukanie…</string>
+    <string name="music_picker_results">znaleziono: %1$d</string>
+    <string name="music_picker_empty">nic nie znaleziono. spróbuj innego tytułu lub wykonawcy</string>
+    <string name="music_picker_unavailable">wyszukiwanie muzyki jest teraz niedostępne</string>
+    <string name="music_picker_rate_limited">poczekaj chwilę przed kolejnym wyszukiwaniem</string>
+    <string name="music_picker_auth_invalid">zaloguj się ponownie, żeby szukać</string>
+    <string name="music_picker_validation_failed">spróbuj innego zapytania</string>
+    <string name="music_picker_error">wyszukiwanie nie zadziałało. spróbuj ponownie</string>
+</resources>

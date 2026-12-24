@@ -1,0 +1,7 @@
+<resources>
+    <string name="capsule_view_original">vedeți toată fotografia</string>
+    <string name="recipient_design_or">sau</string>
+    <string name="create_photo_selection_label">fotografia %1$d din %2$d</string>
+    <string name="recipient_design_self_action">trimiteți către propriul cont</string>
+    <string name="recipient_design_self_unavailable">nu am putut folosi contul aici. căutați destinatarul din nou</string>
+</resources>

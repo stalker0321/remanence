@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">étape %1$d sur %2$d</string>
+    <string name="rework_welcome_title">quelque chose rien que pour vous</string>
+    <string name="rework_welcome_detail">commencez avec Google pour envoyer une carte postale ou ouvrir celle qu’on vous a envoyée</string>
+    <string name="rework_existing_account">vous avez déjà un compte ? se connecter avec une clé d’accès</string>
+    <string name="rework_new_account">créer un compte</string>
+    <string name="rework_signin_title">bon retour</string>
+    <string name="rework_signin_detail">utilisez votre clé d’accès pour retrouver vos cartes postales</string>
+    <string name="rework_signin_action">se connecter avec une clé d’accès</string>
+    <string name="rework_handle_detail">on vous trouvera grâce à lui</string>
+    <string name="rework_create_key_title">gardez ce qui vous appartient</string>
+    <string name="rework_create_key_detail">choisissez où enregistrer votre clé d’accès. nous vérifierons ensuite qu’elle peut protéger vos cartes postales</string>
+    <string name="rework_create_key">créer une clé d’accès</string>
+    <string name="rework_verify_title">votre clé d’accès est enregistrée</string>
+    <string name="rework_verify_detail">choisissez la même clé d’accès pour la vérifier et terminer</string>
+    <string name="rework_verify_key">vérifier la clé d’accès</string>
+    <string name="rework_verify_retry">réessayer utilise la même clé d’accès, cela n’en crée pas de nouvelle</string>
+    <string name="rework_capability_title">cette clé d’accès ne peut pas terminer la configuration</string>
+    <string name="rework_creation_unknown_title">vérifions ce qui a été enregistré</string>
+    <string name="rework_creation_unknown_detail">votre clé d’accès a peut-être été enregistrée, mais nous n’avons pas reçu de confirmation. vérifiez avant de continuer et n’en créez pas une autre</string>
+    <string name="rework_finishing_title">finalisation de votre compte</string>
+    <string name="rework_nav_home">accueil</string>
+    <string name="rework_nav_sent">historique</string>
+    <string name="rework_history_empty_title">votre première carte postale commence ici</string>
+    <string name="rework_history_empty_detail">une fois une carte postale envoyée, vous verrez ici quand elle arrive et quand elle est ouverte</string>
+    <string name="rework_history_make">créer une carte postale</string>
+    <string name="rework_preferences">préférences</string>
+    <string name="rework_optional_feedback">aider à améliorer remanence</string>
+    <string name="rework_optional_feedback_detail">choisissez ce que vous partagez, ou rien du tout</string>
+    <string name="rework_leave_title">terminer la configuration plus tard ?</string>
+    <string name="rework_leave_detail">votre clé d’accès reste là où vous l’avez enregistrée. revenez avec le même compte Google pour continuer</string>
+    <string name="rework_keep_setup">continuer la configuration</string>
+</resources>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">postzegels: %1$d, open het postzegelboekje</string>
+    <string name="ordered_counter_title">postzegels voor gedrukte ansichtkaarten</string>
+    <string name="ordered_counter_explain">wij drukken je ontwerp en sturen het per post</string>
+    <string name="ordered_counter_separate">voor je eigen papieren ansichtkaart is geen postzegel nodig</string>
+    <string name="ordered_pack_each_3">ongeveer $4.30 per postzegel</string>
+    <string name="ordered_pack_each_5">ongeveer $4 per postzegel</string>
+    <string name="ordered_pack_add_cd">%1$s toevoegen</string>
+    <string name="ordered_counter_added">toegevoegd aan je boekje: +%1$d</string>
+    <string name="ordered_counter_lab_note">testmodus: postzegels worden zonder betaling toegevoegd</string>
+    <string name="ordered_promo_label">actiecode</string>
+    <string name="ordered_promo_hint">actiecode of code van een vriend</string>
+    <string name="ordered_promo_apply">toepassen</string>
+    <string name="ordered_promo_ok">code geaccepteerd: +1 postzegel</string>
+    <string name="ordered_promo_used">je hebt deze code al gebruikt</string>
+    <string name="ordered_promo_unknown">die code bestaat niet. controleer de letters</string>
+    <string name="ordered_promo_empty">voer een code in</string>
+    <string name="ordered_promo_lab_hint">in de testmodus werken de codes remanence en beta</string>
+    <string name="ordered_sheet_close">sluiten</string>
+    <string name="ordered_mode_switch_cd">hoe te versturen</string>
+    <string name="ordered_mode_own">eigen kaart</string>
+    <string name="ordered_mode_order">laten versturen</string>
+    <string name="ordered_mode_balance">postzegels: %1$d</string>
+    <string name="ordered_trial_left">nog %1$d van de %2$d gratis verzendingen over</string>
+    <string name="ordered_trial_last">dit is je laatste gratis verzending</string>
+    <string name="ordered_exhausted_title">je gratis verzendingen zijn op</string>
+    <string name="ordered_exhausted_body">met de volledige versie kun je zo vaak je wilt een remanence koppelen aan elke papieren ansichtkaart. alles wat je hebt samengesteld blijft hier staan</string>
+    <string name="ordered_unlock">volledige versie openen</string>
+    <string name="ordered_unlock_lab">testmodus: opent direct, zonder betaling</string>
+    <string name="ordered_exhausted_to_order">of bestel een gedrukte ansichtkaart, daar is de volledige versie niet voor nodig</string>
+    <string name="ordered_sent_trial_none">dat was je laatste gratis verzending</string>
+    <string name="ordered_order_explain">geen eigen ansichtkaart bij de hand? beschrijf een afbeelding of kies een kant-en-klare voorkant, dan drukken wij hem en sturen we hem per post</string>
+    <string name="ordered_order_status_none">drukken en bezorging per post · ~$5</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">5–9 dagen onderweg</string>
+    <string name="ordered_fact_address">alleen de drukkerij ziet het adres</string>
+    <string name="ordered_pick_cover">voorkant kiezen</string>
+    <string name="ordered_cover_placeholder">hier komt je voorkant</string>
+    <string name="ordered_sheet_title">voorkant</string>
+    <string name="ordered_tab_prompt">beschrijven</string>
+    <string name="ordered_tab_ready">kant-en-klaar</string>
+    <string name="ordered_prompt_label">wat moet er op de afbeelding staan?</string>
+    <string name="ordered_style_watercolor">aquarel</string>
+    <string name="ordered_style_risograph">risografie</string>
+    <string name="ordered_style_film">filmbeeld</string>
+    <string name="ordered_style_linocut">linosnede</string>
+    <string name="ordered_style_pastel">oliepastel</string>
+    <string name="ordered_style_label">in welke techniek?</string>
+    <string name="ordered_styles_title">techniek</string>
+    <string name="ordered_styles_back">terug</string>
+    <string name="ordered_mood_watercolor">transparante kleuren, zacht en rustig</string>
+    <string name="ordered_mood_risograph">twee inkten en korrel, als een poster</string>
+    <string name="ordered_mood_film">een warm beeld dat voelt als een herinnering</string>
+    <string name="ordered_mood_linocut">uitgesneden lijnen, krachtig en sprekend</string>
+    <string name="ordered_mood_pastel">volle streken, helder en warm</string>
+    <string name="ordered_generate">4 opties maken</string>
+    <string name="ordered_regenerate">nog 4 maken</string>
+    <string name="ordered_choose">deze voorkant gebruiken</string>
+    <string name="ordered_pick_variant">kies een optie</string>
+    <string name="ordered_ready_hint">kies een kant-en-klare voorkant</string>
+    <string name="ordered_own_collage">je remanence</string>
+    <string name="ordered_preview_kicker">gedrukte ansichtkaart voor %1$s</string>
+    <string name="ordered_preview_kicker_plain">gedrukte ansichtkaart</string>
+    <string name="ordered_preview_title">zo komt hij aan</string>
+    <string name="ordered_preview_front">voorkant</string>
+    <string name="ordered_preview_back">achterkant</string>
+    <string name="ordered_flip_hint">tik op de kaart om hem om te draaien</string>
+    <string name="ordered_preview_inside">de foto’s, brief en muziek worden niet gedrukt. ze openen zodra de ansichtkaart wordt gescand</string>
+    <string name="ordered_back_message">scan deze ansichtkaart in remanence om te zien wat erin zit</string>
+    <string name="ordered_postmark_empty">plaats en datum niet ingevuld</string>
+    <string name="ordered_next_address">volgende · adres</string>
+    <string name="ordered_other_cover">andere voorkant</string>
+    <string name="ordered_address_title">waar mag hij naartoe?</string>
+    <string name="ordered_address_lede">alleen de drukkerij ziet het adres, we laten het niet aan de ontvanger zien</string>
+    <string name="ordered_address_name">naam van ontvanger</string>
+    <string name="ordered_address_street">straat en huisnummer</string>
+    <string name="ordered_address_city">plaats</string>
+    <string name="ordered_address_postal">postcode</string>
+    <string name="ordered_address_country">land</string>
+    <string name="ordered_review_cta">controleren</string>
+    <string name="ordered_review_title">klopt alles?</string>
+    <string name="ordered_review_cover">voorkant</string>
+    <string name="ordered_review_address">adres</string>
+    <string name="ordered_review_transit">onderweg</string>
+    <string name="ordered_review_transit_value">5–9 dagen</string>
+    <string name="ordered_review_card">de ansichtkaart</string>
+    <string name="ordered_review_from_balance">1 postzegel</string>
+    <string name="ordered_review_spend">uit je boekje</string>
+    <string name="ordered_review_spend_value">1 · nog %1$d over</string>
+    <string name="ordered_review_pay">te betalen</string>
+    <string name="ordered_review_pay_none">niets</string>
+    <string name="ordered_review_pay_lab">testmodus, niets te betalen</string>
+    <string name="ordered_review_topup">postzegels halen</string>
+    <string name="ordered_submit">naar de drukker sturen</string>
+    <string name="ordered_rendering_title">ansichtkaart voorbereiden</string>
+    <string name="ordered_rendering_lede">een paar seconden</string>
+    <string name="ordered_rendering_step_redraw">voorkant klaarmaken voor druk</string>
+    <string name="ordered_rendering_step_check">controleren of een telefoon de voorkant herkent</string>
+    <string name="ordered_rendering_step_print">naar de drukkerij sturen</string>
+    <string name="ordered_texture_failed">deze afbeelding is te effen voor een telefoon om te herkennen. kies een andere</string>
+    <string name="ordered_done_kicker">klaar</string>
+    <string name="ordered_done_title">je ansichtkaart gaat op de post</string>
+    <string name="ordered_done_body">je remanence blijft dicht totdat de ansichtkaart aankomt. zodra die wordt gescand, opent alles</string>
+    <string name="ordered_done_spent">1 postzegel gebruikt · nog %1$d over</string>
+    <string name="ordered_done_trial_untouched">je gratis verzendingen staan er nog: %1$d van de %2$d over</string>
+    <string name="ordered_done_trial_separate">gedrukte ansichtkaarten gebruiken geen gratis verzendingen</string>
+    <string name="ordered_done_lab">testmodus: er is niets betaald of verstuurd</string>
+    <string name="ordered_home">start</string>
+    <string name="ordered_lab_title">betaallab voor ansichtkaarten (bèta)</string>
+    <string name="ordered_lab_status">eigen kaart proef: %1$d van %2$d · postzegels: %3$d</string>
+    <string name="ordered_lab_status_full">volledige versie: open · postzegels: %1$d</string>
+    <string name="ordered_lab_trial_reset">gratis verzendingen terugzetten op 3</string>
+    <string name="ordered_lab_trial_zero">proef op 0 zetten</string>
+    <string name="ordered_lab_unlock">volledige versie openen</string>
+    <string name="ordered_lab_lock">volledige versie sluiten</string>
+    <string name="ordered_lab_balance_zero">postzegels op 0 zetten</string>
+    <string name="ordered_lab_promos_reset">gebruikte actiecodes vergeten</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d postzegel</item><item quantity="other">%1$d postzegels</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">je hebt %1$d postzegel</item><item quantity="other">je hebt %1$d postzegels</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">je hebt %1$d postzegel, deze ansichtkaart gebruikt die</item><item quantity="other">je hebt %1$d postzegels, deze ansichtkaart gebruikt er één</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">nog %1$d gratis verzending over</item><item quantity="other">nog %1$d gratis verzendingen over</item></plurals>
+    <string name="ordered_trial_info_cd">hoe gratis verzendingen werken</string>
+    <string name="ordered_trial_info_title">gratis verzendingen</string>
+    <string name="ordered_trial_info_free">je eerste drie verzendingen met je eigen ansichtkaarten zijn gratis. elke kaart gebruikt er één</string>
+    <string name="ordered_trial_info_full">met de volledige versie verstuur je onbeperkt je eigen ansichtkaarten. de prijs maken we later bekend</string>
+    <string name="ordered_trial_info_beta">tijdens de bèta gaat de volledige versie open zonder betaling</string>
+    <string name="ordered_trial_info_ordered">voor gedrukte ansichtkaarten gebruik je postzegels: 1 postzegel is 1 ansichtkaart, gedrukt en verstuurd per post. je gratis verzendingen blijven gewoon staan</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>een stille haven bij zonsopgang, kleine witte bootjes</item>
+        <item>ons keukenraam, thee en de eerste sneeuw</item>
+        <item>bergen in ochtendmist en een rode tent</item>
+        <item>een citroenboom bij een oude blauwe deur</item>
+        <item>twee fietsen aan zee in de schemering</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 postzegel = 1 gedrukte ansichtkaart per post</string>
+    <string name="ordered_booklet_title">postzegelboekje</string>
+    <string name="ordered_booklet_empty">voorlopig leeg</string>
+    <string name="ordered_booklet_more">en nog %1$d</string>
+    <string name="ordered_stamp_word">kaart</string>
+    <string name="ordered_reply_title">antwoordpostzegel bijsluiten</string>
+    <string name="ordered_reply_hint">zodat %1$s je met een ansichtkaart kan antwoorden</string>
+    <string name="ordered_reply_hint_plain">die verschijnt zodra de ansichtkaart wordt geopend</string>
+    <string name="ordered_reply_empty">je boekje is leeg, haal eerst een postzegel</string>
+    <string name="ordered_reply_attached">de postzegel zit achter de ansichtkaart</string>
+    <string name="ordered_reply_left">postzegels over: %1$d</string>
+    <string name="ordered_reply_undo">eruit halen</string>
+    <string name="ordered_reply_lab">testmodus: de postzegel verschijnt als de ansichtkaart op dit apparaat wordt geopend</string>
+    <string name="ordered_reply_from">van %1$s</string>
+    <string name="ordered_reply_take">antwoordpostzegel, pakken</string>
+    <string name="ordered_reply_face">voor antwoord</string>
+    <string name="ordered_reply_received">antwoordpostzegel</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d gedrukte ansichtkaart</item><item quantity="other">%1$d gedrukte ansichtkaarten</item></plurals>
+</resources>

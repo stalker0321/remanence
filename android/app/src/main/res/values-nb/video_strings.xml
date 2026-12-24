@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">se videoen med lyd</string>
+    <string name="capsule_video_pause">sett videoen på pause</string>
+    <string name="capsule_video_resume">fortsett videoen</string>
+    <string name="video_start">start</string>
+    <string name="video_stop">stopp</string>
+    <string name="video_flip_to_back">bytt til bakkamera</string>
+    <string name="video_flip_to_front">bytt til frontkamera</string>
+    <string name="video_cancel">avbryt</string>
+    <string name="video_close">lukk</string>
+    <string name="video_rerecord">ta opp på nytt</string>
+    <string name="video_delete">slett</string>
+    <string name="video_photos_full">videoen tar plassen til ett bilde. fjern et bilde for å ta opp video</string>
+    <string name="video_denied">ingen tilgang til kameraet. tillat det i innstillingene og prøv igjen</string>
+    <string name="video_failed">videoen ble ikke tatt opp. prøv igjen</string>
+    <string name="video_too_large">videoen ble for stor. ta opp en kortere</string>
+    <string name="video_too_short">videoen er for kort. ta opp minst ett sekund</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">instellingen</string>
+    <string name="mvp_handle_permanent">je gebruikersnaam kan niet worden aangepast</string>
+    <string name="mvp_recovery_not_ready">toegang is nog niet gecontroleerd</string>
+    <string name="mvp_privacy_summary">foto’s en woorden worden op je telefoon versleuteld voordat ze worden verstuurd</string>
+    <string name="mvp_google_continue">Doorgaan met Google</string>
+    <string name="mvp_handle_title">kies een gebruikersnaam</string>
+    <string name="mvp_handle_label">gebruikersnaam</string>
+    <string name="mvp_continue">doorgaan</string>
+    <string name="mvp_google_retry">inloggen mislukt. probeer het opnieuw</string>
+    <string name="mvp_google_conflict">deze gebruikersnaam is misschien al bezet, of dit e-mailadres heeft al een account</string>
+    <string name="mvp_setup_saved">je account en gebruikersnaam zijn opgeslagen. nog één stap om af te ronden</string>
+    <string name="mvp_working">een moment…</string>
+    <string name="mvp_retry_connection">opnieuw proberen</string>
+</resources>

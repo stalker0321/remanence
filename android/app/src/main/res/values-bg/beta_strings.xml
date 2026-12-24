@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">политика за поверителност</string>
+    <string name="beta_terms">условия за ползване</string>
+    <string name="beta_delete_account">заявете изтриване на профила</string>
+    <string name="beta_external_failed">не успяхме да отворим приложението. пишете на hello@remanence.to</string>
+    <string name="beta_terms_title">преди първата ви картичка</string>
+    <string name="beta_terms_summary">изпращайте само това, което имате право да споделяте. без тормоз, спам или незаконно съдържание. получателите могат да блокират подател или да подадат сигнал</string>
+    <string name="beta_terms_agree">приемам условията за ползване</string>
+    <string name="beta_network_failed">не успя да премине. проверете връзката си и опитайте отново</string>
+    <string name="beta_safety_title">блокиране и сигнали</string>
+    <string name="beta_safety_detail">въведете потребителското име на подател, за да го блокирате или да подадете сигнал. блокирането не изтрива вече полученото или запазеното</string>
+    <string name="beta_block">блокирайте подателя</string>
+    <string name="beta_blocked">подателят е блокиран</string>
+    <string name="beta_unblock">отблокирайте @%1$s</string>
+    <string name="beta_unblocked">подателят е отблокиран</string>
+    <string name="beta_report">докладвайте подателя</string>
+    <string name="beta_report_received">благодарим, ще проверим случая. със сигнала не са изпратени снимки или думи</string>
+    <string name="beta_reason_spam">спам</string>
+    <string name="beta_reason_harassment">тормоз</string>
+    <string name="beta_reason_content">неподходящо съдържание</string>
+    <string name="beta_reason_other">друго</string>
+    <string name="capsule_route_loading">отваряме…</string>
+    <string name="capsule_route_failure">не успяхме да я отворим</string>
+    <string name="capsule_route_closed">затвори се автоматично</string>
+</resources>

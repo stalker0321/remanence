@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ video</string>
+    <string name="content_media_of">%1$d / 4</string>
+    <string name="content_photo_remove">eemalda foto %1$d</string>
+    <string name="content_video_remove">eemalda video</string>
+    <string name="content_sound_voice">hääl · %1$s</string>
+    <string name="content_sound_done">valmis</string>
+    <string name="content_choose_design">vaata kujundusi</string>
+    <string name="content_title">sisu</string>
+    <string name="content_tray_title">fotod ja video</string>
+    <string name="content_pick_photos">vali fotod</string>
+    <string name="content_more_photos">lisa fotosid</string>
+    <string name="content_record_video">salvesta video</string>
+    <string name="content_tray_full">uue kaadri lisamiseks eemaldage üks neljast</string>
+    <string name="content_text_empty">kirjake</string>
+    <string name="content_text_note">kirjake</string>
+    <string name="content_text_letter">kiri</string>
+    <string name="content_text_add">lisa tekst</string>
+    <string name="content_text_placeholder">tahan, et mäletaksid…</string>
+    <string name="content_sound_title">heli</string>
+    <string name="content_sound_caption">laul või teie hääl</string>
+    <string name="content_cover_loading">otsime kaanepilti</string>
+    <string name="content_song_service">avaneb muusikateenuses</string>
+    <string name="content_sound_music">muusika</string>
+    <string name="content_side_note_body">kui tekst ei mahu, liigub see tagaküljele</string>
+    <string name="content_side_letter_body">esiküljel on algus, kogu kiri on tagaküljel</string>
+    <plurals name="content_needs_photos"><item quantity="one">puudu on veel %1$d foto</item><item quantity="other">puudu on veel %1$d fotot</item></plurals>
+    <string name="content_voice_title">häälsalvestis</string>
+    <string name="content_voice_record">salvesta hääl</string>
+    <string name="content_voice_finish">lõpeta salvestamine</string>
+    <string name="content_song_replace">asenda laul</string>
+    <string name="content_song_pick">vali laul</string>
+    <string name="content_cancel">tühista</string>
+    <string name="content_song_replaces">valitud laul asendab praeguse heli</string>
+</resources>

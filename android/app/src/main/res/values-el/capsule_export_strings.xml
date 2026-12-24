@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">κοινοποίηση</string>
+    <string name="capsule_export_apps">κοινοποίηση σε εφαρμογή</string>
+    <string name="capsule_export_file">αποθήκευση εικόνας</string>
+    <string name="capsule_export_warning">έτσι αποθηκεύεται ως εικόνα ό,τι βλέπετε. όποιος λάβει την εικόνα μπορεί να τη δει, δεν είναι πλέον κρυπτογραφημένη</string>
+    <string name="capsule_export_working">προετοιμασία…</string>
+    <string name="capsule_export_failed">δεν ήταν δυνατή η αποθήκευση της εικόνας. κρατήστε την καρτ ποστάλ ανοιχτή και δοκιμάστε ξανά</string>
+    <string name="capsule_export_whole">αποθήκευση ολόκληρης της καρτ ποστάλ: %1$s</string>
+    <string name="capsule_export_item_picture">εικόνα</string>
+    <string name="capsule_export_item_letter">γράμμα</string>
+    <string name="capsule_export_item_voice">φωνή</string>
+    <string name="capsule_export_item_video">βίντεο</string>
+    <string name="capsule_export_item_and">%1$s και %2$s</string>
+</resources>

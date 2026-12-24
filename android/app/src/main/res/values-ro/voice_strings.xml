@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">ascultați mesajul vocal</string>
+    <string name="capsule_voice_pause">puneți pauză la mesajul vocal</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">voce</string>
+    <string name="voice_listen_own">ascultați</string>
+    <string name="voice_pause_own">pauză</string>
+    <string name="voice_rerecord">înregistrați din nou</string>
+    <string name="voice_delete">ștergeți</string>
+    <string name="voice_hint">până la un minut. se ascultă direct de pe cartea poștală</string>
+    <string name="voice_replaces_song">cartea poștală are un singur sunet: mesajul vocal va lua locul melodiei</string>
+    <string name="voice_denied">nu există acces la microfon. permiteți-l în setări și încercați din nou</string>
+    <string name="voice_failed">înregistrarea nu a funcționat. încercați din nou</string>
+    <string name="voice_too_large">înregistrarea este prea mare. încercați una mai scurtă</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

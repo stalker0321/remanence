@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">l’accesso va configurato</string>
+    <string name="settings_privacy_detail">privacy e dati dell’account</string>
+    <string name="settings_design_title">impostazioni</string>
+    <string name="settings_design_account">account</string>
+    <string name="settings_design_language">lingua</string>
+    <string name="settings_design_access">accesso</string>
+    <string name="settings_design_privacy">privacy</string>
+    <string name="settings_design_logout">esci</string>
+</resources>

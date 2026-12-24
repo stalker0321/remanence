@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ video</string>
+    <string name="content_media_of">%1$d av 4</string>
+    <string name="content_photo_remove">ta bort foto %1$d</string>
+    <string name="content_video_remove">ta bort video</string>
+    <string name="content_sound_voice">röst · %1$s</string>
+    <string name="content_sound_done">klar</string>
+    <string name="content_choose_design">se layouter</string>
+    <string name="content_title">innehåll</string>
+    <string name="content_tray_title">foton och video</string>
+    <string name="content_pick_photos">välj foton</string>
+    <string name="content_more_photos">lägg till foton</string>
+    <string name="content_record_video">spela in video</string>
+    <string name="content_tray_full">ta bort en av de fyra för att lägga till en ny bild</string>
+    <string name="content_text_empty">hälsning</string>
+    <string name="content_text_note">hälsning</string>
+    <string name="content_text_letter">brev</string>
+    <string name="content_text_add">lägg till text</string>
+    <string name="content_text_placeholder">jag vill att du minns…</string>
+    <string name="content_sound_title">ljud</string>
+    <string name="content_sound_caption">en låt eller din röst</string>
+    <string name="content_cover_loading">letar efter omslaget</string>
+    <string name="content_song_service">öppnas i en musiktjänst</string>
+    <string name="content_sound_music">musik</string>
+    <string name="content_side_note_body">om den inte får plats flyttas texten till baksidan</string>
+    <string name="content_side_letter_body">framsidan visar början, hela brevet finns på baksidan</string>
+    <plurals name="content_needs_photos"><item quantity="one">%1$d foto till behövs</item><item quantity="other">%1$d foton till behövs</item></plurals>
+    <string name="content_voice_title">röstinspelning</string>
+    <string name="content_voice_record">spela in röst</string>
+    <string name="content_voice_finish">avsluta inspelning</string>
+    <string name="content_song_replace">byt låt</string>
+    <string name="content_song_pick">välj en låt</string>
+    <string name="content_cancel">avbryt</string>
+    <string name="content_song_replaces">den valda låten ersätter det nuvarande ljudet</string>
+</resources>

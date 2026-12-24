@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">хванете цялата картичка в кадъра</string>
+    <string name="scan_live_hint_closer">малко по-близо</string>
+    <string name="scan_live_hint_farther">малко по-далече</string>
+    <string name="scan_live_hint_steady">задръжте неподвижно за секунда</string>
+    <string name="scan_live_hint_glare">има отблясък, наклонете леко</string>
+    <string name="scan_live_hint_ready">готово за сканиране</string>
+    <string name="scan_camera_allow_manual">разрешете камерата</string>
+    <string name="scan_not_found_title">картичката не е намерена</string>
+    <string name="scan_open_unconfirmed">не успяхме да потвърдим отварянето. проверете връзката си и опитайте отново</string>
+</resources>

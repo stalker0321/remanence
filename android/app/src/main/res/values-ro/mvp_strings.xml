@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">setări</string>
+    <string name="mvp_handle_permanent">numele de utilizator nu poate fi schimbat</string>
+    <string name="mvp_recovery_not_ready">accesul nu este verificat încă</string>
+    <string name="mvp_privacy_summary">fotografiile și cuvintele sunt criptate pe telefon înainte de a fi trimise</string>
+    <string name="mvp_google_continue">Continuați cu Google</string>
+    <string name="mvp_handle_title">alegeți un nume de utilizator</string>
+    <string name="mvp_handle_label">nume de utilizator</string>
+    <string name="mvp_continue">continuați</string>
+    <string name="mvp_google_retry">conectarea nu a reușit. încercați din nou</string>
+    <string name="mvp_google_conflict">acest nume de utilizator poate fi folosit deja sau există deja un cont pe această adresă de e-mail</string>
+    <string name="mvp_setup_saved">contul și numele de utilizator au fost salvate. a mai rămas un pas</string>
+    <string name="mvp_working">un moment…</string>
+    <string name="mvp_retry_connection">încercați din nou</string>
+</resources>

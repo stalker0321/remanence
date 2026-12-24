@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">en sang, hvis du har lyst</string>
+    <string name="music_picker_add">tilføj en sang</string>
+    <string name="music_picker_search_title">find en sang</string>
+    <string name="music_picker_search_hint">sang eller kunstner</string>
+    <string name="music_picker_idle">søg efter sang eller kunstner</string>
+    <string name="music_picker_loading">søger…</string>
+    <string name="music_picker_results">fandt %1$d</string>
+    <string name="music_picker_empty">intet fundet. prøv en anden titel eller kunstner</string>
+    <string name="music_picker_unavailable">musiksøgning er ikke tilgængelig lige nu</string>
+    <string name="music_picker_rate_limited">vent et øjeblik, før du søger igen</string>
+    <string name="music_picker_auth_invalid">log ind igen for at søge</string>
+    <string name="music_picker_validation_failed">prøv en anden søgning</string>
+    <string name="music_picker_error">søgningen blev ikke færdig. prøv igen</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">behold tilgangen til postkortene dine</string>
+    <string name="recovery_prf_missing">denne passnøkkelen kan ikke beskytte postkortene dine, så tilgangen er ikke lagret ennå. noen passordbehandlere, for eksempel Bitwarden, støtter ikke dette ennå. bruk Google Passordbehandling i stedet</string>
+    <string name="recovery_failed">klarte ikke å gjenopprette tilgangen. sjekk internettforbindelsen og prøv igjen</string>
+    <string name="recovery_old_android">passnøkler krever Android 9 eller nyere</string>
+    <string name="recovery_verified">tilgangen er lagret og sjekket. du trenger ikke ta vare på en gjenopprettingskode</string>
+    <string name="recovery_verification_pending">passnøkkelen er lagret, men ikke sjekket ennå. prøv igjen for å sjekke den samme</string>
+    <string name="recovery_show_code">vis en gjenopprettingskode</string>
+    <string name="recovery_another_manager">velg en annen passordbehandler</string>
+    <string name="recovery_restored">tilgang gjenopprettet</string>
+    <string name="recovery_restore_signed_in">gjenopprett med passnøkkel</string>
+    <string name="recovery_code_label">gjenopprettingskode</string>
+    <string name="recovery_code_restore">gjenopprett med gjenopprettingskode</string>
+    <string name="recovery_code_hint">en ekstra sikkerhetskopi, helt frivillig. du må fortsatt logge inn for å bruke den</string>
+    <string name="recovery_hide_code">skjul kode</string>
+</resources>

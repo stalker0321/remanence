@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">spraakbericht luisteren</string>
+    <string name="capsule_voice_pause">spraakbericht pauzeren</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">stem</string>
+    <string name="voice_listen_own">luisteren</string>
+    <string name="voice_pause_own">pauze</string>
+    <string name="voice_rerecord">opnieuw opnemen</string>
+    <string name="voice_delete">verwijderen</string>
+    <string name="voice_hint">tot een minuut. het speelt af vanaf de balk op de kaart</string>
+    <string name="voice_replaces_song">op een kaart past één geluid: het spraakbericht vervangt het nummer</string>
+    <string name="voice_denied">geen toegang tot de microfoon. sta dit toe in instellingen en probeer het opnieuw</string>
+    <string name="voice_failed">de opname is niet gelukt. probeer het opnieuw</string>
+    <string name="voice_too_large">de opname is te groot. maak een kortere</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

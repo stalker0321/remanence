@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">din remanence</string>
+    <string name="media_crop_photo">beskjær bilde %1$d av %2$d</string>
+    <string name="media_crop_position">utsnitt %1$d%% fra venstre, %2$d%% fra toppen, bredde %3$d%%, høyde %4$d%%</string>
+    <string name="media_crop_left">flytt utsnittet til venstre</string>
+    <string name="media_crop_right">flytt utsnittet til høyre</string>
+    <string name="media_crop_up">flytt utsnittet opp</string>
+    <string name="media_crop_down">flytt utsnittet ned</string>
+    <string name="media_crop_zoom_in">zoom inn</string>
+    <string name="media_crop_zoom_out">zoom ut</string>
+    <string name="media_crop_hint">dra og zoom bildet</string>
+    <string name="media_photo_previous">forrige bilde</string>
+    <string name="media_photo_next">neste bilde</string>
+    <string name="media_photo_position">bilde %1$d av %2$d</string>
+    <string name="media_export_interrupted">lagringen ble avbrutt. hold postkortet åpent og lagre på nytt</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">hjälp till att förbättra remanence</string>
+    <string name="telemetry_optional">valfritt. du kan slå på eller av båda i inställningarna när som helst</string>
+    <string name="telemetry_design">dela vilka vykortsdesigner jag tittar på och väljer</string>
+    <string name="telemetry_crops">dela hur jag beskär foton, med en grov analys av bilden</string>
+    <string name="telemetry_disclosure">inga foton, texter eller kontouppgifter skickas. beskärningsrapporter innehåller en liten fokuskarta och grova ansiktsrutor. du kan stänga av båda när som helst, men redan skickade rapporter kan inte tas tillbaka. precis som för alla appar syns själva anslutningen i nätverket</string>
+    <string name="telemetry_save_failed">kunde inte spara det här valet, så delning är avstängd så länge. kontrollera de här inställningarna efter att du startat om appen</string>
+</resources>

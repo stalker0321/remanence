@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">avage oma postkaardid</string>
+    <string name="access_open_detail">logige sisse, et avada teile saadetud postkaart</string>
+    <string name="access_make_detail">logige sisse, et luua kellelegi postkaart</string>
+    <string name="access_default_detail">koht sellele, mida jagate</string>
+    <string name="access_connection_detail">sisselogimise kontrollimiseks looge internetiühendus</string>
+    <string name="access_handle_detail">selle järgi leiavad inimesed teid üles ja saavad teile postkaarte saata</string>
+    <string name="access_google_again">vali teine Google’i konto</string>
+    <string name="access_keys_detail">olete sisse logitud. kinnitage pääsuvõtmega, et avada oma postkaarte selles telefonis</string>
+    <string name="access_setup_detail">salvestage pääsuvõti, et teie postkaardid jääksid teiega ka uues telefonis</string>
+    <string name="access_manager_detail">valige ükskõik milline sobiv paroolihaldur. see ei pea olema sama, millega sisse logite</string>
+    <string name="access_code_option">kasuta hoopis taastekoodi</string>
+    <string name="access_verified_detail">pääsuvõti on kontrollitud. võite jätkata</string>
+</resources>

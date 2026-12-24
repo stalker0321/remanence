@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_service_title">kur klausīties</string>
+    <string name="track_no_handler">šajā tālrunī nav lietotnes, kas varētu atvērt mūzikas saites</string>
+    <string name="track_open_action">klausīties %1$s — %2$s</string>
+</resources>

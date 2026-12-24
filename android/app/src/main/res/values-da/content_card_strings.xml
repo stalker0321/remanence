@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ video</string>
+    <string name="content_media_of">%1$d af 4</string>
+    <string name="content_photo_remove">fjern foto %1$d</string>
+    <string name="content_video_remove">fjern video</string>
+    <string name="content_sound_voice">stemme · %1$s</string>
+    <string name="content_sound_done">færdig</string>
+    <string name="content_choose_design">se layouts</string>
+    <string name="content_title">indhold</string>
+    <string name="content_tray_title">fotos og video</string>
+    <string name="content_pick_photos">vælg fotos</string>
+    <string name="content_more_photos">tilføj fotos</string>
+    <string name="content_record_video">optag video</string>
+    <string name="content_tray_full">for at tilføje endnu et billede skal du fjerne et af de fire</string>
+    <string name="content_text_empty">hilsen</string>
+    <string name="content_text_note">hilsen</string>
+    <string name="content_text_letter">brev</string>
+    <string name="content_text_add">tilføj tekst</string>
+    <string name="content_text_placeholder">jeg vil gerne have, du husker…</string>
+    <string name="content_sound_title">lyd</string>
+    <string name="content_sound_caption">en sang eller din stemme</string>
+    <string name="content_cover_loading">leder efter omslaget</string>
+    <string name="content_song_service">åbner i en musiktjeneste</string>
+    <string name="content_sound_music">musik</string>
+    <string name="content_side_note_body">hvis der ikke er plads, flytter teksten til bagsiden</string>
+    <string name="content_side_letter_body">forsiden viser begyndelsen, hele brevet er på bagsiden</string>
+    <plurals name="content_needs_photos"><item quantity="one">mangler %1$d foto mere</item><item quantity="other">mangler %1$d fotos mere</item></plurals>
+    <string name="content_voice_title">stemmeoptagelse</string>
+    <string name="content_voice_record">optag stemme</string>
+    <string name="content_voice_finish">afslut optagelse</string>
+    <string name="content_song_replace">skift sang</string>
+    <string name="content_song_pick">vælg en sang</string>
+    <string name="content_cancel">annuller</string>
+    <string name="content_song_replaces">den valgte sang erstatter den nuværende lyd</string>
+</resources>

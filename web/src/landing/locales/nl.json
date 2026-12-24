@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Echte ansichtkaarten die tot leven komen",
+  "description": "Richt je camera op de ansichtkaart: er zit iets in verborgen",
+  "languageGroup": "Taal",
+  "signIn": "Inloggen",
+  "home": "Remanence, terug naar boven",
+  "headlineA": "Echte ansichtkaarten",
+  "headlineB": "die tot leven komen",
+  "from": "Van",
+  "rome": "Rome",
+  "readLetter": "Lees de brief",
+  "bringToLife": "Breng de ansichtkaart tot leven",
+  "watchWithSound": "Kijk met geluid",
+  "mute": "Geluid uit",
+  "playVoice": "Speel spraakbericht af",
+  "pause": "Pauze",
+  "oneMoreBridge": "Nog één brug.",
+  "letter": [
+    "Nog één brug.",
+    "Weet je nog hoe we steeds via een omweg terug naar het hotel liepen?",
+    "Ik wilde gewoon nog even wat langer met je wandelen."
+  ],
+  "flip": "Omdraaien",
+  "paper": "Papier",
+  "alive": "Breng tot leven",
+  "getOnPlay": "Download op Google Play",
+  "gotPostcard": "Ik kreeg een kaart",
+  "makePostcard": "Maak een kaart",
+  "openWebApp": "Open de webapp",
+  "haveCode": "Ik heb een code",
+  "howA": "Hoe het",
+  "howB": "werkt",
+  "steps": [
+    {
+      "title": "Kies een ansichtkaart",
+      "text": "Elke papieren kaart is goed"
+    },
+    {
+      "title": "Voeg foto’s, een spraakbericht of een brief toe",
+      "text": "Het zit allemaal verborgen achter de afbeelding"
+    },
+    {
+      "title": "Verstuur hem",
+      "text": "Zodra de kaart aankomt, richt de ontvanger de camera op de kant met de afbeelding en komt de ansichtkaart tot leven"
+    }
+  ],
+  "stylesA": "Je eigen stijl",
+  "stylesB": "en een stadspostzegel",
+  "collection": "Collectie ansichtkaarten",
+  "styleNames": [
+    "Rode lak",
+    "Zonnig travertijn",
+    "Schemerorchidee",
+    "Filmstrook"
+  ],
+  "firstMorning": "Onze eerste ochtend.",
+  "littleSun": "Een beetje zon voor jou.",
+  "romeToSea": "Van Rome naar zee.",
+  "changeStamp": "Andere stadspostzegel",
+  "cities": [
+    "Rome",
+    "Parijs",
+    "Kioto",
+    "Venetië"
+  ],
+  "position": "Positie {index} van {total}",
+  "closing": "Een cadeau dat je graag op tafel laat liggen",
+  "privacy": "Privacy",
+  "contact": "Contact",
+  "inBrowser": "Werkt direct in je browser, je hoeft niets te installeren."
+}

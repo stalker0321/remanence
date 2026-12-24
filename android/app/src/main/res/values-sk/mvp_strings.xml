@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">nastavenia</string>
+    <string name="mvp_handle_permanent">používateľské meno sa nedá zmeniť</string>
+    <string name="mvp_recovery_not_ready">prístup ešte nie je overený</string>
+    <string name="mvp_privacy_summary">fotky a slová sa pred odoslaním zašifrujú priamo vo vašom telefóne</string>
+    <string name="mvp_google_continue">Pokračovať cez Google</string>
+    <string name="mvp_handle_title">vyberte si používateľské meno</string>
+    <string name="mvp_handle_label">používateľské meno</string>
+    <string name="mvp_continue">pokračovať</string>
+    <string name="mvp_google_retry">nepodarilo sa prihlásiť. skúste to znova</string>
+    <string name="mvp_google_conflict">toto používateľské meno môže byť obsadené alebo k tomuto e-mailu už existuje účet</string>
+    <string name="mvp_setup_saved">váš účet a používateľské meno sú uložené. na dokončenie zostáva jeden krok</string>
+    <string name="mvp_working">chvíľku…</string>
+    <string name="mvp_retry_connection">skúsiť znova</string>
+</resources>

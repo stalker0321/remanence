@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ video</string>
+    <string name="content_media_of">%1$d no 4</string>
+    <string name="content_photo_remove">noņemt %1$d. foto</string>
+    <string name="content_video_remove">noņemt video</string>
+    <string name="content_sound_voice">balss · %1$s</string>
+    <string name="content_sound_done">gatavs</string>
+    <string name="content_choose_design">skatīt variantus</string>
+    <string name="content_title">saturs</string>
+    <string name="content_tray_title">foto un video</string>
+    <string name="content_pick_photos">izvēlēties foto</string>
+    <string name="content_more_photos">pievienot foto</string>
+    <string name="content_record_video">uzņemt video</string>
+    <string name="content_tray_full">lai pievienotu citu kadru, noņemiet vienu no četriem</string>
+    <string name="content_text_empty">zīmīte</string>
+    <string name="content_text_note">zīmīte</string>
+    <string name="content_text_letter">vēstule</string>
+    <string name="content_text_add">pievienot tekstu</string>
+    <string name="content_text_placeholder">gribu, lai tu atceries…</string>
+    <string name="content_sound_title">skaņa</string>
+    <string name="content_sound_caption">dziesma vai jūsu balss</string>
+    <string name="content_cover_loading">meklējam vāciņu</string>
+    <string name="content_song_service">atvērsies mūzikas servisā</string>
+    <string name="content_sound_music">mūzika</string>
+    <string name="content_side_note_body">ja teksts neietilps, tas pāries uz otro pusi</string>
+    <string name="content_side_letter_body">priekšpusē redzams sākums, visa vēstule ir otrā pusē</string>
+    <plurals name="content_needs_photos"><item quantity="zero">vajag vēl %1$d foto</item><item quantity="one">vajag vēl %1$d foto</item><item quantity="other">vajag vēl %1$d foto</item></plurals>
+    <string name="content_voice_title">balss ieraksts</string>
+    <string name="content_voice_record">ierakstīt balsi</string>
+    <string name="content_voice_finish">pabeigt ierakstu</string>
+    <string name="content_song_replace">aizstāt dziesmu</string>
+    <string name="content_song_pick">izvēlēties dziesmu</string>
+    <string name="content_cancel">atcelt</string>
+    <string name="content_song_replaces">izvēlētā dziesma aizstās pašreizējo skaņu</string>
+</resources>

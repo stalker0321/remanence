@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">camera klaarmaken…</string>
+    <string name="capsule_audit_unsupported">deze versie kan deze ansichtkaart nog niet tonen</string>
+    <string name="capsule_audit_unsupported_detail">werk remanence bij en open de ansichtkaart opnieuw. wat erin zit verandert niet</string>
+</resources>

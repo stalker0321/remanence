@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">v okvir zajemite celotno razglednico</string>
+    <string name="scan_live_hint_closer">malo bližje</string>
+    <string name="scan_live_hint_farther">malo dlje</string>
+    <string name="scan_live_hint_steady">za trenutek držite pri miru</string>
+    <string name="scan_live_hint_glare">moti bleščanje, rahlo nagnite</string>
+    <string name="scan_live_hint_ready">pripravljeno za skeniranje</string>
+    <string name="scan_camera_allow_manual">dovoli kamero</string>
+    <string name="scan_not_found_title">razglednica ni najdena</string>
+    <string name="scan_open_unconfirmed">odpiranja ni bilo mogoče potrditi. preverite internetno povezavo in poskusite znova</string>
+</resources>

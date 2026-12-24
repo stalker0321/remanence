@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">zachovajte si prístup k pohľadniciam</string>
+    <string name="recovery_prf_missing">tento prístupový kľúč nevie chrániť vaše pohľadnice, takže prístup zatiaľ nie je uložený. niektorí správcovia hesiel, napríklad Bitwarden, to zatiaľ nevedia. použite radšej Správcu hesiel Google</string>
+    <string name="recovery_failed">prístup sa nepodarilo obnoviť. skontrolujte pripojenie a skúste to znova</string>
+    <string name="recovery_old_android">prístupové kľúče potrebujú Android 9 alebo novší</string>
+    <string name="recovery_verified">prístup je uložený a overený. kód na obnovenie si nemusíte odkladať</string>
+    <string name="recovery_verification_pending">prístupový kľúč je uložený, ale ešte nie je overený. skúste to znova, aby ste overili ten istý</string>
+    <string name="recovery_show_code">zobraziť kód na obnovenie</string>
+    <string name="recovery_another_manager">vybrať iného správcu hesiel</string>
+    <string name="recovery_restored">prístup obnovený</string>
+    <string name="recovery_restore_signed_in">obnoviť prístupovým kľúčom</string>
+    <string name="recovery_code_label">kód na obnovenie</string>
+    <string name="recovery_code_restore">obnoviť kódom na obnovenie</string>
+    <string name="recovery_code_hint">záloha navyše, nie je povinná. na jej použitie sa aj tak budete musieť prihlásiť</string>
+    <string name="recovery_hide_code">skryť kód</string>
+</resources>

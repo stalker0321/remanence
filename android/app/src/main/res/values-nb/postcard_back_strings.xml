@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">baksiden av postkortet</string>
+    <string name="postcard_back_from">fra</string>
+    <string name="postcard_back_stamp">byfrimerke «%1$s», %2$d av %3$d</string>
+    <string name="postcard_back_stamp_change">byfrimerke «%1$s», %2$d av %3$d. trykk for å bytte</string>
+    <string name="postcard_back_postmark">endre sted og dato</string>
+    <string name="postcard_flip">snu</string>
+    <string name="postcard_flip_continued">baksiden</string>
+    <string name="postcard_flip_to_front">snu til forsiden</string>
+    <string name="postcard_place_date">sted og dato</string>
+    <string name="place_date_title">sted og dato</string>
+    <string name="place_date_place">by eller eget sted</string>
+    <string name="place_date_place_hint">for eksempel Roma</string>
+    <string name="place_date_own_place">«%1$s» kommer på poststempelet som ditt eget sted</string>
+    <string name="place_date_date">dato</string>
+    <string name="place_date_today">i dag</string>
+    <string name="place_date_pick">velg en dato</string>
+    <string name="place_date_reset">nullstill</string>
+    <string name="place_date_done">ferdig</string>
+    <string name="place_date_cancel">avbryt</string>
+</resources>

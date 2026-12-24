@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">vaata videot heliga</string>
+    <string name="capsule_video_pause">peata video</string>
+    <string name="capsule_video_resume">jätka videot</string>
+    <string name="video_start">alusta</string>
+    <string name="video_stop">stopp</string>
+    <string name="video_flip_to_back">lülitu tagakaamerale</string>
+    <string name="video_flip_to_front">lülitu esikaamerale</string>
+    <string name="video_cancel">tühista</string>
+    <string name="video_close">sulge</string>
+    <string name="video_rerecord">salvesta uuesti</string>
+    <string name="video_delete">kustuta</string>
+    <string name="video_photos_full">video võtab ühe foto koha. video salvestamiseks eemaldage üks foto</string>
+    <string name="video_denied">puudub juurdepääs kaamerale. lubage see seadetes ja proovige uuesti</string>
+    <string name="video_failed">video salvestamine ei õnnestunud. proovige uuesti</string>
+    <string name="video_too_large">video tuli liiga suur. salvestage lühem</string>
+    <string name="video_too_short">video on liiga lühike. salvestage vähemalt sekund</string>
+</resources>

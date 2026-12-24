@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">písnička, pokud chcete</string>
+    <string name="music_picker_add">přidat písničku</string>
+    <string name="music_picker_search_title">najít písničku</string>
+    <string name="music_picker_search_hint">písnička nebo interpret</string>
+    <string name="music_picker_idle">hledejte podle názvu nebo interpreta</string>
+    <string name="music_picker_loading">hledáme…</string>
+    <string name="music_picker_results">nalezeno: %1$d</string>
+    <string name="music_picker_empty">nic se nenašlo. zkuste jiný název nebo interpreta</string>
+    <string name="music_picker_unavailable">vyhledávání hudby teď není dostupné</string>
+    <string name="music_picker_rate_limited">před dalším hledáním chvíli počkejte</string>
+    <string name="music_picker_auth_invalid">pro vyhledávání se přihlaste znovu</string>
+    <string name="music_picker_validation_failed">zkuste jiný dotaz</string>
+    <string name="music_picker_error">vyhledávání se nedokončilo. zkuste to znovu</string>
+</resources>

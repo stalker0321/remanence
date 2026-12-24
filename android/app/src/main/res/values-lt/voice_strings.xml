@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">klausytis balso įrašo</string>
+    <string name="capsule_voice_pause">pristabdyti balso įrašą</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">balsas</string>
+    <string name="voice_listen_own">klausytis</string>
+    <string name="voice_pause_own">pauzė</string>
+    <string name="voice_rerecord">įrašyti iš naujo</string>
+    <string name="voice_delete">ištrinti</string>
+    <string name="voice_hint">iki minutės. jis bus paleidžiamas tiesiai iš atviruko juostos</string>
+    <string name="voice_replaces_song">atviruke telpa vienas garsas: balso įrašas užims dainos vietą</string>
+    <string name="voice_denied">nėra prieigos prie mikrofono. leiskite ją nustatymuose ir pabandykite dar kartą</string>
+    <string name="voice_failed">įrašyti nepavyko. pabandykite dar kartą</string>
+    <string name="voice_too_large">įrašas per didelis. pabandykite trumpesnį</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

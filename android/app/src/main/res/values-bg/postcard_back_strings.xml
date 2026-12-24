@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">гърбът на картичката</string>
+    <string name="postcard_back_from">от</string>
+    <string name="postcard_back_stamp">марка на града „%1$s“, %2$d от %3$d</string>
+    <string name="postcard_back_stamp_change">марка на града „%1$s“, %2$d от %3$d. докоснете, за да смените</string>
+    <string name="postcard_back_postmark">променете мястото и датата</string>
+    <string name="postcard_flip">обърнете</string>
+    <string name="postcard_flip_continued">гърбът</string>
+    <string name="postcard_flip_to_front">обърнете обратно</string>
+    <string name="postcard_place_date">място и дата</string>
+    <string name="place_date_title">място и дата</string>
+    <string name="place_date_place">град или ваше място</string>
+    <string name="place_date_place_hint">например Рим</string>
+    <string name="place_date_own_place">„%1$s“ ще бъде на пощенското клеймо като ваше място</string>
+    <string name="place_date_date">дата</string>
+    <string name="place_date_today">днес</string>
+    <string name="place_date_pick">изберете дата</string>
+    <string name="place_date_reset">изчистете</string>
+    <string name="place_date_done">готово</string>
+    <string name="place_date_cancel">отказ</string>
+</resources>

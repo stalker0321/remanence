@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">der Passkey wurde gespeichert, kann Ihre Postkarten aber nicht schützen. einige Passwortmanager, zum Beispiel Bitwarden, unterstützen das noch nicht. verwenden Sie stattdessen Google Passwortmanager</string>
+    <string name="atomic_registration_failed">dieser Schritt konnte nicht abgeschlossen werden. prüfen Sie Ihre Verbindung und versuchen Sie es später erneut</string>
+    <string name="atomic_registration_unknown">Ihr Konto ist möglicherweise schon gespeichert. prüfen Sie es, wiederholen Sie denselben Schritt oder melden Sie sich erneut an</string>
+    <string name="atomic_registration_reauthenticate">bestätigen Sie Ihr Google-Konto noch einmal, um fortzufahren</string>
+    <string name="atomic_registration_terminal">diese Registrierung ist beendet. Sie können eine neue starten</string>
+    <string name="atomic_registration_handle_error">wählen Sie einen freien Benutzernamen: 3–30 lateinische Buchstaben, Ziffern, Punkte oder Unterstriche</string>
+    <string name="atomic_registration_upgrade">aktualisieren Sie bitte die App, um die Registrierung abzuschließen</string>
+    <string name="atomic_registration_closed">neue Konten sind derzeit pausiert. Sie können sich weiterhin bei einem bestehenden Konto anmelden</string>
+    <string name="atomic_registration_restart">neu starten</string>
+    <string name="atomic_registration_check">prüfen</string>
+    <string name="atomic_registration_retry">erneut versuchen</string>
+    <string name="atomic_registration_leave">Registrierung verlassen</string>
+</resources>

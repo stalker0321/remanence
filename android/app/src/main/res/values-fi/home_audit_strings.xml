@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">tämä puhelin ei voi vielä avata postikorttejasi. palauta pääsy vahvistamalla avainkoodilla</string>
+    <string name="home_audit_logout_title">kirjaudutaanko ulos?</string>
+    <string name="home_audit_logout_cancel">pysy kirjautuneena</string>
+    <string name="home_audit_logout_detail">seuraavalla kerralla sinun täytyy kirjautua sisään ja vahvistaa avainkoodilla uudelleen tällä puhelimella</string>
+</resources>

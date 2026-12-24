@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">integritetspolicy</string>
+    <string name="beta_terms">användarvillkor</string>
+    <string name="beta_delete_account">begär borttagning av konto</string>
+    <string name="beta_external_failed">kunde inte öppna appen. skriv till hello@remanence.to</string>
+    <string name="beta_terms_title">före ditt första vykort</string>
+    <string name="beta_terms_summary">skicka bara sådant du har rätt att dela. inga trakasserier, inget skräp och inget olagligt innehåll. mottagare kan blockera eller anmäla en avsändare</string>
+    <string name="beta_terms_agree">jag godkänner användarvillkoren</string>
+    <string name="beta_network_failed">det gick inte igenom. kontrollera anslutningen och försök igen</string>
+    <string name="beta_safety_title">blockering och anmälningar</string>
+    <string name="beta_safety_detail">ange en avsändares användarnamn för att blockera eller anmäla personen. blockering raderar inte det du redan fått eller sparat</string>
+    <string name="beta_block">blockera avsändare</string>
+    <string name="beta_blocked">avsändare blockerad</string>
+    <string name="beta_unblock">avblockera @%1$s</string>
+    <string name="beta_unblocked">avsändare avblockerad</string>
+    <string name="beta_report">anmäl avsändare</string>
+    <string name="beta_report_received">tack, vi tittar på det. inga foton eller ord skickades med anmälan</string>
+    <string name="beta_reason_spam">skräppost</string>
+    <string name="beta_reason_harassment">trakasserier</string>
+    <string name="beta_reason_content">olämpligt innehåll</string>
+    <string name="beta_reason_other">annat</string>
+    <string name="capsule_route_loading">öppnar…</string>
+    <string name="capsule_route_failure">kunde inte öppna det</string>
+    <string name="capsule_route_closed">det stängdes automatiskt</string>
+</resources>

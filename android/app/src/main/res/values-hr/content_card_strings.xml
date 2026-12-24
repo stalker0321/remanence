@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ video</string>
+    <string name="content_media_of">%1$d od 4</string>
+    <string name="content_photo_remove">ukloni fotografiju %1$d</string>
+    <string name="content_video_remove">ukloni video</string>
+    <string name="content_sound_voice">glas · %1$s</string>
+    <string name="content_sound_done">gotovo</string>
+    <string name="content_choose_design">pogledaj rasporede</string>
+    <string name="content_title">sadržaj</string>
+    <string name="content_tray_title">fotografije i video</string>
+    <string name="content_pick_photos">odaberi fotografije</string>
+    <string name="content_more_photos">dodaj fotografije</string>
+    <string name="content_record_video">snimi video</string>
+    <string name="content_tray_full">da biste dodali drugi kadar, uklonite jedan od četiri</string>
+    <string name="content_text_empty">poruka</string>
+    <string name="content_text_note">poruka</string>
+    <string name="content_text_letter">pismo</string>
+    <string name="content_text_add">dodaj tekst</string>
+    <string name="content_text_placeholder">želim da zapamtiš…</string>
+    <string name="content_sound_title">zvuk</string>
+    <string name="content_sound_caption">pjesma ili vaš glas</string>
+    <string name="content_cover_loading">tražimo omot</string>
+    <string name="content_song_service">otvara se u glazbenoj usluzi</string>
+    <string name="content_sound_music">glazba</string>
+    <string name="content_side_note_body">ako ne stane, tekst prelazi na poleđinu</string>
+    <string name="content_side_letter_body">sprijeda se vidi početak, a cijelo je pismo na poleđini</string>
+    <plurals name="content_needs_photos"><item quantity="one">potrebna je još %1$d fotografija</item><item quantity="few">potrebne su još %1$d fotografije</item><item quantity="other">potrebno je još %1$d fotografija</item></plurals>
+    <string name="content_voice_title">snimanje glasa</string>
+    <string name="content_voice_record">snimi glas</string>
+    <string name="content_voice_finish">završi snimanje</string>
+    <string name="content_song_replace">zamijeni pjesmu</string>
+    <string name="content_song_pick">odaberi pjesmu</string>
+    <string name="content_cancel">odustani</string>
+    <string name="content_song_replaces">odabrana pjesma zamjenjuje trenutačni zvuk</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">este móvil todavía no puede abrir tus postales. confirma con tu llave de acceso para recuperar el acceso</string>
+    <string name="home_audit_logout_title">¿cerrar sesión?</string>
+    <string name="home_audit_logout_cancel">seguir dentro</string>
+    <string name="home_audit_logout_detail">la próxima vez tendrás que volver a iniciar sesión y confirmar con tu llave de acceso en este móvil</string>
+</resources>

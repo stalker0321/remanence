@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">inquadra tutta la cartolina</string>
+    <string name="scan_live_hint_closer">un po’ più vicino</string>
+    <string name="scan_live_hint_farther">un po’ più lontano</string>
+    <string name="scan_live_hint_steady">tieni fermo per un secondo</string>
+    <string name="scan_live_hint_glare">c’è un riflesso, inclina leggermente</string>
+    <string name="scan_live_hint_ready">puoi scattare</string>
+    <string name="scan_camera_allow_manual">consenti fotocamera</string>
+    <string name="scan_not_found_title">cartolina non trovata</string>
+    <string name="scan_open_unconfirmed">non è stato possibile confermare l’apertura. controlla la connessione e riprova</string>
+</resources>

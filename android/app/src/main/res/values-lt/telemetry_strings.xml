@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">padėti tobulinti remanence</string>
+    <string name="telemetry_optional">neprivaloma. bet kurią parinktį galite įjungti ar išjungti nustatymuose bet kada</string>
+    <string name="telemetry_design">dalintis tuo, kokius atvirukų variantus peržiūriu ir pasirenku</string>
+    <string name="telemetry_crops">dalintis tuo, kaip apkarpau nuotraukas, kartu su apytiksle vaizdo analize</string>
+    <string name="telemetry_disclosure">jokios nuotraukos, tekstas ar paskyros duomenys nesiunčiami. apkarpymo ataskaitose yra mažas fokusavimo žemėlapis ir apytiksliai veidų rėmeliai. bet kurią parinktį galite bet kada išjungti, bet jau išsiųstų ataskaitų atšaukti nebegalima. kaip ir bet kurioje programėlėje, pats ryšys matomas tinkle</string>
+    <string name="telemetry_save_failed">nepavyko išsaugoti šio pasirinkimo, todėl dalinimasis kol kas išjungtas. paleidę programėlę iš naujo, patikrinkite šiuos nustatymus</string>
+</resources>

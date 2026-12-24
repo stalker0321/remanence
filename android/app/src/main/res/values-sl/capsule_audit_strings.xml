@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">priprava kamere…</string>
+    <string name="capsule_audit_unsupported">ta različica še ne more prikazati te razglednice</string>
+    <string name="capsule_audit_unsupported_detail">posodobite remanence in znova odprite razglednico. vsebina se ne bo spremenila</string>
+</resources>

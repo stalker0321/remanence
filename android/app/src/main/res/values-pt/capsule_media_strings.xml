@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">o seu remanence</string>
+    <string name="media_crop_photo">recortar foto %1$d de %2$d</string>
+    <string name="media_crop_position">recorte a %1$d%% na horizontal, %2$d%% na vertical, largura %3$d%%, altura %4$d%%</string>
+    <string name="media_crop_left">mover recorte para a esquerda</string>
+    <string name="media_crop_right">mover recorte para a direita</string>
+    <string name="media_crop_up">mover recorte para cima</string>
+    <string name="media_crop_down">mover recorte para baixo</string>
+    <string name="media_crop_zoom_in">ampliar</string>
+    <string name="media_crop_zoom_out">reduzir</string>
+    <string name="media_crop_hint">arraste e amplie a foto</string>
+    <string name="media_photo_previous">foto anterior</string>
+    <string name="media_photo_next">foto seguinte</string>
+    <string name="media_photo_position">foto %1$d de %2$d</string>
+    <string name="media_export_interrupted">interrompido ao guardar. mantenha o postal aberto e guarde novamente</string>
+</resources>

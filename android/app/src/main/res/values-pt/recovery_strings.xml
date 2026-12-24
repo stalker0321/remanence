@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">mantenha o acesso aos seus postais</string>
+    <string name="recovery_prf_missing">esta chave de acesso não consegue proteger os seus postais, por isso o acesso ainda não está guardado. alguns gestores de palavras-passe, como o Bitwarden, ainda não suportam isto. use antes o Google Password Manager</string>
+    <string name="recovery_failed">não foi possível restaurar o acesso. verifique a ligação e tente novamente</string>
+    <string name="recovery_old_android">as chaves de acesso precisam do Android 9 ou posterior</string>
+    <string name="recovery_verified">o acesso está guardado e verificado. não precisa de guardar um código de recuperação</string>
+    <string name="recovery_verification_pending">a chave de acesso está guardada, mas ainda não foi verificada. tente novamente para verificar a mesma</string>
+    <string name="recovery_show_code">mostrar código de recuperação</string>
+    <string name="recovery_another_manager">escolher outro gestor de palavras-passe</string>
+    <string name="recovery_restored">acesso restaurado</string>
+    <string name="recovery_restore_signed_in">restaurar com chave de acesso</string>
+    <string name="recovery_code_label">código de recuperação</string>
+    <string name="recovery_code_restore">restaurar com código de recuperação</string>
+    <string name="recovery_code_hint">uma cópia de segurança extra, não obrigatória. continuará a precisar de entrar na conta para a usar</string>
+    <string name="recovery_hide_code">ocultar código</string>
+</resources>

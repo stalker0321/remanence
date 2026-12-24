@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">patikrinkite gavėją</string>
+    <string name="create_your_postcard">jūsų atvirukas</string>
+    <string name="create_capture_body">nufotografuokite atviruko pusę su paveikslėliu</string>
+    <string name="create_use_postcard">fotografuoti ir siųsti</string>
+    <string name="create_this_one">šis</string>
+    <string name="create_continue">toliau</string>
+    <string name="create_style_option">%1$d stilius iš %2$d</string>
+    <string name="create_preparing_expressions">ruošiami variantai…</string>
+    <string name="create_no_fitting_expression">šioms nuotraukoms ir žodžiams reikia daugiau vietos. pabandykite trumpesnį raštelį arba kitas nuotraukas</string>
+    <string name="create_previous_expression">ankstesnis variantas</string>
+    <string name="create_next_expression">kitas variantas</string>
+    <string name="create_selected_expression">pasirinkta</string>
+    <string name="create_for_one_person">tam, apie ką galvojate</string>
+    <string name="create_choose_photographs">pasirinkite nuotraukas, kurias norite išsiųsti</string>
+    <string name="create_photographs_count">3–4 nuotraukos · %1$d</string>
+    <string name="create_change_photographs">keisti nuotraukas</string>
+    <string name="create_review_title">viskas paruošta</string>
+    <string name="create_review_body">pridėkite ir išsiųskite popierinį atviruką. gavėjas jį nufotografuos ir pamatys, ką pasirinkote</string>
+    <string name="create_attach_capsule">pridėti</string>
+    <string name="create_back_to_expression">atgal į variantą</string>
+    <string name="create_note_too_long">tekstas kiek per ilgas, pabandykite jį sutrumpinti</string>
+    <string name="create_published_title">viskas paruošta</string>
+    <string name="create_published_body">jūsų remanence išsiųstas. dabar išsiųskite popierinį atviruką: kai jis atkeliaus, gavėjas jį nufotografuos ir pamatys, ką įdėjote į vidų</string>
+    <string name="create_published_cancel">atšaukti siuntimą</string>
+    <string name="create_front_for">skirta %1$s</string>
+    <string name="create_cancelled_title">siuntimas atšauktas</string>
+    <string name="create_for_self">sau</string>
+</resources>

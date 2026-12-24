@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">deschideți cărțile poștale</string>
+    <string name="access_open_detail">conectați-vă pentru a deschide cartea poștală primită</string>
+    <string name="access_make_detail">conectați-vă pentru a crea o carte poștală pentru cineva</string>
+    <string name="access_default_detail">un loc pentru ceea ce împărtășiți</string>
+    <string name="access_connection_detail">conectați-vă la internet pentru a verifica conectarea</string>
+    <string name="access_handle_detail">oamenii vă vor găsi și vă vor putea trimite cărți poștale după el</string>
+    <string name="access_google_again">alegeți alt cont Google</string>
+    <string name="access_keys_detail">sunteți în cont. confirmați cu cheia de acces pentru a deschide cărțile poștale pe acest telefon</string>
+    <string name="access_setup_detail">salvați o cheie de acces ca să păstrați cărțile poștale, chiar și pe un telefon nou</string>
+    <string name="access_manager_detail">alegeți orice manager de parole preferați. nu trebuie să fie cel cu care vă conectați</string>
+    <string name="access_code_option">folosiți un cod de recuperare</string>
+    <string name="access_verified_detail">cheia de acces a fost verificată. puteți continua</string>
+</resources>

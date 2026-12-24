@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">cheia de acces a fost salvată, dar nu poate proteja cărțile poștale. unele aplicații de gestionare a parolelor, de exemplu Bitwarden, nu pot face încă acest lucru. folosiți Google Password Manager</string>
+    <string name="atomic_registration_failed">nu am putut încheia acest pas. verificați conexiunea și încercați mai târziu</string>
+    <string name="atomic_registration_unknown">este posibil să fie deja salvat contul. verificați, repetați același pas sau conectați-vă din nou</string>
+    <string name="atomic_registration_reauthenticate">confirmați din nou contul Google pentru a continua</string>
+    <string name="atomic_registration_terminal">această înregistrare s-a încheiat. puteți începe una nouă</string>
+    <string name="atomic_registration_handle_error">alegeți un nume de utilizator liber: 3–30 de litere latine, cifre, puncte sau linii de subliniere</string>
+    <string name="atomic_registration_upgrade">actualizați aplicația pentru a finaliza înregistrarea</string>
+    <string name="atomic_registration_closed">crearea de conturi noi este oprită momentan. vă puteți conecta în continuare la un cont existent</string>
+    <string name="atomic_registration_restart">începeți din nou</string>
+    <string name="atomic_registration_check">verificați</string>
+    <string name="atomic_registration_retry">repetați</string>
+    <string name="atomic_registration_leave">părăsiți înregistrarea</string>
+</resources>

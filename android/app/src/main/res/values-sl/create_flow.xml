@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">preverite prejemnika</string>
+    <string name="create_your_postcard">vaša razglednica</string>
+    <string name="create_capture_body">fotografirajte stran razglednice s sliko</string>
+    <string name="create_use_postcard">posnemi in pošlji</string>
+    <string name="create_this_one">to</string>
+    <string name="create_continue">nadaljuj</string>
+    <string name="create_style_option">slog %1$d od %2$d</string>
+    <string name="create_preparing_expressions">sestavljanje predlogov…</string>
+    <string name="create_no_fitting_expression">te fotografije in besede potrebujejo malo več prostora. poskusite krajši zapisek ali druge fotografije</string>
+    <string name="create_previous_expression">prejšnja postavitev</string>
+    <string name="create_next_expression">naslednja postavitev</string>
+    <string name="create_selected_expression">izbrano</string>
+    <string name="create_for_one_person">samo za to osebo</string>
+    <string name="create_choose_photographs">izberite fotografije, ki jih želite poslati</string>
+    <string name="create_photographs_count">3 do 4 fotografije · %1$d</string>
+    <string name="create_change_photographs">spremeni fotografije</string>
+    <string name="create_review_title">vse je pripravljeno</string>
+    <string name="create_review_body">pripnite in nato pošljite papirnato razglednico po pošti. prejemnik jo bo fotografiral in odprl, kar ste izbrali</string>
+    <string name="create_attach_capsule">pripni</string>
+    <string name="create_back_to_expression">nazaj na postavitev</string>
+    <string name="create_note_too_long">besedilo je malo predolgo, poskusite ga skrajšati</string>
+    <string name="create_published_title">vse je pripravljeno</string>
+    <string name="create_published_body">vaš remanence je poslan. zdaj pošljite papirnato razglednico po pošti: ko prispe, jo bo prejemnik fotografiral in videl, kaj ste dali vanjo</string>
+    <string name="create_published_cancel">prekliči pošiljanje</string>
+    <string name="create_front_for">za %1$s</string>
+    <string name="create_cancelled_title">pošiljanje preklicano</string>
+    <string name="create_for_self">sebi</string>
+</resources>

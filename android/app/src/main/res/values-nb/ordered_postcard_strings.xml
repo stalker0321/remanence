@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">frimerker: %1$d, åpne frimerkeheftet</string>
+    <string name="ordered_counter_title">frimerker til trykte postkort</string>
+    <string name="ordered_counter_explain">vi trykker designet ditt og sender det i posten</string>
+    <string name="ordered_counter_separate">ditt eget papirpostkort trenger ikke frimerke</string>
+    <string name="ordered_pack_each_3">ca. $4.30 per frimerke</string>
+    <string name="ordered_pack_each_5">ca. $4 per frimerke</string>
+    <string name="ordered_pack_add_cd">legg til %1$s</string>
+    <string name="ordered_counter_added">lagt til i frimerkeheftet ditt: +%1$d</string>
+    <string name="ordered_counter_lab_note">testmodus: frimerker legges til uten betaling</string>
+    <string name="ordered_promo_label">kampanjekode</string>
+    <string name="ordered_promo_hint">kampanjekode eller vennekode</string>
+    <string name="ordered_promo_apply">bruk</string>
+    <string name="ordered_promo_ok">kode godkjent: +1 frimerke</string>
+    <string name="ordered_promo_used">du har allerede brukt denne koden</string>
+    <string name="ordered_promo_unknown">denne koden finnes ikke. sjekk bokstavene</string>
+    <string name="ordered_promo_empty">skriv inn en kode</string>
+    <string name="ordered_promo_lab_hint">i testmodus fungerer kodene remanence og beta</string>
+    <string name="ordered_sheet_close">lukk</string>
+    <string name="ordered_mode_switch_cd">sendemåte</string>
+    <string name="ordered_mode_own">eget kort</string>
+    <string name="ordered_mode_order">bestill sending</string>
+    <string name="ordered_mode_balance">frimerker: %1$d</string>
+    <string name="ordered_trial_left">%1$d av %2$d gratis sendinger igjen</string>
+    <string name="ordered_trial_last">dette er din siste gratis sending</string>
+    <string name="ordered_exhausted_title">du har brukt opp alle dine gratis sendinger</string>
+    <string name="ordered_exhausted_body">med fullversjonen kan du legge en remanence til hvilket som helst papirpostkort, så ofte du vil. alt du har laget, blir liggende her</string>
+    <string name="ordered_unlock">åpne fullversjonen</string>
+    <string name="ordered_unlock_lab">testmodus: åpnes med én gang, uten betaling</string>
+    <string name="ordered_exhausted_to_order">eller bestill et trykt postkort, det krever ikke fullversjonen</string>
+    <string name="ordered_sent_trial_none">det var din siste gratis sending</string>
+    <string name="ordered_order_explain">har du ikke et eget postkort for hånden? beskriv et bilde eller velg en ferdig forside, så trykker vi det og sender det i posten</string>
+    <string name="ordered_order_status_none">trykk og postlevering · ~$5</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">5–9 dager underveis</string>
+    <string name="ordered_fact_address">bare trykkeriet ser adressen</string>
+    <string name="ordered_pick_cover">velg forside</string>
+    <string name="ordered_cover_placeholder">forsiden din vises her</string>
+    <string name="ordered_sheet_title">forside</string>
+    <string name="ordered_tab_prompt">beskriv</string>
+    <string name="ordered_tab_ready">ferdige</string>
+    <string name="ordered_prompt_label">hva skal bildet vise?</string>
+    <string name="ordered_style_watercolor">akvarell</string>
+    <string name="ordered_style_risograph">risografi</string>
+    <string name="ordered_style_film">filmrute</string>
+    <string name="ordered_style_linocut">linosnitt</string>
+    <string name="ordered_style_pastel">oljepastell</string>
+    <string name="ordered_style_label">i hvilken teknikk?</string>
+    <string name="ordered_styles_title">teknikk</string>
+    <string name="ordered_styles_back">tilbake</string>
+    <string name="ordered_mood_watercolor">gjennomsiktige strøk, mykt og rolig</string>
+    <string name="ordered_mood_risograph">to farger og korn, som en plakat</string>
+    <string name="ordered_mood_film">et varmt bilde som kjennes som et minne</string>
+    <string name="ordered_mood_linocut">skårne linjer, skarpt og uttrykksfullt</string>
+    <string name="ordered_mood_pastel">tykke strøk, lyst og lunt</string>
+    <string name="ordered_generate">lag 4 forslag</string>
+    <string name="ordered_regenerate">lag 4 til</string>
+    <string name="ordered_choose">bruk denne forsiden</string>
+    <string name="ordered_pick_variant">velg et forslag</string>
+    <string name="ordered_ready_hint">velg en ferdig forside</string>
+    <string name="ordered_own_collage">din remanence</string>
+    <string name="ordered_preview_kicker">trykt postkort til %1$s</string>
+    <string name="ordered_preview_kicker_plain">trykt postkort</string>
+    <string name="ordered_preview_title">slik kommer det frem</string>
+    <string name="ordered_preview_front">forside</string>
+    <string name="ordered_preview_back">bakside</string>
+    <string name="ordered_flip_hint">trykk på kortet for å snu det</string>
+    <string name="ordered_preview_inside">bilder, brev og sang blir ikke trykket. de åpnes når postkortet skannes</string>
+    <string name="ordered_back_message">skann dette postkortet i remanence for å åpne det som er inni</string>
+    <string name="ordered_postmark_empty">sted og dato ikke angitt</string>
+    <string name="ordered_next_address">neste · adresse</string>
+    <string name="ordered_other_cover">annen forside</string>
+    <string name="ordered_address_title">hvor skal det sendes?</string>
+    <string name="ordered_address_lede">bare trykkeriet ser adressen, vi viser den ikke til mottakeren</string>
+    <string name="ordered_address_name">mottakerens navn</string>
+    <string name="ordered_address_street">gate, leilighet</string>
+    <string name="ordered_address_city">by</string>
+    <string name="ordered_address_postal">postnummer</string>
+    <string name="ordered_address_country">land</string>
+    <string name="ordered_review_cta">se over</string>
+    <string name="ordered_review_title">stemmer alt?</string>
+    <string name="ordered_review_cover">forside</string>
+    <string name="ordered_review_address">adresse</string>
+    <string name="ordered_review_transit">underveis</string>
+    <string name="ordered_review_transit_value">5–9 dager</string>
+    <string name="ordered_review_card">postkortet</string>
+    <string name="ordered_review_from_balance">1 frimerke</string>
+    <string name="ordered_review_spend">fra frimerkeheftet ditt</string>
+    <string name="ordered_review_spend_value">1 · %1$d igjen</string>
+    <string name="ordered_review_pay">å betale</string>
+    <string name="ordered_review_pay_none">ingenting</string>
+    <string name="ordered_review_pay_lab">testmodus, ingenting å betale</string>
+    <string name="ordered_review_topup">skaff frimerker</string>
+    <string name="ordered_submit">send til trykk</string>
+    <string name="ordered_rendering_title">gjør klar postkortet</string>
+    <string name="ordered_rendering_lede">et par sekunder</string>
+    <string name="ordered_rendering_step_redraw">gjør forsiden klar for trykk</string>
+    <string name="ordered_rendering_step_check">sjekker at en telefon kjenner igjen forsiden</string>
+    <string name="ordered_rendering_step_print">sender til trykk</string>
+    <string name="ordered_texture_failed">dette bildet er for enkelt til at en telefon kan kjenne det igjen. velg et annet</string>
+    <string name="ordered_done_kicker">ferdig</string>
+    <string name="ordered_done_title">postkortet ditt sendes i posten</string>
+    <string name="ordered_done_body">din remanence forblir lukket til postkortet kommer frem. når mottakeren skanner det, åpnes alt</string>
+    <string name="ordered_done_spent">1 frimerke brukt · %1$d igjen</string>
+    <string name="ordered_done_trial_untouched">dine gratis sendinger er urørt: %1$d av %2$d igjen</string>
+    <string name="ordered_done_trial_separate">trykte postkort bruker ikke gratis sendinger</string>
+    <string name="ordered_done_lab">testmodus: ingenting ble betalt eller sendt</string>
+    <string name="ordered_home">hjem</string>
+    <string name="ordered_lab_title">betalingslab for postkort (beta)</string>
+    <string name="ordered_lab_status">egne kort gratis: %1$d av %2$d · frimerker: %3$d</string>
+    <string name="ordered_lab_status_full">fullversjon: åpen · frimerker: %1$d</string>
+    <string name="ordered_lab_trial_reset">tilbakestill gratis sendinger til 3</string>
+    <string name="ordered_lab_trial_zero">sett gratis sendinger til 0</string>
+    <string name="ordered_lab_unlock">åpne fullversjon</string>
+    <string name="ordered_lab_lock">lås fullversjon</string>
+    <string name="ordered_lab_balance_zero">nullstill frimerker til 0</string>
+    <string name="ordered_lab_promos_reset">glem brukte kampanjekoder</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d frimerke</item><item quantity="other">%1$d frimerker</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">du har %1$d frimerke</item><item quantity="other">du har %1$d frimerker</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">du har %1$d frimerke, dette postkortet bruker det</item><item quantity="other">du har %1$d frimerker, dette postkortet bruker ett</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d gratis sending igjen</item><item quantity="other">%1$d gratis sendinger igjen</item></plurals>
+    <string name="ordered_trial_info_cd">slik fungerer gratis sendinger</string>
+    <string name="ordered_trial_info_title">gratis sendinger</string>
+    <string name="ordered_trial_info_free">de tre første sendingene med dine egne postkort er gratis. hvert postkort bruker én</string>
+    <string name="ordered_trial_info_full">med fullversjonen kan du sende dine egne postkort uten begrensninger. vi kunngjør prisen senere</string>
+    <string name="ordered_trial_info_beta">mens betaen pågår åpnes fullversjonen uten betaling</string>
+    <string name="ordered_trial_info_ordered">trykte postkort bruker frimerker i stedet: 1 frimerke er 1 postkort, trykket og sendt i posten. gratis sendinger forblir som de er</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>en stille havn ved soloppgang, små hvite båter</item>
+        <item>kjøkkenvinduet vårt, te og den første snøen</item>
+        <item>fjell i morgentåke og et rødt telt</item>
+        <item>et sitrontre ved en gammel blå dør</item>
+        <item>to sykler ved havet i skumringen</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 frimerke = 1 trykt postkort sendt i posten</string>
+    <string name="ordered_booklet_title">frimerkehefte</string>
+    <string name="ordered_booklet_empty">tomt foreløpig</string>
+    <string name="ordered_booklet_more">og %1$d til</string>
+    <string name="ordered_stamp_word">postkort</string>
+    <string name="ordered_reply_title">legg ved et svarfrimerke</string>
+    <string name="ordered_reply_hint">slik at %1$s kan svare deg med et postkort</string>
+    <string name="ordered_reply_hint_plain">det dukker opp når postkortet åpnes</string>
+    <string name="ordered_reply_empty">frimerkeheftet er tomt, skaff et frimerke først</string>
+    <string name="ordered_reply_attached">frimerket ligger bak postkortet</string>
+    <string name="ordered_reply_left">frimerker igjen: %1$d</string>
+    <string name="ordered_reply_undo">ta det ut</string>
+    <string name="ordered_reply_lab">testmodus: frimerket dukker opp hvis postkortet åpnes på denne enheten</string>
+    <string name="ordered_reply_from">fra %1$s</string>
+    <string name="ordered_reply_take">svarfrimerke, ta det</string>
+    <string name="ordered_reply_face">til svar</string>
+    <string name="ordered_reply_received">svarfrimerke</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d trykt postkort</item><item quantity="other">%1$d trykte postkort</item></plurals>
+</resources>

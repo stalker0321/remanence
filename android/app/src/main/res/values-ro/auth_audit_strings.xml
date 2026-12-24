@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 de caractere: a–z, 0–9, _ sau .</string>
+    <string name="auth_network">verificați conexiunea la internet și încercați din nou</string>
+    <string name="auth_passkey_cancelled">pasul cu cheia de acces nu s-a încheiat. dacă nu ați închis fereastra, verificați setările managerului de parole</string>
+    <string name="auth_credential_missing">nu s-a găsit nicio cheie de acces potrivită. verificați managerul de parole și contul ales</string>
+    <string name="auth_credential_not_configured">cheile de acces nu sunt configurate pe acest telefon. verificați setările managerului de parole</string>
+    <string name="auth_credential_unavailable">cheile de acces nu sunt disponibile aici. verificați actualizările de sistem și setările managerului de parole</string>
+    <string name="auth_credential_failed">managerul de parole nu a putut finaliza acest pas. încercați din nou mai târziu</string>
+    <string name="auth_passkey_setup_failed">nu am putut configura cheia de acces, nimic nu s-a schimbat. verificați conexiunea și încercați din nou</string>
+</resources>

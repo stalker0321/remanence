@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">timbre: %1$d, deschideți carnetul de timbre</string>
+    <string name="ordered_counter_title">timbre pentru cărți poștale tipărite</string>
+    <string name="ordered_counter_explain">tipărim designul și îl trimitem prin poștă</string>
+    <string name="ordered_counter_separate">propria carte poștală din hârtie nu are nevoie de timbru</string>
+    <string name="ordered_pack_each_3">aprox. $4,30 pe timbru</string>
+    <string name="ordered_pack_each_5">aprox. $4 pe timbru</string>
+    <string name="ordered_pack_add_cd">adăugați %1$s</string>
+    <string name="ordered_counter_added">adăugat în carnet: +%1$d</string>
+    <string name="ordered_counter_lab_note">mod de test: timbrele se adaugă fără plată</string>
+    <string name="ordered_promo_label">cod promoțional</string>
+    <string name="ordered_promo_hint">cod promoțional sau de la un prieten</string>
+    <string name="ordered_promo_apply">aplicați</string>
+    <string name="ordered_promo_ok">cod acceptat: +1 timbru</string>
+    <string name="ordered_promo_used">ați folosit deja acest cod</string>
+    <string name="ordered_promo_unknown">nu există un astfel de cod. verificați literele</string>
+    <string name="ordered_promo_empty">introduceți un cod</string>
+    <string name="ordered_promo_lab_hint">în modul de test funcționează codurile remanence și beta</string>
+    <string name="ordered_sheet_close">închideți</string>
+    <string name="ordered_mode_switch_cd">cum trimiteți</string>
+    <string name="ordered_mode_own">propria vedere</string>
+    <string name="ordered_mode_order">comandați livrare</string>
+    <string name="ordered_mode_balance">timbre: %1$d</string>
+    <string name="ordered_trial_left">trimiteri gratuite: %1$d din %2$d rămase</string>
+    <string name="ordered_trial_last">aceasta este ultima trimitere gratuită</string>
+    <string name="ordered_exhausted_title">ați folosit toate trimiterile gratuite</string>
+    <string name="ordered_exhausted_body">cu versiunea completă puteți atașa un remanence la orice carte poștală din hârtie, de câte ori doriți. tot ce ați pregătit rămâne aici</string>
+    <string name="ordered_unlock">deschideți versiunea completă</string>
+    <string name="ordered_unlock_lab">mod de test: se deschide imediat, fără plată</string>
+    <string name="ordered_exhausted_to_order">sau comandați o carte poștală tipărită, nu are nevoie de versiunea completă</string>
+    <string name="ordered_sent_trial_none">aceasta a fost ultima trimitere gratuită</string>
+    <string name="ordered_order_explain">nu aveți o carte poștală la îndemână? descrieți o imagine sau alegeți o copertă gata făcută, iar noi o tipărim și o trimitem prin poștă</string>
+    <string name="ordered_order_status_none">tipărire și trimitere prin poștă · ~$5</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">5–9 zile pe drum</string>
+    <string name="ordered_fact_address">doar tipografia vede adresa</string>
+    <string name="ordered_pick_cover">alegeți o copertă</string>
+    <string name="ordered_cover_placeholder">aici va apărea coperta</string>
+    <string name="ordered_sheet_title">copertă</string>
+    <string name="ordered_tab_prompt">descrieți</string>
+    <string name="ordered_tab_ready">gata făcute</string>
+    <string name="ordered_prompt_label">ce să apară în imagine?</string>
+    <string name="ordered_style_watercolor">acuarelă</string>
+    <string name="ordered_style_risograph">rizografie</string>
+    <string name="ordered_style_film">cadru pe peliculă</string>
+    <string name="ordered_style_linocut">linogravură</string>
+    <string name="ordered_style_pastel">pastel în ulei</string>
+    <string name="ordered_style_label">în ce tehnică?</string>
+    <string name="ordered_styles_title">tehnică</string>
+    <string name="ordered_styles_back">înapoi</string>
+    <string name="ordered_mood_watercolor">culori transparente, blânde și liniștite</string>
+    <string name="ordered_mood_risograph">două cerneluri și granulație, ca un afiș</string>
+    <string name="ordered_mood_film">un cadru cald, ca o amintire</string>
+    <string name="ordered_mood_linocut">linii gravate, clare și expresive</string>
+    <string name="ordered_mood_pastel">tușe dense, luminoase și primitoare</string>
+    <string name="ordered_generate">creați 4 variante</string>
+    <string name="ordered_regenerate">creați încă 4</string>
+    <string name="ordered_choose">alegeți această copertă</string>
+    <string name="ordered_pick_variant">alegeți o variantă</string>
+    <string name="ordered_ready_hint">alegeți o copertă gata făcută</string>
+    <string name="ordered_own_collage">propriul remanence</string>
+    <string name="ordered_preview_kicker">carte poștală tipărită pentru %1$s</string>
+    <string name="ordered_preview_kicker_plain">carte poștală tipărită</string>
+    <string name="ordered_preview_title">așa va ajunge</string>
+    <string name="ordered_preview_front">copertă</string>
+    <string name="ordered_preview_back">verso</string>
+    <string name="ordered_flip_hint">atingeți cartea poștală pentru a o întoarce</string>
+    <string name="ordered_preview_inside">fotografiile, scrisoarea și melodia nu se tipăresc. ele se deschid când este scanată cartea poștală</string>
+    <string name="ordered_back_message">scanați această carte poștală în remanence pentru a vedea ce este înăuntru</string>
+    <string name="ordered_postmark_empty">locul și data nu sunt setate</string>
+    <string name="ordered_next_address">mai departe · adresă</string>
+    <string name="ordered_other_cover">altă copertă</string>
+    <string name="ordered_address_title">unde să ajungă?</string>
+    <string name="ordered_address_lede">doar tipografia vede adresa, nu o arătăm destinatarului</string>
+    <string name="ordered_address_name">numele destinatarului</string>
+    <string name="ordered_address_street">stradă, apartament</string>
+    <string name="ordered_address_city">oraș</string>
+    <string name="ordered_address_postal">cod poștal</string>
+    <string name="ordered_address_country">țară</string>
+    <string name="ordered_review_cta">verificați</string>
+    <string name="ordered_review_title">este totul corect?</string>
+    <string name="ordered_review_cover">copertă</string>
+    <string name="ordered_review_address">adresă</string>
+    <string name="ordered_review_transit">pe drum</string>
+    <string name="ordered_review_transit_value">5–9 zile</string>
+    <string name="ordered_review_card">cartea poștală</string>
+    <string name="ordered_review_from_balance">1 timbru</string>
+    <string name="ordered_review_spend">din carnet</string>
+    <string name="ordered_review_spend_value">1 · %1$d rămase</string>
+    <string name="ordered_review_pay">de plată</string>
+    <string name="ordered_review_pay_none">nimic</string>
+    <string name="ordered_review_pay_lab">mod de test, nimic de plată</string>
+    <string name="ordered_review_topup">luați timbre</string>
+    <string name="ordered_submit">trimiteți la tipar</string>
+    <string name="ordered_rendering_title">pregătim cartea poștală</string>
+    <string name="ordered_rendering_lede">câteva secunde</string>
+    <string name="ordered_rendering_step_redraw">pregătim coperta pentru tipar</string>
+    <string name="ordered_rendering_step_check">verificăm că telefonul va recunoaște coperta</string>
+    <string name="ordered_rendering_step_print">trimitem la tipar</string>
+    <string name="ordered_texture_failed">această imagine este prea simplă pentru a fi recunoscută de telefon. alegeți alta</string>
+    <string name="ordered_done_kicker">gata</string>
+    <string name="ordered_done_title">cartea poștală va pleca prin poștă</string>
+    <string name="ordered_done_body">acest remanence rămâne închis până ajunge cartea poștală. odată scanată, totul se deschide</string>
+    <string name="ordered_done_spent">1 timbru folosit · %1$d rămase</string>
+    <string name="ordered_done_trial_untouched">trimiterile gratuite au rămas intacte: %1$d din %2$d rămase</string>
+    <string name="ordered_done_trial_separate">cărțile poștale tipărite nu folosesc trimiteri gratuite</string>
+    <string name="ordered_done_lab">mod de test: nimic nu a fost plătit sau expediat</string>
+    <string name="ordered_home">acasă</string>
+    <string name="ordered_lab_title">laborator de plăți (beta)</string>
+    <string name="ordered_lab_status">trimiteri gratuite: %1$d din %2$d · timbre: %3$d</string>
+    <string name="ordered_lab_status_full">versiune completă: deschisă · timbre: %1$d</string>
+    <string name="ordered_lab_trial_reset">resetați trimiterile gratuite la 3</string>
+    <string name="ordered_lab_trial_zero">setați trimiterile gratuite la 0</string>
+    <string name="ordered_lab_unlock">deschideți versiunea completă</string>
+    <string name="ordered_lab_lock">închideți versiunea completă</string>
+    <string name="ordered_lab_balance_zero">resetați timbrele la 0</string>
+    <string name="ordered_lab_promos_reset">uitați codurile promoționale folosite</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d timbru</item><item quantity="few">%1$d timbre</item><item quantity="other">%1$d de timbre</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">aveți %1$d timbru</item><item quantity="few">aveți %1$d timbre</item><item quantity="other">aveți %1$d de timbre</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">aveți %1$d timbru, această carte poștală îl va folosi</item><item quantity="few">aveți %1$d timbre, această carte poștală va folosi unul</item><item quantity="other">aveți %1$d de timbre, această carte poștală va folosi unul</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">a mai rămas %1$d trimitere gratuită</item><item quantity="few">au mai rămas %1$d trimiteri gratuite</item><item quantity="other">au mai rămas %1$d de trimiteri gratuite</item></plurals>
+    <string name="ordered_trial_info_cd">cum funcționează trimiterile gratuite</string>
+    <string name="ordered_trial_info_title">trimiteri gratuite</string>
+    <string name="ordered_trial_info_free">primele trei trimiteri cu propriile cărți poștale sunt gratuite. fiecare carte poștală folosește una</string>
+    <string name="ordered_trial_info_full">cu versiunea completă puteți trimite propriile cărți poștale fără limite. vom anunța prețul mai târziu</string>
+    <string name="ordered_trial_info_beta">în perioada beta versiunea completă se deschide fără plată</string>
+    <string name="ordered_trial_info_ordered">cărțile poștale tipărite folosesc timbre: 1 timbru înseamnă 1 carte poștală tipărită și trimisă prin poștă. trimiterile gratuite rămân intacte</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>un port liniștit la răsărit, bărci mici albe</item>
+        <item>fereastra bucătăriei, ceai și prima zăpadă</item>
+        <item>munți în ceața dimineții și un cort roșu</item>
+        <item>un lămâi lângă o ușă veche albastră</item>
+        <item>două biciclete lângă mare la apus</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 timbru = 1 carte poștală tipărită, trimisă prin poștă</string>
+    <string name="ordered_booklet_title">carnet de timbre</string>
+    <string name="ordered_booklet_empty">gol momentan</string>
+    <string name="ordered_booklet_more">și încă %1$d</string>
+    <string name="ordered_stamp_word">vedere</string>
+    <string name="ordered_reply_title">adăugați un timbru pentru răspuns</string>
+    <string name="ordered_reply_hint">ca %1$s să vă poată răspunde cu o carte poștală</string>
+    <string name="ordered_reply_hint_plain">apare atunci când se deschide cartea poștală</string>
+    <string name="ordered_reply_empty">carnetul este gol, luați mai întâi un timbru</string>
+    <string name="ordered_reply_attached">timbrul este pus în spatele cărții poștale</string>
+    <string name="ordered_reply_left">timbre rămase: %1$d</string>
+    <string name="ordered_reply_undo">scoateți-l</string>
+    <string name="ordered_reply_lab">mod de test: timbrul apare dacă deschideți cartea poștală pe acest dispozitiv</string>
+    <string name="ordered_reply_from">de la %1$s</string>
+    <string name="ordered_reply_take">timbru pentru răspuns, luați-l</string>
+    <string name="ordered_reply_face">de răspuns</string>
+    <string name="ordered_reply_received">timbru pentru răspuns</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d carte poștală tipărită</item><item quantity="few">%1$d cărți poștale tipărite</item><item quantity="other">%1$d de cărți poștale tipărite</item></plurals>
+</resources>

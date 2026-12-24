@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">Schritt %1$d von %2$d</string>
+    <string name="rework_welcome_title">etwas nur für Sie</string>
+    <string name="rework_welcome_detail">starten Sie mit Google, um eine Postkarte zu senden oder eine an Sie gesendete zu öffnen</string>
+    <string name="rework_existing_account">haben Sie schon ein Konto? mit Passkey anmelden</string>
+    <string name="rework_new_account">Konto erstellen</string>
+    <string name="rework_signin_title">willkommen zurück</string>
+    <string name="rework_signin_detail">verwenden Sie Ihren Passkey, um zu Ihren Postkarten zurückzukehren</string>
+    <string name="rework_signin_action">mit Passkey anmelden</string>
+    <string name="rework_handle_detail">darüber finden andere Sie</string>
+    <string name="rework_create_key_title">was Ihnen gehört, bleibt bei Ihnen</string>
+    <string name="rework_create_key_detail">wählen Sie, wo Ihr Passkey gespeichert wird. danach prüfen wir, ob er Ihre Postkarten schützen kann</string>
+    <string name="rework_create_key">Passkey erstellen</string>
+    <string name="rework_verify_title">Ihr Passkey ist gespeichert</string>
+    <string name="rework_verify_detail">wählen Sie denselben Passkey, um ihn zu prüfen und abzuschließen</string>
+    <string name="rework_verify_key">Passkey prüfen</string>
+    <string name="rework_verify_retry">beim erneuten Versuch wird derselbe Passkey verwendet, es wird kein neuer erstellt</string>
+    <string name="rework_capability_title">mit diesem Passkey lässt sich die Einrichtung nicht abschließen</string>
+    <string name="rework_creation_unknown_title">prüfen wir, was gespeichert wurde</string>
+    <string name="rework_creation_unknown_detail">Ihr Passkey wurde möglicherweise gespeichert, aber wir haben keine Bestätigung erhalten. prüfen Sie zuerst, bevor Sie fortfahren, und erstellen Sie keinen weiteren</string>
+    <string name="rework_finishing_title">Konto wird fertiggestellt</string>
+    <string name="rework_nav_home">Startseite</string>
+    <string name="rework_nav_sent">Verlauf</string>
+    <string name="rework_history_empty_title">hier beginnt Ihre erste Postkarte</string>
+    <string name="rework_history_empty_detail">sobald Sie eine Postkarte senden, sehen Sie hier, wann sie ankommt und geöffnet wird</string>
+    <string name="rework_history_make">Postkarte gestalten</string>
+    <string name="rework_preferences">Einstellungen</string>
+    <string name="rework_optional_feedback">helfen, Remanence zu verbessern</string>
+    <string name="rework_optional_feedback_detail">wählen Sie, ob und was Sie teilen möchten</string>
+    <string name="rework_leave_title">Einrichtung später abschließen?</string>
+    <string name="rework_leave_detail">Ihr Passkey bleibt dort, wo Sie ihn gespeichert haben. kommen Sie mit demselben Google-Konto zurück, um fortzufahren</string>
+    <string name="rework_keep_setup">Einrichtung fortsetzen</string>
+</resources>

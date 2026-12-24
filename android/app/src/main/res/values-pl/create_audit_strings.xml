@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">szyfrowanie na telefonie…</string>
+    <string name="create_audit_guard">ten krok nie jest już dostępny. wróć i spróbuj ponownie</string>
+    <string name="create_audit_publish_error">nie udało się przygotować pocztówki. wszystko wybrane zostało zachowane, spróbuj ponownie</string>
+    <string name="create_audit_upload_retry">trzeba powtórzyć wysyłanie</string>
+    <string name="create_audit_upload_terminal">nie udało się wysłać tej pocztówki</string>
+    <string name="create_audit_upload_pending">zaszyfrowane i czeka na wysłanie. dokończy się w tle</string>
+    <string name="create_audit_retry">spróbuj wysłać ponownie</string>
+    <string name="create_audit_return_home">strona główna</string>
+    <string name="create_audit_revoke_inflight">anulowanie…</string>
+    <string name="create_audit_revoke_success">anulowano. jeśli odbiorca już ją otworzył, jego kopia u niego zostanie</string>
+    <string name="create_audit_revoke_title">anulować tę pocztówkę?</string>
+    <string name="create_audit_revoke_body">to zatrzyma dostarczenie, jeśli odbiorca jeszcze jej nie odebrał. już otwarta kopia pozostanie u niego</string>
+    <string name="create_audit_revoke_confirm">tak, anuluj</string>
+    <string name="create_audit_revoke_keep">zostaw</string>
+    <string name="create_audit_revoke_network">połącz się z internetem i spróbuj ponownie</string>
+    <string name="create_audit_revoke_expired">za późno na anulowanie tej pocztówki</string>
+    <string name="create_audit_session_expired">zaloguj się ponownie</string>
+    <string name="create_audit_revoke_failed">nie udało się anulować. spróbuj ponownie</string>
+    <string name="create_audit_lookup_missing">znajdź i potwierdź odbiorcę jeszcze raz</string>
+    <string name="create_audit_lookup_back">wróć do wyszukiwania</string>
+    <string name="create_audit_lookup_network">sprawdź połączenie i spróbuj ponownie</string>
+    <string name="create_audit_lookup_signin">zaloguj się ponownie, żeby znaleźć tę osobę</string>
+    <string name="create_audit_lookup_failed">nie udało się teraz znaleźć tej osoby. spróbuj ponownie</string>
+    <string name="create_audit_lookup_server">coś poszło nie tak. spróbuj ponownie</string>
+    <string name="create_audit_recent_identity">nie udało się potwierdzić tej osoby. sprawdź nazwę użytkownika i poszukaj ponownie</string>
+    <string name="create_audit_photos_count">wybierz od 3 do 4 zdjęć, żeby kontynuować</string>
+    <string name="create_audit_photos_unreadable">nie udało się odczytać jednego ze zdjęć. wybierz je ponownie albo wskaż inne</string>
+    <string name="create_audit_photos_duplicate">wybierz różne zdjęcia</string>
+    <string name="create_audit_preview_unavailable">podgląd jest niedostępny. wróć i spróbuj ponownie</string>
+    <string name="create_audit_thumbnail_failed">brak podglądu</string>
+    <string name="create_audit_capture_timeout">aparat odpowiadał zbyt długo. zrób zdjęcie ponownie</string>
+    <string name="create_audit_crop_grid">siatka kadrowania</string>
+    <string name="create_audit_handle_rule">3–30 znaków: a–z, 0–9, . lub _</string>
+    <string name="create_discard_title">wyrzucić tę pocztówkę?</string>
+    <string name="create_discard_body">wybrany odbiorca, zdjęcia i słowa przepadną</string>
+    <string name="create_discard_confirm">wyrzuć</string>
+    <string name="create_discard_keep">kontynuuj</string>
+</resources>

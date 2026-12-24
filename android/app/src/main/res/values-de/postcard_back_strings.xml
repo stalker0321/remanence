@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">die Rückseite der Postkarte</string>
+    <string name="postcard_back_from">von</string>
+    <string name="postcard_back_stamp">Städtemarke „%1$s“, %2$d von %3$d</string>
+    <string name="postcard_back_stamp_change">Städtemarke „%1$s“, %2$d von %3$d. tippen zum Wechseln</string>
+    <string name="postcard_back_postmark">Ort und Datum ändern</string>
+    <string name="postcard_flip">umdrehen</string>
+    <string name="postcard_flip_continued">Rückseite</string>
+    <string name="postcard_flip_to_front">zur Vorderseite drehen</string>
+    <string name="postcard_place_date">Ort &amp; Datum</string>
+    <string name="place_date_title">Ort und Datum</string>
+    <string name="place_date_place">Stadt oder eigener Ort</string>
+    <string name="place_date_place_hint">zum Beispiel Rom</string>
+    <string name="place_date_own_place">„%1$s“ erscheint als Ihr eigener Ort auf dem Poststempel</string>
+    <string name="place_date_date">Datum</string>
+    <string name="place_date_today">heute</string>
+    <string name="place_date_pick">Datum wählen</string>
+    <string name="place_date_reset">zurücksetzen</string>
+    <string name="place_date_done">fertig</string>
+    <string name="place_date_cancel">abbrechen</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">ključ za dostop je bil shranjen, vendar ne more zaščititi vaših razglednic. nekateri upravitelji gesel, na primer Bitwarden, tega še ne podpirajo. namesto tega uporabite Google Password Manager</string>
+    <string name="atomic_registration_failed">tega koraka ni bilo mogoče dokončati. preverite internetno povezavo in poskusite pozneje</string>
+    <string name="atomic_registration_unknown">vaš račun je morda že shranjen. preverite, ponovite isti korak ali se ponovno prijavite</string>
+    <string name="atomic_registration_reauthenticate">za nadaljevanje še enkrat potrdite svoj račun Google</string>
+    <string name="atomic_registration_terminal">ta registracija se je zaključila. lahko začnete novo</string>
+    <string name="atomic_registration_handle_error">izberite prosto uporabniško ime: 3–30 latiničnih črk, številk, pik ali podčrtajev</string>
+    <string name="atomic_registration_upgrade">za dokončanje registracije posodobite aplikacijo</string>
+    <string name="atomic_registration_closed">ustvarjanje novih računov je trenutno ustavljeno. v obstoječi račun se še vedno lahko prijavite</string>
+    <string name="atomic_registration_restart">začni znova</string>
+    <string name="atomic_registration_check">preveri</string>
+    <string name="atomic_registration_retry">ponovi</string>
+    <string name="atomic_registration_leave">zapusti registracijo</string>
+</resources>

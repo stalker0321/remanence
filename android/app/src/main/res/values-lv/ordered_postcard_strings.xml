@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">pastmarkas: %1$d, atvērt pastmarku grāmatiņu</string>
+    <string name="ordered_counter_title">pastmarkas drukātām pastkartēm</string>
+    <string name="ordered_counter_explain">izdrukāsim jūsu noformējumu un nosūtīsim pa pastu</string>
+    <string name="ordered_counter_separate">savai papīra pastkartei pastmarka nav vajadzīga</string>
+    <string name="ordered_pack_each_3">apmēram $4.30 par pastmarku</string>
+    <string name="ordered_pack_each_5">apmēram $4 par pastmarku</string>
+    <string name="ordered_pack_add_cd">pievienot: %1$s</string>
+    <string name="ordered_counter_added">pievienots grāmatiņai: +%1$d</string>
+    <string name="ordered_counter_lab_note">testa režīms: pastmarkas tiek pievienotas bez samaksas</string>
+    <string name="ordered_promo_label">promokods</string>
+    <string name="ordered_promo_hint">promokods vai drauga kods</string>
+    <string name="ordered_promo_apply">piemērot</string>
+    <string name="ordered_promo_ok">kods pieņemts: +1 pastmarka</string>
+    <string name="ordered_promo_used">šo kodu jau izmantojāt</string>
+    <string name="ordered_promo_unknown">tāda koda nav. pārbaudiet burtus</string>
+    <string name="ordered_promo_empty">ievadiet kodu</string>
+    <string name="ordered_promo_lab_hint">testa režīmā darbojas kodi remanence un beta</string>
+    <string name="ordered_sheet_close">aizvērt</string>
+    <string name="ordered_mode_switch_cd">kā nosūtīt</string>
+    <string name="ordered_mode_own">sava pastkarte</string>
+    <string name="ordered_mode_order">pasūtīt piegādi</string>
+    <string name="ordered_mode_balance">pastmarkas: %1$d</string>
+    <string name="ordered_trial_left">bezmaksas sūtījumi: atlicis %1$d no %2$d</string>
+    <string name="ordered_trial_last">šis ir jūsu pēdējais bezmaksas sūtījums</string>
+    <string name="ordered_exhausted_title">visi bezmaksas sūtījumi ir izmantoti</string>
+    <string name="ordered_exhausted_body">ar pilno versiju remanence var pievienot jebkurai papīra pastkartei, cik bieži vien vēlaties. viss, ko salikāt, paliks šeit</string>
+    <string name="ordered_unlock">atvērt pilno versiju</string>
+    <string name="ordered_unlock_lab">testa režīms: atveras uzreiz, bez samaksas</string>
+    <string name="ordered_exhausted_to_order">vai pasūtiet drukātu pastkarti, pilnā versija tai nav vajadzīga</string>
+    <string name="ordered_sent_trial_none">tas bija jūsu pēdējais bezmaksas sūtījums</string>
+    <string name="ordered_order_explain">nav pa rokai savas pastkartes? aprakstiet attēlu vai izvēlieties gatavu vāku, un mēs to izdrukāsim un nosūtīsim pa pastu</string>
+    <string name="ordered_order_status_none">druka un piegāde pa pastu · ~$5</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">ceļā 5–9 dienas</string>
+    <string name="ordered_fact_address">adresi redz tikai tipogrāfija</string>
+    <string name="ordered_pick_cover">izvēlēties vāku</string>
+    <string name="ordered_cover_placeholder">šeit būs jūsu vāks</string>
+    <string name="ordered_sheet_title">vāks</string>
+    <string name="ordered_tab_prompt">aprakstīt</string>
+    <string name="ordered_tab_ready">gatavie</string>
+    <string name="ordered_prompt_label">kam jābūt attēlā?</string>
+    <string name="ordered_style_watercolor">akvarelis</string>
+    <string name="ordered_style_risograph">rizogrāfija</string>
+    <string name="ordered_style_film">filmas kadrs</string>
+    <string name="ordered_style_linocut">linogriezums</string>
+    <string name="ordered_style_pastel">eļļas pastelis</string>
+    <string name="ordered_style_label">kādā tehnikā?</string>
+    <string name="ordered_styles_title">tehnika</string>
+    <string name="ordered_styles_back">atpakaļ</string>
+    <string name="ordered_mood_watercolor">caurspīdīgas krāsas, maigi un mierīgi</string>
+    <string name="ordered_mood_risograph">divas krāsas un graudainība, kā plakātā</string>
+    <string name="ordered_mood_film">silts kadrs, kas šķiet kā atmiņa</string>
+    <string name="ordered_mood_linocut">grieztas līnijas, skarbi un izteiksmīgi</string>
+    <string name="ordered_mood_pastel">biezi triepieni, koši un mājīgi</string>
+    <string name="ordered_generate">izveidot 4 variantus</string>
+    <string name="ordered_regenerate">izveidot vēl 4</string>
+    <string name="ordered_choose">izvēlēties šo vāku</string>
+    <string name="ordered_pick_variant">izvēlieties variantu</string>
+    <string name="ordered_ready_hint">izvēlieties gatavu vāku</string>
+    <string name="ordered_own_collage">jūsu remanence</string>
+    <string name="ordered_preview_kicker">drukāta pastkarte saņēmējam %1$s</string>
+    <string name="ordered_preview_kicker_plain">drukāta pastkarte</string>
+    <string name="ordered_preview_title">tāda tā pienāks</string>
+    <string name="ordered_preview_front">vāks</string>
+    <string name="ordered_preview_back">otra puse</string>
+    <string name="ordered_flip_hint">pieskarieties pastkartei, lai apgrieztu</string>
+    <string name="ordered_preview_inside">foto, vēstule un dziesma netiek drukāti. tie atvērsies, kad pastkarti noskenēs</string>
+    <string name="ordered_back_message">noskenējiet šo pastkarti lietotnē remanence, lai atvērtu to, kas iekšpusē</string>
+    <string name="ordered_postmark_empty">vieta un datums nav norādīti</string>
+    <string name="ordered_next_address">tālāk · adrese</string>
+    <string name="ordered_other_cover">cits vāks</string>
+    <string name="ordered_address_title">uz kurieni sūtīt?</string>
+    <string name="ordered_address_lede">adresi redz tikai tipogrāfija, saņēmējam mēs to nerādām</string>
+    <string name="ordered_address_name">saņēmēja vārds</string>
+    <string name="ordered_address_street">iela, dzīvoklis</string>
+    <string name="ordered_address_city">pilsēta</string>
+    <string name="ordered_address_postal">pasta indekss</string>
+    <string name="ordered_address_country">valsts</string>
+    <string name="ordered_review_cta">pārbaudīt</string>
+    <string name="ordered_review_title">vai viss ir pareizi?</string>
+    <string name="ordered_review_cover">vāks</string>
+    <string name="ordered_review_address">adrese</string>
+    <string name="ordered_review_transit">ceļā</string>
+    <string name="ordered_review_transit_value">5–9 dienas</string>
+    <string name="ordered_review_card">pastkarte</string>
+    <string name="ordered_review_from_balance">1 pastmarka</string>
+    <string name="ordered_review_spend">no jūsu grāmatiņas</string>
+    <string name="ordered_review_spend_value">1 · paliks %1$d</string>
+    <string name="ordered_review_pay">jāmaksā</string>
+    <string name="ordered_review_pay_none">nekas</string>
+    <string name="ordered_review_pay_lab">testa režīms, nekas nav jāmaksā</string>
+    <string name="ordered_review_topup">iegūt pastmarkas</string>
+    <string name="ordered_submit">nosūtīt drukai</string>
+    <string name="ordered_rendering_title">gatavojam pastkarti</string>
+    <string name="ordered_rendering_lede">dažas sekundes</string>
+    <string name="ordered_rendering_step_redraw">pārzīmējam vāku drukai</string>
+    <string name="ordered_rendering_step_check">pārbaudām, vai tālrunis atpazīs vāku</string>
+    <string name="ordered_rendering_step_print">nododam drukai</string>
+    <string name="ordered_texture_failed">šis attēls ir pārāk vienkāršs, lai tālrunis to atpazītu. izvēlieties citu</string>
+    <string name="ordered_done_kicker">gatavs</string>
+    <string name="ordered_done_title">jūsu pastkarte dosies pa pastu</string>
+    <string name="ordered_done_body">jūsu remanence paliks aizvērts, līdz pastkarte pienāks. tiklīdz to noskenēs, viss atvērsies</string>
+    <string name="ordered_done_spent">izmantota 1 pastmarka · atlicis %1$d</string>
+    <string name="ordered_done_trial_untouched">bezmaksas sūtījumi ir saglabāti: atlicis %1$d no %2$d</string>
+    <string name="ordered_done_trial_separate">drukātas pastkartes neizmanto bezmaksas sūtījumus</string>
+    <string name="ordered_done_lab">testa režīms: nekas netika apmaksāts un nosūtīts</string>
+    <string name="ordered_home">uz sākumu</string>
+    <string name="ordered_lab_title">pastkaršu apmaksas laboratorija (beta)</string>
+    <string name="ordered_lab_status">savu pastkaršu izmēģinājums: %1$d no %2$d · pastmarkas: %3$d</string>
+    <string name="ordered_lab_status_full">pilnā versija: atvērta · pastmarkas: %1$d</string>
+    <string name="ordered_lab_trial_reset">atiestatīt bezmaksas sūtījumus uz 3</string>
+    <string name="ordered_lab_trial_zero">iestatīt bezmaksas sūtījumus uz 0</string>
+    <string name="ordered_lab_unlock">atvērt pilno versiju</string>
+    <string name="ordered_lab_lock">aizvērt pilno versiju</string>
+    <string name="ordered_lab_balance_zero">atiestatīt pastmarkas uz 0</string>
+    <string name="ordered_lab_promos_reset">aizmirst izmantotos promokodus</string>
+    <plurals name="ordered_postcards"><item quantity="zero">%1$d pastmarku</item><item quantity="one">%1$d pastmarka</item><item quantity="other">%1$d pastmarkas</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="zero">jums ir %1$d pastmarku</item><item quantity="one">jums ir %1$d pastmarka</item><item quantity="other">jums ir %1$d pastmarkas</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="zero">jums ir %1$d pastmarku, šī pastkarte izmantos vienu</item><item quantity="one">jums ir %1$d pastmarka, šī pastkarte izmantos vienu</item><item quantity="other">jums ir %1$d pastmarkas, šī pastkarte izmantos vienu</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="zero">atlicis %1$d bezmaksas sūtījumu</item><item quantity="one">atlicis %1$d bezmaksas sūtījums</item><item quantity="other">atlikuši %1$d bezmaksas sūtījumi</item></plurals>
+    <string name="ordered_trial_info_cd">kā darbojas bezmaksas sūtījumi</string>
+    <string name="ordered_trial_info_title">bezmaksas sūtījumi</string>
+    <string name="ordered_trial_info_free">pirmie trīs sūtījumi ar savām pastkartēm ir bez maksas. katra pastkarte izmanto vienu</string>
+    <string name="ordered_trial_info_full">ar pilno versiju varat sūtīt savas pastkartes bez ierobežojumiem. cenu paziņosim vēlāk</string>
+    <string name="ordered_trial_info_beta">beta versijas laikā pilnā versija atveras bez samaksas</string>
+    <string name="ordered_trial_info_ordered">drukātām pastkartēm izmanto pastmarkas: 1 pastmarka ir 1 pastkarte ar druku un piegādi pa pastu. bezmaksas sūtījumi paliek neskarti</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>klusa osta saullēktā, mazas baltas laivas</item>
+        <item>mūsu virtuves logs, tēja un pirmais sniegs</item>
+        <item>kalni rīta miglā un sarkana telts</item>
+        <item>citronkoks pie vecām zilām durvīm</item>
+        <item>divi velosipēdi pie jūras krēslā</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 pastmarka = 1 drukāta pastkarte ar piegādi pa pastu</string>
+    <string name="ordered_booklet_title">pastmarku grāmatiņa</string>
+    <string name="ordered_booklet_empty">pagaidām tukša</string>
+    <string name="ordered_booklet_more">un vēl %1$d</string>
+    <string name="ordered_stamp_word">pastkarte</string>
+    <string name="ordered_reply_title">pievienot atbildes pastmarku</string>
+    <string name="ordered_reply_hint">lai %1$s varētu jums atbildēt ar pastkarti</string>
+    <string name="ordered_reply_hint_plain">tā parādīsies, kad pastkarti atvērs</string>
+    <string name="ordered_reply_empty">grāmatiņa ir tukša, vispirms iegūstiet pastmarku</string>
+    <string name="ordered_reply_attached">pastmarka ir aiz pastkartes</string>
+    <string name="ordered_reply_left">atlikušās pastmarkas: %1$d</string>
+    <string name="ordered_reply_undo">izņemt</string>
+    <string name="ordered_reply_lab">testa režīms: pastmarka parādīsies, ja pastkarti atvērs šajā ierīcē</string>
+    <string name="ordered_reply_from">no %1$s</string>
+    <string name="ordered_reply_take">atbildes pastmarka, paņemt</string>
+    <string name="ordered_reply_face">atbildei</string>
+    <string name="ordered_reply_received">atbildes pastmarka</string>
+    <plurals name="ordered_printed_cards"><item quantity="zero">%1$d drukātu pastkaršu</item><item quantity="one">%1$d drukāta pastkarte</item><item quantity="other">%1$d drukātas pastkartes</item></plurals>
+</resources>

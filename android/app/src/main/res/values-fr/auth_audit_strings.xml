@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3 à 30 caractères : a–z, 0–9, _ ou .</string>
+    <string name="auth_network">vérifiez votre connexion et réessayez</string>
+    <string name="auth_passkey_cancelled">l’étape avec la clé d’accès ne s’est pas terminée. si vous n’avez pas fermé la fenêtre vous-même, vérifiez les paramètres de votre gestionnaire de mots de passe</string>
+    <string name="auth_credential_missing">aucune clé d’accès correspondante trouvée. vérifiez le gestionnaire de mots de passe et le compte choisis</string>
+    <string name="auth_credential_not_configured">les clés d’accès ne sont pas configurées sur ce téléphone. vérifiez les paramètres de votre gestionnaire de mots de passe</string>
+    <string name="auth_credential_unavailable">les clés d’accès ne sont pas disponibles ici. vérifiez les mises à jour système et les paramètres de votre gestionnaire de mots de passe</string>
+    <string name="auth_credential_failed">le gestionnaire de mots de passe n’a pas pu terminer cette étape. réessayez plus tard</string>
+    <string name="auth_passkey_setup_failed">impossible de configurer la clé d’accès, rien n’a changé. vérifiez votre connexion et réessayez</string>
+</resources>

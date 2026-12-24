@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">seame kaamera valmis…</string>
+    <string name="capsule_audit_unsupported">see versioon ei oska seda postkaarti veel näidata</string>
+    <string name="capsule_audit_unsupported_detail">uuendage rakendust remanence ja avage postkaart uuesti. selle sisu ei muutu</string>
+</resources>

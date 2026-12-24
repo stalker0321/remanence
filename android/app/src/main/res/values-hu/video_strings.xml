@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">videó megtekintése hanggal</string>
+    <string name="capsule_video_pause">videó szüneteltetése</string>
+    <string name="capsule_video_resume">videó folytatása</string>
+    <string name="video_start">indítás</string>
+    <string name="video_stop">leállítás</string>
+    <string name="video_flip_to_back">váltás a hátlapi kamerára</string>
+    <string name="video_flip_to_front">váltás az előlapi kamerára</string>
+    <string name="video_cancel">mégse</string>
+    <string name="video_close">bezárás</string>
+    <string name="video_rerecord">újrafelvétel</string>
+    <string name="video_delete">törlés</string>
+    <string name="video_photos_full">a videó egy fotó helyét foglalja el. távolítson el egy fotót a felvételhez</string>
+    <string name="video_denied">nincs hozzáférés a kamerához. engedélyezze a beállításokban, és próbálja újra</string>
+    <string name="video_failed">a videó nem lett rögzítve. próbálja újra</string>
+    <string name="video_too_large">a videó túl nagy lett. vegyen fel rövidebbet</string>
+    <string name="video_too_short">a videó túl rövid. vegyen fel legalább egy másodpercet</string>
+</resources>

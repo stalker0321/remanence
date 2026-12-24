@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">timbres : %1$d, ouvrir le carnet de timbres</string>
+    <string name="ordered_counter_title">timbres pour cartes postales imprimées</string>
+    <string name="ordered_counter_explain">nous imprimons votre création et l’envoyons par la poste</string>
+    <string name="ordered_counter_separate">votre propre carte en papier n’a pas besoin de timbre</string>
+    <string name="ordered_pack_each_3">environ 4,30 $ par timbre</string>
+    <string name="ordered_pack_each_5">environ 4 $ par timbre</string>
+    <string name="ordered_pack_add_cd">ajouter %1$s</string>
+    <string name="ordered_counter_added">ajouté à votre carnet : +%1$d</string>
+    <string name="ordered_counter_lab_note">mode test : les timbres sont ajoutés sans paiement</string>
+    <string name="ordered_promo_label">code promo</string>
+    <string name="ordered_promo_hint">code promo ou code d’un ami</string>
+    <string name="ordered_promo_apply">appliquer</string>
+    <string name="ordered_promo_ok">code accepté : +1 timbre</string>
+    <string name="ordered_promo_used">vous avez déjà utilisé ce code</string>
+    <string name="ordered_promo_unknown">ce code n’existe pas. vérifiez les lettres</string>
+    <string name="ordered_promo_empty">saisissez un code</string>
+    <string name="ordered_promo_lab_hint">en mode test, les codes remanence et beta fonctionnent</string>
+    <string name="ordered_sheet_close">fermer</string>
+    <string name="ordered_mode_switch_cd">comment envoyer</string>
+    <string name="ordered_mode_own">votre propre carte</string>
+    <string name="ordered_mode_order">commander l’envoi</string>
+    <string name="ordered_mode_balance">timbres : %1$d</string>
+    <string name="ordered_trial_left">envois gratuits : encore %1$d sur %2$d</string>
+    <string name="ordered_trial_last">c’est votre dernier envoi gratuit</string>
+    <string name="ordered_exhausted_title">vous avez utilisé tous vos envois gratuits</string>
+    <string name="ordered_exhausted_body">avec la version complète, vous pouvez lier un remanence à n’importe quelle carte en papier, autant de fois que vous voulez. tout ce que vous avez préparé reste ici</string>
+    <string name="ordered_unlock">ouvrir la version complète</string>
+    <string name="ordered_unlock_lab">mode test : s’ouvre tout de suite, sans paiement</string>
+    <string name="ordered_exhausted_to_order">ou commandez une carte postale imprimée, la version complète n’est pas nécessaire</string>
+    <string name="ordered_sent_trial_none">c’était votre dernier envoi gratuit</string>
+    <string name="ordered_order_explain">pas de carte postale sous la main ? décrivez une image ou choisissez une couverture prête, nous l’imprimons et l’envoyons par la poste</string>
+    <string name="ordered_order_status_none">impression et envoi postal · ~5 $</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">5 à 9 jours en route</string>
+    <string name="ordered_fact_address">seul l’imprimeur voit l’adresse</string>
+    <string name="ordered_pick_cover">choisir une couverture</string>
+    <string name="ordered_cover_placeholder">votre couverture apparaîtra ici</string>
+    <string name="ordered_sheet_title">couverture</string>
+    <string name="ordered_tab_prompt">décrire</string>
+    <string name="ordered_tab_ready">prêtes</string>
+    <string name="ordered_prompt_label">que doit montrer l’image ?</string>
+    <string name="ordered_style_watercolor">aquarelle</string>
+    <string name="ordered_style_risograph">risographie</string>
+    <string name="ordered_style_film">image argentique</string>
+    <string name="ordered_style_linocut">linogravure</string>
+    <string name="ordered_style_pastel">pastel à l’huile</string>
+    <string name="ordered_style_label">dans quelle technique ?</string>
+    <string name="ordered_styles_title">technique</string>
+    <string name="ordered_styles_back">retour</string>
+    <string name="ordered_mood_watercolor">lavis transparents, doux et calmes</string>
+    <string name="ordered_mood_risograph">deux encres et du grain, comme une affiche</string>
+    <string name="ordered_mood_film">un cadre chaleureux, comme un souvenir</string>
+    <string name="ordered_mood_linocut">traits gravés, francs et expressifs</string>
+    <string name="ordered_mood_pastel">touches épaisses, vives et chaleureuses</string>
+    <string name="ordered_generate">créer 4 propositions</string>
+    <string name="ordered_regenerate">en créer 4 autres</string>
+    <string name="ordered_choose">utiliser cette couverture</string>
+    <string name="ordered_pick_variant">choisir une proposition</string>
+    <string name="ordered_ready_hint">choisissez une couverture prête</string>
+    <string name="ordered_own_collage">votre remanence</string>
+    <string name="ordered_preview_kicker">carte postale imprimée pour %1$s</string>
+    <string name="ordered_preview_kicker_plain">carte postale imprimée</string>
+    <string name="ordered_preview_title">voici comment elle arrive</string>
+    <string name="ordered_preview_front">couverture</string>
+    <string name="ordered_preview_back">dos</string>
+    <string name="ordered_flip_hint">touchez la carte pour la retourner</string>
+    <string name="ordered_preview_inside">les photos, la lettre et la chanson ne sont pas imprimées. elles s’ouvrent quand on scanne la carte postale</string>
+    <string name="ordered_back_message">scannez cette carte postale dans remanence pour ouvrir ce qu’il y a dedans</string>
+    <string name="ordered_postmark_empty">lieu et date non définis</string>
+    <string name="ordered_next_address">suivant · adresse</string>
+    <string name="ordered_other_cover">autre couverture</string>
+    <string name="ordered_address_title">où l’envoyer ?</string>
+    <string name="ordered_address_lede">seul le service d’impression voit l’adresse, nous ne la montrons pas au destinataire</string>
+    <string name="ordered_address_name">nom du destinataire</string>
+    <string name="ordered_address_street">rue, appartement</string>
+    <string name="ordered_address_city">ville</string>
+    <string name="ordered_address_postal">code postal</string>
+    <string name="ordered_address_country">pays</string>
+    <string name="ordered_review_cta">vérifier</string>
+    <string name="ordered_review_title">tout est bon ?</string>
+    <string name="ordered_review_cover">couverture</string>
+    <string name="ordered_review_address">adresse</string>
+    <string name="ordered_review_transit">en route</string>
+    <string name="ordered_review_transit_value">5 à 9 jours</string>
+    <string name="ordered_review_card">la carte postale</string>
+    <string name="ordered_review_from_balance">1 timbre</string>
+    <string name="ordered_review_spend">depuis votre carnet</string>
+    <string name="ordered_review_spend_value">1 · encore %1$d</string>
+    <string name="ordered_review_pay">à payer</string>
+    <string name="ordered_review_pay_none">rien</string>
+    <string name="ordered_review_pay_lab">mode test, rien à payer</string>
+    <string name="ordered_review_topup">prendre des timbres</string>
+    <string name="ordered_submit">envoyer à l’impression</string>
+    <string name="ordered_rendering_title">préparation de la carte postale</string>
+    <string name="ordered_rendering_lede">quelques secondes</string>
+    <string name="ordered_rendering_step_redraw">préparation de la couverture pour l’impression</string>
+    <string name="ordered_rendering_step_check">vérification que le téléphone reconnaîtra la couverture</string>
+    <string name="ordered_rendering_step_print">envoi à l’impression</string>
+    <string name="ordered_texture_failed">cette image est trop simple pour être reconnue par un téléphone. choisissez-en une autre</string>
+    <string name="ordered_done_kicker">terminé</string>
+    <string name="ordered_done_title">votre carte postale part par la poste</string>
+    <string name="ordered_done_body">votre remanence reste fermé jusqu’à l’arrivée de la carte postale. dès qu’on la scanne, tout s’ouvre</string>
+    <string name="ordered_done_spent">1 timbre utilisé · encore %1$d</string>
+    <string name="ordered_done_trial_untouched">vos envois gratuits sont toujours là : encore %1$d sur %2$d</string>
+    <string name="ordered_done_trial_separate">les cartes postales imprimées n’utilisent pas vos envois gratuits</string>
+    <string name="ordered_done_lab">mode test : rien n’a été payé ni envoyé par la poste</string>
+    <string name="ordered_home">accueil</string>
+    <string name="ordered_lab_title">labo de facturation (bêta)</string>
+    <string name="ordered_lab_status">essai cartes perso : %1$d sur %2$d · timbres : %3$d</string>
+    <string name="ordered_lab_status_full">version complète : ouverte · timbres : %1$d</string>
+    <string name="ordered_lab_trial_reset">remettre l’essai à 3</string>
+    <string name="ordered_lab_trial_zero">mettre l’essai à 0</string>
+    <string name="ordered_lab_unlock">ouvrir la version complète</string>
+    <string name="ordered_lab_lock">fermer la version complète</string>
+    <string name="ordered_lab_balance_zero">remettre les timbres à 0</string>
+    <string name="ordered_lab_promos_reset">oublier les codes promo utilisés</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d timbre</item><item quantity="many">%1$d timbres</item><item quantity="other">%1$d timbres</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">vous avez %1$d timbre</item><item quantity="many">vous avez %1$d timbres</item><item quantity="other">vous avez %1$d timbres</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">vous avez %1$d timbre, cette carte postale l’utilisera</item><item quantity="many">vous avez %1$d timbres, cette carte postale en utilisera un</item><item quantity="other">vous avez %1$d timbres, cette carte postale en utilisera un</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d envoi gratuit restant</item><item quantity="many">%1$d envois gratuits restants</item><item quantity="other">%1$d envois gratuits restants</item></plurals>
+    <string name="ordered_trial_info_cd">comment fonctionnent les envois gratuits</string>
+    <string name="ordered_trial_info_title">envois gratuits</string>
+    <string name="ordered_trial_info_free">vos trois premiers envois avec vos propres cartes postales sont gratuits. chaque carte postale en utilise un</string>
+    <string name="ordered_trial_info_full">avec la version complète, vous pouvez envoyer vos propres cartes postales sans limite. nous annoncerons le prix plus tard</string>
+    <string name="ordered_trial_info_beta">pendant la bêta, la version complète s’ouvre sans paiement</string>
+    <string name="ordered_trial_info_ordered">les cartes postales imprimées utilisent des timbres : 1 timbre = 1 carte postale imprimée et envoyée par la poste. vos envois gratuits restent intacts</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>un petit port calme au lever du soleil, des barques blanches</item>
+        <item>la fenêtre de notre cuisine, du thé et la première neige</item>
+        <item>des montagnes dans la brume du matin et une tente rouge</item>
+        <item>un citronnier près d’une vieille porte bleue</item>
+        <item>deux vélos au bord de la mer au crépuscule</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 timbre = 1 carte postale imprimée envoyée par la poste</string>
+    <string name="ordered_booklet_title">carnet de timbres</string>
+    <string name="ordered_booklet_empty">vide pour l’instant</string>
+    <string name="ordered_booklet_more">et %1$d de plus</string>
+    <string name="ordered_stamp_word">carte</string>
+    <string name="ordered_reply_title">glisser un timbre pour la réponse</string>
+    <string name="ordered_reply_hint">pour que %1$s puisse vous répondre avec une carte postale</string>
+    <string name="ordered_reply_hint_plain">il apparaît quand la carte postale est ouverte</string>
+    <string name="ordered_reply_empty">votre carnet est vide, prenez d’abord un timbre</string>
+    <string name="ordered_reply_attached">le timbre est derrière la carte postale</string>
+    <string name="ordered_reply_left">timbres restants : %1$d</string>
+    <string name="ordered_reply_undo">le retirer</string>
+    <string name="ordered_reply_lab">mode test : le timbre apparaît si la carte postale est ouverte sur cet appareil</string>
+    <string name="ordered_reply_from">de %1$s</string>
+    <string name="ordered_reply_take">timbre pour la réponse, le prendre</string>
+    <string name="ordered_reply_face">pour répondre</string>
+    <string name="ordered_reply_received">timbre pour la réponse</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d carte postale imprimée</item><item quantity="many">%1$d cartes postales imprimées</item><item quantity="other">%1$d cartes postales imprimées</item></plurals>
+</resources>

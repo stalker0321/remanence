@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">partea din spate a cărții poștale</string>
+    <string name="postcard_back_from">de la</string>
+    <string name="postcard_back_stamp">timbrul orașului „%1$s”, %2$d din %3$d</string>
+    <string name="postcard_back_stamp_change">timbrul orașului „%1$s”, %2$d din %3$d. atingeți pentru a schimba</string>
+    <string name="postcard_back_postmark">schimbați locul și data</string>
+    <string name="postcard_flip">întoarceți</string>
+    <string name="postcard_flip_continued">verso</string>
+    <string name="postcard_flip_to_front">întoarceți pe față</string>
+    <string name="postcard_place_date">loc și dată</string>
+    <string name="place_date_title">loc și dată</string>
+    <string name="place_date_place">oraș sau propriul loc</string>
+    <string name="place_date_place_hint">de exemplu, Roma</string>
+    <string name="place_date_own_place">„%1$s” va apărea pe ștampila poștei ca locul ales</string>
+    <string name="place_date_date">dată</string>
+    <string name="place_date_today">azi</string>
+    <string name="place_date_pick">alegeți o dată</string>
+    <string name="place_date_reset">resetați</string>
+    <string name="place_date_done">gata</string>
+    <string name="place_date_cancel">anulați</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">a preparar a câmara…</string>
+    <string name="capsule_audit_unsupported">esta versão ainda não consegue mostrar este postal</string>
+    <string name="capsule_audit_unsupported_detail">atualize remanence e abra o postal novamente. o que está lá dentro não muda</string>
+</resources>

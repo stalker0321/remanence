@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_service_title">posłuchaj w</string>
+    <string name="track_no_handler">na tym telefonie nie ma aplikacji do otwierania linków muzycznych</string>
+    <string name="track_open_action">posłuchaj %1$s — %2$s</string>
+</resources>

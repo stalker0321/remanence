@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">ruošiama kamera…</string>
+    <string name="capsule_audit_unsupported">ši versija dar negali parodyti šio atviruko</string>
+    <string name="capsule_audit_unsupported_detail">atnaujinkite remanence ir atidarykite atviruką dar kartą. tai, kas viduje, nepasikeis</string>
+</resources>

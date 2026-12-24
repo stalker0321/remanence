@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">obuhvatite cijelu razglednicu</string>
+    <string name="scan_live_hint_closer">malo bliže</string>
+    <string name="scan_live_hint_farther">malo dalje</string>
+    <string name="scan_live_hint_steady">držite mirno sekundu</string>
+    <string name="scan_live_hint_glare">ima odsjaja, lagano nagnite</string>
+    <string name="scan_live_hint_ready">spremno za skeniranje</string>
+    <string name="scan_camera_allow_manual">dopusti kameru</string>
+    <string name="scan_not_found_title">razglednica nije pronađena</string>
+    <string name="scan_open_unconfirmed">nije bilo moguće potvrditi otvaranje. provjerite vezu i pokušajte ponovno</string>
+</resources>

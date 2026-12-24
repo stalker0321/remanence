@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">otwórz swoje pocztówki</string>
+    <string name="access_open_detail">zaloguj się, żeby otworzyć przysłaną ci pocztówkę</string>
+    <string name="access_make_detail">zaloguj się, żeby zrobić pocztówkę dla kogoś</string>
+    <string name="access_default_detail">miejsce na to, czym się dzielisz</string>
+    <string name="access_connection_detail">połącz się z internetem, żeby sprawdzić logowanie</string>
+    <string name="access_handle_detail">po tej nazwie inni cię znajdą i będą mogli wysłać ci pocztówkę</string>
+    <string name="access_google_again">wybierz inne konto Google</string>
+    <string name="access_keys_detail">zalogowano. potwierdź kluczem dostępu, żeby otwierać pocztówki na tym telefonie</string>
+    <string name="access_setup_detail">zapisz klucz dostępu, żeby pocztówki zostały z tobą także na nowym telefonie</string>
+    <string name="access_manager_detail">wybierz dowolny menedżer haseł. nie musi to być ten, przez który się logujesz</string>
+    <string name="access_code_option">użyj zamiast tego kodu odzyskiwania</string>
+    <string name="access_verified_detail">klucz dostępu sprawdzony. możesz kontynuować</string>
+</resources>

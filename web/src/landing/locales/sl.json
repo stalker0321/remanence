@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Prave razglednice, ki oživijo",
+  "description": "Usmerite kamero v razglednico: v njej se nekaj skriva",
+  "languageGroup": "Jezik",
+  "signIn": "Prijava",
+  "home": "Remanence, na vrh",
+  "headlineA": "Prave razglednice,",
+  "headlineB": "ki oživijo",
+  "from": "Od",
+  "rome": "Rim",
+  "readLetter": "Preberi pismo",
+  "bringToLife": "Oživi razglednico",
+  "watchWithSound": "Glej z zvokom",
+  "mute": "Utišaj",
+  "playVoice": "Predvajaj glasovno sporočilo",
+  "pause": "Premor",
+  "oneMoreBridge": "Še en most.",
+  "letter": [
+    "Še en most.",
+    "Se spomniš, kako sva se do hotela vedno vračala po daljši poti?",
+    "Samo še malo dlje sem hotel hoditi s teboj."
+  ],
+  "flip": "Obrni",
+  "paper": "Papir",
+  "alive": "Oživi",
+  "getOnPlay": "Prenesi v Google Play",
+  "gotPostcard": "Imam razglednico",
+  "makePostcard": "Ustvari razglednico",
+  "openWebApp": "Odpri v brskalniku",
+  "haveCode": "Imam kodo",
+  "howA": "Kako to",
+  "howB": "deluje",
+  "steps": [
+    {
+      "title": "Izberite razglednico",
+      "text": "Primerna je vsaka papirnata"
+    },
+    {
+      "title": "Dodajte fotografije, glasovno sporočilo ali pismo",
+      "text": "Vse to se skrije za sliko"
+    },
+    {
+      "title": "Pošljite jo",
+      "text": "Ko prispe, prejemnik usmeri kamero v stran s sliko in razglednica oživi"
+    }
+  ],
+  "stylesA": "Lasten slog",
+  "stylesB": "in znamka mesta",
+  "collection": "Zbirka razglednic",
+  "styleNames": [
+    "Rdeči lak",
+    "Sončni travertin",
+    "Somračna orhideja",
+    "Filmski trak"
+  ],
+  "firstMorning": "Najino prvo jutro.",
+  "littleSun": "Malo sonca zate.",
+  "romeToSea": "Iz Rima do morja.",
+  "changeStamp": "Zamenjaj znamko",
+  "cities": [
+    "Rim",
+    "Pariz",
+    "Kjoto",
+    "Benetke"
+  ],
+  "position": "Položaj {index} od {total}",
+  "closing": "Darilo, ki ga je vredno pustiti na mizi",
+  "privacy": "Zasebnost",
+  "contact": "Stik",
+  "inBrowser": "Deluje kar v brskalniku, ničesar ni treba namestiti."
+}

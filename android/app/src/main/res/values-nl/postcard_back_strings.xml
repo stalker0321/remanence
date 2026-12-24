@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">de achterkant van de ansichtkaart</string>
+    <string name="postcard_back_from">van</string>
+    <string name="postcard_back_stamp">stadspostzegel “%1$s”, %2$d van %3$d</string>
+    <string name="postcard_back_stamp_change">stadspostzegel “%1$s”, %2$d van %3$d. tik om te wisselen</string>
+    <string name="postcard_back_postmark">plaats en datum aanpassen</string>
+    <string name="postcard_flip">omdraaien</string>
+    <string name="postcard_flip_continued">achterkant</string>
+    <string name="postcard_flip_to_front">terug naar de voorkant</string>
+    <string name="postcard_place_date">plaats &amp; datum</string>
+    <string name="place_date_title">plaats en datum</string>
+    <string name="place_date_place">stad of eigen plaats</string>
+    <string name="place_date_place_hint">bijvoorbeeld Rome</string>
+    <string name="place_date_own_place">“%1$s” komt als jouw eigen plaats op het poststempel</string>
+    <string name="place_date_date">datum</string>
+    <string name="place_date_today">vandaag</string>
+    <string name="place_date_pick">datum kiezen</string>
+    <string name="place_date_reset">wissen</string>
+    <string name="place_date_done">klaar</string>
+    <string name="place_date_cancel">annuleren</string>
+</resources>

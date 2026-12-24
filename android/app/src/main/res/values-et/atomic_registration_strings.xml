@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">pääsuvõti salvestati, kuid see ei saa teie postkaarte kaitsta. mõned paroolihaldurid, näiteks Bitwarden, seda veel ei toeta. kasutage hoopis Google Password Manageri</string>
+    <string name="atomic_registration_failed">seda sammu ei õnnestunud lõpetada. kontrollige internetiühendust ja proovige hiljem uuesti</string>
+    <string name="atomic_registration_unknown">teie konto võib juba salvestatud olla. kontrollige, korrake sama sammu või logige uuesti sisse</string>
+    <string name="atomic_registration_reauthenticate">jätkamiseks kinnitage oma Google’i konto uuesti</string>
+    <string name="atomic_registration_terminal">see registreerimine on lõppenud. võite alustada uut</string>
+    <string name="atomic_registration_handle_error">valige vaba kasutajanimi: 3–30 ladina tähte, numbrit, punkti või allkriipsu</string>
+    <string name="atomic_registration_upgrade">registreerimise lõpetamiseks uuendage rakendust</string>
+    <string name="atomic_registration_closed">uute kontode loomine on praegu peatatud. olemasolevasse kontosse saate endiselt sisse logida</string>
+    <string name="atomic_registration_restart">alusta uuesti</string>
+    <string name="atomic_registration_check">kontrolli</string>
+    <string name="atomic_registration_retry">proovi uuesti</string>
+    <string name="atomic_registration_leave">lahku registreerimisest</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">отворете картичките си</string>
+    <string name="access_open_detail">влезте, за да отворите картичката, която ви е изпратена</string>
+    <string name="access_make_detail">влезте, за да създадете картичка за някого</string>
+    <string name="access_default_detail">място за това, което споделяте</string>
+    <string name="access_connection_detail">свържете се с интернет, за да проверите входа си</string>
+    <string name="access_handle_detail">по него хората ще ви намират и ще ви изпращат картички</string>
+    <string name="access_google_again">изберете друг профил в Google</string>
+    <string name="access_keys_detail">влезли сте. потвърдете с ключа си за достъп, за да отваряте картичките си на този телефон</string>
+    <string name="access_setup_detail">запазете ключ за достъп, за да останат картичките ви с вас дори на нов телефон</string>
+    <string name="access_manager_detail">изберете който мениджър на пароли желаете. не е нужно да е този, с който влизате</string>
+    <string name="access_code_option">използвайте код за възстановяване</string>
+    <string name="access_verified_detail">ключът ви за достъп е проверен. можете да продължите</string>
+</resources>

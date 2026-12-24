@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">шифроваме на телефона ви…</string>
+    <string name="create_audit_guard">тази стъпка вече не е налична. върнете се и опитайте отново</string>
+    <string name="create_audit_publish_error">не успяхме да подготвим картичката. изборът ви е запазен, опитайте отново</string>
+    <string name="create_audit_upload_retry">изпращането трябва да се опита отново</string>
+    <string name="create_audit_upload_terminal">не успяхме да изпратим тази картичка</string>
+    <string name="create_audit_upload_pending">шифрована е и чака изпращане. ще завърши на заден план</string>
+    <string name="create_audit_retry">опитайте да изпратите отново</string>
+    <string name="create_audit_return_home">начало</string>
+    <string name="create_audit_revoke_inflight">отменяме…</string>
+    <string name="create_audit_revoke_success">отменено. ако получателят вече я е отворил, копието му остава при него</string>
+    <string name="create_audit_revoke_title">да отменим ли тази картичка?</string>
+    <string name="create_audit_revoke_body">това спира доставката, ако получателят още не я е получил. копие, което вече е отворил, остава при него</string>
+    <string name="create_audit_revoke_confirm">да, отменете</string>
+    <string name="create_audit_revoke_keep">оставете я</string>
+    <string name="create_audit_revoke_network">свържете се с интернет и опитайте отново</string>
+    <string name="create_audit_revoke_expired">вече е твърде късно да отмените тази</string>
+    <string name="create_audit_session_expired">влезте отново</string>
+    <string name="create_audit_revoke_failed">не успяхме да отменим. опитайте отново</string>
+    <string name="create_audit_lookup_missing">намерете и потвърдете получателя отново</string>
+    <string name="create_audit_lookup_back">назад към търсенето</string>
+    <string name="create_audit_lookup_network">проверете връзката си и опитайте отново</string>
+    <string name="create_audit_lookup_signin">влезте отново, за да намерите този човек</string>
+    <string name="create_audit_lookup_failed">не успяхме да намерим този човек в момента. опитайте отново</string>
+    <string name="create_audit_lookup_server">нещо се обърка. опитайте отново</string>
+    <string name="create_audit_recent_identity">не успяхме да потвърдим този човек. проверете потребителското име и потърсете отново</string>
+    <string name="create_audit_photos_count">изберете от 3 до 4 снимки, за да продължите</string>
+    <string name="create_audit_photos_unreadable">една снимка не можа да бъде прочетена. изберете я отново или изберете друга</string>
+    <string name="create_audit_photos_duplicate">изберете различни снимки</string>
+    <string name="create_audit_preview_unavailable">прегледът не е наличен. върнете се и опитайте отново</string>
+    <string name="create_audit_thumbnail_failed">няма преглед</string>
+    <string name="create_audit_capture_timeout">камерата се забави твърде много. направете снимката отново</string>
+    <string name="create_audit_crop_grid">мрежа за изрязване</string>
+    <string name="create_audit_handle_rule">3–30 символа: a–z, 0–9, _ или .</string>
+    <string name="create_discard_title">да изхвърлим ли тази картичка?</string>
+    <string name="create_discard_body">получателят, снимките и думите, които избрахте тук, ще бъдат загубени</string>
+    <string name="create_discard_confirm">изхвърлете</string>
+    <string name="create_discard_keep">продължете</string>
+</resources>

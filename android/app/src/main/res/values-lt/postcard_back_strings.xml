@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">kita atviruko pusė</string>
+    <string name="postcard_back_from">nuo</string>
+    <string name="postcard_back_stamp">miesto ženklas „%1$s“, %2$d iš %3$d</string>
+    <string name="postcard_back_stamp_change">miesto ženklas „%1$s“, %2$d iš %3$d. bakstelėkite, kad pakeistumėte</string>
+    <string name="postcard_back_postmark">keisti vietą ir datą</string>
+    <string name="postcard_flip">apversti</string>
+    <string name="postcard_flip_continued">kita pusė</string>
+    <string name="postcard_flip_to_front">apversti atgal</string>
+    <string name="postcard_place_date">vieta ir data</string>
+    <string name="place_date_title">vieta ir data</string>
+    <string name="place_date_place">miestas arba jūsų vieta</string>
+    <string name="place_date_place_hint">pavyzdžiui, Roma</string>
+    <string name="place_date_own_place">„%1$s“ atsiras pašto antspaude kaip jūsų vieta</string>
+    <string name="place_date_date">data</string>
+    <string name="place_date_today">šiandien</string>
+    <string name="place_date_pick">pasirinkti datą</string>
+    <string name="place_date_reset">išvalyti</string>
+    <string name="place_date_done">atlikta</string>
+    <string name="place_date_cancel">atšaukti</string>
+</resources>

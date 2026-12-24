@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">accesul trebuie configurat</string>
+    <string name="settings_privacy_detail">confidențialitate și datele contului</string>
+    <string name="settings_design_title">setări</string>
+    <string name="settings_design_account">cont</string>
+    <string name="settings_design_language">limbă</string>
+    <string name="settings_design_access">acces</string>
+    <string name="settings_design_privacy">confidențialitate</string>
+    <string name="settings_design_logout">deconectați-vă</string>
+</resources>

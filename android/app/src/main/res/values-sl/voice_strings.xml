@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">poslušaj glasovno sporočilo</string>
+    <string name="capsule_voice_pause">začasno ustavi glasovno sporočilo</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">glas</string>
+    <string name="voice_listen_own">poslušaj</string>
+    <string name="voice_pause_own">premor</string>
+    <string name="voice_rerecord">posnemi znova</string>
+    <string name="voice_delete">izbriši</string>
+    <string name="voice_hint">do ene minute. predvaja se iz traku na razglednici</string>
+    <string name="voice_replaces_song">razglednica ima lahko en zvok: glasovno sporočilo zamenja pesem</string>
+    <string name="voice_denied">ni dostopa do mikrofona. dovolite ga v nastavitvah in poskusite znova</string>
+    <string name="voice_failed">snemanje ni uspelo. poskusite znova</string>
+    <string name="voice_too_large">posnetek je prevelik. poskusite s krajšim</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

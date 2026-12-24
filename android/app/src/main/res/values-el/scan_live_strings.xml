@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">βάλτε όλη την καρτ ποστάλ στο κάδρο</string>
+    <string name="scan_live_hint_closer">λίγο πιο κοντά</string>
+    <string name="scan_live_hint_farther">λίγο πιο μακριά</string>
+    <string name="scan_live_hint_steady">κρατήστε σταθερά για ένα δευτερόλεπτο</string>
+    <string name="scan_live_hint_glare">υπάρχει αντανάκλαση, γείρετέ την ελαφρώς</string>
+    <string name="scan_live_hint_ready">έτοιμο για σάρωση</string>
+    <string name="scan_camera_allow_manual">άδεια κάμερας</string>
+    <string name="scan_not_found_title">η καρτ ποστάλ δεν βρέθηκε</string>
+    <string name="scan_open_unconfirmed">δεν ήταν δυνατή η επιβεβαίωση του ανοίγματος. ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά</string>
+</resources>

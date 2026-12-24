@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">help remanence te verbeteren</string>
+    <string name="telemetry_optional">optioneel. je kunt beide altijd aan- of uitzetten in instellingen</string>
+    <string name="telemetry_design">delen welke ansichtkaartindelingen ik bekijk en kies</string>
+    <string name="telemetry_crops">delen hoe ik foto’s bijsnijd, met een globale analyse van de afbeelding</string>
+    <string name="telemetry_disclosure">er worden geen foto’s, teksten of accountgegevens verstuurd. uitsnederapporten bevatten een kleine focuskaart en globale gezichtskaders. je kunt beide altijd uitzetten, maar al verstuurde rapporten kunnen niet worden teruggenomen. net als bij elke app is de verbinding zelf zichtbaar voor het netwerk</string>
+    <string name="telemetry_save_failed">kon deze keuze niet opslaan, dus delen staat voorlopig uit. controleer deze instellingen nadat je de app opnieuw hebt opgestart</string>
+</resources>

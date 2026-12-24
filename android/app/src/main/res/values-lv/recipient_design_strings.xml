@@ -1,0 +1,7 @@
+<resources>
+    <string name="capsule_view_original">skatīt visu foto</string>
+    <string name="recipient_design_or">vai</string>
+    <string name="create_photo_selection_label">%1$d. foto no %2$d</string>
+    <string name="recipient_design_self_action">nosūtīt uz savu kontu</string>
+    <string name="recipient_design_self_unavailable">šeit neizdevās izmantot jūsu kontu. atrodiet saņēmēju vēlreiz</string>
+</resources>

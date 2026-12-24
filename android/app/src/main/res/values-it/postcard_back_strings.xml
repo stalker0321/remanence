@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">il retro della cartolina</string>
+    <string name="postcard_back_from">da</string>
+    <string name="postcard_back_stamp">francobollo della città «%1$s», %2$d di %3$d</string>
+    <string name="postcard_back_stamp_change">francobollo della città «%1$s», %2$d di %3$d. tocca per cambiare</string>
+    <string name="postcard_back_postmark">cambia luogo e data</string>
+    <string name="postcard_flip">gira</string>
+    <string name="postcard_flip_continued">il retro</string>
+    <string name="postcard_flip_to_front">gira davanti</string>
+    <string name="postcard_place_date">luogo e data</string>
+    <string name="place_date_title">luogo e data</string>
+    <string name="place_date_place">città o un tuo luogo</string>
+    <string name="place_date_place_hint">per esempio, Roma</string>
+    <string name="place_date_own_place">«%1$s» finirà sul timbro postale come luogo scelto da te</string>
+    <string name="place_date_date">data</string>
+    <string name="place_date_today">oggi</string>
+    <string name="place_date_pick">scegli una data</string>
+    <string name="place_date_reset">azzera</string>
+    <string name="place_date_done">fatto</string>
+    <string name="place_date_cancel">annulla</string>
+</resources>

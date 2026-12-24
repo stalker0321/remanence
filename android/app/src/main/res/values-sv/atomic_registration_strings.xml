@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">nyckeln sparades, men den kan inte skydda dina vykort. vissa lösenordshanterare, till exempel Bitwarden, klarar inte det här än. använd Google Lösenordshantering i stället</string>
+    <string name="atomic_registration_failed">kunde inte slutföra det här steget. kontrollera anslutningen och försök senare</string>
+    <string name="atomic_registration_unknown">ditt konto kan redan vara sparat. kontrollera, gör om samma steg eller logga in igen</string>
+    <string name="atomic_registration_reauthenticate">bekräfta ditt Google-konto igen för att fortsätta</string>
+    <string name="atomic_registration_terminal">den här registreringen har avslutats. du kan börja en ny</string>
+    <string name="atomic_registration_handle_error">välj ett ledigt användarnamn: 3–30 latinska bokstäver, siffror, punkter eller understreck</string>
+    <string name="atomic_registration_upgrade">uppdatera appen för att slutföra registreringen</string>
+    <string name="atomic_registration_closed">nya konton är pausade just nu. du kan fortfarande logga in på ett befintligt</string>
+    <string name="atomic_registration_restart">börja om</string>
+    <string name="atomic_registration_check">kontrollera</string>
+    <string name="atomic_registration_retry">försök igen</string>
+    <string name="atomic_registration_leave">avsluta registreringen</string>
+</resources>

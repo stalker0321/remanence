@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">den här telefonen kan inte öppna dina vykort än. bekräfta med din nyckel för att återställa åtkomsten</string>
+    <string name="home_audit_logout_title">logga ut?</string>
+    <string name="home_audit_logout_cancel">förbli inloggad</string>
+    <string name="home_audit_logout_detail">nästa gång behöver du logga in och bekräfta med din nyckel på den här telefonen igen</string>
+</resources>

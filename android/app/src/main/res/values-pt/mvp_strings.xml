@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">definições</string>
+    <string name="mvp_handle_permanent">o seu nome de utilizador não pode ser alterado</string>
+    <string name="mvp_recovery_not_ready">o acesso ainda não foi verificado</string>
+    <string name="mvp_privacy_summary">as fotos e palavras são encriptadas no seu telemóvel antes de serem enviadas</string>
+    <string name="mvp_google_continue">Continuar com o Google</string>
+    <string name="mvp_handle_title">escolha um nome de utilizador</string>
+    <string name="mvp_handle_label">nome de utilizador</string>
+    <string name="mvp_continue">continuar</string>
+    <string name="mvp_google_retry">não foi possível entrar. tente novamente</string>
+    <string name="mvp_google_conflict">este nome de utilizador pode estar ocupado, ou este email já tem uma conta</string>
+    <string name="mvp_setup_saved">a sua conta e nome de utilizador foram guardados. falta só um passo</string>
+    <string name="mvp_working">um momento…</string>
+    <string name="mvp_retry_connection">tentar novamente</string>
+</resources>

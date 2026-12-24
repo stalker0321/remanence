@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">достъпът трябва да се настрои</string>
+    <string name="settings_privacy_detail">поверителност и данни за профила</string>
+    <string name="settings_design_title">настройки</string>
+    <string name="settings_design_account">профил</string>
+    <string name="settings_design_language">език</string>
+    <string name="settings_design_access">достъп</string>
+    <string name="settings_design_privacy">поверителност</string>
+    <string name="settings_design_logout">излезте</string>
+</resources>

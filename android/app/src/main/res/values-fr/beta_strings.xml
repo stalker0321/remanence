@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">politique de confidentialité</string>
+    <string name="beta_terms">conditions d’utilisation</string>
+    <string name="beta_delete_account">demander la suppression du compte</string>
+    <string name="beta_external_failed">impossible d’ouvrir l’application. écrivez à hello@remanence.to</string>
+    <string name="beta_terms_title">avant votre première carte postale</string>
+    <string name="beta_terms_summary">n’envoyez que ce que vous avez le droit de partager. pas de harcèlement, de spam ni de contenu illégal. les destinataires peuvent bloquer ou signaler un expéditeur</string>
+    <string name="beta_terms_agree">j’accepte les conditions d’utilisation</string>
+    <string name="beta_network_failed">cela n’a pas fonctionné. vérifiez votre connexion et réessayez</string>
+    <string name="beta_safety_title">blocages et signalements</string>
+    <string name="beta_safety_detail">saisissez le nom d’utilisateur d’un expéditeur pour le bloquer ou le signaler. le blocage ne supprime pas ce que vous avez déjà reçu ou enregistré</string>
+    <string name="beta_block">bloquer l’expéditeur</string>
+    <string name="beta_blocked">expéditeur bloqué</string>
+    <string name="beta_unblock">débloquer @%1$s</string>
+    <string name="beta_unblocked">expéditeur débloqué</string>
+    <string name="beta_report">signaler l’expéditeur</string>
+    <string name="beta_report_received">merci, nous allons examiner cela. aucune photo ni aucun mot n’a été envoyé avec le signalement</string>
+    <string name="beta_reason_spam">spam</string>
+    <string name="beta_reason_harassment">harcèlement</string>
+    <string name="beta_reason_content">contenu inapproprié</string>
+    <string name="beta_reason_other">autre</string>
+    <string name="capsule_route_loading">ouverture…</string>
+    <string name="capsule_route_failure">impossible de l’ouvrir</string>
+    <string name="capsule_route_closed">elle s’est fermée automatiquement</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">seaded</string>
+    <string name="mvp_handle_permanent">teie kasutajanime ei saa muuta</string>
+    <string name="mvp_recovery_not_ready">juurdepääsu pole veel kontrollitud</string>
+    <string name="mvp_privacy_summary">fotod ja sõnad krüptitakse teie telefonis enne saatmist</string>
+    <string name="mvp_google_continue">Jätka Google’iga</string>
+    <string name="mvp_handle_title">valige kasutajanimi</string>
+    <string name="mvp_handle_label">kasutajanimi</string>
+    <string name="mvp_continue">jätka</string>
+    <string name="mvp_google_retry">sisselogimine ei õnnestunud. proovige uuesti</string>
+    <string name="mvp_google_conflict">see kasutajanimi võib olla juba võetud või sellel e-posti aadressil on juba konto</string>
+    <string name="mvp_setup_saved">teie konto ja kasutajanimi on salvestatud. lõpetamiseks on jäänud üks samm</string>
+    <string name="mvp_working">üks hetk…</string>
+    <string name="mvp_retry_connection">proovi uuesti</string>
+</resources>

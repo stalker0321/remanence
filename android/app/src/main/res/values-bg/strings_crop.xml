@@ -1,0 +1,6 @@
+<resources>
+    <string name="crop_one_photograph">една снимка</string>
+    <string name="crop_reset">нулирайте</string>
+    <string name="crop_done">готово</string>
+    <string name="crop_original_photo">оригинална снимка</string>
+</resources>

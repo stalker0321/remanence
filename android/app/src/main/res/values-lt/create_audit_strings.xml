@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">šifruojama jūsų telefone…</string>
+    <string name="create_audit_guard">šis žingsnis nebepasiekiamas. grįžkite ir pabandykite dar kartą</string>
+    <string name="create_audit_publish_error">nepavyko paruošti atviruko. jūsų pasirinkimai išsaugoti, pabandykite dar kartą</string>
+    <string name="create_audit_upload_retry">reikia pakartoti siuntimą</string>
+    <string name="create_audit_upload_terminal">nepavyko išsiųsti šio atviruko</string>
+    <string name="create_audit_upload_pending">užšifruota ir laukia siuntimo. jis bus užbaigtas fone</string>
+    <string name="create_audit_retry">bandyti siųsti dar kartą</string>
+    <string name="create_audit_return_home">į pradžią</string>
+    <string name="create_audit_revoke_inflight">atšaukiama…</string>
+    <string name="create_audit_revoke_success">atšaukta. jei gavėjas jau atidarė atviruką, jo kopija liks pas jį</string>
+    <string name="create_audit_revoke_title">atšaukti šį atviruką?</string>
+    <string name="create_audit_revoke_body">tai sustabdys siuntimą, jei gavėjas atviruko dar negavo. jau atidaryta kopija liks pas jį</string>
+    <string name="create_audit_revoke_confirm">taip, atšaukti</string>
+    <string name="create_audit_revoke_keep">palikti</string>
+    <string name="create_audit_revoke_network">prisijunkite prie interneto ir pabandykite dar kartą</string>
+    <string name="create_audit_revoke_expired">šio atviruko atšaukti jau per vėlu</string>
+    <string name="create_audit_session_expired">prisijunkite dar kartą</string>
+    <string name="create_audit_revoke_failed">nepavyko atšaukti. pabandykite dar kartą</string>
+    <string name="create_audit_lookup_missing">dar kartą raskite ir patvirtinkite gavėją</string>
+    <string name="create_audit_lookup_back">atgal į paiešką</string>
+    <string name="create_audit_lookup_network">patikrinkite interneto ryšį ir pabandykite dar kartą</string>
+    <string name="create_audit_lookup_signin">prisijunkite dar kartą, kad rastumėte šį žmogų</string>
+    <string name="create_audit_lookup_failed">šiuo metu nepavyko rasti šio žmogaus. pabandykite dar kartą</string>
+    <string name="create_audit_lookup_server">kažkas nepavyko. pabandykite dar kartą</string>
+    <string name="create_audit_recent_identity">nepavyko patvirtinti šio žmogaus. patikrinkite naudotojo vardą ir ieškokite dar kartą</string>
+    <string name="create_audit_photos_count">pasirinkite 3–4 nuotraukas, kad galėtumėte tęsti</string>
+    <string name="create_audit_photos_unreadable">vienos nuotraukos nepavyko nuskaityti. pasirinkite ją dar kartą arba kitą</string>
+    <string name="create_audit_photos_duplicate">pasirinkite skirtingas nuotraukas</string>
+    <string name="create_audit_preview_unavailable">peržiūra nepasiekiama. grįžkite ir pabandykite dar kartą</string>
+    <string name="create_audit_thumbnail_failed">nėra peržiūros</string>
+    <string name="create_audit_capture_timeout">kamera užtruko per ilgai. nufotografuokite dar kartą</string>
+    <string name="create_audit_crop_grid">kadro tinklelis</string>
+    <string name="create_audit_handle_rule">3–30 simbolių: a–z, 0–9, _ arba .</string>
+    <string name="create_discard_title">išmesti šį atviruką?</string>
+    <string name="create_discard_body">gavėjas, nuotraukos ir žodžiai, kuriuos čia pasirinkote, dings</string>
+    <string name="create_discard_confirm">išmesti</string>
+    <string name="create_discard_keep">tęsti</string>
+</resources>

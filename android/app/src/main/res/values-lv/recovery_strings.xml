@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">saglabājiet piekļuvi savām pastkartēm</string>
+    <string name="recovery_prf_missing">šī piekļuves atslēga nevar aizsargāt jūsu pastkartes, tāpēc piekļuve vēl nav saglabāta. daži paroļu pārvaldnieki, piemēram, Bitwarden, to vēl neprot. izmantojiet Google Password Manager</string>
+    <string name="recovery_failed">neizdevās atjaunot piekļuvi. pārbaudiet savienojumu un mēģiniet vēlreiz</string>
+    <string name="recovery_old_android">piekļuves atslēgām vajadzīgs Android 9 vai jaunāks</string>
+    <string name="recovery_verified">piekļuve ir saglabāta un pārbaudīta. atkopšanas kodu varat neglabāt</string>
+    <string name="recovery_verification_pending">piekļuves atslēga ir saglabāta, bet vēl nav pārbaudīta. mēģiniet vēlreiz, lai pārbaudītu to pašu</string>
+    <string name="recovery_show_code">rādīt atkopšanas kodu</string>
+    <string name="recovery_another_manager">izvēlēties citu paroļu pārvaldnieku</string>
+    <string name="recovery_restored">piekļuve atjaunota</string>
+    <string name="recovery_restore_signed_in">atjaunot ar piekļuves atslēgu</string>
+    <string name="recovery_code_label">atkopšanas kods</string>
+    <string name="recovery_code_restore">atjaunot ar atkopšanas kodu</string>
+    <string name="recovery_code_hint">papildu rezerves variants, nav obligāts. lai to izmantotu, tik un tā būs jāieiet kontā</string>
+    <string name="recovery_hide_code">paslēpt kodu</string>
+</resources>

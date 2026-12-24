@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">åbn dine postkort</string>
+    <string name="access_open_detail">log ind for at åbne det postkort, der er sendt til dig</string>
+    <string name="access_make_detail">log ind for at lave et postkort til nogen</string>
+    <string name="access_default_detail">et sted til det, du deler</string>
+    <string name="access_connection_detail">opret forbindelse til internettet for at tjekke dit login</string>
+    <string name="access_handle_detail">folk finder dig og sender dig postkort via det</string>
+    <string name="access_google_again">vælg en anden Google-konto</string>
+    <string name="access_keys_detail">du er logget ind. bekræft med din adgangsnøgle for at åbne dine postkort på denne telefon</string>
+    <string name="access_setup_detail">gem en adgangsnøgle, så dine postkort bliver hos dig, også på en ny telefon</string>
+    <string name="access_manager_detail">vælg den adgangskodeadministrator, du bedst kan lide. det behøver ikke være den, du logger ind med</string>
+    <string name="access_code_option">brug en gendannelseskode i stedet</string>
+    <string name="access_verified_detail">din adgangsnøgle er tjekket. du kan fortsætte</string>
+</resources>

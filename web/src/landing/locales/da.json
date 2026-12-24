@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Rigtige postkort, der bliver levende",
+  "description": "Ret kameraet mod postkortet: der gemmer sig noget indeni",
+  "languageGroup": "Sprog",
+  "signIn": "Log ind",
+  "home": "Remanence, tilbage til toppen",
+  "headlineA": "Rigtige postkort,",
+  "headlineB": "der bliver levende",
+  "from": "Fra",
+  "rome": "Rom",
+  "readLetter": "Læs brevet",
+  "bringToLife": "Væk postkortet til live",
+  "watchWithSound": "Se med lyd",
+  "mute": "Slå lyd fra",
+  "playVoice": "Afspil talebesked",
+  "pause": "Pause",
+  "oneMoreBridge": "En bro mere.",
+  "letter": [
+    "En bro mere.",
+    "Kan du huske, hvordan vi hele tiden tog omvejen tilbage til hotellet?",
+    "Jeg ville bare gå lidt længere sammen med dig."
+  ],
+  "flip": "Vend",
+  "paper": "Papir",
+  "alive": "Væk til live",
+  "getOnPlay": "Hent på Google Play",
+  "gotPostcard": "Jeg fik et postkort",
+  "makePostcard": "Lav et postkort",
+  "openWebApp": "Åbn i browseren",
+  "haveCode": "Jeg har en kode",
+  "howA": "Sådan",
+  "howB": "virker det",
+  "steps": [
+    {
+      "title": "Vælg et postkort",
+      "text": "Ethvert papirpostkort kan bruges"
+    },
+    {
+      "title": "Tilføj billeder, en talebesked eller et brev",
+      "text": "Det hele gemmer sig bag billedet"
+    },
+    {
+      "title": "Send det",
+      "text": "Når det kommer frem, retter modtageren kameraet mod billedsiden, og postkortet bliver levende"
+    }
+  ],
+  "stylesA": "Din egen stil",
+  "stylesB": "og et byfrimærke",
+  "collection": "Postkortsamling",
+  "styleNames": [
+    "Rød lak",
+    "Solbeskinnet travertin",
+    "Skumringsorkidé",
+    "Filmstrimmel"
+  ],
+  "firstMorning": "Vores første morgen.",
+  "littleSun": "Lidt sol til dig.",
+  "romeToSea": "Fra Rom til havet.",
+  "changeStamp": "Skift byfrimærke",
+  "cities": [
+    "Rom",
+    "Paris",
+    "Kyoto",
+    "Venedig"
+  ],
+  "position": "Position {index} af {total}",
+  "closing": "En gave, man gerne lader stå på bordet",
+  "privacy": "Privatliv",
+  "contact": "Kontakt",
+  "inBrowser": "Virker direkte i browseren, intet skal installeres."
+}

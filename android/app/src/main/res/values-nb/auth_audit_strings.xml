@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 tegn: a–z, 0–9, _ eller .</string>
+    <string name="auth_network">sjekk internettforbindelsen og prøv igjen</string>
+    <string name="auth_passkey_cancelled">steget med passnøkkel ble ikke fullført. hvis du ikke lukket det selv, sjekk innstillingene i passordbehandleren din</string>
+    <string name="auth_credential_missing">fant ingen matchende passnøkkel. sjekk passordbehandleren og kontoen du valgte</string>
+    <string name="auth_credential_not_configured">passnøkler er ikke satt opp på denne telefonen. sjekk innstillingene i passordbehandleren din</string>
+    <string name="auth_credential_unavailable">passnøkler er ikke tilgjengelige her. sjekk systemoppdateringer og innstillingene i passordbehandleren din</string>
+    <string name="auth_credential_failed">passordbehandleren klarte ikke å fullføre dette steget. prøv igjen senere</string>
+    <string name="auth_passkey_setup_failed">klarte ikke å sette opp passnøkkelen, ingenting ble endret. sjekk internettforbindelsen og prøv igjen</string>
+</resources>

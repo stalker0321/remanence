@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">deli</string>
+    <string name="capsule_export_apps">deli v aplikaciji</string>
+    <string name="capsule_export_file">shrani kot sliko</string>
+    <string name="capsule_export_warning">to shrani prikazano kot sliko. vsak, ki dobi to sliko, jo lahko vidi, saj ni več šifrirana</string>
+    <string name="capsule_export_working">priprava…</string>
+    <string name="capsule_export_failed">slike ni bilo mogoče shraniti. pustite razglednico odprto in poskusite znova</string>
+    <string name="capsule_export_whole">shrani celotno razglednico: %1$s</string>
+    <string name="capsule_export_item_picture">sliko</string>
+    <string name="capsule_export_item_letter">pismo</string>
+    <string name="capsule_export_item_voice">glas</string>
+    <string name="capsule_export_item_video">video</string>
+    <string name="capsule_export_item_and">%1$s in %2$s</string>
+</resources>

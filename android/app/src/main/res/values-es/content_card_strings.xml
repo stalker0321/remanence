@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ vídeo</string>
+    <string name="content_media_of">%1$d de 4</string>
+    <string name="content_photo_remove">quitar foto %1$d</string>
+    <string name="content_video_remove">quitar vídeo</string>
+    <string name="content_sound_voice">voz · %1$s</string>
+    <string name="content_sound_done">listo</string>
+    <string name="content_choose_design">ver diseños</string>
+    <string name="content_title">contenido</string>
+    <string name="content_tray_title">fotos y vídeo</string>
+    <string name="content_pick_photos">elegir fotos</string>
+    <string name="content_more_photos">añadir fotos</string>
+    <string name="content_record_video">grabar vídeo</string>
+    <string name="content_tray_full">para añadir otra foto o vídeo, quita uno de los cuatro</string>
+    <string name="content_text_empty">nota</string>
+    <string name="content_text_note">nota</string>
+    <string name="content_text_letter">carta</string>
+    <string name="content_text_add">añadir texto</string>
+    <string name="content_text_placeholder">quiero que recuerdes…</string>
+    <string name="content_sound_title">sonido</string>
+    <string name="content_sound_caption">una canción o tu voz</string>
+    <string name="content_cover_loading">buscando la portada</string>
+    <string name="content_song_service">se abre en un servicio de música</string>
+    <string name="content_sound_music">música</string>
+    <string name="content_side_note_body">si no cabe, el texto pasará al reverso</string>
+    <string name="content_side_letter_body">delante se ve cómo empieza y la carta completa va en el reverso</string>
+    <plurals name="content_needs_photos"><item quantity="one">falta %1$d foto más</item><item quantity="many">faltan %1$d fotos más</item><item quantity="other">faltan %1$d fotos más</item></plurals>
+    <string name="content_voice_title">grabación de voz</string>
+    <string name="content_voice_record">grabar voz</string>
+    <string name="content_voice_finish">terminar grabación</string>
+    <string name="content_song_replace">cambiar canción</string>
+    <string name="content_song_pick">elegir una canción</string>
+    <string name="content_cancel">cancelar</string>
+    <string name="content_song_replaces">la canción elegida sustituirá al sonido actual</string>
+</resources>

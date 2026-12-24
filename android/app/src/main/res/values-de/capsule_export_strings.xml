@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">teilen</string>
+    <string name="capsule_export_apps">in einer App teilen</string>
+    <string name="capsule_export_file">Bild speichern</string>
+    <string name="capsule_export_warning">dadurch wird das, was Sie sehen, als Bild gespeichert. jeder, der das Bild erhält, kann es sehen, es ist nicht mehr verschlüsselt</string>
+    <string name="capsule_export_working">wird vorbereitet…</string>
+    <string name="capsule_export_failed">das Bild konnte nicht gespeichert werden. lassen Sie die Postkarte geöffnet und versuchen Sie es erneut</string>
+    <string name="capsule_export_whole">ganze Postkarte speichern: %1$s</string>
+    <string name="capsule_export_item_picture">Bild</string>
+    <string name="capsule_export_item_letter">Brief</string>
+    <string name="capsule_export_item_voice">Sprachnotiz</string>
+    <string name="capsule_export_item_video">Video</string>
+    <string name="capsule_export_item_and">%1$s und %2$s</string>
+</resources>

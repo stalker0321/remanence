@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">privatlivspolitik</string>
+    <string name="beta_terms">brugervilkår</string>
+    <string name="beta_delete_account">anmod om sletning af konto</string>
+    <string name="beta_external_failed">kunne ikke åbne appen. skriv til hello@remanence.to</string>
+    <string name="beta_terms_title">før dit første postkort</string>
+    <string name="beta_terms_summary">send kun det, du har ret til at dele. ingen chikane, spam eller ulovligt indhold. modtagere kan blokere eller anmelde en afsender</string>
+    <string name="beta_terms_agree">jeg accepterer brugervilkårene</string>
+    <string name="beta_network_failed">det gik ikke igennem. tjek din forbindelse, og prøv igen</string>
+    <string name="beta_safety_title">blokering og anmeldelser</string>
+    <string name="beta_safety_detail">indtast en afsenders brugernavn for at blokere eller anmelde personen. blokering sletter ikke det, du allerede har modtaget eller gemt</string>
+    <string name="beta_block">bloker afsender</string>
+    <string name="beta_blocked">afsender blokeret</string>
+    <string name="beta_unblock">fjern blokering af @%1$s</string>
+    <string name="beta_unblocked">blokering af afsender fjernet</string>
+    <string name="beta_report">anmeld afsender</string>
+    <string name="beta_report_received">tak, vi ser på det. ingen fotos eller ord blev sendt med anmeldelsen</string>
+    <string name="beta_reason_spam">spam</string>
+    <string name="beta_reason_harassment">chikane</string>
+    <string name="beta_reason_content">upassende indhold</string>
+    <string name="beta_reason_other">andet</string>
+    <string name="capsule_route_loading">åbner…</string>
+    <string name="capsule_route_failure">kunne ikke åbne det</string>
+    <string name="capsule_route_closed">det lukkede automatisk</string>
+</resources>

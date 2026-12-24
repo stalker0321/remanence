@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">privatumo politika</string>
+    <string name="beta_terms">naudojimo sąlygos</string>
+    <string name="beta_delete_account">prašyti ištrinti paskyrą</string>
+    <string name="beta_external_failed">nepavyko atidaryti programėlės. parašykite adresu hello@remanence.to</string>
+    <string name="beta_terms_title">prieš pirmąjį atviruką</string>
+    <string name="beta_terms_summary">siųskite tik tai, kuo turite teisę dalintis. jokio priekabiavimo, šlamšto ar neteisėto turinio. gavėjai gali užblokuoti siuntėją arba pranešti apie jį</string>
+    <string name="beta_terms_agree">sutinku su naudojimo sąlygomis</string>
+    <string name="beta_network_failed">nepavyko. patikrinkite interneto ryšį ir pabandykite dar kartą</string>
+    <string name="beta_safety_title">blokavimas ir pranešimai</string>
+    <string name="beta_safety_detail">įveskite siuntėjo naudotojo vardą, kad jį užblokuotumėte arba apie jį praneštumėte. blokavimas neištrina to, ką jau gavote ar išsaugojote</string>
+    <string name="beta_block">užblokuoti siuntėją</string>
+    <string name="beta_blocked">siuntėjas užblokuotas</string>
+    <string name="beta_unblock">atblokuoti @%1$s</string>
+    <string name="beta_unblocked">siuntėjas atblokuotas</string>
+    <string name="beta_report">pranešti apie siuntėją</string>
+    <string name="beta_report_received">ačiū, peržiūrėsime. kartu su pranešimu jokios nuotraukos ar žodžiai nebuvo išsiųsti</string>
+    <string name="beta_reason_spam">šlamštas</string>
+    <string name="beta_reason_harassment">priekabiavimas</string>
+    <string name="beta_reason_content">netinkamas turinys</string>
+    <string name="beta_reason_other">kita</string>
+    <string name="capsule_route_loading">atidaroma…</string>
+    <string name="capsule_route_failure">nepavyko atidaryti</string>
+    <string name="capsule_route_closed">jis užsidarė automatiškai</string>
+</resources>

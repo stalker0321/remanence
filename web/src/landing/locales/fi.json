@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Oikea postikortti, joka herää eloon",
+  "description": "Suuntaa kamera postikorttiin: sen sisälle on kätketty jotain",
+  "languageGroup": "Kieli",
+  "signIn": "Kirjaudu sisään",
+  "home": "Remanence, takaisin alkuun",
+  "headlineA": "Oikea postikortti,",
+  "headlineB": "joka herää eloon",
+  "from": "Lähettäjä",
+  "rome": "Rooma",
+  "readLetter": "Lue kirje",
+  "bringToLife": "Herätä postikortti eloon",
+  "watchWithSound": "Katso äänen kanssa",
+  "mute": "Mykistä",
+  "playVoice": "Kuuntele ääniviesti",
+  "pause": "Tauko",
+  "oneMoreBridge": "Vielä yksi silta.",
+  "letter": [
+    "Vielä yksi silta.",
+    "Muistatko, kun kiersimme aina pisintä reittiä takaisin hotellille?",
+    "Halusin vain kävellä kanssasi vielä hetken pidempään."
+  ],
+  "flip": "Käännä",
+  "paper": "Paperi",
+  "alive": "Herätä eloon",
+  "getOnPlay": "Lataa Google Playsta",
+  "gotPostcard": "Sain postikortin",
+  "makePostcard": "Tee postikortti",
+  "openWebApp": "Avaa selaimessa",
+  "haveCode": "Minulla on koodi",
+  "howA": "Miten se",
+  "howB": "toimii",
+  "steps": [
+    {
+      "title": "Valitse postikortti",
+      "text": "Mikä tahansa paperinen käy"
+    },
+    {
+      "title": "Lisää kuvia, ääniviesti tai kirje",
+      "text": "Kaikki kätkeytyy kuvan taakse"
+    },
+    {
+      "title": "Lähetä se",
+      "text": "Kun se saapuu perille, kamera suunnataan kuvapuoleen ja postikortti herää eloon"
+    }
+  ],
+  "stylesA": "Oma tyyli",
+  "stylesB": "ja kaupunkimerkki",
+  "collection": "Postikorttikokoelma",
+  "styleNames": [
+    "Punainen lakka",
+    "Aurinkoinen travertiini",
+    "Hämärän orkidea",
+    "Filminauha"
+  ],
+  "firstMorning": "Ensimmäinen aamumme.",
+  "littleSun": "Vähän aurinkoa sinulle.",
+  "romeToSea": "Roomasta merelle.",
+  "changeStamp": "Vaihda kaupunkimerkki",
+  "cities": [
+    "Rooma",
+    "Pariisi",
+    "Kioto",
+    "Venetsia"
+  ],
+  "position": "Kohta {index} / {total}",
+  "closing": "Lahja, jonka haluaa jättää pöydälle",
+  "privacy": "Tietosuoja",
+  "contact": "Yhteystiedot",
+  "inBrowser": "Toimii suoraan selaimessa, mitään ei tarvitse asentaa."
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">envio</string>
+    <string name="send_access_loading">a verificar…</string>
+    <string name="send_access_unavailable">não foi possível verificar quantos postais pode enviar neste momento</string>
+    <string name="send_access_sign_in">entre novamente para verificar</string>
+    <string name="send_access_return">início</string>
+    <string name="send_access_refresh">atualizar</string>
+    <string name="send_access_beta">durante a fase beta, pode enviar os postais que quiser</string>
+    <string name="send_access_lifetime">acesso vitalício: envie quantos quiser, para si e para outros</string>
+    <string name="send_access_self">para si: restam %1$d de 2 gratuitos</string>
+    <string name="send_access_other">para outros: restam %1$d de 2 gratuitos</string>
+    <string name="send_access_advisory">a verificação final é feita ao enviar</string>
+    <string name="send_publication_limit">esgotou os envios</string>
+    <string name="send_publication_unavailable">não foi possível verificar o limite de envios, por isso não foi enviado</string>
+    <string name="send_publication_unknown">não foi possível confirmar o envio. verifique o histórico antes de enviar novamente</string>
+    <string name="send_publication_saved">o seu postal está guardado. tentar novamente não criará um segundo</string>
+    <string name="send_publication_pending_recovery">não pode tentar novamente a partir daqui. verifique primeiro o histórico. se o postal ainda não estiver lá, pode continuar a caminho</string>
+    <string name="send_publication_unknown_retry">não foi possível confirmar o envio</string>
+    <string name="send_publication_retry_here">tente novamente a partir daqui, não criará um segundo</string>
+</resources>

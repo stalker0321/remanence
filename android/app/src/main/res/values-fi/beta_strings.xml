@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">tietosuojakäytäntö</string>
+    <string name="beta_terms">käyttöehdot</string>
+    <string name="beta_delete_account">pyydä tilin poistamista</string>
+    <string name="beta_external_failed">sovellusta ei voitu avata. kirjoita osoitteeseen hello@remanence.to</string>
+    <string name="beta_terms_title">ennen ensimmäistä postikorttiasi</string>
+    <string name="beta_terms_summary">lähetä vain sellaista, mitä sinulla on oikeus jakaa. ei häirintää, roskapostia tai laitonta sisältöä. vastaanottaja voi estää lähettäjän tai ilmoittaa hänestä</string>
+    <string name="beta_terms_agree">hyväksyn käyttöehdot</string>
+    <string name="beta_network_failed">tämä ei onnistunut. tarkista verkkoyhteys ja yritä uudelleen</string>
+    <string name="beta_safety_title">estot ja ilmoitukset</string>
+    <string name="beta_safety_detail">syötä lähettäjän käyttäjänimi estääksesi hänet tai ilmoittaaksesi hänestä. esto ei poista jo saamiasi tai tallentamiasi postikortteja</string>
+    <string name="beta_block">estä lähettäjä</string>
+    <string name="beta_blocked">lähettäjä estetty</string>
+    <string name="beta_unblock">poista esto: @%1$s</string>
+    <string name="beta_unblocked">lähettäjän esto poistettu</string>
+    <string name="beta_report">ilmoita lähettäjästä</string>
+    <string name="beta_report_received">kiitos, selvitämme asian. ilmoituksen mukana ei lähetetty kuvia eikä sanoja</string>
+    <string name="beta_reason_spam">roskaposti</string>
+    <string name="beta_reason_harassment">häirintä</string>
+    <string name="beta_reason_content">sopimaton sisältö</string>
+    <string name="beta_reason_other">muu</string>
+    <string name="capsule_route_loading">avataan…</string>
+    <string name="capsule_route_failure">avaaminen ei onnistunut</string>
+    <string name="capsule_route_closed">se sulkeutui automaattisesti</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">pastkartes otra puse</string>
+    <string name="postcard_back_from">no</string>
+    <string name="postcard_back_stamp">pilsētas pastmarka “%1$s”, %2$d no %3$d</string>
+    <string name="postcard_back_stamp_change">pilsētas pastmarka “%1$s”, %2$d no %3$d. pieskarieties, lai mainītu</string>
+    <string name="postcard_back_postmark">mainīt vietu un datumu</string>
+    <string name="postcard_flip">apgriezt</string>
+    <string name="postcard_flip_continued">otra puse</string>
+    <string name="postcard_flip_to_front">apgriezt atpakaļ</string>
+    <string name="postcard_place_date">vieta un datums</string>
+    <string name="place_date_title">vieta un datums</string>
+    <string name="place_date_place">pilsēta vai sava vieta</string>
+    <string name="place_date_place_hint">piemēram, Roma</string>
+    <string name="place_date_own_place">“%1$s” parādīsies uz pasta zīmoga kā jūsu vieta</string>
+    <string name="place_date_date">datums</string>
+    <string name="place_date_today">šodien</string>
+    <string name="place_date_pick">izvēlēties datumu</string>
+    <string name="place_date_reset">atiestatīt</string>
+    <string name="place_date_done">gatavs</string>
+    <string name="place_date_cancel">atcelt</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 tekens: a–z, 0–9, . of _</string>
+    <string name="auth_network">controleer je verbinding en probeer het opnieuw</string>
+    <string name="auth_passkey_cancelled">de stap met de toegangssleutel is niet afgerond. als je het venster niet zelf hebt gesloten, controleer dan de instellingen van je wachtwoordmanager</string>
+    <string name="auth_credential_missing">geen passende toegangssleutel gevonden. controleer de wachtwoordmanager en het account dat je hebt gekozen</string>
+    <string name="auth_credential_not_configured">toegangssleutels zijn niet ingesteld op deze telefoon. controleer de instellingen van je wachtwoordmanager</string>
+    <string name="auth_credential_unavailable">toegangssleutels zijn hier niet beschikbaar. controleer op systeemupdates en kijk naar de instellingen van je wachtwoordmanager</string>
+    <string name="auth_credential_failed">de wachtwoordmanager kon deze stap niet afronden. probeer het later opnieuw</string>
+    <string name="auth_passkey_setup_failed">kon de toegangssleutel niet instellen, er is niets veranderd. controleer je verbinding en probeer het opnieuw</string>
+</resources>

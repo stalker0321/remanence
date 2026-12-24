@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">asetukset</string>
+    <string name="mvp_handle_permanent">käyttäjänimeä ei voi muuttaa</string>
+    <string name="mvp_recovery_not_ready">pääsyä ei ole vielä tarkistettu</string>
+    <string name="mvp_privacy_summary">kuvat ja sanat salataan puhelimellasi ennen lähettämistä</string>
+    <string name="mvp_google_continue">Jatka Google-tilillä</string>
+    <string name="mvp_handle_title">valitse käyttäjänimi</string>
+    <string name="mvp_handle_label">käyttäjänimi</string>
+    <string name="mvp_continue">jatka</string>
+    <string name="mvp_google_retry">kirjautuminen ei onnistunut. yritä uudelleen</string>
+    <string name="mvp_google_conflict">tämä käyttäjänimi saattaa olla jo käytössä tai tällä sähköpostilla on jo tili</string>
+    <string name="mvp_setup_saved">tilisi ja käyttäjänimesi on tallennettu. vielä yksi vaihe</string>
+    <string name="mvp_working">hetkinen…</string>
+    <string name="mvp_retry_connection">yritä uudelleen</string>
+</resources>

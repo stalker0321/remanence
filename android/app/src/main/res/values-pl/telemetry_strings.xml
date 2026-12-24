@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">pomóż ulepszać remanence</string>
+    <string name="telemetry_optional">opcjonalnie. obie opcje możesz włączyć lub wyłączyć w ustawieniach w dowolnym momencie</string>
+    <string name="telemetry_design">udostępniaj, jakie układy pocztówek przeglądam i wybieram</string>
+    <string name="telemetry_crops">udostępniaj, jak kadruję zdjęcia, wraz z ogólną analizą obrazu</string>
+    <string name="telemetry_disclosure">żadne zdjęcia, teksty ani dane konta nie są wysyłane. raporty kadrowania zawierają małą mapę ostrości i przybliżone ramki twarzy. każdą z opcji można wyłączyć w dowolnym momencie, ale już wysłanych raportów nie da się cofnąć. jak w każdej aplikacji, samo połączenie jest widoczne w sieci</string>
+    <string name="telemetry_save_failed">nie udało się zapisać tego wyboru, więc udostępnianie jest na razie wyłączone. sprawdź te ustawienia po ponownym uruchomieniu aplikacji</string>
+</resources>

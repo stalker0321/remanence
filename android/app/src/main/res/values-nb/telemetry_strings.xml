@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">hjelp til med å forbedre remanence</string>
+    <string name="telemetry_optional">valgfritt. du kan slå begge av eller på i innstillingene når som helst</string>
+    <string name="telemetry_design">del hvilke postkortoppsett jeg ser på og velger</string>
+    <string name="telemetry_crops">del hvordan jeg beskjærer bilder, med en grov analyse av bildet</string>
+    <string name="telemetry_disclosure">ingen bilder, tekst eller kontodetaljer sendes. beskjæringsrapporter inneholder et lite fokuskart og grove ansiktsrammer. du kan slå begge av når som helst, men rapporter som allerede er sendt, kan ikke trekkes tilbake. som for alle apper er selve tilkoblingen synlig for nettverket</string>
+    <string name="telemetry_save_failed">klarte ikke å lagre dette valget, så deling er slått av foreløpig. sjekk disse innstillingene etter å ha startet appen på nytt</string>
+</resources>

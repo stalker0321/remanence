@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">pomozite poboljšati remanence</string>
+    <string name="telemetry_optional">neobvezno. svaku opciju možete uključiti ili isključiti u postavkama u bilo kojem trenutku</string>
+    <string name="telemetry_design">dijeli koje dizajne razglednica pregledavam i biram</string>
+    <string name="telemetry_crops">dijeli kako izrezujem fotografije, uz grubu analizu slike</string>
+    <string name="telemetry_disclosure">fotografije, tekst i podaci o računu ne šalju se. izvješća o izrezivanju uključuju malu kartu fokusa i grube okvire lica. svaku opciju možete isključiti u bilo kojem trenutku, ali već poslana izvješća ne mogu se povući. kao i kod svake aplikacije, sama veza vidljiva je mreži</string>
+    <string name="telemetry_save_failed">nije bilo moguće spremiti ovaj odabir pa je dijeljenje zasad isključeno. provjerite ove postavke nakon ponovnog pokretanja aplikacije</string>
+</resources>

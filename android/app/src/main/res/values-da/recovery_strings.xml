@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">behold adgangen til dine postkort</string>
+    <string name="recovery_prf_missing">denne adgangsnøgle kan ikke beskytte dine postkort, så adgangen er ikke gemt endnu. nogle adgangskodeadministratorer, for eksempel Bitwarden, kan ikke dette endnu. brug Google Adgangskodeadministrator i stedet</string>
+    <string name="recovery_failed">kunne ikke gendanne adgangen. tjek din forbindelse, og prøv igen</string>
+    <string name="recovery_old_android">adgangsnøgler kræver Android 9 eller nyere</string>
+    <string name="recovery_verified">adgangen er gemt og tjekket. du behøver ikke gemme en gendannelseskode</string>
+    <string name="recovery_verification_pending">adgangsnøglen er gemt, men ikke tjekket endnu. prøv igen for at tjekke den samme</string>
+    <string name="recovery_show_code">vis en gendannelseskode</string>
+    <string name="recovery_another_manager">vælg en anden adgangskodeadministrator</string>
+    <string name="recovery_restored">adgang gendannet</string>
+    <string name="recovery_restore_signed_in">gendan med din adgangsnøgle</string>
+    <string name="recovery_code_label">gendannelseskode</string>
+    <string name="recovery_code_restore">gendan med en gendannelseskode</string>
+    <string name="recovery_code_hint">en ekstra sikkerhedskopi, ikke påkrævet. du skal stadig logge ind for at bruge den</string>
+    <string name="recovery_hide_code">skjul kode</string>
+</resources>

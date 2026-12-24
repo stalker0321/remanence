@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">ajutați la îmbunătățirea remanence</string>
+    <string name="telemetry_optional">opțional. puteți activa sau dezactiva oricare dintre ele din setări oricând</string>
+    <string name="telemetry_design">trimit informații despre variantele pe care le privesc și le aleg</string>
+    <string name="telemetry_crops">trimit informații despre cum încadrez fotografiile, cu o analiză aproximativă a imaginii</string>
+    <string name="telemetry_disclosure">nu se trimit fotografii, text sau date ale contului. rapoartele de încadrare includ o mică hartă de focalizare și cadre aproximative ale fețelor. puteți dezactiva oricare opțiune oricând, dar rapoartele deja trimise nu pot fi retrase. ca la orice aplicație, conexiunea în sine este vizibilă în rețea</string>
+    <string name="telemetry_save_failed">nu am putut salva această alegere, așa că trimiterea este oprită momentan. verificați aceste setări după repornirea aplicației</string>
+</resources>

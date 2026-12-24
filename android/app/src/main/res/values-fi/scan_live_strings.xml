@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">näytä koko postikortti</string>
+    <string name="scan_live_hint_closer">hieman lähemmäs</string>
+    <string name="scan_live_hint_farther">hieman kauemmas</string>
+    <string name="scan_live_hint_steady">pidä hetki paikallaan</string>
+    <string name="scan_live_hint_glare">heijastusta, kallista hieman</string>
+    <string name="scan_live_hint_ready">valmis skannattavaksi</string>
+    <string name="scan_camera_allow_manual">salli kamera</string>
+    <string name="scan_not_found_title">postikorttia ei löytynyt</string>
+    <string name="scan_open_unconfirmed">avaamista ei voitu vahvistaa. tarkista verkkoyhteys ja yritä uudelleen</string>
+</resources>

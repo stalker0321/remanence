@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">το remanence σας</string>
+    <string name="media_crop_photo">περικοπή φωτογραφίας %1$d από %2$d</string>
+    <string name="media_crop_position">κάδρο στο %1$d%% οριζόντια, %2$d%% κάθετα, πλάτος %3$d%%, ύψος %4$d%%</string>
+    <string name="media_crop_left">μετακίνηση κάδρου αριστερά</string>
+    <string name="media_crop_right">μετακίνηση κάδρου δεξιά</string>
+    <string name="media_crop_up">μετακίνηση κάδρου πάνω</string>
+    <string name="media_crop_down">μετακίνηση κάδρου κάτω</string>
+    <string name="media_crop_zoom_in">μεγέθυνση</string>
+    <string name="media_crop_zoom_out">σμίκρυνση</string>
+    <string name="media_crop_hint">σύρετε και μεγεθύνετε τη φωτογραφία</string>
+    <string name="media_photo_previous">προηγούμενη φωτογραφία</string>
+    <string name="media_photo_next">επόμενη φωτογραφία</string>
+    <string name="media_photo_position">φωτογραφία %1$d από %2$d</string>
+    <string name="media_export_interrupted">η αποθήκευση διακόπηκε. κρατήστε την καρτ ποστάλ ανοιχτή και αποθηκεύστε ξανά</string>
+</resources>

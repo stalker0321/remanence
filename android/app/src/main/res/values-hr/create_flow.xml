@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">provjerite primatelja</string>
+    <string name="create_your_postcard">vaša razglednica</string>
+    <string name="create_capture_body">fotografirajte stranu sa slikom na razglednici</string>
+    <string name="create_use_postcard">snimi i pošalji</string>
+    <string name="create_this_one">ovaj</string>
+    <string name="create_continue">nastavi</string>
+    <string name="create_style_option">stil %1$d od %2$d</string>
+    <string name="create_preparing_expressions">slažemo prijedloge…</string>
+    <string name="create_no_fitting_expression">ovim fotografijama i riječima treba malo više mjesta. pokušajte s kraćim tekstom ili drugim fotografijama</string>
+    <string name="create_previous_expression">prethodni raspored</string>
+    <string name="create_next_expression">sljedeći raspored</string>
+    <string name="create_selected_expression">odabrano</string>
+    <string name="create_for_one_person">samo za tu osobu</string>
+    <string name="create_choose_photographs">odaberite fotografije koje želite poslati</string>
+    <string name="create_photographs_count">3 do 4 fotografije · %1$d</string>
+    <string name="create_change_photographs">promijeni fotografije</string>
+    <string name="create_review_title">sve je spremno</string>
+    <string name="create_review_body">priložite, a zatim pošaljite papirnatu razglednicu poštom. primatelj će je fotografirati da vidi što ste odabrali</string>
+    <string name="create_attach_capsule">priloži</string>
+    <string name="create_back_to_expression">natrag na raspored</string>
+    <string name="create_note_too_long">tekst je malo predug, pokušajte ga skratiti</string>
+    <string name="create_published_title">sve je spremno</string>
+    <string name="create_published_body">vaš remanence je poslan. sada pošaljite papirnatu razglednicu poštom: kad stigne, primatelj će je fotografirati i vidjeti što ste stavili unutra</string>
+    <string name="create_published_cancel">otkaži slanje</string>
+    <string name="create_front_for">za %1$s</string>
+    <string name="create_cancelled_title">slanje otkazano</string>
+    <string name="create_for_self">sebi</string>
+</resources>

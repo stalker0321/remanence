@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">privātuma politika</string>
+    <string name="beta_terms">lietošanas noteikumi</string>
+    <string name="beta_delete_account">pieprasīt konta dzēšanu</string>
+    <string name="beta_external_failed">neizdevās atvērt lietotni. rakstiet uz hello@remanence.to</string>
+    <string name="beta_terms_title">pirms pirmās pastkartes</string>
+    <string name="beta_terms_summary">sūtiet tikai to, ar ko jums ir tiesības dalīties. bez uzmākšanās, surogātpasta un nelikumīga satura. saņēmēji var bloķēt sūtītāju vai ziņot par to</string>
+    <string name="beta_terms_agree">piekrītu lietošanas noteikumiem</string>
+    <string name="beta_network_failed">tas neizdevās. pārbaudiet savienojumu un mēģiniet vēlreiz</string>
+    <string name="beta_safety_title">bloķēšana un ziņojumi</string>
+    <string name="beta_safety_detail">ievadiet sūtītāja lietotājvārdu, lai viņu bloķētu vai ziņotu par viņu. bloķēšana neizdzēš jau saņemto vai saglabāto</string>
+    <string name="beta_block">bloķēt sūtītāju</string>
+    <string name="beta_blocked">sūtītājs bloķēts</string>
+    <string name="beta_unblock">atbloķēt @%1$s</string>
+    <string name="beta_unblocked">sūtītājs atbloķēts</string>
+    <string name="beta_report">ziņot par sūtītāju</string>
+    <string name="beta_report_received">paldies, mēs to izskatīsim. foto un vārdi kopā ar ziņojumu netika nosūtīti</string>
+    <string name="beta_reason_spam">surogātpasts</string>
+    <string name="beta_reason_harassment">uzmākšanās</string>
+    <string name="beta_reason_content">nepiemērots saturs</string>
+    <string name="beta_reason_other">cits</string>
+    <string name="capsule_route_loading">atveram…</string>
+    <string name="capsule_route_failure">neizdevās atvērt</string>
+    <string name="capsule_route_closed">tā aizvērās automātiski</string>
+</resources>

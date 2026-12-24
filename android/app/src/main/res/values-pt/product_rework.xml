@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">passo %1$d de %2$d</string>
+    <string name="rework_welcome_title">algo só para si</string>
+    <string name="rework_welcome_detail">comece com o Google para enviar um postal ou abrir um que lhe enviaram</string>
+    <string name="rework_existing_account">já tem uma conta? entrar com chave de acesso</string>
+    <string name="rework_new_account">criar uma conta</string>
+    <string name="rework_signin_title">olá de novo</string>
+    <string name="rework_signin_detail">use a sua chave de acesso para voltar aos seus postais</string>
+    <string name="rework_signin_action">entrar com chave de acesso</string>
+    <string name="rework_handle_detail">é por este nome que encontram a sua conta</string>
+    <string name="rework_create_key_title">mantenha o que é seu, só seu</string>
+    <string name="rework_create_key_detail">escolha onde guardar a sua chave de acesso. depois verificamos se consegue proteger os seus postais</string>
+    <string name="rework_create_key">criar chave de acesso</string>
+    <string name="rework_verify_title">a sua chave de acesso está guardada</string>
+    <string name="rework_verify_detail">escolha a mesma chave de acesso para a verificar e concluir</string>
+    <string name="rework_verify_key">verificar chave de acesso</string>
+    <string name="rework_verify_retry">tentar novamente usa a mesma chave de acesso, não cria uma nova</string>
+    <string name="rework_capability_title">esta chave de acesso não consegue concluir a configuração</string>
+    <string name="rework_creation_unknown_title">vamos verificar o que ficou guardado</string>
+    <string name="rework_creation_unknown_detail">a sua chave de acesso pode ter sido guardada, mas não recebemos confirmação. verifique antes de continuar e não crie outra</string>
+    <string name="rework_finishing_title">a concluir a sua conta</string>
+    <string name="rework_nav_home">início</string>
+    <string name="rework_nav_sent">histórico</string>
+    <string name="rework_history_empty_title">o seu primeiro postal começa aqui</string>
+    <string name="rework_history_empty_detail">assim que enviar um postal, verá aqui quando chegar e for aberto</string>
+    <string name="rework_history_make">criar um postal</string>
+    <string name="rework_preferences">preferências</string>
+    <string name="rework_optional_feedback">ajudar a melhorar remanence</string>
+    <string name="rework_optional_feedback_detail">escolha o que quer partilhar, se quiser</string>
+    <string name="rework_leave_title">terminar a configuração mais tarde?</string>
+    <string name="rework_leave_detail">a sua chave de acesso fica onde a guardou. volte com a mesma conta Google para continuar</string>
+    <string name="rework_keep_setup">continuar configuração</string>
+</resources>

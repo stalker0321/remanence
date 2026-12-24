@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">hrbtna stran razglednice</string>
+    <string name="postcard_back_from">od</string>
+    <string name="postcard_back_stamp">znamka mesta „%1$s“, %2$d od %3$d</string>
+    <string name="postcard_back_stamp_change">znamka mesta „%1$s“, %2$d od %3$d. tapnite za spremembo</string>
+    <string name="postcard_back_postmark">spremeni kraj in datum</string>
+    <string name="postcard_flip">obrni</string>
+    <string name="postcard_flip_continued">hrbtna stran</string>
+    <string name="postcard_flip_to_front">obrni na sprednjo stran</string>
+    <string name="postcard_place_date">kraj in datum</string>
+    <string name="place_date_title">kraj in datum</string>
+    <string name="place_date_place">mesto ali vaš kraj</string>
+    <string name="place_date_place_hint">na primer Rim</string>
+    <string name="place_date_own_place">„%1$s“ bo na poštnem žigu kot vaš kraj</string>
+    <string name="place_date_date">datum</string>
+    <string name="place_date_today">danes</string>
+    <string name="place_date_pick">izberi datum</string>
+    <string name="place_date_reset">ponastavi</string>
+    <string name="place_date_done">končano</string>
+    <string name="place_date_cancel">prekliči</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">ключът за достъп беше запазен, но не може да защити картичките ви. някои мениджъри на пароли, например Bitwarden, все още не поддържат това. използвайте Google Password Manager</string>
+    <string name="atomic_registration_failed">не успяхме да завършим тази стъпка. проверете връзката си и опитайте по-късно</string>
+    <string name="atomic_registration_unknown">профилът ви може вече да е запазен. проверете, повторете същата стъпка или влезте отново</string>
+    <string name="atomic_registration_reauthenticate">потвърдете профила си в Google отново, за да продължите</string>
+    <string name="atomic_registration_terminal">тази регистрация приключи. можете да започнете нова</string>
+    <string name="atomic_registration_handle_error">изберете свободно потребителско име: 3–30 латински букви, цифри, точки или долни черти</string>
+    <string name="atomic_registration_upgrade">обновете приложението, за да завършите регистрацията</string>
+    <string name="atomic_registration_closed">новите профили временно са спрени. все още можете да влезете в съществуващ</string>
+    <string name="atomic_registration_restart">започнете отново</string>
+    <string name="atomic_registration_check">проверете</string>
+    <string name="atomic_registration_retry">повторете</string>
+    <string name="atomic_registration_leave">напуснете регистрацията</string>
+</resources>

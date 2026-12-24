@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">jāiestata piekļuve</string>
+    <string name="settings_privacy_detail">privātums un konta dati</string>
+    <string name="settings_design_title">iestatījumi</string>
+    <string name="settings_design_account">konts</string>
+    <string name="settings_design_language">valoda</string>
+    <string name="settings_design_access">piekļuve</string>
+    <string name="settings_design_privacy">privātums</string>
+    <string name="settings_design_logout">iziet no konta</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">krypterar på din telefon…</string>
+    <string name="create_audit_guard">det här steget är inte tillgängligt längre. gå tillbaka och försök igen</string>
+    <string name="create_audit_publish_error">kunde inte förbereda vykortet. dina val är sparade, försök igen</string>
+    <string name="create_audit_upload_retry">utskicket behöver ett nytt försök</string>
+    <string name="create_audit_upload_terminal">kunde inte skicka det här vykortet</string>
+    <string name="create_audit_upload_pending">krypterat och väntar på att skickas. det slutförs i bakgrunden</string>
+    <string name="create_audit_retry">försök skicka igen</string>
+    <string name="create_audit_return_home">hem</string>
+    <string name="create_audit_revoke_inflight">avbryter…</string>
+    <string name="create_audit_revoke_success">avbrutet. om mottagaren redan öppnat det finns kopian kvar hos dem</string>
+    <string name="create_audit_revoke_title">avbryta det här vykortet?</string>
+    <string name="create_audit_revoke_body">det här stoppar leveransen om mottagaren inte har fått det än. en kopia som redan öppnats stannar kvar</string>
+    <string name="create_audit_revoke_confirm">ja, avbryt</string>
+    <string name="create_audit_revoke_keep">behåll det</string>
+    <string name="create_audit_revoke_network">anslut till internet och försök igen</string>
+    <string name="create_audit_revoke_expired">det är för sent att avbryta det här</string>
+    <string name="create_audit_session_expired">logga in igen</string>
+    <string name="create_audit_revoke_failed">kunde inte avbryta. försök igen</string>
+    <string name="create_audit_lookup_missing">hitta och bekräfta mottagaren igen</string>
+    <string name="create_audit_lookup_back">tillbaka till sökningen</string>
+    <string name="create_audit_lookup_network">kontrollera anslutningen och försök igen</string>
+    <string name="create_audit_lookup_signin">logga in igen för att hitta den här personen</string>
+    <string name="create_audit_lookup_failed">kunde inte hitta den här personen just nu. försök igen</string>
+    <string name="create_audit_lookup_server">något gick fel. försök igen</string>
+    <string name="create_audit_recent_identity">kunde inte bekräfta den här personen. kontrollera användarnamnet och sök igen</string>
+    <string name="create_audit_photos_count">välj 3 till 4 foton för att fortsätta</string>
+    <string name="create_audit_photos_unreadable">ett foto gick inte att läsa. välj det igen eller ta ett annat</string>
+    <string name="create_audit_photos_duplicate">välj olika foton</string>
+    <string name="create_audit_preview_unavailable">förhandsvisningen är inte tillgänglig. gå tillbaka och försök igen</string>
+    <string name="create_audit_thumbnail_failed">ingen förhandsvisning</string>
+    <string name="create_audit_capture_timeout">kameran tog för lång tid. ta fotot igen</string>
+    <string name="create_audit_crop_grid">beskärningsrutnät</string>
+    <string name="create_audit_handle_rule">3–30 tecken: a–z, 0–9, _ eller .</string>
+    <string name="create_discard_title">kasta det här vykortet?</string>
+    <string name="create_discard_body">mottagaren, fotona och orden du valt här försvinner</string>
+    <string name="create_discard_confirm">kasta</string>
+    <string name="create_discard_keep">fortsätt</string>
+</resources>

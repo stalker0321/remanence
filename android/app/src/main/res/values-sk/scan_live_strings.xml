@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">zaberte celú pohľadnicu</string>
+    <string name="scan_live_hint_closer">trochu bližšie</string>
+    <string name="scan_live_hint_farther">trochu ďalej</string>
+    <string name="scan_live_hint_steady">chvíľu sa nehýbte</string>
+    <string name="scan_live_hint_glare">je tam odlesk, mierne ju nakloňte</string>
+    <string name="scan_live_hint_ready">pripravené na skenovanie</string>
+    <string name="scan_camera_allow_manual">povoliť fotoaparát</string>
+    <string name="scan_not_found_title">pohľadnica sa nenašla</string>
+    <string name="scan_open_unconfirmed">nepodarilo sa potvrdiť otvorenie. skontrolujte pripojenie a skúste to znova</string>
+</resources>

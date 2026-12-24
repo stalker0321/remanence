@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">trimitere</string>
+    <string name="send_access_loading">verificăm…</string>
+    <string name="send_access_unavailable">nu am putut verifica acum câte cărți poștale puteți trimite</string>
+    <string name="send_access_sign_in">conectați-vă din nou pentru a verifica</string>
+    <string name="send_access_return">acasă</string>
+    <string name="send_access_refresh">actualizați</string>
+    <string name="send_access_beta">în perioada beta puteți trimite câte doriți</string>
+    <string name="send_access_lifetime">acces pe viață: trimiteți câte doriți, către propriul cont și către alții</string>
+    <string name="send_access_self">către propriul cont: %1$d din 2 gratuite rămase</string>
+    <string name="send_access_other">către alții: %1$d din 2 gratuite rămase</string>
+    <string name="send_access_advisory">verificarea finală are loc la trimitere</string>
+    <string name="send_publication_limit">nu mai aveți trimiteri disponibile</string>
+    <string name="send_publication_unavailable">nu am putut verifica limita de trimiteri, așa că nu a fost trimisă</string>
+    <string name="send_publication_unknown">nu am putut confirma trimiterea. verificați istoricul înainte de a trimite din nou</string>
+    <string name="send_publication_saved">cartea poștală este salvată. o nouă încercare nu va crea o a doua</string>
+    <string name="send_publication_pending_recovery">nu puteți reîncerca de aici. verificați mai întâi istoricul. dacă nu apare încă acolo, este posibil să fie încă pe drum</string>
+    <string name="send_publication_unknown_retry">nu am putut confirma trimiterea</string>
+    <string name="send_publication_retry_here">încercați din nou de aici, nu se va crea o a doua</string>
+</resources>

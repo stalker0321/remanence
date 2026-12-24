@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">comprueba el destinatario</string>
+    <string name="create_your_postcard">tu postal</string>
+    <string name="create_capture_body">haz una foto del lado de la imagen de la postal</string>
+    <string name="create_use_postcard">capturar y enviar</string>
+    <string name="create_this_one">este</string>
+    <string name="create_continue">continuar</string>
+    <string name="create_style_option">estilo %1$d de %2$d</string>
+    <string name="create_preparing_expressions">preparando los diseños…</string>
+    <string name="create_no_fitting_expression">estas fotos y palabras necesitan un poco más de espacio. prueba con una nota más corta o con otras fotos</string>
+    <string name="create_previous_expression">diseño anterior</string>
+    <string name="create_next_expression">diseño siguiente</string>
+    <string name="create_selected_expression">seleccionado</string>
+    <string name="create_for_one_person">solo para esa persona</string>
+    <string name="create_choose_photographs">elige las fotos que quieres enviar</string>
+    <string name="create_photographs_count">de 3 a 4 fotos · %1$d</string>
+    <string name="create_change_photographs">cambiar fotos</string>
+    <string name="create_review_title">listo cuando quieras</string>
+    <string name="create_review_body">vincúlalo y luego envía la postal de papel. al hacerle una foto, el destinatario abrirá lo que has elegido</string>
+    <string name="create_attach_capsule">vincular</string>
+    <string name="create_back_to_expression">volver al diseño</string>
+    <string name="create_note_too_long">es un poco largo, prueba a acortarlo</string>
+    <string name="create_published_title">todo listo</string>
+    <string name="create_published_body">tu remanence se ha enviado. ahora envía la postal de papel: cuando llegue, le harán una foto y verán lo que has puesto dentro</string>
+    <string name="create_published_cancel">cancelar envío</string>
+    <string name="create_front_for">para %1$s</string>
+    <string name="create_cancelled_title">envío cancelado</string>
+    <string name="create_for_self">para mí</string>
+</resources>

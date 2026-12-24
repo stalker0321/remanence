@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Papierová pohľadnica, ktorá ožíva",
+  "description": "Namierte fotoaparát na pohľadnicu: vnútri sa niečo skrýva",
+  "languageGroup": "Jazyk",
+  "signIn": "Prihlásiť sa",
+  "home": "Remanence, späť nahor",
+  "headlineA": "Papierová pohľadnica,",
+  "headlineB": "ktorá ožíva",
+  "from": "Od",
+  "rome": "Rím",
+  "readLetter": "Prečítať list",
+  "bringToLife": "Oživiť pohľadnicu",
+  "watchWithSound": "Pozerať so zvukom",
+  "mute": "Vypnúť zvuk",
+  "playVoice": "Prehrať hlasovú správu",
+  "pause": "Pauza",
+  "oneMoreBridge": "Ešte jeden most.",
+  "letter": [
+    "Ešte jeden most.",
+    "Pamätáš si, ako sme sa do hotela vracali tou najdlhšou cestou?",
+    "Len sa mi s\u00a0tebou chcelo ešte chvíľu kráčať."
+  ],
+  "flip": "Otočiť",
+  "paper": "Papier",
+  "alive": "Oživiť",
+  "getOnPlay": "Stiahnuť v\u00a0Google Play",
+  "gotPostcard": "Prišla mi pohľadnica",
+  "makePostcard": "Vytvoriť pohľadnicu",
+  "openWebApp": "Otvoriť v\u00a0prehliadači",
+  "haveCode": "Mám kód",
+  "howA": "Ako to",
+  "howB": "funguje",
+  "steps": [
+    {
+      "title": "Vyberte pohľadnicu",
+      "text": "Postačí akákoľvek papierová"
+    },
+    {
+      "title": "Pridajte fotky, hlasovú správu alebo list",
+      "text": "Všetko sa skryje za obrázkom"
+    },
+    {
+      "title": "Pošlite ju",
+      "text": "Keď príde, stačí namieriť fotoaparát na stranu s\u00a0obrázkom a\u00a0pohľadnica ožije"
+    }
+  ],
+  "stylesA": "Vlastný štýl",
+  "stylesB": "a\u00a0známka mesta",
+  "collection": "Zbierka pohľadníc",
+  "styleNames": [
+    "Červený lak",
+    "Slnečný travertín",
+    "Súmraková orchidea",
+    "Filmový pás"
+  ],
+  "firstMorning": "Naše prvé ráno.",
+  "littleSun": "Trochu slnka pre teba.",
+  "romeToSea": "Z\u00a0Ríma k\u00a0moru.",
+  "changeStamp": "Zmeniť známku mesta",
+  "cities": [
+    "Rím",
+    "Paríž",
+    "Kjóto",
+    "Benátky"
+  ],
+  "position": "Pozícia {index} z\u00a0{total}",
+  "closing": "Darček, ktorý si chcete nechať na stole",
+  "privacy": "Súkromie",
+  "contact": "Kontakt",
+  "inBrowser": "Funguje priamo v\u00a0prehliadači, nič netreba inštalovať."
+}

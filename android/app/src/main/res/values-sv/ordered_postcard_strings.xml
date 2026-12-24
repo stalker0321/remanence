@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">frimärken: %1$d, öppna frimärkshäftet</string>
+    <string name="ordered_counter_title">frimärken för tryckta vykort</string>
+    <string name="ordered_counter_explain">vi trycker din design och skickar med posten</string>
+    <string name="ordered_counter_separate">för ditt eget pappersvykort behövs inget frimärke</string>
+    <string name="ordered_pack_each_3">ca $4.30 per frimärke</string>
+    <string name="ordered_pack_each_5">ca $4 per frimärke</string>
+    <string name="ordered_pack_add_cd">lägg till %1$s</string>
+    <string name="ordered_counter_added">tillagt i ditt frimärkshäfte: +%1$d</string>
+    <string name="ordered_counter_lab_note">testläge: frimärken läggs till utan betalning</string>
+    <string name="ordered_promo_label">kampanjkod</string>
+    <string name="ordered_promo_hint">kampanjkod eller en väns kod</string>
+    <string name="ordered_promo_apply">använd</string>
+    <string name="ordered_promo_ok">kod godkänd: +1 frimärke</string>
+    <string name="ordered_promo_used">du har redan använt den här koden</string>
+    <string name="ordered_promo_unknown">det finns ingen sådan kod. kontrollera bokstäverna</string>
+    <string name="ordered_promo_empty">ange en kod</string>
+    <string name="ordered_promo_lab_hint">i testläge fungerar koderna remanence och beta</string>
+    <string name="ordered_sheet_close">stäng</string>
+    <string name="ordered_mode_switch_cd">hur du vill skicka</string>
+    <string name="ordered_mode_own">eget vykort</string>
+    <string name="ordered_mode_order">beställ utskick</string>
+    <string name="ordered_mode_balance">frimärken: %1$d</string>
+    <string name="ordered_trial_left">%1$d av %2$d gratis utskick kvar</string>
+    <string name="ordered_trial_last">det här är ditt sista gratis utskick</string>
+    <string name="ordered_exhausted_title">du har använt alla dina gratis utskick</string>
+    <string name="ordered_exhausted_body">med fullversionen kan du fästa en remanence vid vilket pappersvykort som helst, hur ofta du vill. allt du har satt ihop stannar kvar här</string>
+    <string name="ordered_unlock">öppna fullversionen</string>
+    <string name="ordered_unlock_lab">testläge: öppnas direkt, ingen betalning</string>
+    <string name="ordered_exhausted_to_order">eller beställ ett tryckt vykort, då behövs inte fullversionen</string>
+    <string name="ordered_sent_trial_none">det var ditt sista gratis utskick</string>
+    <string name="ordered_order_explain">inget eget vykort till hands? beskriv en bild eller välj en färdig framsida, så trycker vi den och skickar den med posten</string>
+    <string name="ordered_order_status_none">tryck och postleverans · ca $5</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">5–9 dagar på väg</string>
+    <string name="ordered_fact_address">bara tryckeriet ser adressen</string>
+    <string name="ordered_pick_cover">välj framsida</string>
+    <string name="ordered_cover_placeholder">din framsida visas här</string>
+    <string name="ordered_sheet_title">framsida</string>
+    <string name="ordered_tab_prompt">beskriv</string>
+    <string name="ordered_tab_ready">färdiga</string>
+    <string name="ordered_prompt_label">vad ska bilden visa?</string>
+    <string name="ordered_style_watercolor">akvarell</string>
+    <string name="ordered_style_risograph">risografi</string>
+    <string name="ordered_style_film">filmruta</string>
+    <string name="ordered_style_linocut">linoleumsnitt</string>
+    <string name="ordered_style_pastel">oljepastell</string>
+    <string name="ordered_style_label">i vilken teknik?</string>
+    <string name="ordered_styles_title">teknik</string>
+    <string name="ordered_styles_back">tillbaka</string>
+    <string name="ordered_mood_watercolor">genomskinliga färger, mjukt och lugnt</string>
+    <string name="ordered_mood_risograph">två färger och korn, som en affisch</string>
+    <string name="ordered_mood_film">en varm bildruta som känns som ett minne</string>
+    <string name="ordered_mood_linocut">skurna linjer, skarpt och uttrycksfullt</string>
+    <string name="ordered_mood_pastel">tjocka drag, färgstarkt och hemtrevligt</string>
+    <string name="ordered_generate">skapa 4 förslag</string>
+    <string name="ordered_regenerate">skapa 4 till</string>
+    <string name="ordered_choose">använd den här framsidan</string>
+    <string name="ordered_pick_variant">välj ett förslag</string>
+    <string name="ordered_ready_hint">välj en färdig framsida</string>
+    <string name="ordered_own_collage">din remanence</string>
+    <string name="ordered_preview_kicker">tryckt vykort till %1$s</string>
+    <string name="ordered_preview_kicker_plain">tryckt vykort</string>
+    <string name="ordered_preview_title">så här kommer det fram</string>
+    <string name="ordered_preview_front">framsida</string>
+    <string name="ordered_preview_back">baksida</string>
+    <string name="ordered_flip_hint">tryck på vykortet för att vända det</string>
+    <string name="ordered_preview_inside">fotona, brevet och låten trycks inte. de öppnas när vykortet skannas</string>
+    <string name="ordered_back_message">skanna det här vykortet i remanence för att öppna vad som finns inuti</string>
+    <string name="ordered_postmark_empty">plats och datum ej angivna</string>
+    <string name="ordered_next_address">nästa · adress</string>
+    <string name="ordered_other_cover">en annan framsida</string>
+    <string name="ordered_address_title">vart ska det skickas?</string>
+    <string name="ordered_address_lede">bara tryckeriet ser adressen, vi visar den inte för mottagaren</string>
+    <string name="ordered_address_name">mottagarens namn</string>
+    <string name="ordered_address_street">gatuadress, lägenhet</string>
+    <string name="ordered_address_city">stad</string>
+    <string name="ordered_address_postal">postnummer</string>
+    <string name="ordered_address_country">land</string>
+    <string name="ordered_review_cta">granska</string>
+    <string name="ordered_review_title">stämmer allt?</string>
+    <string name="ordered_review_cover">framsida</string>
+    <string name="ordered_review_address">adress</string>
+    <string name="ordered_review_transit">på väg</string>
+    <string name="ordered_review_transit_value">5–9 dagar</string>
+    <string name="ordered_review_card">vykortet</string>
+    <string name="ordered_review_from_balance">1 frimärke</string>
+    <string name="ordered_review_spend">från ditt frimärkshäfte</string>
+    <string name="ordered_review_spend_value">1 · %1$d kvar</string>
+    <string name="ordered_review_pay">att betala</string>
+    <string name="ordered_review_pay_none">inget</string>
+    <string name="ordered_review_pay_lab">testläge, inget att betala</string>
+    <string name="ordered_review_topup">skaffa frimärken</string>
+    <string name="ordered_submit">skicka till tryck</string>
+    <string name="ordered_rendering_title">förbereder vykortet</string>
+    <string name="ordered_rendering_lede">några sekunder</string>
+    <string name="ordered_rendering_step_redraw">ritar om framsidan för tryck</string>
+    <string name="ordered_rendering_step_check">kontrollerar att telefonen känner igen framsidan</string>
+    <string name="ordered_rendering_step_print">skickar till tryck</string>
+    <string name="ordered_texture_failed">den här bilden är för enkel för att en telefon ska känna igen den. välj en annan</string>
+    <string name="ordered_done_kicker">klart</string>
+    <string name="ordered_done_title">ditt vykort skickas med posten</string>
+    <string name="ordered_done_body">din remanence förblir stängd tills vykortet kommer fram. när det skannas öppnas allt</string>
+    <string name="ordered_done_spent">1 frimärke använt · %1$d kvar</string>
+    <string name="ordered_done_trial_untouched">dina gratis utskick är kvar: %1$d av %2$d kvar</string>
+    <string name="ordered_done_trial_separate">tryckta vykort använder inte gratis utskick</string>
+    <string name="ordered_done_lab">testläge: inget betalades eller skickades</string>
+    <string name="ordered_home">hem</string>
+    <string name="ordered_lab_title">betalningslabb för vykort (beta)</string>
+    <string name="ordered_lab_status">gratis utskick: %1$d av %2$d · frimärken: %3$d</string>
+    <string name="ordered_lab_status_full">fullversion: öppen · frimärken: %1$d</string>
+    <string name="ordered_lab_trial_reset">återställ gratis utskick till 3</string>
+    <string name="ordered_lab_trial_zero">sätt gratis utskick till 0</string>
+    <string name="ordered_lab_unlock">öppna fullversionen</string>
+    <string name="ordered_lab_lock">lås fullversionen</string>
+    <string name="ordered_lab_balance_zero">nollställ frimärken till 0</string>
+    <string name="ordered_lab_promos_reset">glöm använda kampanjkoder</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d frimärke</item><item quantity="other">%1$d frimärken</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">du har %1$d frimärke</item><item quantity="other">du har %1$d frimärken</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">du har %1$d frimärke, det här vykortet använder det</item><item quantity="other">du har %1$d frimärken, det här vykortet använder ett</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d gratis utskick kvar</item><item quantity="other">%1$d gratis utskick kvar</item></plurals>
+    <string name="ordered_trial_info_cd">så fungerar gratis utskick</string>
+    <string name="ordered_trial_info_title">gratis utskick</string>
+    <string name="ordered_trial_info_free">dina tre första utskick med egna vykort är gratis. varje vykort använder ett</string>
+    <string name="ordered_trial_info_full">med fullversionen kan du skicka dina egna vykort utan gräns. vi meddelar priset senare</string>
+    <string name="ordered_trial_info_beta">under betan öppnas fullversionen utan betalning</string>
+    <string name="ordered_trial_info_ordered">tryckta vykort använder frimärken i stället: 1 frimärke är 1 vykort, tryckt och skickat med posten. dina gratis utskick påverkas inte</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>en stilla hamn i soluppgången, små vita båtar</item>
+        <item>vårt köksfönster, te och den första snön</item>
+        <item>berg i morgondimma och ett rött tält</item>
+        <item>ett citronträd vid en gammal blå dörr</item>
+        <item>två cyklar vid havet i skymningen</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 frimärke = 1 tryckt vykort med posten</string>
+    <string name="ordered_booklet_title">frimärkshäfte</string>
+    <string name="ordered_booklet_empty">tomt än så länge</string>
+    <string name="ordered_booklet_more">och %1$d till</string>
+    <string name="ordered_stamp_word">vykort</string>
+    <string name="ordered_reply_title">lägg med ett svarsfrimärke</string>
+    <string name="ordered_reply_hint">så att %1$s kan svara dig med ett vykort</string>
+    <string name="ordered_reply_hint_plain">det dyker upp när vykortet öppnas</string>
+    <string name="ordered_reply_empty">ditt frimärkshäfte är tomt, skaffa ett frimärke först</string>
+    <string name="ordered_reply_attached">frimärket ligger bakom vykortet</string>
+    <string name="ordered_reply_left">frimärken kvar: %1$d</string>
+    <string name="ordered_reply_undo">ta ut det</string>
+    <string name="ordered_reply_lab">testläge: frimärket dyker upp om vykortet öppnas på den här enheten</string>
+    <string name="ordered_reply_from">från %1$s</string>
+    <string name="ordered_reply_take">svarsfrimärke, ta emot det</string>
+    <string name="ordered_reply_face">till svar</string>
+    <string name="ordered_reply_received">svarsfrimärke</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d tryckt vykort</item><item quantity="other">%1$d tryckta vykort</item></plurals>
+</resources>

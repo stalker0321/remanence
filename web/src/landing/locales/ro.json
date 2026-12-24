@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Cărți poștale reale, care prind viață",
+  "description": "Îndreptați camera spre cartea poștală: înăuntru se ascunde ceva",
+  "languageGroup": "Limbă",
+  "signIn": "Conectați-vă",
+  "home": "Remanence, înapoi sus",
+  "headlineA": "Cărți poștale reale,",
+  "headlineB": "care prind viață",
+  "from": "De la",
+  "rome": "Roma",
+  "readLetter": "Citiți scrisoarea",
+  "bringToLife": "Dați viață cărții poștale",
+  "watchWithSound": "Vizionați cu sunet",
+  "mute": "Opriți sunetul",
+  "playVoice": "Ascultați mesajul vocal",
+  "pause": "Pauză",
+  "oneMoreBridge": "Încă un pod.",
+  "letter": [
+    "Încă un pod.",
+    "Mai ții minte cum alegeam mereu drumul cel mai lung spre hotel?",
+    "Voiam doar să mai merg puțin cu tine."
+  ],
+  "flip": "Întoarceți",
+  "paper": "Hârtie",
+  "alive": "Dați viață",
+  "getOnPlay": "Descărcați de pe Google Play",
+  "gotPostcard": "Am primit o vedere",
+  "makePostcard": "Creați o vedere",
+  "openWebApp": "Deschideți în browser",
+  "haveCode": "Am un cod",
+  "howA": "Cum",
+  "howB": "funcționează",
+  "steps": [
+    {
+      "title": "Alegeți o carte poștală",
+      "text": "Oricare din hârtie e bună"
+    },
+    {
+      "title": "Adăugați fotografii, un mesaj vocal sau o scrisoare",
+      "text": "Totul se ascunde în spatele imaginii"
+    },
+    {
+      "title": "Trimiteți-o",
+      "text": "Când ajunge, cine o primește îndreaptă camera spre partea cu imaginea, iar cartea poștală prinde viață"
+    }
+  ],
+  "stylesA": "Propriul stil",
+  "stylesB": "și timbrul orașului",
+  "collection": "Colecție de cărți poștale",
+  "styleNames": [
+    "Lac roșu",
+    "Travertin însorit",
+    "Orhidee de amurg",
+    "Peliculă de film"
+  ],
+  "firstMorning": "Prima noastră dimineață.",
+  "littleSun": "Un pic de soare pentru tine.",
+  "romeToSea": "De la Roma la mare.",
+  "changeStamp": "Schimbați timbrul",
+  "cities": [
+    "Roma",
+    "Paris",
+    "Kyoto",
+    "Veneția"
+  ],
+  "position": "Poziția {index} din {total}",
+  "closing": "Un cadou care merită păstrat pe masă",
+  "privacy": "Confidențialitate",
+  "contact": "Contact",
+  "inBrowser": "Funcționează direct în browser, fără nimic de instalat."
+}

@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">privaatsuspoliitika</string>
+    <string name="beta_terms">kasutustingimused</string>
+    <string name="beta_delete_account">taotle konto kustutamist</string>
+    <string name="beta_external_failed">rakendust ei õnnestunud avada. kirjutage aadressil hello@remanence.to</string>
+    <string name="beta_terms_title">enne esimest postkaarti</string>
+    <string name="beta_terms_summary">saatke ainult seda, mida teil on õigus jagada. ei ahistamisele, rämpspostile ega ebaseaduslikule sisule. saajad saavad saatja blokeerida või temast teatada</string>
+    <string name="beta_terms_agree">nõustun kasutustingimustega</string>
+    <string name="beta_network_failed">see ei õnnestunud. kontrollige internetiühendust ja proovige uuesti</string>
+    <string name="beta_safety_title">blokeerimine ja teated</string>
+    <string name="beta_safety_detail">sisestage saatja kasutajanimi, et ta blokeerida või temast teatada. blokeerimine ei kustuta juba saadud ega salvestatud sisu</string>
+    <string name="beta_block">blokeeri saatja</string>
+    <string name="beta_blocked">saatja blokeeritud</string>
+    <string name="beta_unblock">tühista @%1$s blokeering</string>
+    <string name="beta_unblocked">saatja blokeering tühistatud</string>
+    <string name="beta_report">teata saatjast</string>
+    <string name="beta_report_received">aitäh, uurime asja. teatega ei saadetud kaasa fotosid ega sõnu</string>
+    <string name="beta_reason_spam">rämpspost</string>
+    <string name="beta_reason_harassment">ahistamine</string>
+    <string name="beta_reason_content">sobimatu sisu</string>
+    <string name="beta_reason_other">muu</string>
+    <string name="capsule_route_loading">avame…</string>
+    <string name="capsule_route_failure">ei õnnestunud avada</string>
+    <string name="capsule_route_closed">see sulgus automaatselt</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">denne telefonen kan ikke åpne postkortene dine ennå. bekreft med passnøkkelen din for å gjenopprette tilgangen</string>
+    <string name="home_audit_logout_title">logge ut?</string>
+    <string name="home_audit_logout_cancel">forbli innlogget</string>
+    <string name="home_audit_logout_detail">neste gang må du logge inn og bekrefte med passnøkkelen din på denne telefonen på nytt</string>
+</resources>

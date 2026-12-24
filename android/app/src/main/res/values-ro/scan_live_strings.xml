@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">încadrați toată cartea poștală</string>
+    <string name="scan_live_hint_closer">puțin mai aproape</string>
+    <string name="scan_live_hint_farther">puțin mai departe</string>
+    <string name="scan_live_hint_steady">țineți nemișcat o secundă</string>
+    <string name="scan_live_hint_glare">există reflexii, înclinați ușor</string>
+    <string name="scan_live_hint_ready">gata de scanat</string>
+    <string name="scan_camera_allow_manual">permiteți camera</string>
+    <string name="scan_not_found_title">cartea poștală nu a fost găsită</string>
+    <string name="scan_open_unconfirmed">nu am putut confirma deschiderea. verificați conexiunea la internet și încercați din nou</string>
+</resources>

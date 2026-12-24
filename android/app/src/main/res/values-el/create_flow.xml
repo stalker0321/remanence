@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">ελέγξτε τον παραλήπτη</string>
+    <string name="create_your_postcard">η καρτ ποστάλ σας</string>
+    <string name="create_capture_body">φωτογραφίστε την πλευρά με την εικόνα της καρτ ποστάλ</string>
+    <string name="create_use_postcard">λήψη &amp; αποστολή</string>
+    <string name="create_this_one">αυτή</string>
+    <string name="create_continue">συνέχεια</string>
+    <string name="create_style_option">στιλ %1$d από %2$d</string>
+    <string name="create_preparing_expressions">ετοιμάζουμε τις επιλογές…</string>
+    <string name="create_no_fitting_expression">αυτές οι φωτογραφίες και τα λόγια χρειάζονται λίγο περισσότερο χώρο. δοκιμάστε πιο σύντομο σημείωμα ή άλλες φωτογραφίες</string>
+    <string name="create_previous_expression">προηγούμενη διάταξη</string>
+    <string name="create_next_expression">επόμενη διάταξη</string>
+    <string name="create_selected_expression">επιλέχθηκε</string>
+    <string name="create_for_one_person">για το άτομο που σκέφτεστε</string>
+    <string name="create_choose_photographs">επιλέξτε τις φωτογραφίες που θέλετε να στείλετε</string>
+    <string name="create_photographs_count">3 έως 4 φωτογραφίες · %1$d</string>
+    <string name="create_change_photographs">αλλαγή φωτογραφιών</string>
+    <string name="create_review_title">όλα έτοιμα</string>
+    <string name="create_review_body">συνδέστε το και μετά ταχυδρομήστε τη χάρτινη καρτ ποστάλ. ο παραλήπτης θα τη φωτογραφίσει για να ανοίξει όσα επιλέξατε</string>
+    <string name="create_attach_capsule">σύνδεση</string>
+    <string name="create_back_to_expression">πίσω στη διάταξη</string>
+    <string name="create_note_too_long">είναι λίγο μεγάλο, δοκιμάστε να το συντομεύσετε</string>
+    <string name="create_published_title">όλα έτοιμα</string>
+    <string name="create_published_body">το remanence σας στάλθηκε. τώρα ταχυδρομήστε τη χάρτινη καρτ ποστάλ: όταν φτάσει, ο παραλήπτης θα τη φωτογραφίσει και θα δει όσα βάλατε μέσα</string>
+    <string name="create_published_cancel">ακύρωση αποστολής</string>
+    <string name="create_front_for">για %1$s</string>
+    <string name="create_cancelled_title">η αποστολή ακυρώθηκε</string>
+    <string name="create_for_self">στον εαυτό μου</string>
+</resources>

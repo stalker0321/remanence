@@ -1,0 +1,7 @@
+<resources>
+    <string name="capsule_view_original">προβολή ολόκληρης της φωτογραφίας</string>
+    <string name="recipient_design_or">ή</string>
+    <string name="create_photo_selection_label">φωτογραφία %1$d από %2$d</string>
+    <string name="recipient_design_self_action">αποστολή στον δικό μου λογαριασμό</string>
+    <string name="recipient_design_self_unavailable">δεν ήταν δυνατή η χρήση του λογαριασμού σας εδώ. αναζητήστε ξανά τον παραλήπτη</string>
+</resources>

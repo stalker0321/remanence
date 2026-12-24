@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">houd de hele ansichtkaart in beeld</string>
+    <string name="scan_live_hint_closer">iets dichterbij</string>
+    <string name="scan_live_hint_farther">iets verder weg</string>
+    <string name="scan_live_hint_steady">houd even stil</string>
+    <string name="scan_live_hint_glare">er is schittering, kantel hem iets</string>
+    <string name="scan_live_hint_ready">klaar om te scannen</string>
+    <string name="scan_camera_allow_manual">camera toestaan</string>
+    <string name="scan_not_found_title">ansichtkaart niet gevonden</string>
+    <string name="scan_open_unconfirmed">kon het openen niet bevestigen. controleer je verbinding en probeer het opnieuw</string>
+</resources>

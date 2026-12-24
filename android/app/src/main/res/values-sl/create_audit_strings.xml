@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">šifriranje v telefonu…</string>
+    <string name="create_audit_guard">ta korak ni več na voljo. vrnite se in poskusite znova</string>
+    <string name="create_audit_publish_error">razglednice ni bilo mogoče pripraviti. vaše izbire so shranjene, poskusite znova</string>
+    <string name="create_audit_upload_retry">pošiljanje je treba ponoviti</string>
+    <string name="create_audit_upload_terminal">te razglednice ni bilo mogoče poslati</string>
+    <string name="create_audit_upload_pending">šifrirano in čaka na pošiljanje. dokončalo se bo v ozadju</string>
+    <string name="create_audit_retry">poskusi poslati znova</string>
+    <string name="create_audit_return_home">domov</string>
+    <string name="create_audit_revoke_inflight">preklicovanje…</string>
+    <string name="create_audit_revoke_success">preklicano. če jo je prejemnik že odprl, njegova kopija ostane pri njem</string>
+    <string name="create_audit_revoke_title">želite preklicati to razglednico?</string>
+    <string name="create_audit_revoke_body">to ustavi dostavo, če je prejemnik še ni prejel. že odprta kopija ostane pri njem</string>
+    <string name="create_audit_revoke_confirm">da, prekliči</string>
+    <string name="create_audit_revoke_keep">obdrži jo</string>
+    <string name="create_audit_revoke_network">povežite se z internetom in poskusite znova</string>
+    <string name="create_audit_revoke_expired">za preklic te razglednice je prepozno</string>
+    <string name="create_audit_session_expired">ponovno se prijavite</string>
+    <string name="create_audit_revoke_failed">preklic ni uspel. poskusite znova</string>
+    <string name="create_audit_lookup_missing">znova poiščite in potrdite prejemnika</string>
+    <string name="create_audit_lookup_back">nazaj na iskanje</string>
+    <string name="create_audit_lookup_network">preverite internetno povezavo in poskusite znova</string>
+    <string name="create_audit_lookup_signin">ponovno se prijavite, da poiščete to osebo</string>
+    <string name="create_audit_lookup_failed">te osebe trenutno ni bilo mogoče najti. poskusite znova</string>
+    <string name="create_audit_lookup_server">nekaj je šlo narobe. poskusite znova</string>
+    <string name="create_audit_recent_identity">te osebe ni bilo mogoče potrditi. preverite uporabniško ime in poiščite znova</string>
+    <string name="create_audit_photos_count">za nadaljevanje izberite 3 do 4 fotografije</string>
+    <string name="create_audit_photos_unreadable">ene fotografije ni bilo mogoče prebrati. izberite jo znova ali izberite drugo</string>
+    <string name="create_audit_photos_duplicate">izberite različne fotografije</string>
+    <string name="create_audit_preview_unavailable">predogled ni na voljo. vrnite se in poskusite znova</string>
+    <string name="create_audit_thumbnail_failed">brez predogleda</string>
+    <string name="create_audit_capture_timeout">kamera je potrebovala predolgo. fotografirajte znova</string>
+    <string name="create_audit_crop_grid">mreža za izrez</string>
+    <string name="create_audit_handle_rule">3–30 znakov: a–z, 0–9, _ ali .</string>
+    <string name="create_discard_title">želite zavreči to razglednico?</string>
+    <string name="create_discard_body">prejemnik, fotografije in besede, ki ste jih izbrali tukaj, bodo izgubljeni</string>
+    <string name="create_discard_confirm">zavrzi</string>
+    <string name="create_discard_keep">nadaljuj</string>
+</resources>

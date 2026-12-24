@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">crittografia sul tuo telefono…</string>
+    <string name="create_audit_guard">questo passaggio non è più disponibile. torna indietro e riprova</string>
+    <string name="create_audit_publish_error">non è stato possibile preparare la cartolina. le tue scelte sono salve, riprova</string>
+    <string name="create_audit_upload_retry">serve un altro tentativo di invio</string>
+    <string name="create_audit_upload_terminal">impossibile inviare questa cartolina</string>
+    <string name="create_audit_upload_pending">crittografata e in attesa di invio. si completerà in background</string>
+    <string name="create_audit_retry">riprova a inviare</string>
+    <string name="create_audit_return_home">home</string>
+    <string name="create_audit_revoke_inflight">annullamento…</string>
+    <string name="create_audit_revoke_success">annullata. se il destinatario l’ha già aperta, la sua copia rimane</string>
+    <string name="create_audit_revoke_title">annullare questa cartolina?</string>
+    <string name="create_audit_revoke_body">questo ferma la consegna se non è ancora stata ricevuta. una copia già aperta resta al destinatario</string>
+    <string name="create_audit_revoke_confirm">sì, annulla</string>
+    <string name="create_audit_revoke_keep">tienila</string>
+    <string name="create_audit_revoke_network">connettiti a internet e riprova</string>
+    <string name="create_audit_revoke_expired">è troppo tardi per annullare questa cartolina</string>
+    <string name="create_audit_session_expired">accedi di nuovo</string>
+    <string name="create_audit_revoke_failed">non è stato possibile annullare. riprova</string>
+    <string name="create_audit_lookup_missing">trova e conferma di nuovo il destinatario</string>
+    <string name="create_audit_lookup_back">torna alla ricerca</string>
+    <string name="create_audit_lookup_network">controlla la connessione e riprova</string>
+    <string name="create_audit_lookup_signin">accedi di nuovo per trovare questa persona</string>
+    <string name="create_audit_lookup_failed">al momento non è stato possibile trovare questa persona. riprova</string>
+    <string name="create_audit_lookup_server">qualcosa è andato storto. riprova</string>
+    <string name="create_audit_recent_identity">non è stato possibile confermare questa persona. controlla il nome utente e cerca di nuovo</string>
+    <string name="create_audit_photos_count">scegli da 3 a 4 foto per continuare</string>
+    <string name="create_audit_photos_unreadable">una foto non si è potuta leggere. sceglila di nuovo o prendine un’altra</string>
+    <string name="create_audit_photos_duplicate">scegli foto diverse</string>
+    <string name="create_audit_preview_unavailable">l’anteprima non è disponibile. torna indietro e riprova</string>
+    <string name="create_audit_thumbnail_failed">nessuna anteprima</string>
+    <string name="create_audit_capture_timeout">la fotocamera ci ha messo troppo. scatta di nuovo la foto</string>
+    <string name="create_audit_crop_grid">griglia di ritaglio</string>
+    <string name="create_audit_handle_rule">3–30 caratteri: a–z, 0–9, _ o .</string>
+    <string name="create_discard_title">buttare via questa cartolina?</string>
+    <string name="create_discard_body">il destinatario, le foto e le parole scelte qui andranno persi</string>
+    <string name="create_discard_confirm">butta via</string>
+    <string name="create_discard_keep">continua</string>
+</resources>

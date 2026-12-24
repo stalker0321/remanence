@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">abra os seus postais</string>
+    <string name="access_open_detail">entre para abrir o postal que lhe enviaram</string>
+    <string name="access_make_detail">entre para criar um postal para alguém</string>
+    <string name="access_default_detail">um espaço para o que partilha</string>
+    <string name="access_connection_detail">ligue-se à internet para verificar a sua conta</string>
+    <string name="access_handle_detail">é por este nome que encontram a sua conta e lhe enviam postais</string>
+    <string name="access_google_again">escolher outra conta Google</string>
+    <string name="access_keys_detail">já entrou. confirme com a sua chave de acesso para abrir os seus postais neste telemóvel</string>
+    <string name="access_setup_detail">guarde uma chave de acesso para que os seus postais fiquem consigo, mesmo num telemóvel novo</string>
+    <string name="access_manager_detail">escolha o gestor de palavras-passe que preferir. não tem de ser o mesmo com que entra</string>
+    <string name="access_code_option">usar um código de recuperação</string>
+    <string name="access_verified_detail">a sua chave de acesso foi verificada. pode continuar</string>
+</resources>

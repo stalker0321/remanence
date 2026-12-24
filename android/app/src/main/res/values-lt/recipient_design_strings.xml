@@ -1,0 +1,7 @@
+<resources>
+    <string name="capsule_view_original">peržiūrėti visą nuotrauką</string>
+    <string name="recipient_design_or">arba</string>
+    <string name="create_photo_selection_label">%1$d nuotrauka iš %2$d</string>
+    <string name="recipient_design_self_action">siųsti į savo paskyrą</string>
+    <string name="recipient_design_self_unavailable">nepavyko čia pasirinkti jūsų paskyros. raskite gavėją iš naujo</string>
+</resources>

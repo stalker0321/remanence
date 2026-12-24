@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">aiuta a migliorare remanence</string>
+    <string name="telemetry_optional">facoltativo. puoi attivare o disattivare ciascuna opzione quando vuoi nelle impostazioni</string>
+    <string name="telemetry_design">condividi quali design di cartolina guardo e scelgo</string>
+    <string name="telemetry_crops">condividi come ritaglio le foto, con un’analisi approssimativa dell’immagine</string>
+    <string name="telemetry_disclosure">non vengono inviati né foto, né testo, né dati dell’account. i report sul ritaglio includono una piccola mappa di messa a fuoco e riquadri approssimativi dei volti. puoi disattivare tutto in qualsiasi momento, ma i report già inviati non si possono ritirare. come per qualsiasi app, la connessione in sé è visibile alla rete</string>
+    <string name="telemetry_save_failed">non è stato possibile salvare questa scelta, quindi la condivisione è disattivata per ora. controlla queste impostazioni dopo aver riavviato l’app</string>
+</resources>

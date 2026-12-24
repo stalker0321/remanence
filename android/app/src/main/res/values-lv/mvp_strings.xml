@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">iestatījumi</string>
+    <string name="mvp_handle_permanent">lietotājvārdu nevar mainīt</string>
+    <string name="mvp_recovery_not_ready">piekļuve vēl nav pārbaudīta</string>
+    <string name="mvp_privacy_summary">foto un vārdi tiek šifrēti jūsu tālrunī vēl pirms nosūtīšanas</string>
+    <string name="mvp_google_continue">Turpināt ar Google</string>
+    <string name="mvp_handle_title">izvēlieties lietotājvārdu</string>
+    <string name="mvp_handle_label">lietotājvārds</string>
+    <string name="mvp_continue">turpināt</string>
+    <string name="mvp_google_retry">neizdevās ieiet. mēģiniet vēlreiz</string>
+    <string name="mvp_google_conflict">šis lietotājvārds var būt aizņemts, vai arī šim e-pastam jau ir konts</string>
+    <string name="mvp_setup_saved">jūsu konts un lietotājvārds ir saglabāti. atlicis vēl viens solis</string>
+    <string name="mvp_working">vienu mirkli…</string>
+    <string name="mvp_retry_connection">mēģināt vēlreiz</string>
+</resources>

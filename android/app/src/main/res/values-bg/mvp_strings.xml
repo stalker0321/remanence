@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">настройки</string>
+    <string name="mvp_handle_permanent">потребителското ви име не може да се променя</string>
+    <string name="mvp_recovery_not_ready">достъпът още не е проверен</string>
+    <string name="mvp_privacy_summary">снимките и думите се шифроват на телефона ви, преди да бъдат изпратени</string>
+    <string name="mvp_google_continue">Продължете с Google</string>
+    <string name="mvp_handle_title">изберете потребителско име</string>
+    <string name="mvp_handle_label">потребителско име</string>
+    <string name="mvp_continue">продължете</string>
+    <string name="mvp_google_retry">влизането не се получи. опитайте отново</string>
+    <string name="mvp_google_conflict">това потребителско име може да е заето или този имейл вече има профил</string>
+    <string name="mvp_setup_saved">профилът и потребителското ви име са запазени. остава още една стъпка</string>
+    <string name="mvp_working">момент…</string>
+    <string name="mvp_retry_connection">опитайте отново</string>
+</resources>

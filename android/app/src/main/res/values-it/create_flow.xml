@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">controlla il destinatario</string>
+    <string name="create_your_postcard">la tua cartolina</string>
+    <string name="create_capture_body">fotografa il lato con l’immagine della cartolina</string>
+    <string name="create_use_postcard">scatta e invia</string>
+    <string name="create_this_one">questo</string>
+    <string name="create_continue">continua</string>
+    <string name="create_style_option">stile %1$d di %2$d</string>
+    <string name="create_preparing_expressions">mettiamo tutto insieme…</string>
+    <string name="create_no_fitting_expression">a queste foto e parole serve un po’ più di spazio. prova una nota più breve o altre foto</string>
+    <string name="create_previous_expression">layout precedente</string>
+    <string name="create_next_expression">layout successivo</string>
+    <string name="create_selected_expression">selezionato</string>
+    <string name="create_for_one_person">solo per chi hai in mente</string>
+    <string name="create_choose_photographs">scegli le foto che vuoi inviare</string>
+    <string name="create_photographs_count">da 3 a 4 foto · %1$d</string>
+    <string name="create_change_photographs">cambia foto</string>
+    <string name="create_review_title">tutto pronto</string>
+    <string name="create_review_body">collegalo, poi spedisci la cartolina di carta. il destinatario la fotograferà per aprire ciò che hai scelto</string>
+    <string name="create_attach_capsule">collega</string>
+    <string name="create_back_to_expression">torna al layout</string>
+    <string name="create_note_too_long">è un po’ lungo, prova ad accorciarlo</string>
+    <string name="create_published_title">tutto pronto</string>
+    <string name="create_published_body">il tuo remanence è stato inviato. ora spedisci la cartolina di carta: quando arriva, il destinatario la fotograferà e vedrà cosa hai messo dentro</string>
+    <string name="create_published_cancel">annulla invio</string>
+    <string name="create_front_for">per %1$s</string>
+    <string name="create_cancelled_title">invio annullato</string>
+    <string name="create_for_self">a me</string>
+</resources>

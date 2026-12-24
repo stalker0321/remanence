@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">katso video äänen kanssa</string>
+    <string name="capsule_video_pause">keskeytä video</string>
+    <string name="capsule_video_resume">jatka videota</string>
+    <string name="video_start">aloita</string>
+    <string name="video_stop">pysäytä</string>
+    <string name="video_flip_to_back">vaihda takakameraan</string>
+    <string name="video_flip_to_front">vaihda etukameraan</string>
+    <string name="video_cancel">peruuta</string>
+    <string name="video_close">sulje</string>
+    <string name="video_rerecord">kuvaa uudelleen</string>
+    <string name="video_delete">poista</string>
+    <string name="video_photos_full">video vie yhden kuvan paikan. poista yksi kuva kuvataksesi videon</string>
+    <string name="video_denied">kameraan ei ole pääsyä. salli se asetuksissa ja yritä uudelleen</string>
+    <string name="video_failed">videon tallennus ei onnistunut. yritä uudelleen</string>
+    <string name="video_too_large">videosta tuli liian suuri. kuvaa lyhyempi video</string>
+    <string name="video_too_short">video on liian lyhyt. kuvaa vähintään sekunti</string>
+</resources>

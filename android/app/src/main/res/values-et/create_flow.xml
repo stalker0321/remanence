@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">kontrollige saajat</string>
+    <string name="create_your_postcard">teie postkaart</string>
+    <string name="create_capture_body">tehke foto postkaardi pildiga poolest</string>
+    <string name="create_use_postcard">pildista ja saada</string>
+    <string name="create_this_one">see</string>
+    <string name="create_continue">jätka</string>
+    <string name="create_style_option">stiil %1$d / %2$d</string>
+    <string name="create_preparing_expressions">paneme kokku…</string>
+    <string name="create_no_fitting_expression">need fotod ja sõnad vajavad veidi rohkem ruumi. proovige lühemat kirjakest või teisi fotosid</string>
+    <string name="create_previous_expression">eelmine kujundus</string>
+    <string name="create_next_expression">järgmine kujundus</string>
+    <string name="create_selected_expression">valitud</string>
+    <string name="create_for_one_person">just temale</string>
+    <string name="create_choose_photographs">valige fotod, mida soovite saata</string>
+    <string name="create_photographs_count">3 kuni 4 fotot · %1$d</string>
+    <string name="create_change_photographs">muuda fotosid</string>
+    <string name="create_review_title">valmis, kui teie olete</string>
+    <string name="create_review_body">kinnitage see ja pange seejärel paberist postkaart posti. saaja pildistab seda, et avada teie valitud sisu</string>
+    <string name="create_attach_capsule">kinnita</string>
+    <string name="create_back_to_expression">tagasi kujunduse juurde</string>
+    <string name="create_note_too_long">see on veidi pikk, proovige lühendada</string>
+    <string name="create_published_title">kõik on valmis</string>
+    <string name="create_published_body">teie remanence on saadetud. nüüd pange paberist postkaart posti: kui see kohale jõuab, pildistab saaja seda ja näeb, mida te sinna sisse panite</string>
+    <string name="create_published_cancel">tühista saatmine</string>
+    <string name="create_front_for">saajale %1$s</string>
+    <string name="create_cancelled_title">saatmine tühistatud</string>
+    <string name="create_for_self">endale</string>
+</resources>

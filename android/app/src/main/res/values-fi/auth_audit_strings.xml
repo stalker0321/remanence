@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 merkkiä: a–z, 0–9, _ tai .</string>
+    <string name="auth_network">tarkista verkkoyhteys ja yritä uudelleen</string>
+    <string name="auth_passkey_cancelled">avainkoodivaihe jäi kesken. jos et sulkenut ikkunaa itse, tarkista salasanojen hallintaohjelman asetukset</string>
+    <string name="auth_credential_missing">sopivaa avainkoodia ei löytynyt. tarkista valitsemasi salasanojen hallintaohjelma ja tili</string>
+    <string name="auth_credential_not_configured">avainkoodeja ei ole otettu käyttöön tällä puhelimella. tarkista salasanojen hallintaohjelman asetukset</string>
+    <string name="auth_credential_unavailable">avainkoodit eivät ole käytettävissä täällä. tarkista järjestelmäpäivitykset ja salasanojen hallintaohjelman asetukset</string>
+    <string name="auth_credential_failed">salasanojen hallintaohjelma ei voinut viedä tätä vaihetta loppuun. yritä myöhemmin uudelleen</string>
+    <string name="auth_passkey_setup_failed">avainkoodin käyttöönotto ei onnistunut, mikään ei muuttunut. tarkista verkkoyhteys ja yritä uudelleen</string>
+</resources>

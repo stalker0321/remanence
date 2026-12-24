@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">pārbaudiet saņēmēju</string>
+    <string name="create_your_postcard">jūsu pastkarte</string>
+    <string name="create_capture_body">nofotografējiet pastkartes pusi ar attēlu</string>
+    <string name="create_use_postcard">uzņemt un nosūtīt</string>
+    <string name="create_this_one">šo</string>
+    <string name="create_continue">turpināt</string>
+    <string name="create_style_option">%1$d. stils no %2$d</string>
+    <string name="create_preparing_expressions">liekam kopā…</string>
+    <string name="create_no_fitting_expression">šiem foto un vārdiem vajag mazliet vairāk vietas. pamēģiniet īsāku zīmīti vai citus foto</string>
+    <string name="create_previous_expression">iepriekšējais variants</string>
+    <string name="create_next_expression">nākamais variants</string>
+    <string name="create_selected_expression">izvēlēts</string>
+    <string name="create_for_one_person">tieši šim cilvēkam</string>
+    <string name="create_choose_photographs">izvēlieties foto, ko vēlaties nosūtīt</string>
+    <string name="create_photographs_count">3 līdz 4 foto · %1$d</string>
+    <string name="create_change_photographs">mainīt foto</string>
+    <string name="create_review_title">viss gatavs</string>
+    <string name="create_review_body">pievienojiet to un tad nosūtiet papīra pastkarti pa pastu. saņēmējs to nofotografēs, lai atvērtu jūsu izvēlēto</string>
+    <string name="create_attach_capsule">pievienot</string>
+    <string name="create_back_to_expression">atpakaļ pie varianta</string>
+    <string name="create_note_too_long">teksts ir mazliet par garu, pamēģiniet saīsināt</string>
+    <string name="create_published_title">viss gatavs</string>
+    <string name="create_published_body">jūsu remanence ir nosūtīts. tagad nosūtiet papīra pastkarti pa pastu: kad tā pienāks, saņēmējs to nofotografēs un redzēs, kas ir iekšpusē</string>
+    <string name="create_published_cancel">atcelt sūtīšanu</string>
+    <string name="create_front_for">saņēmējam %1$s</string>
+    <string name="create_cancelled_title">sūtīšana atcelta</string>
+    <string name="create_for_self">sev</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">ayudar a mejorar remanence</string>
+    <string name="telemetry_optional">opcional. puedes activar o desactivar cada opción en los ajustes cuando quieras</string>
+    <string name="telemetry_design">compartir qué diseños de postal miro y elijo</string>
+    <string name="telemetry_crops">compartir cómo recorto las fotos, con un análisis aproximado de la imagen</string>
+    <string name="telemetry_disclosure">no se envían fotos, textos ni datos de la cuenta. los informes de recorte incluyen un pequeño mapa de enfoque y recuadros aproximados de rostros. puedes desactivarlo en cualquier momento, pero los informes ya enviados no se pueden retirar. como en cualquier app, la propia conexión es visible en la red</string>
+    <string name="telemetry_save_failed">no se pudo guardar esta elección, así que compartir queda desactivado por ahora. revisa estos ajustes tras reiniciar la app</string>
+</resources>

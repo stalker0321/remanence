@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">přehrát video se zvukem</string>
+    <string name="capsule_video_pause">pozastavit video</string>
+    <string name="capsule_video_resume">pokračovat ve videu</string>
+    <string name="video_start">začít</string>
+    <string name="video_stop">stop</string>
+    <string name="video_flip_to_back">přepnout na zadní kameru</string>
+    <string name="video_flip_to_front">přepnout na přední kameru</string>
+    <string name="video_cancel">zrušit</string>
+    <string name="video_close">zavřít</string>
+    <string name="video_rerecord">natočit znovu</string>
+    <string name="video_delete">smazat</string>
+    <string name="video_photos_full">video zabírá místo jedné fotky. pro natočení videa jednu fotku odeberte</string>
+    <string name="video_denied">bez přístupu ke kameře. povolte ho v nastavení a zkuste to znovu</string>
+    <string name="video_failed">video se nenahrálo. zkuste to znovu</string>
+    <string name="video_too_large">video je moc velké. natočte kratší</string>
+    <string name="video_too_short">video je moc krátké. natočte aspoň sekundu</string>
+</resources>

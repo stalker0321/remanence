@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">a teljes képeslap legyen a keretben</string>
+    <string name="scan_live_hint_closer">egy kicsit közelebb</string>
+    <string name="scan_live_hint_farther">egy kicsit távolabb</string>
+    <string name="scan_live_hint_steady">tartsa mozdulatlanul egy másodpercig</string>
+    <string name="scan_live_hint_glare">tükröződik, döntse meg kicsit</string>
+    <string name="scan_live_hint_ready">beolvasásra kész</string>
+    <string name="scan_camera_allow_manual">kamera engedélyezése</string>
+    <string name="scan_not_found_title">a képeslap nem található</string>
+    <string name="scan_open_unconfirmed">nem sikerült megerősíteni a megnyitást. ellenőrizze az internetkapcsolatot, és próbálja újra</string>
+</resources>

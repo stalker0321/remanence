@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">atidarykite savo atvirukus</string>
+    <string name="access_open_detail">prisijunkite, kad atidarytumėte jums atsiųstą atviruką</string>
+    <string name="access_make_detail">prisijunkite, kad sukurtumėte atviruką kam nors</string>
+    <string name="access_default_detail">vieta tam, kuo dalinatės</string>
+    <string name="access_connection_detail">prisijunkite prie interneto, kad patikrintumėte prisijungimą</string>
+    <string name="access_handle_detail">pagal jį kiti jus ras ir galės atsiųsti atviruką</string>
+    <string name="access_google_again">pasirinkti kitą Google paskyrą</string>
+    <string name="access_keys_detail">jūs prisijungę. patvirtinkite prieigos raktu, kad galėtumėte atidaryti atvirukus šiame telefone</string>
+    <string name="access_setup_detail">išsaugokite prieigos raktą, kad atvirukai liktų su jumis net ir naujame telefone</string>
+    <string name="access_manager_detail">pasirinkite bet kurią patogią slaptažodžių tvarkyklę. nebūtinai tą, per kurią prisijungiate</string>
+    <string name="access_code_option">naudoti atkūrimo kodą</string>
+    <string name="access_verified_detail">prieigos raktas patikrintas. galite tęsti</string>
+</resources>

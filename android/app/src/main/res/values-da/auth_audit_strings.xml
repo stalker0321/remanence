@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 tegn: a–z, 0–9, . eller _</string>
+    <string name="auth_network">tjek din forbindelse, og prøv igen</string>
+    <string name="auth_passkey_cancelled">trinnet med adgangsnøglen blev ikke færdigt. hvis du ikke selv lukkede det, så tjek indstillingerne for din adgangskodeadministrator</string>
+    <string name="auth_credential_missing">ingen matchende adgangsnøgle fundet. tjek den adgangskodeadministrator og konto, du valgte</string>
+    <string name="auth_credential_not_configured">adgangsnøgler er ikke konfigureret på denne telefon. tjek indstillingerne for din adgangskodeadministrator</string>
+    <string name="auth_credential_unavailable">adgangsnøgler er ikke tilgængelige her. tjek systemopdateringer og indstillingerne for din adgangskodeadministrator</string>
+    <string name="auth_credential_failed">adgangskodeadministratoren kunne ikke afslutte dette trin. prøv igen senere</string>
+    <string name="auth_passkey_setup_failed">kunne ikke konfigurere adgangsnøglen, intet blev ændret. tjek din forbindelse, og prøv igen</string>
+</resources>

@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Popierinis atvirukas, kuris atgyja",
+  "description": "Nukreipkite kamerą į atviruką: viduje kai kas paslėpta",
+  "languageGroup": "Kalba",
+  "signIn": "Prisijungti",
+  "home": "Remanence, į viršų",
+  "headlineA": "Popierinis atvirukas,",
+  "headlineB": "kuris atgyja",
+  "from": "Nuo",
+  "rome": "Roma",
+  "readLetter": "Skaityti laišką",
+  "bringToLife": "Atgaivinti atviruką",
+  "watchWithSound": "Žiūrėti su garsu",
+  "mute": "Išjungti garsą",
+  "playVoice": "Klausytis balso įrašo",
+  "pause": "Pauzė",
+  "oneMoreBridge": "Dar vienas tiltas.",
+  "letter": [
+    "Dar vienas tiltas.",
+    "Pameni, kaip į viešbutį vis eidavome ilgiausiu keliu?",
+    "Tiesiog norėjau dar šiek tiek pasivaikščioti su tavimi."
+  ],
+  "flip": "Apversti",
+  "paper": "Popierius",
+  "alive": "Atgaivinti",
+  "getOnPlay": "Atsisiųsti iš Google Play",
+  "gotPostcard": "Gavau atviruką",
+  "makePostcard": "Sukurti atviruką",
+  "openWebApp": "Atidaryti naršyklėje",
+  "haveCode": "Turiu kodą",
+  "howA": "Kaip tai",
+  "howB": "veikia",
+  "steps": [
+    {
+      "title": "Pasirinkite atviruką",
+      "text": "Tiks bet kuris popierinis"
+    },
+    {
+      "title": "Pridėkite nuotraukų, balso įrašą ar laišką",
+      "text": "Visa tai pasislėps už paveikslėlio"
+    },
+    {
+      "title": "Išsiųskite jį",
+      "text": "Kai jis atkeliaus, užteks nukreipti kamerą į pusę su paveikslėliu ir atvirukas atgis"
+    }
+  ],
+  "stylesA": "Savas stilius",
+  "stylesB": "ir miesto ženklas",
+  "collection": "Atvirukų kolekcija",
+  "styleNames": [
+    "Raudonas lakas",
+    "Saulėtas travertinas",
+    "Sutemų orchidėja",
+    "Kino juosta"
+  ],
+  "firstMorning": "Mūsų pirmas rytas.",
+  "littleSun": "Šiek tiek saulės tau.",
+  "romeToSea": "Iš Romos prie jūros.",
+  "changeStamp": "Keisti miesto ženklą",
+  "cities": [
+    "Roma",
+    "Paryžius",
+    "Kiotas",
+    "Venecija"
+  ],
+  "position": "Pozicija {index} iš {total}",
+  "closing": "Dovana, kurią norisi laikyti ant stalo",
+  "privacy": "Privatumas",
+  "contact": "Kontaktai",
+  "inBrowser": "Veikia tiesiog naršyklėje, nieko diegti nereikia."
+}

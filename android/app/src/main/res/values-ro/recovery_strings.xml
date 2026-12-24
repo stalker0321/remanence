@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">păstrați accesul la cărțile poștale</string>
+    <string name="recovery_prf_missing">această cheie de acces nu poate proteja cărțile poștale, așa că accesul nu este salvat încă. unele aplicații de gestionare a parolelor, de exemplu Bitwarden, nu pot face încă acest lucru. folosiți Google Password Manager</string>
+    <string name="recovery_failed">nu am putut restabili accesul. verificați conexiunea și încercați din nou</string>
+    <string name="recovery_old_android">cheile de acces necesită Android 9 sau mai nou</string>
+    <string name="recovery_verified">accesul este salvat și verificat. nu este nevoie să păstrați un cod de recuperare</string>
+    <string name="recovery_verification_pending">cheia de acces este salvată, dar nu este verificată încă. încercați din nou pentru a o verifica pe aceeași</string>
+    <string name="recovery_show_code">afișați un cod de recuperare</string>
+    <string name="recovery_another_manager">alegeți alt manager de parole</string>
+    <string name="recovery_restored">acces restabilit</string>
+    <string name="recovery_restore_signed_in">restabiliți cu cheia de acces</string>
+    <string name="recovery_code_label">cod de recuperare</string>
+    <string name="recovery_code_restore">restabiliți cu un cod de recuperare</string>
+    <string name="recovery_code_hint">o rezervă suplimentară, nu este obligatorie. va trebui în continuare să vă conectați pentru a o folosi</string>
+    <string name="recovery_hide_code">ascundeți codul</string>
+</resources>

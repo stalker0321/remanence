@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">de 3 a 30 caracteres: a–z, 0–9, . o _</string>
+    <string name="auth_network">comprueba tu conexión e inténtalo de nuevo</string>
+    <string name="auth_passkey_cancelled">el paso de la llave de acceso no se completó. si no cerraste la ventana tú, revisa los ajustes de tu gestor de contraseñas</string>
+    <string name="auth_credential_missing">no se encontró ninguna llave de acceso que coincida. comprueba el gestor de contraseñas y la cuenta que has elegido</string>
+    <string name="auth_credential_not_configured">las llaves de acceso no están configuradas en este móvil. revisa los ajustes de tu gestor de contraseñas</string>
+    <string name="auth_credential_unavailable">las llaves de acceso no están disponibles aquí. busca actualizaciones del sistema y revisa los ajustes de tu gestor de contraseñas</string>
+    <string name="auth_credential_failed">el gestor de contraseñas no pudo completar este paso. inténtalo más tarde</string>
+    <string name="auth_passkey_setup_failed">no se pudo configurar la llave de acceso, no ha cambiado nada. comprueba tu conexión e inténtalo de nuevo</string>
+</resources>

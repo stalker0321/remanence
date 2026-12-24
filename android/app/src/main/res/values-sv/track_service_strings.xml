@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_service_title">lyssna i</string>
+    <string name="track_no_handler">ingen app på den här telefonen kan öppna musiklänkar</string>
+    <string name="track_open_action">lyssna på %1$s — %2$s</string>
+</resources>

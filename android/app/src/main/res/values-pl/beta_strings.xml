@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">polityka prywatności</string>
+    <string name="beta_terms">warunki korzystania</string>
+    <string name="beta_delete_account">poproś o usunięcie konta</string>
+    <string name="beta_external_failed">nie udało się otworzyć aplikacji. napisz na hello@remanence.to</string>
+    <string name="beta_terms_title">przed pierwszą pocztówką</string>
+    <string name="beta_terms_summary">wysyłaj tylko to, czym masz prawo się dzielić. bez nękania, spamu i nielegalnych treści. odbiorca może zablokować nadawcę lub go zgłosić</string>
+    <string name="beta_terms_agree">akceptuję warunki korzystania</string>
+    <string name="beta_network_failed">nie udało się. sprawdź połączenie i spróbuj ponownie</string>
+    <string name="beta_safety_title">blokowanie i zgłoszenia</string>
+    <string name="beta_safety_detail">wpisz nazwę użytkownika nadawcy, żeby go zablokować lub zgłosić. blokada nie usuwa już otrzymanych ani zapisanych rzeczy</string>
+    <string name="beta_block">zablokuj nadawcę</string>
+    <string name="beta_blocked">nadawca zablokowany</string>
+    <string name="beta_unblock">odblokuj @%1$s</string>
+    <string name="beta_unblocked">nadawca odblokowany</string>
+    <string name="beta_report">zgłoś nadawcę</string>
+    <string name="beta_report_received">dzięki, zajmiemy się tym. wraz ze zgłoszeniem nie wysłano żadnych zdjęć ani tekstów</string>
+    <string name="beta_reason_spam">spam</string>
+    <string name="beta_reason_harassment">nękanie</string>
+    <string name="beta_reason_content">nieodpowiednie treści</string>
+    <string name="beta_reason_other">inne</string>
+    <string name="capsule_route_loading">otwieranie…</string>
+    <string name="capsule_route_failure">nie udało się otworzyć</string>
+    <string name="capsule_route_closed">zamknęła się automatycznie</string>
+</resources>

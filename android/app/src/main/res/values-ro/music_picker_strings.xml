@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">o melodie, dacă doriți</string>
+    <string name="music_picker_add">adăugați o melodie</string>
+    <string name="music_picker_search_title">căutați o melodie</string>
+    <string name="music_picker_search_hint">melodie sau interpret</string>
+    <string name="music_picker_idle">căutați după melodie sau interpret</string>
+    <string name="music_picker_loading">căutăm…</string>
+    <string name="music_picker_results">găsite: %1$d</string>
+    <string name="music_picker_empty">nu s-a găsit nimic. încercați alt titlu sau interpret</string>
+    <string name="music_picker_unavailable">căutarea de muzică nu este disponibilă acum</string>
+    <string name="music_picker_rate_limited">așteptați puțin înainte de a căuta din nou</string>
+    <string name="music_picker_auth_invalid">conectați-vă din nou pentru a căuta</string>
+    <string name="music_picker_validation_failed">încercați o altă căutare</string>
+    <string name="music_picker_error">căutarea nu s-a încheiat. încercați din nou</string>
+</resources>

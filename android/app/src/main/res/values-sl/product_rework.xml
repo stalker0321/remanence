@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">korak %1$d od %2$d</string>
+    <string name="rework_welcome_title">nekaj samo za vas</string>
+    <string name="rework_welcome_detail">začnite z računom Google, da pošljete razglednico ali odprete tisto, ki so vam jo poslali</string>
+    <string name="rework_existing_account">že imate račun? prijavite se s ključem za dostop</string>
+    <string name="rework_new_account">ustvari račun</string>
+    <string name="rework_signin_title">dobrodošli nazaj</string>
+    <string name="rework_signin_detail">uporabite svoj ključ za dostop, da se vrnete k razglednicam</string>
+    <string name="rework_signin_action">prijavi se s ključem za dostop</string>
+    <string name="rework_handle_detail">po njem vas bodo našli drugi</string>
+    <string name="rework_create_key_title">kar je vaše, naj ostane vaše</string>
+    <string name="rework_create_key_detail">izberite, kje želite shraniti ključ za dostop. nato bomo preverili, ali lahko zaščiti vaše razglednice</string>
+    <string name="rework_create_key">ustvari ključ za dostop</string>
+    <string name="rework_verify_title">vaš ključ za dostop je shranjen</string>
+    <string name="rework_verify_detail">izberite isti ključ za dostop, da ga preverite in končate</string>
+    <string name="rework_verify_key">preveri ključ</string>
+    <string name="rework_verify_retry">ponovni poskus uporabi isti ključ za dostop in ne ustvari novega</string>
+    <string name="rework_capability_title">ta ključ za dostop ne more dokončati nastavitve</string>
+    <string name="rework_creation_unknown_title">preverimo, kaj je bilo shranjeno</string>
+    <string name="rework_creation_unknown_detail">vaš ključ za dostop je morda že shranjen, vendar nismo prejeli potrditve. preverite pred nadaljevanjem in ne ustvarjajte novega</string>
+    <string name="rework_finishing_title">dokončevanje računa</string>
+    <string name="rework_nav_home">domov</string>
+    <string name="rework_nav_sent">zgodovina</string>
+    <string name="rework_history_empty_title">tukaj se začne vaša prva razglednica</string>
+    <string name="rework_history_empty_detail">ko pošljete razglednico, boste tukaj videli, kdaj prispe in se odpre</string>
+    <string name="rework_history_make">ustvari razglednico</string>
+    <string name="rework_preferences">nastavitve</string>
+    <string name="rework_optional_feedback">pomagajte izboljšati remanence</string>
+    <string name="rework_optional_feedback_detail">izberite, kaj želite deliti, če sploh kaj</string>
+    <string name="rework_leave_title">dokončate nastavitev pozneje?</string>
+    <string name="rework_leave_detail">vaš ključ za dostop ostane tam, kjer ste ga shranili. za nadaljevanje se vrnite z istim računom Google</string>
+    <string name="rework_keep_setup">nadaljuj nastavitev</string>
+</resources>

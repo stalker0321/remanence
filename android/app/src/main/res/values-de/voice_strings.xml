@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">Sprachnotiz anhören</string>
+    <string name="capsule_voice_pause">Sprachnotiz pausieren</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">Stimme</string>
+    <string name="voice_listen_own">anhören</string>
+    <string name="voice_pause_own">pausieren</string>
+    <string name="voice_rerecord">neu aufnehmen</string>
+    <string name="voice_delete">löschen</string>
+    <string name="voice_hint">bis zu einer Minute. sie wird direkt über den Streifen auf der Postkarte abgespielt</string>
+    <string name="voice_replaces_song">auf eine Postkarte passt ein Ton: die Sprachnotiz ersetzt das Lied</string>
+    <string name="voice_denied">kein Zugriff auf das Mikrofon. erlauben Sie ihn in den Einstellungen und versuchen Sie es erneut</string>
+    <string name="voice_failed">die Aufnahme hat nicht geklappt. versuchen Sie es erneut</string>
+    <string name="voice_too_large">die Aufnahme ist zu groß. versuchen Sie eine kürzere</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

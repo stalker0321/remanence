@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">la passkey è stata salvata, ma non può proteggere le tue cartoline. alcuni gestori di password, come Bitwarden, non supportano ancora questa funzione. usa invece Google Password Manager</string>
+    <string name="atomic_registration_failed">non è stato possibile completare questo passaggio. controlla la connessione e riprova più tardi</string>
+    <string name="atomic_registration_unknown">il tuo account potrebbe essere già salvato. controlla, riprova lo stesso passaggio o accedi di nuovo</string>
+    <string name="atomic_registration_reauthenticate">conferma di nuovo il tuo account Google per continuare</string>
+    <string name="atomic_registration_terminal">questa registrazione è terminata. puoi iniziarne una nuova</string>
+    <string name="atomic_registration_handle_error">scegli un nome utente libero: 3–30 lettere latine, cifre, punti o trattini bassi</string>
+    <string name="atomic_registration_upgrade">aggiorna l’app per completare la registrazione</string>
+    <string name="atomic_registration_closed">i nuovi account sono in pausa per ora. puoi comunque accedere a un account esistente</string>
+    <string name="atomic_registration_restart">ricomincia</string>
+    <string name="atomic_registration_check">controlla</string>
+    <string name="atomic_registration_retry">riprova</string>
+    <string name="atomic_registration_leave">esci dalla registrazione</string>
+</resources>

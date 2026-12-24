@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">envoi</string>
+    <string name="send_access_loading">vérification…</string>
+    <string name="send_access_unavailable">impossible de vérifier combien de cartes postales vous pouvez envoyer pour le moment</string>
+    <string name="send_access_sign_in">reconnectez-vous pour vérifier</string>
+    <string name="send_access_return">accueil</string>
+    <string name="send_access_refresh">actualiser</string>
+    <string name="send_access_beta">pendant la bêta, vous pouvez envoyer autant de cartes que vous voulez</string>
+    <string name="send_access_lifetime">accès à vie : envoyez-en autant que vous voulez, à vous-même et aux autres</string>
+    <string name="send_access_self">à vous-même : encore %1$d sur 2 gratuits</string>
+    <string name="send_access_other">aux autres : encore %1$d sur 2 gratuits</string>
+    <string name="send_access_advisory">la vérification finale a lieu au moment de l’envoi</string>
+    <string name="send_publication_limit">vous n’avez plus d’envois disponibles</string>
+    <string name="send_publication_unavailable">impossible de vérifier votre limite d’envoi, elle n’a pas été envoyée</string>
+    <string name="send_publication_unknown">impossible de confirmer l’envoi. vérifiez l’historique avant d’envoyer à nouveau</string>
+    <string name="send_publication_saved">votre carte postale est enregistrée. réessayer n’en créera pas une deuxième</string>
+    <string name="send_publication_pending_recovery">vous ne pouvez pas réessayer d’ici. vérifiez d’abord l’historique. si la carte postale n’y est pas encore, elle est peut-être toujours en cours d’envoi</string>
+    <string name="send_publication_unknown_retry">impossible de confirmer l’envoi</string>
+    <string name="send_publication_retry_here">réessayez d’ici, cela ne créera pas une deuxième carte</string>
+</resources>

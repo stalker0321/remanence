@@ -1,0 +1,7 @@
+<resources>
+    <string name="capsule_view_original">hele foto bekijken</string>
+    <string name="recipient_design_or">of</string>
+    <string name="create_photo_selection_label">foto %1$d van %2$d</string>
+    <string name="recipient_design_self_action">naar mijn eigen account sturen</string>
+    <string name="recipient_design_self_unavailable">kon je account hier niet gebruiken. zoek de ontvanger opnieuw</string>
+</resources>

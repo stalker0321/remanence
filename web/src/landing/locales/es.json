@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Postales de verdad, vivas por dentro",
+  "description": "Apunta la cámara a la postal: hay algo escondido dentro",
+  "languageGroup": "Idioma",
+  "signIn": "Iniciar sesión",
+  "home": "Remanence, volver arriba",
+  "headlineA": "Postales de verdad,",
+  "headlineB": "vivas por dentro",
+  "from": "De",
+  "rome": "Roma",
+  "readLetter": "Leer la carta",
+  "bringToLife": "Dar vida a la postal",
+  "watchWithSound": "Ver con sonido",
+  "mute": "Silenciar",
+  "playVoice": "Escuchar nota de voz",
+  "pause": "Pausar",
+  "oneMoreBridge": "Un puente más.",
+  "letter": [
+    "Un puente más.",
+    "¿Te acuerdas de cómo siempre volvíamos al hotel por el camino más largo?",
+    "Solo quería caminar un poco más contigo."
+  ],
+  "flip": "Dar la vuelta",
+  "paper": "Papel",
+  "alive": "Dar vida",
+  "getOnPlay": "Descargar en Google Play",
+  "gotPostcard": "Me llegó una postal",
+  "makePostcard": "Crear una postal",
+  "openWebApp": "Abrir en el navegador",
+  "haveCode": "Tengo un código",
+  "howA": "Cómo",
+  "howB": "funciona",
+  "steps": [
+    {
+      "title": "Elige una postal",
+      "text": "Sirve cualquiera de papel"
+    },
+    {
+      "title": "Añade fotos, una nota de voz o una carta",
+      "text": "Todo se esconde detrás de la imagen"
+    },
+    {
+      "title": "Envíala",
+      "text": "Cuando llegue, basta con apuntar la cámara al lado de la imagen y la postal cobrará vida"
+    }
+  ],
+  "stylesA": "Tu propio estilo",
+  "stylesB": "y un sello de ciudad",
+  "collection": "Colección de postales",
+  "styleNames": [
+    "Laca roja",
+    "Travertino al sol",
+    "Orquídea crepuscular",
+    "Tira de película"
+  ],
+  "firstMorning": "Nuestra primera mañana.",
+  "littleSun": "Un poco de sol para ti.",
+  "romeToSea": "De Roma al mar.",
+  "changeStamp": "Cambiar sello",
+  "cities": [
+    "Roma",
+    "París",
+    "Kioto",
+    "Venecia"
+  ],
+  "position": "Posición {index} de {total}",
+  "closing": "Un regalo que merece quedarse sobre la mesa",
+  "privacy": "Privacidad",
+  "contact": "Contacto",
+  "inBrowser": "Funciona directamente en tu navegador, sin instalar nada."
+}

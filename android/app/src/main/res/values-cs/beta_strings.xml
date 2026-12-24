@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">zásady ochrany soukromí</string>
+    <string name="beta_terms">podmínky použití</string>
+    <string name="beta_delete_account">požádat o smazání účtu</string>
+    <string name="beta_external_failed">nepodařilo se otevřít aplikaci. napište na hello@remanence.to</string>
+    <string name="beta_terms_title">před první pohlednicí</string>
+    <string name="beta_terms_summary">posílejte jen to, co máte právo sdílet. žádné obtěžování, spam ani nezákonný obsah. příjemci mohou odesílatele zablokovat nebo nahlásit</string>
+    <string name="beta_terms_agree">přijímám podmínky použití</string>
+    <string name="beta_network_failed">to neprošlo. zkontrolujte připojení a zkuste to znovu</string>
+    <string name="beta_safety_title">blokování a nahlášení</string>
+    <string name="beta_safety_detail">zadejte uživatelské jméno odesílatele pro zablokování nebo nahlášení. blokování nesmaže nic z toho, co už přišlo nebo je uloženo</string>
+    <string name="beta_block">zablokovat odesílatele</string>
+    <string name="beta_blocked">odesílatel zablokován</string>
+    <string name="beta_unblock">odblokovat @%1$s</string>
+    <string name="beta_unblocked">odesílatel odblokován</string>
+    <string name="beta_report">nahlásit odesílatele</string>
+    <string name="beta_report_received">děkujeme, podíváme se na to. s nahlášením nebyly odeslány žádné fotky ani texty</string>
+    <string name="beta_reason_spam">spam</string>
+    <string name="beta_reason_harassment">obtěžování</string>
+    <string name="beta_reason_content">nevhodný obsah</string>
+    <string name="beta_reason_other">jiné</string>
+    <string name="capsule_route_loading">otevíráme…</string>
+    <string name="capsule_route_failure">nepodařilo se ji otevřít</string>
+    <string name="capsule_route_closed">zavřela se automaticky</string>
+</resources>

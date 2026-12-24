@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">regarder la vidéo avec le son</string>
+    <string name="capsule_video_pause">mettre la vidéo en pause</string>
+    <string name="capsule_video_resume">reprendre la vidéo</string>
+    <string name="video_start">démarrer</string>
+    <string name="video_stop">arrêter</string>
+    <string name="video_flip_to_back">passer à la caméra arrière</string>
+    <string name="video_flip_to_front">passer à la caméra avant</string>
+    <string name="video_cancel">annuler</string>
+    <string name="video_close">fermer</string>
+    <string name="video_rerecord">réenregistrer</string>
+    <string name="video_delete">supprimer</string>
+    <string name="video_photos_full">la vidéo prend la place d’une photo. retirez-en une pour en enregistrer une</string>
+    <string name="video_denied">pas d’accès à la caméra. autorisez-le dans les paramètres et réessayez</string>
+    <string name="video_failed">la vidéo ne s’est pas enregistrée. réessayez</string>
+    <string name="video_too_large">la vidéo est trop volumineuse. enregistrez-en une plus courte</string>
+    <string name="video_too_short">la vidéo est trop courte. enregistrez au moins une seconde</string>
+</resources>

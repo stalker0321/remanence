@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">oglej si video z zvokom</string>
+    <string name="capsule_video_pause">začasno ustavi video</string>
+    <string name="capsule_video_resume">nadaljuj video</string>
+    <string name="video_start">začni</string>
+    <string name="video_stop">ustavi</string>
+    <string name="video_flip_to_back">preklopi na zadnjo kamero</string>
+    <string name="video_flip_to_front">preklopi na sprednjo kamero</string>
+    <string name="video_cancel">prekliči</string>
+    <string name="video_close">zapri</string>
+    <string name="video_rerecord">posnemi znova</string>
+    <string name="video_delete">izbriši</string>
+    <string name="video_photos_full">video zavzame mesto ene fotografije. odstranite eno fotografijo, da ga lahko posnamete</string>
+    <string name="video_denied">ni dostopa do kamere. dovolite ga v nastavitvah in poskusite znova</string>
+    <string name="video_failed">video se ni posnel. poskusite znova</string>
+    <string name="video_too_large">video je prevelik. posnemite krajšega</string>
+    <string name="video_too_short">video je prekratek. posnemite vsaj eno sekundo</string>
+</resources>

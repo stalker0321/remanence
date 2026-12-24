@@ -1,0 +1,6 @@
+<resources>
+    <string name="crop_one_photograph">üks foto</string>
+    <string name="crop_reset">lähtesta</string>
+    <string name="crop_done">valmis</string>
+    <string name="crop_original_photo">algne foto</string>
+</resources>

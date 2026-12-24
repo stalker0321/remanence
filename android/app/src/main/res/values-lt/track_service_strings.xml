@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_service_title">kur klausytis</string>
+    <string name="track_no_handler">šiame telefone nėra programėlės, galinčios atidaryti muzikos nuorodas</string>
+    <string name="track_open_action">klausytis %1$s — %2$s</string>
+</resources>

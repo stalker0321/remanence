@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">ovaj telefon još ne može otvoriti vaše razglednice. potvrdite pristupnim ključem kako biste vratili pristup</string>
+    <string name="home_audit_logout_title">odjaviti se?</string>
+    <string name="home_audit_logout_cancel">zadrži prijavu</string>
+    <string name="home_audit_logout_detail">sljedeći put trebat ćete se ponovno prijaviti i potvrditi pristupnim ključem na ovom telefonu</string>
+</resources>

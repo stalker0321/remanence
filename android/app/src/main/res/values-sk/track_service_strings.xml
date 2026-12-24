@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_service_title">kde si vypočuť</string>
+    <string name="track_no_handler">v tomto telefóne žiadna aplikácia nevie otvoriť hudobné odkazy</string>
+    <string name="track_open_action">vypočuť si %1$s — %2$s</string>
+</resources>

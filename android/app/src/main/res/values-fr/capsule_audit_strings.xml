@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">préparation de la caméra…</string>
+    <string name="capsule_audit_unsupported">cette version ne peut pas encore afficher cette carte postale</string>
+    <string name="capsule_audit_unsupported_detail">mettez à jour remanence et ouvrez la carte postale à nouveau. ce qu’il y a dedans ne changera pas</string>
+</resources>

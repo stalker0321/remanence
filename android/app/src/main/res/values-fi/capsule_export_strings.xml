@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">jaa</string>
+    <string name="capsule_export_apps">jaa sovellukseen</string>
+    <string name="capsule_export_file">tallenna kuva</string>
+    <string name="capsule_export_warning">tämä tallentaa näkemäsi kuvana. kuka tahansa kuvan saava voi nähdä sen, eikä se ole enää salattu</string>
+    <string name="capsule_export_working">valmistellaan…</string>
+    <string name="capsule_export_failed">kuvaa ei voitu tallentaa. pidä postikortti auki ja yritä uudelleen</string>
+    <string name="capsule_export_whole">tallenna koko postikortti: %1$s</string>
+    <string name="capsule_export_item_picture">kuva</string>
+    <string name="capsule_export_item_letter">kirje</string>
+    <string name="capsule_export_item_voice">ääniviesti</string>
+    <string name="capsule_export_item_video">video</string>
+    <string name="capsule_export_item_and">%1$s ja %2$s</string>
+</resources>

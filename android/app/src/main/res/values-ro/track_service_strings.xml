@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_service_title">ascultați în</string>
+    <string name="track_no_handler">nicio aplicație de pe acest telefon nu poate deschide linkuri muzicale</string>
+    <string name="track_open_action">ascultați %1$s — %2$s</string>
+</resources>

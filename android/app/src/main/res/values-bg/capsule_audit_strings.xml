@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">подготвяме камерата…</string>
+    <string name="capsule_audit_unsupported">тази версия още не може да покаже тази картичка</string>
+    <string name="capsule_audit_unsupported_detail">обновете remanence и отворете картичката отново. съдържанието вътре няма да се промени</string>
+</resources>

@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Papīra pastkarte, kas atdzīvojas",
+  "description": "Pavērsiet kameru pret pastkarti: iekšpusē kaut kas slēpjas",
+  "languageGroup": "Valoda",
+  "signIn": "Ieiet",
+  "home": "Remanence, uz augšu",
+  "headlineA": "Papīra pastkarte,",
+  "headlineB": "kas atdzīvojas",
+  "from": "No",
+  "rome": "Roma",
+  "readLetter": "Izlasīt vēstuli",
+  "bringToLife": "Atdzīvināt pastkarti",
+  "watchWithSound": "Skatīties ar skaņu",
+  "mute": "Izslēgt skaņu",
+  "playVoice": "Klausīties balss ziņu",
+  "pause": "Pauze",
+  "oneMoreBridge": "Vēl viens tilts.",
+  "letter": [
+    "Vēl viens tilts.",
+    "Atceries, kā mēs uz viesnīcu gājām pa visgarāko ceļu?",
+    "Es vienkārši gribēju vēl mazliet pastaigāties ar tevi."
+  ],
+  "flip": "Apgriezt",
+  "paper": "Papīrs",
+  "alive": "Atdzīvināt",
+  "getOnPlay": "Lejupielādēt Google Play",
+  "gotPostcard": "Saņēmu pastkarti",
+  "makePostcard": "Izveidot pastkarti",
+  "openWebApp": "Atvērt pārlūkā",
+  "haveCode": "Man ir kods",
+  "howA": "Kā tas",
+  "howB": "darbojas",
+  "steps": [
+    {
+      "title": "Izvēlieties pastkarti",
+      "text": "Derēs jebkura papīra pastkarte"
+    },
+    {
+      "title": "Pievienojiet foto, balss ziņu vai vēstuli",
+      "text": "Tas viss paslēpsies aiz attēla"
+    },
+    {
+      "title": "Nosūtiet to",
+      "text": "Kad tā pienāks, atliek pavērst kameru pret pusi ar attēlu, un pastkarte atdzīvosies"
+    }
+  ],
+  "stylesA": "Savs stils",
+  "stylesB": "un pilsētas pastmarka",
+  "collection": "Pastkaršu kolekcija",
+  "styleNames": [
+    "Sarkana laka",
+    "Saulains travertīns",
+    "Krēslas orhideja",
+    "Kinolente"
+  ],
+  "firstMorning": "Mūsu pirmais rīts.",
+  "littleSun": "Mazliet saules tev.",
+  "romeToSea": "No Romas līdz jūrai.",
+  "changeStamp": "Mainīt pastmarku",
+  "cities": [
+    "Roma",
+    "Parīze",
+    "Kioto",
+    "Venēcija"
+  ],
+  "position": "Pozīcija {index} no {total}",
+  "closing": "Dāvana, kuru gribas atstāt uz galda",
+  "privacy": "Privātums",
+  "contact": "Kontakti",
+  "inBrowser": "Darbojas tieši pārlūkā, nekas nav jāinstalē."
+}

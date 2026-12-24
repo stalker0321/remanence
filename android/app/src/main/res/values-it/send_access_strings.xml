@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">invio</string>
+    <string name="send_access_loading">controllo…</string>
+    <string name="send_access_unavailable">al momento non è stato possibile controllare quante cartoline puoi inviare</string>
+    <string name="send_access_sign_in">accedi di nuovo per controllare</string>
+    <string name="send_access_return">home</string>
+    <string name="send_access_refresh">aggiorna</string>
+    <string name="send_access_beta">durante la beta puoi inviarne quante vuoi</string>
+    <string name="send_access_lifetime">accesso a vita: inviane quante vuoi, a te e agli altri</string>
+    <string name="send_access_self">a te: %1$d di 2 invii gratuiti rimanenti</string>
+    <string name="send_access_other">agli altri: %1$d di 2 invii gratuiti rimanenti</string>
+    <string name="send_access_advisory">il controllo finale avviene al momento dell’invio</string>
+    <string name="send_publication_limit">hai esaurito gli invii</string>
+    <string name="send_publication_unavailable">non è stato possibile controllare il tuo limite di invii, quindi non è stata inviata</string>
+    <string name="send_publication_unknown">non è stato possibile confermare l’invio. controlla la cronologia prima di inviarla di nuovo</string>
+    <string name="send_publication_saved">la tua cartolina è salvata. riprovare non ne creerà una seconda</string>
+    <string name="send_publication_pending_recovery">non puoi riprovare da qui. controlla prima la cronologia. se la cartolina non è ancora lì, potrebbe essere ancora in viaggio</string>
+    <string name="send_publication_unknown_retry">non è stato possibile confermare l’invio</string>
+    <string name="send_publication_retry_here">riprova da qui, non ne creerà una seconda</string>
+</resources>

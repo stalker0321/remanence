@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">conserva el acceso a tus postales</string>
+    <string name="recovery_prf_missing">esta llave de acceso no puede proteger tus postales, así que el acceso todavía no está guardado. algunos gestores de contraseñas, como Bitwarden, todavía no pueden hacer esto. usa en su lugar el Gestor de contraseñas de Google</string>
+    <string name="recovery_failed">no se pudo recuperar el acceso. comprueba tu conexión e inténtalo de nuevo</string>
+    <string name="recovery_old_android">las llaves de acceso necesitan Android 9 o superior</string>
+    <string name="recovery_verified">el acceso está guardado y comprobado. no hace falta que guardes un código de recuperación</string>
+    <string name="recovery_verification_pending">la llave de acceso está guardada, pero todavía no se ha comprobado. inténtalo de nuevo para comprobar la misma</string>
+    <string name="recovery_show_code">mostrar código de recuperación</string>
+    <string name="recovery_another_manager">elegir otro gestor de contraseñas</string>
+    <string name="recovery_restored">acceso recuperado</string>
+    <string name="recovery_restore_signed_in">recuperar con tu llave de acceso</string>
+    <string name="recovery_code_label">código de recuperación</string>
+    <string name="recovery_code_restore">recuperar con código de recuperación</string>
+    <string name="recovery_code_hint">un respaldo extra, no es obligatorio. para usarlo tendrás que iniciar sesión igualmente</string>
+    <string name="recovery_hide_code">ocultar código</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">få med hela vykortet i bild</string>
+    <string name="scan_live_hint_closer">lite närmare</string>
+    <string name="scan_live_hint_farther">lite längre ifrån</string>
+    <string name="scan_live_hint_steady">håll stilla en sekund</string>
+    <string name="scan_live_hint_glare">det blänker, luta det lite</string>
+    <string name="scan_live_hint_ready">klart att skanna</string>
+    <string name="scan_camera_allow_manual">tillåt kamera</string>
+    <string name="scan_not_found_title">vykortet hittades inte</string>
+    <string name="scan_open_unconfirmed">kunde inte bekräfta öppningen. kontrollera anslutningen och försök igen</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ video</string>
+    <string name="content_media_of">%1$d ze 4</string>
+    <string name="content_photo_remove">odebrat fotku %1$d</string>
+    <string name="content_video_remove">odebrat video</string>
+    <string name="content_sound_voice">hlas · %1$s</string>
+    <string name="content_sound_done">hotovo</string>
+    <string name="content_choose_design">zobrazit rozvržení</string>
+    <string name="content_title">obsah</string>
+    <string name="content_tray_title">fotky a video</string>
+    <string name="content_pick_photos">vybrat fotky</string>
+    <string name="content_more_photos">přidat fotky</string>
+    <string name="content_record_video">natočit video</string>
+    <string name="content_tray_full">chcete-li přidat jiný snímek, jeden ze čtyř odeberte</string>
+    <string name="content_text_empty">vzkaz</string>
+    <string name="content_text_note">vzkaz</string>
+    <string name="content_text_letter">dopis</string>
+    <string name="content_text_add">přidat text</string>
+    <string name="content_text_placeholder">ať tohle zůstane s tebou…</string>
+    <string name="content_sound_title">zvuk</string>
+    <string name="content_sound_caption">písnička nebo váš hlas</string>
+    <string name="content_cover_loading">hledáme obal</string>
+    <string name="content_song_service">otevře se v hudební službě</string>
+    <string name="content_sound_music">hudba</string>
+    <string name="content_side_note_body">když se text nevejde, přesune se na zadní stranu</string>
+    <string name="content_side_letter_body">vpředu bude začátek a celý dopis na zadní straně</string>
+    <plurals name="content_needs_photos"><item quantity="one">chybí ještě %1$d fotka</item><item quantity="few">chybí ještě %1$d fotky</item><item quantity="many">chybí ještě %1$d fotky</item><item quantity="other">chybí ještě %1$d fotek</item></plurals>
+    <string name="content_voice_title">hlasová nahrávka</string>
+    <string name="content_voice_record">nahrát hlas</string>
+    <string name="content_voice_finish">dokončit nahrávání</string>
+    <string name="content_song_replace">nahradit písničku</string>
+    <string name="content_song_pick">vybrat písničku</string>
+    <string name="content_cancel">zrušit</string>
+    <string name="content_song_replaces">vybraná písnička nahradí stávající zvuk</string>
+</resources>

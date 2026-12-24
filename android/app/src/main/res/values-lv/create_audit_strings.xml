@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">šifrējam jūsu tālrunī…</string>
+    <string name="create_audit_guard">šis solis vairs nav pieejams. atgriezieties un mēģiniet vēlreiz</string>
+    <string name="create_audit_publish_error">neizdevās sagatavot pastkarti. jūsu izvēles ir saglabātas, mēģiniet vēlreiz</string>
+    <string name="create_audit_upload_retry">sūtīšanu vajag atkārtot</string>
+    <string name="create_audit_upload_terminal">neizdevās nosūtīt šo pastkarti</string>
+    <string name="create_audit_upload_pending">šifrēta un gaida nosūtīšanu. tā pabeigsies fonā</string>
+    <string name="create_audit_retry">mēģināt sūtīt vēlreiz</string>
+    <string name="create_audit_return_home">uz sākumu</string>
+    <string name="create_audit_revoke_inflight">atceļam…</string>
+    <string name="create_audit_revoke_success">atcelts. ja saņēmējs to jau atvēra, viņa kopija paliks pie viņa</string>
+    <string name="create_audit_revoke_title">atcelt šo pastkarti?</string>
+    <string name="create_audit_revoke_body">tas apturēs piegādi, ja saņēmējs to vēl nav saņēmis. jau atvērta kopija paliks pie viņa</string>
+    <string name="create_audit_revoke_confirm">jā, atcelt</string>
+    <string name="create_audit_revoke_keep">atstāt</string>
+    <string name="create_audit_revoke_network">pieslēdzieties internetam un mēģiniet vēlreiz</string>
+    <string name="create_audit_revoke_expired">šo jau ir par vēlu atcelt</string>
+    <string name="create_audit_session_expired">lūdzu, ieejiet vēlreiz</string>
+    <string name="create_audit_revoke_failed">neizdevās atcelt. mēģiniet vēlreiz</string>
+    <string name="create_audit_lookup_missing">atrodiet un apstipriniet saņēmēju vēlreiz</string>
+    <string name="create_audit_lookup_back">atpakaļ pie meklēšanas</string>
+    <string name="create_audit_lookup_network">pārbaudiet savienojumu un mēģiniet vēlreiz</string>
+    <string name="create_audit_lookup_signin">ieejiet vēlreiz, lai atrastu šo cilvēku</string>
+    <string name="create_audit_lookup_failed">pašlaik neizdevās atrast šo cilvēku. mēģiniet vēlreiz</string>
+    <string name="create_audit_lookup_server">kaut kas nogāja greizi. mēģiniet vēlreiz</string>
+    <string name="create_audit_recent_identity">neizdevās apstiprināt šo cilvēku. pārbaudiet lietotājvārdu un meklējiet vēlreiz</string>
+    <string name="create_audit_photos_count">izvēlieties 3 līdz 4 foto, lai turpinātu</string>
+    <string name="create_audit_photos_unreadable">vienu foto neizdevās nolasīt. izvēlieties to vēlreiz vai paņemiet citu</string>
+    <string name="create_audit_photos_duplicate">izvēlieties dažādus foto</string>
+    <string name="create_audit_preview_unavailable">priekšskatījums nav pieejams. atgriezieties un mēģiniet vēlreiz</string>
+    <string name="create_audit_thumbnail_failed">nav priekšskatījuma</string>
+    <string name="create_audit_capture_timeout">kamera pārāk ilgi neatbildēja. nofotografējiet vēlreiz</string>
+    <string name="create_audit_crop_grid">kadra režģis</string>
+    <string name="create_audit_handle_rule">3–30 rakstzīmes: a–z, 0–9, _ vai .</string>
+    <string name="create_discard_title">izmest šo pastkarti?</string>
+    <string name="create_discard_body">saņēmējs, foto un vārdi, ko šeit izvēlējāties, tiks zaudēti</string>
+    <string name="create_discard_confirm">izmest</string>
+    <string name="create_discard_keep">turpināt</string>
+</resources>

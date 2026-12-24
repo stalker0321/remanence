@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">Zugriff auf Ihre Postkarten bewahren</string>
+    <string name="recovery_prf_missing">dieser Passkey kann Ihre Postkarten nicht schützen, daher ist der Zugriff noch nicht gespeichert. einige Passwortmanager, zum Beispiel Bitwarden, unterstützen das noch nicht. verwenden Sie stattdessen Google Passwortmanager</string>
+    <string name="recovery_failed">Zugriff konnte nicht wiederhergestellt werden. prüfen Sie Ihre Verbindung und versuchen Sie es erneut</string>
+    <string name="recovery_old_android">Passkeys benötigen Android 9 oder neuer</string>
+    <string name="recovery_verified">der Zugriff ist gespeichert und geprüft. Sie müssen keinen Wiederherstellungscode aufbewahren</string>
+    <string name="recovery_verification_pending">der Passkey ist gespeichert, aber noch nicht geprüft. versuchen Sie es erneut, um denselben zu prüfen</string>
+    <string name="recovery_show_code">Wiederherstellungscode anzeigen</string>
+    <string name="recovery_another_manager">anderen Passwortmanager wählen</string>
+    <string name="recovery_restored">Zugriff wiederhergestellt</string>
+    <string name="recovery_restore_signed_in">mit Ihrem Passkey wiederherstellen</string>
+    <string name="recovery_code_label">Wiederherstellungscode</string>
+    <string name="recovery_code_restore">mit Wiederherstellungscode wiederherstellen</string>
+    <string name="recovery_code_hint">eine zusätzliche Sicherung, nicht erforderlich. um ihn zu nutzen, müssen Sie sich dennoch anmelden</string>
+    <string name="recovery_hide_code">Code ausblenden</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">oma remanence</string>
+    <string name="media_crop_photo">rajaa kuva %1$d / %2$d</string>
+    <string name="media_crop_position">rajaus %1$d%% vasemmalta, %2$d%% ylhäältä, leveys %3$d%%, korkeus %4$d%%</string>
+    <string name="media_crop_left">siirrä rajausta vasemmalle</string>
+    <string name="media_crop_right">siirrä rajausta oikealle</string>
+    <string name="media_crop_up">siirrä rajausta ylös</string>
+    <string name="media_crop_down">siirrä rajausta alas</string>
+    <string name="media_crop_zoom_in">lähennä</string>
+    <string name="media_crop_zoom_out">loitonna</string>
+    <string name="media_crop_hint">vedä ja zoomaa kuvaa</string>
+    <string name="media_photo_previous">edellinen kuva</string>
+    <string name="media_photo_next">seuraava kuva</string>
+    <string name="media_photo_position">kuva %1$d / %2$d</string>
+    <string name="media_export_interrupted">tallennus keskeytyi. pidä postikortti auki ja tallenna uudelleen</string>
+</resources>

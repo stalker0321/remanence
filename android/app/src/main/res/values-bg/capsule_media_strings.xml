@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">вашият remanence</string>
+    <string name="media_crop_photo">изрежете снимка %1$d от %2$d</string>
+    <string name="media_crop_position">изрязване на %1$d%% по ширина, %2$d%% по височина, ширина %3$d%%, височина %4$d%%</string>
+    <string name="media_crop_left">преместете рамката наляво</string>
+    <string name="media_crop_right">преместете рамката надясно</string>
+    <string name="media_crop_up">преместете рамката нагоре</string>
+    <string name="media_crop_down">преместете рамката надолу</string>
+    <string name="media_crop_zoom_in">увеличете</string>
+    <string name="media_crop_zoom_out">намалете</string>
+    <string name="media_crop_hint">плъзнете и увеличете снимката</string>
+    <string name="media_photo_previous">предишна снимка</string>
+    <string name="media_photo_next">следваща снимка</string>
+    <string name="media_photo_position">снимка %1$d от %2$d</string>
+    <string name="media_export_interrupted">запазването беше прекъснато. оставете картичката отворена и запазете отново</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">prístupový kľúč sa uložil, ale nevie chrániť vaše pohľadnice. niektorí správcovia hesiel, napríklad Bitwarden, to zatiaľ nevedia. použite radšej Správcu hesiel Google</string>
+    <string name="atomic_registration_failed">tento krok sa nepodarilo dokončiť. skontrolujte pripojenie a skúste to neskôr</string>
+    <string name="atomic_registration_unknown">váš účet už môže byť uložený. skontrolujte to, zopakujte ten istý krok alebo sa prihláste znova</string>
+    <string name="atomic_registration_reauthenticate">na pokračovanie ešte raz potvrďte svoj účet Google</string>
+    <string name="atomic_registration_terminal">táto registrácia sa skončila. môžete začať novú</string>
+    <string name="atomic_registration_handle_error">vyberte si voľné používateľské meno: 3–30 latinských písmen, číslic, bodiek alebo podčiarkovníkov</string>
+    <string name="atomic_registration_upgrade">na dokončenie registrácie aktualizujte aplikáciu</string>
+    <string name="atomic_registration_closed">nové účty sú zatiaľ pozastavené. do existujúceho sa stále môžete prihlásiť</string>
+    <string name="atomic_registration_restart">začať odznova</string>
+    <string name="atomic_registration_check">skontrolovať</string>
+    <string name="atomic_registration_retry">zopakovať</string>
+    <string name="atomic_registration_leave">opustiť registráciu</string>
+</resources>

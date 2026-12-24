@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">open je ansichtkaarten</string>
+    <string name="access_open_detail">log in om de ansichtkaart te openen die naar jou is gestuurd</string>
+    <string name="access_make_detail">log in om een ansichtkaart voor iemand te maken</string>
+    <string name="access_default_detail">een plek voor wat je deelt</string>
+    <string name="access_connection_detail">maak verbinding met internet om je aanmelding te controleren</string>
+    <string name="access_handle_detail">mensen vinden je hiermee en sturen je er ansichtkaarten naartoe</string>
+    <string name="access_google_again">ander Google-account kiezen</string>
+    <string name="access_keys_detail">je bent ingelogd. bevestig met je toegangssleutel om je ansichtkaarten op deze telefoon te openen</string>
+    <string name="access_setup_detail">sla een toegangssleutel op zodat je ansichtkaarten bij je blijven, ook op een nieuwe telefoon</string>
+    <string name="access_manager_detail">kies elke wachtwoordmanager die je wilt. het hoeft niet degene te zijn waarmee je inlogt</string>
+    <string name="access_code_option">in plaats daarvan een herstelcode gebruiken</string>
+    <string name="access_verified_detail">je toegangssleutel is gecontroleerd. je kunt doorgaan</string>
+</resources>

@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Cartoline vere che prendono vita",
+  "description": "Punta l’obiettivo sulla cartolina: dentro si nasconde qualcosa",
+  "languageGroup": "Lingua",
+  "signIn": "Accedi",
+  "home": "Remanence, torna in cima",
+  "headlineA": "Cartoline vere",
+  "headlineB": "che prendono vita",
+  "from": "Da",
+  "rome": "Roma",
+  "readLetter": "Leggi la lettera",
+  "bringToLife": "Dai vita alla cartolina",
+  "watchWithSound": "Guarda con l’audio",
+  "mute": "Disattiva audio",
+  "playVoice": "Ascolta la nota vocale",
+  "pause": "Pausa",
+  "oneMoreBridge": "Ancora un ponte.",
+  "letter": [
+    "Ancora un ponte.",
+    "Ti ricordi quando prendevamo sempre la strada più lunga per tornare in hotel?",
+    "Volevo solo camminare ancora un po’ con te."
+  ],
+  "flip": "Gira",
+  "paper": "Carta",
+  "alive": "Dai vita",
+  "getOnPlay": "Scarica su Google Play",
+  "gotPostcard": "Ho una cartolina",
+  "makePostcard": "Crea una cartolina",
+  "openWebApp": "Apri nel browser",
+  "haveCode": "Ho un codice",
+  "howA": "Come",
+  "howB": "funziona",
+  "steps": [
+    {
+      "title": "Scegli una cartolina",
+      "text": "Va bene qualsiasi cartolina di carta"
+    },
+    {
+      "title": "Aggiungi foto, una nota vocale o una lettera",
+      "text": "Si nasconde tutto dietro l’immagine"
+    },
+    {
+      "title": "Spediscila",
+      "text": "Quando arriva, basta puntare la fotocamera sul lato con l’immagine e la cartolina prende vita"
+    }
+  ],
+  "stylesA": "Il tuo stile",
+  "stylesB": "e un francobollo della città",
+  "collection": "Collezione di cartoline",
+  "styleNames": [
+    "Lacca rossa",
+    "Travertino al sole",
+    "Orchidea al crepuscolo",
+    "Pellicola"
+  ],
+  "firstMorning": "La nostra prima mattina.",
+  "littleSun": "Un po’ di sole per te.",
+  "romeToSea": "Da Roma al mare.",
+  "changeStamp": "Cambia francobollo",
+  "cities": [
+    "Roma",
+    "Parigi",
+    "Kyoto",
+    "Venezia"
+  ],
+  "position": "Posizione {index} di {total}",
+  "closing": "Un regalo che merita di restare sul tavolo",
+  "privacy": "Privacy",
+  "contact": "Contatti",
+  "inBrowser": "Funziona direttamente nel browser, senza nulla da installare."
+}

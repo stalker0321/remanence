@@ -1,0 +1,7 @@
+<resources>
+    <string name="capsule_view_original">вижте цялата снимка</string>
+    <string name="recipient_design_or">или</string>
+    <string name="create_photo_selection_label">снимка %1$d от %2$d</string>
+    <string name="recipient_design_self_action">изпратете на своя профил</string>
+    <string name="recipient_design_self_unavailable">не успяхме да използваме профила ви тук. намерете получателя отново</string>
+</resources>

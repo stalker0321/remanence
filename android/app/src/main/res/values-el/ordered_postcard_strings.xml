@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">γραμματόσημα: %1$d, άνοιγμα βιβλιαρακίου γραμματοσήμων</string>
+    <string name="ordered_counter_title">γραμματόσημα για τυπωμένες καρτ ποστάλ</string>
+    <string name="ordered_counter_explain">τυπώνουμε το σχέδιό σας και το στέλνουμε ταχυδρομικώς</string>
+    <string name="ordered_counter_separate">η δική σας χάρτινη καρτ ποστάλ δεν χρειάζεται γραμματόσημο</string>
+    <string name="ordered_pack_each_3">περίπου $4,30 ανά γραμματόσημο</string>
+    <string name="ordered_pack_each_5">περίπου $4 ανά γραμματόσημο</string>
+    <string name="ordered_pack_add_cd">προσθήκη: %1$s</string>
+    <string name="ordered_counter_added">προστέθηκαν στο βιβλιαράκι σας: +%1$d</string>
+    <string name="ordered_counter_lab_note">δοκιμαστική λειτουργία: τα γραμματόσημα προστίθενται χωρίς πληρωμή</string>
+    <string name="ordered_promo_label">κωδικός προσφοράς</string>
+    <string name="ordered_promo_hint">κωδικός προσφοράς ή φίλου</string>
+    <string name="ordered_promo_apply">εφαρμογή</string>
+    <string name="ordered_promo_ok">ο κωδικός έγινε δεκτός: +1 γραμματόσημο</string>
+    <string name="ordered_promo_used">έχετε ήδη χρησιμοποιήσει αυτόν τον κωδικό</string>
+    <string name="ordered_promo_unknown">δεν υπάρχει τέτοιος κωδικός. ελέγξτε τα γράμματα</string>
+    <string name="ordered_promo_empty">εισαγάγετε έναν κωδικό</string>
+    <string name="ordered_promo_lab_hint">σε δοκιμαστική λειτουργία ισχύουν οι κωδικοί remanence και beta</string>
+    <string name="ordered_sheet_close">κλείσιμο</string>
+    <string name="ordered_mode_switch_cd">τρόπος αποστολής</string>
+    <string name="ordered_mode_own">δική σας κάρτα</string>
+    <string name="ordered_mode_order">παραγγελία αποστολής</string>
+    <string name="ordered_mode_balance">γραμματόσημα %1$d</string>
+    <string name="ordered_trial_left">απομένουν %1$d από %2$d δωρεάν αποστολές</string>
+    <string name="ordered_trial_last">αυτή είναι η τελευταία σας δωρεάν αποστολή</string>
+    <string name="ordered_exhausted_title">εξαντλήσατε όλες τις δωρεάν αποστολές σας</string>
+    <string name="ordered_exhausted_body">με την πλήρη έκδοση μπορείτε να συνδέετε ένα remanence με οποιαδήποτε χάρτινη καρτ ποστάλ, όσες φορές θέλετε. όλα όσα ετοιμάσατε μένουν εδώ</string>
+    <string name="ordered_unlock">άνοιγμα πλήρους έκδοσης</string>
+    <string name="ordered_unlock_lab">δοκιμαστική λειτουργία: ανοίγει αμέσως, χωρίς πληρωμή</string>
+    <string name="ordered_exhausted_to_order">ή παραγγείλετε μια τυπωμένη καρτ ποστάλ, δεν χρειάζεται την πλήρη έκδοση</string>
+    <string name="ordered_sent_trial_none">αυτή ήταν η τελευταία σας δωρεάν αποστολή</string>
+    <string name="ordered_order_explain">δεν έχετε δική σας καρτ ποστάλ πρόχειρη; περιγράψτε μια εικόνα ή διαλέξτε ένα έτοιμο εξώφυλλο και εμείς θα την τυπώσουμε και θα τη στείλουμε ταχυδρομικώς στον παραλήπτη</string>
+    <string name="ordered_order_status_none">εκτύπωση και ταχυδρομική αποστολή · ~$5</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">5–9 ημέρες στον δρόμο</string>
+    <string name="ordered_fact_address">μόνο το τυπογραφείο βλέπει τη διεύθυνση</string>
+    <string name="ordered_pick_cover">επιλογή εξωφύλλου</string>
+    <string name="ordered_cover_placeholder">εδώ θα εμφανιστεί το εξώφυλλό σας</string>
+    <string name="ordered_sheet_title">εξώφυλλο</string>
+    <string name="ordered_tab_prompt">περιγραφή</string>
+    <string name="ordered_tab_ready">έτοιμα</string>
+    <string name="ordered_prompt_label">τι να δείχνει η εικόνα;</string>
+    <string name="ordered_style_watercolor">ακουαρέλα</string>
+    <string name="ordered_style_risograph">ριζογραφία</string>
+    <string name="ordered_style_film">καρέ από φιλμ</string>
+    <string name="ordered_style_linocut">λινογραφία</string>
+    <string name="ordered_style_pastel">λαδοπαστέλ</string>
+    <string name="ordered_style_label">με ποια τεχνική;</string>
+    <string name="ordered_styles_title">τεχνική</string>
+    <string name="ordered_styles_back">πίσω</string>
+    <string name="ordered_mood_watercolor">διάφανα χρώματα, απαλά και ήρεμα</string>
+    <string name="ordered_mood_risograph">δύο μελάνια και κόκκος, σαν αφίσα</string>
+    <string name="ordered_mood_film">ένα ζεστό καρέ που θυμίζει ανάμνηση</string>
+    <string name="ordered_mood_linocut">σκαλιστές γραμμές, λιτές και εκφραστικές</string>
+    <string name="ordered_mood_pastel">πυκνές πινελιές, φωτεινές και ζεστές</string>
+    <string name="ordered_generate">δημιουργία 4 επιλογών</string>
+    <string name="ordered_regenerate">δημιουργία 4 ακόμα</string>
+    <string name="ordered_choose">επιλογή αυτού του εξωφύλλου</string>
+    <string name="ordered_pick_variant">διαλέξτε μια επιλογή</string>
+    <string name="ordered_ready_hint">διαλέξτε ένα έτοιμο εξώφυλλο</string>
+    <string name="ordered_own_collage">το remanence σας</string>
+    <string name="ordered_preview_kicker">τυπωμένη καρτ ποστάλ για %1$s</string>
+    <string name="ordered_preview_kicker_plain">τυπωμένη καρτ ποστάλ</string>
+    <string name="ordered_preview_title">έτσι θα φτάσει</string>
+    <string name="ordered_preview_front">εξώφυλλο</string>
+    <string name="ordered_preview_back">πίσω πλευρά</string>
+    <string name="ordered_flip_hint">πατήστε την καρτ ποστάλ για να τη γυρίσετε</string>
+    <string name="ordered_preview_inside">οι φωτογραφίες, το γράμμα και το τραγούδι δεν τυπώνονται. ανοίγουν όταν σκαναριστεί η καρτ ποστάλ</string>
+    <string name="ordered_back_message">σκανάρετε αυτή την καρτ ποστάλ στο remanence για να ανοίξετε όσα κρύβει μέσα</string>
+    <string name="ordered_postmark_empty">δεν έχουν οριστεί τόπος και ημερομηνία</string>
+    <string name="ordered_next_address">επόμενο · διεύθυνση</string>
+    <string name="ordered_other_cover">άλλο εξώφυλλο</string>
+    <string name="ordered_address_title">πού να σταλεί;</string>
+    <string name="ordered_address_lede">μόνο το τυπογραφείο βλέπει τη διεύθυνση, δεν τη δείχνουμε στον παραλήπτη</string>
+    <string name="ordered_address_name">όνομα παραλήπτη</string>
+    <string name="ordered_address_street">οδός, διαμέρισμα</string>
+    <string name="ordered_address_city">πόλη</string>
+    <string name="ordered_address_postal">ταχυδρομικός κώδικας</string>
+    <string name="ordered_address_country">χώρα</string>
+    <string name="ordered_review_cta">έλεγχος</string>
+    <string name="ordered_review_title">είναι όλα σωστά;</string>
+    <string name="ordered_review_cover">εξώφυλλο</string>
+    <string name="ordered_review_address">διεύθυνση</string>
+    <string name="ordered_review_transit">στον δρόμο</string>
+    <string name="ordered_review_transit_value">5–9 ημέρες</string>
+    <string name="ordered_review_card">η καρτ ποστάλ</string>
+    <string name="ordered_review_from_balance">1 γραμματόσημο</string>
+    <string name="ordered_review_spend">από το βιβλιαράκι σας</string>
+    <string name="ordered_review_spend_value">1 · απομένουν %1$d</string>
+    <string name="ordered_review_pay">προς πληρωμή</string>
+    <string name="ordered_review_pay_none">τίποτα</string>
+    <string name="ordered_review_pay_lab">δοκιμαστική λειτουργία, χωρίς πληρωμή</string>
+    <string name="ordered_review_topup">απόκτηση γραμματοσήμων</string>
+    <string name="ordered_submit">αποστολή για εκτύπωση</string>
+    <string name="ordered_rendering_title">προετοιμασία της καρτ ποστάλ</string>
+    <string name="ordered_rendering_lede">λίγα δευτερόλεπτα</string>
+    <string name="ordered_rendering_step_redraw">προσαρμογή του εξωφύλλου για εκτύπωση</string>
+    <string name="ordered_rendering_step_check">έλεγχος ότι το τηλέφωνο θα αναγνωρίζει το εξώφυλλο</string>
+    <string name="ordered_rendering_step_print">αποστολή στο τυπογραφείο</string>
+    <string name="ordered_texture_failed">αυτή η εικόνα είναι πολύ απλή για να την αναγνωρίσει ένα τηλέφωνο. διαλέξτε μια άλλη</string>
+    <string name="ordered_done_kicker">έτοιμο</string>
+    <string name="ordered_done_title">η καρτ ποστάλ σας θα σταλεί ταχυδρομικώς</string>
+    <string name="ordered_done_body">το remanence σας μένει κλειστό μέχρι να φτάσει η καρτ ποστάλ. μόλις τη σκανάρει ο παραλήπτης, ανοίγουν όλα</string>
+    <string name="ordered_done_spent">χρησιμοποιήθηκε 1 γραμματόσημο · απομένουν %1$d</string>
+    <string name="ordered_done_trial_untouched">οι δωρεάν αποστολές σας μένουν ανέπαφες: απομένουν %1$d από %2$d</string>
+    <string name="ordered_done_trial_separate">οι τυπωμένες καρτ ποστάλ δεν καταναλώνουν δωρεάν αποστολές</string>
+    <string name="ordered_done_lab">δοκιμαστική λειτουργία: δεν έγινε πληρωμή ούτε αποστολή</string>
+    <string name="ordered_home">αρχική</string>
+    <string name="ordered_lab_title">εργαστήριο πληρωμών (beta)</string>
+    <string name="ordered_lab_status">δωρεάν δικές σας: %1$d από %2$d · γραμματόσημα: %3$d</string>
+    <string name="ordered_lab_status_full">πλήρης έκδοση: ανοιχτή · γραμματόσημα: %1$d</string>
+    <string name="ordered_lab_trial_reset">επαναφορά δωρεάν αποστολών σε 3</string>
+    <string name="ordered_lab_trial_zero">μηδενισμός δωρεάν αποστολών</string>
+    <string name="ordered_lab_unlock">άνοιγμα πλήρους έκδοσης</string>
+    <string name="ordered_lab_lock">κλείσιμο πλήρους έκδοσης</string>
+    <string name="ordered_lab_balance_zero">μηδενισμός γραμματοσήμων</string>
+    <string name="ordered_lab_promos_reset">διαγραφή χρησιμοποιημένων κωδικών προσφοράς</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d γραμματόσημο</item><item quantity="other">%1$d γραμματόσημα</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">έχετε %1$d γραμματόσημο</item><item quantity="other">έχετε %1$d γραμματόσημα</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">έχετε %1$d γραμματόσημο, αυτή η καρτ ποστάλ θα το χρησιμοποιήσει</item><item quantity="other">έχετε %1$d γραμματόσημα, αυτή η καρτ ποστάλ θα χρησιμοποιήσει ένα</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">απομένει %1$d δωρεάν αποστολή</item><item quantity="other">απομένουν %1$d δωρεάν αποστολές</item></plurals>
+    <string name="ordered_trial_info_cd">πώς λειτουργούν οι δωρεάν αποστολές</string>
+    <string name="ordered_trial_info_title">δωρεάν αποστολές</string>
+    <string name="ordered_trial_info_free">οι τρεις πρώτες αποστολές με δικές σας καρτ ποστάλ είναι δωρεάν. κάθε καρτ ποστάλ χρησιμοποιεί μία</string>
+    <string name="ordered_trial_info_full">με την πλήρη έκδοση μπορείτε να στέλνετε τις δικές σας καρτ ποστάλ χωρίς όριο. θα ανακοινώσουμε την τιμή αργότερα</string>
+    <string name="ordered_trial_info_beta">κατά τη διάρκεια της beta η πλήρης έκδοση ανοίγει χωρίς πληρωμή</string>
+    <string name="ordered_trial_info_ordered">οι τυπωμένες καρτ ποστάλ χρησιμοποιούν γραμματόσημα: 1 γραμματόσημο είναι 1 τυπωμένη καρτ ποστάλ με ταχυδρομική αποστολή. οι δωρεάν αποστολές μένουν όπως είναι</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>ένα ήσυχο λιμάνι την αυγή, μικρές λευκές βάρκες</item>
+        <item>το παράθυρο της κουζίνας μας, τσάι και το πρώτο χιόνι</item>
+        <item>βουνά στην πρωινή ομίχλη και μια κόκκινη σκηνή</item>
+        <item>μια λεμονιά δίπλα σε μια παλιά μπλε πόρτα</item>
+        <item>δύο ποδήλατα δίπλα στη θάλασσα το σούρουπο</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 γραμματόσημο = 1 τυπωμένη καρτ ποστάλ με ταχυδρομική αποστολή</string>
+    <string name="ordered_booklet_title">βιβλιαράκι γραμματοσήμων</string>
+    <string name="ordered_booklet_empty">άδειο προς το παρόν</string>
+    <string name="ordered_booklet_more">και %1$d ακόμα</string>
+    <string name="ordered_stamp_word">κάρτα</string>
+    <string name="ordered_reply_title">προσθήκη γραμματοσήμου για απάντηση</string>
+    <string name="ordered_reply_hint">ώστε %1$s να μπορεί να σας απαντήσει με μια καρτ ποστάλ</string>
+    <string name="ordered_reply_hint_plain">εμφανίζεται όταν ανοίξει η καρτ ποστάλ</string>
+    <string name="ordered_reply_empty">το βιβλιαράκι σας είναι άδειο, πάρτε πρώτα ένα γραμματόσημο</string>
+    <string name="ordered_reply_attached">το γραμματόσημο βρίσκεται πίσω από την καρτ ποστάλ</string>
+    <string name="ordered_reply_left">υπόλοιπο γραμματοσήμων: %1$d</string>
+    <string name="ordered_reply_undo">βγάλτε το</string>
+    <string name="ordered_reply_lab">δοκιμαστική λειτουργία: το γραμματόσημο εμφανίζεται αν η καρτ ποστάλ ανοίξει σε αυτή τη συσκευή</string>
+    <string name="ordered_reply_from">από %1$s</string>
+    <string name="ordered_reply_take">γραμματόσημο για απάντηση, πάρτε το</string>
+    <string name="ordered_reply_face">για απάντηση</string>
+    <string name="ordered_reply_received">γραμματόσημο για απάντηση</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d τυπωμένη καρτ ποστάλ</item><item quantity="other">%1$d τυπωμένες καρτ ποστάλ</item></plurals>
+</resources>

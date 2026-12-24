@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ Video</string>
+    <string name="content_media_of">%1$d von 4</string>
+    <string name="content_photo_remove">Foto %1$d entfernen</string>
+    <string name="content_video_remove">Video entfernen</string>
+    <string name="content_sound_voice">Stimme · %1$s</string>
+    <string name="content_sound_done">fertig</string>
+    <string name="content_choose_design">Layouts ansehen</string>
+    <string name="content_title">Inhalt</string>
+    <string name="content_tray_title">Fotos und Video</string>
+    <string name="content_pick_photos">Fotos wählen</string>
+    <string name="content_more_photos">Fotos hinzufügen</string>
+    <string name="content_record_video">Video aufnehmen</string>
+    <string name="content_tray_full">um ein weiteres Bild hinzuzufügen, entfernen Sie eines der vier</string>
+    <string name="content_text_empty">Notiz</string>
+    <string name="content_text_note">Notiz</string>
+    <string name="content_text_letter">Brief</string>
+    <string name="content_text_add">Text hinzufügen</string>
+    <string name="content_text_placeholder">ich möchte, dass du dich erinnerst…</string>
+    <string name="content_sound_title">Ton</string>
+    <string name="content_sound_caption">ein Lied oder Ihre Stimme</string>
+    <string name="content_cover_loading">Cover wird gesucht</string>
+    <string name="content_song_service">öffnet sich in einem Musikdienst</string>
+    <string name="content_sound_music">Musik</string>
+    <string name="content_side_note_body">wenn er nicht passt, wandert der Text auf die Rückseite</string>
+    <string name="content_side_letter_body">vorne steht der Anfang, der ganze Brief ist auf der Rückseite</string>
+    <plurals name="content_needs_photos"><item quantity="one">noch %1$d Foto nötig</item><item quantity="other">noch %1$d Fotos nötig</item></plurals>
+    <string name="content_voice_title">Sprachaufnahme</string>
+    <string name="content_voice_record">Stimme aufnehmen</string>
+    <string name="content_voice_finish">Aufnahme beenden</string>
+    <string name="content_song_replace">Lied ersetzen</string>
+    <string name="content_song_pick">Lied wählen</string>
+    <string name="content_cancel">abbrechen</string>
+    <string name="content_song_replaces">das gewählte Lied ersetzt den aktuellen Ton</string>
+</resources>

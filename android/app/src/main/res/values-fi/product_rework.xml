@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">vaihe %1$d / %2$d</string>
+    <string name="rework_welcome_title">jotain juuri sinulle</string>
+    <string name="rework_welcome_detail">aloita Google-tilillä lähettääksesi postikortin tai avataksesi sinulle lähetetyn kortin</string>
+    <string name="rework_existing_account">onko sinulla jo tili? kirjaudu avainkoodilla</string>
+    <string name="rework_new_account">luo tili</string>
+    <string name="rework_signin_title">tervetuloa takaisin</string>
+    <string name="rework_signin_detail">käytä avainkoodia palataksesi postikortteihisi</string>
+    <string name="rework_signin_action">kirjaudu avainkoodilla</string>
+    <string name="rework_handle_detail">muut löytävät sinut sillä</string>
+    <string name="rework_create_key_title">pidä omasi omana</string>
+    <string name="rework_create_key_detail">valitse, minne tallennat avainkoodisi. sen jälkeen tarkistamme, että se pystyy suojaamaan postikorttisi</string>
+    <string name="rework_create_key">luo avainkoodi</string>
+    <string name="rework_verify_title">avainkoodisi on tallennettu</string>
+    <string name="rework_verify_detail">valitse sama avainkoodi tarkistaaksesi sen ja viimeistelläksesi</string>
+    <string name="rework_verify_key">tarkista avainkoodi</string>
+    <string name="rework_verify_retry">uudelleen yrittäminen käyttää samaa avainkoodia eikä luo uutta</string>
+    <string name="rework_capability_title">tämä avainkoodi ei voi viedä käyttöönottoa loppuun</string>
+    <string name="rework_creation_unknown_title">tarkistetaan, mitä tallentui</string>
+    <string name="rework_creation_unknown_detail">avainkoodisi on saattanut tallentua, mutta emme saaneet vahvistusta. tarkista ennen jatkamista äläkä luo toista</string>
+    <string name="rework_finishing_title">viimeistellään tiliäsi</string>
+    <string name="rework_nav_home">etusivu</string>
+    <string name="rework_nav_sent">historia</string>
+    <string name="rework_history_empty_title">ensimmäinen postikorttisi alkaa tästä</string>
+    <string name="rework_history_empty_detail">kun lähetät postikortin, näet täältä, milloin se saapuu ja avataan</string>
+    <string name="rework_history_make">tee postikortti</string>
+    <string name="rework_preferences">asetukset</string>
+    <string name="rework_optional_feedback">auta parantamaan sovellusta remanence</string>
+    <string name="rework_optional_feedback_detail">valitse, mitä jaat, jos haluat jakaa mitään</string>
+    <string name="rework_leave_title">viimeistelläänkö käyttöönotto myöhemmin?</string>
+    <string name="rework_leave_detail">avainkoodisi pysyy tallessa siellä, minne sen tallensit. palaa samalla Google-tilillä jatkaaksesi</string>
+    <string name="rework_keep_setup">jatka käyttöönottoa</string>
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">otevřete své pohlednice</string>
+    <string name="access_open_detail">přihlaste se a otevřete pohlednici, která vám přišla</string>
+    <string name="access_make_detail">přihlaste se a vytvořte pro někoho pohlednici</string>
+    <string name="access_default_detail">místo pro to, co sdílíte</string>
+    <string name="access_connection_detail">pro kontrolu přihlášení se připojte k internetu</string>
+    <string name="access_handle_detail">podle něj vás ostatní najdou a pošlou vám pohlednici</string>
+    <string name="access_google_again">vybrat jiný účet Google</string>
+    <string name="access_keys_detail">jste v účtu. pro otevírání pohlednic na tomto telefonu potvrďte přístupovým klíčem</string>
+    <string name="access_setup_detail">uložte si přístupový klíč, aby pohlednice zůstaly s vámi i na novém telefonu</string>
+    <string name="access_manager_detail">vyberte libovolného správce hesel. nemusí to být ten, přes který se přihlašujete</string>
+    <string name="access_code_option">použít raději kód pro obnovení</string>
+    <string name="access_verified_detail">přístupový klíč je ověřený, můžete pokračovat</string>
+</resources>

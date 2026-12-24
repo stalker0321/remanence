@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">francobolli: %1$d, apri il libretto di francobolli</string>
+    <string name="ordered_counter_title">francobolli per cartoline stampate</string>
+    <string name="ordered_counter_explain">stampiamo il tuo design e lo spediamo per posta</string>
+    <string name="ordered_counter_separate">per la tua cartolina di carta non serve un francobollo</string>
+    <string name="ordered_pack_each_3">circa $4,30 a francobollo</string>
+    <string name="ordered_pack_each_5">circa $4 a francobollo</string>
+    <string name="ordered_pack_add_cd">aggiungi %1$s</string>
+    <string name="ordered_counter_added">nel tuo libretto: +%1$d</string>
+    <string name="ordered_counter_lab_note">modalità di prova: i francobolli vengono aggiunti senza pagamento</string>
+    <string name="ordered_promo_label">codice promozionale</string>
+    <string name="ordered_promo_hint">codice promozionale o di un amico</string>
+    <string name="ordered_promo_apply">applica</string>
+    <string name="ordered_promo_ok">codice accettato: +1 francobollo</string>
+    <string name="ordered_promo_used">hai già usato questo codice</string>
+    <string name="ordered_promo_unknown">questo codice non esiste. controlla le lettere</string>
+    <string name="ordered_promo_empty">inserisci un codice</string>
+    <string name="ordered_promo_lab_hint">in modalità di prova funzionano i codici remanence e beta</string>
+    <string name="ordered_sheet_close">chiudi</string>
+    <string name="ordered_mode_switch_cd">come inviare</string>
+    <string name="ordered_mode_own">la tua cartolina</string>
+    <string name="ordered_mode_order">ordina spedizione</string>
+    <string name="ordered_mode_balance">francobolli %1$d</string>
+    <string name="ordered_trial_left">%1$d di %2$d invii gratuiti rimanenti</string>
+    <string name="ordered_trial_last">questo è il tuo ultimo invio gratuito</string>
+    <string name="ordered_exhausted_title">hai usato tutti i tuoi invii gratuiti</string>
+    <string name="ordered_exhausted_body">con la versione completa puoi collegare un remanence a qualsiasi cartolina di carta, tutte le volte che vuoi. tutto ciò che hai preparato resta qui</string>
+    <string name="ordered_unlock">apri la versione completa</string>
+    <string name="ordered_unlock_lab">modalità di prova: si apre subito, senza pagamento</string>
+    <string name="ordered_exhausted_to_order">oppure ordina una cartolina stampata, non serve la versione completa</string>
+    <string name="ordered_sent_trial_none">quello era il tuo ultimo invio gratuito</string>
+    <string name="ordered_order_explain">non hai una tua cartolina a portata di mano? descrivi un’immagine o scegli una copertina pronta, la stampiamo e la spediamo noi per posta</string>
+    <string name="ordered_order_status_none">stampa e spedizione per posta · ~$5</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">5–9 giorni di viaggio</string>
+    <string name="ordered_fact_address">solo la tipografia vede l’indirizzo</string>
+    <string name="ordered_pick_cover">scegli una copertina</string>
+    <string name="ordered_cover_placeholder">la tua copertina apparirà qui</string>
+    <string name="ordered_sheet_title">copertina</string>
+    <string name="ordered_tab_prompt">descrivi</string>
+    <string name="ordered_tab_ready">pronte</string>
+    <string name="ordered_prompt_label">cosa dovrebbe mostrare l’immagine?</string>
+    <string name="ordered_style_watercolor">acquerello</string>
+    <string name="ordered_style_risograph">risograph</string>
+    <string name="ordered_style_film">scatto su pellicola</string>
+    <string name="ordered_style_linocut">linoleografia</string>
+    <string name="ordered_style_pastel">pastello a olio</string>
+    <string name="ordered_style_label">con quale tecnica?</string>
+    <string name="ordered_styles_title">tecnica</string>
+    <string name="ordered_styles_back">indietro</string>
+    <string name="ordered_mood_watercolor">velature trasparenti, delicate e calme</string>
+    <string name="ordered_mood_risograph">due inchiostri e grana, come un poster</string>
+    <string name="ordered_mood_film">un fotogramma caldo che sa di ricordo</string>
+    <string name="ordered_mood_linocut">tratti incisi, netti ed espressivi</string>
+    <string name="ordered_mood_pastel">pennellate dense, vivaci e accoglienti</string>
+    <string name="ordered_generate">crea 4 proposte</string>
+    <string name="ordered_regenerate">creane altre 4</string>
+    <string name="ordered_choose">usa questa copertina</string>
+    <string name="ordered_pick_variant">scegli una proposta</string>
+    <string name="ordered_ready_hint">scegli una copertina pronta</string>
+    <string name="ordered_own_collage">il tuo remanence</string>
+    <string name="ordered_preview_kicker">cartolina stampata per %1$s</string>
+    <string name="ordered_preview_kicker_plain">cartolina stampata</string>
+    <string name="ordered_preview_title">ecco come arriverà</string>
+    <string name="ordered_preview_front">copertina</string>
+    <string name="ordered_preview_back">retro</string>
+    <string name="ordered_flip_hint">tocca la cartolina per girarla</string>
+    <string name="ordered_preview_inside">le foto, la lettera e la canzone non vengono stampate. si aprono quando la cartolina viene scansionata</string>
+    <string name="ordered_back_message">scansiona questa cartolina in remanence per aprire cosa c’è dentro</string>
+    <string name="ordered_postmark_empty">luogo e data non impostati</string>
+    <string name="ordered_next_address">avanti · indirizzo</string>
+    <string name="ordered_other_cover">un’altra copertina</string>
+    <string name="ordered_address_title">dove deve arrivare?</string>
+    <string name="ordered_address_lede">solo la tipografia vede l’indirizzo, non lo mostriamo al destinatario</string>
+    <string name="ordered_address_name">nome del destinatario</string>
+    <string name="ordered_address_street">via, civico, interno</string>
+    <string name="ordered_address_city">città</string>
+    <string name="ordered_address_postal">codice postale</string>
+    <string name="ordered_address_country">paese</string>
+    <string name="ordered_review_cta">controlla</string>
+    <string name="ordered_review_title">è tutto giusto?</string>
+    <string name="ordered_review_cover">copertina</string>
+    <string name="ordered_review_address">indirizzo</string>
+    <string name="ordered_review_transit">in viaggio</string>
+    <string name="ordered_review_transit_value">5–9 giorni</string>
+    <string name="ordered_review_card">la cartolina</string>
+    <string name="ordered_review_from_balance">1 francobollo</string>
+    <string name="ordered_review_spend">dal tuo libretto</string>
+    <string name="ordered_review_spend_value">1 · %1$d nel libretto</string>
+    <string name="ordered_review_pay">da pagare</string>
+    <string name="ordered_review_pay_none">niente</string>
+    <string name="ordered_review_pay_lab">modalità di prova, niente da pagare</string>
+    <string name="ordered_review_topup">prendi francobolli</string>
+    <string name="ordered_submit">manda in stampa</string>
+    <string name="ordered_rendering_title">preparazione della cartolina</string>
+    <string name="ordered_rendering_lede">pochi secondi</string>
+    <string name="ordered_rendering_step_redraw">ridisegniamo la copertina per la stampa</string>
+    <string name="ordered_rendering_step_check">controlliamo che un telefono riconosca la copertina</string>
+    <string name="ordered_rendering_step_print">invio in stampa</string>
+    <string name="ordered_texture_failed">questa immagine è troppo semplice perché un telefono possa riconoscerla. scegline un’altra</string>
+    <string name="ordered_done_kicker">fatto</string>
+    <string name="ordered_done_title">la tua cartolina partirà per posta</string>
+    <string name="ordered_done_body">il tuo remanence resta chiuso finché la cartolina non arriva. appena verrà scansionata, si aprirà tutto</string>
+    <string name="ordered_done_spent">1 francobollo usato · %1$d nel libretto</string>
+    <string name="ordered_done_trial_untouched">i tuoi invii gratuiti sono ancora qui: %1$d di %2$d rimanenti</string>
+    <string name="ordered_done_trial_separate">le cartoline stampate non consumano invii gratuiti</string>
+    <string name="ordered_done_lab">modalità di prova: nulla è stato pagato né spedito</string>
+    <string name="ordered_home">home</string>
+    <string name="ordered_lab_title">laboratorio pagamenti cartoline (beta)</string>
+    <string name="ordered_lab_status">prova cartoline tue: %1$d di %2$d · francobolli: %3$d</string>
+    <string name="ordered_lab_status_full">versione completa: aperta · francobolli: %1$d</string>
+    <string name="ordered_lab_trial_reset">ripristina 3 invii gratuiti</string>
+    <string name="ordered_lab_trial_zero">imposta invii gratuiti a 0</string>
+    <string name="ordered_lab_unlock">apri la versione completa</string>
+    <string name="ordered_lab_lock">chiudi la versione completa</string>
+    <string name="ordered_lab_balance_zero">azzera i francobolli</string>
+    <string name="ordered_lab_promos_reset">dimentica i codici promozionali usati</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d francobollo</item><item quantity="many">%1$d francobolli</item><item quantity="other">%1$d francobolli</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">hai %1$d francobollo</item><item quantity="many">hai %1$d francobolli</item><item quantity="other">hai %1$d francobolli</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">hai %1$d francobollo, questa cartolina lo userà</item><item quantity="many">hai %1$d francobolli, questa cartolina ne userà uno</item><item quantity="other">hai %1$d francobolli, questa cartolina ne userà uno</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d invio gratuito rimanente</item><item quantity="many">%1$d invii gratuiti rimanenti</item><item quantity="other">%1$d invii gratuiti rimanenti</item></plurals>
+    <string name="ordered_trial_info_cd">come funzionano gli invii gratuiti</string>
+    <string name="ordered_trial_info_title">invii gratuiti</string>
+    <string name="ordered_trial_info_free">i primi tre invii con le tue cartoline sono gratuiti. ogni cartolina ne usa uno</string>
+    <string name="ordered_trial_info_full">con la versione completa puoi inviare le tue cartoline senza limiti. annunceremo il prezzo più avanti</string>
+    <string name="ordered_trial_info_beta">durante la beta la versione completa si apre senza pagamento</string>
+    <string name="ordered_trial_info_ordered">le cartoline stampate invece usano i francobolli: 1 francobollo è 1 cartolina stampata e spedita per posta. gli invii gratuiti restano intatti</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>un porticciolo tranquillo all’alba, piccole barche bianche</item>
+        <item>la finestra della nostra cucina, tè e la prima neve</item>
+        <item>montagne nella nebbia del mattino e una tenda rossa</item>
+        <item>un albero di limoni accanto a una vecchia porta blu</item>
+        <item>due biciclette in riva al mare al tramonto</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 francobollo = 1 cartolina stampata e spedita per posta</string>
+    <string name="ordered_booklet_title">libretto di francobolli</string>
+    <string name="ordered_booklet_empty">vuoto per ora</string>
+    <string name="ordered_booklet_more">e altri %1$d</string>
+    <string name="ordered_stamp_word">cartolina</string>
+    <string name="ordered_reply_title">infila un francobollo per la risposta</string>
+    <string name="ordered_reply_hint">così %1$s potrà risponderti con una cartolina</string>
+    <string name="ordered_reply_hint_plain">apparirà quando la cartolina verrà aperta</string>
+    <string name="ordered_reply_empty">il tuo libretto è vuoto, prendi prima un francobollo</string>
+    <string name="ordered_reply_attached">il francobollo è dietro la cartolina</string>
+    <string name="ordered_reply_left">francobolli rimanenti: %1$d</string>
+    <string name="ordered_reply_undo">toglilo</string>
+    <string name="ordered_reply_lab">modalità di prova: il francobollo appare se la cartolina viene aperta su questo dispositivo</string>
+    <string name="ordered_reply_from">da %1$s</string>
+    <string name="ordered_reply_take">francobollo per la risposta, prendilo</string>
+    <string name="ordered_reply_face">per la risposta</string>
+    <string name="ordered_reply_received">francobollo per la risposta</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d cartolina stampata</item><item quantity="many">%1$d cartoline stampate</item><item quantity="other">%1$d cartoline stampate</item></plurals>
+</resources>

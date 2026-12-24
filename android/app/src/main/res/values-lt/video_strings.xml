@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">žiūrėti video su garsu</string>
+    <string name="capsule_video_pause">pristabdyti video</string>
+    <string name="capsule_video_resume">tęsti video</string>
+    <string name="video_start">pradėti</string>
+    <string name="video_stop">stabdyti</string>
+    <string name="video_flip_to_back">perjungti į galinę kamerą</string>
+    <string name="video_flip_to_front">perjungti į priekinę kamerą</string>
+    <string name="video_cancel">atšaukti</string>
+    <string name="video_close">uždaryti</string>
+    <string name="video_rerecord">filmuoti iš naujo</string>
+    <string name="video_delete">ištrinti</string>
+    <string name="video_photos_full">video užima vienos nuotraukos vietą. pašalinkite vieną nuotrauką, kad galėtumėte nufilmuoti</string>
+    <string name="video_denied">nėra prieigos prie kameros. leiskite ją nustatymuose ir pabandykite dar kartą</string>
+    <string name="video_failed">video neįsirašė. pabandykite dar kartą</string>
+    <string name="video_too_large">video gavosi per didelis. nufilmuokite trumpesnį</string>
+    <string name="video_too_short">video per trumpas. filmuokite bent sekundę</string>
+</resources>

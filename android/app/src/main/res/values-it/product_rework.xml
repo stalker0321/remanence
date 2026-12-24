@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">passaggio %1$d di %2$d</string>
+    <string name="rework_welcome_title">qualcosa solo per te</string>
+    <string name="rework_welcome_detail">inizia con Google per inviare una cartolina o aprire quella che ti hanno mandato</string>
+    <string name="rework_existing_account">hai già un account? accedi con una passkey</string>
+    <string name="rework_new_account">crea un account</string>
+    <string name="rework_signin_title">eccoti di nuovo</string>
+    <string name="rework_signin_detail">usa la tua passkey per tornare alle tue cartoline</string>
+    <string name="rework_signin_action">accedi con una passkey</string>
+    <string name="rework_handle_detail">le persone ti troveranno con questo nome</string>
+    <string name="rework_create_key_title">tieni ciò che è tuo solo per te</string>
+    <string name="rework_create_key_detail">scegli dove salvare la tua passkey. poi controlleremo che possa proteggere le tue cartoline</string>
+    <string name="rework_create_key">crea passkey</string>
+    <string name="rework_verify_title">la tua passkey è salvata</string>
+    <string name="rework_verify_detail">scegli la stessa passkey per verificarla e finire</string>
+    <string name="rework_verify_key">verifica passkey</string>
+    <string name="rework_verify_retry">riprovare usa la stessa passkey, non ne crea una nuova</string>
+    <string name="rework_capability_title">questa passkey non può completare la configurazione</string>
+    <string name="rework_creation_unknown_title">controlliamo cosa è stato salvato</string>
+    <string name="rework_creation_unknown_detail">la tua passkey potrebbe essere stata salvata, ma non abbiamo ricevuto conferma. controlla prima di continuare e non crearne un’altra</string>
+    <string name="rework_finishing_title">completamento dell’account</string>
+    <string name="rework_nav_home">home</string>
+    <string name="rework_nav_sent">cronologia</string>
+    <string name="rework_history_empty_title">la tua prima cartolina inizia qui</string>
+    <string name="rework_history_empty_detail">dopo aver inviato una cartolina, qui vedrai quando arriva e quando viene aperta</string>
+    <string name="rework_history_make">crea una cartolina</string>
+    <string name="rework_preferences">preferenze</string>
+    <string name="rework_optional_feedback">aiuta a migliorare remanence</string>
+    <string name="rework_optional_feedback_detail">scegli cosa condividere, se vuoi</string>
+    <string name="rework_leave_title">finire la configurazione più tardi?</string>
+    <string name="rework_leave_detail">la tua passkey resta dove l’hai salvata. torna con lo stesso account Google per continuare</string>
+    <string name="rework_keep_setup">continua configurazione</string>
+</resources>

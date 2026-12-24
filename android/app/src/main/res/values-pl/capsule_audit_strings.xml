@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">przygotowywanie aparatu…</string>
+    <string name="capsule_audit_unsupported">ta wersja nie potrafi jeszcze pokazać tej pocztówki</string>
+    <string name="capsule_audit_unsupported_detail">zaktualizuj remanence i otwórz pocztówkę ponownie. to, co w środku, się nie zmieni</string>
+</resources>

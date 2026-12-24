@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 znakov: a–z, 0–9, _ ali .</string>
+    <string name="auth_network">preverite internetno povezavo in poskusite znova</string>
+    <string name="auth_passkey_cancelled">korak s ključem za dostop se ni dokončal. če okna niste zaprli sami, preverite nastavitve upravitelja gesel</string>
+    <string name="auth_credential_missing">ustreznega ključa za dostop ni bilo mogoče najti. preverite izbrani upravitelj gesel in račun</string>
+    <string name="auth_credential_not_configured">ključi za dostop na tem telefonu niso nastavljeni. preverite nastavitve upravitelja gesel</string>
+    <string name="auth_credential_unavailable">ključi za dostop tukaj niso na voljo. preverite posodobitve sistema in nastavitve upravitelja gesel</string>
+    <string name="auth_credential_failed">upravitelj gesel ni mogel dokončati tega koraka. poskusite pozneje</string>
+    <string name="auth_passkey_setup_failed">ključa za dostop ni bilo mogoče nastaviti, nič se ni spremenilo. preverite internetno povezavo in poskusite znova</string>
+</resources>

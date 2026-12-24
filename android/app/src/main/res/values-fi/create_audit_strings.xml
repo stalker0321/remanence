@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">salataan puhelimellasi…</string>
+    <string name="create_audit_guard">tämä vaihe ei ole enää käytettävissä. palaa takaisin ja yritä uudelleen</string>
+    <string name="create_audit_publish_error">postikorttia ei voitu valmistella. valintasi pysyvät tallessa, yritä uudelleen</string>
+    <string name="create_audit_upload_retry">lähetys täytyy yrittää uudelleen</string>
+    <string name="create_audit_upload_terminal">tätä postikorttia ei voitu lähettää</string>
+    <string name="create_audit_upload_pending">salattu ja odottaa lähetystä. se valmistuu taustalla</string>
+    <string name="create_audit_retry">yritä lähettää uudelleen</string>
+    <string name="create_audit_return_home">etusivu</string>
+    <string name="create_audit_revoke_inflight">peruutetaan…</string>
+    <string name="create_audit_revoke_success">peruttu. jos vastaanottaja on jo avannut sen, hänen kopionsa jää hänelle</string>
+    <string name="create_audit_revoke_title">peruutetaanko tämä postikortti?</string>
+    <string name="create_audit_revoke_body">tämä pysäyttää toimituksen, jos vastaanottaja ei ole vielä saanut sitä. jo avattu kopio jää hänelle</string>
+    <string name="create_audit_revoke_confirm">kyllä, peruuta</string>
+    <string name="create_audit_revoke_keep">pidä se</string>
+    <string name="create_audit_revoke_network">yhdistä verkkoon ja yritä uudelleen</string>
+    <string name="create_audit_revoke_expired">tätä on jo liian myöhäistä peruuttaa</string>
+    <string name="create_audit_session_expired">kirjaudu sisään uudelleen</string>
+    <string name="create_audit_revoke_failed">peruutus ei onnistunut. yritä uudelleen</string>
+    <string name="create_audit_lookup_missing">etsi ja vahvista vastaanottaja uudelleen</string>
+    <string name="create_audit_lookup_back">takaisin hakuun</string>
+    <string name="create_audit_lookup_network">tarkista verkkoyhteys ja yritä uudelleen</string>
+    <string name="create_audit_lookup_signin">kirjaudu sisään uudelleen löytääksesi tämän henkilön</string>
+    <string name="create_audit_lookup_failed">tätä henkilöä ei löytynyt juuri nyt. yritä uudelleen</string>
+    <string name="create_audit_lookup_server">jotain meni pieleen. yritä uudelleen</string>
+    <string name="create_audit_recent_identity">tätä henkilöä ei voitu vahvistaa. tarkista käyttäjänimi ja etsi uudelleen</string>
+    <string name="create_audit_photos_count">valitse 3–4 kuvaa jatkaaksesi</string>
+    <string name="create_audit_photos_unreadable">yhtä kuvaa ei voitu lukea. valitse se uudelleen tai valitse toinen</string>
+    <string name="create_audit_photos_duplicate">valitse eri kuvia</string>
+    <string name="create_audit_preview_unavailable">esikatselu ei ole käytettävissä. palaa takaisin ja yritä uudelleen</string>
+    <string name="create_audit_thumbnail_failed">ei esikatselua</string>
+    <string name="create_audit_capture_timeout">kamera vastasi liian hitaasti. ota kuva uudelleen</string>
+    <string name="create_audit_crop_grid">rajausruudukko</string>
+    <string name="create_audit_handle_rule">3–30 merkkiä: a–z, 0–9, _ tai .</string>
+    <string name="create_discard_title">hylätäänkö tämä postikortti?</string>
+    <string name="create_discard_body">valitsemasi vastaanottaja, kuvat ja sanat katoavat</string>
+    <string name="create_discard_confirm">hylkää</string>
+    <string name="create_discard_keep">jatka</string>
+</resources>

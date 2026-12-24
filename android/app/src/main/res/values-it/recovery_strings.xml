@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">mantieni l’accesso alle tue cartoline</string>
+    <string name="recovery_prf_missing">questa passkey non può proteggere le tue cartoline, quindi l’accesso non è ancora salvato. alcuni gestori di password, come Bitwarden, non supportano ancora questa funzione. usa invece Google Password Manager</string>
+    <string name="recovery_failed">non è stato possibile ripristinare l’accesso. controlla la connessione e riprova</string>
+    <string name="recovery_old_android">le passkey richiedono Android 9 o versioni successive</string>
+    <string name="recovery_verified">l’accesso è salvato e verificato. non serve conservare un codice di recupero</string>
+    <string name="recovery_verification_pending">la passkey è salvata ma non ancora verificata. riprova per verificare la stessa</string>
+    <string name="recovery_show_code">mostra un codice di recupero</string>
+    <string name="recovery_another_manager">scegli un altro gestore di password</string>
+    <string name="recovery_restored">accesso ripristinato</string>
+    <string name="recovery_restore_signed_in">ripristina con la tua passkey</string>
+    <string name="recovery_code_label">codice di recupero</string>
+    <string name="recovery_code_restore">ripristina con un codice di recupero</string>
+    <string name="recovery_code_hint">un backup extra, non obbligatorio. dovrai comunque accedere per usarlo</string>
+    <string name="recovery_hide_code">nascondi codice</string>
+</resources>

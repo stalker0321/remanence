@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">versleutelen op je telefoon…</string>
+    <string name="create_audit_guard">deze stap is niet meer beschikbaar. ga terug en probeer het opnieuw</string>
+    <string name="create_audit_publish_error">kon de ansichtkaart niet voorbereiden. je keuzes blijven bewaard, probeer het opnieuw</string>
+    <string name="create_audit_upload_retry">versturen moet opnieuw worden geprobeerd</string>
+    <string name="create_audit_upload_terminal">kon deze ansichtkaart niet versturen</string>
+    <string name="create_audit_upload_pending">versleuteld en klaar om te versturen. dit wordt op de achtergrond afgerond</string>
+    <string name="create_audit_retry">opnieuw versturen</string>
+    <string name="create_audit_return_home">start</string>
+    <string name="create_audit_revoke_inflight">annuleren…</string>
+    <string name="create_audit_revoke_success">geannuleerd. als de ontvanger de kaart al heeft geopend, blijft die kopie bewaard</string>
+    <string name="create_audit_revoke_title">deze ansichtkaart annuleren?</string>
+    <string name="create_audit_revoke_body">dit stopt de bezorging als de ontvanger de kaart nog niet heeft gekregen. een al geopende kopie blijft bewaard</string>
+    <string name="create_audit_revoke_confirm">ja, annuleren</string>
+    <string name="create_audit_revoke_keep">behouden</string>
+    <string name="create_audit_revoke_network">maak verbinding met internet en probeer het opnieuw</string>
+    <string name="create_audit_revoke_expired">het is te laat om deze te annuleren</string>
+    <string name="create_audit_session_expired">log opnieuw in</string>
+    <string name="create_audit_revoke_failed">annuleren mislukt. probeer het opnieuw</string>
+    <string name="create_audit_lookup_missing">zoek en bevestig de ontvanger opnieuw</string>
+    <string name="create_audit_lookup_back">terug naar zoeken</string>
+    <string name="create_audit_lookup_network">controleer je verbinding en probeer het opnieuw</string>
+    <string name="create_audit_lookup_signin">log opnieuw in om deze persoon te vinden</string>
+    <string name="create_audit_lookup_failed">kon deze persoon nu niet vinden. probeer het opnieuw</string>
+    <string name="create_audit_lookup_server">er ging iets mis. probeer het opnieuw</string>
+    <string name="create_audit_recent_identity">kon deze persoon niet bevestigen. controleer de gebruikersnaam en zoek opnieuw</string>
+    <string name="create_audit_photos_count">kies 3 tot 4 foto’s om door te gaan</string>
+    <string name="create_audit_photos_unreadable">een foto kon niet worden gelezen. kies hem opnieuw of kies een andere</string>
+    <string name="create_audit_photos_duplicate">kies verschillende foto’s</string>
+    <string name="create_audit_preview_unavailable">het voorbeeld is niet beschikbaar. ga terug en probeer het opnieuw</string>
+    <string name="create_audit_thumbnail_failed">geen voorbeeld</string>
+    <string name="create_audit_capture_timeout">de camera deed er te lang over. maak de foto opnieuw</string>
+    <string name="create_audit_crop_grid">uitsnederaster</string>
+    <string name="create_audit_handle_rule">3–30 tekens: a–z, 0–9, . of _</string>
+    <string name="create_discard_title">deze ansichtkaart weggooien?</string>
+    <string name="create_discard_body">de ontvanger, de foto’s en de woorden die je hier hebt gekozen gaan verloren</string>
+    <string name="create_discard_confirm">weggooien</string>
+    <string name="create_discard_keep">doorgaan</string>
+</resources>

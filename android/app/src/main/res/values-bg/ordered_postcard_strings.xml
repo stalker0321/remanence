@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">марки: %1$d, отворете книжката с марки</string>
+    <string name="ordered_counter_title">марки за отпечатани картички</string>
+    <string name="ordered_counter_explain">ние отпечатваме вашия дизайн и го изпращаме по пощата</string>
+    <string name="ordered_counter_separate">за собствена хартиена картичка марка не е нужна</string>
+    <string name="ordered_pack_each_3">около $4.30 за марка</string>
+    <string name="ordered_pack_each_5">около $4 за марка</string>
+    <string name="ordered_pack_add_cd">добавете %1$s</string>
+    <string name="ordered_counter_added">добавени в книжката ви: +%1$d</string>
+    <string name="ordered_counter_lab_note">тестов режим: марките се добавят без плащане</string>
+    <string name="ordered_promo_label">промо код</string>
+    <string name="ordered_promo_hint">промо код или код от приятел</string>
+    <string name="ordered_promo_apply">приложете</string>
+    <string name="ordered_promo_ok">кодът е приет: +1 марка</string>
+    <string name="ordered_promo_used">вече сте използвали този код</string>
+    <string name="ordered_promo_unknown">няма такъв код. проверете буквите</string>
+    <string name="ordered_promo_empty">въведете код</string>
+    <string name="ordered_promo_lab_hint">в тестовия режим работят кодовете remanence и beta</string>
+    <string name="ordered_sheet_close">затворете</string>
+    <string name="ordered_mode_switch_cd">как да изпратите</string>
+    <string name="ordered_mode_own">собствена картичка</string>
+    <string name="ordered_mode_order">поръчайте изпращане</string>
+    <string name="ordered_mode_balance">марки: %1$d</string>
+    <string name="ordered_trial_left">остават %1$d от %2$d безплатни изпращания</string>
+    <string name="ordered_trial_last">това е последното ви безплатно изпращане</string>
+    <string name="ordered_exhausted_title">изчерпахте безплатните си изпращания</string>
+    <string name="ordered_exhausted_body">с пълната версия можете да прикачвате remanence към всяка хартиена картичка, колкото пъти пожелаете. всичко, което сте събрали, остава тук</string>
+    <string name="ordered_unlock">отворете пълната версия</string>
+    <string name="ordered_unlock_lab">тестов режим: отваря се веднага, без плащане</string>
+    <string name="ordered_exhausted_to_order">или поръчайте отпечатана картичка, за нея не е нужна пълната версия</string>
+    <string name="ordered_sent_trial_none">това беше последното ви безплатно изпращане</string>
+    <string name="ordered_order_explain">нямате своя картичка под ръка? опишете картинка или изберете готова корица, а ние ще я отпечатаме и изпратим по пощата</string>
+    <string name="ordered_order_status_none">печат и доставка по пощата · ~$5</string>
+    <string name="ordered_fact_size">a6 · 148×105 мм</string>
+    <string name="ordered_fact_transit">5–9 дни на път</string>
+    <string name="ordered_fact_address">само печатницата вижда адреса</string>
+    <string name="ordered_pick_cover">изберете корица</string>
+    <string name="ordered_cover_placeholder">тук ще е корицата ви</string>
+    <string name="ordered_sheet_title">корица</string>
+    <string name="ordered_tab_prompt">опишете</string>
+    <string name="ordered_tab_ready">готови</string>
+    <string name="ordered_prompt_label">какво да има на картинката?</string>
+    <string name="ordered_style_watercolor">акварел</string>
+    <string name="ordered_style_risograph">ризография</string>
+    <string name="ordered_style_film">филмов кадър</string>
+    <string name="ordered_style_linocut">линогравюра</string>
+    <string name="ordered_style_pastel">маслен пастел</string>
+    <string name="ordered_style_label">в каква техника?</string>
+    <string name="ordered_styles_title">техника</string>
+    <string name="ordered_styles_back">назад</string>
+    <string name="ordered_mood_watercolor">прозрачни цветове, нежно и спокойно</string>
+    <string name="ordered_mood_risograph">две мастила и зърнистост, като на плакат</string>
+    <string name="ordered_mood_film">топъл кадър, който носи усещане за спомен</string>
+    <string name="ordered_mood_linocut">резбовани щрихи, ясно и изразително</string>
+    <string name="ordered_mood_pastel">плътни мазки, ярко и уютно</string>
+    <string name="ordered_generate">създайте 4 варианта</string>
+    <string name="ordered_regenerate">създайте още 4</string>
+    <string name="ordered_choose">използвайте тази корица</string>
+    <string name="ordered_pick_variant">изберете вариант</string>
+    <string name="ordered_ready_hint">изберете готова корица</string>
+    <string name="ordered_own_collage">вашият remanence</string>
+    <string name="ordered_preview_kicker">отпечатана картичка за %1$s</string>
+    <string name="ordered_preview_kicker_plain">отпечатана картичка</string>
+    <string name="ordered_preview_title">така ще пристигне</string>
+    <string name="ordered_preview_front">корица</string>
+    <string name="ordered_preview_back">гръб</string>
+    <string name="ordered_flip_hint">докоснете картичката, за да я обърнете</string>
+    <string name="ordered_preview_inside">снимките, писмото и песента не се отпечатват. те се отварят, когато картичката бъде сканирана</string>
+    <string name="ordered_back_message">сканирайте тази картичка в remanence, за да отворите какво има вътре</string>
+    <string name="ordered_postmark_empty">мястото и датата не са зададени</string>
+    <string name="ordered_next_address">нататък · адрес</string>
+    <string name="ordered_other_cover">друга корица</string>
+    <string name="ordered_address_title">къде да я изпратим?</string>
+    <string name="ordered_address_lede">само печатницата вижда адреса, не го показваме на получателя</string>
+    <string name="ordered_address_name">име на получателя</string>
+    <string name="ordered_address_street">улица, апартамент</string>
+    <string name="ordered_address_city">град</string>
+    <string name="ordered_address_postal">пощенски код</string>
+    <string name="ordered_address_country">държава</string>
+    <string name="ordered_review_cta">прегледайте</string>
+    <string name="ordered_review_title">всичко вярно ли е?</string>
+    <string name="ordered_review_cover">корица</string>
+    <string name="ordered_review_address">адрес</string>
+    <string name="ordered_review_transit">на път</string>
+    <string name="ordered_review_transit_value">5–9 дни</string>
+    <string name="ordered_review_card">картичката</string>
+    <string name="ordered_review_from_balance">1 марка</string>
+    <string name="ordered_review_spend">от книжката ви</string>
+    <string name="ordered_review_spend_value">1 · остават %1$d</string>
+    <string name="ordered_review_pay">за плащане</string>
+    <string name="ordered_review_pay_none">нищо</string>
+    <string name="ordered_review_pay_lab">тестов режим, нищо за плащане</string>
+    <string name="ordered_review_topup">вземете марки</string>
+    <string name="ordered_submit">изпратете за печат</string>
+    <string name="ordered_rendering_title">подготвяме картичката</string>
+    <string name="ordered_rendering_lede">няколко секунди</string>
+    <string name="ordered_rendering_step_redraw">прерисуваме корицата за печат</string>
+    <string name="ordered_rendering_step_check">проверяваме дали телефонът ще разпознае корицата</string>
+    <string name="ordered_rendering_step_print">изпращаме я за печат</string>
+    <string name="ordered_texture_failed">тази картинка е твърде семпла, за да я разпознае телефонът. изберете друга</string>
+    <string name="ordered_done_kicker">готово</string>
+    <string name="ordered_done_title">картичката ви ще тръгне по пощата</string>
+    <string name="ordered_done_body">вашият remanence остава затворен, докато картичката не пристигне. щом получателят я сканира, всичко се отваря</string>
+    <string name="ordered_done_spent">използвана 1 марка · остават %1$d</string>
+    <string name="ordered_done_trial_untouched">безплатните ви изпращания са си тук: остават %1$d от %2$d</string>
+    <string name="ordered_done_trial_separate">отпечатаните картички не използват безплатни изпращания</string>
+    <string name="ordered_done_lab">тестов режим: нищо не е платено или изпратено</string>
+    <string name="ordered_home">начало</string>
+    <string name="ordered_lab_title">лаборатория за плащания (бета)</string>
+    <string name="ordered_lab_status">собствени безплатно: %1$d от %2$d · марки: %3$d</string>
+    <string name="ordered_lab_status_full">пълна версия: отворена · марки: %1$d</string>
+    <string name="ordered_lab_trial_reset">върнете 3 безплатни изпращания</string>
+    <string name="ordered_lab_trial_zero">нулирайте безплатните изпращания</string>
+    <string name="ordered_lab_unlock">отворете пълната версия</string>
+    <string name="ordered_lab_lock">затворете пълната версия</string>
+    <string name="ordered_lab_balance_zero">нулирайте марките</string>
+    <string name="ordered_lab_promos_reset">забравете използваните промо кодове</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d марка</item><item quantity="other">%1$d марки</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">имате %1$d марка</item><item quantity="other">имате %1$d марки</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">имате %1$d марка, тази картичка ще я използва</item><item quantity="other">имате %1$d марки, тази картичка ще използва една</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">остава %1$d безплатно изпращане</item><item quantity="other">остават %1$d безплатни изпращания</item></plurals>
+    <string name="ordered_trial_info_cd">как работят безплатните изпращания</string>
+    <string name="ordered_trial_info_title">безплатни изпращания</string>
+    <string name="ordered_trial_info_free">първите три изпращания със собствени картички са безплатни. всяка картичка използва едно</string>
+    <string name="ordered_trial_info_full">с пълната версия можете да изпращате собствени картички без ограничения. ще обявим цената по-късно</string>
+    <string name="ordered_trial_info_beta">по време на бетата пълната версия се отваря без плащане</string>
+    <string name="ordered_trial_info_ordered">за отпечатаните картички се използват марки: 1 марка е 1 картичка, отпечатана и изпратена по пощата. безплатните изпращания си остават непокътнати</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>тихо пристанище на изгрев, малки бели лодки</item>
+        <item>прозорецът на кухнята ни, чай и първият сняг</item>
+        <item>планини в утринна мъгла и червена палатка</item>
+        <item>лимоново дърво до стара синя врата</item>
+        <item>два велосипеда край морето по здрач</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 марка = 1 отпечатана картичка с доставка по пощата</string>
+    <string name="ordered_booklet_title">книжка с марки</string>
+    <string name="ordered_booklet_empty">засега е празна</string>
+    <string name="ordered_booklet_more">и още %1$d</string>
+    <string name="ordered_stamp_word">картичка</string>
+    <string name="ordered_reply_title">сложете марка за отговор</string>
+    <string name="ordered_reply_hint">за да може %1$s да ви отговори с картичка</string>
+    <string name="ordered_reply_hint_plain">ще се появи, когато картичката бъде отворена</string>
+    <string name="ordered_reply_empty">книжката ви е празна, първо вземете марка</string>
+    <string name="ordered_reply_attached">марката е зад картичката</string>
+    <string name="ordered_reply_left">оставащи марки: %1$d</string>
+    <string name="ordered_reply_undo">извадете я</string>
+    <string name="ordered_reply_lab">тестов режим: марката се появява, ако картичката бъде отворена на това устройство</string>
+    <string name="ordered_reply_from">от %1$s</string>
+    <string name="ordered_reply_take">марка за отговор, вземете я</string>
+    <string name="ordered_reply_face">за отговор</string>
+    <string name="ordered_reply_received">марка за отговор</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d отпечатана картичка</item><item quantity="other">%1$d отпечатани картички</item></plurals>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">ένα τραγούδι, αν θέλετε</string>
+    <string name="music_picker_add">προσθήκη τραγουδιού</string>
+    <string name="music_picker_search_title">εύρεση τραγουδιού</string>
+    <string name="music_picker_search_hint">τραγούδι ή καλλιτέχνης</string>
+    <string name="music_picker_idle">αναζήτηση με τραγούδι ή καλλιτέχνη</string>
+    <string name="music_picker_loading">αναζήτηση…</string>
+    <string name="music_picker_results">βρέθηκαν %1$d</string>
+    <string name="music_picker_empty">δεν βρέθηκε τίποτα. δοκιμάστε άλλο τίτλο ή καλλιτέχνη</string>
+    <string name="music_picker_unavailable">η αναζήτηση μουσικής δεν είναι διαθέσιμη αυτή τη στιγμή</string>
+    <string name="music_picker_rate_limited">περιμένετε λίγο πριν αναζητήσετε ξανά</string>
+    <string name="music_picker_auth_invalid">συνδεθείτε ξανά για αναζήτηση</string>
+    <string name="music_picker_validation_failed">δοκιμάστε διαφορετική αναζήτηση</string>
+    <string name="music_picker_error">η αναζήτηση δεν ολοκληρώθηκε. δοκιμάστε ξανά</string>
+</resources>

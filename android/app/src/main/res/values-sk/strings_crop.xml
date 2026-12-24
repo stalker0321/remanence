@@ -1,0 +1,6 @@
+<resources>
+    <string name="crop_one_photograph">jedna fotka</string>
+    <string name="crop_reset">obnoviť</string>
+    <string name="crop_done">hotovo</string>
+    <string name="crop_original_photo">pôvodná fotka</string>
+</resources>

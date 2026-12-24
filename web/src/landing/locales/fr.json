@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · De vraies cartes postales qui prennent vie",
+  "description": "Pointez la caméra sur la\u00a0carte postale\u00a0: quelque chose s’y cache",
+  "languageGroup": "Langue",
+  "signIn": "Se connecter",
+  "home": "Remanence, retour en haut",
+  "headlineA": "De vraies cartes postales,",
+  "headlineB": "qui prennent vie",
+  "from": "De",
+  "rome": "Rome",
+  "readLetter": "Lire la lettre",
+  "bringToLife": "Donner vie à la carte postale",
+  "watchWithSound": "Regarder avec le son",
+  "mute": "Couper le son",
+  "playVoice": "Écouter le message vocal",
+  "pause": "Pause",
+  "oneMoreBridge": "Encore un pont.",
+  "letter": [
+    "Encore un pont.",
+    "Tu te souviens comme on prenait toujours le chemin le plus long pour rentrer à l’hôtel\u00a0?",
+    "Je voulais juste marcher encore un peu avec toi."
+  ],
+  "flip": "Retourner",
+  "paper": "Papier",
+  "alive": "Donner vie",
+  "getOnPlay": "Télécharger sur Google Play",
+  "gotPostcard": "J’ai reçu une carte",
+  "makePostcard": "Créer une carte",
+  "openWebApp": "Ouvrir dans le navigateur",
+  "haveCode": "J’ai un code",
+  "howA": "Comment ça",
+  "howB": "fonctionne",
+  "steps": [
+    {
+      "title": "Choisissez une carte postale",
+      "text": "N’importe quelle carte en papier fait l’affaire"
+    },
+    {
+      "title": "Ajoutez des photos, un\u00a0message\u00a0vocal ou une\u00a0lettre",
+      "text": "Tout se cache derrière l’image"
+    },
+    {
+      "title": "Envoyez-la",
+      "text": "À son arrivée, il suffit de pointer la\u00a0caméra sur le\u00a0côté image et la\u00a0carte postale prend vie"
+    }
+  ],
+  "stylesA": "Votre propre style",
+  "stylesB": "et un timbre de ville",
+  "collection": "Collection de cartes postales",
+  "styleNames": [
+    "Laque rouge",
+    "Travertin ensoleillé",
+    "Orchidée du crépuscule",
+    "Pellicule"
+  ],
+  "firstMorning": "Notre premier matin.",
+  "littleSun": "Un peu de soleil pour toi.",
+  "romeToSea": "De Rome à la mer.",
+  "changeStamp": "Changer de timbre",
+  "cities": [
+    "Rome",
+    "Paris",
+    "Kyoto",
+    "Venise"
+  ],
+  "position": "Position {index} sur {total}",
+  "closing": "Un cadeau qu’on a envie de garder sur la table",
+  "privacy": "Confidentialité",
+  "contact": "Contact",
+  "inBrowser": "Fonctionne directement dans votre navigateur, rien à installer."
+}

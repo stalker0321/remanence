@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">ajustes</string>
+    <string name="mvp_handle_permanent">tu nombre de usuario no se puede cambiar</string>
+    <string name="mvp_recovery_not_ready">el acceso todavía no está comprobado</string>
+    <string name="mvp_privacy_summary">las fotos y las palabras se cifran en tu móvil antes de enviarse</string>
+    <string name="mvp_google_continue">Continuar con Google</string>
+    <string name="mvp_handle_title">elige un nombre de usuario</string>
+    <string name="mvp_handle_label">nombre de usuario</string>
+    <string name="mvp_continue">continuar</string>
+    <string name="mvp_google_retry">no se pudo iniciar sesión. inténtalo de nuevo</string>
+    <string name="mvp_google_conflict">puede que este nombre de usuario ya esté en uso o que este correo ya tenga una cuenta</string>
+    <string name="mvp_setup_saved">tu cuenta y tu nombre de usuario están guardados. solo queda un paso</string>
+    <string name="mvp_working">un momento…</string>
+    <string name="mvp_retry_connection">intentar de nuevo</string>
+</resources>

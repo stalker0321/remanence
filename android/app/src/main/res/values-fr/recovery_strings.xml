@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">gardez l’accès à vos cartes postales</string>
+    <string name="recovery_prf_missing">cette clé d’accès ne peut pas protéger vos cartes postales, l’accès n’est donc pas encore enregistré. certains gestionnaires de mots de passe, comme Bitwarden, ne savent pas encore le faire. utilisez plutôt le Gestionnaire de mots de passe Google</string>
+    <string name="recovery_failed">impossible de rétablir l’accès. vérifiez votre connexion et réessayez</string>
+    <string name="recovery_old_android">les clés d’accès nécessitent Android 9 ou plus récent</string>
+    <string name="recovery_verified">l’accès est enregistré et vérifié. vous n’avez pas besoin de garder un code de récupération</string>
+    <string name="recovery_verification_pending">la clé d’accès est enregistrée, mais pas encore vérifiée. réessayez pour vérifier la même</string>
+    <string name="recovery_show_code">afficher un code de récupération</string>
+    <string name="recovery_another_manager">choisir un autre gestionnaire de mots de passe</string>
+    <string name="recovery_restored">accès rétabli</string>
+    <string name="recovery_restore_signed_in">rétablir avec votre clé d’accès</string>
+    <string name="recovery_code_label">code de récupération</string>
+    <string name="recovery_code_restore">rétablir avec un code de récupération</string>
+    <string name="recovery_code_hint">une sauvegarde en plus, facultative. vous devrez quand même vous connecter pour l’utiliser</string>
+    <string name="recovery_hide_code">masquer le code</string>
+</resources>

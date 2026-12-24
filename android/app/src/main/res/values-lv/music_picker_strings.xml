@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">dziesma, ja vēlaties</string>
+    <string name="music_picker_add">pievienot dziesmu</string>
+    <string name="music_picker_search_title">atrast dziesmu</string>
+    <string name="music_picker_search_hint">dziesma vai izpildītājs</string>
+    <string name="music_picker_idle">meklējiet pēc dziesmas vai izpildītāja</string>
+    <string name="music_picker_loading">meklējam…</string>
+    <string name="music_picker_results">atrasts: %1$d</string>
+    <string name="music_picker_empty">nekas netika atrasts. pamēģiniet citu nosaukumu vai izpildītāju</string>
+    <string name="music_picker_unavailable">mūzikas meklēšana pašlaik nav pieejama</string>
+    <string name="music_picker_rate_limited">mazliet uzgaidiet pirms meklējat vēlreiz</string>
+    <string name="music_picker_auth_invalid">ieejiet vēlreiz, lai meklētu</string>
+    <string name="music_picker_validation_failed">pamēģiniet citu vaicājumu</string>
+    <string name="music_picker_error">meklēšana nepabeidzās. mēģiniet vēlreiz</string>
+</resources>

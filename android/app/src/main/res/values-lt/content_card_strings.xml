@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ video</string>
+    <string name="content_media_of">%1$d iš 4</string>
+    <string name="content_photo_remove">pašalinti %1$d nuotrauką</string>
+    <string name="content_video_remove">pašalinti video</string>
+    <string name="content_sound_voice">balsas · %1$s</string>
+    <string name="content_sound_done">atlikta</string>
+    <string name="content_choose_design">peržiūrėti variantus</string>
+    <string name="content_title">turinys</string>
+    <string name="content_tray_title">nuotraukos ir video</string>
+    <string name="content_pick_photos">pasirinkti nuotraukas</string>
+    <string name="content_more_photos">pridėti nuotraukų</string>
+    <string name="content_record_video">nufilmuoti video</string>
+    <string name="content_tray_full">kad pridėtumėte kitą kadrą, pašalinkite vieną iš keturių</string>
+    <string name="content_text_empty">raštelis</string>
+    <string name="content_text_note">raštelis</string>
+    <string name="content_text_letter">laiškas</string>
+    <string name="content_text_add">pridėti tekstą</string>
+    <string name="content_text_placeholder">noriu, kad tai prisimintum…</string>
+    <string name="content_sound_title">garsas</string>
+    <string name="content_sound_caption">daina arba jūsų balsas</string>
+    <string name="content_cover_loading">ieškoma viršelio</string>
+    <string name="content_song_service">atsidarys muzikos paslaugoje</string>
+    <string name="content_sound_music">muzika</string>
+    <string name="content_side_note_body">jei netilps, tekstas persikels į kitą pusę</string>
+    <string name="content_side_letter_body">priekyje matysis pradžia, o visas laiškas bus kitoje pusėje</string>
+    <plurals name="content_needs_photos"><item quantity="one">reikia dar %1$d nuotraukos</item><item quantity="few">reikia dar %1$d nuotraukų</item><item quantity="many">reikia dar %1$d nuotraukos</item><item quantity="other">reikia dar %1$d nuotraukų</item></plurals>
+    <string name="content_voice_title">balso įrašas</string>
+    <string name="content_voice_record">įrašyti balsą</string>
+    <string name="content_voice_finish">baigti įrašą</string>
+    <string name="content_song_replace">pakeisti dainą</string>
+    <string name="content_song_pick">pasirinkti dainą</string>
+    <string name="content_cancel">atšaukti</string>
+    <string name="content_song_replaces">pasirinkta daina pakeis dabartinį garsą</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">ascolta la nota vocale</string>
+    <string name="capsule_voice_pause">metti in pausa la nota vocale</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">voce</string>
+    <string name="voice_listen_own">ascolta</string>
+    <string name="voice_pause_own">pausa</string>
+    <string name="voice_rerecord">registra di nuovo</string>
+    <string name="voice_delete">elimina</string>
+    <string name="voice_hint">fino a un minuto. si ascolta dalla fascia sulla cartolina</string>
+    <string name="voice_replaces_song">una cartolina contiene un solo audio: la nota vocale prende il posto della canzone</string>
+    <string name="voice_denied">nessun accesso al microfono. consentilo nelle impostazioni e riprova</string>
+    <string name="voice_failed">la registrazione non ha funzionato. riprova</string>
+    <string name="voice_too_large">la registrazione è troppo grande. provane una più breve</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

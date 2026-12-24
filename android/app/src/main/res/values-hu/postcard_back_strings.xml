@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">a képeslap hátoldala</string>
+    <string name="postcard_back_from">küldte</string>
+    <string name="postcard_back_stamp">„%1$s” városbélyeg, %2$d / %3$d</string>
+    <string name="postcard_back_stamp_change">„%1$s” városbélyeg, %2$d / %3$d. koppintson a cseréhez</string>
+    <string name="postcard_back_postmark">hely és dátum módosítása</string>
+    <string name="postcard_flip">megfordítás</string>
+    <string name="postcard_flip_continued">hátoldal</string>
+    <string name="postcard_flip_to_front">visszafordítás az elejére</string>
+    <string name="postcard_place_date">hely és dátum</string>
+    <string name="place_date_title">hely és dátum</string>
+    <string name="place_date_place">város vagy saját hely</string>
+    <string name="place_date_place_hint">például Róma</string>
+    <string name="place_date_own_place">„%1$s” saját helyként kerül a postai bélyegzőre</string>
+    <string name="place_date_date">dátum</string>
+    <string name="place_date_today">ma</string>
+    <string name="place_date_pick">dátum választása</string>
+    <string name="place_date_reset">törlés</string>
+    <string name="place_date_done">kész</string>
+    <string name="place_date_cancel">mégse</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">Datenschutzerklärung</string>
+    <string name="beta_terms">Nutzungsbedingungen</string>
+    <string name="beta_delete_account">Kontolöschung anfordern</string>
+    <string name="beta_external_failed">die App konnte nicht geöffnet werden. schreiben Sie an hello@remanence.to</string>
+    <string name="beta_terms_title">vor Ihrer ersten Postkarte</string>
+    <string name="beta_terms_summary">senden Sie nur Inhalte, die Sie teilen dürfen. keine Belästigung, kein Spam und keine rechtswidrigen Inhalte. Empfänger können Absender blockieren oder melden</string>
+    <string name="beta_terms_agree">ich akzeptiere die Nutzungsbedingungen</string>
+    <string name="beta_network_failed">das hat nicht geklappt. prüfen Sie Ihre Verbindung und versuchen Sie es erneut</string>
+    <string name="beta_safety_title">Blockieren und Melden</string>
+    <string name="beta_safety_detail">geben Sie den Benutzernamen eines Absenders ein, um ihn zu blockieren oder zu melden. durch das Blockieren wird nichts bereits Empfangenes oder Gespeichertes gelöscht</string>
+    <string name="beta_block">Absender blockieren</string>
+    <string name="beta_blocked">Absender blockiert</string>
+    <string name="beta_unblock">\@%1$s entsperren</string>
+    <string name="beta_unblocked">Absender entsperrt</string>
+    <string name="beta_report">Absender melden</string>
+    <string name="beta_report_received">danke, wir sehen uns das an. mit der Meldung wurden keine Fotos oder Worte gesendet</string>
+    <string name="beta_reason_spam">Spam</string>
+    <string name="beta_reason_harassment">Belästigung</string>
+    <string name="beta_reason_content">unangemessene Inhalte</string>
+    <string name="beta_reason_other">sonstiges</string>
+    <string name="capsule_route_loading">wird geöffnet…</string>
+    <string name="capsule_route_failure">konnte nicht geöffnet werden</string>
+    <string name="capsule_route_closed">sie wurde automatisch geschlossen</string>
+</resources>

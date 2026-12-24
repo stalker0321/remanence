@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">avaa postikorttisi</string>
+    <string name="access_open_detail">kirjaudu sisään avataksesi sinulle lähetetyn postikortin</string>
+    <string name="access_make_detail">kirjaudu sisään tehdäksesi postikortin jollekin</string>
+    <string name="access_default_detail">paikka sille, minkä jaat</string>
+    <string name="access_connection_detail">yhdistä verkkoon tarkistaaksesi kirjautumisesi</string>
+    <string name="access_handle_detail">sen avulla muut löytävät sinut ja voivat lähettää sinulle postikortteja</string>
+    <string name="access_google_again">valitse toinen Google-tili</string>
+    <string name="access_keys_detail">olet kirjautunut sisään. vahvista avainkoodilla avataksesi postikorttisi tällä puhelimella</string>
+    <string name="access_setup_detail">tallenna avainkoodi, jotta postikorttisi pysyvät mukanasi myös uudella puhelimella</string>
+    <string name="access_manager_detail">valitse haluamasi salasanojen hallintaohjelma. sen ei tarvitse olla sama, jolla kirjaudut sisään</string>
+    <string name="access_code_option">käytä sen sijaan palautuskoodia</string>
+    <string name="access_verified_detail">avainkoodisi on tarkistettu. voit jatkaa</string>
+</resources>

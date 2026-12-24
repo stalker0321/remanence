@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">този телефон все още не може да отваря картичките ви. потвърдете с ключа си за достъп, за да възстановите достъпа</string>
+    <string name="home_audit_logout_title">да излезете ли?</string>
+    <string name="home_audit_logout_cancel">останете в профила</string>
+    <string name="home_audit_logout_detail">следващия път ще трябва да влезете и да потвърдите с ключа си за достъп на този телефон отново</string>
+</resources>

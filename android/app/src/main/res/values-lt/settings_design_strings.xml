@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">reikia sukonfigūruoti prieigą</string>
+    <string name="settings_privacy_detail">privatumas ir paskyros duomenys</string>
+    <string name="settings_design_title">nustatymai</string>
+    <string name="settings_design_account">paskyra</string>
+    <string name="settings_design_language">kalba</string>
+    <string name="settings_design_access">prieiga</string>
+    <string name="settings_design_privacy">privatumas</string>
+    <string name="settings_design_logout">atsijungti</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">išsaugokite prieigą prie atvirukų</string>
+    <string name="recovery_prf_missing">šis prieigos raktas negali apsaugoti jūsų atvirukų, todėl prieiga dar neišsaugota. kai kurios slaptažodžių tvarkyklės, pavyzdžiui, Bitwarden, to dar nemoka. verčiau naudokite Google Password Manager</string>
+    <string name="recovery_failed">nepavyko atkurti prieigos. patikrinkite interneto ryšį ir pabandykite dar kartą</string>
+    <string name="recovery_old_android">prieigos raktams reikalinga Android 9 arba naujesnė versija</string>
+    <string name="recovery_verified">prieiga išsaugota ir patikrinta. atkūrimo kodo saugoti nebūtina</string>
+    <string name="recovery_verification_pending">prieigos raktas išsaugotas, bet dar nepatikrintas. pabandykite dar kartą, kad patikrintumėte tą patį</string>
+    <string name="recovery_show_code">rodyti atkūrimo kodą</string>
+    <string name="recovery_another_manager">pasirinkti kitą slaptažodžių tvarkyklę</string>
+    <string name="recovery_restored">prieiga atkurta</string>
+    <string name="recovery_restore_signed_in">atkurti prieigos raktu</string>
+    <string name="recovery_code_label">atkūrimo kodas</string>
+    <string name="recovery_code_restore">atkurti atkūrimo kodu</string>
+    <string name="recovery_code_hint">atsarginis variantas, neprivalomas. norint juo pasinaudoti, vis tiek reikės prisijungti</string>
+    <string name="recovery_hide_code">slėpti kodą</string>
+</resources>

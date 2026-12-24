@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">preparazione della fotocamera…</string>
+    <string name="capsule_audit_unsupported">questa versione non può ancora mostrare questa cartolina</string>
+    <string name="capsule_audit_unsupported_detail">aggiorna remanence e riapri la cartolina. quello che c’è dentro non cambierà</string>
+</resources>

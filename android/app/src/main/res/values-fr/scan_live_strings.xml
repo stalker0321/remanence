@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">cadrez toute la carte postale</string>
+    <string name="scan_live_hint_closer">un peu plus près</string>
+    <string name="scan_live_hint_farther">un peu plus loin</string>
+    <string name="scan_live_hint_steady">ne bougez pas une seconde</string>
+    <string name="scan_live_hint_glare">il y a des reflets, inclinez-la légèrement</string>
+    <string name="scan_live_hint_ready">prêt à scanner</string>
+    <string name="scan_camera_allow_manual">autoriser la caméra</string>
+    <string name="scan_not_found_title">carte postale introuvable</string>
+    <string name="scan_open_unconfirmed">impossible de confirmer l’ouverture. vérifiez votre connexion et réessayez</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">teie remanence</string>
+    <string name="media_crop_photo">kadreeri foto %1$d / %2$d</string>
+    <string name="media_crop_position">kadreering: %1$d%% vasakult, %2$d%% ülalt, laius %3$d%%, kõrgus %4$d%%</string>
+    <string name="media_crop_left">nihuta vasakule</string>
+    <string name="media_crop_right">nihuta paremale</string>
+    <string name="media_crop_up">nihuta üles</string>
+    <string name="media_crop_down">nihuta alla</string>
+    <string name="media_crop_zoom_in">suurenda</string>
+    <string name="media_crop_zoom_out">vähenda</string>
+    <string name="media_crop_hint">lohistage ja suurendage fotot</string>
+    <string name="media_photo_previous">eelmine foto</string>
+    <string name="media_photo_next">järgmine foto</string>
+    <string name="media_photo_position">foto %1$d / %2$d</string>
+    <string name="media_export_interrupted">salvestamine katkes. hoidke postkaart avatuna ja salvestage uuesti</string>
+</resources>

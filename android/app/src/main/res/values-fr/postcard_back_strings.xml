@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">le dos de la carte postale</string>
+    <string name="postcard_back_from">de</string>
+    <string name="postcard_back_stamp">timbre de ville « %1$s », %2$d sur %3$d</string>
+    <string name="postcard_back_stamp_change">timbre de ville « %1$s », %2$d sur %3$d. touchez pour changer</string>
+    <string name="postcard_back_postmark">modifier le lieu et la date</string>
+    <string name="postcard_flip">retourner</string>
+    <string name="postcard_flip_continued">le dos</string>
+    <string name="postcard_flip_to_front">revenir au devant</string>
+    <string name="postcard_place_date">lieu et date</string>
+    <string name="place_date_title">lieu et date</string>
+    <string name="place_date_place">ville ou lieu de votre choix</string>
+    <string name="place_date_place_hint">par exemple, Rome</string>
+    <string name="place_date_own_place">« %1$s » figurera sur le cachet de la poste comme votre lieu</string>
+    <string name="place_date_date">date</string>
+    <string name="place_date_today">aujourd’hui</string>
+    <string name="place_date_pick">choisir une date</string>
+    <string name="place_date_reset">réinitialiser</string>
+    <string name="place_date_done">terminé</string>
+    <string name="place_date_cancel">annuler</string>
+</resources>

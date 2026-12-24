@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">tjek modtageren</string>
+    <string name="create_your_postcard">dit postkort</string>
+    <string name="create_capture_body">fotografer postkortets billedside</string>
+    <string name="create_use_postcard">fotografer og send</string>
+    <string name="create_this_one">dette</string>
+    <string name="create_continue">fortsæt</string>
+    <string name="create_style_option">stil %1$d af %2$d</string>
+    <string name="create_preparing_expressions">sætter det sammen…</string>
+    <string name="create_no_fitting_expression">disse fotos og ord har brug for lidt mere plads. prøv en kortere hilsen eller andre fotos</string>
+    <string name="create_previous_expression">forrige layout</string>
+    <string name="create_next_expression">næste layout</string>
+    <string name="create_selected_expression">valgt</string>
+    <string name="create_for_one_person">kun til dem</string>
+    <string name="create_choose_photographs">vælg de fotos, du vil sende</string>
+    <string name="create_photographs_count">3 til 4 fotos · %1$d</string>
+    <string name="create_change_photographs">skift fotos</string>
+    <string name="create_review_title">klar, når du er</string>
+    <string name="create_review_body">knyt den til, og send så papirpostkortet med posten. modtageren tager et foto af det for at åbne det, du valgte</string>
+    <string name="create_attach_capsule">knyt til</string>
+    <string name="create_back_to_expression">tilbage til layoutet</string>
+    <string name="create_note_too_long">det er lidt langt, prøv at korte det ned</string>
+    <string name="create_published_title">helt klar</string>
+    <string name="create_published_body">din remanence er sendt. send nu papirpostkortet med posten: når det kommer frem, tager modtageren et foto af det og ser, hvad du lagde indeni</string>
+    <string name="create_published_cancel">annuller afsendelse</string>
+    <string name="create_front_for">til %1$s</string>
+    <string name="create_cancelled_title">afsendelse annulleret</string>
+    <string name="create_for_self">til mig selv</string>
+</resources>

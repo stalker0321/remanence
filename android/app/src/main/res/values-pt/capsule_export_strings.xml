@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">partilhar</string>
+    <string name="capsule_export_apps">partilhar numa aplicação</string>
+    <string name="capsule_export_file">guardar imagem</string>
+    <string name="capsule_export_warning">isto guarda o que está no ecrã como imagem. qualquer pessoa que a receba pode vê-la, já não está encriptada</string>
+    <string name="capsule_export_working">a preparar…</string>
+    <string name="capsule_export_failed">não foi possível guardar a imagem. mantenha o postal aberto e tente novamente</string>
+    <string name="capsule_export_whole">guardar o postal inteiro: %1$s</string>
+    <string name="capsule_export_item_picture">imagem</string>
+    <string name="capsule_export_item_letter">carta</string>
+    <string name="capsule_export_item_voice">voz</string>
+    <string name="capsule_export_item_video">vídeo</string>
+    <string name="capsule_export_item_and">%1$s e %2$s</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">lyt til talebeskeden</string>
+    <string name="capsule_voice_pause">sæt talebeskeden på pause</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">stemme</string>
+    <string name="voice_listen_own">lyt</string>
+    <string name="voice_pause_own">pause</string>
+    <string name="voice_rerecord">optag igen</string>
+    <string name="voice_delete">slet</string>
+    <string name="voice_hint">op til et minut. den afspilles fra båndet på postkortet</string>
+    <string name="voice_replaces_song">et postkort kan have én lyd: talebeskeden erstatter sangen</string>
+    <string name="voice_denied">ingen adgang til mikrofonen. tillad det i indstillinger, og prøv igen</string>
+    <string name="voice_failed">optagelsen virkede ikke. prøv igen</string>
+    <string name="voice_too_large">optagelsen er for stor. prøv en kortere</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

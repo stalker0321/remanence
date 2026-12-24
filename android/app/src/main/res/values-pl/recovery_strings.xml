@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">zachowaj dostęp do pocztówek</string>
+    <string name="recovery_prf_missing">ten klucz dostępu nie może chronić twoich pocztówek, więc dostęp nie jest jeszcze zapisany. niektóre menedżery haseł, na przykład Bitwarden, jeszcze tego nie obsługują. użyj zamiast tego Menedżera haseł Google</string>
+    <string name="recovery_failed">nie udało się przywrócić dostępu. sprawdź połączenie i spróbuj ponownie</string>
+    <string name="recovery_old_android">klucze dostępu wymagają systemu Android 9 lub nowszego</string>
+    <string name="recovery_verified">dostęp jest zapisany i sprawdzony. nie musisz przechowywać kodu odzyskiwania</string>
+    <string name="recovery_verification_pending">klucz dostępu jest zapisany, ale nie został jeszcze sprawdzony. spróbuj ponownie, żeby sprawdzić ten sam</string>
+    <string name="recovery_show_code">pokaż kod odzyskiwania</string>
+    <string name="recovery_another_manager">wybierz inny menedżer haseł</string>
+    <string name="recovery_restored">dostęp przywrócony</string>
+    <string name="recovery_restore_signed_in">przywróć kluczem dostępu</string>
+    <string name="recovery_code_label">kod odzyskiwania</string>
+    <string name="recovery_code_restore">przywróć kodem odzyskiwania</string>
+    <string name="recovery_code_hint">dodatkowe zabezpieczenie, nieobowiązkowe. żeby z niego skorzystać, nadal trzeba się zalogować</string>
+    <string name="recovery_hide_code">ukryj kod</string>
+</resources>

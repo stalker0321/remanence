@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 Zeichen: a–z, 0–9, _ oder .</string>
+    <string name="auth_network">prüfen Sie Ihre Verbindung und versuchen Sie es erneut</string>
+    <string name="auth_passkey_cancelled">der Passkey-Schritt wurde nicht abgeschlossen. wenn Sie ihn nicht selbst geschlossen haben, prüfen Sie die Einstellungen Ihres Passwortmanagers</string>
+    <string name="auth_credential_missing">kein passender Passkey gefunden. prüfen Sie den gewählten Passwortmanager und das Konto</string>
+    <string name="auth_credential_not_configured">auf diesem Telefon sind keine Passkeys eingerichtet. prüfen Sie die Einstellungen Ihres Passwortmanagers</string>
+    <string name="auth_credential_unavailable">Passkeys sind hier nicht verfügbar. prüfen Sie Systemupdates und die Einstellungen Ihres Passwortmanagers</string>
+    <string name="auth_credential_failed">der Passwortmanager konnte diesen Schritt nicht abschließen. versuchen Sie es später erneut</string>
+    <string name="auth_passkey_setup_failed">der Passkey konnte nicht eingerichtet werden, nichts wurde geändert. prüfen Sie Ihre Verbindung und versuchen Sie es erneut</string>
+</resources>

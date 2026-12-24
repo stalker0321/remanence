@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">hold hele postkortet i rammen</string>
+    <string name="scan_live_hint_closer">litt nærmere</string>
+    <string name="scan_live_hint_farther">litt lenger unna</string>
+    <string name="scan_live_hint_steady">hold stille et sekund</string>
+    <string name="scan_live_hint_glare">det er gjenskinn, vipp det litt</string>
+    <string name="scan_live_hint_ready">klar til å skanne</string>
+    <string name="scan_camera_allow_manual">tillat kamera</string>
+    <string name="scan_not_found_title">postkort ikke funnet</string>
+    <string name="scan_open_unconfirmed">klarte ikke å bekrefte åpningen. sjekk internettforbindelsen og prøv igjen</string>
+</resources>

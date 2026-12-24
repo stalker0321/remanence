@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">skicka</string>
+    <string name="send_access_loading">kontrollerar…</string>
+    <string name="send_access_unavailable">kunde inte kontrollera hur många vykort du kan skicka just nu</string>
+    <string name="send_access_sign_in">logga in igen för att kontrollera</string>
+    <string name="send_access_return">hem</string>
+    <string name="send_access_refresh">uppdatera</string>
+    <string name="send_access_beta">under betan kan du skicka hur många du vill</string>
+    <string name="send_access_lifetime">livstidsåtkomst: skicka hur många du vill, till dig själv och till andra</string>
+    <string name="send_access_self">till dig själv: %1$d av 2 gratis kvar</string>
+    <string name="send_access_other">till andra: %1$d av 2 gratis kvar</string>
+    <string name="send_access_advisory">den slutliga kontrollen görs när du skickar</string>
+    <string name="send_publication_limit">dina utskick är slut</string>
+    <string name="send_publication_unavailable">kunde inte kontrollera hur många vykort du kan skicka, så det skickades inte</string>
+    <string name="send_publication_unknown">kunde inte bekräfta att det skickades. kolla historiken innan du skickar igen</string>
+    <string name="send_publication_saved">ditt vykort är sparat. om du försöker igen skapas inget andra</string>
+    <string name="send_publication_pending_recovery">du kan inte försöka igen härifrån. kolla historiken först. om vykortet inte syns där än kan det fortfarande vara på väg</string>
+    <string name="send_publication_unknown_retry">kunde inte bekräfta att det skickades</string>
+    <string name="send_publication_retry_here">försök igen härifrån, det skapas inget andra</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">juurdepääs vajab seadistamist</string>
+    <string name="settings_privacy_detail">privaatsus ja konto andmed</string>
+    <string name="settings_design_title">seaded</string>
+    <string name="settings_design_account">konto</string>
+    <string name="settings_design_language">keel</string>
+    <string name="settings_design_access">juurdepääs</string>
+    <string name="settings_design_privacy">privaatsus</string>
+    <string name="settings_design_logout">logi välja</string>
+</resources>

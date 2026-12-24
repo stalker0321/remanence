@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">šiame telefone atvirukai kol kas neatsidaro. patvirtinkite prieigos raktu, kad atkurtumėte prieigą</string>
+    <string name="home_audit_logout_title">atsijungti nuo paskyros?</string>
+    <string name="home_audit_logout_cancel">likti prisijungus</string>
+    <string name="home_audit_logout_detail">kitą kartą šiame telefone reikės vėl prisijungti ir patvirtinti prieigos raktu</string>
+</resources>

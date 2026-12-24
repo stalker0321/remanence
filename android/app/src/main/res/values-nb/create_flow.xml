@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">sjekk mottakeren</string>
+    <string name="create_your_postcard">ditt postkort</string>
+    <string name="create_capture_body">ta bilde av bildesiden på postkortet</string>
+    <string name="create_use_postcard">ta bilde og send</string>
+    <string name="create_this_one">dette</string>
+    <string name="create_continue">fortsett</string>
+    <string name="create_style_option">stil %1$d av %2$d</string>
+    <string name="create_preparing_expressions">setter sammen forslag…</string>
+    <string name="create_no_fitting_expression">disse bildene og ordene trenger litt mer plass. prøv en kortere hilsen eller andre bilder</string>
+    <string name="create_previous_expression">forrige oppsett</string>
+    <string name="create_next_expression">neste oppsett</string>
+    <string name="create_selected_expression">valgt</string>
+    <string name="create_for_one_person">bare til dem</string>
+    <string name="create_choose_photographs">velg bildene du vil sende</string>
+    <string name="create_photographs_count">3 til 4 bilder · %1$d</string>
+    <string name="create_change_photographs">endre bilder</string>
+    <string name="create_review_title">alt er klart</string>
+    <string name="create_review_body">legg det ved og send papirpostkortet i posten. mottakeren tar bilde av det for å åpne det du valgte</string>
+    <string name="create_attach_capsule">legg ved</string>
+    <string name="create_back_to_expression">tilbake til oppsettet</string>
+    <string name="create_note_too_long">det ble litt langt, prøv å korte det ned</string>
+    <string name="create_published_title">ferdig</string>
+    <string name="create_published_body">din remanence er sendt. send nå papirpostkortet i posten: når det kommer frem, tar mottakeren bilde av det og ser hva du har lagt inni</string>
+    <string name="create_published_cancel">kanseller sending</string>
+    <string name="create_front_for">til %1$s</string>
+    <string name="create_cancelled_title">sending kansellert</string>
+    <string name="create_for_self">til meg selv</string>
+</resources>

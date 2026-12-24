@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">βήμα %1$d από %2$d</string>
+    <string name="rework_welcome_title">κάτι μόνο για εσάς</string>
+    <string name="rework_welcome_detail">ξεκινήστε με Google για να στείλετε μια καρτ ποστάλ ή να ανοίξετε μία που σας στάλθηκε</string>
+    <string name="rework_existing_account">έχετε ήδη λογαριασμό; συνδεθείτε με κλειδί πρόσβασης</string>
+    <string name="rework_new_account">δημιουργία λογαριασμού</string>
+    <string name="rework_signin_title">καλώς ορίσατε ξανά</string>
+    <string name="rework_signin_detail">χρησιμοποιήστε το κλειδί πρόσβασής σας για να επιστρέψετε στις καρτ ποστάλ σας</string>
+    <string name="rework_signin_action">σύνδεση με κλειδί πρόσβασης</string>
+    <string name="rework_handle_detail">με αυτό θα σας βρίσκουν οι άλλοι</string>
+    <string name="rework_create_key_title">κρατήστε δικά σας όσα σας ανήκουν</string>
+    <string name="rework_create_key_detail">επιλέξτε πού θα αποθηκευτεί το κλειδί πρόσβασής σας. μετά θα ελέγξουμε αν μπορεί να προστατεύσει τις καρτ ποστάλ σας</string>
+    <string name="rework_create_key">δημιουργία κλειδιού πρόσβασης</string>
+    <string name="rework_verify_title">το κλειδί πρόσβασής σας αποθηκεύτηκε</string>
+    <string name="rework_verify_detail">επιλέξτε το ίδιο κλειδί πρόσβασης για να ελεγχθεί και να ολοκληρωθεί</string>
+    <string name="rework_verify_key">έλεγχος κλειδιού πρόσβασης</string>
+    <string name="rework_verify_retry">η νέα προσπάθεια χρησιμοποιεί το ίδιο κλειδί πρόσβασης, δεν θα δημιουργήσει νέο</string>
+    <string name="rework_capability_title">αυτό το κλειδί πρόσβασης δεν μπορεί να ολοκληρώσει τη ρύθμιση</string>
+    <string name="rework_creation_unknown_title">ας ελέγξουμε τι αποθηκεύτηκε</string>
+    <string name="rework_creation_unknown_detail">το κλειδί πρόσβασής σας ίσως αποθηκεύτηκε, αλλά δεν λάβαμε επιβεβαίωση. ελέγξτε πριν συνεχίσετε και μην δημιουργήσετε άλλο</string>
+    <string name="rework_finishing_title">ολοκλήρωση του λογαριασμού σας</string>
+    <string name="rework_nav_home">αρχική</string>
+    <string name="rework_nav_sent">ιστορικό</string>
+    <string name="rework_history_empty_title">η πρώτη σας καρτ ποστάλ ξεκινά εδώ</string>
+    <string name="rework_history_empty_detail">μόλις στείλετε μια καρτ ποστάλ, θα βλέπετε εδώ πότε φτάνει και πότε ανοίγει</string>
+    <string name="rework_history_make">δημιουργία καρτ ποστάλ</string>
+    <string name="rework_preferences">προτιμήσεις</string>
+    <string name="rework_optional_feedback">βοηθήστε να βελτιωθεί το remanence</string>
+    <string name="rework_optional_feedback_detail">επιλέξτε τι θέλετε να μοιράζεστε, αν θέλετε</string>
+    <string name="rework_leave_title">ολοκλήρωση ρύθμισης αργότερα;</string>
+    <string name="rework_leave_detail">το κλειδί πρόσβασής σας μένει εκεί που το αποθηκεύσατε. επιστρέψτε με τον ίδιο λογαριασμό Google για να συνεχίσετε</string>
+    <string name="rework_keep_setup">συνέχεια ρύθμισης</string>
+</resources>

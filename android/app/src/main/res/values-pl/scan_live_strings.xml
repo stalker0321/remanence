@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">zmieść całą pocztówkę w kadrze</string>
+    <string name="scan_live_hint_closer">trochę bliżej</string>
+    <string name="scan_live_hint_farther">trochę dalej</string>
+    <string name="scan_live_hint_steady">nie ruszaj telefonem przez chwilę</string>
+    <string name="scan_live_hint_glare">widać odblask, lekko przechyl</string>
+    <string name="scan_live_hint_ready">można skanować</string>
+    <string name="scan_camera_allow_manual">zezwól na aparat</string>
+    <string name="scan_not_found_title">nie znaleziono pocztówki</string>
+    <string name="scan_open_unconfirmed">nie udało się potwierdzić otwarcia. sprawdź połączenie i spróbuj ponownie</string>
+</resources>

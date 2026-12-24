@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_service_title">luisteren via</string>
+    <string name="track_no_handler">er staat geen app op deze telefoon die muzieklinks kan openen</string>
+    <string name="track_open_action">luisteren naar %1$s — %2$s</string>
+</resources>

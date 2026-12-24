@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">trin %1$d af %2$d</string>
+    <string name="rework_welcome_title">noget bare til dig</string>
+    <string name="rework_welcome_detail">start med Google for at sende et postkort eller åbne et, der er sendt til dig</string>
+    <string name="rework_existing_account">har du allerede en konto? log ind med en adgangsnøgle</string>
+    <string name="rework_new_account">opret en konto</string>
+    <string name="rework_signin_title">velkommen tilbage</string>
+    <string name="rework_signin_detail">brug din adgangsnøgle for at vende tilbage til dine postkort</string>
+    <string name="rework_signin_action">log ind med en adgangsnøgle</string>
+    <string name="rework_handle_detail">folk finder dig via det</string>
+    <string name="rework_create_key_title">hold det, der er dit, som dit</string>
+    <string name="rework_create_key_detail">vælg, hvor du vil gemme din adgangsnøgle. bagefter tjekker vi, at den kan beskytte dine postkort</string>
+    <string name="rework_create_key">opret adgangsnøgle</string>
+    <string name="rework_verify_title">din adgangsnøgle er gemt</string>
+    <string name="rework_verify_detail">vælg den samme adgangsnøgle for at tjekke den og afslutte</string>
+    <string name="rework_verify_key">tjek adgangsnøgle</string>
+    <string name="rework_verify_retry">at prøve igen bruger den samme adgangsnøgle, der oprettes ikke en ny</string>
+    <string name="rework_capability_title">denne adgangsnøgle kan ikke afslutte opsætningen</string>
+    <string name="rework_creation_unknown_title">lad os tjekke, hvad der blev gemt</string>
+    <string name="rework_creation_unknown_detail">din adgangsnøgle er måske blevet gemt, men vi fik ingen bekræftelse. tjek, før du fortsætter, og opret ikke en ny</string>
+    <string name="rework_finishing_title">gør din konto færdig</string>
+    <string name="rework_nav_home">forside</string>
+    <string name="rework_nav_sent">historik</string>
+    <string name="rework_history_empty_title">dit første postkort begynder her</string>
+    <string name="rework_history_empty_detail">når du sender et postkort, kan du se her, når det kommer frem og bliver åbnet</string>
+    <string name="rework_history_make">lav et postkort</string>
+    <string name="rework_preferences">præferencer</string>
+    <string name="rework_optional_feedback">hjælp med at forbedre remanence</string>
+    <string name="rework_optional_feedback_detail">vælg, hvad du deler, hvis overhovedet noget</string>
+    <string name="rework_leave_title">afslut opsætningen senere?</string>
+    <string name="rework_leave_detail">din adgangsnøgle bliver, hvor du gemte den. vend tilbage med den samme Google-konto for at fortsætte</string>
+    <string name="rework_keep_setup">fortsæt opsætningen</string>
+</resources>

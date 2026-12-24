@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">%1$d. samm %2$d-st</string>
+    <string name="rework_welcome_title">midagi just teile</string>
+    <string name="rework_welcome_detail">alustage Google’iga, et saata postkaart või avada teile saadetud postkaart</string>
+    <string name="rework_existing_account">kas teil on juba konto? logige sisse pääsuvõtmega</string>
+    <string name="rework_new_account">loo konto</string>
+    <string name="rework_signin_title">tere tulemast tagasi</string>
+    <string name="rework_signin_detail">kasutage oma postkaartide juurde naasmiseks pääsuvõtit</string>
+    <string name="rework_signin_action">logi sisse pääsuvõtmega</string>
+    <string name="rework_handle_detail">selle järgi leiavad inimesed teid üles</string>
+    <string name="rework_create_key_title">hoidke oma asjad endale</string>
+    <string name="rework_create_key_detail">valige, kuhu pääsuvõti salvestada. seejärel kontrollime, kas see saab teie postkaarte kaitsta</string>
+    <string name="rework_create_key">loo pääsuvõti</string>
+    <string name="rework_verify_title">teie pääsuvõti on salvestatud</string>
+    <string name="rework_verify_detail">valige sama pääsuvõti, et seda kontrollida ja lõpetada</string>
+    <string name="rework_verify_key">kontrolli pääsuvõtit</string>
+    <string name="rework_verify_retry">uuesti proovimisel kasutatakse sama pääsuvõtit, uut ei looda</string>
+    <string name="rework_capability_title">selle pääsuvõtmega ei saa seadistamist lõpetada</string>
+    <string name="rework_creation_unknown_title">kontrollime, mis salvestati</string>
+    <string name="rework_creation_unknown_detail">teie pääsuvõti võis salvestuda, kuid me ei saanud kinnitust. kontrollige enne jätkamist ja ärge looge uut</string>
+    <string name="rework_finishing_title">lõpetame konto seadistamist</string>
+    <string name="rework_nav_home">avaleht</string>
+    <string name="rework_nav_sent">ajalugu</string>
+    <string name="rework_history_empty_title">teie esimene postkaart algab siit</string>
+    <string name="rework_history_empty_detail">kui olete postkaardi saatnud, näete siit, millal see kohale jõuab ja avatakse</string>
+    <string name="rework_history_make">loo postkaart</string>
+    <string name="rework_preferences">eelistused</string>
+    <string name="rework_optional_feedback">aidake teha remanence paremaks</string>
+    <string name="rework_optional_feedback_detail">valige, mida soovite jagada, kui üldse</string>
+    <string name="rework_leave_title">kas lõpetada seadistamine hiljem?</string>
+    <string name="rework_leave_detail">teie pääsuvõti jääb sinna, kuhu selle salvestasite. jätkamiseks tulge tagasi sama Google’i kontoga</string>
+    <string name="rework_keep_setup">jätka seadistamist</string>
+</resources>

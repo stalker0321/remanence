@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">de toegangssleutel is opgeslagen, maar kan je ansichtkaarten niet beschermen. sommige wachtwoordmanagers, zoals Bitwarden, ondersteunen dit nog niet. gebruik in plaats daarvan Google Wachtwoordmanager</string>
+    <string name="atomic_registration_failed">kon deze stap niet afronden. controleer je verbinding en probeer het later opnieuw</string>
+    <string name="atomic_registration_unknown">je account is mogelijk al opgeslagen. controleer het, herhaal dezelfde stap of log opnieuw in</string>
+    <string name="atomic_registration_reauthenticate">bevestig je Google-account opnieuw om door te gaan</string>
+    <string name="atomic_registration_terminal">deze registratie is beëindigd. je kunt een nieuwe beginnen</string>
+    <string name="atomic_registration_handle_error">kies een vrije gebruikersnaam: 3–30 Latijnse letters, cijfers, punten of liggende streepjes</string>
+    <string name="atomic_registration_upgrade">werk de app bij om de registratie af te ronden</string>
+    <string name="atomic_registration_closed">nieuwe accounts zijn tijdelijk gepauzeerd. je kunt nog wel inloggen op een bestaand account</string>
+    <string name="atomic_registration_restart">opnieuw beginnen</string>
+    <string name="atomic_registration_check">controleren</string>
+    <string name="atomic_registration_retry">opnieuw proberen</string>
+    <string name="atomic_registration_leave">registratie verlaten</string>
+</resources>

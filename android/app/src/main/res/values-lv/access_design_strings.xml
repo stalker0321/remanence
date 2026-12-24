@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">atveriet savas pastkartes</string>
+    <string name="access_open_detail">ieejiet kontā, lai atvērtu jums atsūtīto pastkarti</string>
+    <string name="access_make_detail">ieejiet kontā, lai kādam izveidotu pastkarti</string>
+    <string name="access_default_detail">vieta tam, ar ko dalāties</string>
+    <string name="access_connection_detail">pieslēdzieties internetam, lai pārbaudītu ieiešanu</string>
+    <string name="access_handle_detail">pēc tā citi jūs atradīs un varēs nosūtīt pastkartes</string>
+    <string name="access_google_again">izvēlēties citu Google kontu</string>
+    <string name="access_keys_detail">esat kontā. apstipriniet ar piekļuves atslēgu, lai atvērtu pastkartes šajā tālrunī</string>
+    <string name="access_setup_detail">saglabājiet piekļuves atslēgu, lai pastkartes paliktu pie jums arī jaunā tālrunī</string>
+    <string name="access_manager_detail">izvēlieties jebkuru ērtu paroļu pārvaldnieku. tam nav jābūt tam pašam, ar kuru ieejat</string>
+    <string name="access_code_option">tā vietā izmantot atkopšanas kodu</string>
+    <string name="access_verified_detail">piekļuves atslēga pārbaudīta. varat turpināt</string>
+</resources>

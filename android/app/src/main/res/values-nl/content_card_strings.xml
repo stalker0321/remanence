@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ video</string>
+    <string name="content_media_of">%1$d van 4</string>
+    <string name="content_photo_remove">foto %1$d verwijderen</string>
+    <string name="content_video_remove">video verwijderen</string>
+    <string name="content_sound_voice">stem · %1$s</string>
+    <string name="content_sound_done">klaar</string>
+    <string name="content_choose_design">indelingen bekijken</string>
+    <string name="content_title">inhoud</string>
+    <string name="content_tray_title">foto’s en video</string>
+    <string name="content_pick_photos">foto’s kiezen</string>
+    <string name="content_more_photos">foto’s toevoegen</string>
+    <string name="content_record_video">video opnemen</string>
+    <string name="content_tray_full">verwijder een van de vier om iets anders toe te voegen</string>
+    <string name="content_text_empty">briefje</string>
+    <string name="content_text_note">briefje</string>
+    <string name="content_text_letter">brief</string>
+    <string name="content_text_add">tekst toevoegen</string>
+    <string name="content_text_placeholder">ik wil dat je dit onthoudt…</string>
+    <string name="content_sound_title">geluid</string>
+    <string name="content_sound_caption">een nummer of je stem</string>
+    <string name="content_cover_loading">hoes zoeken</string>
+    <string name="content_song_service">opent in een muziekdienst</string>
+    <string name="content_sound_music">muziek</string>
+    <string name="content_side_note_body">als het niet past, gaat de tekst naar de achterkant</string>
+    <string name="content_side_letter_body">op de voorkant staat het begin, de hele brief staat op de achterkant</string>
+    <plurals name="content_needs_photos"><item quantity="one">nog %1$d foto nodig</item><item quantity="other">nog %1$d foto’s nodig</item></plurals>
+    <string name="content_voice_title">spraakopname</string>
+    <string name="content_voice_record">stem opnemen</string>
+    <string name="content_voice_finish">opname afronden</string>
+    <string name="content_song_replace">nummer vervangen</string>
+    <string name="content_song_pick">nummer kiezen</string>
+    <string name="content_cancel">annuleren</string>
+    <string name="content_song_replaces">het gekozen nummer vervangt het huidige geluid</string>
+</resources>

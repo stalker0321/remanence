@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">ganze Postkarte ins Bild nehmen</string>
+    <string name="scan_live_hint_closer">etwas näher</string>
+    <string name="scan_live_hint_farther">etwas weiter weg</string>
+    <string name="scan_live_hint_steady">einen Moment ruhig halten</string>
+    <string name="scan_live_hint_glare">es spiegelt, leicht neigen</string>
+    <string name="scan_live_hint_ready">bereit zum Scannen</string>
+    <string name="scan_camera_allow_manual">Kamera erlauben</string>
+    <string name="scan_not_found_title">Postkarte nicht gefunden</string>
+    <string name="scan_open_unconfirmed">das Öffnen konnte nicht bestätigt werden. prüfen Sie Ihre Verbindung und versuchen Sie es erneut</string>
+</resources>

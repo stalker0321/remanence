@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Postais em papel, vivos por dentro",
+  "description": "Aponte a câmara para o postal: há algo escondido lá dentro",
+  "languageGroup": "Idioma",
+  "signIn": "Entrar",
+  "home": "Remanence, voltar ao topo",
+  "headlineA": "Postais em papel,",
+  "headlineB": "vivos por dentro",
+  "from": "De",
+  "rome": "Roma",
+  "readLetter": "Ler a carta",
+  "bringToLife": "Dar vida ao postal",
+  "watchWithSound": "Ver com som",
+  "mute": "Silenciar",
+  "playVoice": "Ouvir nota de voz",
+  "pause": "Pausa",
+  "oneMoreBridge": "Mais uma ponte.",
+  "letter": [
+    "Mais uma ponte.",
+    "Lembras-te de voltarmos sempre para o hotel pelo caminho mais longo?",
+    "Só queria caminhar mais um pouco contigo."
+  ],
+  "flip": "Virar",
+  "paper": "Papel",
+  "alive": "Dar vida",
+  "getOnPlay": "Obter no Google Play",
+  "gotPostcard": "Recebi um postal",
+  "makePostcard": "Criar um postal",
+  "openWebApp": "Abrir no navegador",
+  "haveCode": "Tenho um código",
+  "howA": "Como",
+  "howB": "funciona",
+  "steps": [
+    {
+      "title": "Escolha um postal",
+      "text": "Serve qualquer um em papel"
+    },
+    {
+      "title": "Adicione fotos, uma nota de voz ou uma carta",
+      "text": "Fica tudo escondido atrás da imagem"
+    },
+    {
+      "title": "Envie-o",
+      "text": "Quando chegar, basta apontar a câmara para o lado da imagem e o postal ganha vida"
+    }
+  ],
+  "stylesA": "O seu próprio estilo",
+  "stylesB": "e um selo da cidade",
+  "collection": "Coleção de postais",
+  "styleNames": [
+    "Laca vermelha",
+    "Travertino ao sol",
+    "Orquídea crepuscular",
+    "Tira de película"
+  ],
+  "firstMorning": "A nossa primeira manhã.",
+  "littleSun": "Um pouco de sol para ti.",
+  "romeToSea": "De Roma até ao mar.",
+  "changeStamp": "Mudar selo da cidade",
+  "cities": [
+    "Roma",
+    "Paris",
+    "Quioto",
+    "Veneza"
+  ],
+  "position": "Posição {index} de {total}",
+  "closing": "Um presente que merece ficar na mesa",
+  "privacy": "Privacidade",
+  "contact": "Contacto",
+  "inBrowser": "Funciona diretamente no navegador, sem precisar de instalar nada."
+}

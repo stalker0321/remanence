@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">aidake teha remanence paremaks</string>
+    <string name="telemetry_optional">valikuline. mõlemat saate seadetes igal ajal sisse või välja lülitada</string>
+    <string name="telemetry_design">jaga, milliseid postkaardi kujundusi vaatan ja valin</string>
+    <string name="telemetry_crops">jaga, kuidas fotosid kadreerin, koos pildi üldise analüüsiga</string>
+    <string name="telemetry_disclosure">fotosid, teksti ega kontoandmeid ei saadeta. kadreerimise aruanded sisaldavad väikest teravuskaarti ja ligikaudseid näoraame. mõlemad saate igal ajal välja lülitada, kuid juba saadetud aruandeid ei saa tagasi võtta. nagu iga rakenduse puhul, on ühendus ise võrgus nähtav</string>
+    <string name="telemetry_save_failed">seda valikut ei õnnestunud salvestada, seega on jagamine praegu väljas. kontrollige neid seadeid pärast rakenduse taaskäivitamist</string>
+</resources>

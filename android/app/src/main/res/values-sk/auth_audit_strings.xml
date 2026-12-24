@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 znakov: a–z, 0–9, _ alebo .</string>
+    <string name="auth_network">skontrolujte pripojenie a skúste to znova</string>
+    <string name="auth_passkey_cancelled">krok s prístupovým kľúčom sa nedokončil. ak ste okno nezatvorili sami, skontrolujte nastavenia správcu hesiel</string>
+    <string name="auth_credential_missing">nenašiel sa žiadny zodpovedajúci prístupový kľúč. skontrolujte vybraného správcu hesiel a účet</string>
+    <string name="auth_credential_not_configured">prístupové kľúče nie sú na tomto telefóne nastavené. skontrolujte nastavenia správcu hesiel</string>
+    <string name="auth_credential_unavailable">prístupové kľúče tu nie sú dostupné. skontrolujte aktualizácie systému a nastavenia správcu hesiel</string>
+    <string name="auth_credential_failed">správca hesiel nedokázal tento krok dokončiť. skúste to neskôr</string>
+    <string name="auth_passkey_setup_failed">prístupový kľúč sa nepodarilo nastaviť, nič sa nezmenilo. skontrolujte pripojenie a skúste to znova</string>
+</resources>

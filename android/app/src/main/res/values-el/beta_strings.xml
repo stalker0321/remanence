@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">πολιτική απορρήτου</string>
+    <string name="beta_terms">όροι χρήσης</string>
+    <string name="beta_delete_account">αίτημα διαγραφής λογαριασμού</string>
+    <string name="beta_external_failed">δεν ήταν δυνατό το άνοιγμα της εφαρμογής. γράψτε στο hello@remanence.to</string>
+    <string name="beta_terms_title">πριν από την πρώτη σας καρτ ποστάλ</string>
+    <string name="beta_terms_summary">στέλνετε μόνο ό,τι έχετε δικαίωμα να μοιραστείτε. όχι παρενόχληση, ανεπιθύμητα μηνύματα ή παράνομο περιεχόμενο. οι παραλήπτες μπορούν να αποκλείσουν ή να αναφέρουν έναν αποστολέα</string>
+    <string name="beta_terms_agree">αποδέχομαι τους όρους χρήσης</string>
+    <string name="beta_network_failed">δεν πέτυχε. ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά</string>
+    <string name="beta_safety_title">αποκλεισμός και αναφορές</string>
+    <string name="beta_safety_detail">εισαγάγετε το όνομα χρήστη ενός αποστολέα για αποκλεισμό ή αναφορά. ο αποκλεισμός δεν διαγράφει όσα έχετε ήδη λάβει ή αποθηκεύσει</string>
+    <string name="beta_block">αποκλεισμός αποστολέα</string>
+    <string name="beta_blocked">ο αποστολέας αποκλείστηκε</string>
+    <string name="beta_unblock">άρση αποκλεισμού για @%1$s</string>
+    <string name="beta_unblocked">ο αποκλεισμός του αποστολέα ήρθη</string>
+    <string name="beta_report">αναφορά αποστολέα</string>
+    <string name="beta_report_received">ευχαριστούμε, θα το εξετάσουμε. με την αναφορά δεν στάλθηκαν φωτογραφίες ή λόγια</string>
+    <string name="beta_reason_spam">ανεπιθύμητα μηνύματα</string>
+    <string name="beta_reason_harassment">παρενόχληση</string>
+    <string name="beta_reason_content">ακατάλληλο περιεχόμενο</string>
+    <string name="beta_reason_other">άλλο</string>
+    <string name="capsule_route_loading">άνοιγμα…</string>
+    <string name="capsule_route_failure">δεν ήταν δυνατό το άνοιγμα</string>
+    <string name="capsule_route_closed">έκλεισε αυτόματα</string>
+</resources>

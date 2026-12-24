@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">nastavitve</string>
+    <string name="mvp_handle_permanent">uporabniškega imena ni mogoče spremeniti</string>
+    <string name="mvp_recovery_not_ready">dostop še ni preverjen</string>
+    <string name="mvp_privacy_summary">fotografije in besede se na vašem telefonu šifrirajo še pred pošiljanjem</string>
+    <string name="mvp_google_continue">Nadaljuj z Googlom</string>
+    <string name="mvp_handle_title">izberite uporabniško ime</string>
+    <string name="mvp_handle_label">uporabniško ime</string>
+    <string name="mvp_continue">nadaljuj</string>
+    <string name="mvp_google_retry">prijava ni uspela. poskusite znova</string>
+    <string name="mvp_google_conflict">to uporabniško ime je morda zasedeno ali pa ta e-poštni naslov že ima račun</string>
+    <string name="mvp_setup_saved">vaš račun in uporabniško ime sta shranjena. za zaključek ostane še en korak</string>
+    <string name="mvp_working">trenutek…</string>
+    <string name="mvp_retry_connection">poskusi znova</string>
+</resources>

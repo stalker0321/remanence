@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">kontrollera mottagaren</string>
+    <string name="create_your_postcard">ditt vykort</string>
+    <string name="create_capture_body">fotografera bildsidan på vykortet</string>
+    <string name="create_use_postcard">fota och skicka</string>
+    <string name="create_this_one">den här</string>
+    <string name="create_continue">fortsätt</string>
+    <string name="create_style_option">stil %1$d av %2$d</string>
+    <string name="create_preparing_expressions">sätter ihop…</string>
+    <string name="create_no_fitting_expression">de här fotona och orden behöver lite mer plats. prova en kortare hälsning eller andra foton</string>
+    <string name="create_previous_expression">föregående layout</string>
+    <string name="create_next_expression">nästa layout</string>
+    <string name="create_selected_expression">vald</string>
+    <string name="create_for_one_person">till den du tänker på</string>
+    <string name="create_choose_photographs">välj fotona du vill skicka</string>
+    <string name="create_photographs_count">3 till 4 foton · %1$d</string>
+    <string name="create_change_photographs">byt foton</string>
+    <string name="create_review_title">klart när du är det</string>
+    <string name="create_review_body">fäst det och lägg sedan pappersvykortet på posten. mottagaren tar ett foto av det för att öppna det du valt</string>
+    <string name="create_attach_capsule">fäst</string>
+    <string name="create_back_to_expression">tillbaka till layouten</string>
+    <string name="create_note_too_long">det blev lite långt, prova att korta ned det</string>
+    <string name="create_published_title">allt är klart</string>
+    <string name="create_published_body">din remanence är skickad. lägg nu pappersvykortet på posten: när det kommer fram tar mottagaren ett foto av det och ser vad du lagt inuti</string>
+    <string name="create_published_cancel">avbryt utskick</string>
+    <string name="create_front_for">till %1$s</string>
+    <string name="create_cancelled_title">utskick avbrutet</string>
+    <string name="create_for_self">till mig själv</string>
+</resources>

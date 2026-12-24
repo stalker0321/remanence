@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 символа: a–z, 0–9, _ или .</string>
+    <string name="auth_network">проверете връзката си и опитайте отново</string>
+    <string name="auth_passkey_cancelled">стъпката с ключа за достъп не завърши. ако не сте я затворили сами, проверете настройките на мениджъра си на пароли</string>
+    <string name="auth_credential_missing">не е намерен подходящ ключ за достъп. проверете избрания мениджър на пароли и профил</string>
+    <string name="auth_credential_not_configured">ключовете за достъп не са настроени на този телефон. проверете настройките на мениджъра си на пароли</string>
+    <string name="auth_credential_unavailable">ключовете за достъп не са налични тук. проверете за системни обновления и настройките на мениджъра си на пароли</string>
+    <string name="auth_credential_failed">мениджърът на пароли не успя да завърши тази стъпка. опитайте отново по-късно</string>
+    <string name="auth_passkey_setup_failed">не успяхме да настроим ключа за достъп, нищо не се промени. проверете връзката си и опитайте отново</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">versturen</string>
+    <string name="send_access_loading">controleren…</string>
+    <string name="send_access_unavailable">kon nu niet controleren hoeveel ansichtkaarten je kunt versturen</string>
+    <string name="send_access_sign_in">log opnieuw in om te controleren</string>
+    <string name="send_access_return">start</string>
+    <string name="send_access_refresh">vernieuwen</string>
+    <string name="send_access_beta">tijdens de bèta kun je er zoveel versturen als je wilt</string>
+    <string name="send_access_lifetime">levenslange toegang: verstuur er zoveel je wilt, naar jezelf en naar anderen</string>
+    <string name="send_access_self">naar jezelf: nog %1$d van 2 gratis over</string>
+    <string name="send_access_other">naar anderen: nog %1$d van 2 gratis over</string>
+    <string name="send_access_advisory">de definitieve controle gebeurt bij het versturen</string>
+    <string name="send_publication_limit">je verzendingen zijn op</string>
+    <string name="send_publication_unavailable">kon je verzendlimiet niet controleren, dus de kaart is niet verstuurd</string>
+    <string name="send_publication_unknown">kon niet bevestigen of de kaart is verstuurd. kijk eerst bij geschiedenis voordat je hem opnieuw verstuurt</string>
+    <string name="send_publication_saved">je ansichtkaart is opgeslagen. opnieuw proberen maakt geen tweede aan</string>
+    <string name="send_publication_pending_recovery">je kunt het niet vanaf hier opnieuw proberen. kijk eerst bij geschiedenis. als de ansichtkaart er nog niet staat, kan hij nog onderweg zijn</string>
+    <string name="send_publication_unknown_retry">kon niet bevestigen of de kaart is verstuurd</string>
+    <string name="send_publication_retry_here">probeer het vanaf hier opnieuw, er wordt geen tweede kaart aangemaakt</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">aider à améliorer remanence</string>
+    <string name="telemetry_optional">facultatif. vous pouvez activer ou désactiver chaque option dans les paramètres à tout moment</string>
+    <string name="telemetry_design">partager les mises en page de cartes que je regarde et que je choisis</string>
+    <string name="telemetry_crops">partager comment je recadre les photos, avec une analyse sommaire de l’image</string>
+    <string name="telemetry_disclosure">aucune photo, aucun texte ni aucune donnée de compte ne sont envoyés. les rapports de recadrage incluent une petite carte de netteté et des cadres approximatifs autour des visages. vous pouvez tout désactiver à tout moment, mais les rapports déjà envoyés ne peuvent pas être retirés. comme pour toute application, la connexion elle-même reste visible sur le réseau</string>
+    <string name="telemetry_save_failed">impossible d’enregistrer ce choix, le partage reste donc désactivé pour l’instant. vérifiez ces paramètres après avoir redémarré l’application</string>
+</resources>

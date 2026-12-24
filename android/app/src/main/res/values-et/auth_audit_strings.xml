@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 märki: a–z, 0–9, _ või .</string>
+    <string name="auth_network">kontrollige internetiühendust ja proovige uuesti</string>
+    <string name="auth_passkey_cancelled">pääsuvõtme samm jäi pooleli. kui te seda ise ei sulgenud, kontrollige paroolihalduri seadeid</string>
+    <string name="auth_credential_missing">sobivat pääsuvõtit ei leitud. kontrollige valitud paroolihaldurit ja kontot</string>
+    <string name="auth_credential_not_configured">selles telefonis pole pääsuvõtmed seadistatud. kontrollige paroolihalduri seadeid</string>
+    <string name="auth_credential_unavailable">pääsuvõtmed pole siin saadaval. kontrollige süsteemiuuendusi ja paroolihalduri seadeid</string>
+    <string name="auth_credential_failed">paroolihaldur ei suutnud seda sammu lõpetada. proovige hiljem uuesti</string>
+    <string name="auth_passkey_setup_failed">pääsuvõtit ei õnnestunud seadistada, midagi ei muutunud. kontrollige internetiühendust ja proovige uuesti</string>
+</resources>

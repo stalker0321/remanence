@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">δείτε το βίντεο με ήχο</string>
+    <string name="capsule_video_pause">παύση βίντεο</string>
+    <string name="capsule_video_resume">συνέχιση βίντεο</string>
+    <string name="video_start">έναρξη</string>
+    <string name="video_stop">διακοπή</string>
+    <string name="video_flip_to_back">εναλλαγή στην πίσω κάμερα</string>
+    <string name="video_flip_to_front">εναλλαγή στην μπροστινή κάμερα</string>
+    <string name="video_cancel">ακύρωση</string>
+    <string name="video_close">κλείσιμο</string>
+    <string name="video_rerecord">νέα εγγραφή</string>
+    <string name="video_delete">διαγραφή</string>
+    <string name="video_photos_full">το βίντεο παίρνει τη θέση μιας φωτογραφίας. αφαιρέστε μια φωτογραφία για να γράψετε βίντεο</string>
+    <string name="video_denied">δεν υπάρχει πρόσβαση στην κάμερα. επιτρέψτε την στις ρυθμίσεις και δοκιμάστε ξανά</string>
+    <string name="video_failed">το βίντεο δεν γράφτηκε. δοκιμάστε ξανά</string>
+    <string name="video_too_large">το βίντεο βγήκε πολύ μεγάλο. γράψτε ένα πιο σύντομο</string>
+    <string name="video_too_short">το βίντεο είναι πολύ σύντομο. γράψτε τουλάχιστον ένα δευτερόλεπτο</string>
+</resources>

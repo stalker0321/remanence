@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">ajudar a melhorar remanence</string>
+    <string name="telemetry_optional">opcional. pode ativar ou desativar qualquer uma nas definições a qualquer momento</string>
+    <string name="telemetry_design">partilhar que disposições de postal vejo e escolho</string>
+    <string name="telemetry_crops">partilhar como recorto as fotos, com uma análise aproximada da imagem</string>
+    <string name="telemetry_disclosure">não são enviadas fotos, texto nem dados da conta. os relatórios de recorte incluem um pequeno mapa de foco e enquadramentos aproximados de rostos. pode desativar qualquer opção a qualquer momento, mas os relatórios já enviados não podem ser retirados. como em qualquer aplicação, a própria ligação é visível na rede</string>
+    <string name="telemetry_save_failed">não foi possível guardar esta escolha, por isso a partilha está desativada por agora. verifique estas definições depois de reiniciar a aplicação</string>
+</resources>

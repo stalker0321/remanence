@@ -1,0 +1,6 @@
+<resources>
+    <string name="crop_one_photograph">één foto</string>
+    <string name="crop_reset">herstellen</string>
+    <string name="crop_done">klaar</string>
+    <string name="crop_original_photo">originele foto</string>
+</resources>

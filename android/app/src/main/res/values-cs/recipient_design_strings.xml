@@ -1,0 +1,7 @@
+<resources>
+    <string name="capsule_view_original">zobrazit celou fotku</string>
+    <string name="recipient_design_or">nebo</string>
+    <string name="create_photo_selection_label">fotka %1$d z %2$d</string>
+    <string name="recipient_design_self_action">poslat na vlastní účet</string>
+    <string name="recipient_design_self_unavailable">váš účet tu nešlo vybrat. najděte příjemce znovu</string>
+</resources>

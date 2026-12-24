@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">odprite svoje razglednice</string>
+    <string name="access_open_detail">prijavite se, da odprete razglednico, ki so vam jo poslali</string>
+    <string name="access_make_detail">prijavite se, da ustvarite razglednico za nekoga</string>
+    <string name="access_default_detail">prostor za to, kar delite</string>
+    <string name="access_connection_detail">povežite se z internetom, da preverimo vašo prijavo</string>
+    <string name="access_handle_detail">po njem vas bodo našli in vam pošiljali razglednice</string>
+    <string name="access_google_again">izberi drug račun Google</string>
+    <string name="access_keys_detail">prijavljeni ste. potrdite s ključem za dostop, da odprete svoje razglednice na tem telefonu</string>
+    <string name="access_setup_detail">shranite ključ za dostop, da vaše razglednice ostanejo z vami tudi na novem telefonu</string>
+    <string name="access_manager_detail">izberite poljuben upravitelj gesel. ni nujno, da je isti kot tisti, s katerim se prijavljate</string>
+    <string name="access_code_option">namesto tega uporabi kodo za obnovitev</string>
+    <string name="access_verified_detail">vaš ključ za dostop je preverjen. lahko nadaljujete</string>
+</resources>

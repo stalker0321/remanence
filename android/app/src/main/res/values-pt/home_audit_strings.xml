@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">este telemóvel ainda não consegue abrir os seus postais. confirme com a sua chave de acesso para restaurar o acesso</string>
+    <string name="home_audit_logout_title">sair da conta?</string>
+    <string name="home_audit_logout_cancel">ficar na conta</string>
+    <string name="home_audit_logout_detail">da próxima vez terá de entrar novamente e confirmar com a sua chave de acesso neste telemóvel</string>
+</resources>

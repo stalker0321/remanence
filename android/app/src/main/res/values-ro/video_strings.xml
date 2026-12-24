@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">vizionați videoclipul cu sunet</string>
+    <string name="capsule_video_pause">puneți pauză la videoclip</string>
+    <string name="capsule_video_resume">reluați videoclipul</string>
+    <string name="video_start">începeți</string>
+    <string name="video_stop">opriți</string>
+    <string name="video_flip_to_back">comutați la camera din spate</string>
+    <string name="video_flip_to_front">comutați la camera frontală</string>
+    <string name="video_cancel">anulați</string>
+    <string name="video_close">închideți</string>
+    <string name="video_rerecord">înregistrați din nou</string>
+    <string name="video_delete">ștergeți</string>
+    <string name="video_photos_full">videoclipul ocupă locul unei fotografii. eliminați o fotografie pentru a înregistra unul</string>
+    <string name="video_denied">nu există acces la cameră. permiteți-l în setări și încercați din nou</string>
+    <string name="video_failed">videoclipul nu s-a înregistrat. încercați din nou</string>
+    <string name="video_too_large">videoclipul a ieșit prea mare. înregistrați unul mai scurt</string>
+    <string name="video_too_short">videoclipul este prea scurt. înregistrați cel puțin o secundă</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ vidéo</string>
+    <string name="content_media_of">%1$d sur 4</string>
+    <string name="content_photo_remove">retirer la photo %1$d</string>
+    <string name="content_video_remove">retirer la vidéo</string>
+    <string name="content_sound_voice">voix · %1$s</string>
+    <string name="content_sound_done">terminé</string>
+    <string name="content_choose_design">voir les mises en page</string>
+    <string name="content_title">contenu</string>
+    <string name="content_tray_title">photos et vidéo</string>
+    <string name="content_pick_photos">choisir des photos</string>
+    <string name="content_more_photos">ajouter des photos</string>
+    <string name="content_record_video">enregistrer une vidéo</string>
+    <string name="content_tray_full">pour ajouter un autre cadre, retirez l’un des quatre</string>
+    <string name="content_text_empty">note</string>
+    <string name="content_text_note">note</string>
+    <string name="content_text_letter">lettre</string>
+    <string name="content_text_add">ajouter du texte</string>
+    <string name="content_text_placeholder">je voulais garder ce moment…</string>
+    <string name="content_sound_title">son</string>
+    <string name="content_sound_caption">une chanson ou votre voix</string>
+    <string name="content_cover_loading">recherche de la pochette</string>
+    <string name="content_song_service">s’ouvre dans un service de musique</string>
+    <string name="content_sound_music">musique</string>
+    <string name="content_side_note_body">s’il ne tient pas, le texte passe au dos</string>
+    <string name="content_side_letter_body">le devant montre le début, toute la lettre est au dos</string>
+    <plurals name="content_needs_photos"><item quantity="one">il faut encore %1$d photo</item><item quantity="many">il faut encore %1$d photos</item><item quantity="other">il faut encore %1$d photos</item></plurals>
+    <string name="content_voice_title">enregistrement vocal</string>
+    <string name="content_voice_record">enregistrer la voix</string>
+    <string name="content_voice_finish">terminer l’enregistrement</string>
+    <string name="content_song_replace">remplacer la chanson</string>
+    <string name="content_song_pick">choisir une chanson</string>
+    <string name="content_cancel">annuler</string>
+    <string name="content_song_replaces">la chanson choisie remplace le son actuel</string>
+</resources>

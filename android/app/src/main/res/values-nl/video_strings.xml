@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">video met geluid bekijken</string>
+    <string name="capsule_video_pause">video pauzeren</string>
+    <string name="capsule_video_resume">video hervatten</string>
+    <string name="video_start">starten</string>
+    <string name="video_stop">stoppen</string>
+    <string name="video_flip_to_back">overschakelen naar de camera achterop</string>
+    <string name="video_flip_to_front">overschakelen naar de camera voorop</string>
+    <string name="video_cancel">annuleren</string>
+    <string name="video_close">sluiten</string>
+    <string name="video_rerecord">opnieuw opnemen</string>
+    <string name="video_delete">verwijderen</string>
+    <string name="video_photos_full">de video neemt de plek van één foto in. verwijder een foto om een video op te nemen</string>
+    <string name="video_denied">geen toegang tot de camera. sta dit toe in instellingen en probeer het opnieuw</string>
+    <string name="video_failed">de video is niet opgenomen. probeer het opnieuw</string>
+    <string name="video_too_large">de video is te groot geworden. neem een kortere op</string>
+    <string name="video_too_short">de video is te kort. neem minstens een seconde op</string>
+</resources>

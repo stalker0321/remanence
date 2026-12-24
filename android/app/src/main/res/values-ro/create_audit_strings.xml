@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">criptăm pe telefon…</string>
+    <string name="create_audit_guard">acest pas nu mai este disponibil. reveniți și încercați din nou</string>
+    <string name="create_audit_publish_error">nu am putut pregăti cartea poștală. alegerile au fost păstrate, încercați din nou</string>
+    <string name="create_audit_upload_retry">trimiterea trebuie încercată din nou</string>
+    <string name="create_audit_upload_terminal">nu am putut trimite această carte poștală</string>
+    <string name="create_audit_upload_pending">criptată și pregătită de trimitere. se va finaliza în fundal</string>
+    <string name="create_audit_retry">încercați din nou trimiterea</string>
+    <string name="create_audit_return_home">acasă</string>
+    <string name="create_audit_revoke_inflight">anulăm…</string>
+    <string name="create_audit_revoke_success">anulat. dacă destinatarul a deschis-o deja, copia sa rămâne la el</string>
+    <string name="create_audit_revoke_title">anulați această carte poștală?</string>
+    <string name="create_audit_revoke_body">aceasta oprește livrarea dacă destinatarul nu a primit-o încă. o copie deja deschisă rămâne la el</string>
+    <string name="create_audit_revoke_confirm">da, anulați</string>
+    <string name="create_audit_revoke_keep">păstrați-o</string>
+    <string name="create_audit_revoke_network">conectați-vă la internet și încercați din nou</string>
+    <string name="create_audit_revoke_expired">este prea târziu pentru a o anula</string>
+    <string name="create_audit_session_expired">conectați-vă din nou</string>
+    <string name="create_audit_revoke_failed">nu am putut anula. încercați din nou</string>
+    <string name="create_audit_lookup_missing">căutați și confirmați din nou destinatarul</string>
+    <string name="create_audit_lookup_back">înapoi la căutare</string>
+    <string name="create_audit_lookup_network">verificați conexiunea la internet și încercați din nou</string>
+    <string name="create_audit_lookup_signin">conectați-vă din nou pentru a găsi această persoană</string>
+    <string name="create_audit_lookup_failed">nu am putut găsi această persoană acum. încercați din nou</string>
+    <string name="create_audit_lookup_server">ceva nu a funcționat. încercați din nou</string>
+    <string name="create_audit_recent_identity">nu am putut confirma această persoană. verificați numele de utilizator și căutați din nou</string>
+    <string name="create_audit_photos_count">alegeți între 3 și 4 fotografii pentru a continua</string>
+    <string name="create_audit_photos_unreadable">o fotografie nu a putut fi citită. alegeți-o din nou sau selectați alta</string>
+    <string name="create_audit_photos_duplicate">alegeți fotografii diferite</string>
+    <string name="create_audit_preview_unavailable">previzualizarea nu este disponibilă. reveniți și încercați din nou</string>
+    <string name="create_audit_thumbnail_failed">fără previzualizare</string>
+    <string name="create_audit_capture_timeout">camera a răspuns prea greu. faceți fotografia din nou</string>
+    <string name="create_audit_crop_grid">grilă de încadrare</string>
+    <string name="create_audit_handle_rule">3–30 de caractere: a–z, 0–9, _ sau .</string>
+    <string name="create_discard_title">aruncați această carte poștală?</string>
+    <string name="create_discard_body">destinatarul, fotografiile și cuvintele alese aici se vor pierde</string>
+    <string name="create_discard_confirm">aruncați</string>
+    <string name="create_discard_keep">continuați</string>
+</resources>

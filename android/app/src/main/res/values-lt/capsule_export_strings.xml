@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">dalintis</string>
+    <string name="capsule_export_apps">dalintis programėlėje</string>
+    <string name="capsule_export_file">išsaugoti paveikslėlį</string>
+    <string name="capsule_export_warning">taip išsaugomas ekrane matomas vaizdas kaip paveikslėlis. jį matys kiekvienas, gavęs šį paveikslėlį: jis nebėra užšifruotas</string>
+    <string name="capsule_export_working">ruošiama…</string>
+    <string name="capsule_export_failed">nepavyko išsaugoti paveikslėlio. neuždarykite atviruko ir pabandykite dar kartą</string>
+    <string name="capsule_export_whole">išsaugoti visą atviruką: %1$s</string>
+    <string name="capsule_export_item_picture">paveikslėlį</string>
+    <string name="capsule_export_item_letter">laišką</string>
+    <string name="capsule_export_item_voice">balso įrašą</string>
+    <string name="capsule_export_item_video">video</string>
+    <string name="capsule_export_item_and">%1$s ir %2$s</string>
+</resources>

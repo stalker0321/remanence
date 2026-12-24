@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">pomagajte izboljšati remanence</string>
+    <string name="telemetry_optional">neobvezno. vsako možnost lahko kadar koli vklopite ali izklopite v nastavitvah</string>
+    <string name="telemetry_design">deli, katere postavitve razglednic si ogledujem in izbiram</string>
+    <string name="telemetry_crops">deli, kako obrezujem fotografije, z grobo analizo slike</string>
+    <string name="telemetry_disclosure">fotografije, besedilo in podatki računa se ne pošiljajo. poročila o obrezovanju vključujejo majhno karto ostrine in grobe okvirje obrazov. vsako možnost lahko kadar koli izklopite, vendar že poslanih poročil ni mogoče vzeti nazaj. kot pri vsaki aplikaciji je sama povezava vidna v omrežju</string>
+    <string name="telemetry_save_failed">te izbire ni bilo mogoče shraniti, zato je deljenje za zdaj izklopljeno. preverite te nastavitve po ponovnem zagonu aplikacije</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ video</string>
+    <string name="content_media_of">%1$d od 4</string>
+    <string name="content_photo_remove">odstrani fotografijo %1$d</string>
+    <string name="content_video_remove">odstrani video</string>
+    <string name="content_sound_voice">glas · %1$s</string>
+    <string name="content_sound_done">končano</string>
+    <string name="content_choose_design">poglej postavitve</string>
+    <string name="content_title">vsebina</string>
+    <string name="content_tray_title">fotografije in video</string>
+    <string name="content_pick_photos">izberi fotografije</string>
+    <string name="content_more_photos">dodaj fotografije</string>
+    <string name="content_record_video">posnemi video</string>
+    <string name="content_tray_full">če želite dodati drug kader, odstranite enega od štirih</string>
+    <string name="content_text_empty">zapisek</string>
+    <string name="content_text_note">zapisek</string>
+    <string name="content_text_letter">pismo</string>
+    <string name="content_text_add">dodaj besedilo</string>
+    <string name="content_text_placeholder">naj ti to ostane v spominu…</string>
+    <string name="content_sound_title">zvok</string>
+    <string name="content_sound_caption">pesem ali vaš glas</string>
+    <string name="content_cover_loading">iskanje naslovnice</string>
+    <string name="content_song_service">odpre se v glasbeni storitvi</string>
+    <string name="content_sound_music">glasba</string>
+    <string name="content_side_note_body">če ne bo prostora, se besedilo premakne na hrbtno stran</string>
+    <string name="content_side_letter_body">spredaj je viden začetek, celotno pismo pa je na hrbtni strani</string>
+    <plurals name="content_needs_photos"><item quantity="one">manjka še %1$d fotografija</item><item quantity="two">manjkata še %1$d fotografiji</item><item quantity="few">manjkajo še %1$d fotografije</item><item quantity="other">manjka še %1$d fotografij</item></plurals>
+    <string name="content_voice_title">glasovni posnetek</string>
+    <string name="content_voice_record">posnemi glas</string>
+    <string name="content_voice_finish">končaj snemanje</string>
+    <string name="content_song_replace">zamenjaj pesem</string>
+    <string name="content_song_pick">izberi pesem</string>
+    <string name="content_cancel">prekliči</string>
+    <string name="content_song_replaces">izbrana pesem zamenja trenutni zvok</string>
+</resources>

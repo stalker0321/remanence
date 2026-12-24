@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">dela</string>
+    <string name="capsule_export_apps">dela i en app</string>
+    <string name="capsule_export_file">spara bild</string>
+    <string name="capsule_export_warning">det här sparar det du ser som en bild. alla som får bilden kan se den, den är inte längre krypterad</string>
+    <string name="capsule_export_working">förbereder…</string>
+    <string name="capsule_export_failed">kunde inte spara bilden. ha vykortet öppet och försök igen</string>
+    <string name="capsule_export_whole">spara hela vykortet: %1$s</string>
+    <string name="capsule_export_item_picture">bild</string>
+    <string name="capsule_export_item_letter">brev</string>
+    <string name="capsule_export_item_voice">röst</string>
+    <string name="capsule_export_item_video">video</string>
+    <string name="capsule_export_item_and">%1$s och %2$s</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">krüptime teie telefonis…</string>
+    <string name="create_audit_guard">see samm pole enam saadaval. minge tagasi ja proovige uuesti</string>
+    <string name="create_audit_publish_error">postkaarti ei õnnestunud ette valmistada. teie valikud on alles, proovige uuesti</string>
+    <string name="create_audit_upload_retry">saatmist tuleb uuesti proovida</string>
+    <string name="create_audit_upload_terminal">seda postkaarti ei õnnestunud saata</string>
+    <string name="create_audit_upload_pending">krüptitud ja ootab saatmist. see lõpetatakse taustal</string>
+    <string name="create_audit_retry">proovi uuesti saata</string>
+    <string name="create_audit_return_home">avalehele</string>
+    <string name="create_audit_revoke_inflight">tühistame…</string>
+    <string name="create_audit_revoke_success">tühistatud. kui saaja on selle juba avanud, jääb tema koopia talle alles</string>
+    <string name="create_audit_revoke_title">kas tühistada see postkaart?</string>
+    <string name="create_audit_revoke_body">see peatab kohaletoimetamise, kui saaja pole seda veel kätte saanud. juba avatud koopia jääb talle alles</string>
+    <string name="create_audit_revoke_confirm">jah, tühista</string>
+    <string name="create_audit_revoke_keep">jäta alles</string>
+    <string name="create_audit_revoke_network">looge internetiühendus ja proovige uuesti</string>
+    <string name="create_audit_revoke_expired">seda on juba liiga hilja tühistada</string>
+    <string name="create_audit_session_expired">palun logige uuesti sisse</string>
+    <string name="create_audit_revoke_failed">tühistamine ei õnnestunud. proovige uuesti</string>
+    <string name="create_audit_lookup_missing">leidke ja kinnitage saaja uuesti</string>
+    <string name="create_audit_lookup_back">tagasi otsingusse</string>
+    <string name="create_audit_lookup_network">kontrollige internetiühendust ja proovige uuesti</string>
+    <string name="create_audit_lookup_signin">selle inimese leidmiseks logige uuesti sisse</string>
+    <string name="create_audit_lookup_failed">seda inimest ei õnnestunud praegu leida. proovige uuesti</string>
+    <string name="create_audit_lookup_server">midagi läks valesti. proovige uuesti</string>
+    <string name="create_audit_recent_identity">seda inimest ei õnnestunud kinnitada. kontrollige kasutajanime ja otsige uuesti</string>
+    <string name="create_audit_photos_count">jätkamiseks valige 3 kuni 4 fotot</string>
+    <string name="create_audit_photos_unreadable">üht fotot ei õnnestunud lugeda. valige see uuesti või valige teine</string>
+    <string name="create_audit_photos_duplicate">valige erinevad fotod</string>
+    <string name="create_audit_preview_unavailable">eelvaade pole saadaval. minge tagasi ja proovige uuesti</string>
+    <string name="create_audit_thumbnail_failed">eelvaade puudub</string>
+    <string name="create_audit_capture_timeout">kaameral läks liiga kaua aega. tehke foto uuesti</string>
+    <string name="create_audit_crop_grid">kadreerimisvõrk</string>
+    <string name="create_audit_handle_rule">3–30 märki: a–z, 0–9, _ või .</string>
+    <string name="create_discard_title">kas visata see postkaart ära?</string>
+    <string name="create_discard_body">siin valitud saaja, fotod ja sõnad lähevad kaotsi</string>
+    <string name="create_discard_confirm">viska ära</string>
+    <string name="create_discard_keep">jätka</string>
+</resources>

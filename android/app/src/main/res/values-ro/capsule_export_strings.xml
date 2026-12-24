@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">distribuiți</string>
+    <string name="capsule_export_apps">distribuiți într-o aplicație</string>
+    <string name="capsule_export_file">salvați ca imagine</string>
+    <string name="capsule_export_warning">astfel se salvează ca imagine ceea ce vedeți pe ecran. oricine primește imaginea o poate vedea, nu mai este criptată</string>
+    <string name="capsule_export_working">pregătim…</string>
+    <string name="capsule_export_failed">nu am putut salva imaginea. lăsați cartea poștală deschisă și încercați din nou</string>
+    <string name="capsule_export_whole">salvați toată cartea poștală: %1$s</string>
+    <string name="capsule_export_item_picture">imagine</string>
+    <string name="capsule_export_item_letter">scrisoare</string>
+    <string name="capsule_export_item_voice">voce</string>
+    <string name="capsule_export_item_video">video</string>
+    <string name="capsule_export_item_and">%1$s și %2$s</string>
+</resources>

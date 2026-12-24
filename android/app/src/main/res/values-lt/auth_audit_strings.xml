@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 simbolių: a–z, 0–9, _ arba .</string>
+    <string name="auth_network">patikrinkite interneto ryšį ir pabandykite dar kartą</string>
+    <string name="auth_passkey_cancelled">prieigos rakto žingsnis nebaigtas. jei lango neuždarėte patys, patikrinkite slaptažodžių tvarkyklės nustatymus</string>
+    <string name="auth_credential_missing">tinkamo prieigos rakto nerasta. patikrinkite pasirinktą slaptažodžių tvarkyklę ir paskyrą</string>
+    <string name="auth_credential_not_configured">prieigos raktai šiame telefone nesukonfigūruoti. patikrinkite slaptažodžių tvarkyklės nustatymus</string>
+    <string name="auth_credential_unavailable">prieigos raktai čia nepasiekiami. patikrinkite sistemos atnaujinimus ir slaptažodžių tvarkyklės nustatymus</string>
+    <string name="auth_credential_failed">slaptažodžių tvarkyklė negalėjo užbaigti šio žingsnio. pabandykite vėliau</string>
+    <string name="auth_passkey_setup_failed">nepavyko nustatyti prieigos rakto, niekas nepasikeitė. patikrinkite interneto ryšį ir pabandykite dar kartą</string>
+</resources>

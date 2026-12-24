@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Riktiga vykort, levande inuti",
+  "description": "Rikta kameran mot vykortet: något gömmer sig inuti",
+  "languageGroup": "Språk",
+  "signIn": "Logga in",
+  "home": "Remanence, till toppen",
+  "headlineA": "Riktiga vykort,",
+  "headlineB": "levande inuti",
+  "from": "Från",
+  "rome": "Rom",
+  "readLetter": "Läs brevet",
+  "bringToLife": "Väck vykortet till liv",
+  "watchWithSound": "Titta med ljud",
+  "mute": "Stäng av ljudet",
+  "playVoice": "Spela upp röstmeddelande",
+  "pause": "Pausa",
+  "oneMoreBridge": "En bro till.",
+  "letter": [
+    "En bro till.",
+    "Minns du hur vi alltid tog en omväg tillbaka till hotellet?",
+    "Jag ville bara få gå en stund till med dig."
+  ],
+  "flip": "Vänd",
+  "paper": "Papper",
+  "alive": "Väck till liv",
+  "getOnPlay": "Hämta på Google Play",
+  "gotPostcard": "Jag fick ett vykort",
+  "makePostcard": "Skapa ett vykort",
+  "openWebApp": "Öppna webbappen",
+  "haveCode": "Jag har en kod",
+  "howA": "Så här",
+  "howB": "fungerar det",
+  "steps": [
+    {
+      "title": "Välj ett vykort",
+      "text": "Vilket pappersvykort som helst går bra"
+    },
+    {
+      "title": "Lägg till foton, ett röstmeddelande eller ett brev",
+      "text": "Allt gömmer sig bakom bilden"
+    },
+    {
+      "title": "Skicka det",
+      "text": "När det kommer fram riktar mottagaren kameran mot bildsidan och vykortet vaknar till liv"
+    }
+  ],
+  "stylesA": "Din egen stil",
+  "stylesB": "och ett stadsfrimärke",
+  "collection": "Vykortssamling",
+  "styleNames": [
+    "Rött lack",
+    "Solbelyst travertin",
+    "Skymningsorkidé",
+    "Filmremsa"
+  ],
+  "firstMorning": "Vår första morgon.",
+  "littleSun": "Lite sol till dig.",
+  "romeToSea": "Från Rom till havet.",
+  "changeStamp": "Byt stadsfrimärke",
+  "cities": [
+    "Rom",
+    "Paris",
+    "Kyoto",
+    "Venedig"
+  ],
+  "position": "Position {index} av {total}",
+  "closing": "En gåva värd att ha framme på bordet",
+  "privacy": "Integritet",
+  "contact": "Kontakt",
+  "inBrowser": "Fungerar direkt i webbläsaren, inget behöver installeras."
+}

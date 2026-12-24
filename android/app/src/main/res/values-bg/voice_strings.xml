@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">чуйте гласовата бележка</string>
+    <string name="capsule_voice_pause">поставете гласовата бележка на пауза</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">глас</string>
+    <string name="voice_listen_own">чуйте</string>
+    <string name="voice_pause_own">пауза</string>
+    <string name="voice_rerecord">запишете отново</string>
+    <string name="voice_delete">изтрийте</string>
+    <string name="voice_hint">до минута. пуска се директно от лентата на картичката</string>
+    <string name="voice_replaces_song">една картичка побира един звук: гласовата бележка заема мястото на песента</string>
+    <string name="voice_denied">няма достъп до микрофона. разрешете го в настройките и опитайте отново</string>
+    <string name="voice_failed">записът не се получи. опитайте отново</string>
+    <string name="voice_too_large">записът е твърде голям. опитайте с по-кратък</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

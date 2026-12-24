@@ -1,0 +1,8 @@
+<resources>
+    <string name="telemetry_title">auta parantamaan sovellusta remanence</string>
+    <string name="telemetry_optional">valinnainen. voit laittaa kummankin päälle tai pois päältä asetuksissa milloin tahansa</string>
+    <string name="telemetry_design">jaa, mitä postikorttiasetteluja katson ja valitsen</string>
+    <string name="telemetry_crops">jaa, miten rajaan kuvia, yhdessä kuvan karkean analyysin kanssa</string>
+    <string name="telemetry_disclosure">kuvia, tekstiä tai tilitietoja ei lähetetä. rajausraportit sisältävät pienen tarkennuskartan ja karkeat kasvojen kehykset. voit poistaa kumman tahansa käytöstä milloin tahansa, mutta jo lähetettyjä raportteja ei voi vetää takaisin. kuten kaikissa sovelluksissa, itse verkkoyhteys näkyy verkossa</string>
+    <string name="telemetry_save_failed">tätä valintaa ei voitu tallentaa, joten jakaminen on toistaiseksi pois päältä. tarkista nämä asetukset sovelluksen uudelleenkäynnistyksen jälkeen</string>
+</resources>

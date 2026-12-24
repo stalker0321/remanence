@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">hoidke juurdepääs oma postkaartidele alles</string>
+    <string name="recovery_prf_missing">see pääsuvõti ei saa teie postkaarte kaitsta, seega pole juurdepääs veel salvestatud. mõned paroolihaldurid, näiteks Bitwarden, seda veel ei toeta. kasutage hoopis Google Password Manageri</string>
+    <string name="recovery_failed">juurdepääsu ei õnnestunud taastada. kontrollige internetiühendust ja proovige uuesti</string>
+    <string name="recovery_old_android">pääsuvõtmed vajavad Android 9 või uuemat versiooni</string>
+    <string name="recovery_verified">juurdepääs on salvestatud ja kontrollitud. taastekoodi ei pea alles hoidma</string>
+    <string name="recovery_verification_pending">pääsuvõti on salvestatud, kuid veel kontrollimata. proovige uuesti, et kontrollida sama pääsuvõtit</string>
+    <string name="recovery_show_code">näita taastekoodi</string>
+    <string name="recovery_another_manager">vali teine paroolihaldur</string>
+    <string name="recovery_restored">juurdepääs taastatud</string>
+    <string name="recovery_restore_signed_in">taasta pääsuvõtmega</string>
+    <string name="recovery_code_label">taastekood</string>
+    <string name="recovery_code_restore">taasta taastekoodiga</string>
+    <string name="recovery_code_hint">lisavarukoopia, pole kohustuslik. selle kasutamiseks peate siiski sisse logima</string>
+    <string name="recovery_hide_code">peida kood</string>
+</resources>

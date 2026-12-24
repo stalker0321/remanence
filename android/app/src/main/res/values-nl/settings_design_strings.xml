@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">toegang moet worden ingesteld</string>
+    <string name="settings_privacy_detail">privacy en accountgegevens</string>
+    <string name="settings_design_title">instellingen</string>
+    <string name="settings_design_account">account</string>
+    <string name="settings_design_language">taal</string>
+    <string name="settings_design_access">toegang</string>
+    <string name="settings_design_privacy">privacy</string>
+    <string name="settings_design_logout">uitloggen</string>
+</resources>

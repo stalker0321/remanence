@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">az azonosítókulcs el lett mentve, de nem tudja megvédeni a képeslapjait. egyes jelszókezelők, például a Bitwarden, még nem támogatják ezt. használja inkább a Google Jelszókezelőt</string>
+    <string name="atomic_registration_failed">nem sikerült befejezni ezt a lépést. ellenőrizze az internetkapcsolatot, és próbálja meg később</string>
+    <string name="atomic_registration_unknown">a fiókja lehet, hogy már el lett mentve. ellenőrizze, ismételje meg ugyanezt a lépést, vagy jelentkezzen be újra</string>
+    <string name="atomic_registration_reauthenticate">a folytatáshoz erősítse meg újra a Google-fiókját</string>
+    <string name="atomic_registration_terminal">ez a regisztráció véget ért. újat kezdhet</string>
+    <string name="atomic_registration_handle_error">válasszon szabad felhasználónevet: 3–30 latin betű, szám, pont vagy aláhúzás</string>
+    <string name="atomic_registration_upgrade">a regisztráció befejezéséhez frissítse az alkalmazást</string>
+    <string name="atomic_registration_closed">az új fiókok létrehozása jelenleg szünetel. meglévő fiókba továbbra is be lehet jelentkezni</string>
+    <string name="atomic_registration_restart">újrakezdés</string>
+    <string name="atomic_registration_check">ellenőrzés</string>
+    <string name="atomic_registration_retry">újrapróbálás</string>
+    <string name="atomic_registration_leave">kilépés a regisztrációból</string>
+</resources>

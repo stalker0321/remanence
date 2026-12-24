@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">encuadra toda la postal</string>
+    <string name="scan_live_hint_closer">un poco más cerca</string>
+    <string name="scan_live_hint_farther">un poco más lejos</string>
+    <string name="scan_live_hint_steady">no te muevas un segundo</string>
+    <string name="scan_live_hint_glare">hay reflejos, inclínala un poco</string>
+    <string name="scan_live_hint_ready">listo para escanear</string>
+    <string name="scan_camera_allow_manual">permitir cámara</string>
+    <string name="scan_not_found_title">postal no encontrada</string>
+    <string name="scan_open_unconfirmed">no se pudo confirmar la apertura. comprueba tu conexión e inténtalo de nuevo</string>
+</resources>

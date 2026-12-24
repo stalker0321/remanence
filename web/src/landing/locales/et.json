@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Päris postkaardid, mis ärkavad ellu",
+  "description": "Suunake kaamera postkaardile: sees on midagi peidus",
+  "languageGroup": "Keel",
+  "signIn": "Logi sisse",
+  "home": "Remanence, tagasi üles",
+  "headlineA": "Päris postkaardid,",
+  "headlineB": "mis ärkavad ellu",
+  "from": "Saatja",
+  "rome": "Rooma",
+  "readLetter": "Loe kirja",
+  "bringToLife": "Ärata postkaart ellu",
+  "watchWithSound": "Vaata heliga",
+  "mute": "Vaigista",
+  "playVoice": "Kuula häälsõnumit",
+  "pause": "Paus",
+  "oneMoreBridge": "Veel üks sild.",
+  "letter": [
+    "Veel üks sild.",
+    "Mäletad, kuidas me läksime hotelli alati kõige pikemat teed pidi?",
+    "Ma tahtsin lihtsalt veel natuke sinuga koos jalutada."
+  ],
+  "flip": "Pööra ümber",
+  "paper": "Paber",
+  "alive": "Ärata ellu",
+  "getOnPlay": "Hangi Google Playst",
+  "gotPostcard": "Sain postkaardi",
+  "makePostcard": "Loo postkaart",
+  "openWebApp": "Ava brauseris",
+  "haveCode": "Mul on kood",
+  "howA": "Kuidas see",
+  "howB": "töötab",
+  "steps": [
+    {
+      "title": "Valige postkaart",
+      "text": "Sobib iga paberist postkaart"
+    },
+    {
+      "title": "Lisage fotod, häälsõnum või kiri",
+      "text": "Kõik see peitub pildi taha"
+    },
+    {
+      "title": "Saatke see teele",
+      "text": "Kui see kohale jõuab, tuleb vaid kaamera pildiga poolele suunata ja postkaart ärkab ellu"
+    }
+  ],
+  "stylesA": "Oma stiil",
+  "stylesB": "ja linnamark",
+  "collection": "Postkaardikogu",
+  "styleNames": [
+    "Punane lakk",
+    "Päikeseline travertiin",
+    "Videvikuorhidee",
+    "Filmilint"
+  ],
+  "firstMorning": "Meie esimene hommik.",
+  "littleSun": "Natuke päikest sulle.",
+  "romeToSea": "Roomast mere äärde.",
+  "changeStamp": "Vaheta linnamarki",
+  "cities": [
+    "Rooma",
+    "Pariis",
+    "Kioto",
+    "Veneetsia"
+  ],
+  "position": "Asukoht {index}, kokku {total}",
+  "closing": "Kingitus, mille tahaks lauale jätta",
+  "privacy": "Privaatsus",
+  "contact": "Kontakt",
+  "inBrowser": "Töötab otse brauseris, midagi ei pea paigaldama."
+}

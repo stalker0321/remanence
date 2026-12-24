@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">propriul remanence</string>
+    <string name="media_crop_photo">încadrați fotografia %1$d din %2$d</string>
+    <string name="media_crop_position">încadrare la %1$d%% orizontal, %2$d%% vertical, lățime %3$d%%, înălțime %4$d%%</string>
+    <string name="media_crop_left">mutați încadrarea la stânga</string>
+    <string name="media_crop_right">mutați încadrarea la dreapta</string>
+    <string name="media_crop_up">mutați încadrarea în sus</string>
+    <string name="media_crop_down">mutați încadrarea în jos</string>
+    <string name="media_crop_zoom_in">apropiați</string>
+    <string name="media_crop_zoom_out">depărtați</string>
+    <string name="media_crop_hint">trageți și măriți fotografia</string>
+    <string name="media_photo_previous">fotografia anterioară</string>
+    <string name="media_photo_next">fotografia următoare</string>
+    <string name="media_photo_position">fotografia %1$d din %2$d</string>
+    <string name="media_export_interrupted">salvarea a fost întreruptă. lăsați cartea poștală deschisă și salvați din nou</string>
+</resources>

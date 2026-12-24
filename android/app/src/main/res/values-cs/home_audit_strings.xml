@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">tento telefon vaše pohlednice ještě neumí otevírat. pro obnovení přístupu potvrďte přístupovým klíčem</string>
+    <string name="home_audit_logout_title">odhlásit se?</string>
+    <string name="home_audit_logout_cancel">zůstat v účtu</string>
+    <string name="home_audit_logout_detail">příště bude potřeba se na tomto telefonu znovu přihlásit a potvrdit přístupovým klíčem</string>
+</resources>

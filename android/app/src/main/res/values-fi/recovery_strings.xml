@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">säilytä pääsy postikortteihisi</string>
+    <string name="recovery_prf_missing">tämä avainkoodi ei pysty suojaamaan postikorttejasi, joten pääsyä ei ole vielä tallennettu. jotkin salasanojen hallintaohjelmat, kuten Bitwarden, eivät vielä tue tätä. käytä sen sijaan Google Password Manageria</string>
+    <string name="recovery_failed">pääsyä ei voitu palauttaa. tarkista verkkoyhteys ja yritä uudelleen</string>
+    <string name="recovery_old_android">avainkoodit edellyttävät Android 9:ää tai uudempaa</string>
+    <string name="recovery_verified">pääsy on tallennettu ja tarkistettu. palautuskoodia ei tarvitse säilyttää</string>
+    <string name="recovery_verification_pending">avainkoodi on tallennettu, mutta sitä ei ole vielä tarkistettu. yritä uudelleen tarkistaaksesi saman avainkoodin</string>
+    <string name="recovery_show_code">näytä palautuskoodi</string>
+    <string name="recovery_another_manager">valitse toinen salasanojen hallintaohjelma</string>
+    <string name="recovery_restored">pääsy palautettu</string>
+    <string name="recovery_restore_signed_in">palauta avainkoodilla</string>
+    <string name="recovery_code_label">palautuskoodi</string>
+    <string name="recovery_code_restore">palauta palautuskoodilla</string>
+    <string name="recovery_code_hint">ylimääräinen varmuuskopio, ei pakollinen. sen käyttämiseen tarvitaan silti kirjautuminen</string>
+    <string name="recovery_hide_code">piilota koodi</string>
+</resources>

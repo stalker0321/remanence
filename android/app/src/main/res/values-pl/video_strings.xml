@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">obejrzyj wideo z dźwiękiem</string>
+    <string name="capsule_video_pause">wstrzymaj wideo</string>
+    <string name="capsule_video_resume">wznów wideo</string>
+    <string name="video_start">start</string>
+    <string name="video_stop">stop</string>
+    <string name="video_flip_to_back">przełącz na tylny aparat</string>
+    <string name="video_flip_to_front">przełącz na przedni aparat</string>
+    <string name="video_cancel">anuluj</string>
+    <string name="video_close">zamknij</string>
+    <string name="video_rerecord">nagraj ponownie</string>
+    <string name="video_delete">usuń</string>
+    <string name="video_photos_full">wideo zajmuje miejsce jednego zdjęcia. usuń jedno zdjęcie, żeby je nagrać</string>
+    <string name="video_denied">brak dostępu do aparatu. zezwól na niego w ustawieniach i spróbuj ponownie</string>
+    <string name="video_failed">wideo nie zapisało się. spróbuj ponownie</string>
+    <string name="video_too_large">wideo wyszło za duże. nagraj krótsze</string>
+    <string name="video_too_short">wideo jest za krótkie. nagraj przynajmniej sekundę</string>
+</resources>

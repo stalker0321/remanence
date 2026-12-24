@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 znaków: a–z, 0–9, . lub _</string>
+    <string name="auth_network">sprawdź połączenie i spróbuj ponownie</string>
+    <string name="auth_passkey_cancelled">krok z kluczem dostępu nie został ukończony. jeśli to okno zamknęło się samo, sprawdź ustawienia menedżera haseł</string>
+    <string name="auth_credential_missing">nie znaleziono pasującego klucza dostępu. sprawdź wybrany menedżer haseł i konto</string>
+    <string name="auth_credential_not_configured">klucze dostępu nie są skonfigurowane na tym telefonie. sprawdź ustawienia menedżera haseł</string>
+    <string name="auth_credential_unavailable">klucze dostępu nie są tu dostępne. sprawdź aktualizacje systemu i ustawienia menedżera haseł</string>
+    <string name="auth_credential_failed">menedżer haseł nie mógł zakończyć tego kroku. spróbuj później</string>
+    <string name="auth_passkey_setup_failed">nie udało się skonfigurować klucza dostępu, nic się nie zmieniło. sprawdź połączenie i spróbuj ponownie</string>
+</resources>

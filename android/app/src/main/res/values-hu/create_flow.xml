@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">ellenőrizze a címzettet</string>
+    <string name="create_your_postcard">a képeslapja</string>
+    <string name="create_capture_body">fotózza le a képeslap képes oldalát</string>
+    <string name="create_use_postcard">fotózás és küldés</string>
+    <string name="create_this_one">ez legyen</string>
+    <string name="create_continue">folytatás</string>
+    <string name="create_style_option">%1$d / %2$d. stílus</string>
+    <string name="create_preparing_expressions">összeállítás…</string>
+    <string name="create_no_fitting_expression">ezeknek a fotóknak és szavaknak több hely kell. próbáljon rövidebb üzenetet vagy más fotókat</string>
+    <string name="create_previous_expression">előző elrendezés</string>
+    <string name="create_next_expression">következő elrendezés</string>
+    <string name="create_selected_expression">kiválasztva</string>
+    <string name="create_for_one_person">csak neki</string>
+    <string name="create_choose_photographs">válassza ki a küldendő fotókat</string>
+    <string name="create_photographs_count">3–4 fotó · %1$d</string>
+    <string name="create_change_photographs">fotók módosítása</string>
+    <string name="create_review_title">minden készen áll</string>
+    <string name="create_review_body">csatolja, majd adja postára a papír képeslapot. a címzett lefotózza, és megnyílik, amit összeállított</string>
+    <string name="create_attach_capsule">csatolás</string>
+    <string name="create_back_to_expression">vissza az elrendezéshez</string>
+    <string name="create_note_too_long">ez egy kicsit hosszú, próbálja lerövidíteni</string>
+    <string name="create_published_title">minden kész</string>
+    <string name="create_published_body">a remanence el lett küldve. most adja postára a papír képeslapot: amikor megérkezik, a címzett lefotózza, és meglátja, mit tett bele</string>
+    <string name="create_published_cancel">küldés visszavonása</string>
+    <string name="create_front_for">%1$s részére</string>
+    <string name="create_cancelled_title">küldés visszavonva</string>
+    <string name="create_for_self">saját magamnak</string>
+</resources>

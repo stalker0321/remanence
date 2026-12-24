@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_service_title">hallgatás itt</string>
+    <string name="track_no_handler">ezen a telefonon nincs olyan alkalmazás, amely meg tudná nyitni a zenei linkeket</string>
+    <string name="track_open_action">%1$s — %2$s meghallgatása</string>
+</resources>

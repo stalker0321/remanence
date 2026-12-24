@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">Kamera wird vorbereitet…</string>
+    <string name="capsule_audit_unsupported">diese Version kann diese Postkarte noch nicht anzeigen</string>
+    <string name="capsule_audit_unsupported_detail">aktualisieren Sie Remanence und öffnen Sie die Postkarte erneut. der Inhalt ändert sich nicht</string>
+</resources>

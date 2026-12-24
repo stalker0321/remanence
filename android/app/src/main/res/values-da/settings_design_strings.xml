@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">adgang skal opsættes</string>
+    <string name="settings_privacy_detail">privatliv og kontodata</string>
+    <string name="settings_design_title">indstillinger</string>
+    <string name="settings_design_account">konto</string>
+    <string name="settings_design_language">sprog</string>
+    <string name="settings_design_access">adgang</string>
+    <string name="settings_design_privacy">privatliv</string>
+    <string name="settings_design_logout">log ud</string>
+</resources>

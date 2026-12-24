@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">zadná strana pohľadnice</string>
+    <string name="postcard_back_from">od</string>
+    <string name="postcard_back_stamp">známka mesta „%1$s“, %2$d z %3$d</string>
+    <string name="postcard_back_stamp_change">známka mesta „%1$s“, %2$d z %3$d. ťuknutím zmeníte</string>
+    <string name="postcard_back_postmark">zmeniť miesto a dátum</string>
+    <string name="postcard_flip">otočiť</string>
+    <string name="postcard_flip_continued">zadná strana</string>
+    <string name="postcard_flip_to_front">otočiť na prednú stranu</string>
+    <string name="postcard_place_date">miesto a dátum</string>
+    <string name="place_date_title">miesto a dátum</string>
+    <string name="place_date_place">mesto alebo vlastné miesto</string>
+    <string name="place_date_place_hint">napríklad Rím</string>
+    <string name="place_date_own_place">„%1$s“ sa objaví na poštovej pečiatke ako vaše vlastné miesto</string>
+    <string name="place_date_date">dátum</string>
+    <string name="place_date_today">dnes</string>
+    <string name="place_date_pick">vybrať dátum</string>
+    <string name="place_date_reset">vymazať</string>
+    <string name="place_date_done">hotovo</string>
+    <string name="place_date_cancel">zrušiť</string>
+</resources>

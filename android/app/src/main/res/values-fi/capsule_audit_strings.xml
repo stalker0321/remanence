@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">valmistellaan kameraa…</string>
+    <string name="capsule_audit_unsupported">tämä versio ei pysty vielä näyttämään tätä postikorttia</string>
+    <string name="capsule_audit_unsupported_detail">päivitä sovellus remanence ja avaa postikortti uudelleen. sisältö ei muutu</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">ouvir a nota de voz</string>
+    <string name="capsule_voice_pause">pausar a nota de voz</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">voz</string>
+    <string name="voice_listen_own">ouvir</string>
+    <string name="voice_pause_own">pausa</string>
+    <string name="voice_rerecord">gravar de novo</string>
+    <string name="voice_delete">apagar</string>
+    <string name="voice_hint">até um minuto. ouve-se diretamente a partir da faixa no postal</string>
+    <string name="voice_replaces_song">um postal leva um som: a nota de voz ocupa o lugar da música</string>
+    <string name="voice_denied">sem acesso ao microfone. permita-o nas definições e tente novamente</string>
+    <string name="voice_failed">a gravação não funcionou. tente novamente</string>
+    <string name="voice_too_large">a gravação ficou demasiado grande. tente uma mais curta</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

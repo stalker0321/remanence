@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">őrizze meg a hozzáférést a képeslapjaihoz</string>
+    <string name="recovery_prf_missing">ez az azonosítókulcs nem tudja megvédeni a képeslapjait, ezért a hozzáférés még nincs elmentve. egyes jelszókezelők, például a Bitwarden, még nem támogatják ezt. használja inkább a Google Jelszókezelőt</string>
+    <string name="recovery_failed">nem sikerült visszaállítani a hozzáférést. ellenőrizze az internetkapcsolatot, és próbálja újra</string>
+    <string name="recovery_old_android">az azonosítókulcsokhoz Android 9 vagy újabb szükséges</string>
+    <string name="recovery_verified">a hozzáférés el van mentve és ellenőrizve. nem szükséges helyreállító kódot megőrizni</string>
+    <string name="recovery_verification_pending">az azonosítókulcs el van mentve, de még nincs ellenőrizve. próbálja újra ugyanannak az ellenőrzését</string>
+    <string name="recovery_show_code">helyreállító kód megjelenítése</string>
+    <string name="recovery_another_manager">másik jelszókezelő választása</string>
+    <string name="recovery_restored">hozzáférés visszaállítva</string>
+    <string name="recovery_restore_signed_in">visszaállítás azonosítókulccsal</string>
+    <string name="recovery_code_label">helyreállító kód</string>
+    <string name="recovery_code_restore">visszaállítás helyreállító kóddal</string>
+    <string name="recovery_code_hint">tartalék megoldás, nem kötelező. a használatához továbbra is be kell jelentkezni</string>
+    <string name="recovery_hide_code">kód elrejtése</string>
+</resources>

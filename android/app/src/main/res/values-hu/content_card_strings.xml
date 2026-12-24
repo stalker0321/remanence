@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ videó</string>
+    <string name="content_media_of">%1$d / 4</string>
+    <string name="content_photo_remove">%1$d. fotó eltávolítása</string>
+    <string name="content_video_remove">videó eltávolítása</string>
+    <string name="content_sound_voice">hang · %1$s</string>
+    <string name="content_sound_done">kész</string>
+    <string name="content_choose_design">elrendezések megtekintése</string>
+    <string name="content_title">tartalom</string>
+    <string name="content_tray_title">fotók és videó</string>
+    <string name="content_pick_photos">fotók választása</string>
+    <string name="content_more_photos">fotók hozzáadása</string>
+    <string name="content_record_video">videó felvétele</string>
+    <string name="content_tray_full">újabb képkocka hozzáadásához távolítson el egyet a négy közül</string>
+    <string name="content_text_empty">üzenet</string>
+    <string name="content_text_note">üzenet</string>
+    <string name="content_text_letter">levél</string>
+    <string name="content_text_add">szöveg hozzáadása</string>
+    <string name="content_text_placeholder">szeretném, ha ez megmaradna…</string>
+    <string name="content_sound_title">hang</string>
+    <string name="content_sound_caption">dal vagy saját hang</string>
+    <string name="content_cover_loading">borító keresése</string>
+    <string name="content_song_service">zenei szolgáltatásban nyílik meg</string>
+    <string name="content_sound_music">zene</string>
+    <string name="content_side_note_body">ha nem fér ki, a szöveg átkerül a hátoldalra</string>
+    <string name="content_side_letter_body">elöl csak a kezdete látszik, a teljes levél a hátoldalon van</string>
+    <plurals name="content_needs_photos"><item quantity="one">még %1$d fotó szükséges</item><item quantity="other">még %1$d fotó szükséges</item></plurals>
+    <string name="content_voice_title">hangfelvétel</string>
+    <string name="content_voice_record">hang felvétele</string>
+    <string name="content_voice_finish">felvétel befejezése</string>
+    <string name="content_song_replace">dal cseréje</string>
+    <string name="content_song_pick">dal választása</string>
+    <string name="content_cancel">mégse</string>
+    <string name="content_song_replaces">a kiválasztott dal lecseréli a jelenlegi hangot</string>
+</resources>

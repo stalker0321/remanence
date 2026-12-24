@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">%1$d. solis no %2$d</string>
+    <string name="rework_welcome_title">kaut kas tieši jums</string>
+    <string name="rework_welcome_detail">sāciet ar Google, lai nosūtītu pastkarti vai atvērtu jums atsūtīto</string>
+    <string name="rework_existing_account">jau ir konts? ieiet ar piekļuves atslēgu</string>
+    <string name="rework_new_account">izveidot kontu</string>
+    <string name="rework_signin_title">laipni lūdzam atpakaļ</string>
+    <string name="rework_signin_detail">izmantojiet piekļuves atslēgu, lai atgrieztos pie savām pastkartēm</string>
+    <string name="rework_signin_action">ieiet ar piekļuves atslēgu</string>
+    <string name="rework_handle_detail">pēc tā citi jūs atradīs</string>
+    <string name="rework_create_key_title">lai jūsu paliek jūsu</string>
+    <string name="rework_create_key_detail">izvēlieties, kur saglabāt piekļuves atslēgu. pēc tam pārbaudīsim, vai tā spēj aizsargāt jūsu pastkartes</string>
+    <string name="rework_create_key">izveidot piekļuves atslēgu</string>
+    <string name="rework_verify_title">piekļuves atslēga saglabāta</string>
+    <string name="rework_verify_detail">izvēlieties to pašu piekļuves atslēgu, lai to pārbaudītu un pabeigtu</string>
+    <string name="rework_verify_key">pārbaudīt piekļuves atslēgu</string>
+    <string name="rework_verify_retry">atkārtots mēģinājums izmantos to pašu atslēgu, jaunu tas neveidos</string>
+    <string name="rework_capability_title">šī piekļuves atslēga neder iestatīšanai</string>
+    <string name="rework_creation_unknown_title">pārbaudīsim, kas saglabājās</string>
+    <string name="rework_creation_unknown_detail">piekļuves atslēga, iespējams, tika saglabāta, taču apstiprinājumu nesaņēmām. pārbaudiet pirms turpināt un neveidojiet vēl vienu</string>
+    <string name="rework_finishing_title">pabeidzam konta izveidi</string>
+    <string name="rework_nav_home">sākums</string>
+    <string name="rework_nav_sent">vēsture</string>
+    <string name="rework_history_empty_title">šeit sāksies jūsu pirmā pastkarte</string>
+    <string name="rework_history_empty_detail">kad nosūtīsiet pastkarti, šeit redzēsiet, kad tā pienāks un tiks atvērta</string>
+    <string name="rework_history_make">izveidot pastkarti</string>
+    <string name="rework_preferences">iestatījumi</string>
+    <string name="rework_optional_feedback">palīdzēt uzlabot remanence</string>
+    <string name="rework_optional_feedback_detail">izvēlieties, ar ko dalīties, ja vēlaties</string>
+    <string name="rework_leave_title">pabeigt iestatīšanu vēlāk?</string>
+    <string name="rework_leave_detail">piekļuves atslēga paliks tur, kur to saglabājāt. atgriezieties ar to pašu Google kontu, lai turpinātu</string>
+    <string name="rework_keep_setup">turpināt iestatīšanu</string>
+</resources>

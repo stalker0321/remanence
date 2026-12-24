@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">postkaardi tagakülg</string>
+    <string name="postcard_back_from">saatja</string>
+    <string name="postcard_back_stamp">linnamark „%1$s“, %2$d, kokku %3$d</string>
+    <string name="postcard_back_stamp_change">linnamark „%1$s“, %2$d, kokku %3$d. vahetamiseks puudutage</string>
+    <string name="postcard_back_postmark">muuda kohta ja kuupäeva</string>
+    <string name="postcard_flip">pööra ümber</string>
+    <string name="postcard_flip_continued">tagakülg</string>
+    <string name="postcard_flip_to_front">pööra esiküljele</string>
+    <string name="postcard_place_date">koht ja kuupäev</string>
+    <string name="place_date_title">koht ja kuupäev</string>
+    <string name="place_date_place">linn või oma koht</string>
+    <string name="place_date_place_hint">näiteks Rooma</string>
+    <string name="place_date_own_place">„%1$s“ läheb postitemplile teie oma kohana</string>
+    <string name="place_date_date">kuupäev</string>
+    <string name="place_date_today">täna</string>
+    <string name="place_date_pick">vali kuupäev</string>
+    <string name="place_date_reset">lähtesta</string>
+    <string name="place_date_done">valmis</string>
+    <string name="place_date_cancel">tühista</string>
+</resources>

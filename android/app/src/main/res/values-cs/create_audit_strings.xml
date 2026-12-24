@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">šifrujeme v telefonu…</string>
+    <string name="create_audit_guard">tento krok už není dostupný. vraťte se zpět a zkuste to znovu</string>
+    <string name="create_audit_publish_error">pohlednici se nepodařilo připravit. váš výběr zůstal uložený, zkuste to znovu</string>
+    <string name="create_audit_upload_retry">odeslání je potřeba zopakovat</string>
+    <string name="create_audit_upload_terminal">tuto pohlednici se nepodařilo odeslat</string>
+    <string name="create_audit_upload_pending">zašifrováno a čeká na odeslání. dokončí se na pozadí</string>
+    <string name="create_audit_retry">zkusit odeslat znovu</string>
+    <string name="create_audit_return_home">domů</string>
+    <string name="create_audit_revoke_inflight">rušíme…</string>
+    <string name="create_audit_revoke_success">zrušeno. pokud ji příjemce už otevřel, jeho kopie mu zůstane</string>
+    <string name="create_audit_revoke_title">zrušit tuto pohlednici?</string>
+    <string name="create_audit_revoke_body">tím zastavíte doručení, pokud ještě nepřišla. už otevřená kopie příjemci zůstane</string>
+    <string name="create_audit_revoke_confirm">ano, zrušit</string>
+    <string name="create_audit_revoke_keep">ponechat</string>
+    <string name="create_audit_revoke_network">připojte se k internetu a zkuste to znovu</string>
+    <string name="create_audit_revoke_expired">tuto už je pozdě rušit</string>
+    <string name="create_audit_session_expired">přihlaste se prosím znovu</string>
+    <string name="create_audit_revoke_failed">nepodařilo se zrušit. zkuste to znovu</string>
+    <string name="create_audit_lookup_missing">najděte a potvrďte příjemce znovu</string>
+    <string name="create_audit_lookup_back">zpět k vyhledávání</string>
+    <string name="create_audit_lookup_network">zkontrolujte připojení a zkuste to znovu</string>
+    <string name="create_audit_lookup_signin">pro vyhledání tohoto člověka se přihlaste znovu</string>
+    <string name="create_audit_lookup_failed">teď se tohoto člověka nepodařilo najít. zkuste to znovu</string>
+    <string name="create_audit_lookup_server">něco se pokazilo. zkuste to znovu</string>
+    <string name="create_audit_recent_identity">tohoto člověka se nepodařilo ověřit. zkontrolujte uživatelské jméno a zkuste ho najít znovu</string>
+    <string name="create_audit_photos_count">pro pokračování vyberte 3 až 4 fotky</string>
+    <string name="create_audit_photos_unreadable">jednu fotku se nepodařilo načíst. vyberte ji znovu nebo zvolte jinou</string>
+    <string name="create_audit_photos_duplicate">vyberte různé fotky</string>
+    <string name="create_audit_preview_unavailable">náhled není dostupný. vraťte se zpět a zkuste to znovu</string>
+    <string name="create_audit_thumbnail_failed">bez náhledu</string>
+    <string name="create_audit_capture_timeout">kamera neodpovídala moc dlouho. vyfoťte to znovu</string>
+    <string name="create_audit_crop_grid">mřížka ořezu</string>
+    <string name="create_audit_handle_rule">3–30 znaků: a–z, 0–9, _ nebo .</string>
+    <string name="create_discard_title">zahodit tuto pohlednici?</string>
+    <string name="create_discard_body">příjemce, fotky i slova vybraná tady zmizí</string>
+    <string name="create_discard_confirm">zahodit</string>
+    <string name="create_discard_keep">pokračovat</string>
+</resources>

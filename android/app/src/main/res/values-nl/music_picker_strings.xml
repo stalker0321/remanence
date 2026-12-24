@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">een nummer, als je wilt</string>
+    <string name="music_picker_add">nummer toevoegen</string>
+    <string name="music_picker_search_title">nummer zoeken</string>
+    <string name="music_picker_search_hint">nummer of artiest</string>
+    <string name="music_picker_idle">zoek op nummer of artiest</string>
+    <string name="music_picker_loading">zoeken…</string>
+    <string name="music_picker_results">%1$d gevonden</string>
+    <string name="music_picker_empty">niets gevonden. probeer een andere titel of artiest</string>
+    <string name="music_picker_unavailable">muziek zoeken is nu niet beschikbaar</string>
+    <string name="music_picker_rate_limited">wacht even voordat je opnieuw zoekt</string>
+    <string name="music_picker_auth_invalid">log opnieuw in om te zoeken</string>
+    <string name="music_picker_validation_failed">probeer een andere zoekopdracht</string>
+    <string name="music_picker_error">zoeken is niet gelukt. probeer het opnieuw</string>
+</resources>

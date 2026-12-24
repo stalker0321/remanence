@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">egy dal, ha szeretné</string>
+    <string name="music_picker_add">dal hozzáadása</string>
+    <string name="music_picker_search_title">dal keresése</string>
+    <string name="music_picker_search_hint">dal vagy előadó</string>
+    <string name="music_picker_idle">keresés dal vagy előadó alapján</string>
+    <string name="music_picker_loading">keresés…</string>
+    <string name="music_picker_results">találat: %1$d</string>
+    <string name="music_picker_empty">nincs találat. próbáljon másik címet vagy előadót</string>
+    <string name="music_picker_unavailable">a zenei keresés jelenleg nem érhető el</string>
+    <string name="music_picker_rate_limited">várjon egy kicsit a következő keresés előtt</string>
+    <string name="music_picker_auth_invalid">a kereséshez jelentkezzen be újra</string>
+    <string name="music_picker_validation_failed">próbáljon másik keresést</string>
+    <string name="music_picker_error">a keresés nem fejeződött be. próbálja újra</string>
+</resources>

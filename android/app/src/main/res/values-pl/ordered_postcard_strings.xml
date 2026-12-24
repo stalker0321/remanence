@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">znaczki: %1$d, otwórz książeczkę ze znaczkami</string>
+    <string name="ordered_counter_title">znaczki na drukowane pocztówki</string>
+    <string name="ordered_counter_explain">wydrukujemy twój projekt i wyślemy go pocztą</string>
+    <string name="ordered_counter_separate">własna papierowa pocztówka nie wymaga znaczka</string>
+    <string name="ordered_pack_each_3">ok. $4.30 za znaczek</string>
+    <string name="ordered_pack_each_5">ok. $4 za znaczek</string>
+    <string name="ordered_pack_add_cd">dodaj: %1$s</string>
+    <string name="ordered_counter_added">dodano do książeczki: +%1$d</string>
+    <string name="ordered_counter_lab_note">tryb testowy: znaczki dodają się bez płatności</string>
+    <string name="ordered_promo_label">kod promocyjny</string>
+    <string name="ordered_promo_hint">kod promocyjny lub kod od znajomego</string>
+    <string name="ordered_promo_apply">zastosuj</string>
+    <string name="ordered_promo_ok">kod przyjęty: +1 znaczek</string>
+    <string name="ordered_promo_used">ten kod został już użyty</string>
+    <string name="ordered_promo_unknown">nie ma takiego kodu. sprawdź litery</string>
+    <string name="ordered_promo_empty">wpisz kod</string>
+    <string name="ordered_promo_lab_hint">w trybie testowym działają kody remanence i beta</string>
+    <string name="ordered_sheet_close">zamknij</string>
+    <string name="ordered_mode_switch_cd">jak wysłać</string>
+    <string name="ordered_mode_own">własna pocztówka</string>
+    <string name="ordered_mode_order">zamów wysyłkę</string>
+    <string name="ordered_mode_balance">znaczki: %1$d</string>
+    <string name="ordered_trial_left">darmowe wysyłki: jeszcze %1$d z %2$d</string>
+    <string name="ordered_trial_last">to ostatnia darmowa wysyłka</string>
+    <string name="ordered_exhausted_title">darmowe wysyłki się skończyły</string>
+    <string name="ordered_exhausted_body">z pełną wersją możesz dodać remanence do dowolnej papierowej pocztówki tyle razy, ile chcesz. wszystko, co już jest przygotowane, zostaje tutaj</string>
+    <string name="ordered_unlock">otwórz pełną wersję</string>
+    <string name="ordered_unlock_lab">tryb testowy: otwiera się od razu, bez płatności</string>
+    <string name="ordered_exhausted_to_order">albo zamów drukowaną pocztówkę, nie wymaga pełnej wersji</string>
+    <string name="ordered_sent_trial_none">to była ostatnia darmowa wysyłka</string>
+    <string name="ordered_order_explain">nie masz pod ręką własnej pocztówki? opisz obrazek albo wybierz gotową okładkę, a my ją wydrukujemy i wyślemy pocztą</string>
+    <string name="ordered_order_status_none">druk i wysyłka pocztą · ~$5</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">5–9 dni w drodze</string>
+    <string name="ordered_fact_address">adres widzi tylko drukarnia</string>
+    <string name="ordered_pick_cover">wybierz okładkę</string>
+    <string name="ordered_cover_placeholder">tutaj pojawi się okładka</string>
+    <string name="ordered_sheet_title">okładka</string>
+    <string name="ordered_tab_prompt">opisz</string>
+    <string name="ordered_tab_ready">gotowe</string>
+    <string name="ordered_prompt_label">co ma być na obrazku?</string>
+    <string name="ordered_style_watercolor">akwarela</string>
+    <string name="ordered_style_risograph">ryzografia</string>
+    <string name="ordered_style_film">kadr z kliszy</string>
+    <string name="ordered_style_linocut">linoryt</string>
+    <string name="ordered_style_pastel">pastel olejny</string>
+    <string name="ordered_style_label">w jakiej technice?</string>
+    <string name="ordered_styles_title">technika</string>
+    <string name="ordered_styles_back">wróć</string>
+    <string name="ordered_mood_watercolor">przejrzyste barwy, delikatnie i spokojnie</string>
+    <string name="ordered_mood_risograph">dwa kolory i ziarno, jak na plakacie</string>
+    <string name="ordered_mood_film">ciepły kadr, jak ze wspomnienia</string>
+    <string name="ordered_mood_linocut">ryte linie, surowo i wyraziście</string>
+    <string name="ordered_mood_pastel">gęste pociągnięcia, jasno i przytulnie</string>
+    <string name="ordered_generate">utwórz 4 warianty</string>
+    <string name="ordered_regenerate">utwórz jeszcze 4</string>
+    <string name="ordered_choose">wybierz tę okładkę</string>
+    <string name="ordered_pick_variant">wybierz wariant</string>
+    <string name="ordered_ready_hint">wybierz gotową okładkę</string>
+    <string name="ordered_own_collage">twój remanence</string>
+    <string name="ordered_preview_kicker">drukowana pocztówka dla %1$s</string>
+    <string name="ordered_preview_kicker_plain">drukowana pocztówka</string>
+    <string name="ordered_preview_title">tak właśnie przyjdzie</string>
+    <string name="ordered_preview_front">okładka</string>
+    <string name="ordered_preview_back">odwrót</string>
+    <string name="ordered_flip_hint">dotknij pocztówki, żeby ją odwrócić</string>
+    <string name="ordered_preview_inside">zdjęcia, list i piosenka nie są drukowane. otworzą się po zeskanowaniu pocztówki</string>
+    <string name="ordered_back_message">zeskanuj tę pocztówkę w remanence, żeby otworzyć to, co w środku</string>
+    <string name="ordered_postmark_empty">miejsce i data nieustawione</string>
+    <string name="ordered_next_address">dalej · adres</string>
+    <string name="ordered_other_cover">inna okładka</string>
+    <string name="ordered_address_title">dokąd ją wysłać?</string>
+    <string name="ordered_address_lede">adres widzi tylko drukarnia, nie pokazujemy go odbiorcy</string>
+    <string name="ordered_address_name">imię i nazwisko odbiorcy</string>
+    <string name="ordered_address_street">ulica, mieszkanie</string>
+    <string name="ordered_address_city">miasto</string>
+    <string name="ordered_address_postal">kod pocztowy</string>
+    <string name="ordered_address_country">kraj</string>
+    <string name="ordered_review_cta">sprawdź</string>
+    <string name="ordered_review_title">czy wszystko się zgadza?</string>
+    <string name="ordered_review_cover">okładka</string>
+    <string name="ordered_review_address">adres</string>
+    <string name="ordered_review_transit">w drodze</string>
+    <string name="ordered_review_transit_value">5–9 dni</string>
+    <string name="ordered_review_card">pocztówka</string>
+    <string name="ordered_review_from_balance">1 znaczek</string>
+    <string name="ordered_review_spend">z książeczki</string>
+    <string name="ordered_review_spend_value">1 · zostanie: %1$d</string>
+    <string name="ordered_review_pay">do zapłaty</string>
+    <string name="ordered_review_pay_none">nic</string>
+    <string name="ordered_review_pay_lab">tryb testowy, nic nie płacisz</string>
+    <string name="ordered_review_topup">dodaj znaczki</string>
+    <string name="ordered_submit">wyślij do druku</string>
+    <string name="ordered_rendering_title">przygotowywanie pocztówki</string>
+    <string name="ordered_rendering_lede">kilka sekund</string>
+    <string name="ordered_rendering_step_redraw">przygotowywanie okładki do druku</string>
+    <string name="ordered_rendering_step_check">sprawdzanie, czy telefon rozpozna okładkę</string>
+    <string name="ordered_rendering_step_print">przekazywanie do druku</string>
+    <string name="ordered_texture_failed">ten obrazek jest zbyt prosty, żeby telefon mógł go rozpoznać. wybierz inny</string>
+    <string name="ordered_done_kicker">gotowe</string>
+    <string name="ordered_done_title">pocztówka wyruszy pocztą</string>
+    <string name="ordered_done_body">twój remanence pozostanie zamknięty, dopóki pocztówka nie dotrze. gdy odbiorca ją zeskanuje, wszystko się otworzy</string>
+    <string name="ordered_done_spent">zużyto 1 znaczek · zostało: %1$d</string>
+    <string name="ordered_done_trial_untouched">darmowe wysyłki nadal tu są: jeszcze %1$d z %2$d</string>
+    <string name="ordered_done_trial_separate">drukowane pocztówki nie zużywają darmowych wysyłek</string>
+    <string name="ordered_done_lab">tryb testowy: nic nie opłacono ani nie wysłano</string>
+    <string name="ordered_home">strona główna</string>
+    <string name="ordered_lab_title">laboratorium płatności (beta)</string>
+    <string name="ordered_lab_status">własne za darmo: %1$d z %2$d · znaczki: %3$d</string>
+    <string name="ordered_lab_status_full">pełna wersja: otwarta · znaczki: %1$d</string>
+    <string name="ordered_lab_trial_reset">przywróć 3 darmowe wysyłki</string>
+    <string name="ordered_lab_trial_zero">wyzeruj darmowe wysyłki</string>
+    <string name="ordered_lab_unlock">otwórz pełną wersję</string>
+    <string name="ordered_lab_lock">zamknij pełną wersję</string>
+    <string name="ordered_lab_balance_zero">wyzeruj znaczki</string>
+    <string name="ordered_lab_promos_reset">wyczyść użyte kody promocyjne</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d znaczek</item><item quantity="few">%1$d znaczki</item><item quantity="many">%1$d znaczków</item><item quantity="other">%1$d znaczka</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">masz %1$d znaczek</item><item quantity="few">masz %1$d znaczki</item><item quantity="many">masz %1$d znaczków</item><item quantity="other">masz %1$d znaczka</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">masz %1$d znaczek, ta pocztówka go zużyje</item><item quantity="few">masz %1$d znaczki, ta pocztówka zużyje jeden</item><item quantity="many">masz %1$d znaczków, ta pocztówka zużyje jeden</item><item quantity="other">masz %1$d znaczka, ta pocztówka zużyje jeden</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">została %1$d darmowa wysyłka</item><item quantity="few">zostały %1$d darmowe wysyłki</item><item quantity="many">zostało %1$d darmowych wysyłek</item><item quantity="other">zostało %1$d darmowej wysyłki</item></plurals>
+    <string name="ordered_trial_info_cd">jak działają darmowe wysyłki</string>
+    <string name="ordered_trial_info_title">darmowe wysyłki</string>
+    <string name="ordered_trial_info_free">pierwsze trzy wysyłki własnych pocztówek są darmowe. każda pocztówka zużywa jedną</string>
+    <string name="ordered_trial_info_full">z pełną wersją możesz wysyłać własne pocztówki bez ograniczeń. cenę ogłosimy później</string>
+    <string name="ordered_trial_info_beta">podczas bety pełna wersja otwiera się bez płatności</string>
+    <string name="ordered_trial_info_ordered">drukowane pocztówki wymagają znaczków: 1 znaczek to 1 drukowana pocztówka z wysyłką pocztą. darmowe wysyłki pozostają nietknięte</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>cichy port o wschodzie słońca, małe białe łódki</item>
+        <item>kuchenne okno, herbata i pierwszy śnieg</item>
+        <item>góry w porannej mgle i czerwony namiot</item>
+        <item>drzewko cytrynowe przy starych niebieskich drzwiach</item>
+        <item>dwa rowery nad morzem o zmierzchu</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 znaczek = 1 drukowana pocztówka wysłana pocztą</string>
+    <string name="ordered_booklet_title">książeczka ze znaczkami</string>
+    <string name="ordered_booklet_empty">na razie pusta</string>
+    <string name="ordered_booklet_more">i jeszcze %1$d</string>
+    <string name="ordered_stamp_word">pocztówka</string>
+    <string name="ordered_reply_title">dołóż znaczek na odpowiedź</string>
+    <string name="ordered_reply_hint">dzięki temu %1$s może ci odpowiedzieć pocztówką</string>
+    <string name="ordered_reply_hint_plain">pojawi się po otwarciu pocztówki</string>
+    <string name="ordered_reply_empty">książeczka jest pusta, najpierw dodaj znaczek</string>
+    <string name="ordered_reply_attached">znaczek leży za pocztówką</string>
+    <string name="ordered_reply_left">zostało znaczków: %1$d</string>
+    <string name="ordered_reply_undo">wyjmij</string>
+    <string name="ordered_reply_lab">tryb testowy: znaczek pojawi się, jeśli pocztówka zostanie otwarta na tym urządzeniu</string>
+    <string name="ordered_reply_from">od %1$s</string>
+    <string name="ordered_reply_take">znaczek na odpowiedź, weź go</string>
+    <string name="ordered_reply_face">na odpowiedź</string>
+    <string name="ordered_reply_received">znaczek na odpowiedź</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d drukowana pocztówka</item><item quantity="few">%1$d drukowane pocztówki</item><item quantity="many">%1$d drukowanych pocztówek</item><item quantity="other">%1$d drukowanej pocztówki</item></plurals>
+</resources>

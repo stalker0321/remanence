@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">skatīties video ar skaņu</string>
+    <string name="capsule_video_pause">apturēt video</string>
+    <string name="capsule_video_resume">turpināt video</string>
+    <string name="video_start">sākt</string>
+    <string name="video_stop">apturēt</string>
+    <string name="video_flip_to_back">pārslēgt uz aizmugurējo kameru</string>
+    <string name="video_flip_to_front">pārslēgt uz priekšējo kameru</string>
+    <string name="video_cancel">atcelt</string>
+    <string name="video_close">aizvērt</string>
+    <string name="video_rerecord">uzņemt vēlreiz</string>
+    <string name="video_delete">dzēst</string>
+    <string name="video_photos_full">video aizņem viena foto vietu. noņemiet vienu foto, lai uzņemtu video</string>
+    <string name="video_denied">nav piekļuves kamerai. atļaujiet to iestatījumos un mēģiniet vēlreiz</string>
+    <string name="video_failed">video neizdevās ierakstīt. mēģiniet vēlreiz</string>
+    <string name="video_too_large">video sanāca pārāk liels. uzņemiet īsāku</string>
+    <string name="video_too_short">video ir pārāk īss. uzņemiet vismaz sekundi</string>
+</resources>

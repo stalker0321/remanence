@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">стъпка %1$d от %2$d</string>
+    <string name="rework_welcome_title">нещо специално за вас</string>
+    <string name="rework_welcome_detail">започнете с Google, за да изпратите картичка или да отворите получена</string>
+    <string name="rework_existing_account">вече имате профил? влезте с ключ за достъп</string>
+    <string name="rework_new_account">създайте профил</string>
+    <string name="rework_signin_title">добре дошли отново</string>
+    <string name="rework_signin_detail">използвайте ключа си за достъп, за да се върнете към картичките си</string>
+    <string name="rework_signin_action">влезте с ключ за достъп</string>
+    <string name="rework_handle_detail">хората ще ви намират по него</string>
+    <string name="rework_create_key_title">нека вашето си остане ваше</string>
+    <string name="rework_create_key_detail">изберете къде да запазите ключа си за достъп. след това ще проверим дали може да защити картичките ви</string>
+    <string name="rework_create_key">създайте ключ за достъп</string>
+    <string name="rework_verify_title">ключът ви за достъп е запазен</string>
+    <string name="rework_verify_detail">изберете същия ключ за достъп, за да го проверите и да завършите</string>
+    <string name="rework_verify_key">проверете ключа за достъп</string>
+    <string name="rework_verify_retry">повторният опит използва същия ключ за достъп, няма да създаде нов</string>
+    <string name="rework_capability_title">този ключ за достъп не може да завърши настройката</string>
+    <string name="rework_creation_unknown_title">да проверим какво е запазено</string>
+    <string name="rework_creation_unknown_detail">ключът ви за достъп може да е запазен, но не получихме потвърждение. проверете, преди да продължите, и не създавайте друг</string>
+    <string name="rework_finishing_title">завършваме профила ви</string>
+    <string name="rework_nav_home">начало</string>
+    <string name="rework_nav_sent">история</string>
+    <string name="rework_history_empty_title">първата ви картичка започва тук</string>
+    <string name="rework_history_empty_detail">щом изпратите картичка, тук ще виждате кога пристига и кога е отворена</string>
+    <string name="rework_history_make">създайте картичка</string>
+    <string name="rework_preferences">настройки</string>
+    <string name="rework_optional_feedback">помогнете да подобрим remanence</string>
+    <string name="rework_optional_feedback_detail">изберете какво да споделяте, ако желаете</string>
+    <string name="rework_leave_title">да завършите настройката по-късно?</string>
+    <string name="rework_leave_detail">ключът ви за достъп остава там, където сте го запазили. върнете се със същия профил в Google, за да продължите</string>
+    <string name="rework_keep_setup">продължете настройката</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="crop_one_photograph">ét foto</string>
+    <string name="crop_reset">nulstil</string>
+    <string name="crop_done">færdig</string>
+    <string name="crop_original_photo">originalfoto</string>
+</resources>

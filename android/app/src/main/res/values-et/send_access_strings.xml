@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">saatmine</string>
+    <string name="send_access_loading">kontrollime…</string>
+    <string name="send_access_unavailable">praegu ei õnnestunud kontrollida, mitu postkaarti saate saata</string>
+    <string name="send_access_sign_in">kontrollimiseks logige uuesti sisse</string>
+    <string name="send_access_return">avalehele</string>
+    <string name="send_access_refresh">värskenda</string>
+    <string name="send_access_beta">beeta ajal saate saata nii palju kui soovite</string>
+    <string name="send_access_lifetime">eluaegne ligipääs: saatke nii palju kui soovite, endale ja teistele</string>
+    <string name="send_access_self">endale: alles %1$d / 2 tasuta</string>
+    <string name="send_access_other">teistele: alles %1$d / 2 tasuta</string>
+    <string name="send_access_advisory">lõplik kontroll toimub saatmisel</string>
+    <string name="send_publication_limit">saatmised on otsas</string>
+    <string name="send_publication_unavailable">saatmise limiiti ei õnnestunud kontrollida, seega seda ei saadetud</string>
+    <string name="send_publication_unknown">saatmist ei õnnestunud kinnitada. vaadake enne uuesti saatmist ajalugu</string>
+    <string name="send_publication_saved">teie postkaart on salvestatud. uuesti proovimine ei loo teist</string>
+    <string name="send_publication_pending_recovery">siit ei saa uuesti proovida. vaadake esmalt ajalugu. kui postkaarti seal veel pole, võib see veel teel olla</string>
+    <string name="send_publication_unknown_retry">saatmist ei õnnestunud kinnitada</string>
+    <string name="send_publication_retry_here">proovige siit uuesti, teist postkaarti ei looda</string>
+</resources>

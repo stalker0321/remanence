@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">krok %1$d z %2$d</string>
+    <string name="rework_welcome_title">coś specjalnie dla ciebie</string>
+    <string name="rework_welcome_detail">zacznij przez Google, żeby wysłać pocztówkę albo otworzyć tę, którą ci przysłano</string>
+    <string name="rework_existing_account">masz już konto? zaloguj się kluczem dostępu</string>
+    <string name="rework_new_account">utwórz konto</string>
+    <string name="rework_signin_title">witaj z powrotem</string>
+    <string name="rework_signin_detail">użyj klucza dostępu, żeby wrócić do swoich pocztówek</string>
+    <string name="rework_signin_action">zaloguj się kluczem dostępu</string>
+    <string name="rework_handle_detail">inni znajdą cię po tej nazwie</string>
+    <string name="rework_create_key_title">niech to, co twoje, zostanie twoje</string>
+    <string name="rework_create_key_detail">wybierz, gdzie zapisać klucz dostępu. potem sprawdzimy, czy może chronić twoje pocztówki</string>
+    <string name="rework_create_key">utwórz klucz dostępu</string>
+    <string name="rework_verify_title">klucz dostępu jest zapisany</string>
+    <string name="rework_verify_detail">wybierz ten sam klucz dostępu, żeby go sprawdzić i zakończyć</string>
+    <string name="rework_verify_key">sprawdź klucz dostępu</string>
+    <string name="rework_verify_retry">ponowna próba użyje tego samego klucza dostępu, nie utworzy nowego</string>
+    <string name="rework_capability_title">ten klucz dostępu nie może dokończyć konfiguracji</string>
+    <string name="rework_creation_unknown_title">sprawdźmy, co się zapisało</string>
+    <string name="rework_creation_unknown_detail">klucz dostępu mógł się zapisać, ale nie przyszło potwierdzenie. sprawdź, zanim przejdziesz dalej, i nie twórz kolejnego</string>
+    <string name="rework_finishing_title">kończenie konfiguracji konta</string>
+    <string name="rework_nav_home">start</string>
+    <string name="rework_nav_sent">historia</string>
+    <string name="rework_history_empty_title">tutaj zacznie się twoja pierwsza pocztówka</string>
+    <string name="rework_history_empty_detail">po wysłaniu pocztówki zobaczysz tutaj, kiedy dotrze i zostanie otwarta</string>
+    <string name="rework_history_make">zrób pocztówkę</string>
+    <string name="rework_preferences">ustawienia</string>
+    <string name="rework_optional_feedback">pomóż ulepszać remanence</string>
+    <string name="rework_optional_feedback_detail">wybierz, czym chcesz się dzielić, jeśli w ogóle</string>
+    <string name="rework_leave_title">dokończyć konfigurację później?</string>
+    <string name="rework_leave_detail">twój klucz dostępu zostanie tam, gdzie go zapisano. wróć z tym samym kontem Google, żeby kontynuować</string>
+    <string name="rework_keep_setup">kontynuuj konfigurację</string>
+</resources>

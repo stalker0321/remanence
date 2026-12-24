@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 znakova: a–z, 0–9, _ ili .</string>
+    <string name="auth_network">provjerite vezu i pokušajte ponovno</string>
+    <string name="auth_passkey_cancelled">korak s pristupnim ključem nije dovršen. ako prozor niste sami zatvorili, provjerite postavke upravitelja lozinki</string>
+    <string name="auth_credential_missing">nije pronađen odgovarajući pristupni ključ. provjerite odabrani upravitelj lozinki i račun</string>
+    <string name="auth_credential_not_configured">pristupni ključevi nisu postavljeni na ovom telefonu. provjerite postavke upravitelja lozinki</string>
+    <string name="auth_credential_unavailable">pristupni ključevi ovdje nisu dostupni. provjerite ažuriranja sustava i postavke upravitelja lozinki</string>
+    <string name="auth_credential_failed">upravitelj lozinki nije mogao dovršiti ovaj korak. pokušajte kasnije</string>
+    <string name="auth_passkey_setup_failed">nije bilo moguće postaviti pristupni ključ, ništa se nije promijenilo. provjerite vezu i pokušajte ponovno</string>
+</resources>

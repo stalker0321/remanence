@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">a hozzáférést be kell állítani</string>
+    <string name="settings_privacy_detail">adatvédelem és fiókadatok</string>
+    <string name="settings_design_title">beállítások</string>
+    <string name="settings_design_account">fiók</string>
+    <string name="settings_design_language">nyelv</string>
+    <string name="settings_design_access">hozzáférés</string>
+    <string name="settings_design_privacy">adatvédelem</string>
+    <string name="settings_design_logout">kijelentkezés</string>
+</resources>

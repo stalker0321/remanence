@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">споделете</string>
+    <string name="capsule_export_apps">споделете в приложение</string>
+    <string name="capsule_export_file">запазете изображението</string>
+    <string name="capsule_export_warning">така запазвате това, което виждате, като изображение. всеки, който получи изображението, може да го види, вече не е шифровано</string>
+    <string name="capsule_export_working">подготвяме…</string>
+    <string name="capsule_export_failed">не успяхме да запазим изображението. оставете картичката отворена и опитайте отново</string>
+    <string name="capsule_export_whole">запазете цялата картичка: %1$s</string>
+    <string name="capsule_export_item_picture">изображение</string>
+    <string name="capsule_export_item_letter">писмо</string>
+    <string name="capsule_export_item_voice">глас</string>
+    <string name="capsule_export_item_video">видео</string>
+    <string name="capsule_export_item_and">%1$s и %2$s</string>
+</resources>

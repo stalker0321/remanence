@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">questo telefono non può ancora aprire le tue cartoline. conferma con la tua passkey per ripristinare l’accesso</string>
+    <string name="home_audit_logout_title">uscire?</string>
+    <string name="home_audit_logout_cancel">resta nell’account</string>
+    <string name="home_audit_logout_detail">la prossima volta dovrai accedere di nuovo e confermare con la tua passkey su questo telefono</string>
+</resources>

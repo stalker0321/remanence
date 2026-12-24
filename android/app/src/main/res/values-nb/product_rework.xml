@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">steg %1$d av %2$d</string>
+    <string name="rework_welcome_title">noe bare til deg</string>
+    <string name="rework_welcome_detail">start med Google for å sende et postkort eller åpne et du har fått</string>
+    <string name="rework_existing_account">har du allerede en konto? logg inn med passnøkkel</string>
+    <string name="rework_new_account">opprett en konto</string>
+    <string name="rework_signin_title">velkommen tilbake</string>
+    <string name="rework_signin_detail">bruk passnøkkelen din for å komme tilbake til postkortene dine</string>
+    <string name="rework_signin_action">logg inn med passnøkkel</string>
+    <string name="rework_handle_detail">folk finner deg med dette</string>
+    <string name="rework_create_key_title">hold det som er ditt, for deg selv</string>
+    <string name="rework_create_key_detail">velg hvor du vil lagre passnøkkelen din. etterpå sjekker vi at den kan beskytte postkortene dine</string>
+    <string name="rework_create_key">opprett passnøkkel</string>
+    <string name="rework_verify_title">passnøkkelen din er lagret</string>
+    <string name="rework_verify_detail">velg den samme passnøkkelen for å sjekke den og fullføre</string>
+    <string name="rework_verify_key">sjekk passnøkkel</string>
+    <string name="rework_verify_retry">å prøve igjen bruker samme passnøkkel, det opprettes ikke en ny</string>
+    <string name="rework_capability_title">denne passnøkkelen kan ikke fullføre oppsettet</string>
+    <string name="rework_creation_unknown_title">la oss sjekke hva som ble lagret</string>
+    <string name="rework_creation_unknown_detail">passnøkkelen din kan ha blitt lagret, men vi fikk ingen bekreftelse. sjekk før du fortsetter, og ikke opprett en ny</string>
+    <string name="rework_finishing_title">gjør klar kontoen din</string>
+    <string name="rework_nav_home">hjem</string>
+    <string name="rework_nav_sent">historikk</string>
+    <string name="rework_history_empty_title">ditt første postkort starter her</string>
+    <string name="rework_history_empty_detail">når du har sendt et postkort, ser du her når det kommer frem og blir åpnet</string>
+    <string name="rework_history_make">lag et postkort</string>
+    <string name="rework_preferences">innstillinger</string>
+    <string name="rework_optional_feedback">hjelp til med å forbedre remanence</string>
+    <string name="rework_optional_feedback_detail">velg hva du vil dele, om noe i det hele tatt</string>
+    <string name="rework_leave_title">fullføre oppsettet senere?</string>
+    <string name="rework_leave_detail">passnøkkelen din blir der du lagret den. kom tilbake med samme Google-konto for å fortsette</string>
+    <string name="rework_keep_setup">fortsett oppsettet</string>
+</resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">krypterer på telefonen din…</string>
+    <string name="create_audit_guard">dette steget er ikke tilgjengelig lenger. gå tilbake og prøv igjen</string>
+    <string name="create_audit_publish_error">klarte ikke å gjøre klart postkortet. valgene dine er tatt vare på, prøv igjen</string>
+    <string name="create_audit_upload_retry">sendingen må prøves på nytt</string>
+    <string name="create_audit_upload_terminal">klarte ikke å sende dette postkortet</string>
+    <string name="create_audit_upload_pending">kryptert og venter på å bli sendt. det fullføres i bakgrunnen</string>
+    <string name="create_audit_retry">prøv å sende igjen</string>
+    <string name="create_audit_return_home">hjem</string>
+    <string name="create_audit_revoke_inflight">kansellerer…</string>
+    <string name="create_audit_revoke_success">kansellert. hvis mottakeren allerede har åpnet det, beholder de kopien sin</string>
+    <string name="create_audit_revoke_title">kansellere dette postkortet?</string>
+    <string name="create_audit_revoke_body">dette stopper leveringen hvis de ikke har mottatt det ennå. en kopi de allerede har åpnet, blir hos dem</string>
+    <string name="create_audit_revoke_confirm">ja, kanseller</string>
+    <string name="create_audit_revoke_keep">behold det</string>
+    <string name="create_audit_revoke_network">koble til internett og prøv igjen</string>
+    <string name="create_audit_revoke_expired">det er for sent å kansellere dette</string>
+    <string name="create_audit_session_expired">logg inn på nytt</string>
+    <string name="create_audit_revoke_failed">klarte ikke å kansellere. prøv igjen</string>
+    <string name="create_audit_lookup_missing">finn og bekreft mottakeren på nytt</string>
+    <string name="create_audit_lookup_back">tilbake til søk</string>
+    <string name="create_audit_lookup_network">sjekk internettforbindelsen og prøv igjen</string>
+    <string name="create_audit_lookup_signin">logg inn på nytt for å finne denne personen</string>
+    <string name="create_audit_lookup_failed">klarte ikke å finne denne personen akkurat nå. prøv igjen</string>
+    <string name="create_audit_lookup_server">noe gikk galt. prøv igjen</string>
+    <string name="create_audit_recent_identity">klarte ikke å bekrefte denne personen. sjekk brukernavnet og søk på nytt</string>
+    <string name="create_audit_photos_count">velg 3 til 4 bilder for å fortsette</string>
+    <string name="create_audit_photos_unreadable">et bilde kunne ikke leses. velg det på nytt eller velg et annet</string>
+    <string name="create_audit_photos_duplicate">velg ulike bilder</string>
+    <string name="create_audit_preview_unavailable">forhåndsvisningen er ikke tilgjengelig. gå tilbake og prøv igjen</string>
+    <string name="create_audit_thumbnail_failed">ingen forhåndsvisning</string>
+    <string name="create_audit_capture_timeout">kameraet brukte for lang tid. ta bildet på nytt</string>
+    <string name="create_audit_crop_grid">beskjæringsrutenett</string>
+    <string name="create_audit_handle_rule">3–30 tegn: a–z, 0–9, _ eller .</string>
+    <string name="create_discard_title">kaste dette postkortet?</string>
+    <string name="create_discard_body">mottakeren, bildene og ordene du valgte her, går tapt</string>
+    <string name="create_discard_confirm">kast</string>
+    <string name="create_discard_keep">fortsett</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">odesílání</string>
+    <string name="send_access_loading">kontrolujeme…</string>
+    <string name="send_access_unavailable">teď se nepodařilo zjistit, kolik pohlednic můžete poslat</string>
+    <string name="send_access_sign_in">pro kontrolu se přihlaste znovu</string>
+    <string name="send_access_return">domů</string>
+    <string name="send_access_refresh">obnovit</string>
+    <string name="send_access_beta">během bety můžete posílat, kolik chcete</string>
+    <string name="send_access_lifetime">přístup napořád: posílejte, kolik chcete, sobě i ostatním</string>
+    <string name="send_access_self">sobě: %1$d ze 2 zdarma</string>
+    <string name="send_access_other">ostatním: %1$d ze 2 zdarma</string>
+    <string name="send_access_advisory">konečná kontrola probíhá při odeslání</string>
+    <string name="send_publication_limit">odeslání jsou vyčerpaná</string>
+    <string name="send_publication_unavailable">nepodařilo se ověřit limit odesílání, takže pohlednice nebyla odeslána</string>
+    <string name="send_publication_unknown">nepodařilo se potvrdit odeslání. před dalším posláním se podívejte do historie</string>
+    <string name="send_publication_saved">pohlednice je uložená. další pokus nevytvoří druhou</string>
+    <string name="send_publication_pending_recovery">odsud nelze opakovat. nejdřív se podívejte do historie. pokud tam pohlednice ještě není, možná se stále odesílá</string>
+    <string name="send_publication_unknown_retry">nepodařilo se potvrdit odeslání</string>
+    <string name="send_publication_retry_here">zkuste to odsud znovu, druhá pohlednice nevznikne</string>
+</resources>

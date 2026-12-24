@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">postmarke: %1$d, ava postmargivihik</string>
+    <string name="ordered_counter_title">postmargid trükitud postkaartidele</string>
+    <string name="ordered_counter_explain">trükime teie kujunduse ja saadame postiga</string>
+    <string name="ordered_counter_separate">oma paberist postkaardi jaoks pole postmarki vaja</string>
+    <string name="ordered_pack_each_3">umbes $4.30 postmargi kohta</string>
+    <string name="ordered_pack_each_5">umbes $4 postmargi kohta</string>
+    <string name="ordered_pack_add_cd">lisa %1$s</string>
+    <string name="ordered_counter_added">lisatud postmargivihikusse: +%1$d</string>
+    <string name="ordered_counter_lab_note">testrežiim: postmargid lisatakse ilma maksmata</string>
+    <string name="ordered_promo_label">sooduskood</string>
+    <string name="ordered_promo_hint">sooduskood või sõbra kood</string>
+    <string name="ordered_promo_apply">rakenda</string>
+    <string name="ordered_promo_ok">kood vastu võetud: +1 postmark</string>
+    <string name="ordered_promo_used">olete seda koodi juba kasutanud</string>
+    <string name="ordered_promo_unknown">sellist koodi pole. kontrollige tähti</string>
+    <string name="ordered_promo_empty">sisestage kood</string>
+    <string name="ordered_promo_lab_hint">testrežiimis töötavad koodid remanence ja beta</string>
+    <string name="ordered_sheet_close">sulge</string>
+    <string name="ordered_mode_switch_cd">kuidas saata</string>
+    <string name="ordered_mode_own">oma postkaart</string>
+    <string name="ordered_mode_order">telli saatmine</string>
+    <string name="ordered_mode_balance">postmarke: %1$d</string>
+    <string name="ordered_trial_left">tasuta saatmisi alles: %1$d / %2$d</string>
+    <string name="ordered_trial_last">see on teie viimane tasuta saatmine</string>
+    <string name="ordered_exhausted_title">tasuta saatmised on otsas</string>
+    <string name="ordered_exhausted_body">täisversiooniga saate kinnitada mälestuse remanence igale paberist postkaardile nii sageli kui soovite. kõik, mille olete kokku pannud, jääb siia alles</string>
+    <string name="ordered_unlock">ava täisversioon</string>
+    <string name="ordered_unlock_lab">testrežiim: avaneb kohe, ilma maksmata</string>
+    <string name="ordered_exhausted_to_order">või tellige trükitud postkaart, selle jaoks pole täisversiooni vaja</string>
+    <string name="ordered_sent_trial_none">see oli teie viimane tasuta saatmine</string>
+    <string name="ordered_order_explain">oma postkaarti pole käepärast? kirjeldage pilti või valige valmis esikülg ning me trükime selle ja saadame postiga kohale</string>
+    <string name="ordered_order_status_none">trükk ja postiga saatmine · ~$5</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">teel 5–9 päeva</string>
+    <string name="ordered_fact_address">aadressi näeb ainult trükikoda</string>
+    <string name="ordered_pick_cover">vali esikülg</string>
+    <string name="ordered_cover_placeholder">siia tuleb esikülg</string>
+    <string name="ordered_sheet_title">esikülg</string>
+    <string name="ordered_tab_prompt">kirjelda</string>
+    <string name="ordered_tab_ready">valmis</string>
+    <string name="ordered_prompt_label">mis peaks pildil olema?</string>
+    <string name="ordered_style_watercolor">akvarell</string>
+    <string name="ordered_style_risograph">risograafia</string>
+    <string name="ordered_style_film">filmikaader</string>
+    <string name="ordered_style_linocut">linoollõige</string>
+    <string name="ordered_style_pastel">õlipastell</string>
+    <string name="ordered_style_label">millises tehnikas?</string>
+    <string name="ordered_styles_title">tehnika</string>
+    <string name="ordered_styles_back">tagasi</string>
+    <string name="ordered_mood_watercolor">läbikumavad värvid, õrn ja rahulik</string>
+    <string name="ordered_mood_risograph">kaks värvi ja teralisus, nagu plakatil</string>
+    <string name="ordered_mood_film">soe kaader, mis tundub nagu mälestus</string>
+    <string name="ordered_mood_linocut">lõigatud jooned, selge ja ilmekas</string>
+    <string name="ordered_mood_pastel">paksud tõmbed, kirgas ja hubane</string>
+    <string name="ordered_generate">loo 4 varianti</string>
+    <string name="ordered_regenerate">loo veel 4</string>
+    <string name="ordered_choose">kasuta seda esikülge</string>
+    <string name="ordered_pick_variant">vali variant</string>
+    <string name="ordered_ready_hint">valige valmis esikülg</string>
+    <string name="ordered_own_collage">teie remanence</string>
+    <string name="ordered_preview_kicker">trükitud postkaart saajale %1$s</string>
+    <string name="ordered_preview_kicker_plain">trükitud postkaart</string>
+    <string name="ordered_preview_title">sellisena see kohale jõuab</string>
+    <string name="ordered_preview_front">esikülg</string>
+    <string name="ordered_preview_back">tagakülg</string>
+    <string name="ordered_flip_hint">pööramiseks puudutage postkaarti</string>
+    <string name="ordered_preview_inside">fotosid, kirja ja laulu ei trükita. need avanevad, kui postkaart skannitakse</string>
+    <string name="ordered_back_message">skannige see postkaart rakenduses remanence, et avada selle sisu</string>
+    <string name="ordered_postmark_empty">koht ja kuupäev määramata</string>
+    <string name="ordered_next_address">edasi · aadress</string>
+    <string name="ordered_other_cover">teine esikülg</string>
+    <string name="ordered_address_title">kuhu see saata?</string>
+    <string name="ordered_address_lede">aadressi näeb ainult trükikoda, saajale me seda ei näita</string>
+    <string name="ordered_address_name">saaja nimi</string>
+    <string name="ordered_address_street">tänav, korter</string>
+    <string name="ordered_address_city">linn</string>
+    <string name="ordered_address_postal">postiindeks</string>
+    <string name="ordered_address_country">riik</string>
+    <string name="ordered_review_cta">vaata üle</string>
+    <string name="ordered_review_title">kas kõik on õige?</string>
+    <string name="ordered_review_cover">esikülg</string>
+    <string name="ordered_review_address">aadress</string>
+    <string name="ordered_review_transit">teel</string>
+    <string name="ordered_review_transit_value">5–9 päeva</string>
+    <string name="ordered_review_card">postkaart</string>
+    <string name="ordered_review_from_balance">1 postmark</string>
+    <string name="ordered_review_spend">postmargivihikust</string>
+    <string name="ordered_review_spend_value">1 · alles jääb %1$d</string>
+    <string name="ordered_review_pay">tasuda</string>
+    <string name="ordered_review_pay_none">mitte midagi</string>
+    <string name="ordered_review_pay_lab">testrežiim, tasuda pole vaja</string>
+    <string name="ordered_review_topup">hangi postmarke</string>
+    <string name="ordered_submit">saada trükki</string>
+    <string name="ordered_rendering_title">valmistame postkaarti ette</string>
+    <string name="ordered_rendering_lede">mõni sekund</string>
+    <string name="ordered_rendering_step_redraw">joonistame esikülje trüki jaoks ümber</string>
+    <string name="ordered_rendering_step_check">kontrollime, et telefon tunneks esikülje ära</string>
+    <string name="ordered_rendering_step_print">saadame trükki</string>
+    <string name="ordered_texture_failed">see pilt on liiga lihtne, et telefon selle ära tunneks. valige teine</string>
+    <string name="ordered_done_kicker">valmis</string>
+    <string name="ordered_done_title">teie postkaart läheb postiga teele</string>
+    <string name="ordered_done_body">teie remanence jääb suletuks, kuni postkaart kohale jõuab. kui saaja selle skannib, avaneb kõik</string>
+    <string name="ordered_done_spent">kasutatud 1 postmark · alles %1$d</string>
+    <string name="ordered_done_trial_untouched">teie tasuta saatmised on alles: %1$d / %2$d</string>
+    <string name="ordered_done_trial_separate">trükitud postkaardid ei kasuta tasuta saatmisi</string>
+    <string name="ordered_done_lab">testrežiim: midagi ei makstud ega saadetud postiga</string>
+    <string name="ordered_home">avalehele</string>
+    <string name="ordered_lab_title">postkaartide maksete labor (beeta)</string>
+    <string name="ordered_lab_status">oma kaartide proov: %1$d / %2$d · postmarke: %3$d</string>
+    <string name="ordered_lab_status_full">täisversioon: avatud · postmarke: %1$d</string>
+    <string name="ordered_lab_trial_reset">lähtesta tasuta saatmised 3 peale</string>
+    <string name="ordered_lab_trial_zero">nulli tasuta saatmised</string>
+    <string name="ordered_lab_unlock">ava täisversioon</string>
+    <string name="ordered_lab_lock">sulge täisversioon</string>
+    <string name="ordered_lab_balance_zero">lähtesta postmargid 0 peale</string>
+    <string name="ordered_lab_promos_reset">unusta kasutatud sooduskoodid</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d postmark</item><item quantity="other">%1$d postmarki</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">teil on %1$d postmark</item><item quantity="other">teil on %1$d postmarki</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">teil on %1$d postmark, sellele postkaardile kulub see</item><item quantity="other">teil on %1$d postmarki, sellele postkaardile kulub üks</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">alles on %1$d tasuta saatmine</item><item quantity="other">alles on %1$d tasuta saatmist</item></plurals>
+    <string name="ordered_trial_info_cd">kuidas tasuta saatmised töötavad</string>
+    <string name="ordered_trial_info_title">tasuta saatmised</string>
+    <string name="ordered_trial_info_free">esimesed kolm saatmist oma postkaartidega on tasuta. iga postkaart kasutab ühe</string>
+    <string name="ordered_trial_info_full">täisversiooniga saate oma postkaarte saata piiramatult. hinna teatame hiljem</string>
+    <string name="ordered_trial_info_beta">beeta ajal avaneb täisversioon ilma maksmata</string>
+    <string name="ordered_trial_info_ordered">trükitud postkaartide jaoks on vaja postmarke: 1 postmark on 1 trükitud ja postiga saadetud postkaart. tasuta saatmised jäävad alles</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>vaikne sadam päikesetõusul, väikesed valged paadid</item>
+        <item>meie köögiaken, tee ja esimene lumi</item>
+        <item>mäed hommikuudus ja punane telk</item>
+        <item>sidrunipuu vana sinise ukse kõrval</item>
+        <item>kaks jalgratast mere ääres videvikus</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 postmark = 1 trükitud postkaart postiga kohale</string>
+    <string name="ordered_booklet_title">postmargivihik</string>
+    <string name="ordered_booklet_empty">praegu tühi</string>
+    <string name="ordered_booklet_more">ja veel %1$d</string>
+    <string name="ordered_stamp_word">postkaart</string>
+    <string name="ordered_reply_title">lisage vastusemark</string>
+    <string name="ordered_reply_hint">et %1$s saaks teile postkaardiga vastata</string>
+    <string name="ordered_reply_hint_plain">see ilmub nähtavale, kui postkaart avatakse</string>
+    <string name="ordered_reply_empty">teie postmargivihik on tühi, hankige esmalt postmark</string>
+    <string name="ordered_reply_attached">postmark on postkaardi taga</string>
+    <string name="ordered_reply_left">postmarke alles: %1$d</string>
+    <string name="ordered_reply_undo">võta välja</string>
+    <string name="ordered_reply_lab">testrežiim: postmark ilmub, kui postkaart avatakse selles seadmes</string>
+    <string name="ordered_reply_from">saatjalt %1$s</string>
+    <string name="ordered_reply_take">vastusemark, võta see</string>
+    <string name="ordered_reply_face">vastuseks</string>
+    <string name="ordered_reply_received">vastusemark</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d trükitud postkaart</item><item quantity="other">%1$d trükitud postkaarti</item></plurals>
+</resources>

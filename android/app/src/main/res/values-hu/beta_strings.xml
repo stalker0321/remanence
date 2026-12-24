@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">adatvédelmi tájékoztató</string>
+    <string name="beta_terms">használati feltételek</string>
+    <string name="beta_delete_account">fiók törlésének kérése</string>
+    <string name="beta_external_failed">nem sikerült megnyitni az alkalmazást. írjon a hello@remanence.to címre</string>
+    <string name="beta_terms_title">az első képeslap előtt</string>
+    <string name="beta_terms_summary">csak olyat küldjön, aminek a megosztására jogosult. zaklatás, spam és jogellenes tartalom tilos. a címzettek letilthatják vagy jelenthetik a feladót</string>
+    <string name="beta_terms_agree">elfogadom a használati feltételeket</string>
+    <string name="beta_network_failed">nem sikerült elküldeni. ellenőrizze az internetkapcsolatot, és próbálja újra</string>
+    <string name="beta_safety_title">tiltás és jelentések</string>
+    <string name="beta_safety_detail">adja meg a feladó felhasználónevét a tiltáshoz vagy jelentéshez. a tiltás nem törli a már megkapott vagy elmentett tartalmakat</string>
+    <string name="beta_block">feladó tiltása</string>
+    <string name="beta_blocked">feladó letiltva</string>
+    <string name="beta_unblock">\@%1$s tiltásának feloldása</string>
+    <string name="beta_unblocked">feladó tiltása feloldva</string>
+    <string name="beta_report">feladó jelentése</string>
+    <string name="beta_report_received">köszönjük, megvizsgáljuk az esetet. a jelentéssel nem mentek el fotók vagy szövegek</string>
+    <string name="beta_reason_spam">spam</string>
+    <string name="beta_reason_harassment">zaklatás</string>
+    <string name="beta_reason_content">nem megfelelő tartalom</string>
+    <string name="beta_reason_other">egyéb</string>
+    <string name="capsule_route_loading">megnyitás…</string>
+    <string name="capsule_route_failure">nem sikerült megnyitni</string>
+    <string name="capsule_route_closed">automatikusan bezárult</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">váš remanence</string>
+    <string name="media_crop_photo">oříznout fotku %1$d z %2$d</string>
+    <string name="media_crop_position">ořez %1$d%% zleva, %2$d%% shora, šířka %3$d%%, výška %4$d%%</string>
+    <string name="media_crop_left">posunout ořez doleva</string>
+    <string name="media_crop_right">posunout ořez doprava</string>
+    <string name="media_crop_up">posunout ořez nahoru</string>
+    <string name="media_crop_down">posunout ořez dolů</string>
+    <string name="media_crop_zoom_in">přiblížit</string>
+    <string name="media_crop_zoom_out">oddálit</string>
+    <string name="media_crop_hint">posuňte a přibližte fotku</string>
+    <string name="media_photo_previous">předchozí fotka</string>
+    <string name="media_photo_next">další fotka</string>
+    <string name="media_photo_position">fotka %1$d z %2$d</string>
+    <string name="media_export_interrupted">ukládání bylo přerušeno. nechte pohlednici otevřenou a uložte ji znovu</string>
+</resources>

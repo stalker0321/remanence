@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Prava razglednica, živa iznutra",
+  "description": "Usmjerite kameru na razglednicu: unutra je nešto skriveno",
+  "languageGroup": "Jezik",
+  "signIn": "Prijavi se",
+  "home": "Remanence, povratak na vrh",
+  "headlineA": "Prava razglednica,",
+  "headlineB": "živa iznutra",
+  "from": "Od",
+  "rome": "Rim",
+  "readLetter": "Pročitaj pismo",
+  "bringToLife": "Oživi razglednicu",
+  "watchWithSound": "Gledaj sa zvukom",
+  "mute": "Isključi zvuk",
+  "playVoice": "Poslušaj glasovnu poruku",
+  "pause": "Pauziraj",
+  "oneMoreBridge": "Još jedan most.",
+  "letter": [
+    "Još jedan most.",
+    "Sjećaš li se kako smo se uvijek vraćali u hotel dužim putem?",
+    "Samo da još malo prošetam s tobom."
+  ],
+  "flip": "Okreni",
+  "paper": "Papir",
+  "alive": "Oživi",
+  "getOnPlay": "Preuzmi na Google Playu",
+  "gotPostcard": "Stigla mi razglednica",
+  "makePostcard": "Izradi razglednicu",
+  "openWebApp": "Otvori u pregledniku",
+  "haveCode": "Imam kod",
+  "howA": "Kako to",
+  "howB": "radi",
+  "steps": [
+    {
+      "title": "Odaberite razglednicu",
+      "text": "Poslužit će bilo koja papirnata"
+    },
+    {
+      "title": "Dodajte fotografije, glasovnu poruku ili pismo",
+      "text": "Sve se to skriva iza slike"
+    },
+    {
+      "title": "Pošaljite je",
+      "text": "Kad stigne, dovoljno je usmjeriti kameru na stranu sa slikom i razglednica će oživjeti"
+    }
+  ],
+  "stylesA": "Vlastiti stil",
+  "stylesB": "i marka grada",
+  "collection": "Zbirka razglednica",
+  "styleNames": [
+    "Crveni lak",
+    "Osunčani travertin",
+    "Orhideja u sumrak",
+    "Filmska vrpca"
+  ],
+  "firstMorning": "Naše prvo jutro.",
+  "littleSun": "Malo sunca za tebe.",
+  "romeToSea": "Od Rima do mora.",
+  "changeStamp": "Promijeni marku grada",
+  "cities": [
+    "Rim",
+    "Pariz",
+    "Kyoto",
+    "Venecija"
+  ],
+  "position": "Položaj {index} od {total}",
+  "closing": "Dar koji vrijedi držati na stolu",
+  "privacy": "Privatnost",
+  "contact": "Kontakt",
+  "inBrowser": "Radi izravno u pregledniku, ništa ne treba instalirati."
+}

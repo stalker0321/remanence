@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">προετοιμασία κάμερας…</string>
+    <string name="capsule_audit_unsupported">αυτή η έκδοση δεν μπορεί ακόμα να δείξει αυτή την καρτ ποστάλ</string>
+    <string name="capsule_audit_unsupported_detail">ενημερώστε το remanence και ανοίξτε ξανά την καρτ ποστάλ. όσα κρύβει μέσα δεν θα αλλάξουν</string>
+</resources>

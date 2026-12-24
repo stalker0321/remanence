@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">ustawienia</string>
+    <string name="mvp_handle_permanent">nazwy użytkownika nie można zmienić</string>
+    <string name="mvp_recovery_not_ready">dostęp nie został jeszcze sprawdzony</string>
+    <string name="mvp_privacy_summary">zdjęcia i słowa są szyfrowane na telefonie przed wysłaniem</string>
+    <string name="mvp_google_continue">Kontynuuj z Google</string>
+    <string name="mvp_handle_title">wybierz nazwę użytkownika</string>
+    <string name="mvp_handle_label">nazwa użytkownika</string>
+    <string name="mvp_continue">kontynuuj</string>
+    <string name="mvp_google_retry">nie udało się zalogować. spróbuj ponownie</string>
+    <string name="mvp_google_conflict">ta nazwa użytkownika może być zajęta albo ten adres e-mail ma już konto</string>
+    <string name="mvp_setup_saved">konto i nazwa użytkownika są zapisane. został jeszcze jeden krok</string>
+    <string name="mvp_working">chwileczkę…</string>
+    <string name="mvp_retry_connection">spróbuj ponownie</string>
+</resources>

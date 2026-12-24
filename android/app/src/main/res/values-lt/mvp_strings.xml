@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">nustatymai</string>
+    <string name="mvp_handle_permanent">naudotojo vardo pakeisti negalima</string>
+    <string name="mvp_recovery_not_ready">prieiga dar nepatikrinta</string>
+    <string name="mvp_privacy_summary">nuotraukos ir žodžiai užšifruojami jūsų telefone dar prieš siunčiant</string>
+    <string name="mvp_google_continue">Tęsti naudojant „Google“</string>
+    <string name="mvp_handle_title">pasirinkite naudotojo vardą</string>
+    <string name="mvp_handle_label">naudotojo vardas</string>
+    <string name="mvp_continue">tęsti</string>
+    <string name="mvp_google_retry">nepavyko prisijungti. pabandykite dar kartą</string>
+    <string name="mvp_google_conflict">šis naudotojo vardas gali būti užimtas arba su šiuo el. paštu jau sukurta paskyra</string>
+    <string name="mvp_setup_saved">jūsų paskyra ir naudotojo vardas išsaugoti. liko dar vienas žingsnis</string>
+    <string name="mvp_working">akimirką…</string>
+    <string name="mvp_retry_connection">bandyti dar kartą</string>
+</resources>

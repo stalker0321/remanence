@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">pääsy täytyy ottaa käyttöön</string>
+    <string name="settings_privacy_detail">tietosuoja ja tilitiedot</string>
+    <string name="settings_design_title">asetukset</string>
+    <string name="settings_design_account">tili</string>
+    <string name="settings_design_language">kieli</string>
+    <string name="settings_design_access">pääsy</string>
+    <string name="settings_design_privacy">tietosuoja</string>
+    <string name="settings_design_logout">kirjaudu ulos</string>
+</resources>

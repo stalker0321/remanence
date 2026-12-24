@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">condividi</string>
+    <string name="capsule_export_apps">condividi in un’app</string>
+    <string name="capsule_export_file">salva immagine</string>
+    <string name="capsule_export_warning">così salvi ciò che vedi come immagine. chiunque la riceva può vederla, non è più crittografata</string>
+    <string name="capsule_export_working">preparazione…</string>
+    <string name="capsule_export_failed">non è stato possibile salvare l’immagine. tieni aperta la cartolina e riprova</string>
+    <string name="capsule_export_whole">salva tutta la cartolina: %1$s</string>
+    <string name="capsule_export_item_picture">immagine</string>
+    <string name="capsule_export_item_letter">lettera</string>
+    <string name="capsule_export_item_voice">voce</string>
+    <string name="capsule_export_item_video">video</string>
+    <string name="capsule_export_item_and">%1$s e %2$s</string>
+</resources>

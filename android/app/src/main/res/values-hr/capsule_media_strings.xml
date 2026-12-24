@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">vaš remanence</string>
+    <string name="media_crop_photo">izreži fotografiju %1$d od %2$d</string>
+    <string name="media_crop_position">izrez: %1$d%% slijeva, %2$d%% odozgo, širina %3$d%%, visina %4$d%%</string>
+    <string name="media_crop_left">pomakni izrez ulijevo</string>
+    <string name="media_crop_right">pomakni izrez udesno</string>
+    <string name="media_crop_up">pomakni izrez gore</string>
+    <string name="media_crop_down">pomakni izrez dolje</string>
+    <string name="media_crop_zoom_in">približi</string>
+    <string name="media_crop_zoom_out">udalji</string>
+    <string name="media_crop_hint">povucite i zumirajte fotografiju</string>
+    <string name="media_photo_previous">prethodna fotografija</string>
+    <string name="media_photo_next">sljedeća fotografija</string>
+    <string name="media_photo_position">fotografija %1$d od %2$d</string>
+    <string name="media_export_interrupted">spremanje je prekinuto. ostavite razglednicu otvorenom i spremite ponovno</string>
+</resources>

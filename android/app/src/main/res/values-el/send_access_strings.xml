@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">αποστολή</string>
+    <string name="send_access_loading">έλεγχος…</string>
+    <string name="send_access_unavailable">δεν ήταν δυνατός ο έλεγχος για το πόσες καρτ ποστάλ μπορείτε να στείλετε αυτή τη στιγμή</string>
+    <string name="send_access_sign_in">συνδεθείτε ξανά για έλεγχο</string>
+    <string name="send_access_return">αρχική</string>
+    <string name="send_access_refresh">ανανέωση</string>
+    <string name="send_access_beta">κατά τη διάρκεια της beta μπορείτε να στέλνετε όσες θέλετε</string>
+    <string name="send_access_lifetime">πρόσβαση για πάντα: στείλτε όσες θέλετε, στον εαυτό σας και σε άλλους</string>
+    <string name="send_access_self">στον εαυτό σας: απομένουν %1$d από 2 δωρεάν</string>
+    <string name="send_access_other">σε άλλους: απομένουν %1$d από 2 δωρεάν</string>
+    <string name="send_access_advisory">ο τελικός έλεγχος γίνεται κατά την αποστολή</string>
+    <string name="send_publication_limit">εξαντλήσατε τις αποστολές σας</string>
+    <string name="send_publication_unavailable">δεν ήταν δυνατός ο έλεγχος του ορίου αποστολών σας, οπότε δεν στάλθηκε</string>
+    <string name="send_publication_unknown">δεν ήταν δυνατή η επιβεβαίωση της αποστολής. ελέγξτε το ιστορικό πριν στείλετε ξανά</string>
+    <string name="send_publication_saved">η καρτ ποστάλ σας αποθηκεύτηκε. η νέα προσπάθεια δεν θα δημιουργήσει δεύτερη</string>
+    <string name="send_publication_pending_recovery">δεν μπορείτε να δοκιμάσετε ξανά από εδώ. ελέγξτε πρώτα το ιστορικό. αν η καρτ ποστάλ δεν είναι ακόμα εκεί, μπορεί να βρίσκεται ακόμα καθ’ οδόν</string>
+    <string name="send_publication_unknown_retry">δεν ήταν δυνατή η επιβεβαίωση της αποστολής</string>
+    <string name="send_publication_retry_here">δοκιμάστε ξανά από εδώ, δεν θα δημιουργηθεί δεύτερη</string>
+</resources>

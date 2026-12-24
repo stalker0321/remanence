@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">laul, kui soovite</string>
+    <string name="music_picker_add">lisa laul</string>
+    <string name="music_picker_search_title">otsi laulu</string>
+    <string name="music_picker_search_hint">laul või esitaja</string>
+    <string name="music_picker_idle">otsige laulu või esitaja järgi</string>
+    <string name="music_picker_loading">otsime…</string>
+    <string name="music_picker_results">leitud %1$d</string>
+    <string name="music_picker_empty">midagi ei leitud. proovige teist pealkirja või esitajat</string>
+    <string name="music_picker_unavailable">muusikaotsing pole praegu saadaval</string>
+    <string name="music_picker_rate_limited">oodake hetk enne uut otsingut</string>
+    <string name="music_picker_auth_invalid">otsimiseks logige uuesti sisse</string>
+    <string name="music_picker_validation_failed">proovige teist otsingut</string>
+    <string name="music_picker_error">otsing jäi pooleli. proovige uuesti</string>
+</resources>

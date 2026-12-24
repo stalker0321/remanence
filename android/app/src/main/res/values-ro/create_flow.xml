@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">verificați destinatarul</string>
+    <string name="create_your_postcard">cartea poștală</string>
+    <string name="create_capture_body">fotografiați partea cu imaginea a cărții poștale</string>
+    <string name="create_use_postcard">fotografiați și trimiteți</string>
+    <string name="create_this_one">aceasta</string>
+    <string name="create_continue">continuați</string>
+    <string name="create_style_option">stilul %1$d din %2$d</string>
+    <string name="create_preparing_expressions">pregătim variantele…</string>
+    <string name="create_no_fitting_expression">aceste fotografii și cuvinte au nevoie de puțin mai mult spațiu. încercați un mesaj mai scurt sau alte fotografii</string>
+    <string name="create_previous_expression">varianta anterioară</string>
+    <string name="create_next_expression">varianta următoare</string>
+    <string name="create_selected_expression">selectată</string>
+    <string name="create_for_one_person">doar pentru acea persoană</string>
+    <string name="create_choose_photographs">alegeți fotografiile pe care doriți să le trimiteți</string>
+    <string name="create_photographs_count">între 3 și 4 fotografii · %1$d</string>
+    <string name="create_change_photographs">schimbați fotografiile</string>
+    <string name="create_review_title">totul este gata</string>
+    <string name="create_review_body">atașați și apoi trimiteți cartea poștală din hârtie prin poștă. destinatarul o va fotografia pentru a deschide ce ați ales</string>
+    <string name="create_attach_capsule">atașați</string>
+    <string name="create_back_to_expression">înapoi la variantă</string>
+    <string name="create_note_too_long">textul este puțin prea lung, încercați să îl scurtați</string>
+    <string name="create_published_title">totul este gata</string>
+    <string name="create_published_body">remanence a fost trimis. acum trimiteți cartea poștală din hârtie prin poștă: când ajunge, destinatarul o va fotografia și va vedea ce ați pus înăuntru</string>
+    <string name="create_published_cancel">anulați trimiterea</string>
+    <string name="create_front_for">pentru %1$s</string>
+    <string name="create_cancelled_title">trimitere anulată</string>
+    <string name="create_for_self">către propriul cont</string>
+</resources>

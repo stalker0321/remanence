@@ -1,0 +1,7 @@
+<resources>
+    <string name="capsule_view_original">vedi tutta la foto</string>
+    <string name="recipient_design_or">oppure</string>
+    <string name="create_photo_selection_label">foto %1$d di %2$d</string>
+    <string name="recipient_design_self_action">invia al mio account</string>
+    <string name="recipient_design_self_unavailable">non è stato possibile usare il tuo account qui. cerca di nuovo il destinatario</string>
+</resources>

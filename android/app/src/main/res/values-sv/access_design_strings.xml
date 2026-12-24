@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">öppna dina vykort</string>
+    <string name="access_open_detail">logga in för att öppna vykortet som skickats till dig</string>
+    <string name="access_make_detail">logga in för att skapa ett vykort till någon</string>
+    <string name="access_default_detail">en plats för det du delar</string>
+    <string name="access_connection_detail">anslut till internet för att kontrollera din inloggning</string>
+    <string name="access_handle_detail">andra hittar dig och skickar vykort till dig med det</string>
+    <string name="access_google_again">välj ett annat Google-konto</string>
+    <string name="access_keys_detail">du är inloggad. bekräfta med din nyckel för att öppna dina vykort på den här telefonen</string>
+    <string name="access_setup_detail">spara en nyckel (passkey) så att dina vykort följer med dig, även på en ny telefon</string>
+    <string name="access_manager_detail">välj vilken lösenordshanterare du vill. det behöver inte vara den du loggar in med</string>
+    <string name="access_code_option">använd en återställningskod i stället</string>
+    <string name="access_verified_detail">din nyckel är kontrollerad. du kan fortsätta</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">mahutage kogu postkaart kaadrisse</string>
+    <string name="scan_live_hint_closer">veidi lähemale</string>
+    <string name="scan_live_hint_farther">veidi kaugemale</string>
+    <string name="scan_live_hint_steady">hoidke hetkeks paigal</string>
+    <string name="scan_live_hint_glare">peegeldus segab, kallutage kergelt</string>
+    <string name="scan_live_hint_ready">valmis skannimiseks</string>
+    <string name="scan_camera_allow_manual">luba kaamera</string>
+    <string name="scan_not_found_title">postkaarti ei leitud</string>
+    <string name="scan_open_unconfirmed">avamist ei õnnestunud kinnitada. kontrollige internetiühendust ja proovige uuesti</string>
+</resources>

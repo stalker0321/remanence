@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">dieses Telefon kann Ihre Postkarten noch nicht öffnen. bestätigen Sie mit Ihrem Passkey, um den Zugriff wiederherzustellen</string>
+    <string name="home_audit_logout_title">abmelden?</string>
+    <string name="home_audit_logout_cancel">angemeldet bleiben</string>
+    <string name="home_audit_logout_detail">beim nächsten Mal müssen Sie sich auf diesem Telefon erneut anmelden und mit Ihrem Passkey bestätigen</string>
+</resources>

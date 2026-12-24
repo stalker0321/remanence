@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Ekte postkort, levende inni",
+  "description": "Rett kameraet mot postkortet: noe er gjemt inni",
+  "languageGroup": "Språk",
+  "signIn": "Logg inn",
+  "home": "Remanence, tilbake til toppen",
+  "headlineA": "Ekte postkort,",
+  "headlineB": "levende inni",
+  "from": "Fra",
+  "rome": "Roma",
+  "readLetter": "Les brevet",
+  "bringToLife": "Vekk postkortet til liv",
+  "watchWithSound": "Se med lyd",
+  "mute": "Demp lyden",
+  "playVoice": "Spill av talemelding",
+  "pause": "Pause",
+  "oneMoreBridge": "Én bro til.",
+  "letter": [
+    "Én bro til.",
+    "Husker du hvordan vi stadig tok den lengste veien tilbake til hotellet?",
+    "Jeg ville bare gå litt lenger sammen med deg."
+  ],
+  "flip": "Snu",
+  "paper": "Papir",
+  "alive": "Vekk til liv",
+  "getOnPlay": "Last ned på Google Play",
+  "gotPostcard": "Jeg fikk et postkort",
+  "makePostcard": "Lag et postkort",
+  "openWebApp": "Åpne i nettleseren",
+  "haveCode": "Jeg har en kode",
+  "howA": "Slik",
+  "howB": "fungerer det",
+  "steps": [
+    {
+      "title": "Velg et postkort",
+      "text": "Et hvilket som helst papirpostkort duger"
+    },
+    {
+      "title": "Legg til bilder, en talemelding eller et brev",
+      "text": "Alt gjemmer seg bak bildet"
+    },
+    {
+      "title": "Send det",
+      "text": "Når det kommer frem, er det bare å rette kameraet mot bildesiden, så våkner postkortet til liv"
+    }
+  ],
+  "stylesA": "Din egen stil",
+  "stylesB": "og et byfrimerke",
+  "collection": "Postkortsamling",
+  "styleNames": [
+    "Rød lakk",
+    "Solbelyst travertin",
+    "Skumringsorkidé",
+    "Filmremse"
+  ],
+  "firstMorning": "Vår første morgen.",
+  "littleSun": "Litt sol til deg.",
+  "romeToSea": "Fra Roma til havet.",
+  "changeStamp": "Bytt byfrimerke",
+  "cities": [
+    "Roma",
+    "Paris",
+    "Kyoto",
+    "Venezia"
+  ],
+  "position": "Posisjon {index} av {total}",
+  "closing": "En gave verdt å ha liggende på bordet",
+  "privacy": "Personvern",
+  "contact": "Kontakt",
+  "inBrowser": "Fungerer rett i nettleseren, ingenting å installere."
+}

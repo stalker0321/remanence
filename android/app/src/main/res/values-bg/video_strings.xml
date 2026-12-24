@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">гледайте видеото със звук</string>
+    <string name="capsule_video_pause">поставете видеото на пауза</string>
+    <string name="capsule_video_resume">продължете видеото</string>
+    <string name="video_start">старт</string>
+    <string name="video_stop">стоп</string>
+    <string name="video_flip_to_back">превключете на задната камера</string>
+    <string name="video_flip_to_front">превключете на предната камера</string>
+    <string name="video_cancel">отказ</string>
+    <string name="video_close">затворете</string>
+    <string name="video_rerecord">запишете отново</string>
+    <string name="video_delete">изтрийте</string>
+    <string name="video_photos_full">видеото заема мястото на една снимка. премахнете една снимка, за да запишете видео</string>
+    <string name="video_denied">няма достъп до камерата. разрешете го в настройките и опитайте отново</string>
+    <string name="video_failed">видеото не се записа. опитайте отново</string>
+    <string name="video_too_large">видеото стана твърде голямо. запишете по-кратко</string>
+    <string name="video_too_short">видеото е твърде кратко. запишете поне една секунда</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ video</string>
+    <string name="content_media_of">%1$d di 4</string>
+    <string name="content_photo_remove">rimuovi foto %1$d</string>
+    <string name="content_video_remove">rimuovi video</string>
+    <string name="content_sound_voice">voce · %1$s</string>
+    <string name="content_sound_done">fatto</string>
+    <string name="content_choose_design">vedi i layout</string>
+    <string name="content_title">contenuto</string>
+    <string name="content_tray_title">foto e video</string>
+    <string name="content_pick_photos">scegli foto</string>
+    <string name="content_more_photos">aggiungi foto</string>
+    <string name="content_record_video">registra video</string>
+    <string name="content_tray_full">per aggiungere un altro riquadro, rimuovine uno dei quattro</string>
+    <string name="content_text_empty">nota</string>
+    <string name="content_text_note">nota</string>
+    <string name="content_text_letter">lettera</string>
+    <string name="content_text_add">aggiungi testo</string>
+    <string name="content_text_placeholder">vorrei che ricordassi…</string>
+    <string name="content_sound_title">audio</string>
+    <string name="content_sound_caption">una canzone o la tua voce</string>
+    <string name="content_cover_loading">cerco la copertina</string>
+    <string name="content_song_service">si apre in un servizio musicale</string>
+    <string name="content_sound_music">musica</string>
+    <string name="content_side_note_body">se non entra, il testo passa sul retro</string>
+    <string name="content_side_letter_body">davanti si vede l’inizio, tutta la lettera è sul retro</string>
+    <plurals name="content_needs_photos"><item quantity="one">serve ancora %1$d foto</item><item quantity="many">servono ancora %1$d foto</item><item quantity="other">servono ancora %1$d foto</item></plurals>
+    <string name="content_voice_title">registrazione vocale</string>
+    <string name="content_voice_record">registra voce</string>
+    <string name="content_voice_finish">termina registrazione</string>
+    <string name="content_song_replace">sostituisci canzone</string>
+    <string name="content_song_pick">scegli una canzone</string>
+    <string name="content_cancel">annulla</string>
+    <string name="content_song_replaces">la canzone scelta sostituisce l’audio attuale</string>
+</resources>

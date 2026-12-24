@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">skontrolujte príjemcu</string>
+    <string name="create_your_postcard">vaša pohľadnica</string>
+    <string name="create_capture_body">odfoťte stranu pohľadnice s obrázkom</string>
+    <string name="create_use_postcard">odfotiť a poslať</string>
+    <string name="create_this_one">toto</string>
+    <string name="create_continue">pokračovať</string>
+    <string name="create_style_option">štýl %1$d z %2$d</string>
+    <string name="create_preparing_expressions">pripravujeme návrhy…</string>
+    <string name="create_no_fitting_expression">tieto fotky a slová potrebujú trochu viac miesta. skúste kratší odkaz alebo iné fotky</string>
+    <string name="create_previous_expression">predchádzajúce rozloženie</string>
+    <string name="create_next_expression">ďalšie rozloženie</string>
+    <string name="create_selected_expression">vybrané</string>
+    <string name="create_for_one_person">pre človeka, na ktorého myslíte</string>
+    <string name="create_choose_photographs">vyberte fotky, ktoré chcete poslať</string>
+    <string name="create_photographs_count">3 až 4 fotky · %1$d</string>
+    <string name="create_change_photographs">zmeniť fotky</string>
+    <string name="create_review_title">všetko je pripravené</string>
+    <string name="create_review_body">pripojte ho a potom pošlite papierovú pohľadnicu poštou. príjemca ju odfotí a otvorí to, čo ste vybrali</string>
+    <string name="create_attach_capsule">pripojiť</string>
+    <string name="create_back_to_expression">späť na rozloženie</string>
+    <string name="create_note_too_long">text je trochu pridlhý, skúste ho skrátiť</string>
+    <string name="create_published_title">všetko je pripravené</string>
+    <string name="create_published_body">váš remanence je odoslaný. teraz pošlite papierovú pohľadnicu poštou: keď príde, príjemca ju odfotí a uvidí, čo ste dali dovnútra</string>
+    <string name="create_published_cancel">zrušiť odoslanie</string>
+    <string name="create_front_for">pre %1$s</string>
+    <string name="create_cancelled_title">odoslanie zrušené</string>
+    <string name="create_for_self">sebe</string>
+</resources>

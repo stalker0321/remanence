@@ -1,0 +1,6 @@
+<resources>
+    <string name="home_audit_recovery_required">αυτό το τηλέφωνο δεν μπορεί ακόμα να ανοίξει τις καρτ ποστάλ σας. επιβεβαιώστε με το κλειδί πρόσβασής σας για να επαναφέρετε την πρόσβαση</string>
+    <string name="home_audit_logout_title">αποσύνδεση;</string>
+    <string name="home_audit_logout_cancel">παραμονή στον λογαριασμό</string>
+    <string name="home_audit_logout_detail">την επόμενη φορά θα χρειαστεί να συνδεθείτε και να επιβεβαιώσετε ξανά με το κλειδί πρόσβασής σας σε αυτό το τηλέφωνο</string>
+</resources>

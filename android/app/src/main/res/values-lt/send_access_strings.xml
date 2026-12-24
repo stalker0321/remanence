@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">siuntimas</string>
+    <string name="send_access_loading">tikrinama…</string>
+    <string name="send_access_unavailable">šiuo metu nepavyko patikrinti, kiek atvirukų galite išsiųsti</string>
+    <string name="send_access_sign_in">prisijunkite dar kartą, kad patikrintumėte</string>
+    <string name="send_access_return">į pradžią</string>
+    <string name="send_access_refresh">atnaujinti</string>
+    <string name="send_access_beta">kol vyksta beta versija, galite siųsti kiek tik norite</string>
+    <string name="send_access_lifetime">prieiga visam laikui: siųskite kiek tik norite sau ir kitiems</string>
+    <string name="send_access_self">sau: liko %1$d iš 2 nemokamų</string>
+    <string name="send_access_other">kitiems: liko %1$d iš 2 nemokamų</string>
+    <string name="send_access_advisory">galutinis patikrinimas atliekamas siunčiant</string>
+    <string name="send_publication_limit">siuntimai baigėsi</string>
+    <string name="send_publication_unavailable">nepavyko patikrinti siuntimo limito, todėl atvirukas nebuvo išsiųstas</string>
+    <string name="send_publication_unknown">nepavyko patvirtinti, ar atvirukas išsiųstas. prieš siųsdami dar kartą, patikrinkite istorijoje</string>
+    <string name="send_publication_saved">jūsų atvirukas išsaugotas. pabandžius dar kartą, antras neatsiras</string>
+    <string name="send_publication_pending_recovery">iš čia pakartoti negalima. pirmiausia patikrinkite istorijoje. jei atviruko ten dar nėra, jis dar gali atsirasti</string>
+    <string name="send_publication_unknown_retry">nepavyko patvirtinti, ar atvirukas išsiųstas</string>
+    <string name="send_publication_retry_here">pabandykite dar kartą iš čia, antras atvirukas neatsiras</string>
+</resources>

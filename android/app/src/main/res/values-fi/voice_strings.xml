@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">kuuntele ääniviesti</string>
+    <string name="capsule_voice_pause">keskeytä ääniviesti</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">ääni</string>
+    <string name="voice_listen_own">kuuntele</string>
+    <string name="voice_pause_own">tauko</string>
+    <string name="voice_rerecord">äänitä uudelleen</string>
+    <string name="voice_delete">poista</string>
+    <string name="voice_hint">enintään minuutti. se toistuu kortin alareunan nauhasta</string>
+    <string name="voice_replaces_song">korttiin mahtuu yksi ääni: ääniviesti korvaa kappaleen</string>
+    <string name="voice_denied">mikrofoniin ei ole pääsyä. salli se asetuksissa ja yritä uudelleen</string>
+    <string name="voice_failed">äänitys ei onnistunut. yritä uudelleen</string>
+    <string name="voice_too_large">äänitys on liian suuri. kokeile lyhyempää</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">gør kameraet klar…</string>
+    <string name="capsule_audit_unsupported">denne version kan ikke vise dette postkort endnu</string>
+    <string name="capsule_audit_unsupported_detail">opdater remanence, og åbn postkortet igen. indholdet ændrer sig ikke</string>
+</resources>

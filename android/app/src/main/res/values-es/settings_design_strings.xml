@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">falta configurar el acceso</string>
+    <string name="settings_privacy_detail">privacidad y datos de la cuenta</string>
+    <string name="settings_design_title">ajustes</string>
+    <string name="settings_design_account">cuenta</string>
+    <string name="settings_design_language">idioma</string>
+    <string name="settings_design_access">acceso</string>
+    <string name="settings_design_privacy">privacidad</string>
+    <string name="settings_design_logout">cerrar sesión</string>
+</resources>

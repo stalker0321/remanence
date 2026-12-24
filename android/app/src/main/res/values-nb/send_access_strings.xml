@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">sending</string>
+    <string name="send_access_loading">sjekker…</string>
+    <string name="send_access_unavailable">klarte ikke å sjekke hvor mange postkort du kan sende akkurat nå</string>
+    <string name="send_access_sign_in">logg inn på nytt for å sjekke</string>
+    <string name="send_access_return">hjem</string>
+    <string name="send_access_refresh">oppdater</string>
+    <string name="send_access_beta">mens betaen pågår kan du sende så mange du vil</string>
+    <string name="send_access_lifetime">livstidstilgang: send så mange du vil, både til deg selv og til andre</string>
+    <string name="send_access_self">til deg selv: %1$d av 2 gratis igjen</string>
+    <string name="send_access_other">til andre: %1$d av 2 gratis igjen</string>
+    <string name="send_access_advisory">den endelige sjekken gjøres når du sender</string>
+    <string name="send_publication_limit">du har brukt opp sendingene dine</string>
+    <string name="send_publication_unavailable">klarte ikke å sjekke sendegrensen din, så det ble ikke sendt</string>
+    <string name="send_publication_unknown">klarte ikke å bekrefte at det ble sendt. sjekk historikken før du sender igjen</string>
+    <string name="send_publication_saved">postkortet ditt er lagret. å prøve igjen oppretter ikke et ekstra</string>
+    <string name="send_publication_pending_recovery">du kan ikke prøve igjen herfra. sjekk historikken først. hvis postkortet ikke er der ennå, kan det fortsatt være på vei</string>
+    <string name="send_publication_unknown_retry">klarte ikke å bekrefte at det ble sendt</string>
+    <string name="send_publication_retry_here">prøv igjen herfra, det opprettes ikke et ekstra</string>
+</resources>

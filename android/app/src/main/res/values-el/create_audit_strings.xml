@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_audit_encrypting">κρυπτογράφηση στο τηλέφωνό σας…</string>
+    <string name="create_audit_guard">αυτό το βήμα δεν είναι πλέον διαθέσιμο. επιστρέψτε και δοκιμάστε ξανά</string>
+    <string name="create_audit_publish_error">δεν ήταν δυνατή η προετοιμασία της καρτ ποστάλ. οι επιλογές σας διατηρήθηκαν, δοκιμάστε ξανά</string>
+    <string name="create_audit_upload_retry">η αποστολή χρειάζεται άλλη μία προσπάθεια</string>
+    <string name="create_audit_upload_terminal">δεν ήταν δυνατή η αποστολή αυτής της καρτ ποστάλ</string>
+    <string name="create_audit_upload_pending">κρυπτογραφήθηκε και περιμένει αποστολή. θα ολοκληρωθεί στο παρασκήνιο</string>
+    <string name="create_audit_retry">επανάληψη αποστολής</string>
+    <string name="create_audit_return_home">αρχική</string>
+    <string name="create_audit_revoke_inflight">ακύρωση…</string>
+    <string name="create_audit_revoke_success">ακυρώθηκε. αν ο παραλήπτης την άνοιξε ήδη, το αντίγραφό του παραμένει σε εκείνον</string>
+    <string name="create_audit_revoke_title">ακύρωση αυτής της καρτ ποστάλ;</string>
+    <string name="create_audit_revoke_body">αυτό σταματά την αποστολή αν δεν έχει παραληφθεί ακόμα. ένα αντίγραφο που έχει ήδη ανοίξει παραμένει στον παραλήπτη</string>
+    <string name="create_audit_revoke_confirm">ναι, ακύρωση</string>
+    <string name="create_audit_revoke_keep">διατήρηση</string>
+    <string name="create_audit_revoke_network">συνδεθείτε στο ίντερνετ και δοκιμάστε ξανά</string>
+    <string name="create_audit_revoke_expired">είναι πολύ αργά για να ακυρωθεί αυτή</string>
+    <string name="create_audit_session_expired">συνδεθείτε ξανά</string>
+    <string name="create_audit_revoke_failed">δεν ήταν δυνατή η ακύρωση. δοκιμάστε ξανά</string>
+    <string name="create_audit_lookup_missing">βρείτε και επιβεβαιώστε ξανά τον παραλήπτη</string>
+    <string name="create_audit_lookup_back">πίσω στην αναζήτηση</string>
+    <string name="create_audit_lookup_network">ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά</string>
+    <string name="create_audit_lookup_signin">συνδεθείτε ξανά για να βρείτε αυτό το άτομο</string>
+    <string name="create_audit_lookup_failed">δεν βρέθηκε αυτό το άτομο αυτή τη στιγμή. δοκιμάστε ξανά</string>
+    <string name="create_audit_lookup_server">κάτι πήγε στραβά. δοκιμάστε ξανά</string>
+    <string name="create_audit_recent_identity">δεν ήταν δυνατή η επιβεβαίωση αυτού του ατόμου. ελέγξτε το όνομα χρήστη και αναζητήστε ξανά</string>
+    <string name="create_audit_photos_count">επιλέξτε 3 έως 4 φωτογραφίες για να συνεχίσετε</string>
+    <string name="create_audit_photos_unreadable">μια φωτογραφία δεν μπόρεσε να διαβαστεί. επιλέξτε τη ξανά ή διαλέξτε άλλη</string>
+    <string name="create_audit_photos_duplicate">επιλέξτε διαφορετικές φωτογραφίες</string>
+    <string name="create_audit_preview_unavailable">η προεπισκόπηση δεν είναι διαθέσιμη. επιστρέψτε και δοκιμάστε ξανά</string>
+    <string name="create_audit_thumbnail_failed">χωρίς προεπισκόπηση</string>
+    <string name="create_audit_capture_timeout">η κάμερα καθυστέρησε πολύ. βγάλτε ξανά τη φωτογραφία</string>
+    <string name="create_audit_crop_grid">πλέγμα περικοπής</string>
+    <string name="create_audit_handle_rule">3–30 χαρακτήρες: a–z, 0–9, . ή _</string>
+    <string name="create_discard_title">απόρριψη αυτής της καρτ ποστάλ;</string>
+    <string name="create_discard_body">ο παραλήπτης, οι φωτογραφίες και τα λόγια που επιλέξατε εδώ θα χαθούν</string>
+    <string name="create_discard_confirm">απόρριψη</string>
+    <string name="create_discard_keep">συνέχεια</string>
+</resources>

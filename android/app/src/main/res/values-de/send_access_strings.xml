@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">Versand</string>
+    <string name="send_access_loading">wird geprüft…</string>
+    <string name="send_access_unavailable">es konnte gerade nicht geprüft werden, wie viele Postkarten Sie senden können</string>
+    <string name="send_access_sign_in">zum Prüfen erneut anmelden</string>
+    <string name="send_access_return">Startseite</string>
+    <string name="send_access_refresh">aktualisieren</string>
+    <string name="send_access_beta">während der Beta können Sie so viele senden, wie Sie möchten</string>
+    <string name="send_access_lifetime">lebenslanger Zugang: senden Sie so viele, wie Sie möchten, an sich selbst und an andere</string>
+    <string name="send_access_self">an sich selbst: noch %1$d von 2 kostenlos übrig</string>
+    <string name="send_access_other">an andere: noch %1$d von 2 kostenlos übrig</string>
+    <string name="send_access_advisory">die endgültige Prüfung erfolgt beim Senden</string>
+    <string name="send_publication_limit">Sie haben keine Sendungen mehr übrig</string>
+    <string name="send_publication_unavailable">Ihr Versandlimit konnte nicht geprüft werden, daher wurde sie nicht gesendet</string>
+    <string name="send_publication_unknown">der Versand konnte nicht bestätigt werden. prüfen Sie zuerst den Verlauf, bevor Sie erneut senden</string>
+    <string name="send_publication_saved">Ihre Postkarte ist gespeichert. ein erneuter Versuch erstellt keine zweite</string>
+    <string name="send_publication_pending_recovery">Sie können es von hier aus nicht erneut versuchen. prüfen Sie zuerst den Verlauf. falls die Postkarte dort noch nicht erscheint, ist sie vielleicht noch unterwegs</string>
+    <string name="send_publication_unknown_retry">der Versand konnte nicht bestätigt werden</string>
+    <string name="send_publication_retry_here">versuchen Sie es von hier aus erneut, es wird keine zweite erstellt</string>
+</resources>

@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Echte Postkarten, die lebendig werden",
+  "description": "Halten Sie die Kamera auf die Postkarte: Darin ist etwas verborgen",
+  "languageGroup": "Sprache",
+  "signIn": "Anmelden",
+  "home": "Remanence, nach oben",
+  "headlineA": "Echte Postkarten,",
+  "headlineB": "die lebendig werden",
+  "from": "Von",
+  "rome": "Rom",
+  "readLetter": "Brief lesen",
+  "bringToLife": "Postkarte zum Leben erwecken",
+  "watchWithSound": "Mit Ton ansehen",
+  "mute": "Stummschalten",
+  "playVoice": "Sprachnotiz abspielen",
+  "pause": "Pause",
+  "oneMoreBridge": "Noch eine Brücke.",
+  "letter": [
+    "Noch eine Brücke.",
+    "Weißt du noch, wie wir immer den längsten Weg zurück ins Hotel genommen haben?",
+    "Ich wollte einfach noch ein bisschen länger mit dir gehen."
+  ],
+  "flip": "Umdrehen",
+  "paper": "Papier",
+  "alive": "Zum Leben erwecken",
+  "getOnPlay": "Bei Google Play laden",
+  "gotPostcard": "Postkarte bekommen",
+  "makePostcard": "Postkarte gestalten",
+  "openWebApp": "Web-App öffnen",
+  "haveCode": "Ich habe einen Code",
+  "howA": "Wie es",
+  "howB": "funktioniert",
+  "steps": [
+    {
+      "title": "Postkarte wählen",
+      "text": "Jede Papierpostkarte passt"
+    },
+    {
+      "title": "Fotos, Sprachnotiz oder Brief hinzufügen",
+      "text": "Alles verbirgt sich hinter dem Bild"
+    },
+    {
+      "title": "Versenden",
+      "text": "Sobald sie ankommt, hält man die Kamera auf die Bildseite und die Postkarte wird lebendig"
+    }
+  ],
+  "stylesA": "Ihr eigener Stil",
+  "stylesB": "und eine Städtemarke",
+  "collection": "Postkartensammlung",
+  "styleNames": [
+    "Roter Lack",
+    "Sonniger Travertin",
+    "Abendorchidee",
+    "Filmstreifen"
+  ],
+  "firstMorning": "Unser erster Morgen.",
+  "littleSun": "Ein wenig Sonne für dich.",
+  "romeToSea": "Von Rom ans Meer.",
+  "changeStamp": "Städtemarke wechseln",
+  "cities": [
+    "Rom",
+    "Paris",
+    "Kyoto",
+    "Venedig"
+  ],
+  "position": "Position {index} von {total}",
+  "closing": "Ein Geschenk, das gern auf dem Tisch bleibt",
+  "privacy": "Datenschutz",
+  "contact": "Kontakt",
+  "inBrowser": "Funktioniert direkt im Browser, ohne Installation."
+}

@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">prieigos raktas išsaugotas, bet jis negali apsaugoti jūsų atvirukų. kai kurios slaptažodžių tvarkyklės, pavyzdžiui, Bitwarden, to dar nemoka. verčiau naudokite Google Password Manager</string>
+    <string name="atomic_registration_failed">nepavyko užbaigti šio žingsnio. patikrinkite interneto ryšį ir pabandykite vėliau</string>
+    <string name="atomic_registration_unknown">jūsų paskyra jau gali būti išsaugota. patikrinkite, pakartokite šį žingsnį arba prisijunkite dar kartą</string>
+    <string name="atomic_registration_reauthenticate">dar kartą patvirtinkite Google paskyrą, kad galėtumėte tęsti</string>
+    <string name="atomic_registration_terminal">ši registracija baigėsi. galite pradėti naują</string>
+    <string name="atomic_registration_handle_error">pasirinkite laisvą naudotojo vardą: 3–30 lotyniškų raidžių, skaitmenų, taškų arba pabraukimų</string>
+    <string name="atomic_registration_upgrade">atnaujinkite programėlę, kad užbaigtumėte registraciją</string>
+    <string name="atomic_registration_closed">naujų paskyrų kūrimas kol kas pristabdytas. prie esamos paskyros vis dar galite prisijungti</string>
+    <string name="atomic_registration_restart">pradėti iš naujo</string>
+    <string name="atomic_registration_check">patikrinti</string>
+    <string name="atomic_registration_retry">pakartoti</string>
+    <string name="atomic_registration_leave">išeiti iš registracijos</string>
+</resources>

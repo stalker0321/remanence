@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Papír képeslap, amely életre kel",
+  "description": "Irányítsa a kamerát a képeslapra: valami rejtőzik benne",
+  "languageGroup": "Nyelv",
+  "signIn": "Bejelentkezés",
+  "home": "Remanence, vissza a tetejére",
+  "headlineA": "Papír képeslap,",
+  "headlineB": "amely életre kel",
+  "from": "Küldte",
+  "rome": "Róma",
+  "readLetter": "Levél elolvasása",
+  "bringToLife": "Képeslap életre keltése",
+  "watchWithSound": "Megtekintés hanggal",
+  "mute": "Némítás",
+  "playVoice": "Hangjegyzet lejátszása",
+  "pause": "Szünet",
+  "oneMoreBridge": "Még egy híd.",
+  "letter": [
+    "Még egy híd.",
+    "Emlékszel, hogy mindig a leghosszabb úton mentünk vissza a szállodába?",
+    "Csak még egy kicsit tovább akartam veled sétálni."
+  ],
+  "flip": "Megfordítás",
+  "paper": "Papír",
+  "alive": "Életre keltés",
+  "getOnPlay": "Letöltés a Google Playről",
+  "gotPostcard": "Képeslapot kaptam",
+  "makePostcard": "Képeslap készítése",
+  "openWebApp": "Megnyitás böngészőben",
+  "haveCode": "Van kódom",
+  "howA": "Hogyan",
+  "howB": "működik",
+  "steps": [
+    {
+      "title": "Válasszon képeslapot",
+      "text": "Bármelyik papír képeslap megfelel"
+    },
+    {
+      "title": "Adjon hozzá fotókat, hangjegyzetet vagy levelet",
+      "text": "Mindez a kép mögé rejtőzik"
+    },
+    {
+      "title": "Küldje el",
+      "text": "Amikor megérkezik, elég a képes oldalra irányítani a kamerát, és a képeslap életre kel"
+    }
+  ],
+  "stylesA": "Saját stílus",
+  "stylesB": "és egy városbélyeg",
+  "collection": "Képeslap-gyűjtemény",
+  "styleNames": [
+    "Vörös lakk",
+    "Napfényes travertin",
+    "Alkonyati orchidea",
+    "Filmszalag"
+  ],
+  "firstMorning": "Az első reggelünk.",
+  "littleSun": "Egy kis napsütés neked.",
+  "romeToSea": "Rómától a tengerig.",
+  "changeStamp": "Városbélyeg cseréje",
+  "cities": [
+    "Róma",
+    "Párizs",
+    "Kiotó",
+    "Velence"
+  ],
+  "position": "Pozíció: {index} / {total}",
+  "closing": "Ajándék, amelyet érdemes az asztalon hagyni",
+  "privacy": "Adatvédelem",
+  "contact": "Kapcsolat",
+  "inBrowser": "Közvetlenül a böngészőben működik, nem kell semmit telepíteni."
+}

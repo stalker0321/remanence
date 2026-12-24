@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">изпращане</string>
+    <string name="send_access_loading">проверяваме…</string>
+    <string name="send_access_unavailable">не успяхме да проверим колко картички можете да изпратите в момента</string>
+    <string name="send_access_sign_in">влезте отново, за да проверите</string>
+    <string name="send_access_return">начало</string>
+    <string name="send_access_refresh">обновете</string>
+    <string name="send_access_beta">по време на бетата можете да изпращате колкото пожелаете</string>
+    <string name="send_access_lifetime">доживотен достъп: изпращайте колкото пожелаете, на себе си и на други</string>
+    <string name="send_access_self">на себе си: остават %1$d от 2 безплатни</string>
+    <string name="send_access_other">на други: остават %1$d от 2 безплатни</string>
+    <string name="send_access_advisory">окончателната проверка става при изпращане</string>
+    <string name="send_publication_limit">изпращанията ви свършиха</string>
+    <string name="send_publication_unavailable">не успяхме да проверим лимита ви за изпращане, затова картичката не беше изпратена</string>
+    <string name="send_publication_unknown">не успяхме да потвърдим, че е изпратена. проверете историята, преди да изпратите отново</string>
+    <string name="send_publication_saved">картичката ви е запазена. повторният опит няма да създаде втора</string>
+    <string name="send_publication_pending_recovery">не можете да опитате отново оттук. първо проверете историята. ако картичката още не е там, може все още да пътува</string>
+    <string name="send_publication_unknown_retry">не успяхме да потвърдим, че е изпратена</string>
+    <string name="send_publication_retry_here">опитайте отново оттук, няма да създаде втора</string>
+</resources>

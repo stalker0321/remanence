@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">megosztás</string>
+    <string name="capsule_export_apps">megosztás alkalmazásban</string>
+    <string name="capsule_export_file">kép mentése</string>
+    <string name="capsule_export_warning">ez képként menti el a képernyőn látható tartalmat. bárki láthatja, akihez eljut, már nem lesz titkosítva</string>
+    <string name="capsule_export_working">előkészítés…</string>
+    <string name="capsule_export_failed">nem sikerült menteni a képet. hagyja nyitva a képeslapot, és próbálja újra</string>
+    <string name="capsule_export_whole">teljes képeslap mentése: %1$s</string>
+    <string name="capsule_export_item_picture">kép</string>
+    <string name="capsule_export_item_letter">levél</string>
+    <string name="capsule_export_item_voice">hang</string>
+    <string name="capsule_export_item_video">videó</string>
+    <string name="capsule_export_item_and">%1$s és %2$s</string>
+</resources>

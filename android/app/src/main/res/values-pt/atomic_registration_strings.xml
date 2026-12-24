@@ -1,0 +1,14 @@
+<resources>
+    <string name="atomic_registration_prf_unavailable">a chave de acesso foi guardada, mas não consegue proteger os seus postais. alguns gestores de palavras-passe, como o Bitwarden, ainda não suportam isto. use antes o Google Password Manager</string>
+    <string name="atomic_registration_failed">não foi possível concluir este passo. verifique a ligação e tente mais tarde</string>
+    <string name="atomic_registration_unknown">a sua conta pode já estar guardada. verifique, repita o mesmo passo ou entre novamente</string>
+    <string name="atomic_registration_reauthenticate">confirme novamente a sua conta Google para continuar</string>
+    <string name="atomic_registration_terminal">este registo terminou. pode começar um novo</string>
+    <string name="atomic_registration_handle_error">escolha um nome de utilizador livre: 3–30 letras latinas, números, pontos ou sublinhados</string>
+    <string name="atomic_registration_upgrade">atualize a aplicação para concluir o registo</string>
+    <string name="atomic_registration_closed">a criação de novas contas está em pausa por agora. ainda pode entrar numa conta existente</string>
+    <string name="atomic_registration_restart">começar de novo</string>
+    <string name="atomic_registration_check">verificar</string>
+    <string name="atomic_registration_retry">tentar novamente</string>
+    <string name="atomic_registration_leave">sair do registo</string>
+</resources>

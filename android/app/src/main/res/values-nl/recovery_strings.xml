@@ -1,0 +1,16 @@
+<resources>
+    <string name="recovery_title">behoud toegang tot je ansichtkaarten</string>
+    <string name="recovery_prf_missing">deze toegangssleutel kan je ansichtkaarten niet beschermen, dus je toegang is nog niet opgeslagen. sommige wachtwoordmanagers, zoals Bitwarden, ondersteunen dit nog niet. gebruik in plaats daarvan Google Wachtwoordmanager</string>
+    <string name="recovery_failed">kon toegang niet herstellen. controleer je verbinding en probeer het opnieuw</string>
+    <string name="recovery_old_android">voor toegangssleutels is Android 9 of nieuwer nodig</string>
+    <string name="recovery_verified">toegang is opgeslagen en gecontroleerd. je hoeft geen herstelcode te bewaren</string>
+    <string name="recovery_verification_pending">de toegangssleutel is opgeslagen maar nog niet gecontroleerd. probeer het opnieuw om dezelfde te controleren</string>
+    <string name="recovery_show_code">herstelcode tonen</string>
+    <string name="recovery_another_manager">andere wachtwoordmanager kiezen</string>
+    <string name="recovery_restored">toegang hersteld</string>
+    <string name="recovery_restore_signed_in">herstellen met je toegangssleutel</string>
+    <string name="recovery_code_label">herstelcode</string>
+    <string name="recovery_code_restore">herstellen met een herstelcode</string>
+    <string name="recovery_code_hint">een extra reservekopie, niet verplicht. je moet nog steeds inloggen om hem te gebruiken</string>
+    <string name="recovery_hide_code">code verbergen</string>
+</resources>

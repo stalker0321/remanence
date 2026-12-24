@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">din remanence</string>
+    <string name="media_crop_photo">beskær foto %1$d af %2$d</string>
+    <string name="media_crop_position">beskæring ved %1$d%% fra venstre, %2$d%% fra toppen, bredde %3$d%%, højde %4$d%%</string>
+    <string name="media_crop_left">flyt beskæring til venstre</string>
+    <string name="media_crop_right">flyt beskæring til højre</string>
+    <string name="media_crop_up">flyt beskæring op</string>
+    <string name="media_crop_down">flyt beskæring ned</string>
+    <string name="media_crop_zoom_in">zoom ind</string>
+    <string name="media_crop_zoom_out">zoom ud</string>
+    <string name="media_crop_hint">træk og zoom fotoet</string>
+    <string name="media_photo_previous">forrige foto</string>
+    <string name="media_photo_next">næste foto</string>
+    <string name="media_photo_position">foto %1$d af %2$d</string>
+    <string name="media_export_interrupted">lagringen blev afbrudt. hold postkortet åbent, og gem igen</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">lytt til talemeldingen</string>
+    <string name="capsule_voice_pause">sett talemeldingen på pause</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">stemme</string>
+    <string name="voice_listen_own">lytt</string>
+    <string name="voice_pause_own">pause</string>
+    <string name="voice_rerecord">ta opp på nytt</string>
+    <string name="voice_delete">slett</string>
+    <string name="voice_hint">opptil ett minutt. den spilles av fra feltet på kortet</string>
+    <string name="voice_replaces_song">et kort har plass til én lyd: talemeldingen tar plassen til sangen</string>
+    <string name="voice_denied">ingen tilgang til mikrofonen. tillat det i innstillingene og prøv igjen</string>
+    <string name="voice_failed">opptaket fungerte ikke. prøv igjen</string>
+    <string name="voice_too_large">opptaket er for stort. prøv et kortere</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

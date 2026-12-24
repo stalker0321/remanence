@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">del</string>
+    <string name="capsule_export_apps">del i en app</string>
+    <string name="capsule_export_file">lagre bilde</string>
+    <string name="capsule_export_warning">dette lagrer det du ser som et bilde. alle som får bildet kan se det, det er ikke lenger kryptert</string>
+    <string name="capsule_export_working">gjør klar…</string>
+    <string name="capsule_export_failed">klarte ikke å lagre bildet. hold postkortet åpent og prøv igjen</string>
+    <string name="capsule_export_whole">lagre hele postkortet: %1$s</string>
+    <string name="capsule_export_item_picture">bilde</string>
+    <string name="capsule_export_item_letter">brev</string>
+    <string name="capsule_export_item_voice">tale</string>
+    <string name="capsule_export_item_video">video</string>
+    <string name="capsule_export_item_and">%1$s og %2$s</string>
+</resources>

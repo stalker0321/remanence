@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">ακούστε το φωνητικό μήνυμα</string>
+    <string name="capsule_voice_pause">παύση φωνητικού μηνύματος</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">φωνή</string>
+    <string name="voice_listen_own">ακρόαση</string>
+    <string name="voice_pause_own">παύση</string>
+    <string name="voice_rerecord">νέα ηχογράφηση</string>
+    <string name="voice_delete">διαγραφή</string>
+    <string name="voice_hint">έως ένα λεπτό. παίζει απευθείας από τη λωρίδα πάνω στην καρτ ποστάλ</string>
+    <string name="voice_replaces_song">μια καρτ ποστάλ χωράει έναν ήχο: το φωνητικό μήνυμα παίρνει τη θέση του τραγουδιού</string>
+    <string name="voice_denied">δεν υπάρχει πρόσβαση στο μικρόφωνο. επιτρέψτε την στις ρυθμίσεις και δοκιμάστε ξανά</string>
+    <string name="voice_failed">η ηχογράφηση δεν πέτυχε. δοκιμάστε ξανά</string>
+    <string name="voice_too_large">η ηχογράφηση είναι πολύ μεγάλη. δοκιμάστε μια πιο σύντομη</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

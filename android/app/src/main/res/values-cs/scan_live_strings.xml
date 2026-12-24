@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">zaberte celou pohlednici</string>
+    <string name="scan_live_hint_closer">trochu blíž</string>
+    <string name="scan_live_hint_farther">trochu dál</string>
+    <string name="scan_live_hint_steady">vteřinku nehýbejte telefonem</string>
+    <string name="scan_live_hint_glare">překáží odlesk, lehce ji nakloňte</string>
+    <string name="scan_live_hint_ready">připraveno k focení</string>
+    <string name="scan_camera_allow_manual">povolit kameru</string>
+    <string name="scan_not_found_title">pohlednice nenalezena</string>
+    <string name="scan_open_unconfirmed">nepodařilo se potvrdit otevření. zkontrolujte připojení a zkuste to znovu</string>
+</resources>

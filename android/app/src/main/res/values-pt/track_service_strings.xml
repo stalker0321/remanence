@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_service_title">ouvir em</string>
+    <string name="track_no_handler">nenhuma aplicação neste telemóvel consegue abrir ligações de música</string>
+    <string name="track_open_action">ouvir %1$s — %2$s</string>
+</resources>

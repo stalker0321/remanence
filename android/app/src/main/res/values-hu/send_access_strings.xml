@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">küldés</string>
+    <string name="send_access_loading">ellenőrzés…</string>
+    <string name="send_access_unavailable">most nem sikerült ellenőrizni, hány képeslap küldhető</string>
+    <string name="send_access_sign_in">az ellenőrzéshez jelentkezzen be újra</string>
+    <string name="send_access_return">kezdőlap</string>
+    <string name="send_access_refresh">frissítés</string>
+    <string name="send_access_beta">a béta ideje alatt korlátlan számú képeslap küldhető</string>
+    <string name="send_access_lifetime">örökös hozzáférés: korlátlan számú képeslap küldése magának és másoknak</string>
+    <string name="send_access_self">saját magának: %1$d / 2 ingyenes maradt</string>
+    <string name="send_access_other">másoknak: %1$d / 2 ingyenes maradt</string>
+    <string name="send_access_advisory">a végső ellenőrzés a küldéskor történik</string>
+    <string name="send_publication_limit">elfogytak a küldések</string>
+    <string name="send_publication_unavailable">nem sikerült ellenőrizni a küldési korlátot, ezért nem lett elküldve</string>
+    <string name="send_publication_unknown">nem sikerült megerősíteni a küldést. újbóli küldés előtt nézze meg az előzményeket</string>
+    <string name="send_publication_saved">a képeslap el van mentve. az újrapróbálás nem hoz létre másodikat</string>
+    <string name="send_publication_pending_recovery">innen nem lehet újrapróbálni. először nézze meg az előzményeket. ha a képeslap még nincs ott, lehet, hogy még úton van</string>
+    <string name="send_publication_unknown_retry">nem sikerült megerősíteni a küldést</string>
+    <string name="send_publication_retry_here">próbálja újra innen, nem hoz létre másodikat</string>
+</resources>

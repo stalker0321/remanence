@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">krok %1$d z %2$d</string>
+    <string name="rework_welcome_title">něco jen pro vás</string>
+    <string name="rework_welcome_detail">začněte přes Google, ať můžete poslat pohlednici nebo otevřít tu, která vám přišla</string>
+    <string name="rework_existing_account">už máte účet? přihlásit se přístupovým klíčem</string>
+    <string name="rework_new_account">vytvořit účet</string>
+    <string name="rework_signin_title">vítejte zpět</string>
+    <string name="rework_signin_detail">použijte přístupový klíč a vraťte se ke svým pohlednicím</string>
+    <string name="rework_signin_action">přihlásit se přístupovým klíčem</string>
+    <string name="rework_handle_detail">ostatní vás podle něj najdou</string>
+    <string name="rework_create_key_title">ať vaše zůstane jen vaše</string>
+    <string name="rework_create_key_detail">vyberte, kam uložit přístupový klíč. pak ověříme, že dokáže chránit vaše pohlednice</string>
+    <string name="rework_create_key">vytvořit přístupový klíč</string>
+    <string name="rework_verify_title">přístupový klíč je uložený</string>
+    <string name="rework_verify_detail">vyberte stejný přístupový klíč, ověříme ho a dokončíme nastavení</string>
+    <string name="rework_verify_key">ověřit klíč</string>
+    <string name="rework_verify_retry">další pokus použije stejný přístupový klíč, nevytvoří se nový</string>
+    <string name="rework_capability_title">s tímto klíčem nelze nastavení dokončit</string>
+    <string name="rework_creation_unknown_title">zkontrolujme, co se uložilo</string>
+    <string name="rework_creation_unknown_detail">přístupový klíč se možná uložil, ale nepřišlo potvrzení. před pokračováním to zkontrolujte a nevytvářejte další</string>
+    <string name="rework_finishing_title">dokončujeme váš účet</string>
+    <string name="rework_nav_home">domů</string>
+    <string name="rework_nav_sent">historie</string>
+    <string name="rework_history_empty_title">tady začíná vaše první pohlednice</string>
+    <string name="rework_history_empty_detail">jakmile pohlednici pošlete, uvidíte tu, kdy dorazila a byla otevřena</string>
+    <string name="rework_history_make">vytvořit pohlednici</string>
+    <string name="rework_preferences">nastavení</string>
+    <string name="rework_optional_feedback">pomoci zlepšit remanence</string>
+    <string name="rework_optional_feedback_detail">vyberte, co chcete sdílet, pokud vůbec něco</string>
+    <string name="rework_leave_title">dokončit nastavení později?</string>
+    <string name="rework_leave_detail">přístupový klíč zůstane tam, kde je uložený. vraťte se se stejným účtem Google a pokračujte</string>
+    <string name="rework_keep_setup">pokračovat v nastavení</string>
+</resources>

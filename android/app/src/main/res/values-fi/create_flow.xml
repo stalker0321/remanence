@@ -1,0 +1,29 @@
+<resources>
+    <string name="create_check_recipient">tarkista vastaanottaja</string>
+    <string name="create_your_postcard">postikorttisi</string>
+    <string name="create_capture_body">ota kuva postikortin kuvapuolesta</string>
+    <string name="create_use_postcard">kuvaa ja lähetä</string>
+    <string name="create_this_one">tämä</string>
+    <string name="create_continue">jatka</string>
+    <string name="create_style_option">tyyli %1$d / %2$d</string>
+    <string name="create_preparing_expressions">kootaan vaihtoehtoja…</string>
+    <string name="create_no_fitting_expression">nämä kuvat ja sanat tarvitsevat hieman enemmän tilaa. kokeile lyhyempää viestiä tai toisia kuvia</string>
+    <string name="create_previous_expression">edellinen asettelu</string>
+    <string name="create_next_expression">seuraava asettelu</string>
+    <string name="create_selected_expression">valittu</string>
+    <string name="create_for_one_person">juuri hänelle</string>
+    <string name="create_choose_photographs">valitse kuvat, jotka haluat lähettää</string>
+    <string name="create_photographs_count">3–4 kuvaa · %1$d</string>
+    <string name="create_change_photographs">vaihda kuvat</string>
+    <string name="create_review_title">kaikki valmista</string>
+    <string name="create_review_body">liitä se ja postita paperinen postikortti. vastaanottaja ottaa siitä kuvan avatakseen valitsemasi sisällön</string>
+    <string name="create_attach_capsule">liitä</string>
+    <string name="create_back_to_expression">takaisin asetteluun</string>
+    <string name="create_note_too_long">teksti on hieman liian pitkä, kokeile lyhentää sitä</string>
+    <string name="create_published_title">valmis</string>
+    <string name="create_published_body">remanence on lähetetty. postita nyt paperinen postikortti: kun se saapuu perille, vastaanottaja ottaa siitä kuvan ja näkee, mitä laitoit sisälle</string>
+    <string name="create_published_cancel">peruuta lähetys</string>
+    <string name="create_front_for">käyttäjälle %1$s</string>
+    <string name="create_cancelled_title">lähetys peruttu</string>
+    <string name="create_for_self">itselleni</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">lähettäminen</string>
+    <string name="send_access_loading">tarkistetaan…</string>
+    <string name="send_access_unavailable">juuri nyt ei voitu tarkistaa, kuinka monta postikorttia voit lähettää</string>
+    <string name="send_access_sign_in">kirjaudu sisään uudelleen tarkistaaksesi</string>
+    <string name="send_access_return">etusivu</string>
+    <string name="send_access_refresh">päivitä</string>
+    <string name="send_access_beta">betan aikana voit lähettää niin monta kuin haluat</string>
+    <string name="send_access_lifetime">elinikäinen käyttöoikeus: lähetä niin monta kuin haluat, itsellesi ja muille</string>
+    <string name="send_access_self">itsellesi: %1$d / 2 ilmaista jäljellä</string>
+    <string name="send_access_other">muille: %1$d / 2 ilmaista jäljellä</string>
+    <string name="send_access_advisory">lopullinen tarkistus tehdään lähetettäessä</string>
+    <string name="send_publication_limit">lähetykset ovat loppuneet</string>
+    <string name="send_publication_unavailable">lähetysrajaa ei voitu tarkistaa, joten postikorttia ei lähetetty</string>
+    <string name="send_publication_unknown">lähetystä ei voitu vahvistaa. tarkista historia ennen kuin lähetät uudelleen</string>
+    <string name="send_publication_saved">postikorttisi on tallennettu. uusi yritys ei luo toista korttia</string>
+    <string name="send_publication_pending_recovery">täältä ei voi yrittää uudelleen. tarkista ensin historia. jos postikortti ei näy siellä vielä, se voi silti olla matkalla</string>
+    <string name="send_publication_unknown_retry">lähetystä ei voitu vahvistaa</string>
+    <string name="send_publication_retry_here">yritä uudelleen täältä, toista korttia ei luoda</string>
+</resources>

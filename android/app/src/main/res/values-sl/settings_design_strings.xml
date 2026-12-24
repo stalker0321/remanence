@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">dostop je treba nastaviti</string>
+    <string name="settings_privacy_detail">zasebnost in podatki računa</string>
+    <string name="settings_design_title">nastavitve</string>
+    <string name="settings_design_account">račun</string>
+    <string name="settings_design_language">jezik</string>
+    <string name="settings_design_access">dostop</string>
+    <string name="settings_design_privacy">zasebnost</string>
+    <string name="settings_design_logout">odjavi se</string>
+</resources>

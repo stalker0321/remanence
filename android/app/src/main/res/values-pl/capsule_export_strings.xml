@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">udostępnij</string>
+    <string name="capsule_export_apps">udostępnij w aplikacji</string>
+    <string name="capsule_export_file">zapisz obraz</string>
+    <string name="capsule_export_warning">zapisuje to, co widać, jako obraz. każdy, kto go dostanie, będzie mógł go zobaczyć: nie jest już zaszyfrowany</string>
+    <string name="capsule_export_working">przygotowywanie…</string>
+    <string name="capsule_export_failed">nie udało się zapisać obrazu. nie zamykaj pocztówki i spróbuj ponownie</string>
+    <string name="capsule_export_whole">zapisz całą pocztówkę: %1$s</string>
+    <string name="capsule_export_item_picture">obrazek</string>
+    <string name="capsule_export_item_letter">list</string>
+    <string name="capsule_export_item_voice">głos</string>
+    <string name="capsule_export_item_video">wideo</string>
+    <string name="capsule_export_item_and">%1$s i %2$s</string>
+</resources>

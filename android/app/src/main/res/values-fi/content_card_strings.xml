@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Content screen v2: the card builder. -->
+    <string name="content_add_video">+ video</string>
+    <string name="content_media_of">%1$d / 4</string>
+    <string name="content_photo_remove">poista kuva %1$d</string>
+    <string name="content_video_remove">poista video</string>
+    <string name="content_sound_voice">ääni · %1$s</string>
+    <string name="content_sound_done">valmis</string>
+    <string name="content_choose_design">katso asettelut</string>
+    <string name="content_title">sisältö</string>
+    <string name="content_tray_title">kuvat ja video</string>
+    <string name="content_pick_photos">valitse kuvat</string>
+    <string name="content_more_photos">lisää kuvia</string>
+    <string name="content_record_video">kuvaa video</string>
+    <string name="content_tray_full">lisätäksesi uuden ruudun poista yksi neljästä</string>
+    <string name="content_text_empty">viesti</string>
+    <string name="content_text_note">viesti</string>
+    <string name="content_text_letter">kirje</string>
+    <string name="content_text_add">lisää tekstiä</string>
+    <string name="content_text_placeholder">haluan sinun muistavan…</string>
+    <string name="content_sound_title">ääni</string>
+    <string name="content_sound_caption">kappale tai oma äänesi</string>
+    <string name="content_cover_loading">etsitään kansikuvaa</string>
+    <string name="content_song_service">avautuu musiikkipalvelussa</string>
+    <string name="content_sound_music">musiikki</string>
+    <string name="content_side_note_body">jos teksti ei mahdu, se siirtyy kääntöpuolelle</string>
+    <string name="content_side_letter_body">etupuolella näkyy alku, koko kirje on kääntöpuolella</string>
+    <plurals name="content_needs_photos"><item quantity="one">tarvitaan vielä %1$d kuva</item><item quantity="other">tarvitaan vielä %1$d kuvaa</item></plurals>
+    <string name="content_voice_title">äänitys</string>
+    <string name="content_voice_record">äänitä ääniviesti</string>
+    <string name="content_voice_finish">lopeta äänitys</string>
+    <string name="content_song_replace">vaihda kappale</string>
+    <string name="content_song_pick">valitse kappale</string>
+    <string name="content_cancel">peruuta</string>
+    <string name="content_song_replaces">valittu kappale korvaa nykyisen äänen</string>
+</resources>

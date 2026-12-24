@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">Ihre Postkarten öffnen</string>
+    <string name="access_open_detail">melden Sie sich an, um die an Sie gesendete Postkarte zu öffnen</string>
+    <string name="access_make_detail">melden Sie sich an, um eine Postkarte für jemanden zu gestalten</string>
+    <string name="access_default_detail">ein Ort für das, was Sie teilen</string>
+    <string name="access_connection_detail">verbinden Sie sich mit dem Internet, um Ihre Anmeldung zu prüfen</string>
+    <string name="access_handle_detail">darüber finden andere Sie und können Ihnen Postkarten senden</string>
+    <string name="access_google_again">anderes Google-Konto wählen</string>
+    <string name="access_keys_detail">Sie sind angemeldet. bestätigen Sie mit Ihrem Passkey, um Ihre Postkarten auf diesem Telefon zu öffnen</string>
+    <string name="access_setup_detail">speichern Sie einen Passkey, damit Ihre Postkarten auch auf einem neuen Telefon bei Ihnen bleiben</string>
+    <string name="access_manager_detail">wählen Sie einen beliebigen Passwortmanager. es muss nicht derselbe sein, mit dem Sie sich anmelden</string>
+    <string name="access_code_option">stattdessen Wiederherstellungscode verwenden</string>
+    <string name="access_verified_detail">Ihr Passkey wurde geprüft. Sie können fortfahren</string>
+</resources>

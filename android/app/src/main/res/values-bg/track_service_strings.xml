@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_service_title">слушайте в</string>
+    <string name="track_no_handler">няма приложение на този телефон, което да отваря музикални връзки</string>
+    <string name="track_open_action">слушайте %1$s — %2$s</string>
+</resources>

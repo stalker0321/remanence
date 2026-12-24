@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">privacybeleid</string>
+    <string name="beta_terms">gebruiksvoorwaarden</string>
+    <string name="beta_delete_account">accountverwijdering aanvragen</string>
+    <string name="beta_external_failed">kon de app niet openen. schrijf naar hello@remanence.to</string>
+    <string name="beta_terms_title">voor je eerste ansichtkaart</string>
+    <string name="beta_terms_summary">verstuur alleen wat je mag delen. geen intimidatie, spam of illegale inhoud. ontvangers kunnen een afzender blokkeren of melden</string>
+    <string name="beta_terms_agree">ik ga akkoord met de gebruiksvoorwaarden</string>
+    <string name="beta_network_failed">dat is niet gelukt. controleer je verbinding en probeer het opnieuw</string>
+    <string name="beta_safety_title">blokkeren en meldingen</string>
+    <string name="beta_safety_detail">voer de gebruikersnaam van een afzender in om diegene te blokkeren of te melden. blokkeren verwijdert niet wat je al hebt ontvangen of opgeslagen</string>
+    <string name="beta_block">afzender blokkeren</string>
+    <string name="beta_blocked">afzender geblokkeerd</string>
+    <string name="beta_unblock">\@%1$s deblokkeren</string>
+    <string name="beta_unblocked">afzender gedeblokkeerd</string>
+    <string name="beta_report">afzender melden</string>
+    <string name="beta_report_received">bedankt, we bekijken het. er zijn geen foto’s of teksten meegestuurd met de melding</string>
+    <string name="beta_reason_spam">spam</string>
+    <string name="beta_reason_harassment">intimidatie</string>
+    <string name="beta_reason_content">ongepaste inhoud</string>
+    <string name="beta_reason_other">anders</string>
+    <string name="capsule_route_loading">openen…</string>
+    <string name="capsule_route_failure">kon de kaart niet openen</string>
+    <string name="capsule_route_closed">hij is automatisch gesloten</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">Einstellungen</string>
+    <string name="mvp_handle_permanent">Ihr Benutzername kann nicht geändert werden</string>
+    <string name="mvp_recovery_not_ready">der Zugriff wurde noch nicht geprüft</string>
+    <string name="mvp_privacy_summary">Fotos und Worte werden vor dem Senden auf Ihrem Telefon verschlüsselt</string>
+    <string name="mvp_google_continue">Mit Google fortfahren</string>
+    <string name="mvp_handle_title">Benutzernamen wählen</string>
+    <string name="mvp_handle_label">Benutzername</string>
+    <string name="mvp_continue">weiter</string>
+    <string name="mvp_google_retry">Anmeldung fehlgeschlagen. versuchen Sie es erneut</string>
+    <string name="mvp_google_conflict">dieser Benutzername ist möglicherweise vergeben, oder zu dieser E-Mail-Adresse gibt es bereits ein Konto</string>
+    <string name="mvp_setup_saved">Ihr Konto und Benutzername sind gespeichert. noch ein Schritt bis zum Abschluss</string>
+    <string name="mvp_working">einen Moment…</string>
+    <string name="mvp_retry_connection">erneut versuchen</string>
+</resources>

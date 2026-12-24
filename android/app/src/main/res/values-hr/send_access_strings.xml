@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">slanje</string>
+    <string name="send_access_loading">provjera…</string>
+    <string name="send_access_unavailable">trenutačno nije bilo moguće provjeriti koliko razglednica možete poslati</string>
+    <string name="send_access_sign_in">prijavite se ponovno za provjeru</string>
+    <string name="send_access_return">početna</string>
+    <string name="send_access_refresh">osvježi</string>
+    <string name="send_access_beta">tijekom beta faze možete poslati koliko god želite</string>
+    <string name="send_access_lifetime">doživotni pristup: šaljite koliko god želite, sebi i drugima</string>
+    <string name="send_access_self">sebi: preostalo %1$d od 2 besplatna slanja</string>
+    <string name="send_access_other">drugima: preostalo %1$d od 2 besplatna slanja</string>
+    <string name="send_access_advisory">konačna provjera obavlja se prilikom slanja</string>
+    <string name="send_publication_limit">iskoristili ste sva slanja</string>
+    <string name="send_publication_unavailable">nije bilo moguće provjeriti ograničenje slanja pa razglednica nije poslana</string>
+    <string name="send_publication_unknown">nije bilo moguće potvrditi slanje. provjerite povijest prije ponovnog slanja</string>
+    <string name="send_publication_saved">vaša je razglednica spremljena. ponovni pokušaj neće stvoriti drugu</string>
+    <string name="send_publication_pending_recovery">odavde ne možete pokušati ponovno. prvo provjerite povijest. ako razglednica još nije tamo, možda je još na putu</string>
+    <string name="send_publication_unknown_retry">nije bilo moguće potvrditi slanje</string>
+    <string name="send_publication_retry_here">pokušajte ponovno odavde, neće se stvoriti druga razglednica</string>
+</resources>

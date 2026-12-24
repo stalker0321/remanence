@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">gör kameran redo…</string>
+    <string name="capsule_audit_unsupported">den här versionen kan inte visa det här vykortet än</string>
+    <string name="capsule_audit_unsupported_detail">uppdatera remanence och öppna vykortet igen. innehållet ändras inte</string>
+</resources>

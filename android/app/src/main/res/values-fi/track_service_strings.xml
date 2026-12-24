@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="track_service_title">kuuntele palvelussa</string>
+    <string name="track_no_handler">tällä puhelimella ei ole sovellusta, joka avaisi musiikkilinkkejä</string>
+    <string name="track_open_action">kuuntele %1$s — %2$s</string>
+</resources>

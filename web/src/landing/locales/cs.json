@@ -1,0 +1,71 @@
+{
+  "title": "Remanence · Papírová pohlednice, která ožívá",
+  "description": "Namiřte kameru na\u00a0pohlednici: uvnitř se něco skrývá",
+  "languageGroup": "Jazyk",
+  "signIn": "Přihlásit se",
+  "home": "Remanence, zpět nahoru",
+  "headlineA": "Papírová pohlednice,",
+  "headlineB": "která ožívá",
+  "from": "Od",
+  "rome": "Řím",
+  "readLetter": "Přečíst dopis",
+  "bringToLife": "Oživit pohlednici",
+  "watchWithSound": "Sledovat se zvukem",
+  "mute": "Vypnout zvuk",
+  "playVoice": "Přehrát hlasovou zprávu",
+  "pause": "Pauza",
+  "oneMoreBridge": "Ještě jeden most.",
+  "letter": [
+    "Ještě jeden most.",
+    "Pamatuješ, jak jsme se do\u00a0hotelu vraceli vždycky tou nejdelší cestou?",
+    "Jen se mi s\u00a0tebou chtělo jít ještě o\u00a0chvíli déle."
+  ],
+  "flip": "Otočit",
+  "paper": "Papír",
+  "alive": "Oživit",
+  "getOnPlay": "Stáhnout na Google Play",
+  "gotPostcard": "Přišla mi pohlednice",
+  "makePostcard": "Vytvořit pohlednici",
+  "openWebApp": "Otevřít v\u00a0prohlížeči",
+  "haveCode": "Mám kód",
+  "howA": "Jak to",
+  "howB": "funguje",
+  "steps": [
+    {
+      "title": "Vyberte pohlednici",
+      "text": "Stačí jakákoli papírová"
+    },
+    {
+      "title": "Přidejte fotky, hlasovou zprávu nebo\u00a0dopis",
+      "text": "Vše se schová za\u00a0obrázek"
+    },
+    {
+      "title": "Pošlete ji",
+      "text": "Až dorazí, stačí namířit kameru na\u00a0stranu s\u00a0obrázkem a\u00a0pohlednice ožije"
+    }
+  ],
+  "stylesA": "Vlastní styl",
+  "stylesB": "a\u00a0známka města",
+  "collection": "Kolekce pohlednic",
+  "styleNames": [
+    "Červený lak",
+    "Slunečný travertin",
+    "Večerní orchidej",
+    "Filmový pás"
+  ],
+  "firstMorning": "Naše první ráno.",
+  "littleSun": "Trochu slunce pro tebe.",
+  "romeToSea": "Z\u00a0Říma k\u00a0moři.",
+  "changeStamp": "Změnit známku",
+  "cities": [
+    "Řím",
+    "Paříž",
+    "Kjóto",
+    "Benátky"
+  ],
+  "position": "Pozice {index} z\u00a0{total}",
+  "closing": "Dárek, který stojí za\u00a0to nechat na\u00a0stole",
+  "privacy": "Soukromí",
+  "contact": "Kontakt",
+  "inBrowser": "Funguje přímo v\u00a0prohlížeči, není třeba nic instalovat."
+}

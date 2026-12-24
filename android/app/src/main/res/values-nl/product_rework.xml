@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rework_setup_step">stap %1$d van %2$d</string>
+    <string name="rework_welcome_title">iets speciaal voor jou</string>
+    <string name="rework_welcome_detail">begin met Google om een ansichtkaart te versturen of er een te openen die naar jou is gestuurd</string>
+    <string name="rework_existing_account">heb je al een account? log in met een toegangssleutel</string>
+    <string name="rework_new_account">account aanmaken</string>
+    <string name="rework_signin_title">welkom terug</string>
+    <string name="rework_signin_detail">gebruik je toegangssleutel om terug te gaan naar je ansichtkaarten</string>
+    <string name="rework_signin_action">inloggen met een toegangssleutel</string>
+    <string name="rework_handle_detail">mensen vinden je hiermee</string>
+    <string name="rework_create_key_title">houd wat van jou is, van jou</string>
+    <string name="rework_create_key_detail">kies waar je je toegangssleutel opslaat. daarna controleren we of die je ansichtkaarten kan beschermen</string>
+    <string name="rework_create_key">toegangssleutel maken</string>
+    <string name="rework_verify_title">je toegangssleutel is opgeslagen</string>
+    <string name="rework_verify_detail">kies dezelfde toegangssleutel om hem te controleren en af te ronden</string>
+    <string name="rework_verify_key">toegangssleutel controleren</string>
+    <string name="rework_verify_retry">opnieuw proberen gebruikt dezelfde toegangssleutel, er wordt geen nieuwe gemaakt</string>
+    <string name="rework_capability_title">deze toegangssleutel kan het instellen niet afronden</string>
+    <string name="rework_creation_unknown_title">laten we controleren wat er is opgeslagen</string>
+    <string name="rework_creation_unknown_detail">je toegangssleutel is mogelijk opgeslagen, maar we kregen geen bevestiging. controleer dit eerst voordat je doorgaat en maak geen nieuwe aan</string>
+    <string name="rework_finishing_title">je account afronden</string>
+    <string name="rework_nav_home">start</string>
+    <string name="rework_nav_sent">geschiedenis</string>
+    <string name="rework_history_empty_title">je eerste ansichtkaart begint hier</string>
+    <string name="rework_history_empty_detail">zodra je een ansichtkaart verstuurt, zie je hier wanneer hij aankomt en wordt geopend</string>
+    <string name="rework_history_make">ansichtkaart maken</string>
+    <string name="rework_preferences">voorkeuren</string>
+    <string name="rework_optional_feedback">help remanence te verbeteren</string>
+    <string name="rework_optional_feedback_detail">kies zelf wat je deelt, als je dat wilt</string>
+    <string name="rework_leave_title">instellen later afronden?</string>
+    <string name="rework_leave_detail">je toegangssleutel blijft waar je hem hebt opgeslagen. kom terug met hetzelfde Google-account om door te gaan</string>
+    <string name="rework_keep_setup">verder met instellen</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the song band of a card with a voice note is one button; no word is drawn on the card. -->
+    <string name="capsule_voice_listen">kuula häälsõnumit</string>
+    <string name="capsule_voice_pause">peata häälsõnum</string>
+    <!-- ADR-021: recording a voice note in the sound step. -->
+    <string name="create_sound_voice">hääl</string>
+    <string name="voice_listen_own">kuula</string>
+    <string name="voice_pause_own">paus</string>
+    <string name="voice_rerecord">salvesta uuesti</string>
+    <string name="voice_delete">kustuta</string>
+    <string name="voice_hint">kuni üks minut. see mängib otse postkaardil olevalt ribalt</string>
+    <string name="voice_replaces_song">postkaardil on üks heli: häälsõnum võtab laulu koha</string>
+    <string name="voice_denied">puudub juurdepääs mikrofonile. lubage see seadetes ja proovige uuesti</string>
+    <string name="voice_failed">salvestamine ei õnnestunud. proovige uuesti</string>
+    <string name="voice_too_large">salvestis on liiga suur. proovige lühemat</string>
+    <string name="voice_elapsed">%1$s / %2$s</string>
+</resources>

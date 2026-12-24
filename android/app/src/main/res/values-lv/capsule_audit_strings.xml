@@ -1,0 +1,5 @@
+<resources>
+    <string name="capsule_audit_preparing_scan">gatavojam kameru…</string>
+    <string name="capsule_audit_unsupported">šī versija vēl nevar parādīt šo pastkarti</string>
+    <string name="capsule_audit_unsupported_detail">atjauniniet remanence un atveriet pastkarti vēlreiz. tas, kas iekšpusē, nemainīsies</string>
+</resources>

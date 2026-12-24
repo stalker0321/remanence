@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">váš remanence</string>
+    <string name="media_crop_photo">orezať fotku %1$d z %2$d</string>
+    <string name="media_crop_position">výrez: %1$d%% zľava, %2$d%% zhora, šírka %3$d%%, výška %4$d%%</string>
+    <string name="media_crop_left">posunúť výrez doľava</string>
+    <string name="media_crop_right">posunúť výrez doprava</string>
+    <string name="media_crop_up">posunúť výrez hore</string>
+    <string name="media_crop_down">posunúť výrez dole</string>
+    <string name="media_crop_zoom_in">priblížiť</string>
+    <string name="media_crop_zoom_out">oddialiť</string>
+    <string name="media_crop_hint">potiahnite a priblížte fotku</string>
+    <string name="media_photo_previous">predchádzajúca fotka</string>
+    <string name="media_photo_next">ďalšia fotka</string>
+    <string name="media_photo_position">fotka %1$d z %2$d</string>
+    <string name="media_export_interrupted">ukladanie sa prerušilo. nechajte pohľadnicu otvorenú a uložte ju znova</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">en låt, om du vill</string>
+    <string name="music_picker_add">lägg till en låt</string>
+    <string name="music_picker_search_title">hitta en låt</string>
+    <string name="music_picker_search_hint">låt eller artist</string>
+    <string name="music_picker_idle">sök på låt eller artist</string>
+    <string name="music_picker_loading">söker…</string>
+    <string name="music_picker_results">hittade %1$d</string>
+    <string name="music_picker_empty">inget hittades. prova en annan titel eller artist</string>
+    <string name="music_picker_unavailable">musiksökning är inte tillgänglig just nu</string>
+    <string name="music_picker_rate_limited">vänta ett ögonblick innan du söker igen</string>
+    <string name="music_picker_auth_invalid">logga in igen för att söka</string>
+    <string name="music_picker_validation_failed">prova en annan sökning</string>
+    <string name="music_picker_error">sökningen slutfördes inte. försök igen</string>
+</resources>

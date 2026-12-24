@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">treba nastaviť prístup</string>
+    <string name="settings_privacy_detail">súkromie a údaje účtu</string>
+    <string name="settings_design_title">nastavenia</string>
+    <string name="settings_design_account">účet</string>
+    <string name="settings_design_language">jazyk</string>
+    <string name="settings_design_access">prístup</string>
+    <string name="settings_design_privacy">súkromie</string>
+    <string name="settings_design_logout">odhlásiť sa</string>
+</resources>

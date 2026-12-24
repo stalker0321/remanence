@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">daina, jei norite</string>
+    <string name="music_picker_add">pridėti dainą</string>
+    <string name="music_picker_search_title">rasti dainą</string>
+    <string name="music_picker_search_hint">daina arba atlikėjas</string>
+    <string name="music_picker_idle">ieškokite pagal dainą arba atlikėją</string>
+    <string name="music_picker_loading">ieškoma…</string>
+    <string name="music_picker_results">rasta: %1$d</string>
+    <string name="music_picker_empty">nieko nerasta. pabandykite kitą pavadinimą arba atlikėją</string>
+    <string name="music_picker_unavailable">muzikos paieška šiuo metu nepasiekiama</string>
+    <string name="music_picker_rate_limited">šiek tiek palaukite ir ieškokite dar kartą</string>
+    <string name="music_picker_auth_invalid">prisijunkite dar kartą, kad galėtumėte ieškoti</string>
+    <string name="music_picker_validation_failed">pabandykite kitą užklausą</string>
+    <string name="music_picker_error">paieška nebaigta. pabandykite dar kartą</string>
+</resources>

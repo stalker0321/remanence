@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="send_access_title">wysyłanie</string>
+    <string name="send_access_loading">sprawdzanie…</string>
+    <string name="send_access_unavailable">nie udało się teraz sprawdzić, ile pocztówek możesz wysłać</string>
+    <string name="send_access_sign_in">zaloguj się ponownie, żeby sprawdzić</string>
+    <string name="send_access_return">strona główna</string>
+    <string name="send_access_refresh">odśwież</string>
+    <string name="send_access_beta">podczas bety możesz wysyłać tyle pocztówek, ile chcesz</string>
+    <string name="send_access_lifetime">dostęp na zawsze: wysyłaj tyle, ile chcesz, sobie i innym</string>
+    <string name="send_access_self">sobie: jeszcze %1$d z 2 darmowych</string>
+    <string name="send_access_other">innym: jeszcze %1$d z 2 darmowych</string>
+    <string name="send_access_advisory">ostateczne sprawdzenie następuje przy wysyłaniu</string>
+    <string name="send_publication_limit">wysyłki się skończyły</string>
+    <string name="send_publication_unavailable">nie udało się sprawdzić limitu wysyłek, więc pocztówka nie została wysłana</string>
+    <string name="send_publication_unknown">nie udało się potwierdzić wysyłki. sprawdź historię, zanim wyślesz ponownie</string>
+    <string name="send_publication_saved">pocztówka jest zapisana. kolejna próba nie utworzy drugiej</string>
+    <string name="send_publication_pending_recovery">stąd nie można spróbować ponownie. najpierw sprawdź historię. jeśli pocztówki jeszcze tam nie ma, może być w drodze</string>
+    <string name="send_publication_unknown_retry">nie udało się potwierdzić wysyłki</string>
+    <string name="send_publication_retry_here">spróbuj ponownie stąd, druga pocztówka nie powstanie</string>
+</resources>

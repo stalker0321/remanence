@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ADR-021: the video square on the card and recording it in the photo step. -->
+    <string name="capsule_video_watch">titta på videon med ljud</string>
+    <string name="capsule_video_pause">pausa videon</string>
+    <string name="capsule_video_resume">återuppta videon</string>
+    <string name="video_start">starta</string>
+    <string name="video_stop">stopp</string>
+    <string name="video_flip_to_back">byt till bakre kameran</string>
+    <string name="video_flip_to_front">byt till främre kameran</string>
+    <string name="video_cancel">avbryt</string>
+    <string name="video_close">stäng</string>
+    <string name="video_rerecord">spela in igen</string>
+    <string name="video_delete">radera</string>
+    <string name="video_photos_full">videon tar platsen för ett foto. ta bort ett foto för att spela in en</string>
+    <string name="video_denied">ingen åtkomst till kameran. tillåt den i inställningarna och försök igen</string>
+    <string name="video_failed">videon spelades inte in. försök igen</string>
+    <string name="video_too_large">videon blev för stor. spela in en kortare</string>
+    <string name="video_too_short">videon är för kort. spela in minst en sekund</string>
+</resources>

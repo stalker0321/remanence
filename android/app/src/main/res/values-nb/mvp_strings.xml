@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">innstillinger</string>
+    <string name="mvp_handle_permanent">brukernavnet ditt kan ikke endres</string>
+    <string name="mvp_recovery_not_ready">tilgangen er ikke sjekket ennå</string>
+    <string name="mvp_privacy_summary">bilder og ord krypteres på telefonen din før de sendes</string>
+    <string name="mvp_google_continue">Fortsett med Google</string>
+    <string name="mvp_handle_title">velg et brukernavn</string>
+    <string name="mvp_handle_label">brukernavn</string>
+    <string name="mvp_continue">fortsett</string>
+    <string name="mvp_google_retry">klarte ikke å logge inn. prøv igjen</string>
+    <string name="mvp_google_conflict">dette brukernavnet kan være opptatt, eller denne e-postadressen har allerede en konto</string>
+    <string name="mvp_setup_saved">kontoen og brukernavnet ditt er lagret. ett steg igjen for å fullføre</string>
+    <string name="mvp_working">et øyeblikk…</string>
+    <string name="mvp_retry_connection">prøv igjen</string>
+</resources>

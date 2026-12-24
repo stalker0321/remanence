@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">kappale, jos haluat</string>
+    <string name="music_picker_add">lisää kappale</string>
+    <string name="music_picker_search_title">etsi kappale</string>
+    <string name="music_picker_search_hint">kappale tai esittäjä</string>
+    <string name="music_picker_idle">etsi kappaleen tai esittäjän nimellä</string>
+    <string name="music_picker_loading">haetaan…</string>
+    <string name="music_picker_results">löytyi %1$d</string>
+    <string name="music_picker_empty">mitään ei löytynyt. kokeile toista kappaletta tai esittäjää</string>
+    <string name="music_picker_unavailable">musiikkihaku ei ole nyt käytettävissä</string>
+    <string name="music_picker_rate_limited">odota hetki ennen kuin haet uudelleen</string>
+    <string name="music_picker_auth_invalid">kirjaudu sisään uudelleen hakeaksesi</string>
+    <string name="music_picker_validation_failed">kokeile toista hakua</string>
+    <string name="music_picker_error">haku ei onnistunut. yritä uudelleen</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">politica de confidențialitate</string>
+    <string name="beta_terms">termeni de utilizare</string>
+    <string name="beta_delete_account">solicitați ștergerea contului</string>
+    <string name="beta_external_failed">nu am putut deschide aplicația. scrieți-ne la hello@remanence.to</string>
+    <string name="beta_terms_title">înainte de prima carte poștală</string>
+    <string name="beta_terms_summary">trimiteți doar conținut pe care aveți dreptul să îl distribuiți. fără hărțuire, spam sau conținut ilegal. destinatarii pot bloca sau raporta un expeditor</string>
+    <string name="beta_terms_agree">accept termenii de utilizare</string>
+    <string name="beta_network_failed">nu a funcționat. verificați conexiunea la internet și încercați din nou</string>
+    <string name="beta_safety_title">blocări și raportări</string>
+    <string name="beta_safety_detail">introduceți numele de utilizator al unui expeditor pentru a-l bloca sau raporta. blocarea nu șterge ce ați primit sau salvat deja</string>
+    <string name="beta_block">blocați expeditorul</string>
+    <string name="beta_blocked">expeditor blocat</string>
+    <string name="beta_unblock">deblocați @%1$s</string>
+    <string name="beta_unblocked">expeditor deblocat</string>
+    <string name="beta_report">raportați expeditorul</string>
+    <string name="beta_report_received">mulțumim, vom analiza situația. nu au fost trimise fotografii sau texte cu raportarea</string>
+    <string name="beta_reason_spam">spam</string>
+    <string name="beta_reason_harassment">hărțuire</string>
+    <string name="beta_reason_content">conținut neadecvat</string>
+    <string name="beta_reason_other">altele</string>
+    <string name="capsule_route_loading">deschidem…</string>
+    <string name="capsule_route_failure">nu s-a putut deschide</string>
+    <string name="capsule_route_closed">s-a închis automat</string>
+</resources>

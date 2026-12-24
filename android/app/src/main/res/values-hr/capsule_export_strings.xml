@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">podijeli</string>
+    <string name="capsule_export_apps">podijeli u aplikaciji</string>
+    <string name="capsule_export_file">spremi sliku</string>
+    <string name="capsule_export_warning">time se ono što vidite sprema kao slika. svatko tko dobije tu sliku može je vidjeti, više nije šifrirana</string>
+    <string name="capsule_export_working">priprema…</string>
+    <string name="capsule_export_failed">nije bilo moguće spremiti sliku. ostavite razglednicu otvorenom i pokušajte ponovno</string>
+    <string name="capsule_export_whole">spremi cijelu razglednicu: %1$s</string>
+    <string name="capsule_export_item_picture">sliku</string>
+    <string name="capsule_export_item_letter">pismo</string>
+    <string name="capsule_export_item_voice">glas</string>
+    <string name="capsule_export_item_video">video</string>
+    <string name="capsule_export_item_and">%1$s i %2$s</string>
+</resources>

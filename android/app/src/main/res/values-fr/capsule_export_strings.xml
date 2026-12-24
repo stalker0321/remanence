@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">partager</string>
+    <string name="capsule_export_apps">partager dans une application</string>
+    <string name="capsule_export_file">enregistrer en image</string>
+    <string name="capsule_export_warning">cela enregistre ce que vous voyez sous forme d’image. toute personne qui reçoit l’image peut la voir, elle n’est plus chiffrée</string>
+    <string name="capsule_export_working">préparation…</string>
+    <string name="capsule_export_failed">impossible d’enregistrer l’image. gardez la carte postale ouverte et réessayez</string>
+    <string name="capsule_export_whole">enregistrer toute la carte postale : %1$s</string>
+    <string name="capsule_export_item_picture">image</string>
+    <string name="capsule_export_item_letter">lettre</string>
+    <string name="capsule_export_item_voice">voix</string>
+    <string name="capsule_export_item_video">vidéo</string>
+    <string name="capsule_export_item_and">%1$s et %2$s</string>
+</resources>

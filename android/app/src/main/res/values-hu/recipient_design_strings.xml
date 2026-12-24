@@ -1,0 +1,7 @@
+<resources>
+    <string name="capsule_view_original">teljes fotó megtekintése</string>
+    <string name="recipient_design_or">vagy</string>
+    <string name="create_photo_selection_label">%1$d / %2$d. fotó</string>
+    <string name="recipient_design_self_action">küldés a saját fiókomba</string>
+    <string name="recipient_design_self_unavailable">itt nem sikerült használni a fiókját. keresse meg újra a címzettet</string>
+</resources>

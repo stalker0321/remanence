@@ -1,0 +1,15 @@
+<resources>
+    <string name="mvp_settings">postavke</string>
+    <string name="mvp_handle_permanent">korisničko ime ne može se promijeniti</string>
+    <string name="mvp_recovery_not_ready">pristup još nije provjeren</string>
+    <string name="mvp_privacy_summary">fotografije i riječi šifriraju se na vašem telefonu prije slanja</string>
+    <string name="mvp_google_continue">Nastavi putem Googlea</string>
+    <string name="mvp_handle_title">odaberite korisničko ime</string>
+    <string name="mvp_handle_label">korisničko ime</string>
+    <string name="mvp_continue">nastavi</string>
+    <string name="mvp_google_retry">prijava nije uspjela. pokušajte ponovno</string>
+    <string name="mvp_google_conflict">ovo korisničko ime možda je zauzeto ili ova adresa e-pošte već ima račun</string>
+    <string name="mvp_setup_saved">vaš račun i korisničko ime su spremljeni. još jedan korak do kraja</string>
+    <string name="mvp_working">trenutak…</string>
+    <string name="mvp_retry_connection">pokušaj ponovno</string>
+</resources>

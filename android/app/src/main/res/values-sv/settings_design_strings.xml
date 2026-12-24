@@ -1,0 +1,10 @@
+<resources>
+    <string name="settings_access_needed">åtkomsten behöver ställas in</string>
+    <string name="settings_privacy_detail">integritet och kontouppgifter</string>
+    <string name="settings_design_title">inställningar</string>
+    <string name="settings_design_account">konto</string>
+    <string name="settings_design_language">språk</string>
+    <string name="settings_design_access">åtkomst</string>
+    <string name="settings_design_privacy">integritet</string>
+    <string name="settings_design_logout">logga ut</string>
+</resources>

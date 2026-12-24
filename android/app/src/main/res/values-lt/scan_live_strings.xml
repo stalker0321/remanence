@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_live_hint_searching">įrėminkite visą atviruką</string>
+    <string name="scan_live_hint_closer">šiek tiek arčiau</string>
+    <string name="scan_live_hint_farther">šiek tiek toliau</string>
+    <string name="scan_live_hint_steady">sekundę nejudėkite</string>
+    <string name="scan_live_hint_glare">yra atspindys, šiek tiek pakreipkite</string>
+    <string name="scan_live_hint_ready">galima fotografuoti</string>
+    <string name="scan_camera_allow_manual">leisti kamerą</string>
+    <string name="scan_not_found_title">atvirukas nerastas</string>
+    <string name="scan_open_unconfirmed">nepavyko patvirtinti atidarymo. patikrinkite interneto ryšį ir pabandykite dar kartą</string>
+</resources>

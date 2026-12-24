@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">din remanence</string>
+    <string name="media_crop_photo">beskär foto %1$d av %2$d</string>
+    <string name="media_crop_position">beskärning vid %1$d%% vågrätt, %2$d%% lodrätt, bredd %3$d%%, höjd %4$d%%</string>
+    <string name="media_crop_left">flytta beskärning åt vänster</string>
+    <string name="media_crop_right">flytta beskärning åt höger</string>
+    <string name="media_crop_up">flytta beskärning uppåt</string>
+    <string name="media_crop_down">flytta beskärning nedåt</string>
+    <string name="media_crop_zoom_in">zooma in</string>
+    <string name="media_crop_zoom_out">zooma ut</string>
+    <string name="media_crop_hint">dra och zooma fotot</string>
+    <string name="media_photo_previous">föregående foto</string>
+    <string name="media_photo_next">nästa foto</string>
+    <string name="media_photo_position">foto %1$d av %2$d</string>
+    <string name="media_export_interrupted">sparandet avbröts. ha vykortet öppet och spara igen</string>
+</resources>

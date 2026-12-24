@@ -1,0 +1,14 @@
+<resources>
+    <string name="capsule_export_share">jaga</string>
+    <string name="capsule_export_apps">jaga rakenduses</string>
+    <string name="capsule_export_file">salvesta pildina</string>
+    <string name="capsule_export_warning">nii salvestatakse ekraanil olev vaade pildina. igaüks, kes pildi saab, näeb seda, see pole enam krüptitud</string>
+    <string name="capsule_export_working">valmistame ette…</string>
+    <string name="capsule_export_failed">pilti ei õnnestunud salvestada. hoidke postkaart avatuna ja proovige uuesti</string>
+    <string name="capsule_export_whole">salvesta kogu postkaart: %1$s</string>
+    <string name="capsule_export_item_picture">pilt</string>
+    <string name="capsule_export_item_letter">kiri</string>
+    <string name="capsule_export_item_voice">hääl</string>
+    <string name="capsule_export_item_video">video</string>
+    <string name="capsule_export_item_and">%1$s ja %2$s</string>
+</resources>

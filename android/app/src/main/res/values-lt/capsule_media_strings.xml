@@ -1,0 +1,16 @@
+<resources>
+    <string name="media_collage_description">jūsų remanence</string>
+    <string name="media_crop_photo">apkarpyti %1$d nuotrauką iš %2$d</string>
+    <string name="media_crop_position">rėmelis: %1$d%% iš kairės, %2$d%% iš viršaus, plotis %3$d%%, aukštis %4$d%%</string>
+    <string name="media_crop_left">pastumti rėmelį kairėn</string>
+    <string name="media_crop_right">pastumti rėmelį dešinėn</string>
+    <string name="media_crop_up">pastumti rėmelį aukštyn</string>
+    <string name="media_crop_down">pastumti rėmelį žemyn</string>
+    <string name="media_crop_zoom_in">priartinti</string>
+    <string name="media_crop_zoom_out">atitolinti</string>
+    <string name="media_crop_hint">vilkite ir priartinkite nuotrauką</string>
+    <string name="media_photo_previous">ankstesnė nuotrauka</string>
+    <string name="media_photo_next">kita nuotrauka</string>
+    <string name="media_photo_position">%1$d nuotrauka iš %2$d</string>
+    <string name="media_export_interrupted">išsaugojimas nutrūko. neuždarykite atviruko ir išsaugokite dar kartą</string>
+</resources>

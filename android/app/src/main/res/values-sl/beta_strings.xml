@@ -1,0 +1,25 @@
+<resources>
+    <string name="beta_privacy_policy">politika zasebnosti</string>
+    <string name="beta_terms">pogoji uporabe</string>
+    <string name="beta_delete_account">zahtevaj izbris računa</string>
+    <string name="beta_external_failed">aplikacije ni bilo mogoče odpreti. pišite na hello@remanence.to</string>
+    <string name="beta_terms_title">pred prvo razglednico</string>
+    <string name="beta_terms_summary">pošiljajte samo to, kar imate pravico deliti. brez nadlegovanja, neželene pošte ali nezakonitih vsebin. prejemniki lahko pošiljatelja blokirajo ali prijavijo</string>
+    <string name="beta_terms_agree">strinjam se s pogoji uporabe</string>
+    <string name="beta_network_failed">to ni uspelo. preverite internetno povezavo in poskusite znova</string>
+    <string name="beta_safety_title">blokiranje in prijave</string>
+    <string name="beta_safety_detail">vnesite uporabniško ime pošiljatelja, da ga blokirate ali prijavite. blokiranje ne izbriše vsebine, ki ste jo že prejeli ali shranili</string>
+    <string name="beta_block">blokiraj pošiljatelja</string>
+    <string name="beta_blocked">pošiljatelj je blokiran</string>
+    <string name="beta_unblock">odblokiraj @%1$s</string>
+    <string name="beta_unblocked">pošiljatelj je odblokiran</string>
+    <string name="beta_report">prijavi pošiljatelja</string>
+    <string name="beta_report_received">hvala, preverili bomo. prijavi niso bile priložene nobene fotografije ali besede</string>
+    <string name="beta_reason_spam">neželena pošta</string>
+    <string name="beta_reason_harassment">nadlegovanje</string>
+    <string name="beta_reason_content">neprimerna vsebina</string>
+    <string name="beta_reason_other">drugo</string>
+    <string name="capsule_route_loading">odpiranje…</string>
+    <string name="capsule_route_failure">ni bilo mogoče odpreti</string>
+    <string name="capsule_route_closed">zaprla se je samodejno</string>
+</resources>

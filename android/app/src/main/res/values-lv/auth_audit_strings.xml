@@ -1,0 +1,10 @@
+<resources>
+    <string name="auth_handle_rule">3–30 rakstzīmes: a–z, 0–9, _ vai .</string>
+    <string name="auth_network">pārbaudiet savienojumu un mēģiniet vēlreiz</string>
+    <string name="auth_passkey_cancelled">solis ar piekļuves atslēgu netika pabeigts. ja logu neaizvērāt paši, pārbaudiet paroļu pārvaldnieka iestatījumus</string>
+    <string name="auth_credential_missing">atbilstoša piekļuves atslēga netika atrasta. pārbaudiet izvēlēto paroļu pārvaldnieku un kontu</string>
+    <string name="auth_credential_not_configured">šajā tālrunī piekļuves atslēgas nav iestatītas. pārbaudiet paroļu pārvaldnieka iestatījumus</string>
+    <string name="auth_credential_unavailable">piekļuves atslēgas šeit nav pieejamas. pārbaudiet sistēmas atjauninājumus un paroļu pārvaldnieka iestatījumus</string>
+    <string name="auth_credential_failed">paroļu pārvaldnieks nevarēja pabeigt šo soli. mēģiniet vēlāk</string>
+    <string name="auth_passkey_setup_failed">neizdevās iestatīt piekļuves atslēgu, nekas nemainījās. pārbaudiet savienojumu un mēģiniet vēlreiz</string>
+</resources>

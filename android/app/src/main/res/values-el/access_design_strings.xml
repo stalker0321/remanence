@@ -1,0 +1,14 @@
+<resources>
+    <string name="access_restore_title">ανοίξτε τις καρτ ποστάλ σας</string>
+    <string name="access_open_detail">συνδεθείτε για να ανοίξετε την καρτ ποστάλ που σας στάλθηκε</string>
+    <string name="access_make_detail">συνδεθείτε για να φτιάξετε μια καρτ ποστάλ για κάποιον</string>
+    <string name="access_default_detail">ένας χώρος για όσα μοιράζεστε</string>
+    <string name="access_connection_detail">συνδεθείτε στο ίντερνετ για να ελεγχθεί η σύνδεσή σας</string>
+    <string name="access_handle_detail">με αυτό θα σας βρίσκουν οι άλλοι και θα σας στέλνουν καρτ ποστάλ</string>
+    <string name="access_google_again">επιλογή άλλου λογαριασμού Google</string>
+    <string name="access_keys_detail">συνδεθήκατε. επιβεβαιώστε με το κλειδί πρόσβασής σας για να ανοίγετε τις καρτ ποστάλ σας σε αυτό το τηλέφωνο</string>
+    <string name="access_setup_detail">αποθηκεύστε ένα κλειδί πρόσβασης ώστε οι καρτ ποστάλ σας να μένουν μαζί σας, ακόμα και σε νέο τηλέφωνο</string>
+    <string name="access_manager_detail">επιλέξτε όποιον διαχειριστή κωδικών πρόσβασης θέλετε. δεν χρειάζεται να είναι αυτός με τον οποίο συνδέεστε</string>
+    <string name="access_code_option">χρήση κωδικού επαναφοράς</string>
+    <string name="access_verified_detail">το κλειδί πρόσβασής σας ελέγχθηκε. μπορείτε να συνεχίσετε</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_picker_optional">pesem, če želite</string>
+    <string name="music_picker_add">dodaj pesem</string>
+    <string name="music_picker_search_title">poišči pesem</string>
+    <string name="music_picker_search_hint">pesem ali izvajalec</string>
+    <string name="music_picker_idle">iščite po naslovu pesmi ali izvajalcu</string>
+    <string name="music_picker_loading">iskanje…</string>
+    <string name="music_picker_results">najdeno: %1$d</string>
+    <string name="music_picker_empty">nič najdenega. poskusite drug naslov ali izvajalca</string>
+    <string name="music_picker_unavailable">iskanje glasbe trenutno ni na voljo</string>
+    <string name="music_picker_rate_limited">počakajte trenutek, preden iščete znova</string>
+    <string name="music_picker_auth_invalid">za iskanje se ponovno prijavite</string>
+    <string name="music_picker_validation_failed">poskusite drugo iskanje</string>
+    <string name="music_picker_error">iskanje se ni dokončalo. poskusite znova</string>
+</resources>

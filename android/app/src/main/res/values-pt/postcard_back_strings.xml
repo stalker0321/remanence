@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The white back of the card; nothing here is printed on the card face itself. -->
+    <string name="postcard_back_title">o verso do postal</string>
+    <string name="postcard_back_from">de</string>
+    <string name="postcard_back_stamp">selo da cidade «%1$s», %2$d de %3$d</string>
+    <string name="postcard_back_stamp_change">selo da cidade «%1$s», %2$d de %3$d. toque para mudar</string>
+    <string name="postcard_back_postmark">alterar local e data</string>
+    <string name="postcard_flip">virar</string>
+    <string name="postcard_flip_continued">o verso</string>
+    <string name="postcard_flip_to_front">virar para a frente</string>
+    <string name="postcard_place_date">local e data</string>
+    <string name="place_date_title">local e data</string>
+    <string name="place_date_place">cidade ou um local seu</string>
+    <string name="place_date_place_hint">por exemplo, Roma</string>
+    <string name="place_date_own_place">«%1$s» vai para o carimbo dos correios como um local seu</string>
+    <string name="place_date_date">data</string>
+    <string name="place_date_today">hoje</string>
+    <string name="place_date_pick">escolher data</string>
+    <string name="place_date_reset">repor</string>
+    <string name="place_date_done">feito</string>
+    <string name="place_date_cancel">cancelar</string>
+</resources>

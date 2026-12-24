@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <string name="ordered_counter_pill_cd">postimerkkejä: %1$d, avaa postimerkkivihko</string>
+    <string name="ordered_counter_title">postimerkit painettuihin postikortteihin</string>
+    <string name="ordered_counter_explain">painamme korttisi ja postitamme sen</string>
+    <string name="ordered_counter_separate">oma paperinen postikortti ei tarvitse postimerkkiä</string>
+    <string name="ordered_pack_each_3">noin $4.30 / postimerkki</string>
+    <string name="ordered_pack_each_5">noin $4 / postimerkki</string>
+    <string name="ordered_pack_add_cd">lisää %1$s</string>
+    <string name="ordered_counter_added">lisätty vihkoon: +%1$d</string>
+    <string name="ordered_counter_lab_note">testitila: postimerkit lisätään ilman maksua</string>
+    <string name="ordered_promo_label">etukoodi</string>
+    <string name="ordered_promo_hint">etukoodi tai ystävän koodi</string>
+    <string name="ordered_promo_apply">käytä</string>
+    <string name="ordered_promo_ok">koodi hyväksytty: +1 postimerkki</string>
+    <string name="ordered_promo_used">olet jo käyttänyt tämän koodin</string>
+    <string name="ordered_promo_unknown">tätä koodia ei ole olemassa. tarkista kirjaimet</string>
+    <string name="ordered_promo_empty">syötä koodi</string>
+    <string name="ordered_promo_lab_hint">testitilassa toimivat koodit remanence ja beta</string>
+    <string name="ordered_sheet_close">sulje</string>
+    <string name="ordered_mode_switch_cd">lähetystapa</string>
+    <string name="ordered_mode_own">oma kortti</string>
+    <string name="ordered_mode_order">tilaa postitus</string>
+    <string name="ordered_mode_balance">postimerkit %1$d</string>
+    <string name="ordered_trial_left">ilmaisia lähetyksiä jäljellä %1$d / %2$d</string>
+    <string name="ordered_trial_last">tämä on viimeinen ilmainen lähetyksesi</string>
+    <string name="ordered_exhausted_title">ilmaiset lähetykset on käytetty</string>
+    <string name="ordered_exhausted_body">täysversiolla voit liittää muiston remanence mihin tahansa paperiseen postikorttiin niin usein kuin haluat. kaikki kokoamasi pysyy täällä</string>
+    <string name="ordered_unlock">avaa täysversio</string>
+    <string name="ordered_unlock_lab">testitila: avautuu heti ilman maksua</string>
+    <string name="ordered_exhausted_to_order">tai tilaa painettu postikortti, se ei vaadi täysversiota</string>
+    <string name="ordered_sent_trial_none">se oli viimeinen ilmainen lähetyksesi</string>
+    <string name="ordered_order_explain">eikö omaa postikorttia ole käsillä? kuvaile kuva tai valitse valmis kansikuva, niin painamme sen ja postitamme vastaanottajalle</string>
+    <string name="ordered_order_status_none">painatus ja postitus · ~$5</string>
+    <string name="ordered_fact_size">a6 · 148×105 mm</string>
+    <string name="ordered_fact_transit">5–9 päivää matkalla</string>
+    <string name="ordered_fact_address">vain painotalo näkee osoitteen</string>
+    <string name="ordered_pick_cover">valitse kansikuva</string>
+    <string name="ordered_cover_placeholder">kansikuva tulee tähän</string>
+    <string name="ordered_sheet_title">kansikuva</string>
+    <string name="ordered_tab_prompt">kuvaile</string>
+    <string name="ordered_tab_ready">valmiit</string>
+    <string name="ordered_prompt_label">mitä kuvassa tulisi olla?</string>
+    <string name="ordered_style_watercolor">akvarelli</string>
+    <string name="ordered_style_risograph">risografia</string>
+    <string name="ordered_style_film">filmikuva</string>
+    <string name="ordered_style_linocut">linoleikkaus</string>
+    <string name="ordered_style_pastel">öljypastelli</string>
+    <string name="ordered_style_label">millä tekniikalla?</string>
+    <string name="ordered_styles_title">tekniikka</string>
+    <string name="ordered_styles_back">takaisin</string>
+    <string name="ordered_mood_watercolor">läpikuultavat sävyt, pehmeä ja rauhallinen</string>
+    <string name="ordered_mood_risograph">kaksi väriä ja rakeisuus, kuin julisteessa</string>
+    <string name="ordered_mood_film">lämmin ruutu, joka tuntuu muistolta</string>
+    <string name="ordered_mood_linocut">kaiverretut viivat, pelkistetty ja ilmeikäs</string>
+    <string name="ordered_mood_pastel">runsaita vetoja, kirkas ja kotoisa</string>
+    <string name="ordered_generate">luo 4 vaihtoehtoa</string>
+    <string name="ordered_regenerate">luo 4 lisää</string>
+    <string name="ordered_choose">käytä tätä kansikuvaa</string>
+    <string name="ordered_pick_variant">valitse vaihtoehto</string>
+    <string name="ordered_ready_hint">valitse valmis kansikuva</string>
+    <string name="ordered_own_collage">oma remanence</string>
+    <string name="ordered_preview_kicker">painettu postikortti käyttäjälle %1$s</string>
+    <string name="ordered_preview_kicker_plain">painettu postikortti</string>
+    <string name="ordered_preview_title">tällaisena se saapuu</string>
+    <string name="ordered_preview_front">kansikuva</string>
+    <string name="ordered_preview_back">kääntöpuoli</string>
+    <string name="ordered_flip_hint">käännä kortti napauttamalla</string>
+    <string name="ordered_preview_inside">kuvia, kirjettä ja kappaletta ei paineta. ne avautuvat, kun postikortti skannataan</string>
+    <string name="ordered_back_message">skannaa tämä postikortti sovelluksessa remanence avataksesi sisällön</string>
+    <string name="ordered_postmark_empty">paikkaa ja päivämäärää ei ole asetettu</string>
+    <string name="ordered_next_address">seuraava · osoite</string>
+    <string name="ordered_other_cover">toinen kansikuva</string>
+    <string name="ordered_address_title">minne se lähetetään?</string>
+    <string name="ordered_address_lede">vain painotalo näkee osoitteen, emmekä näytä sitä vastaanottajalle</string>
+    <string name="ordered_address_name">vastaanottajan nimi</string>
+    <string name="ordered_address_street">katuosoite, asunto</string>
+    <string name="ordered_address_city">kaupunki</string>
+    <string name="ordered_address_postal">postinumero</string>
+    <string name="ordered_address_country">maa</string>
+    <string name="ordered_review_cta">tarkista</string>
+    <string name="ordered_review_title">onko kaikki oikein?</string>
+    <string name="ordered_review_cover">kansikuva</string>
+    <string name="ordered_review_address">osoite</string>
+    <string name="ordered_review_transit">matkalla</string>
+    <string name="ordered_review_transit_value">5–9 päivää</string>
+    <string name="ordered_review_card">postikortti</string>
+    <string name="ordered_review_from_balance">1 postimerkki</string>
+    <string name="ordered_review_spend">vihkostasi</string>
+    <string name="ordered_review_spend_value">1 · %1$d jäljellä</string>
+    <string name="ordered_review_pay">maksettavaa</string>
+    <string name="ordered_review_pay_none">ei mitään</string>
+    <string name="ordered_review_pay_lab">testitila, ei maksettavaa</string>
+    <string name="ordered_review_topup">hanki postimerkkejä</string>
+    <string name="ordered_submit">lähetä painoon</string>
+    <string name="ordered_rendering_title">valmistellaan postikorttia</string>
+    <string name="ordered_rendering_lede">muutama sekunti</string>
+    <string name="ordered_rendering_step_redraw">piirretään kansikuvaa painoa varten</string>
+    <string name="ordered_rendering_step_check">tarkistetaan, että puhelin tunnistaa kansikuvan</string>
+    <string name="ordered_rendering_step_print">lähetetään painoon</string>
+    <string name="ordered_texture_failed">tämä kuva on liian pelkistetty, jotta puhelin tunnistaisi sen. valitse toinen</string>
+    <string name="ordered_done_kicker">valmis</string>
+    <string name="ordered_done_title">postikorttisi lähtee postitse</string>
+    <string name="ordered_done_body">remanence pysyy suljettuna, kunnes postikortti saapuu. kun vastaanottaja skannaa sen, kaikki avautuu</string>
+    <string name="ordered_done_spent">1 postimerkki käytetty · %1$d jäljellä</string>
+    <string name="ordered_done_trial_untouched">ilmaiset lähetyksesi ovat tallessa: %1$d / %2$d jäljellä</string>
+    <string name="ordered_done_trial_separate">painetut postikortit eivät kuluta ilmaisia lähetyksiä</string>
+    <string name="ordered_done_lab">testitila: mitään ei maksettu eikä postitettu</string>
+    <string name="ordered_home">etusivu</string>
+    <string name="ordered_lab_title">maksulaboratorio (beta)</string>
+    <string name="ordered_lab_status">omien korttien kokeilu: %1$d / %2$d · postimerkit: %3$d</string>
+    <string name="ordered_lab_status_full">täysversio: auki · postimerkit: %1$d</string>
+    <string name="ordered_lab_trial_reset">palauta ilmaiset lähetykset (3)</string>
+    <string name="ordered_lab_trial_zero">nollaa ilmaiset lähetykset</string>
+    <string name="ordered_lab_unlock">avaa täysversio</string>
+    <string name="ordered_lab_lock">lukitse täysversio</string>
+    <string name="ordered_lab_balance_zero">nollaa postimerkit</string>
+    <string name="ordered_lab_promos_reset">unohda käytetyt etukoodit</string>
+    <plurals name="ordered_postcards"><item quantity="one">%1$d postimerkki</item><item quantity="other">%1$d postimerkkiä</item></plurals>
+    <plurals name="ordered_counter_balance"><item quantity="one">sinulla on %1$d postimerkki</item><item quantity="other">sinulla on %1$d postimerkkiä</item></plurals>
+    <plurals name="ordered_order_status_balance"><item quantity="one">sinulla on %1$d postimerkki, tämä postikortti käyttää sen</item><item quantity="other">sinulla on %1$d postimerkkiä, tämä postikortti käyttää niistä yhden</item></plurals>
+    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d ilmainen lähetys jäljellä</item><item quantity="other">%1$d ilmaista lähetystä jäljellä</item></plurals>
+    <string name="ordered_trial_info_cd">miten ilmaiset lähetykset toimivat</string>
+    <string name="ordered_trial_info_title">ilmaiset lähetykset</string>
+    <string name="ordered_trial_info_free">ensimmäiset kolme lähetystä omilla postikorteillasi ovat ilmaisia. yksi postikortti käyttää yhden lähetyksen</string>
+    <string name="ordered_trial_info_full">täysversiolla voit lähettää omia postikorttejasi rajattomasti. kerromme hinnan myöhemmin</string>
+    <string name="ordered_trial_info_beta">betan aikana täysversio avautuu ilman maksua</string>
+    <string name="ordered_trial_info_ordered">painettuihin postikortteihin käytetään postimerkkejä: 1 postimerkki on 1 painettu ja postitettu postikortti. ilmaiset lähetykset pysyvät ennallaan</string>
+    <string-array name="ordered_prompt_ideas">
+        <item>hiljainen satama auringonnousussa, pieniä valkoisia veneitä</item>
+        <item>keittiömme ikkuna, teetä ja ensilumi</item>
+        <item>vuoret aamu-usvassa ja punainen teltta</item>
+        <item>sitruunapuu vanhan sinisen oven vieressä</item>
+        <item>kaksi polkupyörää meren rannalla hämärässä</item>
+    </string-array>
+    <!-- Stamps: the booklet, and the stamp slipped in for a reply. -->
+    <string name="ordered_rule">1 postimerkki = 1 painettu postikortti postitettuna</string>
+    <string name="ordered_booklet_title">postimerkkivihko</string>
+    <string name="ordered_booklet_empty">toistaiseksi tyhjä</string>
+    <string name="ordered_booklet_more">ja %1$d lisää</string>
+    <string name="ordered_stamp_word">postikortti</string>
+    <string name="ordered_reply_title">lisää vastauspostimerkki</string>
+    <string name="ordered_reply_hint">jotta %1$s voi vastata sinulle postikortilla</string>
+    <string name="ordered_reply_hint_plain">se ilmestyy, kun postikortti avataan</string>
+    <string name="ordered_reply_empty">vihkosi on tyhjä, hanki ensin postimerkki</string>
+    <string name="ordered_reply_attached">postimerkki on postikortin takana</string>
+    <string name="ordered_reply_left">postimerkkejä jäljellä: %1$d</string>
+    <string name="ordered_reply_undo">ota pois</string>
+    <string name="ordered_reply_lab">testitila: postimerkki ilmestyy, jos postikortti avataan tällä laitteella</string>
+    <string name="ordered_reply_from">lähettäjältä %1$s</string>
+    <string name="ordered_reply_take">vastauspostimerkki, ota talteen</string>
+    <string name="ordered_reply_face">vastaukseen</string>
+    <string name="ordered_reply_received">vastauspostimerkki</string>
+    <plurals name="ordered_printed_cards"><item quantity="one">%1$d painettu postikortti</item><item quantity="other">%1$d painettua postikorttia</item></plurals>
+</resources>

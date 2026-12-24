@@ -3,7 +3,7 @@
     <string name="scan_live_hint_searching">inquadra tutta la cartolina</string>
     <string name="scan_live_hint_closer">un po’ più vicino</string>
     <string name="scan_live_hint_farther">un po’ più lontano</string>
-    <string name="scan_live_hint_steady">tieni fermo per un secondo</string>
+    <string name="scan_live_hint_steady">non muoverti per un secondo</string>
     <string name="scan_live_hint_glare">c’è un riflesso, inclina leggermente</string>
     <string name="scan_live_hint_ready">puoi scattare</string>
     <string name="scan_camera_allow_manual">consenti fotocamera</string>

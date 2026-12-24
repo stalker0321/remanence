@@ -17,7 +17,7 @@
     <string name="pending_gift_resume">mit der gespeicherten Postkarte fortfahren</string>
     <string name="pending_code_notfound">keine Postkarte mit diesem Code. prüfen Sie die Zeichen und versuchen Sie es erneut</string>
     <string name="pending_code_network">keine Verbindung zu Remanence. prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut</string>
-    <string name="pending_code_generic">das hat nicht geklappt. versuchen Sie es erneut</string>
+    <string name="pending_code_generic">das hat nicht geklappt. bitte erneut versuchen</string>
     <!-- T186 receiving proof + claim flow (frozen R7/R8/R9/R10). -->
     <string name="pending_proof_working">wird geprüft…</string>
     <string name="pending_proof_sync_ready">diese Postkarte gehört bereits Ihnen. fotografieren Sie sie, um sie zu öffnen</string>
@@ -43,10 +43,10 @@
     <string name="pending_proof_network">keine Verbindung zu Remanence. prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut</string>
     <string name="pending_proof_notfound">diese Postkarte ist nicht verfügbar</string>
     <string name="pending_proof_session">bitte melden Sie sich erneut an</string>
-    <string name="pending_proof_expired">die Zeit ist abgelaufen. beginnen Sie von vorn</string>
+    <string name="pending_proof_expired">Zeit abgelaufen. beginnen Sie von vorn</string>
     <string name="pending_proof_conflict">jemand hat diese Postkarte bereits hinzugefügt</string>
     <string name="pending_proof_blocked">im nächsten Testupdate können Sie die Postkarte hinzufügen</string>
-    <string name="pending_proof_generic">das hat nicht geklappt. versuchen Sie es erneut</string>
+    <string name="pending_proof_generic">das hat nicht geklappt. bitte erneut versuchen</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">Benutzernamen wählen</string>
     <string name="pending_handle_setup_body">zum Senden von Postkarten brauchen Sie einen Benutzernamen. er lässt sich später nicht ändern</string>
@@ -55,13 +55,13 @@
     <string name="pending_handle_setup_back">zurück</string>
     <string name="pending_handle_setup_committed">gespeichert. zurück zum Senden…</string>
     <string name="pending_handle_setup_invalid">dieser Benutzername funktioniert nicht. 3–30 lateinische Kleinbuchstaben, Ziffern, Punkte oder Unterstriche</string>
-    <string name="pending_handle_setup_conflict">dieser Benutzername ist bereits vergeben, versuchen Sie einen anderen</string>
+    <string name="pending_handle_setup_conflict">Benutzername vergeben, wählen Sie einen anderen</string>
     <string name="pending_handle_setup_network">keine Verbindung zu Remanence. prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut</string>
     <string name="pending_handle_setup_session">bitte melden Sie sich erneut an</string>
-    <string name="pending_handle_setup_generic">das hat nicht geklappt. versuchen Sie es erneut</string>
+    <string name="pending_handle_setup_generic">das hat nicht geklappt. bitte erneut versuchen</string>
     <!-- T186 v2 sender (isolated EMAIL/PHONE → R1 freeze → R3/R4/R5 → handwritten code). -->
     <string name="pending_recipient_change">Empfänger ändern</string>
-    <string name="pending_sender_entry">diese Person ist noch nicht hier</string>
+    <string name="pending_sender_entry">diese Person ist noch nicht dabei</string>
     <string name="pending_sender_title">an die Telefonnummer senden</string>
     <string name="pending_sender_body">auf der Postkarte steht ein Code, und mit dieser Nummer lässt sie sich öffnen</string>
     <string name="pending_sender_email">E-Mail</string>
@@ -73,7 +73,7 @@
     <string name="pending_sender_done">fertig</string>
     <string name="pending_sender_working">wird gesendet…</string>
     <string name="pending_sender_code_note">schreiben Sie ihn genau so auf die Karte. sobald die Postkarte geöffnet wird, verliert er seine Gültigkeit</string>
-    <string name="pending_sender_known_v1">diese Person ist schon hier, daher geht es auf dem üblichen Weg</string>
+    <string name="pending_sender_known_v1">diese Person ist schon dabei, daher geht es auf dem üblichen Weg</string>
     <string name="pending_sender_deferred">verstanden. stellen Sie die Postkarte fertig, dann erhalten Sie den Code zum Aufschreiben</string>
     <string name="pending_sender_invalid">diese Nummer funktioniert nicht. prüfen Sie sie oder versuchen Sie es mit der Landesvorwahl</string>
     <string name="pending_sender_network">keine Verbindung zu Remanence. prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut</string>
@@ -82,7 +82,7 @@
     <string name="pending_sender_blocked">das Senden mit Code funktioniert ab dem nächsten Testupdate</string>
     <string name="pending_sender_recovery">stellen Sie zuerst den Zugriff wieder her und senden Sie dann mit Code</string>
     <string name="pending_sender_service">das Senden mit Code ist in dieser Version nicht verfügbar</string>
-    <string name="pending_sender_generic">das hat nicht geklappt. versuchen Sie es erneut</string>
+    <string name="pending_sender_generic">das hat nicht geklappt. bitte erneut versuchen</string>
     <string name="pending_card_entry">auf der Rückseite steht ein Code</string>
     <string name="pending_card_code_title">Code von der Rückseite der Postkarte eingeben</string>
     <string name="pending_card_code_label">Code</string>
@@ -97,7 +97,7 @@
     <string name="pending_card_wrong_code_title">der Code von der Postkarte passt nicht</string>
     <string name="pending_card_wrong_code_body">prüfen Sie die Zeichen auf der Rückseite und geben Sie den Code erneut ein. eine neue SMS ist nicht nötig</string>
     <string name="pending_card_working">wird geöffnet…</string>
-    <string name="pending_card_done_title">jetzt gehört sie Ihnen</string>
+    <string name="pending_card_done_title">sie gehört Ihnen</string>
     <string name="pending_card_done_body">halten Sie jetzt die Kamera auf die Bildseite der Postkarte</string>
     <string name="pending_card_no_gift">für diese Nummer gibt es nichts. vielleicht ging die Postkarte an eine andere, fragen Sie die Person, die sie geschickt hat</string>
     <string name="pending_card_write_title">schreiben Sie das auf die Rückseite der Postkarte</string>
@@ -109,7 +109,7 @@
     <string name="pending_card_failed_title">das hat nicht geklappt</string>
     <string name="pending_sender_mode_handle">Benutzername</string>
     <string name="pending_sender_mode_phone">Telefonnummer</string>
-    <string name="pending_sender_phone_body">für jemanden, der noch nicht hier ist. die Postkarte wird mit dieser Nummer geöffnet</string>
+    <string name="pending_sender_phone_body">für jemanden, der noch nicht dabei ist. die Postkarte wird mit dieser Nummer geöffnet</string>
     <string name="pending_sender_next">weiter</string>
     <string name="pending_sender_confirm_title">an diese Nummer senden?</string>
     <string name="pending_sender_confirm_body">auf der Rückseite der Postkarte steht ein Code, und mit dieser Nummer lässt sie sich öffnen. prüfen Sie sie noch einmal</string>
@@ -117,6 +117,6 @@
     <string name="pending_sender_confirm_change">ändern</string>
     <string name="pending_card_copy">Code kopieren</string>
     <string name="pending_card_copied">kopiert</string>
-    <string name="pending_recipient_body">nach Benutzername oder nach Telefonnummer, falls diese Person noch nicht hier ist</string>
+    <string name="pending_recipient_body">nach Benutzername oder nach Telefonnummer, falls diese Person noch nicht dabei ist</string>
     <string name="pending_sender_unverified">der Empfänger konnte nicht geprüft werden. prüfen Sie die Nummer und versuchen Sie es erneut</string>
 </resources>

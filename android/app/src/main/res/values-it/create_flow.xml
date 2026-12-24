@@ -21,7 +21,7 @@
     <string name="create_back_to_expression">torna al layout</string>
     <string name="create_note_too_long">è un po’ lungo, prova ad accorciarlo</string>
     <string name="create_published_title">tutto pronto</string>
-    <string name="create_published_body">il tuo remanence è stato inviato. ora spedisci la cartolina di carta: quando arriva, il destinatario la fotograferà e vedrà cosa hai messo dentro</string>
+    <string name="create_published_body">il tuo ricordo remanence è stato inviato. ora spedisci la cartolina di carta: quando arriva, il destinatario la fotograferà e vedrà cosa hai messo dentro</string>
     <string name="create_published_cancel">annulla invio</string>
     <string name="create_front_for">per %1$s</string>
     <string name="create_cancelled_title">invio annullato</string>

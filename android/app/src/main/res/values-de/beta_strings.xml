@@ -18,7 +18,7 @@
     <string name="beta_reason_spam">Spam</string>
     <string name="beta_reason_harassment">Belästigung</string>
     <string name="beta_reason_content">unangemessene Inhalte</string>
-    <string name="beta_reason_other">sonstiges</string>
+    <string name="beta_reason_other">Sonstiges</string>
     <string name="capsule_route_loading">wird geöffnet…</string>
     <string name="capsule_route_failure">konnte nicht geöffnet werden</string>
     <string name="capsule_route_closed">sie wurde automatisch geschlossen</string>

@@ -2,13 +2,13 @@
 <resources>
     <string name="hold_home_open_title">¿te ha llegado una postal?</string>
     <string name="hold_home_make_title">¿tienes a alguien en mente?</string>
-    <string name="hold_home_open_body">haz una foto al lado de la imagen para ver lo que te han enviado</string>
+    <string name="hold_home_open_body">haz una foto del lado de la imagen para ver lo que te han enviado</string>
     <string name="hold_home_make_body">prepara algo pensado solo para esa persona</string>
     <string name="hold_make">crear una postal</string>
     <string name="hold_scan">abrir una postal</string>
-    <string name="hold_auth_title">vamos a entrar</string>
+    <string name="hold_auth_title">vamos allá</string>
     <string name="hold_recipient_title">¿para quién es?</string>
-    <string name="hold_recipient_body">busca a esa persona por su nombre de usuario</string>
+    <string name="hold_recipient_body">busca por nombre de usuario</string>
     <string name="hold_recipient_handle">su nombre de usuario</string>
     <string name="hold_confirm_title">¿es esta persona?</string>
     <string name="hold_confirm_body">solo esta cuenta podrá abrirla</string>
@@ -30,7 +30,7 @@
     <string name="hold_back">volver</string>
     <string name="hold_back_to_home">inicio</string>
     <string name="hold_close">cerrar</string>
-    <string name="hold_collage_content_description">tu remanence</string>
+    <string name="hold_collage_content_description">tu recuerdo remanence</string>
     <string name="hold_retry">intentar de nuevo</string>
     <string name="hold_find">buscar</string>
     <string name="hold_note">unas palabras, si quieres</string>

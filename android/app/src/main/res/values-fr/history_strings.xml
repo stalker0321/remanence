@@ -27,8 +27,8 @@
     <string name="history_recent_empty">les personnes à qui vous avez déjà envoyé apparaîtront ici</string>
     <string name="history_self">à vous-même</string>
     <string name="history_recipient">destinataire</string>
-    <string name="history_status_draft">brouillon, non envoyée</string>
-    <string name="history_status_aborted">brouillon arrêté, non envoyée</string>
+    <string name="history_status_draft">brouillon, non envoyé</string>
+    <string name="history_status_aborted">brouillon arrêté, non envoyé</string>
     <string name="history_status_ready">envoyée, pas encore ouverte</string>
     <string name="history_status_opened">ouverte</string>
     <string name="history_status_revoked">annulée</string>

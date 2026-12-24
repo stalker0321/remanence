@@ -16,7 +16,7 @@
     <string name="rework_verify_detail">choisissez la même clé d’accès pour la vérifier et terminer</string>
     <string name="rework_verify_key">vérifier la clé d’accès</string>
     <string name="rework_verify_retry">réessayer utilise la même clé d’accès, cela n’en crée pas de nouvelle</string>
-    <string name="rework_capability_title">cette clé d’accès ne peut pas terminer la configuration</string>
+    <string name="rework_capability_title">configuration impossible avec cette clé</string>
     <string name="rework_creation_unknown_title">vérifions ce qui a été enregistré</string>
     <string name="rework_creation_unknown_detail">votre clé d’accès a peut-être été enregistrée, mais nous n’avons pas reçu de confirmation. vérifiez avant de continuer et n’en créez pas une autre</string>
     <string name="rework_finishing_title">finalisation de votre compte</string>
@@ -28,7 +28,7 @@
     <string name="rework_preferences">préférences</string>
     <string name="rework_optional_feedback">aider à améliorer remanence</string>
     <string name="rework_optional_feedback_detail">choisissez ce que vous partagez, ou rien du tout</string>
-    <string name="rework_leave_title">terminer la configuration plus tard ?</string>
+    <string name="rework_leave_title">terminer plus tard ?</string>
     <string name="rework_leave_detail">votre clé d’accès reste là où vous l’avez enregistrée. revenez avec le même compte Google pour continuer</string>
     <string name="rework_keep_setup">continuer la configuration</string>
 </resources>

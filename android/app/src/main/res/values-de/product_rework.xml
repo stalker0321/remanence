@@ -16,7 +16,7 @@
     <string name="rework_verify_detail">wählen Sie denselben Passkey, um ihn zu prüfen und abzuschließen</string>
     <string name="rework_verify_key">Passkey prüfen</string>
     <string name="rework_verify_retry">beim erneuten Versuch wird derselbe Passkey verwendet, es wird kein neuer erstellt</string>
-    <string name="rework_capability_title">mit diesem Passkey lässt sich die Einrichtung nicht abschließen</string>
+    <string name="rework_capability_title">Einrichtung mit diesem Passkey unmöglich</string>
     <string name="rework_creation_unknown_title">prüfen wir, was gespeichert wurde</string>
     <string name="rework_creation_unknown_detail">Ihr Passkey wurde möglicherweise gespeichert, aber wir haben keine Bestätigung erhalten. prüfen Sie zuerst, bevor Sie fortfahren, und erstellen Sie keinen weiteren</string>
     <string name="rework_finishing_title">Konto wird fertiggestellt</string>

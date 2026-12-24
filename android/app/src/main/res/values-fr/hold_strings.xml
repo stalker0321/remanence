@@ -8,11 +8,11 @@
     <string name="hold_scan">ouvrir une carte postale</string>
     <string name="hold_auth_title">commençons</string>
     <string name="hold_recipient_title">pour qui est-elle ?</string>
-    <string name="hold_recipient_body">trouvez la personne par son nom d’utilisateur</string>
+    <string name="hold_recipient_body">chercher par nom d’utilisateur</string>
     <string name="hold_recipient_handle">son nom d’utilisateur</string>
     <string name="hold_confirm_title">c’est bien cette personne ?</string>
     <string name="hold_confirm_body">seul ce compte pourra l’ouvrir</string>
-    <string name="hold_confirm">oui, c’est bien ça</string>
+    <string name="hold_confirm">oui, c’est ça</string>
     <string name="hold_change">quelqu’un d’autre</string>
     <string name="hold_capture_title">la carte postale que vous allez envoyer</string>
     <string name="hold_scan_title">montrez le côté image</string>
@@ -30,7 +30,7 @@
     <string name="hold_back">retour</string>
     <string name="hold_back_to_home">accueil</string>
     <string name="hold_close">fermer</string>
-    <string name="hold_collage_content_description">votre remanence</string>
+    <string name="hold_collage_content_description">votre souvenir remanence</string>
     <string name="hold_retry">réessayer</string>
     <string name="hold_find">chercher</string>
     <string name="hold_note">quelques mots, si vous voulez</string>
@@ -39,7 +39,7 @@
     <string name="hold_looking_up">recherche…</string>
     <string name="hold_previous_photo">précédente</string>
     <string name="hold_next_photo">suivante</string>
-    <string name="hold_about_short">à propos ↑</string>
+    <string name="hold_about_short">infos ↑</string>
     <string name="hold_collapse">retour ↓</string>
     <string name="hold_inside">dedans</string>
     <string name="hold_photo_summary">%1$d photos</string>

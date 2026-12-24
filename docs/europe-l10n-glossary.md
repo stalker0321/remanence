@@ -34,6 +34,8 @@ Three rules decide most doubts:
 3. **The keepsake is a remanence.** In the 22 languages the word stays Latin and
    uninflected. If grammar needs an ending, put a native noun in front
    ("the keepsake Remanence") or rebuild the sentence.
+   Used so far: de „Ihr Remanence-Andenken“, fr « votre souvenir remanence »,
+   es «tu recuerdo remanence», it «il tuo ricordo remanence».
 
 ## 2. Terms
 
@@ -101,7 +103,7 @@ ordinary sentence case, so these start with a capital there.
 
 | | I got a postcard | Make a postcard | passkey | username | recipient |
 |---|---|---|---|---|---|
-| de | Postkarte bekommen | Postkarte gestalten | Passkey | Benutzername | Empfänger |
+| de | Habe eine Postkarte | Postkarte gestalten | Passkey | Benutzername | Empfänger |
 | fr | J’ai reçu une carte | Créer une carte | clé d’accès | nom d’utilisateur | destinataire |
 | es | Me llegó una postal | Crear una postal | llave de acceso | nombre de usuario | destinatario |
 | it | Ho una cartolina | Crea una cartolina | passkey | nome utente | destinatario |

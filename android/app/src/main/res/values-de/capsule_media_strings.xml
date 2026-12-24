@@ -1,11 +1,11 @@
 <resources>
-    <string name="media_collage_description">Ihr Remanence</string>
+    <string name="media_collage_description">Ihr Remanence-Andenken</string>
     <string name="media_crop_photo">Foto %1$d von %2$d zuschneiden</string>
     <string name="media_crop_position">Ausschnitt bei %1$d%% von links, %2$d%% von oben, Breite %3$d%%, Höhe %4$d%%</string>
-    <string name="media_crop_left">Ausschnitt nach links verschieben</string>
-    <string name="media_crop_right">Ausschnitt nach rechts verschieben</string>
-    <string name="media_crop_up">Ausschnitt nach oben verschieben</string>
-    <string name="media_crop_down">Ausschnitt nach unten verschieben</string>
+    <string name="media_crop_left">Ausschnitt nach links</string>
+    <string name="media_crop_right">Ausschnitt nach rechts</string>
+    <string name="media_crop_up">Ausschnitt nach oben</string>
+    <string name="media_crop_down">Ausschnitt nach unten</string>
     <string name="media_crop_zoom_in">heranzoomen</string>
     <string name="media_crop_zoom_out">herauszoomen</string>
     <string name="media_crop_hint">Foto verschieben und zoomen</string>

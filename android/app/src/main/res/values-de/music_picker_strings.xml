@@ -12,5 +12,5 @@
     <string name="music_picker_rate_limited">warten Sie einen Moment, bevor Sie erneut suchen</string>
     <string name="music_picker_auth_invalid">melden Sie sich erneut an, um zu suchen</string>
     <string name="music_picker_validation_failed">versuchen Sie eine andere Suche</string>
-    <string name="music_picker_error">die Suche konnte nicht abgeschlossen werden. versuchen Sie es erneut</string>
+    <string name="music_picker_error">Suche fehlgeschlagen. bitte erneut versuchen</string>
 </resources>

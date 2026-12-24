@@ -17,7 +17,7 @@
     <string name="place_date_date">fecha</string>
     <string name="place_date_today">hoy</string>
     <string name="place_date_pick">elegir fecha</string>
-    <string name="place_date_reset">borrar</string>
+    <string name="place_date_reset">restablecer</string>
     <string name="place_date_done">listo</string>
     <string name="place_date_cancel">cancelar</string>
 </resources>

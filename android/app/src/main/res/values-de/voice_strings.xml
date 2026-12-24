@@ -9,10 +9,10 @@
     <string name="voice_pause_own">pausieren</string>
     <string name="voice_rerecord">neu aufnehmen</string>
     <string name="voice_delete">löschen</string>
-    <string name="voice_hint">bis zu einer Minute. sie wird direkt über den Streifen auf der Postkarte abgespielt</string>
-    <string name="voice_replaces_song">auf eine Postkarte passt ein Ton: die Sprachnotiz ersetzt das Lied</string>
+    <string name="voice_hint">bis zu einer Minute. abgespielt wird über den Streifen auf der Karte</string>
+    <string name="voice_replaces_song">auf eine Postkarte passt nur eine Tonspur: die Sprachnotiz ersetzt das Lied</string>
     <string name="voice_denied">kein Zugriff auf das Mikrofon. erlauben Sie ihn in den Einstellungen und versuchen Sie es erneut</string>
     <string name="voice_failed">die Aufnahme hat nicht geklappt. versuchen Sie es erneut</string>
-    <string name="voice_too_large">die Aufnahme ist zu groß. versuchen Sie eine kürzere</string>
+    <string name="voice_too_large">die Aufnahme ist zu groß. nehmen Sie eine kürzere auf</string>
     <string name="voice_elapsed">%1$s / %2$s</string>
 </resources>

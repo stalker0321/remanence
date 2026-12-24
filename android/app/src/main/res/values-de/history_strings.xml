@@ -2,7 +2,7 @@
     <string name="history_title">gesendete Postkarten</string>
     <string name="history_metadata_only">hier stehen nur die Versanddaten. um eine Postkarte zu öffnen, brauchen Sie die Postkarte selbst</string>
     <string name="history_loading">wird geladen…</string>
-    <string name="history_error">konnte nicht geladen werden. versuchen Sie es erneut</string>
+    <string name="history_error">Laden fehlgeschlagen. erneut versuchen</string>
     <string name="history_unavailable">der Verlauf ist noch nicht verfügbar. versuchen Sie es später erneut</string>
     <string name="history_sign_in">bitte melden Sie sich erneut an</string>
     <string name="history_refresh">aktualisieren</string>

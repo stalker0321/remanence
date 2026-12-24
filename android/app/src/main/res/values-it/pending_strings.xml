@@ -4,7 +4,7 @@
          the ordinary scan stays primary. Generic errors: never echo whether
          a code exists or which character failed. -->
     <string name="pending_code_entry">la cartolina ha un codice</string>
-    <string name="pending_code_title">inserisci il codice dalla cartolina</string>
+    <string name="pending_code_title">inserisci il codice della cartolina</string>
     <string name="pending_code_body">cinque caratteri, proprio come sono stampati. le cartoline senza codice si aprono con la fotocamera</string>
     <string name="pending_code_hint">codice</string>
     <string name="pending_code_continue">continua</string>
@@ -61,7 +61,7 @@
     <string name="pending_handle_setup_generic">non ha funzionato. riprova</string>
     <!-- T186 v2 sender (isolated EMAIL/PHONE → R1 freeze → R3/R4/R5 → handwritten code). -->
     <string name="pending_recipient_change">cambia destinatario</string>
-    <string name="pending_sender_entry">questa persona non è ancora qui</string>
+    <string name="pending_sender_entry">questa persona non è ancora iscritta</string>
     <string name="pending_sender_title">invia al suo numero di telefono</string>
     <string name="pending_sender_body">sulla cartolina ci sarà un codice e potrà aprirla con questo numero</string>
     <string name="pending_sender_email">email</string>
@@ -73,7 +73,7 @@
     <string name="pending_sender_done">fatto</string>
     <string name="pending_sender_working">invio…</string>
     <string name="pending_sender_code_note">scrivilo sulla cartolina esattamente così. smette di funzionare appena la cartolina viene aperta</string>
-    <string name="pending_sender_known_v1">questa persona è già qui, quindi andrà nel solito modo</string>
+    <string name="pending_sender_known_v1">questa persona è già iscritta, quindi andrà nel solito modo</string>
     <string name="pending_sender_deferred">perfetto. finisci la cartolina e ti daremo il codice da scriverci sopra</string>
     <string name="pending_sender_invalid">quel numero non va bene. controllalo o prova con il prefisso internazionale</string>
     <string name="pending_sender_network">nessuna connessione con remanence. controlla internet e riprova</string>
@@ -109,7 +109,7 @@
     <string name="pending_card_failed_title">non ha funzionato</string>
     <string name="pending_sender_mode_handle">nome utente</string>
     <string name="pending_sender_mode_phone">numero di telefono</string>
-    <string name="pending_sender_phone_body">per chi non è ancora qui. potrà aprire la cartolina con questo numero</string>
+    <string name="pending_sender_phone_body">per chi non è ancora iscritto. potrà aprire la cartolina con questo numero</string>
     <string name="pending_sender_next">avanti</string>
     <string name="pending_sender_confirm_title">inviare a questo numero?</string>
     <string name="pending_sender_confirm_body">la cartolina avrà un codice sul retro e si potrà aprire con questo numero. controllalo ancora una volta</string>
@@ -117,6 +117,6 @@
     <string name="pending_sender_confirm_change">cambia</string>
     <string name="pending_card_copy">copia il codice</string>
     <string name="pending_card_copied">copiato</string>
-    <string name="pending_recipient_body">per nome utente, oppure per numero di telefono se non è ancora qui</string>
+    <string name="pending_recipient_body">per nome utente, oppure per numero di telefono se non è ancora iscritto</string>
     <string name="pending_sender_unverified">non è stato possibile controllare il destinatario. controlla il numero e riprova</string>
 </resources>

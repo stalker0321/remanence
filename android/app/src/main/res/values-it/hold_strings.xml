@@ -30,7 +30,7 @@
     <string name="hold_back">indietro</string>
     <string name="hold_back_to_home">home</string>
     <string name="hold_close">chiudi</string>
-    <string name="hold_collage_content_description">il tuo remanence</string>
+    <string name="hold_collage_content_description">il tuo ricordo remanence</string>
     <string name="hold_retry">riprova</string>
     <string name="hold_find">cerca</string>
     <string name="hold_note">qualche parola, se vuoi</string>
@@ -83,7 +83,7 @@
     <string name="hold_chooser_from">da %1$s</string>
     <string name="hold_chooser_unverified">mittente non confermato</string>
     <string name="hold_chooser_claim">nome indicato dal mittente: %1$s (non confermato)</string>
-    <string name="hold_chooser_rescan">scansiona invece di nuovo</string>
+    <string name="hold_chooser_rescan">meglio scansionare di nuovo</string>
     <string name="hold_chooser_unknown_date">data sconosciuta</string>
     <string name="hold_language_system">di sistema</string>
     <string name="hold_language_label">lingua</string>

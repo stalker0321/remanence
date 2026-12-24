@@ -24,12 +24,12 @@
   "paper": "Papier",
   "alive": "Zum Leben erwecken",
   "getOnPlay": "Bei Google Play laden",
-  "gotPostcard": "Postkarte bekommen",
+  "gotPostcard": "Habe eine Postkarte",
   "makePostcard": "Postkarte gestalten",
   "openWebApp": "Web-App öffnen",
   "haveCode": "Ich habe einen Code",
-  "howA": "Wie es",
-  "howB": "funktioniert",
+  "howA": "So",
+  "howB": "funktioniert’s",
   "steps": [
     {
       "title": "Postkarte wählen",
@@ -64,7 +64,7 @@
     "Venedig"
   ],
   "position": "Position {index} von {total}",
-  "closing": "Ein Geschenk, das gern auf dem Tisch bleibt",
+  "closing": "Ein Geschenk, das man gern auf dem Tisch liegen lässt",
   "privacy": "Datenschutz",
   "contact": "Kontakt",
   "inBrowser": "Funktioniert direkt im Browser, ohne Installation."

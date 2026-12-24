@@ -5,8 +5,8 @@
     <string name="ordered_counter_title">francobolli per cartoline stampate</string>
     <string name="ordered_counter_explain">stampiamo il tuo design e lo spediamo per posta</string>
     <string name="ordered_counter_separate">per la tua cartolina di carta non serve un francobollo</string>
-    <string name="ordered_pack_each_3">circa $4,30 a francobollo</string>
-    <string name="ordered_pack_each_5">circa $4 a francobollo</string>
+    <string name="ordered_pack_each_3">circa 4,30 $ a francobollo</string>
+    <string name="ordered_pack_each_5">circa 4 $ a francobollo</string>
     <string name="ordered_pack_add_cd">aggiungi %1$s</string>
     <string name="ordered_counter_added">nel tuo libretto: +%1$d</string>
     <string name="ordered_counter_lab_note">modalità di prova: i francobolli vengono aggiunti senza pagamento</string>
@@ -26,13 +26,13 @@
     <string name="ordered_trial_left">%1$d di %2$d invii gratuiti rimanenti</string>
     <string name="ordered_trial_last">questo è il tuo ultimo invio gratuito</string>
     <string name="ordered_exhausted_title">hai usato tutti i tuoi invii gratuiti</string>
-    <string name="ordered_exhausted_body">con la versione completa puoi collegare un remanence a qualsiasi cartolina di carta, tutte le volte che vuoi. tutto ciò che hai preparato resta qui</string>
+    <string name="ordered_exhausted_body">con la versione completa puoi collegare un ricordo remanence a qualsiasi cartolina di carta, tutte le volte che vuoi. tutto ciò che hai preparato resta qui</string>
     <string name="ordered_unlock">apri la versione completa</string>
     <string name="ordered_unlock_lab">modalità di prova: si apre subito, senza pagamento</string>
     <string name="ordered_exhausted_to_order">oppure ordina una cartolina stampata, non serve la versione completa</string>
     <string name="ordered_sent_trial_none">quello era il tuo ultimo invio gratuito</string>
     <string name="ordered_order_explain">non hai una tua cartolina a portata di mano? descrivi un’immagine o scegli una copertina pronta, la stampiamo e la spediamo noi per posta</string>
-    <string name="ordered_order_status_none">stampa e spedizione per posta · ~$5</string>
+    <string name="ordered_order_status_none">stampa e spedizione per posta · ~5 $</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 giorni di viaggio</string>
     <string name="ordered_fact_address">solo la tipografia vede l’indirizzo</string>
@@ -43,7 +43,7 @@
     <string name="ordered_tab_ready">pronte</string>
     <string name="ordered_prompt_label">cosa dovrebbe mostrare l’immagine?</string>
     <string name="ordered_style_watercolor">acquerello</string>
-    <string name="ordered_style_risograph">risograph</string>
+    <string name="ordered_style_risograph">risografia</string>
     <string name="ordered_style_film">scatto su pellicola</string>
     <string name="ordered_style_linocut">linoleografia</string>
     <string name="ordered_style_pastel">pastello a olio</string>
@@ -60,7 +60,7 @@
     <string name="ordered_choose">usa questa copertina</string>
     <string name="ordered_pick_variant">scegli una proposta</string>
     <string name="ordered_ready_hint">scegli una copertina pronta</string>
-    <string name="ordered_own_collage">il tuo remanence</string>
+    <string name="ordered_own_collage">il tuo ricordo remanence</string>
     <string name="ordered_preview_kicker">cartolina stampata per %1$s</string>
     <string name="ordered_preview_kicker_plain">cartolina stampata</string>
     <string name="ordered_preview_title">ecco come arriverà</string>
@@ -102,7 +102,7 @@
     <string name="ordered_texture_failed">questa immagine è troppo semplice perché un telefono possa riconoscerla. scegline un’altra</string>
     <string name="ordered_done_kicker">fatto</string>
     <string name="ordered_done_title">la tua cartolina partirà per posta</string>
-    <string name="ordered_done_body">il tuo remanence resta chiuso finché la cartolina non arriva. appena verrà scansionata, si aprirà tutto</string>
+    <string name="ordered_done_body">il tuo ricordo remanence resta chiuso finché la cartolina non arriva. appena verrà scansionata, si aprirà tutto</string>
     <string name="ordered_done_spent">1 francobollo usato · %1$d nel libretto</string>
     <string name="ordered_done_trial_untouched">i tuoi invii gratuiti sono ancora qui: %1$d di %2$d rimanenti</string>
     <string name="ordered_done_trial_separate">le cartoline stampate non consumano invii gratuiti</string>
@@ -151,6 +151,6 @@
     <string name="ordered_reply_from">da %1$s</string>
     <string name="ordered_reply_take">francobollo per la risposta, prendilo</string>
     <string name="ordered_reply_face">per la risposta</string>
-    <string name="ordered_reply_received">francobollo per la risposta</string>
+    <string name="ordered_reply_received">francobollo risposta</string>
     <plurals name="ordered_printed_cards"><item quantity="one">%1$d cartolina stampata</item><item quantity="many">%1$d cartoline stampate</item><item quantity="other">%1$d cartoline stampate</item></plurals>
 </resources>

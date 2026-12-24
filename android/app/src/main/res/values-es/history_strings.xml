@@ -17,9 +17,9 @@
     <string name="history_copied">copiado</string>
     <string name="history_copy_failed">no se pudo copiar el código</string>
     <string name="history_code_retired">este código ya no funciona</string>
-    <string name="history_cancel_warning">si ya se ha abierto o guardado, cancelarla no lo deshará</string>
+    <string name="history_cancel_warning">si ya la han abierto o guardado, cancelar el envío no la recuperará</string>
     <string name="history_cancelling">cancelando…</string>
-    <string name="history_cancel_success">cancelado</string>
+    <string name="history_cancel_success">cancelada</string>
     <string name="history_cancel_conflict">ya es demasiado tarde para cancelar esta</string>
     <string name="history_cancel_unavailable">esta no se puede cancelar</string>
     <string name="history_cancel_unknown">no se pudo confirmar la cancelación. comprueba el estado antes de intentarlo de nuevo</string>

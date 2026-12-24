@@ -13,7 +13,7 @@
     <string name="content_pick_photos">choisir des photos</string>
     <string name="content_more_photos">ajouter des photos</string>
     <string name="content_record_video">enregistrer une vidéo</string>
-    <string name="content_tray_full">pour ajouter un autre cadre, retirez l’un des quatre</string>
+    <string name="content_tray_full">pour ajouter une autre image, retirez l’une des quatre</string>
     <string name="content_text_empty">note</string>
     <string name="content_text_note">note</string>
     <string name="content_text_letter">lettre</string>

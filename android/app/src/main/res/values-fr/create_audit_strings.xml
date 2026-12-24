@@ -5,13 +5,13 @@
     <string name="create_audit_publish_error">impossible de préparer la carte postale. vos choix sont conservés, réessayez</string>
     <string name="create_audit_upload_retry">l’envoi doit être relancé</string>
     <string name="create_audit_upload_terminal">impossible d’envoyer cette carte postale</string>
-    <string name="create_audit_upload_pending">chiffrée et en attente d’envoi. il se terminera en arrière-plan</string>
+    <string name="create_audit_upload_pending">chiffré et en attente d’envoi. l’envoi se terminera en arrière-plan</string>
     <string name="create_audit_retry">réessayer l’envoi</string>
     <string name="create_audit_return_home">accueil</string>
     <string name="create_audit_revoke_inflight">annulation…</string>
-    <string name="create_audit_revoke_success">annulée. si le destinataire l’a déjà ouverte, sa copie lui reste</string>
+    <string name="create_audit_revoke_success">annulé. si la carte a déjà été ouverte, le destinataire garde sa copie</string>
     <string name="create_audit_revoke_title">annuler cette carte postale ?</string>
-    <string name="create_audit_revoke_body">cela arrête l’envoi si le destinataire ne l’a pas encore reçue. une copie déjà ouverte reste chez lui</string>
+    <string name="create_audit_revoke_body">cela arrête l’envoi si la carte n’a pas encore été reçue. une copie déjà ouverte reste au destinataire</string>
     <string name="create_audit_revoke_confirm">oui, annuler</string>
     <string name="create_audit_revoke_keep">la garder</string>
     <string name="create_audit_revoke_network">connectez-vous à internet et réessayez</string>

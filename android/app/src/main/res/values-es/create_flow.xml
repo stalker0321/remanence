@@ -15,13 +15,13 @@
     <string name="create_choose_photographs">elige las fotos que quieres enviar</string>
     <string name="create_photographs_count">de 3 a 4 fotos · %1$d</string>
     <string name="create_change_photographs">cambiar fotos</string>
-    <string name="create_review_title">listo cuando quieras</string>
+    <string name="create_review_title">todo listo cuando quieras</string>
     <string name="create_review_body">vincúlalo y luego envía la postal de papel. al hacerle una foto, el destinatario abrirá lo que has elegido</string>
     <string name="create_attach_capsule">vincular</string>
     <string name="create_back_to_expression">volver al diseño</string>
     <string name="create_note_too_long">es un poco largo, prueba a acortarlo</string>
     <string name="create_published_title">todo listo</string>
-    <string name="create_published_body">tu remanence se ha enviado. ahora envía la postal de papel: cuando llegue, le harán una foto y verán lo que has puesto dentro</string>
+    <string name="create_published_body">tu recuerdo remanence se ha enviado. ahora envía la postal de papel: cuando llegue, le harán una foto y verán lo que has puesto dentro</string>
     <string name="create_published_cancel">cancelar envío</string>
     <string name="create_front_for">para %1$s</string>
     <string name="create_cancelled_title">envío cancelado</string>

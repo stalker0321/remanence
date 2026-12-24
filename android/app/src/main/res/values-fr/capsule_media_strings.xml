@@ -1,11 +1,11 @@
 <resources>
-    <string name="media_collage_description">votre remanence</string>
+    <string name="media_collage_description">votre souvenir remanence</string>
     <string name="media_crop_photo">recadrer la photo %1$d sur %2$d</string>
     <string name="media_crop_position">cadrage à %1$d%% depuis la gauche, %2$d%% depuis le haut, largeur %3$d%%, hauteur %4$d%%</string>
     <string name="media_crop_left">déplacer le cadre à gauche</string>
     <string name="media_crop_right">déplacer le cadre à droite</string>
-    <string name="media_crop_up">déplacer le cadre vers le haut</string>
-    <string name="media_crop_down">déplacer le cadre vers le bas</string>
+    <string name="media_crop_up">déplacer le cadre en haut</string>
+    <string name="media_crop_down">déplacer le cadre en bas</string>
     <string name="media_crop_zoom_in">zoomer</string>
     <string name="media_crop_zoom_out">dézoomer</string>
     <string name="media_crop_hint">déplacez et zoomez sur la photo</string>

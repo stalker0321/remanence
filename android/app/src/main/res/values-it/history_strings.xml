@@ -17,7 +17,7 @@
     <string name="history_copied">copiato</string>
     <string name="history_copy_failed">non è stato possibile copiare il codice</string>
     <string name="history_code_retired">questo codice non funziona più</string>
-    <string name="history_cancel_warning">se è già stata aperta o salvata, annullare non la ritira</string>
+    <string name="history_cancel_warning">se è già stata aperta o salvata, con l’annullamento non torna indietro</string>
     <string name="history_cancelling">annullamento…</string>
     <string name="history_cancel_success">annullata</string>
     <string name="history_cancel_conflict">è troppo tardi per annullare questa cartolina</string>

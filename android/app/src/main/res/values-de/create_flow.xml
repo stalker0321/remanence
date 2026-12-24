@@ -15,13 +15,13 @@
     <string name="create_choose_photographs">wählen Sie die Fotos, die Sie senden möchten</string>
     <string name="create_photographs_count">3 bis 4 Fotos · %1$d</string>
     <string name="create_change_photographs">Fotos ändern</string>
-    <string name="create_review_title">bereit, wenn Sie es sind</string>
-    <string name="create_review_body">verbinden Sie es und senden Sie dann die Papierpostkarte ab. der Empfänger fotografiert sie, um Ihre Auswahl zu öffnen</string>
-    <string name="create_attach_capsule">verbinden</string>
+    <string name="create_review_title">sobald Sie so weit sind</string>
+    <string name="create_review_body">verknüpfen Sie alles mit der Karte und werfen Sie dann die Papierpostkarte ein. der Empfänger fotografiert sie, um Ihre Auswahl zu öffnen</string>
+    <string name="create_attach_capsule">verknüpfen</string>
     <string name="create_back_to_expression">zurück zum Layout</string>
     <string name="create_note_too_long">das ist etwas zu lang, versuchen Sie es zu kürzen</string>
     <string name="create_published_title">alles bereit</string>
-    <string name="create_published_body">Ihr Remanence wurde gesendet. senden Sie jetzt die Papierpostkarte ab: sobald sie ankommt, fotografiert der Empfänger sie und sieht, was darin steckt</string>
+    <string name="create_published_body">Ihr Remanence-Andenken wurde gesendet. werfen Sie jetzt die Papierpostkarte ein: sobald sie ankommt, fotografiert der Empfänger sie und sieht, was darin steckt</string>
     <string name="create_published_cancel">Versand stornieren</string>
     <string name="create_front_for">für %1$s</string>
     <string name="create_cancelled_title">Versand storniert</string>

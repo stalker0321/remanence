@@ -5,8 +5,8 @@
     <string name="ordered_counter_title">sellos para postales impresas</string>
     <string name="ordered_counter_explain">imprimimos tu diseño y lo enviamos por correo</string>
     <string name="ordered_counter_separate">tu propia postal de papel no necesita sello</string>
-    <string name="ordered_pack_each_3">unos $4.30 por sello</string>
-    <string name="ordered_pack_each_5">unos $4 por sello</string>
+    <string name="ordered_pack_each_3">unos 4,30 $ por sello</string>
+    <string name="ordered_pack_each_5">unos 4 $ por sello</string>
     <string name="ordered_pack_add_cd">añadir %1$s</string>
     <string name="ordered_counter_added">añadido a tu cuadernillo: +%1$d</string>
     <string name="ordered_counter_lab_note">modo de prueba: los sellos se añaden sin pago</string>
@@ -26,13 +26,13 @@
     <string name="ordered_trial_left">quedan %1$d de %2$d envíos gratis</string>
     <string name="ordered_trial_last">este es tu último envío gratis</string>
     <string name="ordered_exhausted_title">has usado todos tus envíos gratis</string>
-    <string name="ordered_exhausted_body">con la versión completa puedes vincular un remanence a cualquier postal de papel, tantas veces como quieras. todo lo que has preparado sigue aquí</string>
+    <string name="ordered_exhausted_body">con la versión completa puedes vincular un recuerdo remanence a cualquier postal de papel, tantas veces como quieras. todo lo que has preparado sigue aquí</string>
     <string name="ordered_unlock">abrir la versión completa</string>
     <string name="ordered_unlock_lab">modo de prueba: se abre al instante, sin pago</string>
     <string name="ordered_exhausted_to_order">o pide una postal impresa, no necesita la versión completa</string>
     <string name="ordered_sent_trial_none">ese era tu último envío gratis</string>
     <string name="ordered_order_explain">¿no tienes ninguna postal a mano? describe una imagen o elige una portada lista, y la imprimiremos y la enviaremos por correo</string>
-    <string name="ordered_order_status_none">impresión y envío por correo · ~$5</string>
+    <string name="ordered_order_status_none">impresión y envío por correo · ~5 $</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 días en camino</string>
     <string name="ordered_fact_address">solo la imprenta ve la dirección</string>
@@ -40,7 +40,7 @@
     <string name="ordered_cover_placeholder">aquí irá tu portada</string>
     <string name="ordered_sheet_title">portada</string>
     <string name="ordered_tab_prompt">describir</string>
-    <string name="ordered_tab_ready">ya listas</string>
+    <string name="ordered_tab_ready">listas</string>
     <string name="ordered_prompt_label">¿qué quieres que salga en la imagen?</string>
     <string name="ordered_style_watercolor">acuarela</string>
     <string name="ordered_style_risograph">risografía</string>
@@ -60,7 +60,7 @@
     <string name="ordered_choose">usar esta portada</string>
     <string name="ordered_pick_variant">elegir una opción</string>
     <string name="ordered_ready_hint">elige una portada ya lista</string>
-    <string name="ordered_own_collage">tu remanence</string>
+    <string name="ordered_own_collage">tu recuerdo remanence</string>
     <string name="ordered_preview_kicker">postal impresa para %1$s</string>
     <string name="ordered_preview_kicker_plain">postal impresa</string>
     <string name="ordered_preview_title">así es como llegará</string>
@@ -102,7 +102,7 @@
     <string name="ordered_texture_failed">esta imagen es demasiado sencilla para que un móvil la reconozca. elige otra</string>
     <string name="ordered_done_kicker">listo</string>
     <string name="ordered_done_title">tu postal saldrá por correo</string>
-    <string name="ordered_done_body">tu remanence no se abrirá hasta que llegue la postal. en cuanto la escaneen, aparecerá todo</string>
+    <string name="ordered_done_body">tu recuerdo remanence no se abrirá hasta que llegue la postal. en cuanto la escaneen, aparecerá todo</string>
     <string name="ordered_done_spent">1 sello usado · quedan %1$d</string>
     <string name="ordered_done_trial_untouched">tus envíos gratis siguen intactos: quedan %1$d de %2$d</string>
     <string name="ordered_done_trial_separate">las postales impresas no gastan envíos gratis</string>

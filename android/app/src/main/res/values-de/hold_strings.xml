@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="hold_home_open_title">Postkarte bekommen?</string>
-    <string name="hold_home_make_title">jemanden im Sinn?</string>
+    <string name="hold_home_make_title">denken Sie an jemanden?</string>
     <string name="hold_home_open_body">fotografieren Sie die Bildseite, um zu sehen, was Ihnen gesendet wurde</string>
     <string name="hold_home_make_body">stellen Sie etwas Persönliches für diese Person zusammen</string>
     <string name="hold_make">Postkarte gestalten</string>
@@ -10,7 +10,7 @@
     <string name="hold_recipient_title">für wen ist sie?</string>
     <string name="hold_recipient_body">suchen Sie nach dem Benutzernamen</string>
     <string name="hold_recipient_handle">Benutzername des Empfängers</string>
-    <string name="hold_confirm_title">ist das die richtige Person?</string>
+    <string name="hold_confirm_title">richtige Person?</string>
     <string name="hold_confirm_body">nur dieses Konto kann sie öffnen</string>
     <string name="hold_confirm">ja, genau</string>
     <string name="hold_change">jemand anderes</string>
@@ -19,18 +19,18 @@
     <string name="hold_content_title">ein Stück Ihrer Welt</string>
     <string name="hold_compose_title">welches fühlt sich richtig an?</string>
     <string name="hold_selected_title">dieses</string>
-    <string name="hold_crop_hint">tippen Sie auf ein Foto, um den Ausschnitt anzupassen</string>
+    <string name="hold_crop_hint">Foto antippen, um es anzupassen</string>
     <string name="hold_crop_title">Ausschnitt anpassen</string>
     <string name="hold_track_change">ändern</string>
     <string name="hold_remove">Lied entfernen</string>
     <string name="hold_recognizing">Ihre Postkarte wird gesucht</string>
     <string name="hold_preparing_title">wird vorbereitet</string>
-    <string name="hold_publishing_title">wird mit der Postkarte verbunden</string>
+    <string name="hold_publishing_title">wird mit der Postkarte verknüpft</string>
     <string name="hold_nomatch">konnte nicht geöffnet werden. halten Sie die ganze Bildseite im Bild, bei gutem Licht und ohne Spiegelungen. vielleicht wurde sie auch noch nicht gesendet</string>
     <string name="hold_back">zurück</string>
     <string name="hold_back_to_home">Startseite</string>
     <string name="hold_close">schließen</string>
-    <string name="hold_collage_content_description">Ihr Remanence</string>
+    <string name="hold_collage_content_description">Ihr Remanence-Andenken</string>
     <string name="hold_retry">erneut versuchen</string>
     <string name="hold_find">suchen</string>
     <string name="hold_note">ein paar Worte, wenn Sie möchten</string>

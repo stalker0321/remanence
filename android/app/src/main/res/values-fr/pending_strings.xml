@@ -5,7 +5,7 @@
          a code exists or which character failed. -->
     <string name="pending_code_entry">la carte a un code</string>
     <string name="pending_code_title">saisissez le code de la carte</string>
-    <string name="pending_code_body">cinq caractères, exactement comme imprimés. les cartes postales sans code s’ouvrent avec la caméra</string>
+    <string name="pending_code_body">cinq caractères, tels qu’ils sont imprimés. les cartes postales sans code s’ouvrent avec la caméra</string>
     <string name="pending_code_hint">code</string>
     <string name="pending_code_continue">continuer</string>
     <string name="pending_code_cancel">retour</string>
@@ -49,7 +49,7 @@
     <string name="pending_proof_generic">cela n’a pas fonctionné. réessayez</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">choisissez un nom d’utilisateur</string>
-    <string name="pending_handle_setup_body">vous avez besoin d’un nom d’utilisateur pour envoyer des cartes postales. il ne pourra plus être changé ensuite</string>
+    <string name="pending_handle_setup_body">un nom d’utilisateur est nécessaire pour envoyer des cartes postales. il sera définitif</string>
     <string name="pending_handle_setup_label">nom d’utilisateur</string>
     <string name="pending_handle_setup_continue">enregistrer et continuer</string>
     <string name="pending_handle_setup_back">retour</string>
@@ -61,7 +61,7 @@
     <string name="pending_handle_setup_generic">cela n’a pas fonctionné. réessayez</string>
     <!-- T186 v2 sender (isolated EMAIL/PHONE → R1 freeze → R3/R4/R5 → handwritten code). -->
     <string name="pending_recipient_change">changer de destinataire</string>
-    <string name="pending_sender_entry">cette personne n’est pas encore ici</string>
+    <string name="pending_sender_entry">pas encore de compte</string>
     <string name="pending_sender_title">envoyer sur son numéro de téléphone</string>
     <string name="pending_sender_body">elle recevra un code sur la carte postale et pourra l’ouvrir avec ce numéro</string>
     <string name="pending_sender_email">e-mail</string>
@@ -73,7 +73,7 @@
     <string name="pending_sender_done">terminé</string>
     <string name="pending_sender_working">envoi…</string>
     <string name="pending_sender_code_note">recopiez-le exactement sur la carte. il cessera de fonctionner dès que la carte postale sera ouverte</string>
-    <string name="pending_sender_known_v1">cette personne est déjà ici, l’envoi se fera donc comme d’habitude</string>
+    <string name="pending_sender_known_v1">cette personne est déjà inscrite, l’envoi se fera donc comme d’habitude</string>
     <string name="pending_sender_deferred">c’est noté. terminez la carte postale et nous vous donnerons le code à écrire dessus</string>
     <string name="pending_sender_invalid">ce numéro ne convient pas. vérifiez-le ou essayez avec l’indicatif du pays</string>
     <string name="pending_sender_network">impossible de joindre remanence. vérifiez votre connexion internet et réessayez</string>
@@ -104,12 +104,12 @@
     <string name="pending_card_write_body">exactement comme ceci. sans ce code, personne ne pourra ouvrir la carte postale. vous le retrouverez aussi dans l’historique</string>
     <string name="pending_sender_contacts">choisir dans les contacts</string>
     <string name="pending_card_step">étape %1$d sur 3</string>
-    <string name="pending_card_code_body">neuf lettres et chiffres, exactement comme écrits sur la carte</string>
+    <string name="pending_card_code_body">neuf lettres et chiffres, tels qu’ils sont écrits sur la carte</string>
     <string name="pending_card_done_action">photographier la carte postale</string>
     <string name="pending_card_failed_title">cela n’a pas fonctionné</string>
     <string name="pending_sender_mode_handle">nom d’utilisateur</string>
     <string name="pending_sender_mode_phone">numéro de téléphone</string>
-    <string name="pending_sender_phone_body">pour quelqu’un qui n’est pas encore ici. cette personne ouvrira la carte postale avec ce numéro</string>
+    <string name="pending_sender_phone_body">pour quelqu’un qui n’est pas encore inscrit. cette personne ouvrira la carte postale avec ce numéro</string>
     <string name="pending_sender_next">suivant</string>
     <string name="pending_sender_confirm_title">envoyer à ce numéro ?</string>
     <string name="pending_sender_confirm_body">la carte postale aura un code au dos et s’ouvrira avec ce numéro. vérifiez-le encore une fois</string>
@@ -117,6 +117,6 @@
     <string name="pending_sender_confirm_change">modifier</string>
     <string name="pending_card_copy">copier le code</string>
     <string name="pending_card_copied">copié</string>
-    <string name="pending_recipient_body">par nom d’utilisateur, ou par numéro de téléphone si la personne n’est pas encore ici</string>
+    <string name="pending_recipient_body">par nom d’utilisateur, ou par numéro de téléphone si la personne n’est pas encore inscrite</string>
     <string name="pending_sender_unverified">impossible de vérifier le destinataire. vérifiez le numéro et réessayez</string>
 </resources>

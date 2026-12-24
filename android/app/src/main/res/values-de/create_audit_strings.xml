@@ -14,10 +14,10 @@
     <string name="create_audit_revoke_body">das stoppt die Zustellung, sofern sie noch nicht angekommen ist. eine bereits geöffnete Kopie bleibt erhalten</string>
     <string name="create_audit_revoke_confirm">ja, stornieren</string>
     <string name="create_audit_revoke_keep">behalten</string>
-    <string name="create_audit_revoke_network">verbinden Sie sich mit dem Internet und versuchen Sie es erneut</string>
+    <string name="create_audit_revoke_network">gehen Sie online und versuchen Sie es erneut</string>
     <string name="create_audit_revoke_expired">es ist zu spät, diese Postkarte zu stornieren</string>
     <string name="create_audit_session_expired">bitte melden Sie sich erneut an</string>
-    <string name="create_audit_revoke_failed">Stornierung fehlgeschlagen. versuchen Sie es erneut</string>
+    <string name="create_audit_revoke_failed">nicht storniert. bitte erneut versuchen</string>
     <string name="create_audit_lookup_missing">suchen und bestätigen Sie den Empfänger erneut</string>
     <string name="create_audit_lookup_back">zurück zur Suche</string>
     <string name="create_audit_lookup_network">prüfen Sie Ihre Verbindung und versuchen Sie es erneut</string>

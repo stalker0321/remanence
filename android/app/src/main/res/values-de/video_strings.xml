@@ -14,7 +14,7 @@
     <string name="video_delete">löschen</string>
     <string name="video_photos_full">das Video nimmt den Platz eines Fotos ein. entfernen Sie ein Foto, um eines aufzunehmen</string>
     <string name="video_denied">kein Zugriff auf die Kamera. erlauben Sie ihn in den Einstellungen und versuchen Sie es erneut</string>
-    <string name="video_failed">das Video wurde nicht aufgenommen. versuchen Sie es erneut</string>
+    <string name="video_failed">Videoaufnahme fehlgeschlagen. erneut versuchen</string>
     <string name="video_too_large">das Video ist zu groß geworden. nehmen Sie ein kürzeres auf</string>
     <string name="video_too_short">das Video ist zu kurz. nehmen Sie mindestens eine Sekunde auf</string>
 </resources>

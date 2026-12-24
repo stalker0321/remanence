@@ -7,7 +7,7 @@
     <string name="mvp_handle_title">Benutzernamen wählen</string>
     <string name="mvp_handle_label">Benutzername</string>
     <string name="mvp_continue">weiter</string>
-    <string name="mvp_google_retry">Anmeldung fehlgeschlagen. versuchen Sie es erneut</string>
+    <string name="mvp_google_retry">Anmeldung fehlgeschlagen. bitte erneut versuchen</string>
     <string name="mvp_google_conflict">dieser Benutzername ist möglicherweise vergeben, oder zu dieser E-Mail-Adresse gibt es bereits ein Konto</string>
     <string name="mvp_setup_saved">Ihr Konto und Benutzername sind gespeichert. noch ein Schritt bis zum Abschluss</string>
     <string name="mvp_working">einen Moment…</string>

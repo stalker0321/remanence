@@ -866,6 +866,9 @@ export function Create({
   const selectedTrack = useMemo(() => (selectedMusic === null ? null : trackSnapshotOf(selectedMusic)), [selectedMusic])
   // The picked song's cover, looked for as soon as the song is picked.
   const [cover, setCover] = useState<{ trackId: string; ref: ArtworkRef; image: ImageBitmap } | null>(null)
+  // The unmount cleanup needs the bitmap itself: React may never run a state updater queued there.
+  const coverRef = useRef(cover)
+  coverRef.current = cover
   const coverIds = coverIdsOf(selectedMusic)
   const coverTrackId = coverIds?.trackId ?? null
   const coverMbid = coverIds?.recording ?? null
@@ -905,7 +908,7 @@ export function Create({
   }, [coverTrackId, coverMbid, coverRelease])
   useEffect(() => () => {
     dropLateCover()
-    setCover((prev) => { prev?.image.close(); return null })
+    coverRef.current?.image.close()
     voiceRef.current?.bytes.fill(0)
     videoRef.current?.bytes.fill(0)
   }, [])

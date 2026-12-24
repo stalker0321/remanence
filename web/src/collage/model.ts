@@ -22,11 +22,8 @@ export const MUSIC_TEXT_ONLY_MODES_V4 = ['text', 'tile-text', 'sleeve-empty', 's
 export function isVoiceMode(mode: string): mode is typeof MUSIC_VOICE_MODES_V4[number] {
   return (MUSIC_VOICE_MODES_V4 as readonly string[]).includes(mode)
 }
-/** Bands a song keeps when its cover never arrived; with the two lists above, every mode is in exactly one. */
-export const MUSIC_BARE_TEXT_OK_MODES_V4 = ['inline', 'pulse', 'plate', 'caption'] as const
 export const ARTWORK_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
 export const ARTWORK_PROVIDERS = ['catalog-sample', 'coverartarchive'] as const
-export const ARTWORK_HOSTS = ['art.example.org', 'archive.org'] as const
 
 export interface PhotoRef {
   contentId: string

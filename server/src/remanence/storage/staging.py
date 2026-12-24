@@ -178,14 +178,11 @@ class CiphertextStager:
                 raise StagingHashMismatchError
 
             try:
-                fd_to_close = fd
-                fd = None
-
-                def _flush_and_close(file_fd: int) -> None:
-                    os.fsync(file_fd)
-                    os.close(file_fd)
-
-                await anyio.to_thread.run_sync(_flush_and_close, fd_to_close)
+                # ``fd`` stays owned here until the flush is over, so a failed or
+                # cancelled flush still closes it in ``finally``.
+                await anyio.to_thread.run_sync(os.fsync, fd)
+                flushed, fd = fd, None
+                os.close(flushed)
             except OSError:
                 raise StagingIOError from None
 

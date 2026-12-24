@@ -10,17 +10,13 @@ import dev.hryshyn.remanence.core.model.GeneratorEditorialRows
 import dev.hryshyn.remanence.core.model.GeneratorExpression
 
 /**
- * Shared BER1 note-measurement reporter (moved verbatim out of
- * `GeneratorBer1PreviewHost.NotePendingPreview` for the T002 chooser
- * cutover). It measures a non-empty note on-device with the bundled canvas
+ * Shared BER1 note-measurement reporter. It measures a non-empty note on-device with the bundled canvas
  * measurer, plans the BER1 expression, and reports the real fitted plan —
  * never during composition, only after a successful measured plan exists.
  * It renders nothing itself; callers render from the returned plan.
  *
- * This keeps BER1 note publication byte-identical after the content step
- * mounts the collage chooser instead of the BER1 preview host: the collage
- * host reports through this for `NotePending` inputs while the BER1 host
- * keeps rendering through it. C3 owns deleting the BER1 sender path.
+ * This keeps BER1 note publication byte-identical: the collage host reports
+ * through this for `NotePending` inputs. C3 owns deleting the BER1 sender path.
  */
 @Composable
 internal fun rememberBer1NotePlan(

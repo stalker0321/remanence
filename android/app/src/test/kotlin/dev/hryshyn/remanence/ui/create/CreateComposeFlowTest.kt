@@ -3,8 +3,6 @@ package dev.hryshyn.remanence.ui.create
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import dev.hryshyn.remanence.capture.CaptureAttemptController
-import dev.hryshyn.remanence.capture.CaptureAttemptPhase
 import dev.hryshyn.remanence.capture.ProcessedStill
 import dev.hryshyn.remanence.capture.StillProcessor
 import java.io.ByteArrayInputStream

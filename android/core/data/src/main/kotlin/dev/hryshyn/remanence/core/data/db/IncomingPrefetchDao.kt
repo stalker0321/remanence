@@ -8,7 +8,6 @@ import dev.hryshyn.remanence.core.model.ArtifactLayoutValidator
 import dev.hryshyn.remanence.core.model.ArtifactSlot
 import dev.hryshyn.remanence.core.model.BlobId
 import dev.hryshyn.remanence.core.model.CapsuleArtifactKind
-import dev.hryshyn.remanence.core.model.CapsuleId
 import dev.hryshyn.remanence.core.model.LocalMaterialState
 import dev.hryshyn.remanence.core.model.ProtocolV1Limits
 

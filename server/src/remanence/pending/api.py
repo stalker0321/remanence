@@ -47,14 +47,10 @@ from remanence.pending import profiles as profile_service
 from remanence.pending import publication as publication_service
 from remanence.pending import retire as retire_service
 from remanence.pending import routing as routing_service
-from remanence.pending.claim import ClaimError
 from remanence.pending.locator import normalize_code
-from remanence.pending.locator_store import LocatorStoreError
 from remanence.pending.proof import ProofError
 from remanence.pending.profiles import ProfileError
 from remanence.pending.publication import PublicationError
-from remanence.pending.retire import RetireError
-from remanence.pending.routing import RoutingError
 
 router = APIRouter()
 

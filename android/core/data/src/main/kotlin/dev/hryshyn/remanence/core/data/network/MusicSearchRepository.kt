@@ -3,7 +3,6 @@ package dev.hryshyn.remanence.core.data.network
 import java.io.IOException
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import okhttp3.OkHttpClient

@@ -16,7 +16,7 @@ import secrets
 import uuid
 from datetime import datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -27,7 +27,6 @@ from remanence.pending.claim_models import (
     PendingClaim,
     PendingDelivery,
 )
-from remanence.pending.proof import ProofError
 from remanence.pending.publication import verify_signature_69
 from remanence.pending.registry import advisory_key
 from remanence.pending.vault import EscrowVault, SealedHandle, VaultError, build_escrow_aad

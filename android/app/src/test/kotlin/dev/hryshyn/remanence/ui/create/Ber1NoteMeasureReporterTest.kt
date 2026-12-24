@@ -21,19 +21,10 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35])
-class GeneratorBer1PreviewHostMeasurementTest {
+class Ber1NoteMeasureReporterTest {
 
     @get:Rule
     val composeRule = createComposeRule()
-
-    private fun realJpeg(): ByteArray {
-        val bitmap = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888)
-        bitmap.eraseColor(0xFF336699.toInt())
-        val output = java.io.ByteArrayOutputStream()
-        bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, output)
-        bitmap.recycle()
-        return output.toByteArray()
-    }
 
     private fun input(note: String): GeneratorExpression.GeneratorInput =
         GeneratorExpression.GeneratorInput(
@@ -56,26 +47,16 @@ class GeneratorBer1PreviewHostMeasurementTest {
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun notePendingReportsTheRealMeasuredPlan() {
         val note = "dear mama"
-        val sources = listOf("p1", "p2", "p3").map { id ->
-            GeneratorPreviewSource(id, realJpeg(), 8, 8)
-        }
         var reported: GeneratorExpression.ResolvedExpression? = null
 
         composeRule.setContent {
             MaterialTheme {
-                GeneratorBer1PreviewHost(
-                    state = GeneratorPreviewState.NotePending(
-                        input = input(note),
-                        sources = sources,
-                        noteUtf8Bytes = note.toByteArray(Charsets.UTF_8).size,
-                    ),
-                    onMeasured = { reported = it },
-                )
+                Ber1NoteMeasureReporter(input(note)) { reported = it }
             }
         }
         composeRule.waitForIdle()
 
-        assertNotNull("the host must report a measured plan", reported)
+        assertNotNull("the reporter must report a measured plan", reported)
         assertEquals(note, reported!!.input.note)
         assertEquals(GeneratorEditorialRows.NOTE_REGION, reported!!.noteRegion)
         assertEquals(

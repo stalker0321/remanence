@@ -37,7 +37,6 @@
     <string name="hold_no_handle">couldn’t find this username. check it and try again</string>
     <string name="hold_logout">sign out</string>
     <string name="hold_looking_up">looking…</string>
-    <string name="hold_choose_photos">choose photos</string>
     <string name="hold_previous_photo">previous</string>
     <string name="hold_next_photo">next</string>
     <string name="hold_about_short">about ↑</string>

@@ -22,7 +22,6 @@ import dev.hryshyn.remanence.core.model.CapsuleArtifactKind
 import dev.hryshyn.remanence.core.model.CapsuleId
 import dev.hryshyn.remanence.core.model.ProtocolV1Limits
 import dev.hryshyn.remanence.core.model.UserId
-import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.nio.file.Files

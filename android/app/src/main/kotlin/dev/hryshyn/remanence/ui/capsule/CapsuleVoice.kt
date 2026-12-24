@@ -142,9 +142,8 @@ internal class MediaVoicePlayer(
                     progress = 0f
                 }
                 created.setOnErrorListener { _, _, _ ->
-                    prepared = false
-                    playing = false
-                    card.release(this)
+                    // A failed player never recovers: drop it, so the next press starts afresh.
+                    release()
                     true
                 }
                 player = created

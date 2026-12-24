@@ -264,6 +264,28 @@ def test_fsync_failure_is_redacted_and_cleans_file(tmp_path: Path, monkeypatch: 
     assert _temp_files(tmp_path / "staging") == []
 
 
+def test_fsync_failure_closes_the_descriptor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    flushed: list[int] = []
+
+    def fail_fsync(fd: int) -> None:
+        flushed.append(fd)
+        raise OSError(5, "secret filesystem path")
+
+    monkeypatch.setattr(staging_module.os, "fsync", fail_fsync)
+    closed: list[int] = []
+    real_close = os.close
+
+    def record_close(fd: int) -> None:
+        closed.append(fd)
+        real_close(fd)
+
+    monkeypatch.setattr(staging_module.os, "close", record_close)
+    with pytest.raises(StagingIOError):
+        _stage(tmp_path / "staging", _chunks(b"payload"), b"payload")
+    assert len(flushed) == 1
+    assert closed.count(flushed[0]) >= 1
+
+
 def test_open_reader_error_is_redacted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     payload = b"open-reader-payload"
     staged = _stage(tmp_path / "staging", _chunks(payload), payload)

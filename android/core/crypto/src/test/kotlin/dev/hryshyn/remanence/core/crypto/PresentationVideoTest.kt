@@ -16,8 +16,6 @@ import dev.hryshyn.remanence.core.model.PublishStatementBuildResult
 import dev.hryshyn.remanence.core.model.PublishStatementBuilder
 import dev.hryshyn.remanence.core.model.PublishStatementInput
 import dev.hryshyn.remanence.core.model.UserId
-import dev.hryshyn.remanence.protocol.v1.ContentManifest
-import dev.hryshyn.remanence.protocol.v1.MediaEntry
 import dev.hryshyn.remanence.protocol.v1.PublishStatement
 import dev.hryshyn.remanence.protocol.v1.RecipientEnvelopePlaintext
 import java.nio.ByteBuffer

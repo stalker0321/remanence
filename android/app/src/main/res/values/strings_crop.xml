@@ -1,5 +1,4 @@
 <resources>
-    <string name="crop_photo_number">photo %1$d</string>
     <string name="crop_one_photograph">one photo</string>
     <string name="crop_reset">reset</string>
     <string name="crop_done">done</string>

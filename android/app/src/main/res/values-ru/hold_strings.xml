@@ -37,7 +37,6 @@
     <string name="hold_no_handle">человека с таким ником нет. проверьте и попробуйте снова</string>
     <string name="hold_logout">выйти</string>
     <string name="hold_looking_up">ищем…</string>
-    <string name="hold_choose_photos">выбрать фото</string>
     <string name="hold_previous_photo">предыдущее</string>
     <string name="hold_next_photo">следующее</string>
     <string name="hold_about_short">подробнее ↑</string>

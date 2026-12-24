@@ -4,10 +4,7 @@
     <string name="capsule_voice_listen">listen to the voice note</string>
     <string name="capsule_voice_pause">pause the voice note</string>
     <!-- ADR-021: recording a voice note in the sound step. -->
-    <string name="create_sound_song">song</string>
     <string name="create_sound_voice">voice</string>
-    <string name="voice_record">record</string>
-    <string name="voice_stop">stop</string>
     <string name="voice_listen_own">listen</string>
     <string name="voice_pause_own">pause</string>
     <string name="voice_rerecord">record again</string>

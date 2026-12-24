@@ -5,7 +5,6 @@ import com.google.crypto.tink.KeysetHandle
 import dev.hryshyn.remanence.core.model.CapsuleId
 import dev.hryshyn.remanence.core.model.GeneratorBer1Provider
 import dev.hryshyn.remanence.core.model.GeneratorExpression
-import java.nio.ByteBuffer
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

@@ -17,8 +17,6 @@
 .account-controls .notice { background: var(--paper); padding: .85rem; }
 .account-ready { display: flex; align-items: flex-start; gap: .75rem; }
 .account-ready .ui-icon { color: var(--lilac-deep); margin-top: .15rem; }
-.account-next { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
-.atomic-account .account-next h2 { font-size: 1.2rem; line-height: 1.35; letter-spacing: 0; }
 .atomic-account form { display: grid; gap: .65rem; margin-top: 1rem; min-width: 0; }
 .atomic-account form:first-child { margin-top: 0; }
 .atomic-account form .primary { width: 100%; }

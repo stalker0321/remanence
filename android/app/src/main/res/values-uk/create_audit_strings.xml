@@ -8,8 +8,6 @@
     <string name="create_audit_upload_pending">зашифровано й чекає на надсилання, воно завершиться у фоні</string>
     <string name="create_audit_retry">повторити надсилання</string>
     <string name="create_audit_return_home">на головну</string>
-    <string name="create_audit_published">готово. тепер надішліть паперову листівку</string>
-    <string name="create_audit_revoke_disclaimer">скасування зупинить доставку, якщо вона ще не відбулася. те, що вже відкрито, залишиться в одержувача</string>
     <string name="create_audit_revoke_inflight">скасовуємо…</string>
     <string name="create_audit_revoke_success">скасовано. якщо одержувач уже відкрив, його копія залишиться в нього</string>
     <string name="create_audit_revoke_title">скасувати цю листівку?</string>

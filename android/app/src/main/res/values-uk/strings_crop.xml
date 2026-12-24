@@ -1,5 +1,4 @@
 <resources>
-    <string name="crop_photo_number">фото %1$d</string>
     <string name="crop_one_photograph">одне фото</string>
     <string name="crop_reset">скинути</string>
     <string name="crop_done">готово</string>

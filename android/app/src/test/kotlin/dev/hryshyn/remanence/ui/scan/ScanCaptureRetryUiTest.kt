@@ -24,7 +24,6 @@ import dev.hryshyn.remanence.capture.CaptureAttemptPhase
 import dev.hryshyn.remanence.capture.CapturePermissionStep
 import dev.hryshyn.remanence.capture.FakeStillCameraAdapter
 import dev.hryshyn.remanence.capture.ProcessedStill
-import dev.hryshyn.remanence.capture.StillCameraAdapter
 import dev.hryshyn.remanence.capture.StillProcessor
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +42,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import dev.hryshyn.remanence.core.data.db.RemanenceLocalDatabase

@@ -19,7 +19,6 @@ import {
 } from './frontStillProducer'
 
 export type QueryFingerprint = LocalizedFingerprint
-export type ProduceQueryFingerprintOptions = ProduceFrontStillOptions
 
 /** Produce an owned canonical query wire from a plain camera still. */
 export function produceQueryFingerprint(

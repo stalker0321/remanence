@@ -21,8 +21,6 @@ import dev.hryshyn.remanence.session.HomeIntent
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,12 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import dev.hryshyn.remanence.session.AuthenticatedHomeChrome
 import dev.hryshyn.remanence.session.RootScreen
 import dev.hryshyn.remanence.session.RootViewModel
 import dev.hryshyn.remanence.ui.auth.TicketClaimContent
@@ -408,7 +404,7 @@ private fun RootSurface(
                 telemetryContent = { dev.hryshyn.remanence.ui.settings.TelemetryPreferences(container.telemetry) },
                 safetyContent = {
                     if (BuildConfig.REMANENCE_PLAY_BETA) dev.hryshyn.remanence.ui.settings.BetaSafetyPanel(
-                        container.apiStack.safetyRepository, signedIn.userId.toString())
+                        container.apiStack.safetyRepository, signedIn.userId)
                 },
                 sendAccessContent = {
                     dev.hryshyn.remanence.ui.settings.SendAccessSettings(
@@ -497,7 +493,7 @@ private fun RootSurface(
                 if (BuildConfig.REMANENCE_PLAY_BETA && authenticatedOwner != null)
                     dev.hryshyn.remanence.ui.settings.BetaTermsGate(container.apiStack.safetyRepository,
                         // Optional feedback choices live in Settings; consent asks one thing.
-                        authenticatedOwner.toString(), { createViewModel.endSession(); rootViewModel.returnToHome() }, content = create)
+                        authenticatedOwner, { createViewModel.endSession(); rootViewModel.returnToHome() }, content = create)
                 else create()
                 }
             }
@@ -814,18 +810,4 @@ private fun ScanFlowSurface(
             }
         },
     )
-}
-
-/**
- * Intro chrome for flows whose full production wiring lands in
- * FIX-M1-007-11/12: an honest description of what the surface does plus
- * the working exit path. It performs no recognition, crypto, or network work.
- */
-@Composable
-private fun FlowIntroSurface(title: String, detail: String) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        Text(text = title, style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(8.dp))
-        Text(text = detail)
-    }
 }

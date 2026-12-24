@@ -3,9 +3,7 @@ package dev.hryshyn.remanence.ui.create
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -108,8 +106,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * T002 production cutover at the screen level: the normal content step mounts
- * the real collage chooser (never `GeneratorBer1PreviewHost`, never
- * `generator_preview_*` tags), an explicit Select tap freezes the displayed
+ * the real collage chooser (never `generator_preview_*` tags), an explicit Select tap freezes the displayed
  * candidate, and a missing source renders the typed notice with no canvas.
  * Fake runners stand in for natives; no device execution is claimed.
  */

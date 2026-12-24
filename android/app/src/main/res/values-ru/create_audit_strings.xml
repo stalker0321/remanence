@@ -8,8 +8,6 @@
     <string name="create_audit_upload_pending">зашифровано и ждёт отправки, она закончится в фоне</string>
     <string name="create_audit_retry">повторить отправку</string>
     <string name="create_audit_return_home">на главную</string>
-    <string name="create_audit_published">готово. теперь отправьте бумажную открытку</string>
-    <string name="create_audit_revoke_disclaimer">отмена остановит доставку, если она ещё не случилась. то, что уже открыто, останется у получателя</string>
     <string name="create_audit_revoke_inflight">отменяем…</string>
     <string name="create_audit_revoke_success">отменено. если получатель уже открыл, его копия останется у него</string>
     <string name="create_audit_revoke_title">отменить эту открытку?</string>

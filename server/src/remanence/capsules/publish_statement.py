@@ -151,18 +151,6 @@ def verify_publish_statement(
         raise PublishStatementInvalidError from None
 
 
-class PublishStatementVerifier:
-    """Named facade for callers that prefer an object-shaped verifier."""
-
-    @staticmethod
-    def verify(
-        raw: bytes,
-        capsule: Capsule,
-        blob_declarations: Iterable[CapsuleBlob],
-    ) -> VerifiedPublishStatement:
-        return verify_publish_statement(raw, capsule, blob_declarations)
-
-
 def _parse_canonical(raw: bytes) -> tuple[PublishStatement, bytes]:
     statement = PublishStatement()
     try:

@@ -23,26 +23,11 @@ object AstraMotionSpec {
     const val PHOTO_PAGE_MS = 280
     const val PHOTO_ENTER_MS = 240
 
-    /** Calmer product routine Carry; originally340ms in the study. */
-    const val ROUTINE_CONTEXT_MS = 520
-
     /** Screen and step dissolve: the new surface over the old one's last frame. */
     const val CROSSFADE_MS = 220
 
-    /** Calmer product image handoff range; originally420..480ms. */
-    const val IMAGE_TRAVEL_MIN_MS = 540
-
-    /**
-     * Image handoff used by Compose presence transitions: the midpoint of
-     * the product 540–620 ms range. The range bounds stay pinned by tests.
-     */
+    /** Image handoff used by Compose presence transitions: the midpoint of the product 540–620 ms range. */
     const val IMAGE_TRAVEL_MS = 580
-
-    /** Image handoff range upper bound. */
-    const val IMAGE_TRAVEL_MAX_MS = 620
-
-    /** Physical-to-digital opening, one overlapping movement (`motion.mjs:92`). */
-    const val OPENING_MS = 820
 
     /**
      * In-screen arrivals (result states, pending steps, auth panels) rise
@@ -116,23 +101,9 @@ object AstraMotionSpec {
         Resolved.INSTANT -> 0
     }
 
-    /** Routine state-transition duration for a regime. */
-    fun routineMs(resolved: Resolved): Int = when (resolved) {
-        Resolved.FULL -> ROUTINE_CONTEXT_MS
-        Resolved.REDUCED_SHORT -> REDUCED_CROSSFADE_MS
-        Resolved.INSTANT -> 0
-    }
-
     /** Postcard/image presence duration for a regime. */
     fun imageTravelMs(resolved: Resolved): Int = when (resolved) {
         Resolved.FULL -> IMAGE_TRAVEL_MS
-        Resolved.REDUCED_SHORT -> REDUCED_CROSSFADE_MS
-        Resolved.INSTANT -> 0
-    }
-
-    /** Opening duration for a regime. */
-    fun openingMs(resolved: Resolved): Int = when (resolved) {
-        Resolved.FULL -> OPENING_MS
         Resolved.REDUCED_SHORT -> REDUCED_CROSSFADE_MS
         Resolved.INSTANT -> 0
     }

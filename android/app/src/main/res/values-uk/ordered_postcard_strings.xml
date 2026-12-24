@@ -25,7 +25,6 @@
     <string name="ordered_mode_balance">на рахунку: %1$d</string>
     <string name="ordered_trial_left">безкоштовні відправлення: залишилося %1$d з %2$d</string>
     <string name="ordered_trial_last">це останнє безкоштовне відправлення</string>
-    <string name="ordered_unlocked_line">повну версію відкрито, свої листівки можна надсилати без обмежень</string>
     <string name="ordered_exhausted_title">безкоштовні відправлення закінчилися</string>
     <string name="ordered_exhausted_body">з повною версією реманенс можна прикріпити до будь-якої паперової листівки, скільки завгодно разів. усе, що ви зібрали, залишиться тут</string>
     <string name="ordered_unlock">відкрити повну версію</string>
@@ -70,7 +69,6 @@
     <string name="ordered_flip_hint">торкніться листівки, щоб перевернути</string>
     <string name="ordered_preview_inside">фото, лист і пісня не друкуються. вони відкриються, коли одержувач відсканує листівку</string>
     <string name="ordered_back_message">відскануйте листівку в remanence, щоб побачити, що всередині</string>
-    <string name="ordered_back_to_options">до варіантів</string>
     <string name="ordered_postmark_empty">місце й дату не задано</string>
     <string name="ordered_next_address">далі · адреса</string>
     <string name="ordered_other_cover">інша обкладинка</string>

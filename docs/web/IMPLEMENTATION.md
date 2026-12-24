@@ -189,8 +189,8 @@ The scan screen fetches one incoming page and then calls that function.
 The production engine is still `unavailableRecognition`. The button therefore
 reports that recognition is unavailable after a real list, and it does not
 draw a postcard. Locked keys never start the fetch. Closing the camera or
-leaving the screen aborts the controller. `LocalScan` stops a session that
-resolves after that abort.
+leaving the screen aborts the controller, and a camera session that resolves
+after that abort is stopped.
 
 The harness journey uses the same function with a scripted match and a JS
 AES-GCM producer. Firefox 155 painted that admitted sheet and then saw the

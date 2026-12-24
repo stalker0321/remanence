@@ -2,7 +2,6 @@ package dev.hryshyn.remanence.session
 
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -80,8 +79,8 @@ class HoldFlowHeaderStringsParityTest {
     }
 
     private companion object {
-        val ROOT_CONTROL_KEYS = listOf("hold_back", "hold_close", "hold_back_to_home")
-        val FLOW_HEADER_LABEL_KEYS = ROOT_CONTROL_KEYS + "hold_scan_title"
+        val ROOT_CONTROL_KEYS = listOf("hold_back", "hold_close")
+        val FLOW_HEADER_LABEL_KEYS = ROOT_CONTROL_KEYS + listOf("hold_back_to_home", "hold_scan_title")
         val HARDCODED_FLOW_HEADER_LABELS = listOf("Create", "Scan", "Back to Home")
     }
 }

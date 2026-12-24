@@ -53,7 +53,6 @@ import dev.hryshyn.remanence.core.recognition.MatchDiagnosticPhase
 import dev.hryshyn.remanence.core.recognition.RecognitionProfile
 import dev.hryshyn.remanence.core.recognition.ScanFlowResult
 import dev.hryshyn.remanence.core.model.SiftRootSiftFingerprint
-import dev.hryshyn.remanence.core.model.SiftRootSiftFingerprintCodec
 import dev.hryshyn.remanence.core.recognition.SiftRootSiftMatcher
 import dev.hryshyn.remanence.core.recognition.SiftRootSiftMatcherPort
 import dev.hryshyn.remanence.ui.capsule.CapsulePresentationSource

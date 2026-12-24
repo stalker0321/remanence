@@ -480,7 +480,7 @@ def serve_otp_post(
     ):
         return "send", 400, {"error": BAD_REQUEST}
     try:
-        attempt_id = parse_attempt_id(parsed["attemptId"])
+        parse_attempt_id(parsed["attemptId"])
     except BridgeRefusal:
         return "send", 400, {"error": BAD_REQUEST}
     if clock() >= deadline:

@@ -86,7 +86,6 @@ internal object ContentGlyph {
     const val NEXT = "m9 6 6 6-6 6"
     const val CLOSE = "M5 5l14 14M19 5 5 19"
     const val FOLDER = "M3 7q0-2 2-2h4l2 2h8q2 0 2 2v8q0 2-2 2H5q-2 0-2-2Z"
-    const val TURN = "M3 11V6q0-2 2-2h14q2 0 2 2v12q0 2-2 2h-4m-1-8H6q-3 0-3 3t3 3h5m-4-4 4 4-4 4"
 }
 
 private val pathCache = java.util.concurrent.ConcurrentHashMap<String, androidx.compose.ui.graphics.Path>()

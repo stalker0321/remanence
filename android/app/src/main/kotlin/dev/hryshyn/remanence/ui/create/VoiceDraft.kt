@@ -12,15 +12,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,7 +37,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.clickable
@@ -53,37 +49,13 @@ import dev.hryshyn.remanence.ui.capsule.VoicePlayer
 import dev.hryshyn.remanence.ui.capsule.VoiceSound
 import dev.hryshyn.remanence.ui.collage.SongBand
 import dev.hryshyn.remanence.ui.hold.HoldColors
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/** The two tabs of the sound section (ADR-021): a song or a voice note. */
-@Composable
-internal fun SoundTabs(voiceTab: Boolean, onVoiceTab: (Boolean) -> Unit) {
-    Row(
-        Modifier.padding(bottom = 10.dp).clip(RoundedCornerShape(10.dp)).background(HoldColors.Field).padding(2.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        SoundTab(stringResource(R.string.create_sound_voice), voiceTab, "create_sound_voice") { onVoiceTab(true) }
-        SoundTab(stringResource(R.string.create_sound_song), !voiceTab, "create_sound_song") { onVoiceTab(false) }
-    }
-}
-
-@Composable
-private fun SoundTab(label: String, chosen: Boolean, tag: String, onClick: () -> Unit) {
-    androidx.compose.material3.TextButton(
-        onClick = onClick,
-        shape = RoundedCornerShape(8.dp),
-        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-            containerColor = if (chosen) HoldColors.Paper else HoldColors.Field,
-            contentColor = HoldColors.Ink,
-        ),
-        modifier = Modifier.heightIn(min = 44.dp).semantics { role = Role.Tab; selected = chosen }.testTag(tag),
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
-    }
-}
 
 /**
  * The voice tab, the owner's look of 23 November: tap to record, tap to stop,
@@ -108,9 +80,13 @@ internal fun VoiceDraft(
         val current = recorder ?: return
         recorder = null
         measuring = true
-        scope.launch {
+        // From here only this job owns the recorder, so it starts at once and finishes
+        // even when the step is left right away: finish() frees the microphone.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
-                onVoice(withContext(Dispatchers.IO) { current.finish() })
+                onVoice(withContext(NonCancellable + Dispatchers.IO) { current.finish() })
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: VoiceRecorder.VoiceTooLarge) {
                 failure = R.string.voice_too_large
             } catch (_: Exception) {

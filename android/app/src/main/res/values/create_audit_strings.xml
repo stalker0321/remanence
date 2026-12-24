@@ -8,8 +8,6 @@
     <string name="create_audit_upload_pending">encrypted and waiting to send. it will finish in the background</string>
     <string name="create_audit_retry">try sending again</string>
     <string name="create_audit_return_home">home</string>
-    <string name="create_audit_published">done. now send the paper postcard</string>
-    <string name="create_audit_revoke_disclaimer">cancelling stops delivery if it hasn’t happened yet. a copy they’ve already opened stays with them</string>
     <string name="create_audit_revoke_inflight">cancelling…</string>
     <string name="create_audit_revoke_success">cancelled. if they already opened it, their copy stays with them</string>
     <string name="create_audit_revoke_title">cancel this postcard?</string>

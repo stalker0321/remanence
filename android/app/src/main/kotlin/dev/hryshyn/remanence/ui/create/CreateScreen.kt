@@ -28,7 +28,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.border
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
@@ -37,7 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.compose.BackHandler
 import dev.hryshyn.remanence.ui.hold.HoldFlowHeader
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.semantics.contentDescription
@@ -56,11 +54,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material3.Text
 import dev.hryshyn.remanence.ui.hold.HoldTextButton as TextButton
 import androidx.compose.runtime.Composable
-import dev.hryshyn.remanence.ui.hold.HoldDestructiveButton
 import dev.hryshyn.remanence.ui.hold.HoldColors
 import dev.hryshyn.remanence.ui.hold.HoldSpace
-import dev.hryshyn.remanence.ui.hold.HoldInformation
-import dev.hryshyn.remanence.ui.hold.HoldActionObject
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.DisposableEffect
@@ -1386,9 +1381,8 @@ private fun ForwardAction(
  * Production collage chooser for the generator content step (T002 cutover).
  * A Ready (or note-pending) preview mounts the real [CollageChoiceHost] with
  * the session input, preview sources, and the production crop source; any
- * other preview state renders a typed notice. Never mounts
- * `GeneratorBer1PreviewHost` and never exposes `generator_preview_*`
- * semantics for this flow. Selection is explicit-only: the Select action
+ * other preview state renders a typed notice. Never exposes
+ * `generator_preview_*` semantics for this flow. Selection is explicit-only: the Select action
  * selects the displayed candidate and freezes it against the exact input
  * object the host built from (publish stays fail-closed on its own guard).
  */

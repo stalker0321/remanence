@@ -81,7 +81,6 @@ export type CropOutcome =
 
 export const CROP_ZOOM_MIN = 1
 export const CROP_ZOOM_MAX = 1.25
-export const CROP_ZOOM_STEP = 0.01
 export const CROP_PAN_LIMIT_PERCENT_PER_UNIT_ZOOM = 50
 /** Relative tolerance for "the approved crop has the frame's aspect". */
 export const CROP_ASPECT_TOLERANCE = 5e-3

@@ -18,7 +18,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import dev.hryshyn.remanence.core.data.db.OutboxBlobEntity
 import dev.hryshyn.remanence.core.data.db.OutboxBlobUploadState
-import dev.hryshyn.remanence.core.data.db.OutboxCapsuleDao
 import dev.hryshyn.remanence.core.data.db.OutboxCapsuleEntity
 import dev.hryshyn.remanence.core.data.db.OutboxCapsuleState
 import dev.hryshyn.remanence.core.data.db.LocalExactDuplicateProtection

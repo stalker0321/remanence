@@ -19,24 +19,13 @@ import org.junit.Test
 class AstraMotionSpecTest {
 
     @Test
-    fun routineContextDurationIsAuthored() {
-        assertEquals(520, AstraMotionSpec.ROUTINE_CONTEXT_MS)
-    }
-
-    @Test
     fun imageTravelSitsInsideTheAuthoredRange() {
-        assertEquals(540, AstraMotionSpec.IMAGE_TRAVEL_MIN_MS)
-        assertEquals(620, AstraMotionSpec.IMAGE_TRAVEL_MAX_MS)
         val travel = AstraMotionSpec.IMAGE_TRAVEL_MS
-        assertTrue(
-            "image travel $travel outside 540..620",
-            travel in AstraMotionSpec.IMAGE_TRAVEL_MIN_MS..AstraMotionSpec.IMAGE_TRAVEL_MAX_MS,
-        )
+        assertTrue("image travel $travel outside 540..620", travel in 540..620)
     }
 
     @Test
-    fun openingAndReducedDurationsAreAuthored() {
-        assertEquals(820, AstraMotionSpec.OPENING_MS)
+    fun reducedDurationIsAuthored() {
         assertEquals(80, AstraMotionSpec.REDUCED_CROSSFADE_MS)
     }
 
@@ -83,23 +72,17 @@ class AstraMotionSpecTest {
 
     @Test
     fun fullRegimeKeepsAuthoredDurations() {
-        assertEquals(520, AstraMotionSpec.routineMs(AstraMotionSpec.Resolved.FULL))
         assertEquals(580, AstraMotionSpec.imageTravelMs(AstraMotionSpec.Resolved.FULL))
-        assertEquals(820, AstraMotionSpec.openingMs(AstraMotionSpec.Resolved.FULL))
     }
 
     @Test
     fun reducedRegimeCollapsesToShortCrossfade() {
-        assertEquals(80, AstraMotionSpec.routineMs(AstraMotionSpec.Resolved.REDUCED_SHORT))
         assertEquals(80, AstraMotionSpec.imageTravelMs(AstraMotionSpec.Resolved.REDUCED_SHORT))
-        assertEquals(80, AstraMotionSpec.openingMs(AstraMotionSpec.Resolved.REDUCED_SHORT))
     }
 
     @Test
     fun instantRegimeIsZeroDuration() {
-        assertEquals(0, AstraMotionSpec.routineMs(AstraMotionSpec.Resolved.INSTANT))
         assertEquals(0, AstraMotionSpec.imageTravelMs(AstraMotionSpec.Resolved.INSTANT))
-        assertEquals(0, AstraMotionSpec.openingMs(AstraMotionSpec.Resolved.INSTANT))
     }
 
     @Test

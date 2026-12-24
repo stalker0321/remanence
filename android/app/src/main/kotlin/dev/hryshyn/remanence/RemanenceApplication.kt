@@ -32,7 +32,6 @@ import dev.hryshyn.remanence.core.data.network.IncomingMaterialAckDrain
 import dev.hryshyn.remanence.core.data.network.RecipientBlobDownloadRepository
 import dev.hryshyn.remanence.core.data.network.AuthRepository
 import dev.hryshyn.remanence.core.data.network.HealthRepository
-import dev.hryshyn.remanence.core.data.network.RegistrationUserDto
 import dev.hryshyn.remanence.core.model.UserId
 import dev.hryshyn.remanence.core.model.KeyBundleId
 import dev.hryshyn.remanence.core.data.prefetch.IncomingCiphertextPrefetchCoordinator
@@ -53,7 +52,6 @@ import dev.hryshyn.remanence.sync.CapsuleUploadWorker
 import dev.hryshyn.remanence.sync.CurrentRecipientEncryptionIdentity
 import dev.hryshyn.remanence.sync.IncomingCapsuleAcceptanceCoordinator
 import dev.hryshyn.remanence.sync.IncomingAcceptanceDrain
-import dev.hryshyn.remanence.sync.IncomingAcceptanceDiagnostics
 import dev.hryshyn.remanence.sync.IncomingControlIndexAcceptanceCoordinator
 import dev.hryshyn.remanence.sync.IncomingSyncSchedulingOutcome
 import dev.hryshyn.remanence.sync.ExistingIncomingWorkState

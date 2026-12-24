@@ -148,7 +148,7 @@ def check_schema_head(database_url: str) -> None:
                     row[0]
                     for row in connection.execute(text("SELECT version_num FROM alembic_version"))
                 }
-            except Exception as exc:
+            except Exception:
                 raise BootstrapRefusal(
                     "refusing unmigrated database (no alembic_version): root runs "
                     "`uv run alembic upgrade head` with REMANENCE_DATABASE_URL set first"

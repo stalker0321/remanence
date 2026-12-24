@@ -94,11 +94,6 @@ function fieldsOf(analysis: CollageAnalysis): Array<[MapName, Float64Array]> {
   ]
 }
 
-export function solveCrop(analysis: CollageAnalysis, slot: CropSlot, policy: CropAdmissionPolicy = 'STRICT'): NormalizedCrop | null {
-  const result = solveCropDetailed(analysis, slot, policy)
-  return result.kind === 'solved' ? result.crop : null
-}
-
 export function baseMetrics(analysis: CollageAnalysis, slot: CropSlot, policy: CropAdmissionPolicy = 'STRICT'): BaseCropMetrics | null {
   const s = normalSlot(slot)
   if (!validInputs(analysis, s)) return null

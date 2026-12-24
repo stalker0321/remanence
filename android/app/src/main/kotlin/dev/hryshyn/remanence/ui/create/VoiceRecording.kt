@@ -10,7 +10,6 @@ import dev.hryshyn.remanence.create.CapsuleVoiceNote
 import dev.hryshyn.remanence.ui.collage.SongBand
 import java.io.File
 import java.security.MessageDigest
-import java.util.UUID
 import kotlin.math.roundToInt
 
 /**

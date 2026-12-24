@@ -147,7 +147,6 @@ def start_verification(
     code; production default is secrets-based). SMS ignores it: the
     provider owns code issuance.
     """
-    from remanence.pending.routing import RoutingError
 
     delivery = _live_delivery_or_raise(session, delivery_id, now)
     # The committed destination travels sealed on the frozen route record;

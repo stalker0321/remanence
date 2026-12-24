@@ -5,7 +5,6 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.lifecycle.viewModelScope
 import com.google.crypto.tink.InsecureSecretKeyAccess
-import com.google.crypto.tink.KeysetHandle
 import com.google.crypto.tink.TinkProtoKeysetFormat
 import com.google.protobuf.ByteString
 import dev.hryshyn.remanence.core.crypto.AccountIdentityGenerator
@@ -47,7 +46,6 @@ import dev.hryshyn.remanence.core.model.PublishStatementBuilder
 import dev.hryshyn.remanence.core.model.PublishStatementInput
 import dev.hryshyn.remanence.core.model.RecipientEnvelopeContextInput
 import dev.hryshyn.remanence.core.model.UserId
-import dev.hryshyn.remanence.capture.CaptureAttemptController
 import dev.hryshyn.remanence.capture.CaptureAttemptPhase
 import dev.hryshyn.remanence.capture.CapturePermissionStep
 import dev.hryshyn.remanence.capture.ProcessedStill
@@ -58,8 +56,6 @@ import dev.hryshyn.remanence.core.recognition.ScanGrantManager
 import dev.hryshyn.remanence.index.SenderIndexBundleAad
 import dev.hryshyn.remanence.index.SenderIndexBundleCodec
 import dev.hryshyn.remanence.index.SenderIndexBundlePlaintext
-import dev.hryshyn.remanence.index.SenderIndexBundleReadResult
-import dev.hryshyn.remanence.index.SenderIndexBundleReadRequest
 import dev.hryshyn.remanence.index.SenderIndexBundleReader
 import dev.hryshyn.remanence.index.SenderIndexBundleSenderVerification
 import dev.hryshyn.remanence.index.SenderIndexBundleStageRequest
@@ -77,7 +73,6 @@ import dev.hryshyn.remanence.ui.scan.ScanViewModel
 import java.io.File
 import java.security.MessageDigest
 import java.security.SecureRandom
-import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec

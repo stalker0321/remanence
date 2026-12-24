@@ -11,7 +11,6 @@ import hashlib
 import uuid
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
-from typing import BinaryIO
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -24,10 +23,8 @@ from remanence.pending.models import GiftLocator
 from remanence.pending.routing import check_finalize_route
 from remanence.pending.vault import (
     EscrowVault,
-    SealedHandle,
     VaultError,
     build_escrow_aad,
-    verify_escrow_bindings,
 )
 from remanence.protocol.delivery_v2 import delivery_v2_pb2 as dv2
 from remanence.users.key_models import KeyBundleStatus, UserKeyBundle

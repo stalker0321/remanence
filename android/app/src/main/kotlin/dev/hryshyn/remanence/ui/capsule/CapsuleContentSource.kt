@@ -1,7 +1,6 @@
 package dev.hryshyn.remanence.ui.capsule
 
 import dev.hryshyn.remanence.protocol.v1.RecipientEnvelopePlaintext
-import java.security.MessageDigest
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

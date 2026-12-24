@@ -150,7 +150,6 @@
 }
 .lp .lp-cta svg { width:19px; height:19px }
 .lp .lp-primary { color:#fff; background:var(--indigo); box-shadow:inset 0 1px 0 #ffffff38,0 2px 2px #28324f15,0 4px 11px #28265a0e }
-.lp .lp-secondary { background-color:#fbfaf49e; border:1px solid #33395145; box-shadow:inset 0 1px 1px #fffc,0 2px 2px #5345360c }
 .lp .lp-cta:active,.lp .lp-peek:active { transform:scale(.977) }
 
 
@@ -412,7 +411,7 @@
 }
 @media (hover:hover) {
   .lp .lp-primary:hover { background:#424f88; box-shadow:0 4px 9px #30295622 }
-  .lp .lp-secondary:hover,.lp .lp-peek:hover::before { background:#fffdf8 }
+  .lp .lp-peek:hover::before { background:#fffdf8 }
   .lp .lp-cta:hover { transform:translateY(-2px) }
   .lp .lp-flip:hover,.lp .lp-sign-in:hover,.lp footer a:hover,.lp .lp-languages button:hover { color:var(--indigo); text-decoration:underline; text-underline-offset:4px }
   .lp .lp-voice:hover .lp-play svg { transform:scale(1.08) }

@@ -22,7 +22,6 @@ import dev.hryshyn.remanence.core.model.ArtifactAadInput
 import dev.hryshyn.remanence.core.model.CapsuleArtifactKind
 import dev.hryshyn.remanence.core.model.CapsuleLetter
 import dev.hryshyn.remanence.core.model.CapsuleTrackSnapshotV1
-import dev.hryshyn.remanence.core.model.CryptoContextEncoder
 import dev.hryshyn.remanence.core.model.GeneratorExpression
 import dev.hryshyn.remanence.core.model.GeneratorExpressionProjection
 import dev.hryshyn.remanence.core.model.PostcardBackStamp

@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -399,7 +398,7 @@ private fun LivePreviewContent(
         if (!allowAlreadyReady && phaseAtBind !is CaptureAttemptPhase.Binding) return@LaunchedEffect
         val callbackToken = controller.currentBindingCallbackToken()
         if (liveGuidance) {
-            // Content-free census for testers' logs: how often each raw state
+            // Debug builds: a content-free census of how often each raw state
             // came up, every 20 frames, for the first few minutes of a camera.
             val census = IntArray(LiveScanGuidance.entries.size)
             val sharpness = ArrayList<Double>(20)
@@ -407,6 +406,7 @@ private fun LivePreviewContent(
             adapter.enableLiveGuidance { signals ->
                 val raw = classifyLiveScanFrame(signals, thresholds)
                 hint = stabilizer.offer(raw, android.os.SystemClock.elapsedRealtime())
+                if (!dev.hryshyn.remanence.BuildConfig.DEBUG) return@enableLiveGuidance
                 census[raw.ordinal]++
                 // The census stops logging after 400 frames; stop collecting with it.
                 if (frames < 400 && signals.detectedAreaRatio != null) sharpness += signals.laplacianVariance

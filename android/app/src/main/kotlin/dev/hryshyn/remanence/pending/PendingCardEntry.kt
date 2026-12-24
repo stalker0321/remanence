@@ -49,7 +49,6 @@ import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.core.crypto.PendingCardSeal
 import dev.hryshyn.remanence.ui.hold.HoldButton as Button
 import dev.hryshyn.remanence.ui.hold.HoldColors
-import dev.hryshyn.remanence.ui.hold.HoldSecondaryButton as OutlinedButton
 import dev.hryshyn.remanence.ui.motion.AstraStepArrival
 import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
 import java.util.Locale

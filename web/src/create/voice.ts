@@ -97,7 +97,17 @@ export class VoiceRecorder {
       this.release()
       throw new VoiceError('failed')
     }
-    const recorder = new MediaRecorder(this.stream, { mimeType: VOICE_MIME, audioBitsPerSecond: BITS_PER_SECOND })
+    try {
+      this.begin(this.stream, onLimit)
+    } catch {
+      // The browser refused to record this stream: the microphone must not stay on.
+      this.cancel()
+      throw new VoiceError('failed')
+    }
+  }
+
+  private begin(stream: MediaStream, onLimit: () => void): void {
+    const recorder = new MediaRecorder(stream, { mimeType: VOICE_MIME, audioBitsPerSecond: BITS_PER_SECOND })
     this.recorder = recorder
     this.chunks = []
     recorder.ondataavailable = (event) => {

@@ -55,7 +55,7 @@ class VoiceDraftTest {
     @Test
     fun aSongIsReplacedByTheRecording() {
         composeRule.setContent { VoiceDraft(null, onVoice = {}, songChosen = true, enabled = true) }
-        composeRule.onNodeWithText("a card holds one sound: the voice note takes the song's place").assertIsDisplayed()
+        composeRule.onNodeWithText("a card holds one sound: the voice note takes the song’s place").assertIsDisplayed()
         composeRule.onNodeWithTag("voice_record").assertIsDisplayed()
     }
 }

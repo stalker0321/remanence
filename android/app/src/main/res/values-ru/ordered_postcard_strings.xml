@@ -25,7 +25,6 @@
     <string name="ordered_mode_balance">на счету: %1$d</string>
     <string name="ordered_trial_left">бесплатные отправки: осталось %1$d из %2$d</string>
     <string name="ordered_trial_last">это последняя бесплатная отправка</string>
-    <string name="ordered_unlocked_line">полная версия открыта, свои открытки можно отправлять без ограничений</string>
     <string name="ordered_exhausted_title">бесплатные отправки закончились</string>
     <string name="ordered_exhausted_body">с полной версией реманенс можно прикрепить к любой бумажной открытке, сколько угодно раз. всё, что вы собрали, останется здесь</string>
     <string name="ordered_unlock">открыть полную версию</string>
@@ -70,7 +69,6 @@
     <string name="ordered_flip_hint">коснитесь открытки, чтобы перевернуть</string>
     <string name="ordered_preview_inside">фото, письмо и песня не печатаются. они откроются, когда получатель отсканирует открытку</string>
     <string name="ordered_back_message">отсканируйте открытку в remanence, чтобы увидеть, что внутри</string>
-    <string name="ordered_back_to_options">к вариантам</string>
     <string name="ordered_postmark_empty">место и дата не заданы</string>
     <string name="ordered_next_address">дальше · адрес</string>
     <string name="ordered_other_cover">другая обложка</string>

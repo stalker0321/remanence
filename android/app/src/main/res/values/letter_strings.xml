@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="capsule_letter_mark">continued on the back</string>
-    <string name="create_letter_hint">the start goes on the postcard, the whole text on its back</string>
     <string name="create_note_chars_left">%1$d left</string>
 </resources>

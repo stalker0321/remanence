@@ -73,39 +73,6 @@ export function browserCamera(doc: Document): CameraPort {
   }
 }
 
-export class LocalScan {
-  #capture: StillCapture | null = null
-  #session: CameraSession | null = null
-
-  held(): StillCapture | null {
-    return this.#capture
-  }
-
-  async shoot(camera: CameraPort, signal?: AbortSignal): Promise<StillCapture> {
-    this.release()
-    const session = await camera.open(signal)
-    if (signal?.aborted) {
-      session.stop()
-      throw new ScanError('CANCELLED')
-    }
-    this.#session = session
-    try {
-      const capture = await session.capture()
-      this.#capture = capture
-      return capture
-    } catch (error) {
-      this.release()
-      throw error
-    }
-  }
-
-  release(): void {
-    this.#session?.stop()
-    this.#session = null
-    this.#capture = null
-  }
-}
-
 function stopTracks(stream: MediaStream): void {
   for (const track of stream.getTracks()) track.stop()
 }

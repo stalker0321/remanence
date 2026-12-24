@@ -1,7 +1,6 @@
 package dev.hryshyn.remanence.session
 
 import androidx.compose.ui.res.stringResource
-import androidx.annotation.StringRes
 import dev.hryshyn.remanence.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
@@ -244,24 +243,6 @@ private fun RootSurface(
         // Until a live grant exists, Home remains the fallback surface.
         else -> key(destination) { Box(modifier.fillMaxSize()) { homeContent() } }
     }
-    }
-}
-
-/** Shared exit chrome for the two reachable flows; leaving drops flow state. */
-@Composable
-private fun FlowHeader(
-    @StringRes title: Int,
-    testKey: String,
-    onExit: () -> Unit,
-) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(onClick = onExit, modifier = Modifier.testTag("flow_exit_$testKey")) {
-            Text(stringResource(R.string.hold_back_to_home))
-        }
-        Spacer(Modifier.weight(1f))
-        Text(stringResource(title),
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(end = 12.dp).testTag("flow_title_$testKey"))
     }
 }
 

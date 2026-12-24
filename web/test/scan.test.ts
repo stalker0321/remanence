@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { browserCamera, LocalScan, type CameraPort, type StillCapture } from '../src/scan/camera'
+import { browserCamera, type StillCapture } from '../src/scan/camera'
 import { admitScan, considerCapture, ScanGrant, unavailableRecognition } from '../src/scan/grant'
 import type { IncomingCatalog } from '../src/sync/incoming'
 import { SessionStore } from '../src/session/session'
@@ -95,45 +95,7 @@ describe('scan grant', () => {
     expect(ScanGrant.issue(ACCOUNT, CAPSULE).allows(unlocked().getSnapshot(), 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee')).toBe(false)
   })
 
-  it('holds a still on the device and releases it without a network port', async () => {
-    let stopped = 0
-    const camera: CameraPort = {
-      async open() {
-        return {
-          preview: {} as HTMLVideoElement,
-          capture: () => Promise.resolve(capture),
-          stop: () => { stopped += 1 },
-        }
-      },
-    }
-    const scan = new LocalScan()
-    await expect(scan.shoot(camera)).resolves.toBe(capture)
-    expect(scan.held()?.bytes).toEqual(capture.bytes)
-    scan.release()
-    expect(stopped).toBe(1)
-    expect(scan.held()).toBeNull()
+  it('reports an unavailable camera where the browser has none', async () => {
     await expect(browserCamera({} as Document).open()).rejects.toMatchObject({ code: 'CAMERA_UNAVAILABLE' })
-  })
-
-  it('stops a camera that resolves after the scan was cancelled', async () => {
-    let stopped = 0
-    let release: (session: { preview: HTMLVideoElement; capture: () => Promise<StillCapture>; stop: () => void }) => void = () => {}
-    const camera: CameraPort = {
-      open: () => new Promise((resolve) => {
-        release = resolve
-      }),
-    }
-    const scan = new LocalScan()
-    const controller = new AbortController()
-    const pending = scan.shoot(camera, controller.signal)
-    controller.abort()
-    release({
-      preview: {} as HTMLVideoElement,
-      capture: () => Promise.reject(new Error('late')),
-      stop: () => { stopped += 1 },
-    })
-    await expect(pending).rejects.toMatchObject({ code: 'CANCELLED' })
-    expect(stopped).toBe(1)
-    expect(scan.held()).toBeNull()
   })
 })

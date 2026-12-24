@@ -228,8 +228,3 @@ class MockDispatcher(MockEmailSender):
         if expected is None:
             return "expired"
         return "approved" if _hmac.compare_digest(code, expected) else "rejected"
-        import hmac as _hmac
-
-        if _hmac.compare_digest(code, self._approval_code):
-            return "approved"
-        return "rejected"

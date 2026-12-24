@@ -1,20 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Content screen v2: the card builder. -->
-    <string name="content_add_photo">+ photo</string>
     <string name="content_add_video">+ video</string>
-    <string name="content_media_empty">up to 4 photos and video</string>
-    <string name="content_media_video">video</string>
     <string name="content_media_of">%1$d of 4</string>
     <string name="content_photo_remove">remove photo %1$d</string>
     <string name="content_video_remove">remove video</string>
-    <string name="content_sound_add">add sound</string>
     <string name="content_sound_voice">voice · %1$s</string>
-    <string name="content_sound_clear">remove sound</string>
     <string name="content_sound_done">done</string>
-    <string name="content_letter_hint">write a letter on the back</string>
     <string name="content_choose_design">see layouts</string>
-    <plurals name="content_media_photos"><item quantity="one">%1$d photo</item><item quantity="other">%1$d photos</item></plurals>
     <string name="content_title">contents</string>
     <string name="content_tray_title">photos and video</string>
     <string name="content_pick_photos">choose photos</string>

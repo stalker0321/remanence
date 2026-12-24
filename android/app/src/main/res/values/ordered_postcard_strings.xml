@@ -25,7 +25,6 @@
     <string name="ordered_mode_balance">balance: %1$d</string>
     <string name="ordered_trial_left">%1$d of %2$d free sends left</string>
     <string name="ordered_trial_last">this is your last free send</string>
-    <string name="ordered_unlocked_line">the full version is open, send as many of your own postcards as you like</string>
     <string name="ordered_exhausted_title">you’ve used all your free sends</string>
     <string name="ordered_exhausted_body">with the full version you can attach a remanence to any paper postcard, as often as you like. everything you’ve put together stays here</string>
     <string name="ordered_unlock">open the full version</string>
@@ -70,7 +69,6 @@
     <string name="ordered_flip_hint">tap the card to turn it over</string>
     <string name="ordered_preview_inside">the photos, letter and song aren’t printed. they open when the postcard is scanned</string>
     <string name="ordered_back_message">scan this postcard in remanence to open what’s inside</string>
-    <string name="ordered_back_to_options">back to options</string>
     <string name="ordered_postmark_empty">place and date not set</string>
     <string name="ordered_next_address">next · address</string>
     <string name="ordered_other_cover">another cover</string>

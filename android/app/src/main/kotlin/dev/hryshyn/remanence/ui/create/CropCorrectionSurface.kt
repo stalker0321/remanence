@@ -12,18 +12,15 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +29,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.layout
@@ -66,26 +62,6 @@ import dev.hryshyn.remanence.ui.hold.HoldColors
 import dev.hryshyn.remanence.ui.hold.HoldTextButton
 import kotlin.math.min
 import kotlin.math.roundToInt
-
-@Composable
-fun CropSlotPicker(
-    sources: List<GeneratorPreviewSource>,
-    corrections: Map<String, CreateViewModel.CropCorrection>,
-    onOpen: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("crop_slots"),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        sources.forEachIndexed { index, source ->
-            HoldTextButton(onClick = { onOpen(source.contentId) }, modifier = Modifier.testTag("crop_slot_$index")) {
-                Text(stringResource(R.string.crop_photo_number, index + 1) +
-                    if (corrections.containsKey(source.contentId)) " ✓" else "")
-            }
-        }
-    }
-}
 
 /** Static slot-aspect frame; the full upright photo pans and zooms beneath it (dimmed outside the frame). */
 @Composable

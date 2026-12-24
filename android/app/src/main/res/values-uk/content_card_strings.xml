@@ -1,20 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Content screen v2: the card builder. -->
-    <string name="content_add_photo">+ фото</string>
     <string name="content_add_video">+ відео</string>
-    <string name="content_media_empty">до 4 фото й відео</string>
-    <string name="content_media_video">відео</string>
     <string name="content_media_of">%1$d з 4</string>
     <string name="content_photo_remove">прибрати фото %1$d</string>
     <string name="content_video_remove">прибрати відео</string>
-    <string name="content_sound_add">додати звук</string>
     <string name="content_sound_voice">голос · %1$s</string>
-    <string name="content_sound_clear">прибрати звук</string>
     <string name="content_sound_done">готово</string>
-    <string name="content_letter_hint">написати листа на звороті</string>
     <string name="content_choose_design">переглянути варіанти</string>
-    <plurals name="content_media_photos"><item quantity="one">%1$d фото</item><item quantity="few">%1$d фото</item><item quantity="many">%1$d фото</item><item quantity="other">%1$d фото</item></plurals>
     <string name="content_title">вміст</string>
     <string name="content_tray_title">фото й відео</string>
     <string name="content_pick_photos">обрати фото</string>

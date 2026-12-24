@@ -1,7 +1,6 @@
 package dev.hryshyn.remanence.ui.create
 
 import android.content.Context
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -16,7 +15,6 @@ import dev.hryshyn.remanence.ui.auth.AccessPage
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -27,7 +25,6 @@ import androidx.test.core.app.ApplicationProvider
 import dev.hryshyn.remanence.capture.CapturePermissionStep
 import dev.hryshyn.remanence.capture.FakeStillCameraAdapter
 import dev.hryshyn.remanence.capture.ProcessedStill
-import dev.hryshyn.remanence.capture.StillCameraAdapter
 import dev.hryshyn.remanence.capture.StillProcessor
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
@@ -45,7 +42,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import dev.hryshyn.remanence.core.crypto.AccountIdentityGenerator
 import dev.hryshyn.remanence.core.data.db.RemanenceLocalDatabase

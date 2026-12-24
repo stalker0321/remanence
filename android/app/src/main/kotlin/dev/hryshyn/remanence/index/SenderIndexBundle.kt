@@ -11,8 +11,6 @@ import dev.hryshyn.remanence.core.model.KeyBundleId
 import dev.hryshyn.remanence.core.model.NormalizedHandle
 import dev.hryshyn.remanence.core.model.ProtocolV1Limits
 import dev.hryshyn.remanence.core.model.UserId
-import dev.hryshyn.remanence.core.recognition.RecognitionProfile
-import dev.hryshyn.remanence.core.model.SiftRootSiftFingerprintCodec
 import dev.hryshyn.remanence.identity.CapsuleRoutingPolicy
 import dev.hryshyn.remanence.wiring.PreparedIdentity
 import java.security.MessageDigest
@@ -162,8 +160,6 @@ class SenderIndexBundlePlaintext internal constructor(
         }
     }
 
-    internal fun encodeBytes(codec: SenderIndexBundleCodec): ByteArray = codec.encode(this)
-
     companion object {
         /** Builds the local shape only from the already verified A11b output. */
         internal fun fromVerifiedRecognition(
@@ -291,9 +287,9 @@ class SenderIndexBundleCodec {
                 com.google.protobuf.CodedOutputStream.computeBytesSize(2, bundle.capsuleId.toProtoBytes()) +
                 com.google.protobuf.CodedOutputStream.computeStringSize(3, bundle.senderHandleSnapshot) +
                 com.google.protobuf.CodedOutputStream.computeInt64Size(4, bundle.createdAtEpochSeconds) +
-                (placeBytes?.let { com.google.protobuf.CodedOutputStream.computeStringSize(5, bundle.placeLabel!!) } ?: 0) +
+                (placeBytes?.let { com.google.protobuf.CodedOutputStream.computeStringSize(5, bundle.placeLabel) } ?: 0) +
                 com.google.protobuf.CodedOutputStream.computeByteArraySize(6, front) +
-                (senderVerification?.let {
+                (senderVerification.let {
                     com.google.protobuf.CodedOutputStream.computeBytesSize(7, it.senderUserId.toProtoBytes()) +
                         com.google.protobuf.CodedOutputStream.computeBytesSize(8, it.senderKeyBundleId.toProtoBytes()) +
                         com.google.protobuf.CodedOutputStream.computeUInt32Size(9, it.protocolVersion) +
@@ -302,7 +298,7 @@ class SenderIndexBundleCodec {
                         (it.senderHandle?.let { handle ->
                             com.google.protobuf.CodedOutputStream.computeStringSize(12, handle)
                         } ?: 0)
-                } ?: 0)
+                })
             require(size <= MAX_PLAINTEXT_BYTES) { "local bundle exceeds bounded size" }
 
             val output = ByteArray(size)
@@ -311,9 +307,9 @@ class SenderIndexBundleCodec {
             coded.writeBytes(2, bundle.capsuleId.toProtoBytes())
             coded.writeString(3, bundle.senderHandleSnapshot)
             coded.writeInt64(4, bundle.createdAtEpochSeconds)
-            if (placeBytes != null) coded.writeString(5, bundle.placeLabel!!)
+            if (placeBytes != null) coded.writeString(5, bundle.placeLabel)
             coded.writeByteArray(6, front)
-            senderVerification?.let {
+            senderVerification.let {
                 coded.writeBytes(7, it.senderUserId.toProtoBytes())
                 coded.writeBytes(8, it.senderKeyBundleId.toProtoBytes())
                 coded.writeUInt32(9, it.protocolVersion)
@@ -429,12 +425,12 @@ class SenderIndexBundleCodec {
             try {
                 senderVerification.parsePublicKeyset()
                 val decoded = SenderIndexBundlePlaintext(
-                    localFormatVersion = version!!,
-                    capsuleId = capsule!!,
-                    senderHandleSnapshot = handle!!,
-                    createdAtEpochSeconds = createdAt!!,
+                    localFormatVersion = version,
+                    capsuleId = capsule,
+                    senderHandleSnapshot = handle,
+                    createdAtEpochSeconds = createdAt,
                     placeLabel = place,
-                    frontFingerprint = front!!,
+                    frontFingerprint = front,
                     senderVerification = senderVerification,
                 )
                 try {
@@ -466,7 +462,7 @@ class SenderIndexBundleCodec {
                 }
             } finally {
                 senderVerification.wipe()
-                front?.fill(0)
+                front.fill(0)
             }
         } catch (failure: Exception) {
             // A malformed bundle can fail before the decoded holder exists;

@@ -18,7 +18,6 @@ import dev.hryshyn.remanence.core.crypto.RecipientEnvelopeCryptor
 import dev.hryshyn.remanence.core.crypto.RecognitionManifestCodec
 import dev.hryshyn.remanence.core.crypto.SenderRetryKeysetWrapper
 import dev.hryshyn.remanence.core.crypto.TinkPrimitives
-import dev.hryshyn.remanence.core.crypto.WrappedKeysetRecord
 import dev.hryshyn.remanence.core.data.outbox.OutboxArtifactKind
 import dev.hryshyn.remanence.core.data.outbox.PreparedOutboxArtifact
 import dev.hryshyn.remanence.core.data.outbox.PreparedOutboxCapsule

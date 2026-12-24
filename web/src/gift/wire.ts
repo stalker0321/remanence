@@ -320,7 +320,6 @@ export function parseEnvelopePlaintext(raw: Uint8Array): { context: Uint8Array; 
 
 export const CLAIMED_ENVELOPE_DOMAIN = 'postmark/claimed-envelope/v2'
 export const CLAIM_CHALLENGE_DOMAIN = 'postmark/claim-challenge/v1'
-export const CLAIM_INTENT_DOMAIN = 'postmark/claim-intent/v2'
 export const CLAIM_BINDING_DOMAIN = 'postmark/claim-binding/v1'
 export const PENDING_PUBLISH_DOMAIN = 'postmark/pending-publish/v2'
 const DELIVERY_KEY_DOMAIN = 'postmark/delivery-key/v1'

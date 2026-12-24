@@ -1,7 +1,6 @@
 package dev.hryshyn.remanence.ui.create
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Test
 import dev.hryshyn.remanence.core.data.network.CapsuleRevokeFailure
 import dev.hryshyn.remanence.R

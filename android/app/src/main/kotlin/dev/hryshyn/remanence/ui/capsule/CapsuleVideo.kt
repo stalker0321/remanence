@@ -35,7 +35,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
@@ -151,34 +150,39 @@ internal class MediaVideoPlayer(
         }
         val created = MediaPlayer()
         player = created
-        created.setDataSource(object : MediaDataSource() {
-            override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int =
-                film.read(position, buffer, offset, size)
+        try {
+            created.setDataSource(object : MediaDataSource() {
+                override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int =
+                    film.read(position, buffer, offset, size)
 
-            override fun getSize(): Long = film.size.toLong()
+                override fun getSize(): Long = film.size.toLong()
 
-            override fun close() = Unit
-        })
-        created.setSurface(surface)
-        created.setVolume(0f, 0f)
-        created.isLooping = true
-        created.setOnInfoListener { _, what, _ ->
-            if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) showing = true
-            false
+                override fun close() = Unit
+            })
+            created.setSurface(surface)
+            created.setVolume(0f, 0f)
+            created.isLooping = true
+            created.setOnInfoListener { _, what, _ ->
+                if (what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) showing = true
+                false
+            }
+            created.setOnPreparedListener {
+                prepared = true
+                if (!still && !hidden) it.start()
+            }
+            created.setOnCompletionListener { quiet() }
+            created.setOnErrorListener { _, _, _ ->
+                sounding = false
+                paused = false
+                showing = false
+                card.release(this)
+                true
+            }
+            created.prepareAsync()
+        } catch (_: Exception) {
+            // An unplayable film leaves the poster on the card instead of taking the screen down.
+            release()
         }
-        created.setOnPreparedListener {
-            prepared = true
-            if (!still && !hidden) it.start()
-        }
-        created.setOnCompletionListener { quiet() }
-        created.setOnErrorListener { _, _, _ ->
-            sounding = false
-            paused = false
-            showing = false
-            card.release(this)
-            true
-        }
-        created.prepareAsync()
     }
 
     override fun press() {

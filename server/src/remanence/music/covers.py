@@ -59,6 +59,11 @@ WORKERS = 6
 MAX_IN_FLIGHT = 32
 
 _MBID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+# urlsplit and the HTTP client part ways on unusual authorities: for `https://evil.com\.archive.org/`
+# the first sees a subdomain of archive.org, the second connects to evil.com. Only plain names pass,
+# matched in the address as it came, since urlsplit silently drops tabs and line ends.
+_ADDRESS = re.compile(
+    r"https://((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63})(?::443)?(?:[/?#]|\Z)", re.IGNORECASE | re.ASCII)
 
 
 class CoverUnavailableError(RuntimeError):
@@ -67,15 +72,11 @@ class CoverUnavailableError(RuntimeError):
 
 def allowed_url(url: str, hosts: tuple[str, ...]) -> bool:
     """https on the default port of one of ``hosts``, without credentials."""
-    try:
-        parts = urlsplit(url)
-        port = parts.port
-    except ValueError:
+    address = _ADDRESS.match(url)
+    if address is None:
         return False
-    host = (parts.hostname or "").lower()
-    return (parts.scheme == "https" and port in (None, 443)
-            and parts.username is None and parts.password is None
-            and any(host == name or host.endswith("." + name) for name in hosts))
+    host = address[1].lower()
+    return any(host == name or host.endswith("." + name) for name in hosts)
 
 
 def sealable_url(hops: list[str]) -> str | None:

@@ -262,6 +262,22 @@ class ScanGrantRoutingTest {
     }
 
     /**
+     * A second self-send with the same FRONT. A recipient baseline alone is not
+     * a capsule: the scan index admits it only with a storage row of its own.
+     */
+    private suspend fun stageDuplicateOf(original: UUID, duplicate: UUID) {
+        val row = database.outboxCapsuleDao().getByCapsuleIdAndOwner(
+            original.toString(),
+            userUuid.toString(),
+        ) ?: error("staged outbox row is missing")
+        database.outboxCapsuleDao().insertOrAbort(
+            userUuid.toString(),
+            row.copy(capsuleId = duplicate.toString(), idempotencyKey = UUID.randomUUID().toString()),
+        )
+        seedRecipientBaseline(duplicate)
+    }
+
+    /**
      * Retargets the staged self-send outbox row at a FOREIGN recipient so the
      * dual-plane rejection below exercises the ordinary non-self ambiguity
      * rule. Both IDs stay valid typed UUIDs, so routing parses cleanly as
@@ -958,7 +974,7 @@ class ScanGrantRoutingTest {
         stagePublishedCapsule()
         val duplicateCapsule = UUID.fromString("5f444444-5555-4666-8777-888888888888")
         seedRecipientBaseline(capsuleUuid)
-        seedRecipientBaseline(duplicateCapsule)
+        stageDuplicateOf(capsuleUuid, duplicateCapsule)
         val entered = CompletableDeferred<Unit>()
         val release = CompletableDeferred<Unit>()
         val verifier = PausingTrustedSenderKeyStore(

@@ -1,4 +1,7 @@
 import java.net.URI
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
 
 plugins {
     alias(libs.plugins.android.application)
@@ -256,3 +259,36 @@ fun remanenceApiBaseUrl(default: String): String {
 }
 
 fun quoteBuildConfigString(value: String): String = "\"$value\""
+
+// Unit tests run on a desktop JVM. The AAR's 4.12 Java bindings do not fit the
+// desktop's 4.10 natives (JNI overloads are numbered, so a call lands nowhere or
+// on another overload); the desktop jar's own bindings go first on the classpath.
+// Debian compiles that jar for Java 25 while these tests run on 17: only the
+// class-file version is lowered. Same jar and property as :core:recognition.
+val desktopOpenCvForTests = tasks.register("desktopOpenCvForTests") {
+    val source = file(
+        (findProperty("remanence.opencvDesktopJar") as? String) ?: "/usr/share/java/opencv4/opencv-4100.jar",
+    )
+    val target = layout.buildDirectory.file("desktop-opencv/opencv-desktop-java17.jar")
+    inputs.file(source)
+    outputs.file(target)
+    doLast {
+        val java17 = 61
+        ZipFile(source).use { jar ->
+            ZipOutputStream(target.get().asFile.outputStream()).use { out ->
+                jar.entries().asSequence().filter { it.name.endsWith(".class") }.forEach { entry ->
+                    val bytes = jar.getInputStream(entry).use { it.readBytes() }
+                    if (bytes[7] > java17) bytes[7] = java17.toByte()
+                    out.putNextEntry(ZipEntry(entry.name))
+                    out.write(bytes)
+                    out.closeEntry()
+                }
+            }
+        }
+    }
+}
+tasks.withType<Test>().configureEach {
+    val bindings = files(desktopOpenCvForTests)
+    inputs.files(bindings)
+    doFirst { classpath = bindings + classpath }
+}

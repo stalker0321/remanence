@@ -150,11 +150,21 @@ def test_metadata_cannot_redirect_a_get_to_an_image():
 @pytest.mark.parametrize("url", [
     "http://archive.org/x", "https://127.0.0.1/x", "https://archive.org.evil.test/x", "https://evilarchive.org/x",
     "https://archive.org:8443/x", "https://user@archive.org/x", "https://archive.org@evil.test/x", "file:///etc/passwd", "https://[",
+    # urlsplit reads these as subdomains of archive.org, the HTTP client need not.
+    "https://evil.test\\.archive.org/x", "https://evil.test%2f.archive.org/x", "https://evil.test;.archive.org/x",
+    "https://evil.test\t.archive.org/x", "https://evil.test\n.archive.org/x", "https://evil.test\\@archive.org/x",
 ])
 def test_redirects_cannot_leave_the_known_hosts(url):
     assert not allowed_url(url, covers.IMAGE_HOSTS)
     found, asked = find({f"{CAA}/release/{RELEASE}/front-500": Response(307, Location=url)}, RELEASE)
     assert found is None and url not in [u for u, _ in asked]
+
+
+@pytest.mark.parametrize("url", [
+    "https://archive.org/x", "https://ia800100.us.archive.org/x?y=1", "https://Archive.org:443/x", "https://archive.org",
+])
+def test_plain_addresses_of_the_known_hosts_pass(url):
+    assert allowed_url(url, covers.IMAGE_HOSTS)
 
 
 def test_redirect_loop_and_unsealable_address_end():

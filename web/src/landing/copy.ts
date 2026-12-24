@@ -1,9 +1,11 @@
 import type { Language } from '../i18n/catalog'
 
+export interface LandingStep { title: string; text: string }
+
 /**
  * Landing copy. Kept in the lazy landing chunk (not the app catalog), so the
  * app bundle never carries marketing text. Terms follow
- * docs/copy-style.md: the picture side, 3 to 4 photos, a letter.
+ * docs/copy-style.md. The first screen hints and never lists what is inside.
  */
 export interface LandingCopy {
   title: string
@@ -27,13 +29,14 @@ export interface LandingCopy {
   paper: string
   alive: string
   getOnPlay: string
-  openPostcard: string
+  /** The recipient's way in: they hold a postcard that came to them. */
+  gotPostcard: string
   makePostcard: string
   openWebApp: string
   haveCode: string
   howA: string
   howB: string
-  steps: readonly [string, string, string]
+  steps: readonly [LandingStep, LandingStep, LandingStep]
   stylesA: string
   stylesB: string
   collection: string
@@ -52,7 +55,7 @@ export interface LandingCopy {
 
 const ru: LandingCopy = {
   title: 'Remanence · Бумажная открытка, которая оживает',
-  description: 'Наведите камеру на\u00a0открытку, и\u00a0откроются фото, видео, голос и\u00a0письмо.',
+  description: 'Наведите камеру на\u00a0открытку: внутри кое-что спрятано',
   languageGroup: 'Язык',
   signIn: 'Войти',
   home: 'Remanence, наверх',
@@ -72,13 +75,17 @@ const ru: LandingCopy = {
   paper: 'Бумага',
   alive: 'Оживить',
   getOnPlay: 'Скачать в Google Play',
-  openPostcard: 'Открыть открытку',
+  gotPostcard: 'Мне пришла открытка',
   makePostcard: 'Создать открытку',
   openWebApp: 'Открыть в браузере',
   haveCode: 'У меня есть код',
   howA: 'Как это',
   howB: 'работает',
-  steps: ['Выберите бумажную открытку', 'Добавьте 3–4\u00a0фото, голос и\u00a0письмо. Одно фото можно заменить видео', 'Подарите её. Чтобы открыть, нужно навести камеру на\u00a0сторону с\u00a0картинкой'],
+  steps: [
+    { title: 'Выберите открытку', text: 'Подойдёт любая бумажная' },
+    { title: 'Добавьте фото, голос или\u00a0записку', text: 'Всё это спрячется за\u00a0картинкой' },
+    { title: 'Отправьте её', text: 'Когда она придёт, достаточно навести камеру на\u00a0сторону с\u00a0картинкой, и\u00a0открытка оживёт' },
+  ],
   stylesA: 'Свой стиль',
   stylesB: 'и марка города',
   collection: 'Коллекция открыток',
@@ -97,7 +104,7 @@ const ru: LandingCopy = {
 
 const en: LandingCopy = {
   title: 'Remanence · Real postcards, alive inside',
-  description: 'Point a camera at the postcard to open its photos, video, voice and letter.',
+  description: 'Point your camera at the\u00a0postcard: something is hidden inside',
   languageGroup: 'Language',
   signIn: 'Sign in',
   home: 'Remanence, back to top',
@@ -117,13 +124,17 @@ const en: LandingCopy = {
   paper: 'Paper',
   alive: 'Bring to life',
   getOnPlay: 'Get on Google Play',
-  openPostcard: 'Open a postcard',
+  gotPostcard: 'I got a postcard',
   makePostcard: 'Make a postcard',
   openWebApp: 'Open web app',
   haveCode: 'I have a code',
   howA: 'How it',
   howB: 'works',
-  steps: ['Pick a paper postcard', 'Add 3–4\u00a0photos, your voice and a\u00a0letter. One photo can be a\u00a0video', 'Give it to someone. They point a camera at the picture side to open it'],
+  steps: [
+    { title: 'Pick a postcard', text: 'Any paper one will do' },
+    { title: 'Add photos, a\u00a0voice\u00a0note or a\u00a0letter', text: 'It all hides behind the picture' },
+    { title: 'Send it', text: 'When it arrives, they point a\u00a0camera at the picture side and the\u00a0postcard comes alive' },
+  ],
   stylesA: 'Your own style',
   stylesB: 'and a city stamp',
   collection: 'Postcard collection',
@@ -142,7 +153,7 @@ const en: LandingCopy = {
 
 const uk: LandingCopy = {
   title: 'Remanence · Паперова листівка, що оживає',
-  description: 'Наведіть камеру на\u00a0листівку, і\u00a0відкриються фото, відео, голос і\u00a0лист.',
+  description: 'Наведіть камеру на\u00a0листівку: усередині дещо сховано',
   languageGroup: 'Мова',
   signIn: 'Увійти',
   home: 'Remanence, нагору',
@@ -162,13 +173,17 @@ const uk: LandingCopy = {
   paper: 'Папір',
   alive: 'Оживити',
   getOnPlay: 'Завантажити з Google Play',
-  openPostcard: 'Відкрити листівку',
+  gotPostcard: 'Мені прийшла листівка',
   makePostcard: 'Створити листівку',
   openWebApp: 'Відкрити в браузері',
   haveCode: 'У мене є код',
   howA: 'Як це',
   howB: 'працює',
-  steps: ['Оберіть паперову листівку', 'Додайте 3–4\u00a0фото, голос і\u00a0лист. Одне фото можна замінити відео', 'Подаруйте її. Щоб відкрити, треба навести камеру на\u00a0бік із\u00a0картинкою'],
+  steps: [
+    { title: 'Оберіть листівку', text: 'Підійде будь-яка паперова' },
+    { title: 'Додайте фото, голос чи\u00a0записку', text: 'Усе це сховається за\u00a0картинкою' },
+    { title: 'Надішліть її', text: 'Коли вона прийде, досить навести камеру на\u00a0бік із\u00a0картинкою, і\u00a0листівка оживе' },
+  ],
   stylesA: 'Свій стиль',
   stylesB: 'і марка міста',
   collection: 'Колекція листівок',

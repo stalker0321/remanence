@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react'
 import type { Language } from '../i18n/catalog'
 import { LANDING_ENTRIES, type LandingEntry } from '../router/landingGate'
-import { LANDING_COPY, LANDING_LANGUAGES, type LandingCopy } from './copy'
+import { LANDING_COPY, LANDING_LANGUAGES, type LandingCopy, type LandingStep } from './copy'
 import { CONTACT_MAIL, PLAY_LISTED, PLAY_URL, PRIVACY_PATH } from './links'
 import { LANDING_SPRITE } from './sprite'
 import { LandingSound, remaining, SAMPLE_SECONDS } from './sound'
@@ -409,6 +409,15 @@ function Collection({ copy, sound }: { copy: LandingCopy; sound: LandingSound })
   )
 }
 
+function Step({ number, step, scene, children }: { number: string; step: LandingStep; scene: string; children: ReactNode }) {
+  return (
+    <li>
+      <div className={`lp-vignette lp-${scene}`} aria-hidden="true"><div className="lp-scene">{children}</div></div>
+      <div className="lp-step"><span aria-hidden="true">{number}</span><h3>{step.title}</h3><p>{step.text}</p></div>
+    </li>
+  )
+}
+
 /** Plain left clicks go through the app swap; new-tab clicks follow the real href. */
 function entryClick(entry: LandingEntry, onEnter: (entry: LandingEntry) => void) {
   return (event: MouseEvent<HTMLAnchorElement>) => {
@@ -477,7 +486,7 @@ export function Landing({ language, onLanguage, onEnter }: LandingProps) {
         <Hero copy={copy} sound={sound} actions={
           <div className="lp-actions">
             {PLAY_LISTED ? play(copy.getOnPlay) : cta('create', 'primary', 'make', copy.makePostcard)}
-            {cta('scan', 'secondary', 'scan', copy.openPostcard)}
+            {cta('scan', 'secondary', 'scan', copy.gotPostcard)}
           </div>
         } />
       </div>
@@ -486,36 +495,34 @@ export function Landing({ language, onLanguage, onEnter }: LandingProps) {
         <section className="lp-how lp-bounds" aria-labelledby="lp-how">
           <h2 id="lp-how"><span>{copy.howA}</span> <em>{copy.howB}</em></h2>
           <ol>
-            <li>
-              <div className="lp-vignette lp-choose" aria-hidden="true"><i className="lp-souvenir lp-italia" /><i className="lp-souvenir lp-roma" /></div>
-              <div className="lp-step"><span>01</span><p>{copy.steps[0]}</p></div>
-            </li>
-            <li>
-              <div className="lp-vignette lp-add" aria-hidden="true">
-                <div className="lp-stationery lp-stock"><Icon id="rome" className="lp-stamp" /><Icon id="rome-mark" className="lp-cancel" /><i /></div>
-                <i className="lp-snapshot" /><i className="lp-mini-film"><svg><use href="#lp-finder" /></svg></i>
-                <i className="lp-mini-voice"><svg><use href="#lp-play" /></svg><svg><use href="#lp-peaks" /></svg></i>
-              </div>
-              <div className="lp-step"><span>02</span><p>{copy.steps[1]}</p></div>
-            </li>
-            <li>
-              <div className="lp-vignette lp-capture" aria-hidden="true">
-                <div className="lp-camera"><i className="lp-souvenir lp-roma" /><svg viewBox="0 0 72 102" fill="none" stroke="#f2ce8a" strokeWidth="2.9" strokeLinecap="square"><path d="M1 17V1H17M55 1H71V17M71 85V101H55M17 101H1V85" /></svg></div>
-              </div>
-              <div className="lp-step"><span>03</span><p>{copy.steps[2]}</p></div>
-            </li>
+            <Step number="01" step={copy.steps[0]} scene="choose">
+              <i className="lp-souvenir lp-italia" /><i className="lp-souvenir lp-roma" />
+            </Step>
+            <Step number="02" step={copy.steps[1]} scene="add">
+              <div className="lp-stationery lp-stock"><Icon id="rome" className="lp-stamp" /><Icon id="rome-mark" className="lp-cancel" /><i /></div>
+              <i className="lp-snapshot" />
+              <i className="lp-mini-voice"><svg><use href="#lp-play" /></svg><svg><use href="#lp-peaks" /></svg></i>
+            </Step>
+            {/* The paper picture, and the same place moving on the phone held over it. */}
+            <Step number="03" step={copy.steps[2]} scene="arrive">
+              <i className="lp-souvenir lp-roma" />
+              <div className="lp-phone"><i className="lp-mini-film"><svg><use href="#lp-finder" /></svg></i><i className="lp-snapshot" /><i className="lp-mini-voice"><svg><use href="#lp-play" /></svg><svg><use href="#lp-peaks" /></svg></i></div>
+            </Step>
           </ol>
         </section>
 
         <Collection copy={copy} sound={sound} />
 
         <section className="lp-closing" aria-labelledby="lp-close">
+          <div className="lp-farewell">
           <Icon id="waves" className="lp-waves" />
           <h2 id="lp-close">{copy.closing}</h2>
           <div className="lp-actions">
             {PLAY_LISTED ? play('Google Play') : cta('create', 'primary', 'make', copy.makePostcard)}
             {PLAY_LISTED ? cta('create', 'secondary', 'browser', copy.openWebApp) : cta('code', 'secondary', 'code', copy.haveCode)}
           </div>
+          </div>
+          <div className="lp-keepsakes" aria-hidden="true"><i className="lp-souvenir lp-italia" /><i className="lp-souvenir lp-roma" /></div>
         </section>
       </main>
       <footer className="lp-bounds">

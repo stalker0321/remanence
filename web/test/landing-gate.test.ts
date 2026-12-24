@@ -137,7 +137,7 @@ describe('landing copy and links', () => {
       expect(Object.keys(copy).sort()).toEqual([...keys].sort())
       for (const [key, value] of Object.entries(copy)) {
         if (typeof value === 'string') expect(value.trim(), `${language}.${key}`).not.toBe('')
-        if (Array.isArray(value)) for (const line of value) expect(String(line).trim()).not.toBe('')
+        if (Array.isArray(value)) for (const line of value.flatMap((item: string | object) => typeof item === 'string' ? item : Object.values(item))) expect(String(line).trim()).not.toBe('')
       }
     }
     expect(LANDING_COPY.uk.headlineA).not.toBe(LANDING_COPY.ru.headlineA)
@@ -147,10 +147,22 @@ describe('landing copy and links', () => {
   it('keeps to the current product terms and numbers', () => {
     const all = JSON.stringify(LANDING_COPY)
     expect(all).not.toMatch(/3[–-]5|3 (?:to|до) 5|\b130\b|подписк|підписк|subscription/i)
-    for (const language of languages) expect(LANDING_COPY[language].steps[1]).toContain('3–4')
-    expect(LANDING_COPY.en.steps[2]).toContain('picture side')
-    expect(LANDING_COPY.ru.steps[2]).toMatch(/сторону с\u00a0картинкой/)
-    expect(LANDING_COPY.uk.steps[2]).toMatch(/бік із\u00a0картинкою/)
+    expect(LANDING_COPY.en.steps[2].text).toContain('picture side')
+    expect(LANDING_COPY.ru.steps[2].text).toMatch(/сторону с\u00a0картинкой/)
+    expect(LANDING_COPY.uk.steps[2].text).toMatch(/бік із\u00a0картинкою/)
+  })
+
+  it('hints on the first screen, speaks to the recipient, and says send rather than give', () => {
+    const contents = /фото|видео|відео|голос|письм|лист(?!івк)|записк|photo|video|voice|letter|note/i
+    for (const language of languages) expect(LANDING_COPY[language].description, language).not.toMatch(contents)
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+    expect(html.split(`content="${LANDING_COPY.en.description.replaceAll('\u00a0', ' ')}"`)).toHaveLength(3)
+    expect(languages.map((language) => LANDING_COPY[language].gotPostcard).sort())
+      .toEqual(['I got a postcard', 'Мені прийшла листівка', 'Мне пришла открытка'].sort())
+    // Two buttons share one row on a 360px phone.
+    for (const language of languages) expect(LANDING_COPY[language].gotPostcard.length).toBeLessThanOrEqual(21)
+    expect(LANDING_COPY.ru.steps[2].title).toBe('Отправьте её')
+    expect(JSON.stringify(languages.map((language) => LANDING_COPY[language].steps))).not.toMatch(/подар|give it|заменить|замінити|replace|\d/i)
   })
 
   it('draws the app\'s card back: its engravings, four ruled lines, the postmark under the stamp', () => {

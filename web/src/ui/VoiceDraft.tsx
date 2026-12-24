@@ -3,6 +3,7 @@ import type { MessageKey } from '../i18n/catalog'
 import { voiceLength } from '../collage/songBand'
 import { VOICE_MAX_MS } from '../collage/wire'
 import { measureVoice, VoiceError, VoiceRecorder, voiceRecordingSupported, type VoiceFailure, type VoiceRecording } from '../create/voice'
+import { haptics } from './haptics'
 
 const FAILURE: Record<VoiceFailure, MessageKey> = {
   unsupported: 'voiceUnsupported',
@@ -73,6 +74,8 @@ export function VoiceDraft(props: {
     recorder.current = next
     setElapsed(0)
     setPhase('requesting')
+    // On the tap, before the microphone opens, so the click is not on the recording.
+    haptics.shutter()
     try {
       await next.start(() => { void stop() })
       // Left the step (or cancelled) while the permission prompt was open: free the microphone.
@@ -91,6 +94,7 @@ export function VoiceDraft(props: {
     if (current === null) return
     recorder.current = null
     setPhase('measuring')
+    haptics.shutter()
     try {
       onVoice(await measureVoice(await current.stop()))
     } catch (error) {

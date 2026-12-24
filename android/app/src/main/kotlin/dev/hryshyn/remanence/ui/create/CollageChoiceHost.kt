@@ -42,6 +42,8 @@ import dev.hryshyn.remanence.core.model.GeneratorExpression
 import dev.hryshyn.remanence.ui.collage.*
 import dev.hryshyn.remanence.ui.hold.HoldButton
 import dev.hryshyn.remanence.ui.hold.HoldTextButton
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -290,34 +292,41 @@ internal fun CollageChoiceHost(
                         } else {
                             // Another layout, another crop or style is another front: it is shown first.
                             var turned by remember(renderedBuild, renderedIndex, displayed) { mutableStateOf(false) }
+                            val haptics = rememberRemanenceHaptics()
+                            val turnTo: (Boolean) -> Unit = { side ->
+                                if (side != turned) {
+                                    turned = side
+                                    haptics.perform(HapticCue.CardFlip)
+                                }
+                            }
                             LaunchedEffect(showBack) {
-                                if (showBack > handledShowBack) turned = true
+                                if (showBack > handledShowBack) turnTo(true)
                                 handledShowBack = showBack
                             }
                             // Back on the white back turns the preview to its front first.
-                            dev.hryshyn.remanence.ui.capsule.LetterBackHandler(turned = turned && chrome, onTurnBack = { turned = false })
+                            dev.hryshyn.remanence.ui.capsule.LetterBackHandler(turned = turned && chrome, onTurnBack = { turnTo(false) })
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 CardSides(turned, Modifier.size(width, width / ratio), front = {
                                     front()
                                     // The arrow is part of the front and turns with it.
                                     if (back != null) Box(Modifier.fillMaxSize()) {
-                                        LetterMark(result.scene, measurer, onTurn = { turned = true })
+                                        LetterMark(result.scene, measurer, onTurn = { turnTo(true) })
                                     }
                                 }, back = {
                                     PostcardBack(result.scene, back, backStamp, onStampTap = onStampTap, onPostmarkTap = onPlaceDate,
                                         selfAddressed = selfAddressed)
-                                }, onSwipe = { turned = !turned })
+                                }, onSwipe = { turnTo(!turned) })
                                 if (backChrome) {
                                     // The place takes the row; the flip is its arrow alone, under the right thumb.
                                     Row(Modifier.width(rowWidth).height(chromeHeight).padding(top = ROW_GAP),
                                         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                         if (onPlaceDate != null) PostcardPlacePill(result.scene, backStamp, onPlaceDate, Modifier.weight(1f))
                                         else Spacer(Modifier.weight(1f))
-                                        PostcardFlipArrow(turned, onFlip = { turned = !turned })
+                                        PostcardFlipArrow(turned, onFlip = { turnTo(!turned) })
                                     }
                                 } else {
                                     Box(Modifier.width(width).height(chromeHeight), contentAlignment = Alignment.Center) {
-                                        PostcardFlipButton(turned, onFlip = { turned = !turned }, tag = "create_flip", continued = back != null)
+                                        PostcardFlipButton(turned, onFlip = { turnTo(!turned) }, tag = "create_flip", continued = back != null)
                                     }
                                 }
                             }
@@ -360,6 +369,7 @@ internal fun CollageBrowseNav(
     modifier: Modifier = Modifier,
     showSelect: Boolean = true,
 ) {
+    val haptics = rememberRemanenceHaptics()
     val previousLabel = stringResource(R.string.create_previous_expression)
     val nextLabel = stringResource(R.string.create_next_expression)
     val selected = !showSelect && session.selectedIndex != null
@@ -368,7 +378,7 @@ internal fun CollageBrowseNav(
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically) {
         HoldTextButton(
-            onClick = { session.previous(); onNavigate() },
+            onClick = { haptics.perform(HapticCue.Tick); session.previous(); onNavigate() },
             enabled = session.hasPrevious,
             modifier = Modifier.testTag("collage_previous").semantics { contentDescription = previousLabel },
         ) { Text("←", style = MaterialTheme.typography.titleLarge) }
@@ -377,7 +387,7 @@ internal fun CollageBrowseNav(
                 modifier = Modifier.testTag("collage_nav_counter"))
         }
         HoldTextButton(
-            onClick = { session.next(); onNavigate() },
+            onClick = { haptics.perform(HapticCue.Tick); session.next(); onNavigate() },
             enabled = session.hasNext,
             modifier = Modifier.testTag("collage_next").semantics { contentDescription = nextLabel },
         ) { Text("→", style = MaterialTheme.typography.titleLarge) }
@@ -403,6 +413,7 @@ internal fun CollageStyleDots(
 ) {
     val siblings = session.styleSiblings()
     if (siblings.size < 2) return
+    val haptics = rememberRemanenceHaptics()
     Row(modifier.fillMaxWidth().testTag("collage_style_dots"), horizontalArrangement = Arrangement.Center) {
         siblings.forEachIndexed { position, index ->
             val palette = StyleRegistry.style(session.candidates[index].variantKey().styleId)?.palette
@@ -413,7 +424,10 @@ internal fun CollageStyleDots(
             val label = stringResource(R.string.create_style_option, position + 1, siblings.size)
             Box(
                 Modifier.size(48.dp)
-                    .selectable(selected = chosen, enabled = enabled, role = Role.RadioButton) { onStyle(index) }
+                    .selectable(selected = chosen, enabled = enabled, role = Role.RadioButton) {
+                        if (!chosen) haptics.perform(HapticCue.Tick)
+                        onStyle(index)
+                    }
                     .semantics { contentDescription = label }
                     .testTag("collage_style_$position"),
                 contentAlignment = Alignment.Center,

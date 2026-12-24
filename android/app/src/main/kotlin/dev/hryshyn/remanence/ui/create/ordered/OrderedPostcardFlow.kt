@@ -88,6 +88,8 @@ import dev.hryshyn.remanence.ui.hold.HoldInput
 import dev.hryshyn.remanence.ui.hold.HoldTextButton
 import dev.hryshyn.remanence.ui.motion.AstraStepArrival
 import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -262,6 +264,14 @@ fun OrderedPostcardFlow(
 ) {
     val scope = rememberCoroutineScope()
     var counterOpen by rememberSaveable { mutableStateOf(false) }
+    val haptics = rememberRemanenceHaptics()
+    var feltOrder by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.stage, state.orderId) {
+        if (state.stage == OrderedStage.DONE && feltOrder != state.orderId) {
+            feltOrder = state.orderId
+            haptics.perform(HapticCue.StampPress)
+        }
+    }
     BackHandler {
         when (state.stage) {
             OrderedStage.DONE -> onHome()
@@ -476,11 +486,15 @@ private fun StyleWords(face: CoverStyleFace, modifier: Modifier = Modifier) {
 @Composable
 private fun StylePicker(state: OrderedPostcardState) {
     val picture = RoundedCornerShape(10.dp)
+    val haptics = rememberRemanenceHaptics()
     LazyColumn(Modifier.fillMaxSize().selectableGroup().testTag("ordered_styles"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items(CoverStyleFace.entries, key = { it.name }) { face ->
             val on = state.style == face.style
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                .selectable(on, role = Role.RadioButton) { state.selectStyle(face.style) }.padding(6.dp)
+                .selectable(on, role = Role.RadioButton) {
+                    if (!on) haptics.perform(HapticCue.Tick)
+                    state.selectStyle(face.style)
+                }.padding(6.dp)
                 .testTag("ordered_style_${face.style.name}"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 // The ring stands off the picture, so it is seen on a dark print and on a pale one.
@@ -497,13 +511,17 @@ private fun StylePicker(state: OrderedPostcardState) {
 
 @Composable
 private fun CoverGrid(items: List<CoverVariant>, picked: CoverVariant?, own: CoverVariant?, onPick: (CoverVariant) -> Unit) {
+    val haptics = rememberRemanenceHaptics()
     items.chunked(2).forEach { row ->
         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             row.forEach { v ->
                 val on = v == picked
                 Box(Modifier.weight(1f).aspectRatio(1.5f).clip(RoundedCornerShape(10.dp))
                     .border(if (on) 2.dp else 1.dp, if (on) HoldColors.Accent else HoldColors.LilacEdge, RoundedCornerShape(10.dp))
-                    .selectable(on, role = Role.RadioButton) { onPick(v) }
+                    .selectable(on, role = Role.RadioButton) {
+                        if (!on) haptics.perform(HapticCue.Tick)
+                        onPick(v)
+                    }
                     .testTag(if (v == own) "ordered_own_collage" else "ordered_option_${v.id}")) {
                     CoverImage(v, Modifier.fillMaxSize())
                     if (v == own) Text(stringResource(R.string.ordered_own_collage), style = MaterialTheme.typography.labelSmall, color = HoldColors.Ink,
@@ -564,9 +582,10 @@ internal fun PhysicalBack(postmark: String?, address: PostalAddress?, modifier: 
 private fun FlipCard(state: OrderedPostcardState, modifier: Modifier = Modifier) {
     val angle by animateFloatAsState(if (state.showBack) 180f else 0f, tween(450), label = "flip")
     val cover = state.chosen ?: return
+    val haptics = rememberRemanenceHaptics()
     Box(modifier.fillMaxWidth().aspectRatio(1.48f)
         .graphicsLayer { rotationY = angle; cameraDistance = 12f * density }
-        .clickable(role = Role.Button) { state.showBack = !state.showBack }.testTag("ordered_flip_card")) {
+        .clickable(role = Role.Button) { haptics.perform(HapticCue.CardFlip); state.showBack = !state.showBack }.testTag("ordered_flip_card")) {
         if (angle <= 90f) {
             CoverImage(cover, Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)))
         } else {
@@ -577,6 +596,7 @@ private fun FlipCard(state: OrderedPostcardState, modifier: Modifier = Modifier)
 
 @Composable
 private fun ColumnScope.PreviewStep(state: OrderedPostcardState) {
+    val haptics = rememberRemanenceHaptics()
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("ordered_preview")) {
         Text(stringResource(R.string.ordered_preview_title), style = MaterialTheme.typography.headlineSmall, color = HoldColors.Ink)
         Spacer(Modifier.height(16.dp))
@@ -591,7 +611,10 @@ private fun ColumnScope.PreviewStep(state: OrderedPostcardState) {
                 val on = state.showBack == back
                 Text(stringResource(label), color = if (on) HoldColors.Ink else HoldColors.Muted,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (on) Color.White else Color.Transparent)
-                        .selectable(on, role = Role.Tab) { state.showBack = back }.padding(horizontal = 18.dp, vertical = 8.dp)
+                        .selectable(on, role = Role.Tab) {
+                            if (!on) haptics.perform(HapticCue.CardFlip)
+                            state.showBack = back
+                        }.padding(horizontal = 18.dp, vertical = 8.dp)
                         .testTag(if (back) "ordered_face_back" else "ordered_face_front"))
             }
         }

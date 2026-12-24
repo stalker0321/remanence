@@ -13,6 +13,7 @@ import {
   type CornerRoom,
   type RevealStyle,
 } from './reveal'
+import { haptics } from '../ui/haptics'
 
 function reducedMotionQuery(): MediaQueryList | null {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -120,10 +121,15 @@ export function useReveal(
       done.current = key
       setRunning(false)
     }
+    // Only a card that really turned is felt settling.
+    const settle = () => {
+      if (!finished) haptics.cardFlip()
+      land()
+    }
     function skip(event: Event): void {
       event.preventDefault()
       event.stopPropagation()
-      land()
+      settle()
     }
     // A card that could not be painted just shows its state, no turn.
     if (ready === false) { land(); return }
@@ -171,7 +177,7 @@ export function useReveal(
       start ??= now
       const t = Math.min(1, (now - start) / total)
       apply(t)
-      if (t >= 1) land()
+      if (t >= 1) settle()
       else frame = requestAnimationFrame(step)
     }
     card.style.willChange = 'transform'

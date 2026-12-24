@@ -61,3 +61,13 @@ export function startReveal(show: (phase: RevealPhase) => void): { finish: () =>
   at(REVEAL_SETTLE_MS + REVEAL_HOLD_MS, finish)
   return { finish, stop }
 }
+
+/** Runs `press` once per reveal: as the counter reaches its new number, or when a tap ends the scene before that. */
+export function creditPress(press: () => void): (phase: RevealPhase) => void {
+  let pressed = false
+  return (phase) => {
+    if (pressed || (phase !== 'ticked' && phase !== 'leaving')) return
+    pressed = true
+    press()
+  }
+}

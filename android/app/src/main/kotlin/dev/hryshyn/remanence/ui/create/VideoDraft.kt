@@ -71,6 +71,8 @@ import dev.hryshyn.remanence.core.crypto.ManifestVideo
 import dev.hryshyn.remanence.ui.capsule.VoiceSound
 import dev.hryshyn.remanence.ui.collage.SongBand
 import dev.hryshyn.remanence.ui.hold.HoldColors
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -199,6 +201,7 @@ private fun VideoCamera(onVideo: (RecordedVideo) -> Unit, onFailure: (Int) -> Un
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
+    val haptics = rememberRemanenceHaptics()
     val recorder = remember { VideoSquareRecorder(context) }
     val view = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
     var ready by remember { mutableStateOf(false) }
@@ -227,6 +230,7 @@ private fun VideoCamera(onVideo: (RecordedVideo) -> Unit, onFailure: (Int) -> Un
                 measuring = false
             }
         }
+        haptics.perform(HapticCue.Shutter)
     }
 
     LaunchedEffect(Unit) {
@@ -262,6 +266,7 @@ private fun VideoCamera(onVideo: (RecordedVideo) -> Unit, onFailure: (Int) -> Un
                         onClick = {
                             try {
                                 facing = recorder.flip()
+                                haptics.perform(HapticCue.Tick)
                             } catch (_: Exception) {
                                 onFailure(R.string.video_failed)
                             }
@@ -282,6 +287,8 @@ private fun VideoCamera(onVideo: (RecordedVideo) -> Unit, onFailure: (Int) -> Un
             } else {
                 Button(
                     onClick = {
+                        // Before the take starts, so the click is not on its sound.
+                        haptics.perform(HapticCue.Shutter)
                         try {
                             recorder.record(onLimit = { stop() })
                             elapsed = 0L

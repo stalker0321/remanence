@@ -3,7 +3,8 @@ import type { MessageKey } from '../i18n/catalog'
 import type { PostcardBilling, ReceivedReplyStamp } from '../billing/postcardBilling'
 import { fill } from './copy'
 import { BigStamp, LogoStamp, StampSlot } from './stampArt'
-import { peekSpot, startReveal, type RevealPhase } from './replyStamp'
+import { creditPress, peekSpot, startReveal, type RevealPhase } from './replyStamp'
+import { haptics } from '../ui/haptics'
 import './ordered.css'
 
 type T = (key: MessageKey) => string
@@ -34,11 +35,11 @@ export function ReplyStampCard({ billing, sendId, from, recipient, opensHere = f
     <span className="reply-stamp-words" role="status"><span>{t('orderedReplyAttached')}</span>
       <small>{fill(t('orderedReplyLeft'), { n: printedBalance })}</small>
       {billing.isLab && opensHere ? <small data-testid="reply_stamp_lab">{t('orderedReplyLab')}</small> : null}</span>
-    <button type="button" className="quiet" data-testid="reply_stamp_undo" onClick={() => { billing.detachReplyStamp(sendId) }}>{t('orderedReplyUndo')}</button>
+    <button type="button" className="quiet" data-testid="reply_stamp_undo" onClick={() => { if (billing.detachReplyStamp(sendId)) haptics.tick() }}>{t('orderedReplyUndo')}</button>
   </div>
   const hint = printedBalance < 1 ? t('orderedReplyEmpty') : recipient ? fill(t('orderedReplyHint'), { name: recipient }) : t('orderedReplyHintPlain')
   return <button type="button" className="reply-stamp" data-testid="reply_stamp_card"
-    onClick={() => { if (billing.attachReplyStamp(sendId, from) === 'no-stamps') onEmpty() }}>
+    onClick={() => { if (billing.attachReplyStamp(sendId, from) === 'no-stamps') onEmpty(); else haptics.stampPress() }}>
     <span className="reply-stamp-art"><BigStamp word={t('orderedStampWord')} reply={t('orderedReplyFace')} /></span>
     <span className="reply-stamp-words"><span>{t('orderedReplyTitle')}</span><small>{hint}</small></span>
   </button>
@@ -64,7 +65,8 @@ export function ReplyStampReveal({ gift, onDone, t }: { gift: ReceivedReplyStamp
   const done = useRef(onDone)
   done.current = onDone
   useEffect(() => {
-    const running = startReveal((next) => { if (next === 'done') done.current(); else setPhase(next) })
+    const press = creditPress(haptics.stampPress)
+    const running = startReveal((next) => { press(next); if (next === 'done') done.current(); else setPhase(next) })
     clock.current = running
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' && event.key !== 'Enter' && event.key !== ' ') return

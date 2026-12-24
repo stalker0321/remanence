@@ -12,8 +12,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 
 /**
- * Tactile beats of the capsule opening: the card lifting off the table, the
- * swell of the turn, the edge passing, and the capsule settling into place.
+ * Tactile beats while the card moves by itself: it lifts off the table, the
+ * turn swells, the edge passes. The discrete moments around them (recognized,
+ * settled, turned by hand) are the shared cues of `RemanenceHaptics`.
  *
  * Rich haptic primitives where the device has them (API 30/31+), simpler
  * waveforms or predefined clicks otherwise; every call is best-effort and
@@ -54,17 +55,6 @@ internal class OpeningHaptics(context: Context) {
         fallbackAmplitude = intArrayOf(0, 50, 0, 150),
     )
 
-    /** The capsule lands and settles. */
-    fun land() = play(
-        primitives = listOf(
-            Primitive(PRIMITIVE_THUD, 0.85f),
-            Primitive(PRIMITIVE_LOW_TICK, 0.35f, 140),
-            Primitive(PRIMITIVE_LOW_TICK, 0.2f, 160),
-        ),
-        fallbackMs = longArrayOf(0, 28, 150, 10, 170, 8),
-        fallbackAmplitude = intArrayOf(0, 200, 0, 60, 0, 35),
-    )
-
     private class Primitive(val id: Int, val scale: Float, val delayMs: Int = 0)
 
     private fun play(primitives: List<Primitive>, fallbackMs: LongArray, fallbackAmplitude: IntArray) {
@@ -87,7 +77,7 @@ internal class OpeningHaptics(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         // Primitives newer than the device are swapped for a supported tick.
         val usable = primitives.map { p ->
-            if (p.id == PRIMITIVE_THUD || p.id == PRIMITIVE_LOW_TICK) {
+            if (p.id == PRIMITIVE_LOW_TICK) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) p else Primitive(VibrationEffect.Composition.PRIMITIVE_CLICK, p.scale * 0.6f, p.delayMs)
             } else {
                 p
@@ -109,8 +99,7 @@ internal class OpeningHaptics(context: Context) {
         }
 
     private companion object {
-        // API 31 primitive ids, referenced by value so older SDK stubs compile.
-        const val PRIMITIVE_THUD = 2
+        // An API 31 primitive id, referenced by value so older SDK stubs compile.
         const val PRIMITIVE_LOW_TICK = 8
     }
 }

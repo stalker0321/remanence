@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from 'react'
 import type { Language, MessageKey } from '../i18n/catalog'
 import { PRINTED_PACKS, type PostcardBilling, type PromoResult } from '../billing/postcardBilling'
 import { Sheet } from '../ui/Sheet'
+import { haptics } from '../ui/haptics'
 import { fill, plural } from './copy'
 import { BigStamp, LogoStamp, StampSlot } from './stampArt'
 import './orderedFlow.css'
@@ -40,7 +41,7 @@ export function PrintedCounterContent({ billing, t, language }: { billing: Postc
 
   async function applyPromo() {
     const result = await billing.redeemPromo(promo)
-    if (result.kind === 'applied') setPromo('')
+    if (result.kind === 'applied') { haptics.tick(); setPromo('') }
     setPromoResult(result.kind)
   }
 
@@ -62,7 +63,7 @@ export function PrintedCounterContent({ billing, t, language }: { billing: Postc
         const stamps = plural(t, language, 'orderedPostcards', pack.count)
         const each = pack.count === 3 ? t('orderedPackEach3') : pack.count === 5 ? t('orderedPackEach5') : null
         return <button key={pack.count} type="button" className="booklet-pack" data-testid={`counter_pack_${pack.count}`} aria-label={`${fill(t('orderedPackAdd'), { cards: stamps })} · ${pack.priceLabel}`}
-          onClick={() => { void billing.buyPrintedPack(pack).then((r) => { if (r.kind === 'granted') setAdded(pack.count) }) }}>
+          onClick={() => { void billing.buyPrintedPack(pack).then((r) => { if (r.kind === 'granted') { haptics.tick(); setAdded(pack.count) } }) }}>
           <span className="booklet-pack-art">{Array.from({ length: pack.count }, (_, i) => <LogoStamp key={i} />)}</span>
           <span className="booklet-pack-words"><span>{stamps}</span><small>{plural(t, language, 'orderedPrintedCards', pack.count)}</small>{each ? <small>{each}</small> : null}</span>
           <span className="booklet-pack-price">{pack.priceLabel}</span>

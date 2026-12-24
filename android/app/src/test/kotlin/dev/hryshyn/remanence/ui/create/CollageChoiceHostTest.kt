@@ -1,5 +1,7 @@
 package dev.hryshyn.remanence.ui.create
 
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.RecordingHaptics
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
@@ -167,9 +169,12 @@ class CollageChoiceHostTest {
         }
         var letter by mutableStateOf<String?>(null)
         val tapped = mutableListOf<String>()
+        val haptics = RecordingHaptics()
         composeRule.setContent {
-            CollageChoiceHost(session, input, sources, front, null, crops, candidateBuilder = layouts,
-                onSlotTap = { tapped += it }, letter = letter)
+            haptics.Provide {
+                CollageChoiceHost(session, input, sources, front, null, crops, candidateBuilder = layouts,
+                    onSlotTap = { tapped += it }, letter = letter)
+            }
         }
         awaitCandidates(session)
         assertTrue("the pager needs a second layout", session.browseCount > 1)
@@ -194,6 +199,8 @@ class CollageChoiceHostTest {
         composeRule.onNodeWithTag("collage_next").performClick()
         composeRule.waitForIdle()
         assertEquals(1, session.displayIndex)
+        // Mark, flip, mark; then only the notch of the pager, though it also shows the front again.
+        assertEquals(List(3) { HapticCue.CardFlip } + HapticCue.Tick, haptics.cues)
         composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
         composeRule.onNodeWithTag("capsule_letter_mark").assertExists()
     }

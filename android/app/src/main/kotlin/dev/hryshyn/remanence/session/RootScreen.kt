@@ -39,6 +39,8 @@ import dev.hryshyn.remanence.ui.navigation.AppDestination
 import dev.hryshyn.remanence.ui.navigation.AuthUiState
 import dev.hryshyn.remanence.ui.motion.AstraCrossfade
 import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 
 /**
  * I03/FIX-M1-007-10 root renderer: picks exactly one surface from the guarded
@@ -223,7 +225,11 @@ private fun RootSurface(
                         else -> CapsuleOpening(drawnPostcard(), front = null, lifting = null)
                     }
                 }
-                LaunchedEffect(Unit) { opened = true }
+                val haptics = rememberRemanenceHaptics()
+                LaunchedEffect(Unit) {
+                    if (!opened) haptics.perform(HapticCue.MatchLocked)
+                    opened = true
+                }
                 if (opening != null) {
                     AstraPostcardFlip(
                         front = opening.front,

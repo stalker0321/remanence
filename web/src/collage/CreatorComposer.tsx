@@ -21,6 +21,7 @@ import { PlacePill } from './PlacePill'
 import { PlaceDateEditor, type PlaceDateCopy } from './PlaceDateEditor'
 import { useCardTurn } from './motion'
 import { Icon } from '../ui/Primitives'
+import { haptics } from '../ui/haptics'
 import { nextVariant } from './postcardStamps'
 import { EMPTY_BACK_STAMP, type PostcardBackStamp } from './postcardBackStamp'
 import type { Scene, TextMeasurer } from './prepare'
@@ -310,7 +311,13 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
   const [paintedScene, setPaintedScene] = useState<Scene | null>(null)
   const [turned, setTurned] = useState(false)
   const sidesRef = useRef<HTMLDivElement>(null)
-  const swipe = useSwipeFlip(() => setTurned((value) => !value))
+  const turnTo = (side: boolean): void => {
+    if (side === turned) return
+    setTurned(side)
+    // Nothing turns until the card is painted.
+    if (paintedScene !== null) haptics.cardFlip()
+  }
+  const swipe = useSwipeFlip(() => turnTo(!turned))
   const [transforms, setTransforms] = useState<Record<string, CropTransform>>({})
   const [fontsReady, setFontsReady] = useState(false)
   const [fontsError, setFontsError] = useState<string | null>(null)
@@ -861,7 +868,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
     <div className="creator-composer" data-testid="creator-composer" data-analysis={analysisState}>
       <div className="creator-preview">
       <div className="creator-pager">
-        <button type="button" data-testid="creator-prev" aria-label={t.prev} disabled={planIndex === 0} onClick={() => setPlanIndex((i) => Math.max(0, i - 1))}>
+        <button type="button" data-testid="creator-prev" aria-label={t.prev} disabled={planIndex === 0} onClick={() => { haptics.tick(); setPlanIndex((i) => Math.max(0, i - 1)) }}>
           ‹
         </button>
         <span data-testid="creator-count">{t.count(planIndex, views.length)}</span>
@@ -870,7 +877,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
           data-testid="creator-next"
           aria-label={t.next}
           disabled={planIndex === views.length - 1}
-          onClick={() => setPlanIndex((i) => Math.min(views.length - 1, i + 1))}
+          onClick={() => { haptics.tick(); setPlanIndex((i) => Math.min(views.length - 1, i + 1)) }}
         >
           ›
         </button>
@@ -882,14 +889,14 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
         {...swipe}>
         <div className="sheet-front" inert={showBack}>
           <canvas ref={canvasRef} data-testid="creator-canvas" role="img" aria-label={t.preview} width={360} height={640} />
-          {viewLetter && paintedScene !== null ? <LetterMark scene={paintedScene} label={t.letterMark} onTurn={() => setTurned(true)} /> : null}
+          {viewLetter && paintedScene !== null ? <LetterMark scene={paintedScene} label={t.letterMark} onTurn={() => turnTo(true)} /> : null}
         </div>
         {paintedScene !== null ? (
           <div className="sheet-back" inert={!showBack}>
             <CardBack scene={paintedScene} letter={viewLetter} stamp={props.backStamp ?? null} lang={props.lang}
               copy={{ title: t.letterTitle, from: t.backFrom, stamp: t.stamp, postmark: t.postmark }}
               selfAddressed={props.selfAddressed ?? false}
-              onStampTap={() => changeStamp({ ...(props.backStamp ?? EMPTY_BACK_STAMP), variant: nextVariant(props.backStamp) })}
+              onStampTap={() => { haptics.tick(); changeStamp({ ...(props.backStamp ?? EMPTY_BACK_STAMP), variant: nextVariant(props.backStamp) }) }}
               onPostmarkTap={() => setEditing(true)} />
           </div>
         ) : null}
@@ -899,13 +906,13 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
           {/* The place takes the row; the flip is its arrow alone, under the right thumb (Android `PostcardFlipArrow`). */}
           <PlacePill scene={paintedScene} stamp={props.backStamp ?? null} lang={props.lang} label={t.backPlace} onClick={() => setEditing(true)} />
           <button type="button" className="creator-flip" aria-pressed={showBack} data-testid="creator-flip" aria-label={t.flip} title={t.flip}
-            onClick={() => setTurned((value) => !value)}><Icon name="flip" /></button>
+            onClick={() => turnTo(!turned)}><Icon name="flip" /></button>
         </div>
       ) : null}
       {editing ? (
         <PlaceDateEditor stamp={props.backStamp ?? null} lang={props.lang} copy={t.placeDate}
           onCancel={() => setEditing(false)}
-          onDone={(stamp) => { changeStamp(stamp); setEditing(false); setTurned(true) }} />
+          onDone={(stamp) => { changeStamp(stamp); setEditing(false); turnTo(true) }} />
       ) : null}
       </div>
       <div className="creator-controls">

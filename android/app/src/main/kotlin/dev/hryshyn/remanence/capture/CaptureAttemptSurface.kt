@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +52,8 @@ import dev.hryshyn.remanence.BuildConfig
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.core.recognition.PostcardGuideGeometry
 import dev.hryshyn.remanence.core.recognition.QualityReason
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 
 /**
  * Preview height budget for one capture attempt. The surface uses the largest
@@ -304,6 +307,16 @@ private fun GrantedAttemptContent(
     showGuideInstruction: Boolean,
     liveGuidance: Boolean,
 ) {
+    // Once per camera cycle; a rotation over the same message is not another rejection.
+    val haptics = rememberRemanenceHaptics()
+    var feltEpoch by rememberSaveable { mutableStateOf(-1L) }
+    val askingRetake = controller.phase is CaptureAttemptPhase.Rejected || controller.phase is CaptureAttemptPhase.Failed
+    LaunchedEffect(askingRetake, controller.bindEpoch) {
+        if (askingRetake && feltEpoch != controller.bindEpoch) {
+            feltEpoch = controller.bindEpoch
+            haptics.perform(HapticCue.Reject)
+        }
+    }
     when (val phase = controller.phase) {
         is CaptureAttemptPhase.Rejected -> TerminalPanel(
             reasons = phase.reasons,
@@ -365,6 +378,7 @@ private fun LivePreviewContent(
     liveGuidance: Boolean,
 ) {
     val context = LocalContext.current
+    val haptics = rememberRemanenceHaptics()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     // Calm live hint: raw per-frame readings pass through a 500 ms hysteresis
@@ -467,6 +481,7 @@ private fun LivePreviewContent(
                 label = shutterLabel,
                 onClick = {
                     if (onBeginAttempt()) {
+                        haptics.perform(HapticCue.Shutter)
                         val expectedAttemptId = controller.attemptId
                         adapter.captureStill(
                             onDelivered = { bytes ->

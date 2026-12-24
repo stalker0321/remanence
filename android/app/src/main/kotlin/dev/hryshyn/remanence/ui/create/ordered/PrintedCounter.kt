@@ -70,6 +70,8 @@ import dev.hryshyn.remanence.billing.PurchaseResult
 import dev.hryshyn.remanence.ui.hold.HoldColors
 import dev.hryshyn.remanence.ui.hold.HoldInput
 import dev.hryshyn.remanence.ui.hold.HoldSecondaryButton
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 import kotlinx.coroutines.launch
 
 internal val PostcardLine = Color(0xFFD9D6CC)
@@ -121,13 +123,14 @@ fun PrintedCounterSheet(billing: PostcardBilling, onDismiss: () -> Unit) {
 fun PrintedCounterSheetContent(billing: PostcardBilling, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val ent by billing.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val haptics = rememberRemanenceHaptics()
     var promo by remember { mutableStateOf("") }
     var promoMsg by remember { mutableStateOf<Pair<Int, Boolean>?>(null) }
     var added by remember { mutableStateOf<Int?>(null) }
     fun applyPromo() {
         scope.launch {
             promoMsg = when (billing.redeemPromo(promo)) {
-                is PromoResult.Applied -> { promo = ""; R.string.ordered_promo_ok to true }
+                is PromoResult.Applied -> { haptics.perform(HapticCue.Tick); promo = ""; R.string.ordered_promo_ok to true }
                 PromoResult.AlreadyUsed -> R.string.ordered_promo_used to false
                 PromoResult.Unknown -> R.string.ordered_promo_unknown to false
                 PromoResult.Empty -> R.string.ordered_promo_empty to false
@@ -155,7 +158,12 @@ fun PrintedCounterSheetContent(billing: PostcardBilling, onClose: () -> Unit, mo
             modifier = Modifier.testTag("counter_rule"))
         Spacer(Modifier.height(14.dp))
         Booklet(ent.printedBalance) { pack ->
-            scope.launch { if (billing.buyPrintedPack(pack) is PurchaseResult.Granted) added = pack.count }
+            scope.launch {
+                if (billing.buyPrintedPack(pack) is PurchaseResult.Granted) {
+                    haptics.perform(HapticCue.Tick)
+                    added = pack.count
+                }
+            }
         }
         added?.let { n ->
             Text(stringResource(R.string.ordered_counter_added, n), style = MaterialTheme.typography.bodySmall, color = WarmInk,

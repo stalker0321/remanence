@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -34,6 +35,8 @@ import dev.hryshyn.remanence.scan.ScanSessionState
 import dev.hryshyn.remanence.ui.motion.AstraCrossfade
 import dev.hryshyn.remanence.ui.motion.AstraMotionSpec
 import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 
 /**
  * M2-F0-07: the production Scan surface. Entry renders the honest FRONT-only
@@ -133,6 +136,14 @@ fun ScanScreen(
         is ScanMatchUiState.RecaptureGuidance -> ScanPane.NOT_FOUND
         is ScanMatchUiState.IndexUnavailable -> ScanPane.NO_INDEX
         is ScanMatchUiState.OpenUnconfirmed -> ScanPane.UNCONFIRMED
+    }
+    // A search that ended without a postcard; a rotation over the same message stays silent.
+    val haptics = rememberRemanenceHaptics()
+    var feltPane by rememberSaveable { mutableStateOf<ScanPane?>(null) }
+    LaunchedEffect(pane) {
+        val failed = pane == ScanPane.NOT_FOUND || pane == ScanPane.NO_INDEX || pane == ScanPane.UNCONFIRMED
+        if (failed && feltPane != pane) haptics.perform(HapticCue.Reject)
+        feltPane = pane
     }
     // The root already carries Home -> Scan and the first mount never fades;
     // changes inside Scan dissolve like every other step. The waiting group

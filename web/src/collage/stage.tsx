@@ -17,6 +17,7 @@ import { useReveal, useCardTurn } from './motion'
 import { backMirror, revealStyleForSeed } from './reveal'
 import { LISTEN_SERVICES, listenUrl } from './listen'
 import { PeekingStamp } from '../ordered/ReplyStamp'
+import { haptics } from '../ui/haptics'
 
 export interface StagePorts {
   loadImage(url: string): Promise<PaintImage>
@@ -81,7 +82,12 @@ export function CollageStage({
   const [turnedOwner, setTurnedOwner] = useState<HeldSheet | null>(null)
   const turned = turnedOwner === held
   const continued = held.letter !== null && !turned
-  const swipe = useSwipeFlip(() => setTurnedOwner(turned ? null : held))
+  const turnTo = (side: boolean): void => {
+    if (side === turned) return
+    setTurnedOwner(side ? held : null)
+    haptics.cardFlip()
+  }
+  const swipe = useSwipeFlip(() => turnTo(!turned))
   const backCopy: BackCopy = {
     title: t('letterTitle'),
     from: t('backFrom'),
@@ -220,7 +226,7 @@ export function CollageStage({
       if (event.key === 'Escape') {
         event.preventDefault()
         // Like Back on Android: the back turns to the front before the card closes.
-        if (turned) setTurnedOwner(null)
+        if (turned) { setTurnedOwner(null); haptics.cardFlip() }
         else closeNow.current()
         return
       }
@@ -334,7 +340,7 @@ export function CollageStage({
                 {t('photoViewer')}
               </button>
             ))}
-            {held.letter !== null ? <LetterMark scene={held.scene} label={t('letterMark')} onTurn={() => setTurnedOwner(held)} /> : null}
+            {held.letter !== null ? <LetterMark scene={held.scene} label={t('letterMark')} onTurn={() => turnTo(true)} /> : null}
             {held.sound !== null ? <VoiceBand scene={held.scene} sound={held.sound} listen={t('voiceListen')} pause={t('voicePause')} /> : null}
             {held.video !== null && held.film !== null ? (
               <VideoSquare scene={held.scene} video={held.video} film={held.film} watch={t('videoWatch')} mute={t('videoMute')} hidden={turned} />
@@ -370,7 +376,7 @@ export function CollageStage({
           <div className="actions">
             {/* A front that shows only the start of the letter says the rest is on the back, like the creator and Android. */}
             <button type="button" className={`quiet card-flip${continued ? ' continued' : ''}`} aria-pressed={turned} data-testid="card-flip"
-              onClick={() => setTurnedOwner(turned ? null : held)}><Icon name="flip" /><span>{t(continued ? 'backFlipContinued' : 'backFlip')}</span></button>
+              onClick={() => turnTo(!turned)}><Icon name="flip" /><span>{t(continued ? 'backFlipContinued' : 'backFlip')}</span></button>
             <button type="button" className="icon-action" aria-label={t('shareTitle')} title={t('shareTitle')} aria-haspopup="dialog" data-testid="share-open"
               disabled={paintState !== 'ready'} onClick={() => { setExportFailed(false); setMenu({ kind: 'share', owner: held }) }}><Icon name="share" /></button>
             <button ref={closeButton} type="button" className="icon-action" aria-label={t('closeSheet')} title={t('closeSheet')}

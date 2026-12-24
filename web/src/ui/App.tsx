@@ -68,6 +68,7 @@ import { RecipientDraft, lookupRecipient, type RecipientSnapshot } from '../crea
 import { SessionStore } from '../session/session'
 import { RecentRecipients, RecipientSuggestions, useRecents } from '../history/RecentRecipients'
 import { dissolve, endDissolve } from './dissolve'
+import { haptics } from './haptics'
 import { onDemand } from './onDemand'
 import { GoogleButton, Icon, StepTrail } from './Primitives'
 import { CameraFeedback, type CameraFailure } from './CameraFeedback'
@@ -164,6 +165,8 @@ export function App({
   const layers = useSyncExternalStore(navigation.subscribe, navigation.getSnapshot)
   const presenting = view.phase === 'presentation-admitted' && held !== null
   const t = (key: MessageKey) => translate(view.language, key)
+  // Recognized: felt as the postcard starts to open, before its reveal.
+  useEffect(() => { if (presenting) haptics.matchLocked() }, [presenting, held])
   // A reply stamp behind the opened postcard is credited the moment that postcard closes, however it
   // closes; the reveal only shows it. Signing out leaves the stamp waiting for the next opening.
   const [replyStamp, setReplyStamp] = useState<ReceivedReplyStamp | null>(null)
@@ -553,7 +556,9 @@ export function Scan({
     setCameraFailure(null)
     const attempt = ++operation.current
     try {
-      const picture = await current.capture()
+      const shot = current.capture()
+      haptics.shutter()
+      const picture = await shot
       if (operation.current !== attempt || session.current !== current) {
         picture.bytes.fill(0)
         return
@@ -565,7 +570,7 @@ export function Scan({
       setHeld(true)
       onNotice('cameraHeld')
     } catch {
-      if (operation.current === attempt) setCameraFailure({ notice: 'cameraUnavailable' })
+      if (operation.current === attempt) { haptics.reject(); setCameraFailure({ notice: 'cameraUnavailable' }) }
     } finally {
       if (operation.current === attempt) busy.current = false
     }
@@ -630,6 +635,7 @@ export function Scan({
       }
       if (controller.signal.aborted) return
       if (incoming.items.length === 0) {
+        haptics.reject()
         onNotice(unreached ? 'scanLoadIncomplete' : 'emptyIndex')
         return
       }
@@ -688,6 +694,7 @@ export function Scan({
           onNotice('chooseSender')
         }
       } else if (!controller.signal.aborted && operation.current === attempt) {
+        haptics.reject()
         const noMatch = error instanceof ScanError && error.code === 'NO_MATCH'
         // The photo is still held: "find the postcard" can be pressed again without a new shot.
         onNotice(noMatch && unreached ? 'scanLoadIncomplete' : noMatch && unreadable > 0 ? 'noMatchUnreadable' : explainScan(error))
@@ -1503,6 +1510,7 @@ export function Create({
       // visit, not only on a notice-time tuple check.
       if (!coherentVisit()) return
       setSendOutcome(outcome)
+      if (outcome?.kind === 'sent') haptics.stampPress()
       const resultFeedback = sendFeedback(outcome)
       if (resultFeedback) onNotice(resultFeedback.notice)
     })()
@@ -1540,7 +1548,9 @@ export function Create({
         && fpAttempt.current === my
     }
     try {
-      const still = await front.current.take(snapshot)
+      const shot = front.current.take(snapshot)
+      haptics.shutter()
+      const still = await shot
       if (!visitOk(still)) return
       setPictured(true)
       onNotice('frontHeld')
@@ -1558,6 +1568,7 @@ export function Create({
         if (!visitOk(still)) return
         if (error instanceof FrontStillError && (error.code === 'stale' || error.code === 'cancelled')) return
         setFpState('failed')
+        haptics.reject()
         onNotice('frontScanFailed')
         return
       }
@@ -1573,6 +1584,7 @@ export function Create({
       // cannot surface a misleading cameraUnavailable.
       if (!visitOk(null)) return
       if (error instanceof ScanError && error.code === 'CANCELLED') return
+      haptics.reject()
       setCameraFailure({ notice: 'cameraUnavailable' })
     } finally {
       if (mounted.current && fpAttempt.current === my) setBusy(false)

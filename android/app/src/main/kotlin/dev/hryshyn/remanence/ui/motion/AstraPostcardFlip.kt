@@ -61,6 +61,8 @@ import dev.hryshyn.remanence.ui.scan.drawPostcardEdge
 import dev.hryshyn.remanence.ui.scan.drawPostcardFace
 import dev.hryshyn.remanence.ui.scan.drawPostcardSheen
 import dev.hryshyn.remanence.ui.scan.uprightRatio
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -147,7 +149,8 @@ fun AstraPostcardFlip(
     // Fixed before the turn starts, so the paper never changes while it is in view.
     var back by remember { mutableStateOf<Bitmap?>(null) }
     val scope = rememberCoroutineScope()
-    val haptics = rememberOpeningHaptics()
+    val haptics = rememberRemanenceHaptics()
+    val beats = rememberOpeningHaptics()
     LaunchedEffect(Unit) {
         val ready = async { withTimeoutOrNull(READY_TIMEOUT_MS) { gate.await() } }
         if (lift.value < 1f) {
@@ -173,10 +176,10 @@ fun AstraPostcardFlip(
             .distinctUntilChanged()
             .collect { stage ->
                 when (stage) {
-                    0 -> haptics.lift()
-                    1 -> haptics.turn()
-                    2 -> haptics.edge()
-                    3 -> haptics.land()
+                    // 0 is silent: the recognition cue has just played.
+                    1 -> beats.turn()
+                    2 -> beats.edge()
+                    3 -> haptics.perform(HapticCue.CardFlip)
                 }
             }
     }

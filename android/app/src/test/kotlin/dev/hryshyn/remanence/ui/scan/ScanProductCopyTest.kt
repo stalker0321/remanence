@@ -1,5 +1,7 @@
 package dev.hryshyn.remanence.ui.scan
 
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.RecordingHaptics
 import android.content.Context
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertCountEquals
@@ -103,13 +105,16 @@ class ScanProductCopyTest {
         )
 
         val live = AtomicReference<FakeStillCameraAdapter?>(null)
+        val haptics = RecordingHaptics()
         composeRule.setContent {
-            MaterialTheme {
-                ScanScreen(
-                    viewModel = vm,
-                    requestPermissionOnAttach = false,
-                    adapterFactory = { FakeStillCameraAdapter().also { live.set(it) } },
-                )
+            haptics.Provide {
+                MaterialTheme {
+                    ScanScreen(
+                        viewModel = vm,
+                        requestPermissionOnAttach = false,
+                        adapterFactory = { FakeStillCameraAdapter().also { live.set(it) } },
+                    )
+                }
             }
         }
 
@@ -126,6 +131,7 @@ class ScanProductCopyTest {
 
         composeRule.onNodeWithTag("scan_recapture_action").performClick()
         composeRule.waitForIdle()
+        assertEquals(listOf(HapticCue.Reject), haptics.cues)
 
         assertEquals(ScanMatchUiState.AwaitingCapture, vm.matchState.value)
         composeRule.onAllNodesWithTag("capture_preview").assertCountEquals(1)

@@ -48,6 +48,8 @@ import dev.hryshyn.remanence.core.model.PostcardBackStamp
 import dev.hryshyn.remanence.ui.capsule.PostcardStampArt
 import dev.hryshyn.remanence.ui.capsule.StampLang
 import dev.hryshyn.remanence.ui.hold.HoldColors
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -94,6 +96,7 @@ internal fun PlaceDateDialog(
 ) {
     val lang = StampLang.of(LocalConfiguration.current.locales[0])
     val initialCity = art.cityById(stamp?.cityId)
+    val haptics = rememberRemanenceHaptics()
     var query by remember { mutableStateOf(stamp?.place ?: initialCity?.names?.get(lang) ?: "") }
     var dateIso by remember { mutableStateOf(stamp?.dateIso ?: today) }
     var picking by remember { mutableStateOf(false) }
@@ -143,7 +146,7 @@ internal fun PlaceDateDialog(
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         results.forEach { city ->
                             val name = city.names[lang] ?: city.latin
-                            FilterChip(selected = false, onClick = { query = name },
+                            FilterChip(selected = false, onClick = { haptics.perform(HapticCue.Tick); query = name },
                                 label = { Text(name) }, modifier = Modifier.testTag("place_date_city_${city.id}"))
                         }
                     }
@@ -155,7 +158,7 @@ internal fun PlaceDateDialog(
                 Text(stringResource(R.string.place_date_date), style = MaterialTheme.typography.bodySmall,
                     color = HoldColors.Ink, modifier = Modifier.padding(top = 8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(selected = dateIso == today, onClick = { dateIso = today },
+                    FilterChip(selected = dateIso == today, onClick = { if (dateIso != today) haptics.perform(HapticCue.Tick); dateIso = today },
                         label = { Text(stringResource(R.string.place_date_today)) }, modifier = Modifier.testTag("place_date_today"))
                     FilterChip(selected = dateIso != today, onClick = { picking = true },
                         label = { Text(if (dateIso != today) PostcardBackStamp.postmarkDate(dateIso) else stringResource(R.string.place_date_pick)) },
@@ -185,7 +188,10 @@ internal fun PlaceDateDialog(
                 TextButton(onClick = {
                     state.selectedDateMillis?.let { millis ->
                         val picked = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toString()
-                        if (PostcardBackStamp.dateIsoValid(picked)) dateIso = picked
+                        if (PostcardBackStamp.dateIsoValid(picked)) {
+                            if (picked != dateIso) haptics.perform(HapticCue.Tick)
+                            dateIso = picked
+                        }
                     }
                     picking = false
                 }) { Text(stringResource(R.string.place_date_done)) }

@@ -1,5 +1,7 @@
 package dev.hryshyn.remanence.ui.create
 
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.RecordingHaptics
 import android.content.Context
 import androidx.compose.material3.MaterialTheme
 import androidx.lifecycle.ViewModelStore
@@ -663,8 +665,10 @@ class CreateContentPublishRecoveryTest {
         awaitStep(vm, CreateViewModel.Step.UPLOAD_PENDING)
         promoteToPublished(vm)
 
-        composeRule.setContent { MaterialTheme { CreateScreen(viewModel = vm) } }
+        val haptics = RecordingHaptics()
+        composeRule.setContent { haptics.Provide { MaterialTheme { CreateScreen(viewModel = vm) } } }
         composeRule.onNodeWithTag("create_published_home").assertIsDisplayed().assertIsEnabled()
+        composeRule.runOnIdle { assertEquals(listOf(HapticCue.StampPress), haptics.cues) }
         composeRule.onNodeWithTag("create_revoke_button").assertIsDisplayed().assertIsEnabled().performClick()
         composeRule.onNodeWithTag("create_revoke_confirm").assertIsDisplayed().performClick()
         composeRule.waitForIdle()
@@ -672,6 +676,7 @@ class CreateContentPublishRecoveryTest {
         assertEquals(1, revoke.calls.size)
         assertEquals(vm.capsuleId, revoke.calls.single().toRestString())
         composeRule.onNodeWithTag("create_revoke_success").assertIsDisplayed()
+        assertEquals(listOf(HapticCue.StampPress), haptics.cues)
         composeRule.onNodeWithTag("create_revoke_success")
             .assertTextContains("their copy stays with them", substring = true)
         // The cancelled outcome replaces the "now mail the paper" block entirely.

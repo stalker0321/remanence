@@ -66,6 +66,8 @@ import dev.hryshyn.remanence.ui.hold.HoldTextButton
 import dev.hryshyn.remanence.ui.motion.AstraMotionSpec
 import dev.hryshyn.remanence.ui.motion.LocalOpeningGate
 import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -84,13 +86,14 @@ fun ReplyStampCard(billing: PostcardBilling, sendId: String, from: String?, reci
     // Every attach and undo moves the balance, so the state tells when to look again.
     val ent by billing.state.collectAsStateWithLifecycle()
     val stamp = remember(ent, sendId) { billing.replyStamp(sendId) }
+    val haptics = rememberRemanenceHaptics()
     var counterOpen by rememberSaveable { mutableStateOf(false) }
     if (stamp?.received == true) return
     val shape = RoundedCornerShape(18.dp)
     Row(
         modifier.fillMaxWidth().clip(shape).background(Color.White).border(1.dp, PostcardLine, shape)
             .then(if (stamp == null) Modifier.clickable(role = Role.Button) {
-                if (!billing.attachReplyStamp(sendId, from)) counterOpen = true
+                if (billing.attachReplyStamp(sendId, from)) haptics.perform(HapticCue.StampPress) else counterOpen = true
             } else Modifier)
             .heightIn(min = 76.dp).padding(horizontal = 14.dp, vertical = 10.dp).testTag("reply_stamp_card"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -111,7 +114,7 @@ fun ReplyStampCard(billing: PostcardBilling, sendId: String, from: String?, reci
             )
             if (stamp != null && billing.isLab && opensHere) Text(stringResource(R.string.ordered_reply_lab),
                 style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted, modifier = Modifier.testTag("reply_stamp_lab"))
-            if (stamp != null) HoldTextButton({ billing.detachReplyStamp(sendId) }, Modifier.testTag("reply_stamp_undo")) {
+            if (stamp != null) HoldTextButton({ if (billing.detachReplyStamp(sendId)) haptics.perform(HapticCue.Tick) }, Modifier.testTag("reply_stamp_undo")) {
                 Text(stringResource(R.string.ordered_reply_undo))
             }
         }
@@ -204,16 +207,25 @@ fun ReplyStampReveal(gift: ReceivedReplyStamp, onDone: () -> Unit, modifier: Mod
     val words = remember(gift) { Animatable(if (full) 0f else 1f) }
     val tick = remember(gift) { Animatable(0f) }
     val scene = remember(gift) { Animatable(1f) }
+    val haptics = rememberRemanenceHaptics()
     LaunchedEffect(gift) {
+        // Felt as the counter reaches its new number, once, also when a tap ends the scene early.
+        var pressed = false
+        fun press() {
+            if (!pressed) haptics.perform(HapticCue.StampPress)
+            pressed = true
+        }
         val story = launch {
             launch { settle.animateTo(1f, tween(ReplyRevealTiming.SETTLE_MS, easing = SettleEasing)) }
             launch { words.animateTo(1f, tween(500, delayMillis = 450, easing = LinearEasing)) }
             delay(ReplyRevealTiming.TICK_MS.toLong())
+            press()
             if (full) tick.animateTo(1f, tween(420, easing = SettleEasing)) else tick.snapTo(1f)
         }
         withTimeoutOrNull((ReplyRevealTiming.SETTLE_MS + ReplyRevealTiming.HOLD_MS).toLong()) { finish.await() }
         // An early tap still leaves the counter on its new number.
         story.cancel()
+        press()
         tick.snapTo(1f)
         if (full) scene.animateTo(0f, tween(ReplyRevealTiming.FADE_MS)) else scene.snapTo(0f)
         done()

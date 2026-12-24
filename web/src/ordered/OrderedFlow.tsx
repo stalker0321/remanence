@@ -4,6 +4,7 @@ import type { Language, MessageKey } from '../i18n/catalog'
 import { OWN_CARD_TRIAL_SENDS, SINGLE_POSTCARD_PRICE, type PostcardBilling, type PostcardEntitlements } from '../billing/postcardBilling'
 import { Sheet } from '../ui/Sheet'
 import { Icon } from '../ui/Primitives'
+import { haptics } from '../ui/haptics'
 import { fill, plural } from './copy'
 import { COVER_ART_STYLES, isOwnCollage, type CoverArtStyle, type CoverVariant } from './coverArt'
 import { coverSvg } from './coverSvg'
@@ -76,7 +77,7 @@ function CoverGrid({ items, picked, onPick, t }: { items: readonly CoverVariant[
       const own = isOwnCollage(v)
       return <button key={v.id} type="button" role="radio" aria-checked={on} className={`cover-option${on ? ' is-picked' : ''}`}
         aria-label={own ? t('orderedOwnCollage') : undefined}
-        data-testid={own ? 'ordered_own_collage' : `ordered_option_${v.id}`} onClick={() => onPick(v)}>
+        data-testid={own ? 'ordered_own_collage' : `ordered_option_${v.id}`} onClick={() => { if (!on) haptics.tick(); onPick(v) }}>
         <CoverImage v={v} />
         {own ? <span className="cover-own-label">{t('orderedOwnCollage')}</span> : null}
         {on ? <span className="cover-check" aria-hidden="true"><Icon name="check" /></span> : null}
@@ -124,7 +125,7 @@ function StylePicker({ selected, onSelect, onDone, t }: { selected: CoverArtStyl
   }, [])
   return <div ref={list} className="style-list" role="radiogroup" aria-label={t('orderedStylesTitle')} data-testid="ordered_styles">
     {COVER_ART_STYLES.map((s) => <button key={s} type="button" role="radio" aria-checked={selected === s} className="style-option" data-testid={`ordered_style_${s}`}
-      onClick={() => { onSelect(s); clearTimeout(leaving.current); leaving.current = setTimeout(onDone, STYLE_PICK_MS) }}>
+      onClick={() => { if (selected !== s) haptics.tick(); onSelect(s); clearTimeout(leaving.current); leaving.current = setTimeout(onDone, STYLE_PICK_MS) }}>
       <span className="style-option-art"><StyleArt style={s} />{selected === s ? <span className="cover-check" aria-hidden="true"><Icon name="check" /></span> : null}</span>
       <span className="style-words"><span>{t(STYLE_LABEL[s])}</span><small>{t(STYLE_MOOD[s])}</small></span>
     </button>)}
@@ -197,7 +198,7 @@ function PreviewStep({ state, snap, postmark, t }: { state: OrderedPostcardState
   return <div className="ordered-step" data-testid="ordered_preview">
     <h2>{t('orderedPreviewTitle')}</h2>
     <button type="button" className={`ordered-flip${snap.showBack ? ' is-back' : ''}`} data-testid="ordered_flip_card"
-      aria-label={t('orderedFlipHint')} onClick={() => state.setShowBack(!snap.showBack)}>
+      aria-label={t('orderedFlipHint')} onClick={() => { haptics.cardFlip(); state.setShowBack(!snap.showBack) }}>
       <span className="ordered-flip-inner">
         <span className="ordered-face ordered-face-front" aria-hidden={snap.showBack}><CoverImage v={cover} /></span>
         <span className="ordered-face ordered-face-back" aria-hidden={!snap.showBack}><PhysicalBack postmark={postmark} address={snap.address} t={t} /></span>
@@ -205,7 +206,7 @@ function PreviewStep({ state, snap, postmark, t }: { state: OrderedPostcardState
     </button>
     <div className="sound-tabs ordered-faces" role="tablist" aria-label={t('orderedFlipHint')}>
       {([false, true] as const).map((back) => <button key={String(back)} type="button" role="tab" aria-selected={snap.showBack === back}
-        data-testid={back ? 'ordered_face_back' : 'ordered_face_front'} onClick={() => state.setShowBack(back)}>{t(back ? 'orderedPreviewBack' : 'orderedPreviewFront')}</button>)}
+        data-testid={back ? 'ordered_face_back' : 'ordered_face_front'} onClick={() => { if (snap.showBack !== back) haptics.cardFlip(); state.setShowBack(back) }}>{t(back ? 'orderedPreviewBack' : 'orderedPreviewFront')}</button>)}
     </div>
     <p className="ordered-hint">{t('orderedFlipHint')}</p>
     <ul className="order-facts"><li>{t('orderedFactSize')}</li></ul>
@@ -263,7 +264,7 @@ function ReviewStep({ state, snap, billing, recipientLabel, onTopUp, t }: {
       {billing ? <button type="button" className="quiet" data-testid="ordered_topup" onClick={onTopUp}>{t('orderedReviewTopup')}</button> : null}
     </div> : null}
     <div className="ordered-actions">
-      <button type="button" className="primary" data-testid="ordered_submit" onClick={() => { void state.submit(billing, STEP_DELAY_MS) }}>
+      <button type="button" className="primary" data-testid="ordered_submit" onClick={() => { void state.submit(billing, STEP_DELAY_MS).then(() => { if (state.getSnapshot().stage === 'done') haptics.stampPress() }) }}>
         {t('orderedSubmit')}{fromBalance ? '' : ` · ${SINGLE_POSTCARD_PRICE}`}
       </button>
     </div>

@@ -49,6 +49,8 @@ import dev.hryshyn.remanence.ui.capsule.VoicePlayer
 import dev.hryshyn.remanence.ui.capsule.VoiceSound
 import dev.hryshyn.remanence.ui.collage.SongBand
 import dev.hryshyn.remanence.ui.hold.HoldColors
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -71,6 +73,7 @@ internal fun VoiceDraft(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val haptics = rememberRemanenceHaptics()
     var recorder by remember { mutableStateOf<VoiceRecorder?>(null) }
     var measuring by remember { mutableStateOf(false) }
     var elapsed by remember { mutableLongStateOf(0L) }
@@ -95,10 +98,13 @@ internal fun VoiceDraft(
                 measuring = false
             }
         }
+        haptics.perform(HapticCue.Shutter)
     }
 
     fun record() {
         failure = null
+        // Before the microphone opens, so the click is not on the recording.
+        haptics.perform(HapticCue.Shutter)
         val next = VoiceRecorder(context)
         try {
             next.start(onLimit = { scope.launch { stop() } })

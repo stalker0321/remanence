@@ -83,6 +83,8 @@ import dev.hryshyn.remanence.ui.capsule.music.rememberTrackServiceAction
 import dev.hryshyn.remanence.ui.motion.AstraStepArrival
 import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
 import dev.hryshyn.remanence.ui.create.ordered.AttachStep
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 
 /**
  * FIX-M1-007-11: the production Create surface. Every control is bound to the
@@ -196,6 +198,16 @@ fun CreateScreen(
                 val after = postcardBilling.recordOwnCardSend(viewModel.capsuleId)
                 sentTrial = after.takeIf { !before.fullVersion && !after.fullVersion }
             } else sentTrial = null
+        }
+    }
+
+    // The "done" screen is felt once per postcard, not again after a rotation.
+    val haptics = rememberRemanenceHaptics()
+    var feltSent by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(step, viewModel.capsuleId) {
+        if (step == CreateViewModel.Step.PUBLISHED && feltSent != viewModel.capsuleId) {
+            feltSent = viewModel.capsuleId
+            haptics.perform(HapticCue.StampPress)
         }
     }
 
@@ -1414,6 +1426,7 @@ private fun CollageStepChooser(
     val preview by viewModel.generatorPreview.collectAsStateWithLifecycle()
     val backStamp by viewModel.backStamp.collectAsStateWithLifecycle()
     val stampArt = dev.hryshyn.remanence.ui.capsule.rememberPostcardStampArt()
+    val haptics = rememberRemanenceHaptics()
     var placeDateOpen by remember { mutableStateOf(false) }
     var showBack by remember { mutableIntStateOf(0) }
     val musicSelection by viewModel.musicSelection.collectAsStateWithLifecycle()
@@ -1454,7 +1467,7 @@ private fun CollageStepChooser(
             showSelectInNavigation = false, contentWrapper = contentWrapper, modifier = modifier,
             backStamp = backStamp, backChrome = backChrome,
             selfAddressed = viewModel.confirmedRecipient.collectAsStateWithLifecycle().value.let { viewModel.isSelfAddressed },
-            onStampTap = stampArt?.let { art -> { viewModel.cycleBackStamp(art.variantCount(backStamp)) } },
+            onStampTap = stampArt?.let { art -> { haptics.perform(HapticCue.Tick); viewModel.cycleBackStamp(art.variantCount(backStamp)) } },
             onPlaceDate = if (backChrome && stampArt != null) ({ placeDateOpen = true }) else null,
             showBack = showBack,
         )

@@ -1,5 +1,7 @@
 package dev.hryshyn.remanence.ui.motion
 
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.RecordingHaptics
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,11 +38,12 @@ class AstraPostcardFlipTest {
     )
     private var gate: OpeningGate? = null
     private var mounts = 0
+    private val haptics = RecordingHaptics()
 
     private fun open(lifting: AstraCarryFront.Lifting? = null) {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
-            Box(Modifier.size(300.dp, 600.dp)) {
+            haptics.Provide { Box(Modifier.size(300.dp, 600.dp)) {
                 AstraPostcardFlip(
                     front = OpeningRect(60f, 80f, 240f, 320f), face = card, backdropColor = Color.White, lifting = lifting,
                 ) {
@@ -48,7 +51,7 @@ class AstraPostcardFlipTest {
                     DisposableEffect(Unit) { mounts++; onDispose { } }
                     Box(Modifier.fillMaxSize().testTag("capsule"))
                 }
-            }
+            } }
         }
         composeRule.mainClock.advanceTimeByFrame()
     }
@@ -65,12 +68,14 @@ class AstraPostcardFlipTest {
         assertEquals(1, mounts)
         composeRule.mainClock.advanceTimeBy(3_000)
         assertTrue("still held: nothing reported ready", !landed())
+        assertTrue(haptics.cues.isEmpty())
         composeRule.runOnIdle { gate!!.open() }
         composeRule.mainClock.advanceTimeBy(turnMs - 200)
         assertTrue("the whole turn plays after the capsule is ready", !landed())
         composeRule.mainClock.advanceTimeBy(500)
         assertTrue(landed())
         assertEquals("the capsule is never restarted", 1, mounts)
+        assertEquals("the card settles once", listOf(HapticCue.CardFlip), haptics.cues)
     }
 
     @Test
@@ -94,6 +99,7 @@ class AstraPostcardFlipTest {
         composeRule.onNodeWithTag("astra_postcard_flip_skip").performClick()
         composeRule.mainClock.advanceTimeBy(100)
         assertTrue(landed())
+        assertEquals(listOf(HapticCue.CardFlip), haptics.cues)
     }
 
     @Test

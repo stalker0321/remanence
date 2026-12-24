@@ -1,5 +1,7 @@
 package dev.hryshyn.remanence.ui.capsule
 
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.RecordingHaptics
 import android.graphics.Bitmap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -283,14 +285,20 @@ class CollagePresentationHostTest {
     @Test
     fun aHorizontalSwipeTurnsTheCardOverAndBack() {
         val state = loadedState(expressionV3())
-        composeRule.setContent { CollagePresentationHost(state, "collage", onClose = {}) }
+        val haptics = RecordingHaptics()
+        composeRule.setContent { haptics.Provide { CollagePresentationHost(state, "collage", onClose = {}) } }
         composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
         composeRule.onNodeWithTag("card_sides").performTouchInput { swipeLeft() }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("capsule_card_back").assertExists()
+        // One snap per turn, however many frames the finger moved.
+        assertEquals(listOf(HapticCue.CardFlip), haptics.cues)
         composeRule.onNodeWithTag("card_sides").performTouchInput { swipeRight() }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("capsule_card_back").assertDoesNotExist()
+        composeRule.onNodeWithTag("capsule_flip").performClick()
+        composeRule.waitForIdle()
+        assertEquals(List(3) { HapticCue.CardFlip }, haptics.cues)
     }
 
     @Test

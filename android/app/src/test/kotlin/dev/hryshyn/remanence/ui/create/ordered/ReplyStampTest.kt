@@ -1,5 +1,7 @@
 package dev.hryshyn.remanence.ui.create.ordered
 
+import dev.hryshyn.remanence.ui.haptics.HapticCue
+import dev.hryshyn.remanence.ui.haptics.RecordingHaptics
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +39,7 @@ class ReplyStampTest {
     @get:Rule val composeRule = createComposeRule()
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var billing: LocalLabPostcardBilling
+    private val haptics = RecordingHaptics()
 
     @Before fun setUp() {
         context.getSharedPreferences(LocalLabPostcardBilling.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
@@ -51,7 +54,7 @@ class ReplyStampTest {
     }
 
     private fun card() = composeRule.setContent {
-        HoldTheme { ReplyStampCard(billing, "capsule-1", from = "@me", recipient = "@anya", opensHere = true) }
+        haptics.Provide { HoldTheme { ReplyStampCard(billing, "capsule-1", from = "@me", recipient = "@anya", opensHere = true) } }
     }
 
     @Test fun oneTapPutsTheStampInAndOneTapTakesItOut() {
@@ -66,6 +69,7 @@ class ReplyStampTest {
         composeRule.onNodeWithTag("reply_stamp_undo").performClick()
         composeRule.onNodeWithText("slip in a reply stamp", useUnmergedTree = true).assertExists()
         composeRule.runOnIdle { assertEquals(2, billing.state.value.printedBalance); assertNull(billing.replyStamp("capsule-1")) }
+        assertEquals(listOf(HapticCue.StampPress, HapticCue.Tick), haptics.cues)
     }
 
     @Test fun anEmptyBookletOpensInsteadAndTakesNothing() {
@@ -74,6 +78,7 @@ class ReplyStampTest {
         composeRule.onNodeWithTag("reply_stamp_card").performClick()
         composeRule.onNodeWithTag("stamp_booklet").assertExists()
         composeRule.runOnIdle { assertEquals(0, billing.state.value.printedBalance); assertNull(billing.replyStamp("capsule-1")) }
+        assertTrue(haptics.cues.isEmpty())
     }
 
     @Test fun thePeekingStampSticksOutAtEverySpotAndATapTakesIt() {
@@ -100,17 +105,20 @@ class ReplyStampTest {
         var done = 0
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
-            HoldTheme {
+            haptics.Provide { HoldTheme {
                 var shown by remember { mutableStateOf(true) }
                 if (shown) ReplyStampReveal(ReceivedReplyStamp("@anya", balanceBefore = 4), onDone = { done++; shown = false })
-            }
+            } }
         }
         return { done }
     }
 
     @Test fun theRevealPlaysAndLeavesByItselfWithoutAButton() {
         val done = reveal()
-        composeRule.mainClock.advanceTimeBy(2_500)
+        composeRule.mainClock.advanceTimeBy(1_300)
+        assertTrue("nothing is felt before the counter moves", haptics.cues.isEmpty())
+        composeRule.mainClock.advanceTimeBy(1_200)
+        assertEquals(listOf(HapticCue.StampPress), haptics.cues)
         composeRule.onNodeWithText("reply stamp", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithText("from @anya", useUnmergedTree = true).assertExists()
         composeRule.onAllNodes(hasText("skip", substring = true, ignoreCase = true)).assertCountEquals(0)
@@ -119,6 +127,7 @@ class ReplyStampTest {
         composeRule.mainClock.advanceTimeBy(1_100)
         assertEquals(1, done())
         composeRule.onNodeWithTag("stamp_reveal").assertDoesNotExist()
+        assertEquals(listOf(HapticCue.StampPress), haptics.cues)
     }
 
     @Test fun aTapAnywhereEndsTheRevealEarlyAndOnlyOnce() {
@@ -130,6 +139,7 @@ class ReplyStampTest {
         assertEquals(1, done())
         composeRule.mainClock.advanceTimeBy(5_000)
         assertEquals(1, done())
+        assertEquals(listOf(HapticCue.StampPress), haptics.cues)
     }
 
     private fun forms(id: Int) = listOf(1, 2, 5, 11, 21, 22).map { context.resources.getQuantityString(id, it, it) }

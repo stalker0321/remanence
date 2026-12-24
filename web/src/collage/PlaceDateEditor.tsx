@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { PLACE_MAX_CHARS, dateIsoValid, placeValid, todayIso, type PostcardBackStamp } from './postcardBackStamp'
 import { cityById, matchCity, searchCities, type Lang } from './postcardStamps'
+import { haptics } from '../ui/haptics'
 
 export interface PlaceDateCopy {
   title: string
@@ -72,7 +73,7 @@ export function PlaceDateEditor({ stamp, lang, copy, onDone, onCancel, today = t
         <div className="place-date-cities" role="group" aria-label={copy.suggestions}>
           {results.map((city) => (
             <button key={city.id} type="button" data-city={city.id}
-              onClick={() => setQuery(city.names[lang])}>{city.names[lang]}</button>
+              onClick={() => { haptics.tick(); setQuery(city.names[lang]) }}>{city.names[lang]}</button>
           ))}
         </div>
       ) : null}
@@ -80,11 +81,11 @@ export function PlaceDateEditor({ stamp, lang, copy, onDone, onCancel, today = t
       <p className="place-date-legend">{copy.date}</p>
       <div className="place-date-when">
         <button type="button" aria-pressed={!picking && dateIso === today} data-testid="place-date-today"
-          onClick={() => { setDateIso(today); setPicking(false) }}>{copy.today}</button>
+          onClick={() => { if (dateIso !== today) haptics.tick(); setDateIso(today); setPicking(false) }}>{copy.today}</button>
         <button type="button" aria-pressed={picking} aria-expanded={picking} onClick={() => setPicking(true)}>{copy.pickDate}</button>
         {picking ? (
           <input type="date" aria-label={copy.pickDate} value={dateIso} min="1900-01-01" max="2199-12-31" data-testid="place-date-date"
-            onChange={(event) => { if (dateIsoValid(event.target.value)) setDateIso(event.target.value) }} />
+            onChange={(event) => { if (dateIsoValid(event.target.value) && event.target.value !== dateIso) { haptics.tick(); setDateIso(event.target.value) } }} />
         ) : null}
       </div>
       <div className="place-date-actions">

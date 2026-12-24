@@ -3,6 +3,7 @@ import type { MessageKey } from '../i18n/catalog'
 import { voiceLength } from '../collage/songBand'
 import { VIDEO_MAX_MS } from '../collage/wire'
 import { measureVideo, VideoError, VideoRecorder, videoRecordingSupported, type CameraFacing, type VideoFailure, type VideoRecording } from '../create/videoSquare'
+import { haptics } from './haptics'
 
 const FAILURE: Record<VideoFailure, MessageKey> = {
   unsupported: 'videoUnsupported',
@@ -122,6 +123,7 @@ export function VideoDraft(props: {
     current.flip().then((after) => {
       if (recorder.current !== current) return
       setFacing(after)
+      if (after !== before) haptics.tick()
       if (after === before) setCanFlip(false)
     }, (error: unknown) => {
       if (recorder.current !== current) return
@@ -135,6 +137,8 @@ export function VideoDraft(props: {
   function record(): void {
     const current = recorder.current
     if (current === null) return
+    // Before the take starts, so the click is not on its sound.
+    haptics.shutter()
     try {
       current.record(() => { void stop() })
       setPhase('recording')
@@ -149,6 +153,7 @@ export function VideoDraft(props: {
     if (current === null) return
     recorder.current = null
     setPhase('measuring')
+    haptics.shutter()
     try {
       const take = await current.stop()
       onVideo(await measureVideo(take.bytes, take.durationMs, take.poster))

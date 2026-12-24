@@ -89,9 +89,10 @@ export function CollageStage({
   const sheetRef = useRef<HTMLDivElement>(null)
   const paperRef = useRef<HTMLDivElement>(null)
   const frontRef = useRef<HTMLDivElement>(null)
+  const tableRef = useRef<HTMLDivElement>(null)
   const revealStyle = revealStyleForSeed(held.scene.photos[0]?.contentId ?? null)
   const mirror = backMirror(revealStyle)
-  const revealing = useReveal({ sheet: sheetRef, paper: paperRef, print: frontRef }, held, revealStyle,
+  const revealing = useReveal({ sheet: sheetRef, paper: paperRef, print: frontRef, table: tableRef }, held, revealStyle,
     paintState === 'loading' ? null : paintState === 'ready')
   useCardTurn(sheetRef, turned)
   const canShareFiles = typeof navigator !== 'undefined' && typeof navigator.canShare === 'function'
@@ -289,6 +290,8 @@ export function CollageStage({
     <div ref={panel} className="stage" role="dialog" aria-modal="true" aria-label={t('sheetViewer')}>
       <div className="stage-main" inert={viewerOpen || openMenu !== null}>
         <div className="stage-viewport">
+          {/* The table under the card: only the reveal's shadow is drawn on it. */}
+          <div className="reveal-table" aria-hidden="true"><div ref={tableRef} className="reveal-shadow"><div /></div></div>
           <div ref={sheetRef} className="sheet card-sides" data-turned={turned ? 'true' : undefined}
             data-reveal={revealing ? revealStyle : undefined} {...swipe}>
             <div ref={frontRef} className="sheet-front" inert={turned}>

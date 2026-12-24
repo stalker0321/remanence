@@ -27,12 +27,18 @@ internal data class CardShadow(
 )
 
 /** The higher the card is held ([lift] 0..1), the softer, fainter and further away its shadow. */
-internal fun cardShadow(lift: Float, density: Float, strength: Float = 1f): CardShadow {
+internal fun cardShadow(
+    lift: Float,
+    density: Float,
+    strength: Float = 1f,
+    /** 0..1: how far a card that has left the hand is above the table. */
+    height: Float = 0f,
+): CardShadow {
     val l = lift.coerceIn(0f, 1f)
     return CardShadow(
-        blur = (10f + 14f * l) * density,
+        blur = (10f + 14f * l + 12f * height) * density,
         offset = Offset(3f * l * density, (4f + 7f * l) * density),
-        alpha = ((0.24f - 0.07f * l) * strength).coerceIn(0f, 1f),
+        alpha = ((0.24f - 0.07f * l) * strength * (1f - 0.4f * height)).coerceIn(0f, 1f),
     )
 }
 
@@ -43,9 +49,21 @@ internal fun turnLift(degrees: Float): Float = abs(sin(degrees * PI.toFloat() / 
  * The card's outline as the light from straight above lays it on the table:
  * TL, TR, BR, BL as x, y pairs. [rect] is the card lying flat; the pose turns
  * it about its pivot in the order the layers do (Z, then Y, then X). Edge-on
- * the outline closes to a line.
+ * the outline closes to a line. A pose that says where its shadow falls
+ * ([RevealPose.ground]) has it laid there instead.
  */
 internal fun shadowOutline(rect: Rect, pose: RevealPose): FloatArray {
+    pose.ground?.let { ground ->
+        val x = rect.center.x + ground.x * rect.width
+        val y = rect.center.y + ground.y * rect.width
+        val rx = ground.rightX * rect.width / 2f
+        val ry = ground.rightY * rect.width / 2f
+        val dx = ground.downX * rect.width / 2f
+        val dy = ground.downY * rect.width / 2f
+        return floatArrayOf(
+            x - rx - dx, y - ry - dy, x + rx - dx, y + ry - dy, x + rx + dx, y + ry + dy, x - rx + dx, y - ry + dy,
+        )
+    }
     val rad = PI.toFloat() / 180f
     val cx = cos(pose.rotationX * rad)
     val sx = sin(pose.rotationX * rad)

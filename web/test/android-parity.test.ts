@@ -5,9 +5,11 @@ import {
   REST_POSE,
   REVEAL_DURATION_MS,
   REVEAL_STYLES,
+  backMirror,
   cubicBezier,
   developFilter,
   fastOutSlowIn,
+  groundTransform,
   javaHash,
   poseShadow,
   poseTransform,
@@ -27,9 +29,10 @@ import context from '../src/i18n/locales/context.json'
 const source = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
 describe('postcard reveal choreographies (Android PostcardRevealChoreography)', () => {
-  it('has the four turning styles with Android durations', () => {
-    expect(REVEAL_STYLES).toEqual(['MAGNETIC_TURN', 'PITCH_LIFT_X', 'DIAGONAL_TWIRL', 'CORNER_HANG'])
-    expect(REVEAL_DURATION_MS).toEqual({ MAGNETIC_TURN: 1500, PITCH_LIFT_X: 1650, DIAGONAL_TWIRL: 1950, CORNER_HANG: 2125 })
+  it('has the seven turning styles with Android durations', () => {
+    expect(REVEAL_STYLES).toEqual(['MAGNETIC_TURN', 'PITCH_LIFT_X', 'DIAGONAL_TWIRL', 'CORNER_HANG', 'COIN_SPIN', 'TOP_SWING', 'LEAF_FLOAT'])
+    expect(REVEAL_DURATION_MS).toEqual({ MAGNETIC_TURN: 1500, PITCH_LIFT_X: 1650, DIAGONAL_TWIRL: 1950, CORNER_HANG: 2125,
+      COIN_SPIN: 3125, TOP_SWING: 3063, LEAF_FLOAT: 3750 })
   })
 
   it('starts at rest and lands exactly flat at 0 degrees for every style', () => {
@@ -116,11 +119,11 @@ describe('postcard reveal choreographies (Android PostcardRevealChoreography)', 
     expect(javaHash('Remanence postcard capsule id')).toBe(javaHash('Remanence postcard capsule id'))
     expect(javaHash('polygenelubricants')).toBe(-2147483648)
     expect(revealStyleForSeed(null)).toBe('MAGNETIC_TURN')
-    expect(revealStyleForSeed('hello')).toBe(REVEAL_STYLES[99162322 % 4])
-    expect(revealStyleForIndex(-1)).toBe('CORNER_HANG')
-    expect(revealStyleForIndex(4)).toBe('MAGNETIC_TURN')
+    expect(revealStyleForSeed('hello')).toBe(REVEAL_STYLES[99162322 % 7])
+    expect(revealStyleForIndex(-1)).toBe('LEAF_FLOAT')
+    expect(revealStyleForIndex(7)).toBe('MAGNETIC_TURN')
     const reached = new Set(Array.from({ length: 200 }, (_, i) => revealStyleForSeed(`capsule-${i}`)))
-    expect(reached.size).toBe(4)
+    expect(reached.size).toBe(7)
   })
 
   it('eases like Compose (FastOutSlowIn) and develops into full colour', () => {
@@ -208,6 +211,107 @@ describe('corner hang (Android CORNER_HANG)', () => {
   it('reduced motion only crossfades', () => {
     const p = revealPose('CORNER_HANG', 0.5, true)
     expect([p.rotationY, p.rotationZ, p.translationX, p.translationY, p.scale]).toEqual([0, 0, 0, 0, 1])
+  })
+})
+
+/** Sampled in Android's StagedRevealsTest too: X, Y, Z degrees, offset, scale, then the shadow's centre and its left edge. */
+const STAGED_SAMPLES = [
+  ['COIN_SPIN', 0.08, [-11.9730, -2.0293, -0.4784, 0.0000, -0.0166, 0.6976, 0.0564, 0.1200, -0.0853, 0.7879], 'face'],
+  ['COIN_SPIN', 0.2, [152.4148, 26.4920, 147.7952, 0.0135, 0.0173, 0.5520, 0.1202, 0.5550, -0.5653, -0.2026], 'paper'],
+  ['COIN_SPIN', 0.4, [-18.7587, -62.5675, -28.1223, -0.0162, 0.0207, 0.6120, 0.1020, 0.6141, 0.0444, 0.1217], 'card'],
+  ['COIN_SPIN', 0.7, [-21.0548, -6.0995, -2.8874, 0.0213, -0.0162, 0.6469, 0.1184, 0.4070, -0.1359, 0.1013], 'card'],
+  ['COIN_SPIN', 0.85, [-2.1399, 1.9486, 0.0369, 0.0000, -0.0000, 1.0088, 0.0100, 0.0152, -0.0138, 1.5788], 'card'],
+  ['TOP_SWING', 0.1, [32.7145, 0.0000, 0.0000, 0.0000, 0.2266, 0.8183, 0.2626, 0.4719, 0.1374, 1.2278], 'face'],
+  ['TOP_SWING', 0.3, [-160.2433, 0.0000, -2.1969, 0.0000, 0.6407, 0.7000, 0.2349, 0.0909, -0.0321, -1.0334], 'paper'],
+  ['TOP_SWING', 0.36, [-230.2216, 0.0000, -1.4750, 0.0000, 0.5957, 0.7000, 0.3432, 0.3415, 0.1844, -0.3881], 'paper'],
+  ['TOP_SWING', 0.45, [-389.2247, 0.0000, 0.9357, 0.0000, 0.3695, 0.7000, 0.1924, 0.5266, -0.1171, 0.7061], 'card'],
+  ['TOP_SWING', 0.8, [-361.2932, 0.0000, -0.8185, 0.0000, 0.0148, 0.9874, 0.1562, 0.1981, 0.0144, 1.4947], 'card'],
+  ['LEAF_FLOAT', 0.1, [8.9884, 35.3042, 5.4256, 0.0000, -0.0256, 1.0759, 0.1509, 0.2088, -0.0585, 1.5509], 'face'],
+  ['LEAF_FLOAT', 0.25, [-170.9854, 20.0942, 171.0196, -0.0834, -0.1351, 0.8127, 0.1842, 0.4643, -0.1795, 0.9572], 'paper'],
+  ['LEAF_FLOAT', 0.45, [-153.7331, -72.3223, -174.1833, 0.0205, -0.1171, 0.8014, 0.2415, 0.4294, 0.0616, 1.0514], 'paper'],
+  ['LEAF_FLOAT', 0.6, [3.2021, -4.6258, -9.1506, 0.0839, -0.0776, 0.8175, 0.2095, 0.2302, 0.1582, 1.0736], 'card'],
+  ['LEAF_FLOAT', 0.9, [0.3463, 0.7216, 1.3501, -0.0008, 0.0082, 1.0097, 0.0097, 0.0289, -0.0356, 1.6028], 'card'],
+] as const
+
+describe('coin, swing and leaf (Android StagedReveals)', () => {
+  const STAGED = ['COIN_SPIN', 'TOP_SWING', 'LEAF_FLOAT'] as const
+  const side = (p: ReturnType<typeof revealPose>) => (p.backAlpha === 1 ? 'card' : p.showingPaperBack ? 'paper' : 'face')
+  const frames = (style: (typeof STAGED)[number], room?: Parameters<typeof revealPose>[3]) =>
+    Array.from({ length: 3001 }, (_, i) => revealPose(style, i / 3000, false, room))
+
+  it('are the same poses as on Android', () => {
+    const room = { aspect: 0.625, side: 0.6, above: 0.1, below: 0.2 }
+    for (const [style, u, numbers, shown] of STAGED_SAMPLES) {
+      const p = revealPose(style, u, false, room)
+      const g = p.ground!
+      const actual = [p.rotationX, p.rotationY, p.rotationZ, p.translationX, p.translationY, p.scale, g.x, g.y, g.downX, g.downY]
+      actual.forEach((value, i) => expect(value, `${style} ${u} #${i}`).toBeCloseTo(numbers[i]!, 3))
+      expect(side(p), `${style} ${u}`).toBe(shown)
+    }
+  })
+
+  it('show the real back on every turn, and never the photo again after it', () => {
+    const order = (style: (typeof STAGED)[number]) => frames(style).map(side).filter((s, i, all) => s !== all[i - 1])
+    expect(order('COIN_SPIN')).toEqual(['face', 'paper', 'card', 'paper', 'card', 'paper', 'card'])
+    expect(order('TOP_SWING')).toEqual(['face', 'paper', 'card'])
+    expect(order('LEAF_FLOAT')).toEqual(['face', 'paper', 'card'])
+    // The print is laid in mirrored about the axis it comes round, so it reads upright.
+    expect(STAGED.map(backMirror)).toEqual(['scaleX(-1)', 'scaleY(-1)', 'scaleX(-1)'])
+  })
+
+  it('the paper shows exactly while the card faces away from the viewer', () => {
+    for (const style of STAGED) for (const p of frames(style)) {
+      const facing = Math.cos((p.rotationX * Math.PI) / 180) * Math.cos((p.rotationY * Math.PI) / 180)
+      expect(p.showingPaperBack).toBe(facing < 0)
+    }
+  })
+
+  it('the back is seen upright above the bar at the top of the swing', () => {
+    const top = frames('TOP_SWING').reduce((a, b) => (Math.abs(a.rotationX + 180) < Math.abs(b.rotationX + 180) ? a : b))
+    expect(top.showingPaperBack).toBe(true)
+    expect(top.pivotY).toBe(0)
+    expect(top.translationY).toBeGreaterThan(0.5)
+  })
+
+  it('move without a jump and land flat with the shadow back under the card', () => {
+    for (const style of STAGED) {
+      const all = frames(style)
+      for (let i = 1; i < all.length; i++) {
+        const a = all[i - 1]!, b = all[i]!
+        expect(Math.abs(a.translationX - b.translationX), `${style} ${i}`).toBeLessThan(0.012)
+        expect(Math.abs(a.translationY - b.translationY), `${style} ${i}`).toBeLessThan(0.012)
+        expect(Math.abs(a.scale - b.scale), `${style} ${i}`).toBeLessThan(0.012)
+        if (a.ground && b.ground) expect(Math.hypot(a.ground.x - b.ground.x, a.ground.y - b.ground.y), `${style} ${i}`).toBeLessThan(0.03)
+      }
+      const g = revealPose(style, 0.9999).ground!
+      ;[g.x, g.y, g.rightX - 1, g.rightY, g.downX, g.downY - 16 / 9, g.height].forEach((v) => expect(Math.abs(v), style).toBeLessThan(0.005))
+      expect(revealPose(style, 1)).toEqual(FINISHED_POSE)
+    }
+  })
+
+  it('lays the shadow as one transform that is identity under the resting card', () => {
+    const rest = { x: 0, y: 0, rightX: 1, rightY: 0, downX: 0, downY: 16 / 9, height: 0 }
+    expect(groundTransform(rest, 360, 640)).toBe('matrix(1.00000, 0.00000, 0.00000, 1.00000, 0.00, 0.00)')
+  })
+
+  it('stay inside a tight viewport', () => {
+    for (const room of [{ aspect: 9 / 16, side: 0.52, above: 0, below: 0 }, { aspect: 0.7, side: 0.625, above: 0.3, below: 0.3 }]) {
+      for (const style of STAGED) for (const p of frames(style, room)) {
+        const [x, y, z] = [p.rotationX, p.rotationY, p.rotationZ].map((d) => (d * Math.PI) / 180) as [number, number, number]
+        for (const [cx, cy] of [[0, 0], [1, 0], [1, 1], [0, 1]] as const) {
+          const a = (cx - p.pivotX) * p.scale
+          const b = ((cy - p.pivotY) * p.scale) / room.aspect
+          const zx = a * Math.cos(z) - b * Math.sin(z)
+          const zy = a * Math.sin(z) + b * Math.cos(z)
+          const depth = zy * Math.sin(x) - zx * Math.sin(y) * Math.cos(x)
+          const f = 4.3 / (4.3 - depth)
+          const screenX = zx * Math.cos(y) * f + p.pivotX - 0.5 + p.translationX
+          const screenY = (zy * Math.cos(x) + zx * Math.sin(y) * Math.sin(x)) * f * room.aspect + p.pivotY - 0.5 + p.translationY
+          expect(Math.abs(screenX), style).toBeLessThanOrEqual(room.side + 0.03)
+          expect(Math.abs(screenY), style).toBeLessThanOrEqual(0.5 + room.above + 0.06)
+        }
+      }
+    }
   })
 })
 

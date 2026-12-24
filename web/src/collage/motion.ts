@@ -5,6 +5,7 @@ import {
   REVEAL_POSE_END,
   cubicBezier,
   developFilter,
+  groundTransform,
   poseShadow,
   poseTransform,
   revealPose,
@@ -57,12 +58,19 @@ export const REDUCED_REVEAL_MS = 450
  * the sheet takes the pose's transform and cast shadow, `paper` (a plain
  * white cardstock layer over the card) hides the print until the pose turns
  * it over (its child is the card's real back, seen while a twirl faces away),
- * and `print` develops from a soft faded print into full colour.
+ * and `print` develops from a soft faded print into full colour. A style that
+ * takes the card off the table throws its shadow on `table`, a layer behind the
+ * card, from the same pose and in the same frame.
  * A tap skips to the end. Every inline style is removed when it lands, so the
  * resting card is exactly the static one.
  */
 export function useReveal(
-  { sheet, paper, print }: { sheet: RefObject<HTMLElement | null>; paper: RefObject<HTMLElement | null>; print: RefObject<HTMLElement | null> },
+  { sheet, paper, print, table }: {
+    sheet: RefObject<HTMLElement | null>
+    paper: RefObject<HTMLElement | null>
+    print: RefObject<HTMLElement | null>
+    table: RefObject<HTMLElement | null>
+  },
   key: unknown,
   style: RevealStyle,
   ready: boolean | null,
@@ -89,6 +97,9 @@ export function useReveal(
     let frame = 0
     let start: number | null = null
     let finished = false
+    const view = card.parentElement
+    const shadow = table.current
+    const cast = shadow?.firstElementChild as HTMLElement | null | undefined
 
     const land = () => {
       if (finished) return
@@ -98,11 +109,13 @@ export function useReveal(
       card.style.transformOrigin = ''
       card.style.boxShadow = ''
       card.style.willChange = ''
+      if (view) view.style.perspectiveOrigin = ''
+      if (shadow) shadow.style.opacity = '0'
       cover.hidden = true
       cover.style.opacity = ''
       cover.removeAttribute('data-back')
       cover.style.removeProperty('--sheen')
-      if (film) film.style.filter = ''
+      if (film) { film.style.filter = ''; film.style.opacity = '' }
       card.removeEventListener('click', skip, true)
       done.current = key
       setRunning(false)
@@ -117,20 +130,42 @@ export function useReveal(
 
     // Measured once, before the card has any transform.
     const room = cardRoom(card)
+    const box = card.getBoundingClientRect()
+    const around = view?.getBoundingClientRect()
+    const left = around ? box.left - around.left : 0
+    const top = around ? box.top - around.top : 0
+    if (cast) Object.assign(cast.style, { left: `${left}px`, top: `${top}px`, width: `${box.width}px`, height: `${box.height}px` })
     const apply = (t: number) => {
       const p = revealPose(style, Math.min(1, t / REVEAL_POSE_END), reduced, room)
       const width = card.offsetWidth
       const height = card.offsetHeight
       card.style.transformOrigin = `${(p.pivotX * 100).toFixed(1)}% ${(p.pivotY * 100).toFixed(1)}%`
       card.style.transform = poseTransform(p, width, height)
-      const shade = poseShadow(p)
+      const ground = p.ground
+      if (ground !== null && view) {
+        // As on Android, the viewer stands right before the pivot, so the card closes to a line exactly where it changes sides.
+        view.style.perspectiveOrigin = `${(left + (p.pivotX + p.translationX) * width).toFixed(1)}px ${(top + (p.pivotY + p.translationY) * height).toFixed(1)}px`
+      }
+      if (shadow && cast) {
+        shadow.style.opacity = ground === null ? '0' : (0.33 * (1 - 0.4 * ground.height)).toFixed(3)
+        if (ground !== null) {
+          shadow.style.filter = `blur(${(5 + 11 * p.lift + 10 * ground.height).toFixed(1)}px)`
+          shadow.style.transform = `translateY(${(4 + 12 * p.lift).toFixed(1)}px)`
+          cast.style.transform = groundTransform(ground, width, height)
+        }
+      }
+      const shade = ground === null ? poseShadow(p) : 0
       // The shadow is drawn in the card's plane: while the card is upside down, "below" is up.
       const down = Math.cos((p.rotationX * Math.PI) / 180) < 0 ? -1 : 1
       card.style.boxShadow = `0 ${(down * (4 + 12 * p.lift)).toFixed(1)}px ${(10 + 22 * p.lift).toFixed(1)}px rgb(0 0 0 / ${(0.33 * shade).toFixed(3)})`
       cover.style.opacity = String(p.showingPaperBack ? 1 : 1 - p.backAlpha)
       cover.toggleAttribute('data-back', p.showingPaperBack)
       cover.style.setProperty('--sheen', String(p.sheen))
-      if (film) film.style.filter = reduced ? '' : developFilter(t, style) ?? ''
+      if (film) {
+        film.style.filter = reduced ? '' : developFilter(t, style) ?? ''
+        // Under the paper the soft print would glow around the card's edges.
+        film.style.opacity = ground !== null && p.backAlpha === 0 ? '0' : ''
+      }
     }
     const step = (now: number) => {
       start ??= now
@@ -150,9 +185,12 @@ export function useReveal(
         card.style.transform = ''
         card.style.boxShadow = ''
         card.style.willChange = ''
+        if (view) view.style.perspectiveOrigin = ''
+        if (shadow) shadow.style.opacity = '0'
+        if (film) film.style.opacity = ''
       }
     }
-  }, [key, style, ready, sheet, paper, print])
+  }, [key, style, ready, sheet, paper, print, table])
 
   return running
 }

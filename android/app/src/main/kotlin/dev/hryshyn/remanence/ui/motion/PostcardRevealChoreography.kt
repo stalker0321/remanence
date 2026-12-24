@@ -28,13 +28,19 @@ enum class PostcardRevealStyle(val label: String, val durationMs: Int) {
     DIAGONAL_TWIRL("03 · Вертушка на двух пальцах", 1950),
     // 1700 ms of turning.
     CORNER_HANG("04 · За уголок", 2125),
+    // 2500 ms of turning.
+    COIN_SPIN("05 · Монета", 3125),
+    // 2450 ms of turning.
+    TOP_SWING("06 · Солнышко", 3063),
+    // 3000 ms of turning.
+    LEAF_FLOAT("07 · Лист", 3750),
     ;
 
     /** A whole turn: the card's back goes by before the capsule comes round. */
-    val showsPaperBack: Boolean get() = this == DIAGONAL_TWIRL || this == CORNER_HANG
+    val showsPaperBack: Boolean get() = this != MAGNETIC_TURN && this != PITCH_LIFT_X
 
     /** Turns about the horizontal axis (over its top edge) rather than like a page. */
-    val turnsOverTop: Boolean get() = this == PITCH_LIFT_X || this == DIAGONAL_TWIRL
+    val turnsOverTop: Boolean get() = this == PITCH_LIFT_X || this == DIAGONAL_TWIRL || this == TOP_SWING
 
     companion object {
         /** Deterministic pick; no seed keeps the classic magnetic turn. */
@@ -48,6 +54,22 @@ enum class PostcardRevealStyle(val label: String, val durationMs: Int) {
         }
     }
 }
+
+/**
+ * The card's shadow laid on the table by a light above and to the left, all in
+ * card widths: the centre ([x], [y]) from the resting card's centre, and where
+ * the card's top edge (`right`) and left edge (`down`) fall. [height] (0..1) is
+ * how far the card is above the table, which softens and thins the shadow.
+ */
+data class GroundShadow(
+    val x: Float,
+    val y: Float,
+    val rightX: Float,
+    val rightY: Float,
+    val downX: Float,
+    val downY: Float,
+    val height: Float,
+)
 
 /**
  * One instant of the card's pose. Angles in degrees; [translationX] and
@@ -72,6 +94,8 @@ data class RevealPose(
     val backAlpha: Float = 0f,
     /** True while a full turn is facing backwards (90..270°): the card's own printed back goes by. */
     val showingPaperBack: Boolean = false,
+    /** Where the shadow falls when the card really leaves the table; null = right under the card. */
+    val ground: GroundShadow? = null,
 ) {
     /** The printed face is towards the viewer. */
     val showingFace: Boolean get() = backAlpha <= 0f && !showingPaperBack
@@ -83,8 +107,8 @@ data class RevealPose(
 }
 
 /**
- * The free space around the resting card, which `CORNER_HANG` has to stay
- * inside: [side] from the card's centre to the nearer screen edge in card
+ * The free space around the resting card, which the styles that travel have
+ * to stay inside: [side] from the card's centre to the nearer screen edge in card
  * widths, [above] / [below] past the card's edges in card heights.
  */
 data class CornerRoom(
@@ -126,9 +150,13 @@ object PostcardRevealChoreography {
             PostcardRevealStyle.PITCH_LIFT_X -> pitchLift(u)
             PostcardRevealStyle.DIAGONAL_TWIRL -> diagonalTwirl(u)
             PostcardRevealStyle.CORNER_HANG -> cornerHang(u, room)
+            PostcardRevealStyle.COIN_SPIN -> StagedReveals.coinSpin(u, room)
+            PostcardRevealStyle.TOP_SWING -> StagedReveals.topSwing(u, room)
+            PostcardRevealStyle.LEAF_FLOAT -> StagedReveals.leafFloat(u, room)
         }
         val sheen = if (u in SHEEN_FROM..SHEEN_TO) {
-            0.02f + 0.96f * phase(u, SHEEN_FROM, SHEEN_TO)
+            // The styles that throw a real shadow catch the light by their own angle, the others sweep once.
+            0.02f + 0.96f * if (raw.ground != null) raw.sheen else phase(u, SHEEN_FROM, SHEEN_TO)
         } else {
             0f
         }

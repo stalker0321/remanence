@@ -15,10 +15,13 @@ class PostcardRevealChoreographyTest {
             .forEach { assertTrue(it.isFinite()) }
     }
 
-    @Test fun poolHasFourTurningStylesAllReachableBySeed() {
+    @Test fun poolHasSevenTurningStylesAllReachableBySeed() {
         // The site's REVEAL_STYLES: the same names in the same order, so a seed picks the same turn.
-        assertEquals(listOf("MAGNETIC_TURN", "PITCH_LIFT_X", "DIAGONAL_TWIRL", "CORNER_HANG"), styles.map { it.name })
-        assertEquals(listOf(1500, 1650, 1950, 2125), styles.map { it.durationMs })
+        assertEquals(
+            listOf("MAGNETIC_TURN", "PITCH_LIFT_X", "DIAGONAL_TWIRL", "CORNER_HANG", "COIN_SPIN", "TOP_SWING", "LEAF_FLOAT"),
+            styles.map { it.name },
+        )
+        assertEquals(listOf(1500, 1650, 1950, 2125, 3125, 3063, 3750), styles.map { it.durationMs })
         val reached = (0 until 200).map { PostcardRevealStyle.forSeed("capsule-$it") }.toSet()
         assertEquals(styles.toSet(), reached)
         assertEquals(styles.toSet(), (-10L..10L).map { PostcardRevealStyle.forIndex(it) }.toSet())
@@ -26,7 +29,7 @@ class PostcardRevealChoreographyTest {
 
     @Test fun selectionIsSpreadOverAll() {
         val counts = (0 until 6000).groupingBy { PostcardRevealStyle.forSeed("capsule-$it") }.eachCount()
-        for (style in styles) assertTrue("$style ${counts[style]}", counts.getValue(style) in 1200..1800)
+        for (style in styles) assertTrue("$style ${counts[style]}", counts.getValue(style) in 650..1080)
     }
 
     private fun corner(ms: Float, room: CornerRoom = CornerRoom()) =

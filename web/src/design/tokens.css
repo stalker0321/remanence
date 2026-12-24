@@ -402,6 +402,12 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(115deg, transparent calc(var(--sheen, 0) * 140% - 30%), rgb(255 255 255 / .55) calc(var(--sheen, 0) * 140% - 18%), transparent calc(var(--sheen, 0) * 140% - 6%));
 }
+/* The shadow of a card that leaves the table, clipped so that it never makes the viewport scroll. */
+/* Nor does the card itself, whose corners may swing past it for a moment. */
+.stage-viewport:has(> .card-sides[data-reveal]) { overflow: hidden; }
+.reveal-table { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.reveal-shadow { position: absolute; inset: 0; opacity: 0; }
+.reveal-shadow > div { position: absolute; background: #000; border-radius: 2px; }
 /* The real back, laid in from the start and seen only while a twirl faces away. */
 .reveal-back { position: absolute; inset: 0; visibility: hidden; }
 .reveal-paper[data-back] > .reveal-back { visibility: visible; }

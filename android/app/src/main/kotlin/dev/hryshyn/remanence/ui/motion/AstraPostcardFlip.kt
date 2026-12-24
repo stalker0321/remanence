@@ -194,6 +194,7 @@ fun AstraPostcardFlip(
                 val shadow = cardShadow(
                     HELD_LIFT + (1f - HELD_LIFT) * frame.pose.lift, density,
                     strength = HELD_SHADOW * presence() * (1f - frame.expand),
+                    height = frame.pose.ground?.height ?: 0f,
                 )
                 drawIntoCanvas { shadowPainter.draw(it.nativeCanvas, shadowOutline(frame.rect, frame.pose), shadow, density) }
             },

@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">przygotowywanie aparatu…</string>
     <string name="capsule_audit_unsupported">ta wersja nie potrafi jeszcze pokazać tej pocztówki</string>
     <string name="capsule_audit_unsupported_detail">zaktualizuj remanence i otwórz pocztówkę ponownie. to, co w środku, się nie zmieni</string>
+    <string name="capsule_media_failed_detail">sprawdź połączenie i spróbuj ponownie. nie trzeba robić zdjęcia jeszcze raz</string>
+    <string name="capsule_media_failed_title">nie udało się wczytać pocztówki</string>
+    <string name="capsule_unsupported_browser">otwórz w przeglądarce</string>
+    <string name="capsule_unsupported_no_browser">nie udało się otworzyć linku. wejdź na remanence.to w przeglądarce</string>
+    <string name="capsule_unsupported_update">zaktualizuj w Google Play</string>
 </resources>

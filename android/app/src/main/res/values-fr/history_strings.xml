@@ -38,4 +38,6 @@
     <string name="history_status_expired">expirée</string>
     <string name="history_status_unknown">aucun détail</string>
     <string name="history_code_label">code de la carte postale</string>
+    <string name="history_cancel_stamp">le timbre pour la réponse glissé derrière cette carte postale reviendra dans votre carnet</string>
+    <string name="history_cancel_stamp_back">annulée. le timbre pour la réponse est de retour dans votre carnet</string>
 </resources>

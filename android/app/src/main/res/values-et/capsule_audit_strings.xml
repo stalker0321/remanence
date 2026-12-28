@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">seame kaamera valmis…</string>
     <string name="capsule_audit_unsupported">see versioon ei oska seda postkaarti veel näidata</string>
     <string name="capsule_audit_unsupported_detail">uuendage rakendust remanence ja avage postkaart uuesti. selle sisu ei muutu</string>
+    <string name="capsule_media_failed_detail">kontrollige internetiühendust ja proovige uuesti. uut fotot pole vaja teha</string>
+    <string name="capsule_media_failed_title">postkaarti ei õnnestunud laadida</string>
+    <string name="capsule_unsupported_browser">ava brauseris</string>
+    <string name="capsule_unsupported_no_browser">linki ei õnnestunud avada. minge brauseris aadressile remanence.to</string>
+    <string name="capsule_unsupported_update">uuenda Google Play poes</string>
 </resources>

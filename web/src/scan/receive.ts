@@ -8,6 +8,7 @@ import type { TextMeasurer } from '../collage/prepare'
 import { arrayBuffer, bytesToHex } from '../protocol/bytes'
 import { b64 } from '../../../server/src/remanence/recovery/web/crypto.mjs'
 import { SessionError, type SessionStore } from '../session/session'
+import { SyncError } from '../sync/errors'
 import type { IncomingBlob, IncomingCapsule, IncomingCatalog } from '../sync/incoming'
 import type { StillCapture } from './camera'
 import { ScanError } from './errors'
@@ -135,7 +136,14 @@ async function readChecked(
   blob: IncomingBlob,
   signal: AbortSignal,
 ): Promise<Uint8Array> {
-  const body = await blobs.read(item, blob.blobId, signal)
+  let body: Uint8Array
+  try {
+    body = await blobs.read(item, blob.blobId, signal)
+  } catch (error) {
+    // The postcard is already found; only its contents did not arrive.
+    if (error instanceof SyncError && error.code === 'UNREACHED') throw new ScanError('MEDIA_UNREACHED')
+    throw error
+  }
   try {
     if (signal.aborted) throw new ScanError('CANCELLED')
     if (body.length !== blob.ciphertextSize) throw new CollageError('INTEGRITY')

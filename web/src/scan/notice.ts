@@ -3,6 +3,7 @@ import { CollageError } from '../collage/errors'
 import { SyncError } from '../sync/errors'
 import { PendingIncomingError } from '../sync/pendingIncomingError'
 import { ScanError } from './errors'
+import { ProtocolError } from '../protocol/errors'
 import { RecognitionIndexError, RecognitionEngineError } from './recognitionErrors'
 
 export function explainScan(error: unknown): MessageKey {
@@ -50,6 +51,8 @@ export function explainScan(error: unknown): MessageKey {
         return 'noMatch'
       case 'AMBIGUOUS':
         return 'ambiguousMatch'
+      case 'MEDIA_UNREACHED':
+        return 'mediaFailedTitle'
       case 'BODY_MISSING':
         return 'bodyMissing'
       case 'RECOGNITION_UNAVAILABLE':
@@ -69,6 +72,8 @@ export function explainScan(error: unknown): MessageKey {
     if (error.code === 'UNSUPPORTED') return 'openUnsupported'
     return 'integrityFailed'
   }
+  // Only a format this build does not know: a lost connection never lands here.
+  if (error instanceof ProtocolError && error.code === 'UNKNOWN_VERSION') return 'openUnsupported'
   if (error instanceof SyncError) {
     if (error.code === 'HASH_MISMATCH') return 'integrityFailed'
     if (error.code === 'STALE' || error.code === 'CANCELLED') return 'scanCancelled'

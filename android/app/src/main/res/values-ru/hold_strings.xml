@@ -79,7 +79,7 @@
     <string name="hold_scan_still_hold">снято, телефон можно убрать</string>
     <string name="hold_scan_opening_body">проверяем, можно ли открыть</string>
     <string name="hold_scan_material_online_body">загружаем то, что внутри</string>
-    <string name="hold_chooser_title">от кого эта открытка?</string>
+    <string name="hold_chooser_title">какую открытку открыть?</string>
     <string name="hold_chooser_from">от %1$s</string>
     <string name="hold_chooser_unverified">отправитель не подтверждён</string>
     <string name="hold_chooser_claim">имя от отправителя: %1$s (не подтверждено)</string>
@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">дата неизвестна</string>
     <string name="hold_language_system">как в системе</string>
     <string name="hold_language_label">язык</string>
+    <string name="hold_scan_empty_body">когда вам отправят открытку, сфотографируйте сторону с картинкой, и она откроется здесь</string>
+    <string name="hold_chooser_detail">вашему снимку подходит больше одной открытки</string>
+    <string name="hold_chooser_own">ваша, вы отправили её себе</string>
+    <string name="hold_scan_empty_title">вам пока не приходили открытки</string>
 </resources>

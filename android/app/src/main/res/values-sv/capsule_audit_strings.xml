@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">gör kameran redo…</string>
     <string name="capsule_audit_unsupported">den här versionen kan inte visa det här vykortet än</string>
     <string name="capsule_audit_unsupported_detail">uppdatera remanence och öppna vykortet igen. innehållet ändras inte</string>
+    <string name="capsule_media_failed_detail">kontrollera anslutningen och försök igen. du behöver inte ta om fotot</string>
+    <string name="capsule_media_failed_title">vykortet kunde inte laddas</string>
+    <string name="capsule_unsupported_browser">öppna i webbläsaren</string>
+    <string name="capsule_unsupported_no_browser">kunde inte öppna länken. gå till remanence.to i webbläsaren</string>
+    <string name="capsule_unsupported_update">uppdatera i Google Play</string>
 </resources>

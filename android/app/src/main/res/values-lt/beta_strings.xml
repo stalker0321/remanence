@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">atidaroma…</string>
     <string name="capsule_route_failure">nepavyko atidaryti</string>
     <string name="capsule_route_closed">jis užsidarė automatiškai</string>
+    <string name="beta_recent_senders">siuntėjai, kurių atvirukus atidarėte</string>
+    <string name="beta_report_note">pranešimas apie @%1$s. pasirinkite priežastį, ir jis bus išsiųstas mums</string>
+    <string name="beta_report_title">kas nutiko?</string>
 </resources>

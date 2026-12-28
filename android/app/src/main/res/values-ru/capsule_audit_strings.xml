@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">готовим камеру…</string>
     <string name="capsule_audit_unsupported">эта версия пока не может показать эту открытку</string>
     <string name="capsule_audit_unsupported_detail">обновите remanence и откройте открытку снова. то, что внутри, не изменится</string>
+    <string name="capsule_unsupported_update">обновить в Google Play</string>
+    <string name="capsule_unsupported_browser">открыть в браузере</string>
+    <string name="capsule_unsupported_no_browser">не получилось открыть ссылку. зайдите на remanence.to в браузере</string>
+    <string name="capsule_media_failed_title">открытка не загрузилась</string>
+    <string name="capsule_media_failed_detail">проверьте интернет и попробуйте снова. снимать открытку заново не нужно</string>
 </resources>

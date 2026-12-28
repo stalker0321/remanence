@@ -38,4 +38,6 @@
     <string name="history_status_expired">aegunud</string>
     <string name="history_status_unknown">andmed puuduvad</string>
     <string name="history_code_label">postkaardi kood</string>
+    <string name="history_cancel_stamp">selle postkaardi taga olev vastusemark tuleb teie postmargivihikusse tagasi</string>
+    <string name="history_cancel_stamp_back">tühistatud. vastusemark on tagasi teie postmargivihikus</string>
 </resources>

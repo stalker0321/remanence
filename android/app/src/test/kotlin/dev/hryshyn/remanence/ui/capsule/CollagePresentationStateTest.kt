@@ -118,13 +118,10 @@ class CollagePresentationStateTest {
     }
 
     @Test
-    fun decodeFailureReleasesPartialDecodeAndYieldsUnsupported() = runBlocking {
+    fun decodeFailureReleasesPartialDecodeAndCanBeTriedAgain() = runBlocking {
         val state = state(decoder(failOn = "p1"))
         state.load()
-        assertEquals(
-            CollagePresentationState.Status.Unsupported(CollagePresentationState.DECODE_FAILURE_REASON),
-            state.status,
-        )
+        assertEquals(CollagePresentationState.Status.MediaFailed, state.status)
         assertTrue(state.bitmaps.isEmpty())
         assertOwnedBytesZeroed()
     }

@@ -403,18 +403,19 @@ class CollagePresentationHostTest {
     }
 
     @Test
-    fun decodeFailureRendersUnsupportedNoticeAndNoCanvas() {
+    fun decodeFailureOffersRetryAndNeverAnUpdate() {
         val state = loadedState(
             expressionV3(),
             decoder = Ber1PhotoDecoder { null },
         )
-        composeRule.setContent { CollagePresentationHost(state, "collage", onClose = {}) }
-        composeRule.onNodeWithTag("capsule_unsupported_notice").assertExists()
-        composeRule.onNodeWithTag("capsule_unsupported_reason").assertIsDisplayed()
-        composeRule.onNodeWithTag("capsule_unsupported_close").assertIsDisplayed()
-        // The internal reason is for logs, never for the reader.
-        val reason = (state.status as CollagePresentationState.Status.Unsupported).reason
-        composeRule.onNodeWithText(reason).assertDoesNotExist()
+        var retries = 0
+        composeRule.setContent { CollagePresentationHost(state, "collage", onClose = {}, onRetry = { retries++ }) }
+        composeRule.onNodeWithTag("capsule_media_failed").assertExists()
+        composeRule.onNodeWithTag("capsule_media_close").assertExists()
+        composeRule.onNodeWithTag("capsule_unsupported_notice").assertDoesNotExist()
+        composeRule.onNodeWithTag("capsule_unsupported_update").assertDoesNotExist()
+        composeRule.onNodeWithTag("capsule_media_retry").performClick()
+        assertEquals(1, retries)
         composeRule.onNodeWithTag("collage_canvas").assertDoesNotExist()
     }
 

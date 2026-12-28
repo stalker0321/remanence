@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">připravujeme kameru…</string>
     <string name="capsule_audit_unsupported">tato verze tuto pohlednici ještě neumí zobrazit</string>
     <string name="capsule_audit_unsupported_detail">aktualizujte aplikaci remanence a otevřete pohlednici znovu. to, co je uvnitř, se nezmění</string>
+    <string name="capsule_media_failed_detail">zkontrolujte připojení a zkuste to znovu. pohlednici nemusíte znovu fotit</string>
+    <string name="capsule_media_failed_title">pohlednice se nenačetla</string>
+    <string name="capsule_unsupported_browser">otevřít v prohlížeči</string>
+    <string name="capsule_unsupported_no_browser">nepodařilo se otevřít odkaz. přejděte v prohlížeči na remanence.to</string>
+    <string name="capsule_unsupported_update">aktualizovat v Google Play</string>
 </resources>

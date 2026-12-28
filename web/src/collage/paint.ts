@@ -60,12 +60,14 @@ export function paintScene(
   scene: Scene,
   images: ReadonlyMap<string, PaintImage>,
   artwork: PaintImage | null,
+  /** Backing pixels per composition unit; the layout itself never changes. */
+  scale = 1,
 ): boolean {
   const sources = new Map<string, DrawableSource>()
   for (const [id, image] of images) sources.set(id, image)
   const ops = drawList(scene, sources)
   if (!ops) return false
-  context.setTransform(1, 0, 0, 1, 0, 0)
+  context.setTransform(scale, 0, 0, scale, 0, 0)
   context.clearRect(0, 0, scene.canvasWidth, scene.canvasHeight)
   for (const op of ops) {
     // Pack 5 turns the whole band and may round it.

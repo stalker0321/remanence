@@ -2,6 +2,8 @@ package dev.hryshyn.remanence.ui.scan
 
 import android.content.Context
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertCountEquals
@@ -12,6 +14,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.Modifier
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.hryshyn.remanence.R
@@ -55,7 +59,8 @@ class AmbiguityChooserScreenTest {
     @Test
     fun rendersEveryRowWithHintsOnlyAndOrderedContent() {
         composeRule.setContent {
-            AmbiguityChooserScreen(rows = rows, onSelected = {}, onRecapture = {})
+            AmbiguityChooserScreen(rows = rows, onSelected = {}, onRecapture = {},
+                modifier = Modifier.verticalScroll(rememberScrollState()))
         }
 
         composeRule.onNodeWithTag("chooser_title").assertIsDisplayed()
@@ -64,7 +69,32 @@ class AmbiguityChooserScreenTest {
         // Exactly two candidate affordances: no gallery, no browsing surface.
         composeRule.onAllNodesWithTag("chooser_row_cap-a", useUnmergedTree = true)
             .assertCountEquals(1)
-        composeRule.onNodeWithTag("chooser_recapture_button").assertIsDisplayed()
+        composeRule.onNodeWithTag("chooser_recapture_button").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun theDateIsAWholeDayInTheReadersLanguage() {
+        val utc = java.time.ZoneId.of("UTC")
+        assertEquals("May 14, 2026", chooserDate(1_778_760_000L, java.util.Locale.US, utc))
+        assertTrue(chooserDate(1_778_760_000L, java.util.Locale.forLanguageTag("ru"), utc)!!.startsWith("14 мая 2026"))
+        assertNull(chooserDate(null, java.util.Locale.US, utc))
+        assertNull(chooserDate(0L, java.util.Locale.US, utc))
+        assertNull(chooserDate(Long.MAX_VALUE, java.util.Locale.US, utc))
+    }
+
+    @Test
+    fun anOwnPostcardSaysSoAndARepeatedNameIsNotCalledAClaim() {
+        val seen = mutableListOf<ChooserHintRow>()
+        composeRule.setContent {
+            val own = chooserHintRow(ChooserRow("own", 1.0, senderHandleSnapshot = "me", own = true))
+            val known = chooserHintRow(ChooserRow("known", 1.0, senderHandleSnapshot = "mira", trustedSenderHandle = "mira"))
+            androidx.compose.runtime.SideEffect { seen += listOf(own, known) }
+        }
+        composeRule.runOnIdle {
+            assertEquals(context.getString(R.string.hold_chooser_own), seen[0].primarySenderLabel)
+            assertNull(seen[0].claimedSenderHandle)
+            assertNull(seen[1].claimedSenderHandle)
+        }
     }
 
     @Test
@@ -94,10 +124,11 @@ class AmbiguityChooserScreenTest {
                 rows = rows,
                 onSelected = { selectedCount++ },
                 onRecapture = { recaptured = true },
+                modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         }
 
-        composeRule.onNodeWithTag("chooser_recapture_button").performClick()
+        composeRule.onNodeWithTag("chooser_recapture_button").performScrollTo().performClick()
 
         assertEquals(0, selectedCount)
         assertTrue(recaptured)

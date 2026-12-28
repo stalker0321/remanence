@@ -15,6 +15,7 @@ import dev.hryshyn.remanence.core.data.network.*
 import dev.hryshyn.remanence.core.model.UserId
 import dev.hryshyn.remanence.session.SessionBoundary
 import dev.hryshyn.remanence.ui.hold.HoldTheme
+import dev.hryshyn.remanence.ui.hold.PostmarkKind
 import dev.hryshyn.remanence.ui.hold.ProductFrame
 import dev.hryshyn.remanence.ui.hold.ProductSection
 import kotlinx.coroutines.*
@@ -91,6 +92,7 @@ class HistoryScreenTest {
         rule.runOnIdle { port.load = { _, _ -> HistoryResult.Loaded(OutgoingPage(emptyList(), null)) } }
         rule.onNodeWithTag("history_retry").performScrollTo().performClick()
         rule.onNodeWithTag("history_empty").assertIsDisplayed()
+        snapshot("history-empty-en")
         rule.onNodeWithTag("history_error").assertDoesNotExist()
     }
 
@@ -194,6 +196,15 @@ class HistoryScreenTest {
         snapshot("history-narrow-large-text-ru")
     }
 
+    @Test fun onlyAnOpenedPostcardIsInkedAndAFinishedOneFades() {
+        assertEquals(PostmarkKind.INKED, postmarkOf(OutgoingStatus.OPENED))
+        assertEquals(PostmarkKind.WAITING, postmarkOf(OutgoingStatus.READY))
+        assertEquals(PostmarkKind.FADED, postmarkOf(OutgoingStatus.REVOKED))
+        assertEquals(PostmarkKind.FADED, postmarkOf(OutgoingStatus.CANCELLED))
+        assertNull(postmarkOf(OutgoingStatus.DRAFT))
+        assertNull(postmarkOf(OutgoingStatus.UNKNOWN))
+    }
+
     private fun visual(locale: String) {
         port.load = { _, _ -> HistoryResult.Loaded(OutgoingPage(listOf(
             historyItem(),
@@ -201,7 +212,10 @@ class HistoryScreenTest {
                 protocolVersion = 2, recipientHandle = null, recipientHint = "r•••@•••",
                 status = OutgoingStatus.PENDING, publishedAt = null, cancelAction = HistoryCancelAction.CANCEL_PENDING_V2),
             historyItem("20000000-0000-4000-8000-000000000003").copy(status = OutgoingStatus.OPENED,
-                locatorStatus = LocatorStatus.RETIRED_OPEN, code = null, cancelAction = null),
+                locatorStatus = LocatorStatus.RETIRED_OPEN, code = null, cancelAction = null,
+                firstOpenedAt = "2026-10-21T12:00:00Z"),
+            historyItem("20000000-0000-4000-8000-000000000004").copy(status = OutgoingStatus.REVOKED,
+                locatorStatus = LocatorStatus.RETIRED_TERMINAL, code = null, cancelAction = null),
         ), null)) }
         vm.refresh(); mount()
         snapshot("history-list-$locale")

@@ -79,7 +79,7 @@
     <string name="hold_scan_still_hold">got it, you can put the phone down</string>
     <string name="hold_scan_opening_body">checking it’s ready to open</string>
     <string name="hold_scan_material_online_body">downloading what’s inside</string>
-    <string name="hold_chooser_title">who is this postcard from?</string>
+    <string name="hold_chooser_title">which postcard should we open?</string>
     <string name="hold_chooser_from">from %1$s</string>
     <string name="hold_chooser_unverified">sender not confirmed</string>
     <string name="hold_chooser_claim">name given by the sender: %1$s (not confirmed)</string>
@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">date unknown</string>
     <string name="hold_language_system">system</string>
     <string name="hold_language_label">language</string>
+    <string name="hold_scan_empty_body">when someone sends you one, take a photo of its picture side and it will open here</string>
+    <string name="hold_chooser_detail">more than one postcard matches your photo</string>
+    <string name="hold_chooser_own">yours, sent to yourself</string>
+    <string name="hold_scan_empty_title">no one has sent you a postcard yet</string>
 </resources>

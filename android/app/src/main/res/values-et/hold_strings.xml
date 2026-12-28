@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">kuupäev teadmata</string>
     <string name="hold_language_system">süsteemi keel</string>
     <string name="hold_language_label">keel</string>
+    <string name="hold_scan_empty_title">keegi pole teile veel postkaarti saatnud</string>
+    <string name="hold_chooser_detail">teie fotoga sobib rohkem kui üks postkaart</string>
+    <string name="hold_chooser_own">teie oma, endale saadetud</string>
+    <string name="hold_scan_empty_body">kui keegi teile postkaardi saadab, pildistage pildiga poolt ja see avaneb siin</string>
 </resources>

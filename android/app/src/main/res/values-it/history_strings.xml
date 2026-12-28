@@ -38,4 +38,6 @@
     <string name="history_status_expired">scaduta</string>
     <string name="history_status_unknown">nessun dettaglio</string>
     <string name="history_code_label">codice cartolina</string>
+    <string name="history_cancel_stamp">il francobollo per la risposta dietro questa cartolina tornerà nel tuo libretto</string>
+    <string name="history_cancel_stamp_back">annullata. il francobollo per la risposta è tornato nel tuo libretto</string>
 </resources>

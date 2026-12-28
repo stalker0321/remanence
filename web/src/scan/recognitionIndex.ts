@@ -56,6 +56,9 @@ function refuse(code: RecognitionIndexErrorCode): never {
 export interface RecognitionIndexEntry {
   readonly capsuleId: string
   readonly fingerprint: SiftFingerprint
+  /** The sealed hint for a same-postcard choice: when it was made and, if said, where. */
+  readonly createdAt?: bigint
+  readonly place?: string | null
 }
 
 interface OwnerFence {
@@ -452,16 +455,18 @@ export async function buildRecognitionIndex(deps: BuildRecognitionIndexDeps): Pr
 
         // ---- strict v2 manifest read + accepted format-3 parse ----
         let fingerprint: SiftFingerprint
+        let hint: { createdAt: bigint; place: string | null }
         try {
           const content = readRecognitionManifest(manifestPlain, uuidToBytes(item.capsuleId))
           const wire = ownItem(content.frontFingerprint)
           fingerprint = parseSiftFingerprint(wire)
+          hint = { createdAt: content.createdAtEpochSeconds, place: content.placeLabel ?? null }
         } catch (error) {
           if (error instanceof RecognitionIndexError) throw error
           refuse('invalid')
         }
         if (scope.invalidated) refuse('stale')
-        entries.push({ capsuleId: item.capsuleId, fingerprint })
+        entries.push({ capsuleId: item.capsuleId, fingerprint, ...hint })
       } catch (error) {
         if (!(error instanceof RecognitionIndexError) || error.code !== 'invalid') throw error
         skipped += 1

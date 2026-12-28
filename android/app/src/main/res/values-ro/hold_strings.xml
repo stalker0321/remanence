@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">dată necunoscută</string>
     <string name="hold_language_system">sistem</string>
     <string name="hold_language_label">limbă</string>
+    <string name="hold_scan_empty_title">încă nu v-a trimis nimeni o carte poștală</string>
+    <string name="hold_chooser_detail">mai multe cărți poștale se potrivesc cu fotografia</string>
+    <string name="hold_chooser_own">a dumneavoastră, v-ați trimis-o</string>
+    <string name="hold_scan_empty_body">când vă trimite cineva una, fotografiați partea cu imaginea și se va deschide aici</string>
 </resources>

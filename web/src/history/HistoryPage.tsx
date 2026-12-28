@@ -5,6 +5,7 @@ import { href } from '../router/route'
 import type { SessionStore } from '../session/session'
 import { cancelOutgoing, HistoryError, historyKey, outgoing, type HistoryItem, type HistoryStatus } from './api'
 import { Icon } from '../ui/Primitives'
+import { BlankPostcard, Postmark, type PostmarkKind } from '../ui/PostcardArt'
 
 type Translate = (key: MessageKey) => string
 const statuses: Record<HistoryStatus, MessageKey> = {
@@ -12,9 +13,19 @@ const statuses: Record<HistoryStatus, MessageKey> = {
   REVOKED: 'historyRevokedState', PENDING: 'historyPending', CLAIMED: 'historyClaimed',
   CANCELLED: 'historyCancelledState', EXPIRED: 'historyExpired', UNSUPPORTED: 'historyUnsupported',
 }
+const OVER: readonly HistoryStatus[] = ['REVOKED', 'CANCELLED', 'EXPIRED', 'ABORTED']
+/** The mark a postcard carries; drafts and unknown states carry none. */
+export function postmarkOf(status: HistoryStatus): PostmarkKind | null {
+  if (status === 'OPENED') return 'inked'
+  if (OVER.includes(status)) return 'faded'
+  return status === 'READY' || status === 'PENDING' || status === 'CLAIMED' ? 'waiting' : null
+}
 /** Mounted with an owner/generation key: private rows never survive a session change. */
-export function HistoryPage({ store, transport, t, language, onCancelled }: {
-  onCancelled?: (capsuleId: string) => void
+export function HistoryPage({ store, transport, t, language, onCancelled, stampBehind }: {
+  /** Says whether a reply stamp came back to the booklet. */
+  onCancelled?: (capsuleId: string) => boolean
+  /** Whether this postcard still holds a reply stamp that cancelling returns. */
+  stampBehind?: (capsuleId: string) => boolean
   store: SessionStore; transport: ApiTransport; t: Translate; language: Language
 }) {
   const owner = useRef(store.getSnapshot())
@@ -70,9 +81,9 @@ export function HistoryPage({ store, transport, t, language, onCancelled }: {
     try {
       await cancelOutgoing(store, transport, row, controller.signal)
       // A reply stamp behind a cancelled postcard goes back to its owner.
-      onCancelled?.(row.capsule_id)
+      const returned = onCancelled?.(row.capsule_id) ?? false
       if (!alive()) return
-      setNotice('historyCancelled')
+      setNotice(returned ? 'historyStampReturned' : 'historyCancelled')
     } catch (error) {
       if (!alive()) return
       setNotice(error instanceof HistoryError && error.kind === 'conflict' ? 'historyConflict' : 'historyUnknown')
@@ -93,17 +104,18 @@ export function HistoryPage({ store, transport, t, language, onCancelled }: {
       {notice ? <p role="status" data-testid="history-result">{t(notice)}</p> : null}
       {loading ? <p role="status">{t('historyLoading')}</p> : null}
       {failed ? <div role="alert"><p>{t('historyUnavailable')}</p><button type="button" disabled={loading || cancelling} onClick={() => { void load(cursor) }}>{t('historyRetry')}</button></div> : null}
-      {!loading && !failed && rows.length === 0 ? <div className="empty-state"><Icon name="postcard" /><h2>{t('historyEmptyTitle')}</h2><p data-testid="history-empty">{t('historyEmpty')}</p><div className="actions"><a className="button primary" href={href('create')}>{t('make')}<Icon name="arrow" /></a><button type="button" className="quiet" disabled={cancelling} onClick={() => { setNotice(null); void load(null) }}>{t('historyRefresh')}</button></div></div> : null}
+      {!loading && !failed && rows.length === 0 ? <div className="empty-state empty-state--postcard"><BlankPostcard /><h2>{t('historyEmptyTitle')}</h2><p data-testid="history-empty">{t('historyEmpty')}</p><div className="actions"><a className="button primary" href={href('create')}>{t('make')}<Icon name="arrow" /></a><button type="button" className="quiet" disabled={cancelling} onClick={() => { setNotice(null); void load(null) }}>{t('historyRefresh')}</button></div></div> : null}
       <ol className="history-list" aria-busy={loading || cancelling}>
         {rows.map((row) => <HistoryRow key={historyKey(row)} row={row} t={t} language={language}
-          disabled={loading || cancelling || failed} alive={alive} onCancel={() => { void cancel(row) }} />)}
+          disabled={loading || cancelling || failed} alive={alive} returnsStamp={row.cancel_action !== null && stampBehind?.(row.capsule_id) === true} onCancel={() => { void cancel(row) }} />)}
       </ol>
       {cursor && !failed ? <button type="button" disabled={loading || cancelling} onClick={() => { void load(cursor) }}>{t('historyMore')}</button> : null}
     </>}
   </section>
 }
 
-function HistoryRow({ row, t, language, disabled, alive, onCancel }: {
+export function HistoryRow({ row, t, language, disabled, alive, returnsStamp, onCancel }: {
+  returnsStamp: boolean
   row: HistoryItem; t: Translate; language: Language; disabled: boolean; alive: () => boolean; onCancel: () => void
 }) {
   const [confirm, setConfirm] = useState(false)
@@ -119,10 +131,14 @@ function HistoryRow({ row, t, language, disabled, alive, onCancel }: {
     ['historyOpened', row.first_opened_at], ['historyRevoked', row.revoked_at], ['historyDeadline', row.cancel_deadline],
   ]
   const code = row.locator.code
-  return <li data-history-key={historyKey(row)}>
+  const mark = postmarkOf(row.status)
+  // Only a real opening day is stamped; the dates below repeat it in words.
+  const opened = mark === 'inked' && row.first_opened_at ? new Date(row.first_opened_at) : null
+  return <li data-history-key={historyKey(row)} data-over={mark === 'faded' || undefined}>
     <details onToggle={(event) => { if (!event.currentTarget.open) { setConfirm(false); setCopy(null) } }}>
       <summary><span>{row.recipient.is_self ? t('historySelf') : row.recipient.handle ? `@${row.recipient.handle}` : row.recipient.hint ?? t('historyRecipient')}</span>
-        <span className="history-state">{t(statuses[row.status])}</span><span>{date(row.created_at)}</span></summary>
+        <span className="history-state">{t(statuses[row.status])}</span><span className="history-when">{date(row.created_at)}</span>
+        {mark ? <Postmark kind={mark} day={opened?.toLocaleDateString(language, { day: 'numeric' })} month={opened?.toLocaleDateString(language, { month: 'short' }).replace(/\.$/, '').toLocaleLowerCase(language)} /> : null}</summary>
       {code ? <div className="history-code"><p>{t('historyCode')}: <code>{code}</code></p>
         <button type="button" disabled={disabled} onClick={async () => {
           if (!alive() || disabled) return
@@ -135,6 +151,7 @@ function HistoryRow({ row, t, language, disabled, alive, onCancel }: {
       {copy ? <p role="status">{t(copy)}</p> : null}
       {row.cancel_action ? <>
         <p>{t('historyPolicy')}</p>
+        {returnsStamp ? <p className="history-stamp">{t('historyStampReturns')}</p> : null}
         {!confirm ? <button type="button" ref={cancel} disabled={disabled} onClick={() => setConfirm(true)}>{t('historyCancel')}</button>
           : <fieldset disabled={disabled}><legend>{t('historyConfirm')}</legend><div className="actions">
             <button type="button" ref={keep} onClick={() => { setConfirm(false); setTimeout(() => cancel.current?.focus(), 0) }}>{t('historyKeep')}</button>

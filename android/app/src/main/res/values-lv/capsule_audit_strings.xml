@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">gatavojam kameru…</string>
     <string name="capsule_audit_unsupported">šī versija vēl nevar parādīt šo pastkarti</string>
     <string name="capsule_audit_unsupported_detail">atjauniniet remanence un atveriet pastkarti vēlreiz. tas, kas iekšpusē, nemainīsies</string>
+    <string name="capsule_media_failed_detail">pārbaudiet savienojumu un mēģiniet vēlreiz. pastkarte nav jāfotografē no jauna</string>
+    <string name="capsule_media_failed_title">pastkarti neizdevās ielādēt</string>
+    <string name="capsule_unsupported_browser">atvērt pārlūkā</string>
+    <string name="capsule_unsupported_no_browser">neizdevās atvērt saiti. pārlūkā atveriet remanence.to</string>
+    <string name="capsule_unsupported_update">atjaunināt veikalā Google Play</string>
 </resources>

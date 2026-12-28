@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">öppnar…</string>
     <string name="capsule_route_failure">kunde inte öppna det</string>
     <string name="capsule_route_closed">det stängdes automatiskt</string>
+    <string name="beta_recent_senders">du har öppnat vykort från</string>
+    <string name="beta_report_note">anmälan av @%1$s. välj en anledning så skickas den till oss</string>
+    <string name="beta_report_title">vad hände?</string>
 </resources>

@@ -38,4 +38,6 @@
     <string name="history_status_expired">potekla</string>
     <string name="history_status_unknown">brez podrobnosti</string>
     <string name="history_code_label">koda razglednice</string>
+    <string name="history_cancel_stamp">znamka za odgovor, priložena tej razglednici, se bo vrnila v vašo knjižico</string>
+    <string name="history_cancel_stamp_back">preklicano. znamka za odgovor je spet v vaši knjižici</string>
 </resources>

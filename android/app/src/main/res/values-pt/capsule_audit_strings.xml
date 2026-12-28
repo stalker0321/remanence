@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">a preparar a câmara…</string>
     <string name="capsule_audit_unsupported">esta versão ainda não consegue mostrar este postal</string>
     <string name="capsule_audit_unsupported_detail">atualize o remanence e abra o postal novamente. o que está lá dentro não muda</string>
+    <string name="capsule_media_failed_detail">verifique a ligação e tente novamente. não é preciso tirar outra foto</string>
+    <string name="capsule_media_failed_title">o postal não carregou</string>
+    <string name="capsule_unsupported_browser">abrir no navegador</string>
+    <string name="capsule_unsupported_no_browser">não foi possível abrir a ligação. aceda a remanence.to no navegador</string>
+    <string name="capsule_unsupported_update">atualizar no Google Play</string>
 </resources>

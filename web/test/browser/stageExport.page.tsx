@@ -183,7 +183,8 @@ async function pixelSample(canvas: HTMLCanvasElement): Promise<number[]> {
   const context = canvas.getContext('2d')
   if (!context) throw new Error('no canvas context')
   const points = [[10, 10], [180, 20], [180, 320], [40, 520], [320, 620], [90, 240], [270, 400], [180, 160], [350, 639]]
-  return points.flatMap(([x, y]) => [...context.getImageData(x!, y!, 1, 1).data])
+  const scale = canvas.width / 360
+  return points.flatMap(([x, y]) => [...context.getImageData(Math.round(x! * scale), Math.round(y! * scale), 1, 1).data])
 }
 
 async function main(): Promise<void> {
@@ -236,8 +237,9 @@ async function main(): Promise<void> {
     assert('export: temporary URL revoked', revoked.length === 1 && revoked[0] === created[0])
     const png = new Uint8Array(await exportBlobs[0]!.arrayBuffer())
     const size = pngSize(png)
-    assert('export: IHDR is the exact composition 360x640', size.width === 360 && size.height === 640, JSON.stringify(size))
-    assert('export: canvas is the frozen composition size', stageCanvas().width === size.width && stageCanvas().height === size.height)
+    assert('export: IHDR is full HD 1080x1920', size.width === 1080 && size.height === 1920, JSON.stringify(size))
+    const density = Math.min(Math.max(window.devicePixelRatio || 1, 1), 3)
+    assert('export: the screen canvas follows the screen density', Math.abs(stageCanvas().width - 360 * density) <= 5 && stageCanvas().height * 9 === stageCanvas().width * 16)
     const bitmap = await createImageBitmap(exportBlobs[0]!)
     const flat = document.createElement('canvas')
     flat.width = size.width
@@ -245,7 +247,7 @@ async function main(): Promise<void> {
     flat.getContext('2d')!.drawImage(bitmap, 0, 0)
     const pngPixels = await pixelSample(flat)
     const canvasPixels = await pixelSample(stageCanvas())
-    assert('export: decoded PNG pixels agree with the painted composition', pngPixels.length === canvasPixels.length && pngPixels.every((value, index) => value === canvasPixels[index]), `${pngPixels.join(',')} vs ${canvasPixels.join(',')}`)
+    assert('export: decoded PNG pixels agree with the painted composition', pngPixels.length === canvasPixels.length && pngPixels.every((value, index) => Math.abs(value - canvasPixels[index]!) <= 8), `${pngPixels.join(',')} vs ${canvasPixels.join(',')}`)
     const downloadsAfterSuccess = downloads.length
 
     step = 'missing-image'
@@ -256,7 +258,7 @@ async function main(): Promise<void> {
     assert('missing image: export disabled', exportButton().disabled)
     assert('missing image: refused status', canvasStatus() === t('sheetUnavailable'))
     assert('missing image: no download', downloads.length === downloadsAfterSuccess)
-    assert('missing image: canvas cleared', stageCanvas().dataset.painted === 'refused' && [...stageCanvas().getContext('2d')!.getImageData(0, 0, 360, 640).data].every((value) => value === 0))
+    assert('missing image: canvas cleared', stageCanvas().dataset.painted === 'refused' && [...stageCanvas().getContext('2d')!.getImageData(0, 0, stageCanvas().width, stageCanvas().height).data].every((value) => value === 0))
 
     step = 'decode-reject'
     // A rejected decode is handled, never an unhandled rejection.

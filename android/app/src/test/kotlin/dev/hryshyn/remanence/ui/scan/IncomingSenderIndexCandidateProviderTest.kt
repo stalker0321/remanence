@@ -258,6 +258,34 @@ class IncomingSenderIndexCandidateProviderTest {
         assertEquals(pending, ScanCandidateIndex.EMPTY + pending)
     }
 
+    /** Settings may only offer people whose postcards were opened: an unopened one is a surprise. */
+    @Test
+    fun openedSendersNeverNameTheSenderOfAnUnopenedPostcard() = runBlocking {
+        val opened = capsule("0198f0a0-0000-7000-8000-00000000c071", 1, owner)
+        val fresher = capsule("0198f0a0-0000-7000-8000-00000000c072", 2, owner)
+        val unopened = capsule("0198f0a0-0000-7000-8000-00000000c073", 3, owner)
+        val own = capsule("0198f0a0-0000-7000-8000-00000000c074", 4, owner)
+            .copy(senderUserId = owner.toRestString())
+        val handles = listOf("first_friend", "second_friend", "secret_friend", "my_own")
+        listOf(opened, fresher, unopened, own).zip(handles).forEach { (item, handle) ->
+            seedIndexed(item)
+            stageWithHandle(item.capsuleId, NormalizedHandle.parse(handle))
+        }
+        val dao = database.incomingCapsuleDao()
+        listOf(opened to 100L, fresher to 200L, own to 300L).forEach { (item, at) ->
+            assertEquals(1, dao.markFirstOpenClaimedForOwner(item.capsuleId, item.ownerUserId, at))
+        }
+        fun provider(current: UserId) = IncomingSenderIndexCandidateProvider(
+            incomingCapsuleDao = dao,
+            senderIndexBundleReader = SenderIndexBundleReader(roots, sealer),
+            currentOwner = { current },
+        )
+
+        assertEquals(listOf("second_friend", "first_friend"), provider(owner).openedSenders(owner))
+        assertEquals(listOf("second_friend"), provider(owner).openedSenders(owner, limit = 1))
+        assertEquals(emptyList<String>(), provider(otherOwner).openedSenders(owner))
+    }
+
     private suspend fun seedIndexed(capsule: IncomingCapsuleEntity) {
         database.incomingCapsuleDao().upsertAllForOwner(
             capsule.ownerUserId,

@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">готуємо камеру…</string>
     <string name="capsule_audit_unsupported">ця версія поки не може показати цю листівку</string>
     <string name="capsule_audit_unsupported_detail">оновіть remanence і відкрийте листівку знову. те, що всередині, не зміниться</string>
+    <string name="capsule_unsupported_update">оновити в Google Play</string>
+    <string name="capsule_unsupported_browser">відкрити в браузері</string>
+    <string name="capsule_unsupported_no_browser">не вдалося відкрити посилання. зайдіть на remanence.to у браузері</string>
+    <string name="capsule_media_failed_title">листівка не завантажилася</string>
+    <string name="capsule_media_failed_detail">перевірте інтернет і спробуйте знову. знімати листівку ще раз не потрібно</string>
 </resources>

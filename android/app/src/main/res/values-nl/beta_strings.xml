@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">openen…</string>
     <string name="capsule_route_failure">kon de kaart niet openen</string>
     <string name="capsule_route_closed">hij is automatisch gesloten</string>
+    <string name="beta_recent_senders">je hebt ansichtkaarten geopend van</string>
+    <string name="beta_report_note">melding over @%1$s. kies een reden, dan wordt je melding naar ons gestuurd</string>
+    <string name="beta_report_title">wat is er gebeurd?</string>
 </resources>

@@ -38,4 +38,6 @@
     <string name="history_status_expired">έληξε</string>
     <string name="history_status_unknown">χωρίς στοιχεία</string>
     <string name="history_code_label">κωδικός καρτ ποστάλ</string>
+    <string name="history_cancel_stamp">το γραμματόσημο για απάντηση πίσω από αυτή την καρτ ποστάλ θα επιστρέψει στο βιβλιαράκι σας</string>
+    <string name="history_cancel_stamp_back">ακυρώθηκε. το γραμματόσημο για απάντηση είναι ξανά στο βιβλιαράκι σας</string>
 </resources>

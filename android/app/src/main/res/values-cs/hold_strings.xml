@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">neznámé datum</string>
     <string name="hold_language_system">podle systému</string>
     <string name="hold_language_label">jazyk</string>
+    <string name="hold_scan_empty_title">zatím vám nikdo žádnou pohlednici neposlal</string>
+    <string name="hold_chooser_detail">vašemu snímku odpovídá víc než jedna pohlednice</string>
+    <string name="hold_chooser_own">vaše, poslali jste ji sobě</string>
+    <string name="hold_scan_empty_body">až vám někdo pohlednici pošle, vyfoťte stranu s obrázkem a otevře se tady</string>
 </resources>

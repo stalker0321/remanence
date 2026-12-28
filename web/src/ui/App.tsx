@@ -23,6 +23,9 @@ import { browserCamera, type CameraPort, type CameraSession, type StillCapture }
 import { ScanError } from '../scan/errors'
 import { type RecognitionEngine } from '../scan/grant'
 import { explainScan } from '../scan/notice'
+import { Viewfinder } from '../scan/Viewfinder'
+import { warmRecognition } from '../scan/warmup'
+import { PostcardStack, ScanFailurePanel, scanFailure, type ScanChoice, type ScanFailure } from '../scan/ScanPanels'
 import { GiftUnavailable } from '../gift/GiftUnavailable'
 import { clearHeldGiftCode, shouldClearHeldGiftCode } from '../gift/heldCode'
 import type { ServicePin } from '../gift/claim'
@@ -311,10 +314,11 @@ export function App({
       {route === 'home' ? <Home t={t} signedIn={view.phase !== 'signed-out'} billing={billing} language={view.language} /> : null}
       {route === 'gift' && pendingServicePin ? <Suspense fallback={null}><GiftPage t={t} store={store} keys={keys} transport={transport} pin={pendingServicePin} language={view.language} /></Suspense> : null}
       {route === 'gift' && !pendingServicePin ? <GiftUnavailable t={t} onRetry={() => window.location.reload()} /> : null}
-      {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} onCancelled={(capsuleId) => { billing?.detachReplyStamp(capsuleId) }} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
+      {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} onCancelled={(capsuleId) => billing?.detachReplyStamp(capsuleId) ?? false} stampBehind={(capsuleId) => billing?.replyStamp(capsuleId)?.state === 'waiting'} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
       {route === 'scan' ? (
         <Scan
           t={t}
+          language={view.language}
           camera={camera}
           onNotice={setNotice}
           store={store}
@@ -419,6 +423,7 @@ function Home({ t, signedIn, billing, language }: { t: (key: MessageKey) => stri
 
 export function Scan({
   t,
+  language,
   camera,
   onNotice,
   store,
@@ -437,6 +442,7 @@ export function Scan({
   transport: ApiTransport & ByteTransport
   engine?: RecognitionEngine
   pendingServicePin?: ServicePin
+  language?: Language
 }) {
   const host = useRef<HTMLDivElement>(null)
   const session = useRef<CameraSession | null>(null)
@@ -449,8 +455,11 @@ export function Scan({
   const [live, setLive] = useState(false)
   const [held, setHeld] = useState(false)
   const [working, setWorking] = useState(false)
-  /** Same postcard from several senders: whose capsule to open. */
-  const [choices, setChoices] = useState<readonly { capsuleId: string; handle: string | null }[]>([])
+  /** The photo fits several received postcards: which one to open. */
+  const [choices, setChoices] = useState<readonly ScanChoice[]>([])
+  /** The last try ended on its own screen; the photo stays held for another. */
+  const [failure, setFailure] = useState<ScanFailure | null>(null)
+  const lastChosen = useRef<string | undefined>(undefined)
   const [openStatus, setOpenStatus] = useState<MessageKey>('scanPreparing')
   const [cameraFailure, setCameraFailure] = useState<CameraFailure | null>(null)
   const frozenUrl = useRef<string | null>(null)
@@ -462,6 +471,14 @@ export function Scan({
       cameraButton.current?.focus()
     }
   }, [live, held, working])
+
+  // Recognition downloads while the person aims, not after the shutter. A given engine brings its own.
+  useEffect(() => {
+    if (engine) return
+    const leaving = new AbortController()
+    void warmRecognition(leaving.signal)
+    return () => leaving.abort()
+  }, [engine])
 
   function release() {
     operation.current += 1
@@ -573,6 +590,13 @@ export function Scan({
     }
   }
 
+  /** Some refusals get a whole screen; the rest are one line under the page. */
+  function refuse(notice: MessageKey) {
+    const screen = scanFailure(notice)
+    setFailure(screen)
+    onNotice(screen === null ? notice : 'errorRegion')
+  }
+
   async function match(chosen?: string) {
     if (busy.current) return
     const picture = heldShot.current
@@ -582,10 +606,14 @@ export function Scan({
       return
     }
     busy.current = true
+    lastChosen.current = chosen
     setWorking(true)
     setChoices([])
+    setFailure(null)
+    onNotice('errorRegion')
     setOpenStatus('scanPreparing')
     let senders = new Map<string, string>()
+    let hints = new Map<string, { createdAt: bigint | null; place: string | null }>()
     let unreadable = 0
     let unreached = false
     const attempt = ++operation.current
@@ -633,7 +661,7 @@ export function Scan({
       if (controller.signal.aborted) return
       if (incoming.items.length === 0) {
         haptics.reject()
-        onNotice(unreached ? 'scanLoadIncomplete' : 'emptyIndex')
+        refuse(unreached ? 'scanLoadIncomplete' : 'emptyIndex')
         return
       }
       // T328: one transient pre-grant recognition index per match attempt,
@@ -650,7 +678,9 @@ export function Scan({
         })
         if (controller.signal.aborted) return
         unreadable = index.skipped
-        const indexedIds = new Set(index.entries().map((entry) => entry.capsuleId))
+        const entries = index.entries()
+        const indexedIds = new Set(entries.map((entry) => entry.capsuleId))
+        hints = new Map(entries.map((entry) => [entry.capsuleId, { createdAt: entry.createdAt ?? null, place: entry.place ?? null }]))
         if (indexedIds.size === 0) throw new ScanError('NO_MATCH')
         const scannableIncoming = unreadable > 0
           ? { ...incoming, items: incoming.items.filter((item) => indexedIds.has(item.capsuleId)) }
@@ -687,14 +717,20 @@ export function Scan({
       if (!controller.signal.aborted && operation.current === attempt && error instanceof ScanError && error.code === 'AMBIGUOUS' && error.choices.length >= 2) {
         const handles = await senderHandles(store, transport, error.choices.map((id) => senders.get(id) ?? ''), controller.signal)
         if (!controller.signal.aborted && operation.current === attempt) {
-          setChoices(error.choices.map((capsuleId) => ({ capsuleId, handle: handles.get(senders.get(capsuleId) ?? '') ?? null })))
-          onNotice('chooseSender')
+          const reader = store.getSnapshot().accountId
+          setChoices(error.choices.map((capsuleId) => ({
+            capsuleId,
+            handle: handles.get(senders.get(capsuleId) ?? '') ?? null,
+            own: reader !== null && senders.get(capsuleId) === reader,
+            createdAt: hints.get(capsuleId)?.createdAt ?? null,
+            place: hints.get(capsuleId)?.place ?? null,
+          })))
         }
       } else if (!controller.signal.aborted && operation.current === attempt) {
         haptics.reject()
         const noMatch = error instanceof ScanError && error.code === 'NO_MATCH'
         // The photo is still held: "find the postcard" can be pressed again without a new shot.
-        onNotice(noMatch && unreached ? 'scanLoadIncomplete' : noMatch && unreadable > 0 ? 'noMatchUnreadable' : explainScan(error))
+        refuse(noMatch && unreached ? 'scanLoadIncomplete' : noMatch && unreadable > 0 ? 'noMatchUnreadable' : explainScan(error))
       }
     } finally {
       if (operation.current === attempt) { busy.current = false; setWorking(false) }
@@ -704,6 +740,7 @@ export function Scan({
   function close() {
     focusAfterClose.current = true
     setChoices([])
+    setFailure(null)
     release()
     setLive(false)
     setHeld(false)
@@ -715,11 +752,12 @@ export function Scan({
   return (
     <section className="card scan-page">
       <header className="page-heading"><h1>{t('scanTitle')}</h1><p className="page-lead">{t('scanGuideHint')}</p></header>
-      <div className="scan-layout">
+      {failure !== null ? <ScanFailurePanel failure={failure} t={t} onRetry={() => { void match(lastChosen.current) }} onClose={close} onRefresh={() => window.location.reload()} /> : null}
+      <div className="scan-layout" hidden={failure !== null}>
       <div className="scan-frame">
         {!live ? <div className="scan-placeholder"><Icon name="scan" /><p>{t('scanGuide')}</p></div> : null}
         {frozen !== null && working ? <img className="scan-frozen" src={frozen} alt="" /> : null}
-        <div ref={host} hidden={frozen !== null && working} />
+        <Viewfinder host={host} video={live ? session.current?.preview ?? null : null} hidden={frozen !== null && working} />
       </div>
       <div className="scan-controls">
       {!live && !cameraFailure ? <p>{t('scanWaiting')}</p> : null}
@@ -727,14 +765,7 @@ export function Scan({
       {working ? <p role="status">{t(openStatus)}</p> : null}
       {cameraFailure ? <CameraFeedback failure={cameraFailure} t={t} /> : null}
       {choices.length >= 2 && held && !working ? (
-        <div className="sender-choice" role="group" aria-label={t('chooseSender')}>
-          <p>{t('chooseSender')}</p>
-          {choices.map((choice, position) => (
-            <button key={choice.capsuleId} type="button" onClick={() => { void match(choice.capsuleId) }}>
-              {choice.handle ? `@${choice.handle}` : `${t('senderUnknown')} ${position + 1}`}<Icon name="arrow" />
-            </button>
-          ))}
-        </div>
+        <PostcardStack choices={choices} t={t} language={language ?? store.getSnapshot().language} onChoose={(capsuleId) => { void match(capsuleId) }} />
       ) : null}
       {/* ADR-020: a card with a code on the back opens by its code first, so this sits above the camera button and is shown before any camera permission prompt. */}
       {pendingServicePin && !live ? <p className="scan-gift">{t('homeGiftTitle')} <a href={href('gift')} onClick={close}>{t('homeGiftAction')}<Icon name="arrow" /></a></p> : null}

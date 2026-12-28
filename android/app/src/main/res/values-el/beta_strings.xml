@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">άνοιγμα…</string>
     <string name="capsule_route_failure">δεν ήταν δυνατό το άνοιγμα</string>
     <string name="capsule_route_closed">έκλεισε αυτόματα</string>
+    <string name="beta_recent_senders">έχετε ανοίξει καρτ ποστάλ από</string>
+    <string name="beta_report_note">αναφορά για @%1$s. επιλέξτε έναν λόγο και θα μας σταλεί</string>
+    <string name="beta_report_title">τι συνέβη;</string>
 </resources>

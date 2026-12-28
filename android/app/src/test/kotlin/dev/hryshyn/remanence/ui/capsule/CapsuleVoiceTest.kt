@@ -121,7 +121,7 @@ class CapsuleVoiceTest {
     @Test
     fun aVoiceNoteWhoseSoundIsMissingDoesNotOpen() {
         val state = state { null }
-        assertTrue(state.status is CollagePresentationState.Status.Unsupported)
+        assertTrue(state.status is CollagePresentationState.Status.MediaFailed)
     }
 
     @Test

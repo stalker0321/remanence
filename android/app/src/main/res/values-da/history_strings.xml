@@ -38,4 +38,6 @@
     <string name="history_status_expired">udløbet</string>
     <string name="history_status_unknown">ingen detaljer</string>
     <string name="history_code_label">postkortkode</string>
+    <string name="history_cancel_stamp">svarfrimærket bag dette postkort kommer tilbage i dit frimærkehæfte</string>
+    <string name="history_cancel_stamp_back">annulleret. svarfrimærket er tilbage i dit frimærkehæfte</string>
 </resources>

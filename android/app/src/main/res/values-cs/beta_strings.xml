@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">otevíráme…</string>
     <string name="capsule_route_failure">nepodařilo se ji otevřít</string>
     <string name="capsule_route_closed">zavřela se automaticky</string>
+    <string name="beta_recent_senders">otevřeli jste pohlednice od</string>
+    <string name="beta_report_note">nahlášení odesílatele @%1$s. vyberte důvod a odešle se nám</string>
+    <string name="beta_report_title">co se stalo?</string>
 </resources>

@@ -181,7 +181,7 @@ class CollageRouteTest {
     }
 
     @Test
-    fun v3DecodeFailureShowsSharedNoticeWithoutCanvas() {
+    fun v3DecodeFailureOffersRetryWithoutCanvasOrUpdate() {
         setContent(
             FakeSource(
                 admission = CapsulePresentationAdmission.Ber1(v3Expression()),
@@ -190,10 +190,26 @@ class CollageRouteTest {
         )
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag("capsule_unsupported_notice").assertExists()
-        composeRule.onNodeWithTag("capsule_unsupported_reason").assertExists()
+        composeRule.onNodeWithTag("capsule_media_failed").assertExists()
+        composeRule.onNodeWithTag("capsule_media_retry").assertExists()
+        composeRule.onNodeWithTag("capsule_unsupported_notice").assertDoesNotExist()
         composeRule.onNodeWithTag("collage_canvas").assertDoesNotExist()
         composeRule.onNodeWithTag("capsule_page_0").assertDoesNotExist()
+    }
+
+    @Test
+    fun retryAfterAMediaFailureOpensTheSamePostcard() {
+        var broken = true
+        val good = FakeSource().jpegBytes
+        setContent(FakeSource(admission = CapsulePresentationAdmission.Ber1(v3Expression()),
+            jpegBytes = { i -> if (broken) ByteArray(4) else good(i) }))
+        composeRule.waitForIdle()
+        broken = false
+        composeRule.onNodeWithTag("capsule_media_retry").performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("collage_canvas").assertExists()
+        composeRule.onNodeWithTag("capsule_media_failed").assertDoesNotExist()
     }
 
     @Test

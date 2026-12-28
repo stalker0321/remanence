@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">data desconhecida</string>
     <string name="hold_language_system">como no sistema</string>
     <string name="hold_language_label">idioma</string>
+    <string name="hold_scan_empty_title">ainda ninguém lhe enviou um postal</string>
+    <string name="hold_chooser_detail">mais de um postal corresponde à sua foto</string>
+    <string name="hold_chooser_own">o seu, que enviou para si</string>
+    <string name="hold_scan_empty_body">quando alguém lhe enviar um, fotografe o lado da imagem e o postal abre aqui</string>
 </resources>

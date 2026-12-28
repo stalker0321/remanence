@@ -38,4 +38,6 @@
     <string name="history_status_expired">nebegalioja</string>
     <string name="history_status_unknown">nėra informacijos</string>
     <string name="history_code_label">atviruko kodas</string>
+    <string name="history_cancel_stamp">už šio atviruko įdėtas pašto ženklas atsakymui grįš į jūsų knygelę</string>
+    <string name="history_cancel_stamp_back">atšaukta. pašto ženklas atsakymui vėl jūsų knygelėje</string>
 </resources>

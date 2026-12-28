@@ -37,10 +37,11 @@ import kotlinx.coroutines.withTimeoutOrNull
  * collage. It owns the decoded bitmaps for exactly the sealed content ids and
  * nothing else: the caller keeps the grant/material and hands one owned JPEG
  * buffer per content id in [loadPhoto], which is zeroized immediately after
- * decode. [Status] is exactly Loading -> Ready | Unsupported.
+ * decode. [Status] is exactly Loading -> Ready | MediaFailed | Unsupported.
  *
  * Fail-closed: a decode miss or failure releases every decoded reference and
- * becomes [Status.Unsupported]; the host never paints a partial sheet, a v1
+ * becomes [Status.MediaFailed], which can be tried again and never asks for an
+ * update; [Status.Unsupported] is only a sheet this version cannot draw. The host never paints a partial sheet, a v1
  * pager, or a track card. Cancellation releases the partial decode and
  * rethrows. [close] is idempotent and drops every owned reference.
  *
@@ -93,6 +94,10 @@ class CollagePresentationState(
             val film: VoiceSound? = null,
         ) : Status
 
+        /** The photos, voice or video did not load or decode this time. Not a version problem. */
+        data object MediaFailed : Status
+
+        /** The sheet itself is beyond this version of the app. */
         data class Unsupported(val reason: String) : Status
     }
 
@@ -105,7 +110,7 @@ class CollagePresentationState(
 
     /**
      * Single lock guarding [closed], the load-start/duplicate guard, every
-     * iteration-start decision, Ready/Unsupported publication, the
+     * iteration-start decision, terminal status publication, the
      * owned-resource swap/clear, and [close]. Never held across the suspending
      * [loadPhoto] or the decode.
      */
@@ -118,12 +123,12 @@ class CollagePresentationState(
     /**
      * Decrypts (via [loadPhoto]) and decodes every sealed content id exactly
      * once. Never throws on decode failure: it releases the partial decode and
-     * publishes [Status.Unsupported]. Cancellation rethrows after release.
+     * publishes [Status.MediaFailed]. Cancellation rethrows after release.
      *
      * If [close] wins while a load is in flight, the loader zeroizes its
      * current buffer, drops every local reference, invokes no further content
      * id, publishes nothing, and returns; after [close] returns, [status]
-     * cannot become Ready or Unsupported.
+     * stays Loading.
      */
     suspend fun load() {
         synchronized(lock) {
@@ -165,7 +170,7 @@ class CollagePresentationState(
                     }
                     if (bitmap == null) {
                         decoded.clear()
-                        status = Status.Unsupported(DECODE_FAILURE_REASON)
+                        status = Status.MediaFailed
                         return
                     }
                     decoded[photo.contentId] = bitmap
@@ -203,7 +208,7 @@ class CollagePresentationState(
         } catch (_: Exception) {
             synchronized(lock) {
                 decoded.clear()
-                if (!closed) status = Status.Unsupported(DECODE_FAILURE_REASON)
+                if (!closed) status = Status.MediaFailed
             }
         }
     }
@@ -270,8 +275,6 @@ class CollagePresentationState(
     }
 
     companion object {
-        const val DECODE_FAILURE_REASON = "the collage photos could not be decoded"
-
         /** Bounded cover-fetch budget; a slower provider degrades to no art. */
         const val DEFAULT_ARTWORK_TIMEOUT_MS = 3_000L
     }
@@ -282,9 +285,9 @@ class CollagePresentationState(
  * [rememberCollageTextMeasurer] instance for [CollageRenderer.prepare] and for
  * [CollageCanvas], so the layout that was accepted is the layout drawn.
  *
- * Any decode failure ([CollagePresentationState.Status.Unsupported]) or any
- * prepare/painter prerequisite failure ([CollageRenderer.SceneResult.Rejected])
- * renders only the shared unsupported notice: no partial sheet, no v1 pager,
+ * A decode failure ([CollagePresentationState.Status.MediaFailed]) renders only
+ * the "could not load" notice, a prepare/painter prerequisite failure
+ * ([CollageRenderer.SceneResult.Rejected]) only the shared unsupported one: no partial sheet, no v1 pager,
  * no track card. [contentDescription] is caller-supplied localized copy.
  */
 @Composable
@@ -297,12 +300,16 @@ internal fun CollagePresentationHost(
     validateExport: () -> Unit = {},
     exportFactory: @Composable (() -> Unit) -> CapsuleImageExport = { rememberCapsuleImageExport(it) },
     replyStamp: ReplyStampBehind? = null,
+    onRetry: (() -> Unit)? = null,
 ) {
     when (val status = state.status) {
         CollagePresentationState.Status.Loading -> Unit
 
         is CollagePresentationState.Status.Unsupported ->
-            Ber1UnsupportedPresentation(status.reason, onClose, modifier)
+            Ber1UnsupportedPresentation(status.reason, onClose, modifier, onRetry)
+
+        CollagePresentationState.Status.MediaFailed ->
+            CapsuleMediaFailedNotice(onRetry, onClose, modifier)
 
         is CollagePresentationState.Status.Ready -> {
             val measurer = rememberCollageTextMeasurer()
@@ -430,7 +437,7 @@ internal fun CollagePresentationHost(
                 }
 
                 is CollageRenderer.SceneResult.Rejected ->
-                    Ber1UnsupportedPresentation(result.reason, onClose, modifier)
+                    Ber1UnsupportedPresentation(result.reason, onClose, modifier, onRetry)
             }
         }
     }

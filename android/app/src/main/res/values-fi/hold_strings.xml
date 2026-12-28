@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">päivämäärä tuntematon</string>
     <string name="hold_language_system">järjestelmä</string>
     <string name="hold_language_label">kieli</string>
+    <string name="hold_scan_empty_title">kukaan ei ole vielä lähettänyt sinulle postikorttia</string>
+    <string name="hold_chooser_detail">kuvaasi vastaa useampi postikortti</string>
+    <string name="hold_chooser_own">omasi, lähetetty itsellesi</string>
+    <string name="hold_scan_empty_body">kun joku lähettää sinulle postikortin, ota kuva sen kuvapuolesta, niin se avautuu täällä</string>
 </resources>

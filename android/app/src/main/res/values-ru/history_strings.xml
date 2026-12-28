@@ -38,4 +38,6 @@
     <string name="history_status_expired">срок истёк</string>
     <string name="history_status_unknown">нет сведений</string>
     <string name="history_code_label">код открытки</string>
+    <string name="history_cancel_stamp">марка на ответ, вложенная в эту открытку, вернётся в вашу книжку</string>
+    <string name="history_cancel_stamp_back">отменено. марка на ответ снова в вашей книжке</string>
 </resources>

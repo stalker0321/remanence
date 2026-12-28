@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">avataan…</string>
     <string name="capsule_route_failure">avaaminen ei onnistunut</string>
     <string name="capsule_route_closed">se sulkeutui automaattisesti</string>
+    <string name="beta_recent_senders">lähettäjät, joiden postikortteja olet avannut</string>
+    <string name="beta_report_note">ilmoitus käyttäjästä @%1$s. valitse syy, niin se lähetetään meille</string>
+    <string name="beta_report_title">mitä tapahtui?</string>
 </resources>

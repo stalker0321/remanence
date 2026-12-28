@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">pripremamo kameru…</string>
     <string name="capsule_audit_unsupported">ova verzija još ne može prikazati ovu razglednicu</string>
     <string name="capsule_audit_unsupported_detail">ažurirajte remanence i ponovno otvorite razglednicu. njezin se sadržaj neće promijeniti</string>
+    <string name="capsule_media_failed_detail">provjerite vezu i pokušajte ponovno. ne morate je ponovno fotografirati</string>
+    <string name="capsule_media_failed_title">razglednica se nije učitala</string>
+    <string name="capsule_unsupported_browser">otvori u pregledniku</string>
+    <string name="capsule_unsupported_no_browser">nije bilo moguće otvoriti poveznicu. posjetite remanence.to u pregledniku</string>
+    <string name="capsule_unsupported_update">ažuriraj u trgovini Google Play</string>
 </resources>

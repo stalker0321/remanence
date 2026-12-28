@@ -38,4 +38,6 @@
     <string name="history_status_expired">lejárt</string>
     <string name="history_status_unknown">nincs részlet</string>
     <string name="history_code_label">képeslapkód</string>
+    <string name="history_cancel_stamp">a képeslap mögötti válaszbélyeg visszakerül a bélyegfüzetbe</string>
+    <string name="history_cancel_stamp_back">visszavonva. a válaszbélyeg újra a bélyegfüzetben van</string>
 </resources>

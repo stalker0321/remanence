@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">відкриваємо…</string>
     <string name="capsule_route_failure">не вдалося відкрити</string>
     <string name="capsule_route_closed">вона закрилася автоматично</string>
+    <string name="beta_recent_senders">ви відкривали листівки від</string>
+    <string name="beta_report_title">що сталося?</string>
+    <string name="beta_report_note">скарга на @%1$s. виберіть причину, і вона надійде нам</string>
 </resources>

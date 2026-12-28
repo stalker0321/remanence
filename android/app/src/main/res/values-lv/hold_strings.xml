@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">datums nav zināms</string>
     <string name="hold_language_system">kā sistēmā</string>
     <string name="hold_language_label">valoda</string>
+    <string name="hold_scan_empty_title">neviens jums vēl nav nosūtījis pastkarti</string>
+    <string name="hold_chooser_detail">jūsu uzņēmumam atbilst vairāk nekā viena pastkarte</string>
+    <string name="hold_chooser_own">jūsu, nosūtīta sev</string>
+    <string name="hold_scan_empty_body">kad kāds jums nosūtīs pastkarti, nofotografējiet pusi ar attēlu, un tā atvērsies šeit</string>
 </resources>

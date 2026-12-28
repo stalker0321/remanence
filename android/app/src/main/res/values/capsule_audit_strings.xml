@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">getting the camera ready…</string>
     <string name="capsule_audit_unsupported">this version can’t show this postcard yet</string>
     <string name="capsule_audit_unsupported_detail">update remanence and open the postcard again. what’s inside won’t change</string>
+    <string name="capsule_unsupported_update">update in Google Play</string>
+    <string name="capsule_unsupported_browser">open in the browser</string>
+    <string name="capsule_unsupported_no_browser">couldn’t open the link. go to remanence.to in your browser</string>
+    <string name="capsule_media_failed_title">the postcard didn’t load</string>
+    <string name="capsule_media_failed_detail">check your connection and try again. no need to take the photo again</string>
 </resources>

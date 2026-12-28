@@ -142,7 +142,7 @@ class ScanProductCopyTest {
 
     @Test
     fun indexUnavailableRendersLocalizedBodyAndRetry() {
-        val vm = viewModel(candidateIndex = ScanCandidateIndex.EMPTY)
+        val vm = viewModel(candidateIndex = ScanCandidateIndex.EMPTY, connected = false)
         bindFront(vm)
         assertTrue(vm.beginFrontCapture())
         vm.deliverFrontJpeg("front".toByteArray())
@@ -196,7 +196,10 @@ class ScanProductCopyTest {
         )
     }
 
-    private fun viewModel(candidateIndex: ScanCandidateIndex): ScanViewModel {
+    private fun viewModel(
+        candidateIndex: ScanCandidateIndex,
+        connected: Boolean = true,
+    ): ScanViewModel {
         val frontBytes = CanonicalSiftFingerprintFixture.bytes(seed = 3)
         return ScanViewModel(
             persistence = NoPersistence(),
@@ -226,6 +229,7 @@ class ScanProductCopyTest {
             incomingPresentationPreparation = null,
             cpuDispatcher = testDispatcher,
             ioDispatcher = testDispatcher,
+            networkConnected = { connected },
         )
     }
 

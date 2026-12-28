@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">atveram…</string>
     <string name="capsule_route_failure">neizdevās atvērt</string>
     <string name="capsule_route_closed">tā aizvērās automātiski</string>
+    <string name="beta_recent_senders">sūtītāji, kuru pastkartes atvērāt</string>
+    <string name="beta_report_note">ziņojums par @%1$s. izvēlieties iemeslu, un tas tiks nosūtīts mums</string>
+    <string name="beta_report_title">kas notika?</string>
 </resources>

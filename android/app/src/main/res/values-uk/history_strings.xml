@@ -38,4 +38,6 @@
     <string name="history_status_expired">термін минув</string>
     <string name="history_status_unknown">немає відомостей</string>
     <string name="history_code_label">код листівки</string>
+    <string name="history_cancel_stamp">марка на відповідь, вкладена в цю листівку, повернеться до вашої книжки</string>
+    <string name="history_cancel_stamp_back">скасовано. марка на відповідь знову у вашій книжці</string>
 </resources>

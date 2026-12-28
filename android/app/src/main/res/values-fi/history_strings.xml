@@ -38,4 +38,6 @@
     <string name="history_status_expired">vanhentunut</string>
     <string name="history_status_unknown">ei tietoja</string>
     <string name="history_code_label">postikortin koodi</string>
+    <string name="history_cancel_stamp">tähän postikorttiin lisätty vastauspostimerkki palautuu vihkoosi</string>
+    <string name="history_cancel_stamp_back">peruttu. vastauspostimerkki on taas vihkossasi</string>
 </resources>

@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">отваряме…</string>
     <string name="capsule_route_failure">не успяхме да я отворим</string>
     <string name="capsule_route_closed">затвори се автоматично</string>
+    <string name="beta_recent_senders">отваряли сте картички от</string>
+    <string name="beta_report_note">сигнал за @%1$s. изберете причина и сигналът ще ни бъде изпратен</string>
+    <string name="beta_report_title">какво се случи?</string>
 </resources>

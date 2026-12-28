@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">подготвяме камерата…</string>
     <string name="capsule_audit_unsupported">тази версия още не може да покаже тази картичка</string>
     <string name="capsule_audit_unsupported_detail">обновете remanence и отворете картичката отново. съдържанието вътре няма да се промени</string>
+    <string name="capsule_media_failed_detail">проверете връзката си и опитайте отново. не е нужно да правите нова снимка</string>
+    <string name="capsule_media_failed_title">картичката не се зареди</string>
+    <string name="capsule_unsupported_browser">отворете в браузъра</string>
+    <string name="capsule_unsupported_no_browser">не успяхме да отворим връзката. отидете на remanence.to в браузъра си</string>
+    <string name="capsule_unsupported_update">обновете в Google Play</string>
 </resources>

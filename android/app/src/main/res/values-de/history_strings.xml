@@ -38,4 +38,6 @@
     <string name="history_status_expired">abgelaufen</string>
     <string name="history_status_unknown">keine Angaben</string>
     <string name="history_code_label">Postkartencode</string>
+    <string name="history_cancel_stamp">die Antwortmarke hinter dieser Postkarte kommt zurück in Ihr Briefmarkenheft</string>
+    <string name="history_cancel_stamp_back">storniert. die Antwortmarke ist wieder in Ihrem Briefmarkenheft</string>
 </resources>

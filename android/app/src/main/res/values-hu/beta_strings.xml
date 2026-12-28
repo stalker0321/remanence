@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">megnyitás…</string>
     <string name="capsule_route_failure">nem sikerült megnyitni</string>
     <string name="capsule_route_closed">automatikusan bezárult</string>
+    <string name="beta_recent_senders">megnyitott képeslapok feladói</string>
+    <string name="beta_report_note">jelentés @%1$s feladóról. válasszon okot, és a jelentés eljut hozzánk</string>
+    <string name="beta_report_title">mi történt?</string>
 </resources>

@@ -145,7 +145,7 @@ function painted(held: HeldSheet, tint: string): boolean {
   // The card has landed from its reveal (a tap while it turns only skips it).
   if (exportButton().disabled || document.querySelector('.stage [data-reveal]') !== null) return false
   const corner = held.scene.photos[0]!.destination
-  const pixel = stageCanvas().getContext('2d')!.getImageData(Math.ceil(corner.x) + 3, Math.ceil(corner.y) + 3, 1, 1).data
+  const pixel = stageCanvas().getContext('2d')!.getImageData(Math.ceil((corner.x + 3) * stageCanvas().width / 360), Math.ceil((corner.y + 3) * stageCanvas().width / 360), 1, 1).data
   const want = [1, 3, 5].map((at) => parseInt(tint.slice(at, at + 2), 16))
   return pixel[3] === 255 && want.every((value, index) => Math.abs(pixel[index]! - value) <= 24)
 }

@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">pregătim camera…</string>
     <string name="capsule_audit_unsupported">această versiune nu poate afișa încă această carte poștală</string>
     <string name="capsule_audit_unsupported_detail">actualizați aplicația remanence și deschideți din nou cartea poștală. ce este înăuntru nu se va schimba</string>
+    <string name="capsule_media_failed_detail">verificați conexiunea la internet și încercați din nou. nu trebuie să o mai fotografiați</string>
+    <string name="capsule_media_failed_title">cartea poștală nu s-a încărcat</string>
+    <string name="capsule_unsupported_browser">deschideți în browser</string>
+    <string name="capsule_unsupported_no_browser">nu am putut deschide linkul. intrați pe remanence.to în browser</string>
+    <string name="capsule_unsupported_update">actualizați în Google Play</string>
 </resources>

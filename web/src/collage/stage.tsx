@@ -5,6 +5,7 @@ import { zipStore, type ZipEntry } from './zipStore'
 import { paintScene, type PaintImage } from './paint'
 import type { HeldSheet } from './memory'
 import type { Scene } from './prepare'
+import { encodeSheet, freeCanvas, sheetRaster, sizeCanvas } from './sheetRaster'
 import { PhotoViewer } from './PhotoViewer'
 import { CardBack, LetterMark, useSwipeFlip, type BackCopy } from './CardBack'
 import type { Lang } from './postcardStamps'
@@ -38,8 +39,8 @@ export function stageFocusFallback(root: Document): HTMLElement | null {
 }
 
 /**
- * The admitted sheet. The bitmap is the 360×640 composition.
- * Export saves that bitmap, and the photo viewer pages the original frames.
+ * The admitted sheet: the 360×640 composition on a bitmap as dense as the
+ * screen. Export saves it at 1080×1920, and the photo viewer pages the original frames.
  */
 export function CollageStage({
   held,
@@ -69,6 +70,8 @@ export function CollageStage({
   const loadFacesPort = ports?.loadFaces ?? loadFaces
   const encodePort = ports?.encode ?? encodePng
   const canvas = useRef<HTMLCanvasElement>(null)
+  const [density] = useState(() => globalThis.devicePixelRatio)
+  const raster = sheetRaster(held.scene, density)
   const panel = useRef<HTMLDivElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
   const entryFocus = useRef<HTMLElement | null>(null)
@@ -143,9 +146,10 @@ export function CollageStage({
       setPaintState('failed')
       return
     }
-    clearCanvas(target, context)
+    // The cleanup below emptied the bitmap; React only writes sizes that changed.
+    sizeCanvas(target, raster)
     target.dataset.painted = 'pending'
-    void paintHeld(context, held, loadImagePort, loadFacesPort, () => token === epoch.current)
+    void paintHeld(context, held, raster.scale, loadImagePort, loadFacesPort, () => token === epoch.current)
       .then((painted) => {
         if (token !== epoch.current) return
         if (!painted) {
@@ -165,9 +169,9 @@ export function CollageStage({
       })
     return () => {
       epoch.current += 1
-      clearCanvas(target, context)
+      freeCanvas(target)
     }
-  }, [held, loadImagePort, loadFacesPort])
+  }, [held, raster.width, raster.height, raster.scale, loadImagePort, loadFacesPort])
 
   useEffect(() => {
     const urls = exportUrls.current
@@ -252,6 +256,16 @@ export function CollageStage({
     else setViewer({ index, owner: held })
   }
 
+  /** The picture people save and share: full HD whatever the screen's own density. */
+  function encodePicture(target: HTMLCanvasElement, sheet: HeldSheet): Promise<Blob | null> {
+    const token = epoch.current
+    return encodeSheet(target, sheet.scene, {
+      createCanvas: () => document.createElement('canvas'),
+      paint: (context, scale) => paintHeld(context, sheet, scale, loadImagePort, loadFacesPort, () => token === epoch.current),
+      encode: encodePort,
+    })
+  }
+
   async function shareSheet(): Promise<void> {
     if (paintState !== 'ready' || exporting) return
     const target = canvas.current
@@ -259,7 +273,7 @@ export function CollageStage({
     setExporting(true)
     setExportFailed(false)
     try {
-      const blob = await encodePort(target)
+      const blob = await encodePicture(target, held)
       if (blob === null) throw new Error('empty')
       const file = new File([blob], 'remanence.png', { type: 'image/png' })
       if (!navigator.canShare?.({ files: [file] })) throw new Error('unsupported')
@@ -290,7 +304,7 @@ export function CollageStage({
     setExportFailed(false)
     const outcome = await exportComposition({
       isCurrent: () => token === epoch.current && canvas.current === target,
-      encode: () => whole ? encodeWhole(sheet, () => encodePort(target)) : encodePort(target),
+      encode: () => whole ? encodeWhole(sheet, () => encodePicture(target, sheet)) : encodePicture(target, sheet),
       createUrl: (blob) => {
         const url = URL.createObjectURL(blob)
         exportUrls.current.add(url)
@@ -322,7 +336,7 @@ export function CollageStage({
             data-reveal={revealing ? revealStyle : undefined} {...swipe}>
             {hasReplyStamp && held.capsuleId && !revealing && paintState === 'ready' ? <PeekingStamp capsuleId={held.capsuleId} onTake={close} t={t} /> : null}
             <div ref={frontRef} className="sheet-front" inert={turned}>
-            <canvas ref={canvas} width={held.scene.canvasWidth} height={held.scene.canvasHeight} />
+            <canvas ref={canvas} width={raster.width} height={raster.height} />
             {held.scene.photos.map((item, index) => (
               <button
                 key={item.contentId}
@@ -422,6 +436,7 @@ export function CollageStage({
 async function paintHeld(
   context: CanvasRenderingContext2D,
   held: HeldSheet,
+  scale: number,
   load: StagePorts['loadImage'],
   faces: StagePorts['loadFaces'],
   isCurrent: () => boolean,
@@ -442,7 +457,8 @@ async function paintHeld(
   }
   await faces(held.scene)
   if (!isCurrent()) return false
-  return paintScene(context, held.scene, images, artwork)
+  context.imageSmoothingQuality = 'high'
+  return paintScene(context, held.scene, images, artwork, scale)
 }
 
 function loadImage(url: string): Promise<PaintImage> {

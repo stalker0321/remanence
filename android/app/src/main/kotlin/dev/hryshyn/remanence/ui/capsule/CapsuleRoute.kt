@@ -80,7 +80,8 @@ sealed interface CapsuleRouteState {
     data class Failed(val reason: CapsuleRouteFailure) : CapsuleRouteState
 }
 
-enum class CapsuleRouteFailure { CLOSED, CANNOT_OPEN }
+/** [MEDIA] alone keeps the grant alive: the photos did not load, and Retry can really load them. */
+enum class CapsuleRouteFailure { CLOSED, CANNOT_OPEN, MEDIA }
 
 /** Port resolving the local identity for decryption; null means unavailable. */
 fun interface CapsuleIdentityLoader {
@@ -99,6 +100,8 @@ fun interface CapsuleIdentityLoader {
  *
  * Failure policy (fail closed):
  * - a missing identity, unknown capsule, or decrypt error becomes [CapsuleRouteState.Failed];
+ * - photos/voice/video that did not load become a retryable [CapsuleRouteFailure.MEDIA],
+ *   never the "update the app" notice; [onFailure] does not run, the grant stays live;
  * - photoCount outside 3..5 fails closed - it is NEVER coerced into range;
  * - Retry re-runs the load; Close consumes the grant from any state;
  * - an authoritative revocation closes the presentation immediately.
@@ -228,9 +231,9 @@ internal fun CapsuleRoute(
                         expression.expressionContractVersion == GeneratorExpression.EXPRESSION_CONTRACT_V4
                     ) {
                         // V5 finished collage: the sealed contract decides the
-                        // arm. A decode/prepare failure renders the shared
-                        // typed notice, never the BER1 host, v1 pager, or a
-                        // track card.
+                        // arm. A media failure is retryable, a prepare
+                        // failure renders the shared typed notice; never
+                        // the BER1 host, v1 pager, or a track card.
                         val collage = CollagePresentationState(
                             expression = expression,
                             loadPhoto = { contentId ->
@@ -255,6 +258,10 @@ internal fun CapsuleRoute(
                             artworkCache = artworkCache,
                         )
                         collage.load()
+                        if (collage.status is CollagePresentationState.Status.MediaFailed) {
+                            collage.close()
+                            throw CapsuleMediaUnavailableException("the collage media did not load")
+                        }
                         CapsuleRouteState.Ready(CapsulePresentation.Collage(collage))
                     } else {
                         val ber1 = Ber1PresentationState(
@@ -266,7 +273,13 @@ internal fun CapsuleRoute(
                             // same grant-guarded source; LegacyV1 never has one.
                             track = source.trackSnapshot(binding.capsuleId),
                         )
-                        ber1.load()
+                        try {
+                            ber1.load()
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (failure: Exception) {
+                            throw CapsuleMediaUnavailableException("the postcard photos did not load", failure)
+                        }
                         CapsuleRouteState.Ready(CapsulePresentation.Ber1(ber1))
                     }
                 }
@@ -299,8 +312,12 @@ internal fun CapsuleRoute(
             (state as? CapsuleRouteState.Ready)?.presentation?.close()
             onReleaseContent()
             readyCapsuleId = null
-            onFailure()
-            state = CapsuleRouteState.Failed(CapsuleRouteFailure.CANNOT_OPEN)
+            if (failure is CapsuleMediaUnavailableException && !revoked.value) {
+                state = CapsuleRouteState.Failed(CapsuleRouteFailure.MEDIA)
+            } else {
+                onFailure()
+                state = CapsuleRouteState.Failed(if (revoked.value) CapsuleRouteFailure.CLOSED else CapsuleRouteFailure.CANNOT_OPEN)
+            }
         }
     }
 
@@ -348,14 +365,26 @@ internal fun CapsuleRoute(
     val close: () -> Unit = if (replyStamp != null) ({ closing = true }) else onClose
     // Always registered, so the turned back of a collage still answers Back first.
     BackHandler(enabled = replyStamp != null, onBack = close)
+    // Opens the same card again: whatever is shown is released before the new load starts.
+    val retry: () -> Unit = {
+        (state as? CapsuleRouteState.Ready)?.presentation?.close()
+        onReleaseContent()
+        readyCapsuleId = null
+        state = CapsuleRouteState.Loading
+        loadEpoch += 1
+    }
     when (val current = state) {
         CapsuleRouteState.Loading -> RouteBusy(onClose = onClose)
 
-        is CapsuleRouteState.Failed -> RouteFailure(
-            reason = current.reason,
-            onRetry = { loadEpoch += 1 },
-            onClose = onClose,
-        )
+        is CapsuleRouteState.Failed -> if (current.reason == CapsuleRouteFailure.MEDIA) {
+            CapsuleMediaFailedNotice(onRetry = retry, onClose = onClose, modifier = modifier)
+        } else {
+            RouteFailure(
+                reason = current.reason,
+                onRetry = { loadEpoch += 1 },
+                onClose = onClose,
+            )
+        }
 
         is CapsuleRouteState.Ready -> when (val presentation = current.presentation) {
             is CapsulePresentation.Photos ->
@@ -372,12 +401,14 @@ internal fun CapsuleRoute(
                     modifier = modifier,
                     validateExport = validateLiveGrant,
                     replyStamp = replyStamp,
+                    onRetry = retry,
                 )
             is CapsulePresentation.Unsupported ->
                 Ber1UnsupportedPresentation(
                     reason = presentation.reason,
                     onClose = onClose,
                     modifier = modifier,
+                    onRetry = retry,
                 )
         }
     }

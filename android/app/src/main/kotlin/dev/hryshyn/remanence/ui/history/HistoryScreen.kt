@@ -14,18 +14,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.core.data.network.*
 import dev.hryshyn.remanence.ui.hold.*
-import dev.hryshyn.remanence.ui.settings.SettingsActionRow
-import dev.hryshyn.remanence.ui.settings.SettingsGroup
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -46,6 +47,7 @@ fun HistoryScreen(
     copyCode: (String) -> String?,
     onCreate: (() -> Unit)? = null,
     showHeader: Boolean = true,
+    returnsStamp: (OutgoingItem) -> Boolean = { false },
 ) {
     val selected = state.selected
     val back = if (state.selectedKey != null) onBackToList else onBack
@@ -73,7 +75,8 @@ fun HistoryScreen(
             }
             state.outcome?.let { outcome -> item {
                 Text(stringResource(when (outcome) {
-                    HistoryCancelResult.SUCCEEDED -> R.string.history_cancel_success
+                    HistoryCancelResult.SUCCEEDED ->
+                        if (state.stampReturned) R.string.history_cancel_stamp_back else R.string.history_cancel_success
                     HistoryCancelResult.CONFLICT -> R.string.history_cancel_conflict
                     HistoryCancelResult.UNAVAILABLE -> R.string.history_cancel_unavailable
                     HistoryCancelResult.UNKNOWN -> R.string.history_cancel_unknown
@@ -87,9 +90,13 @@ fun HistoryScreen(
             } }
             if (state.loaded && !state.loading && state.error == null && state.items.isEmpty()) item {
                 Column(Modifier.fillMaxWidth().padding(vertical = 24.dp).testTag("history_empty"),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(stringResource(R.string.rework_history_empty_title), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.rework_history_empty_detail), style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted)
+                    BlankPostcard(Modifier.size(width = 176.dp, height = 132.dp))
+                    Text(stringResource(R.string.rework_history_empty_title), style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 320.dp).semantics { heading() })
+                    Text(stringResource(R.string.rework_history_empty_detail), style = MaterialTheme.typography.bodyMedium,
+                        color = HoldColors.Muted, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 320.dp))
                     if (onCreate != null) HoldButton(onClick = onCreate, modifier = Modifier.testTag("history_create")) {
                         Text(stringResource(R.string.rework_history_make))
                     }
@@ -97,16 +104,11 @@ fun HistoryScreen(
             }
             if (selected != null) {
                 item {
-                    HistoryDetail(selected, canCancel(selected), onRequestCancel, copyCode)
+                    HistoryDetail(selected, canCancel(selected), returnsStamp(selected), onRequestCancel, copyCode)
                 }
             } else {
                 items(state.items, key = { it.key }) { entry ->
-                    SettingsGroup {
-                        SettingsActionRow(recipientLabel(entry),
-                            stringResource(statusCopy(entry.status)) + "\n" +
-                                stringResource(R.string.history_created, historyDate(entry.createdAt)),
-                            { onSelect(entry.key) }, Modifier.testTag("history_row_${entry.key}"))
-                    }
+                    HistoryRow(entry) { onSelect(entry.key) }
                 }
                 if (state.nextCursor != null) item {
                     HoldButton(onClick = onMore, enabled = !state.loading && !state.cancelling,
@@ -140,7 +142,13 @@ fun HistoryScreen(
     if (state.confirmKey != null) AlertDialog(
         onDismissRequest = onDismissCancel,
         title = { Text(stringResource(R.string.create_audit_revoke_title)) },
-        text = { Text(stringResource(R.string.history_cancel_warning)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.history_cancel_warning))
+                if (state.items.find { it.key == state.confirmKey }?.let(returnsStamp) == true)
+                    Text(stringResource(R.string.history_cancel_stamp), Modifier.testTag("history_cancel_stamp"))
+            }
+        },
         confirmButton = {
             HoldTextButton(onClick = onConfirmCancel, enabled = !state.cancelling,
                 modifier = Modifier.testTag("history_cancel_confirm")) {
@@ -155,18 +163,68 @@ fun HistoryScreen(
     )
 }
 
+/** Cancelled, expired or never sent: still listed, but no longer on its way. */
+internal fun isOver(status: OutgoingStatus): Boolean = when (status) {
+    OutgoingStatus.REVOKED, OutgoingStatus.CANCELLED, OutgoingStatus.EXPIRED, OutgoingStatus.ABORTED -> true
+    else -> false
+}
+
+/** The mark a postcard carries; drafts and unknown states carry none. */
+internal fun postmarkOf(status: OutgoingStatus): PostmarkKind? = when {
+    status == OutgoingStatus.OPENED -> PostmarkKind.INKED
+    isOver(status) -> PostmarkKind.FADED
+    status == OutgoingStatus.READY || status == OutgoingStatus.PENDING || status == OutgoingStatus.CLAIMED -> PostmarkKind.WAITING
+    else -> null
+}
+
+/** Only a real opening date is stamped; the words beside it repeat it for everyone. */
 @Composable
-private fun HistoryDetail(item: OutgoingItem, cancellable: Boolean,
+private fun StatusPostmark(item: OutgoingItem, modifier: Modifier) {
+    val kind = postmarkOf(item.status) ?: return
+    val opened = item.firstOpenedAt?.takeIf { kind == PostmarkKind.INKED }
+        ?.let { runCatching { OffsetDateTime.parse(it).atZoneSameInstant(java.time.ZoneId.systemDefault()) }.getOrNull() }
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    Postmark(kind, modifier, day = opened?.dayOfMonth?.toString(),
+        month = opened?.format(DateTimeFormatter.ofPattern("LLL", locale))?.trimEnd('.')?.lowercase(locale))
+}
+
+@Composable
+private fun HistoryRow(item: OutgoingItem, onClick: () -> Unit) {
+    val over = isOver(item.status)
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
+    Row(Modifier.fillMaxWidth().clip(shape).background(HoldColors.Field.copy(alpha = if (over) .5f else 1f))
+        .heightIn(min = 64.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+        .testTag("history_row_${item.key}").padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(recipientLabel(item), style = MaterialTheme.typography.bodyLarge, color = if (over) HoldColors.Muted else HoldColors.Ink)
+            Text(stringResource(statusCopy(item.status)), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
+            val opened = item.firstOpenedAt?.takeIf { item.status == OutgoingStatus.OPENED }
+            Text(if (opened != null) stringResource(R.string.history_opened, historyDate(opened))
+                else stringResource(R.string.history_created, historyDate(item.createdAt)),
+                style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
+        }
+        StatusPostmark(item, Modifier.size(width = 66.dp, height = 44.dp))
+    }
+}
+
+@Composable
+private fun HistoryDetail(item: OutgoingItem, cancellable: Boolean, returnsStamp: Boolean,
                           onCancel: (String) -> Unit, codeForCopy: (String) -> String?) {
     val context = LocalContext.current
     var copied by remember(item.key, item.code) { mutableStateOf<Boolean?>(null) }
     Column(Modifier.fillMaxWidth().testTag("history_detail"), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(recipientLabel(item), style = MaterialTheme.typography.headlineSmall, color = HoldColors.Ink)
-            Text(stringResource(statusCopy(item.status)), style = MaterialTheme.typography.labelLarge, color = HoldColors.Ink,
+        val over = isOver(item.status)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(recipientLabel(item), style = MaterialTheme.typography.headlineSmall, color = if (over) HoldColors.Muted else HoldColors.Ink)
+            Text(stringResource(statusCopy(item.status)), style = MaterialTheme.typography.labelLarge,
+                color = if (over) HoldColors.Muted else HoldColors.Ink,
                 modifier = Modifier.testTag("history_status")
-                    .background(HoldColors.Lilac.copy(alpha = .65f), androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                    .background(if (over) HoldColors.Field else HoldColors.Lilac.copy(alpha = .65f), androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
                     .padding(horizontal = 11.dp, vertical = 6.dp))
+        }
+        StatusPostmark(item, Modifier.size(width = 96.dp, height = 64.dp))
         }
         // When it happened, as one quiet card; "created" only matters for drafts.
         Column(Modifier.fillMaxWidth()
@@ -204,6 +262,8 @@ private fun HistoryDetail(item: OutgoingItem, cancellable: Boolean,
                 Text(stringResource(R.string.create_published_cancel), color = HoldColors.Muted)
             }
             item.cancelDeadline?.let { DetailDate(R.string.history_cancel_deadline, it) }
+            if (returnsStamp) Text(stringResource(R.string.history_cancel_stamp), Modifier.padding(top = 6.dp),
+                style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
         } else if (item.status == OutgoingStatus.READY || item.status == OutgoingStatus.PENDING) {
             Text(stringResource(R.string.history_cancel_unavailable), Modifier.testTag("history_no_cancel"),
                 style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)

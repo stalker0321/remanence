@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">camera klaarmaken…</string>
     <string name="capsule_audit_unsupported">deze versie kan deze ansichtkaart nog niet tonen</string>
     <string name="capsule_audit_unsupported_detail">werk remanence bij en open de ansichtkaart opnieuw. wat erin zit verandert niet</string>
+    <string name="capsule_media_failed_detail">controleer je verbinding en probeer het opnieuw. je hoeft geen nieuwe foto te maken</string>
+    <string name="capsule_media_failed_title">de ansichtkaart is niet geladen</string>
+    <string name="capsule_unsupported_browser">openen in de browser</string>
+    <string name="capsule_unsupported_no_browser">kon de link niet openen. ga in je browser naar remanence.to</string>
+    <string name="capsule_unsupported_update">bijwerken in Google Play</string>
 </resources>

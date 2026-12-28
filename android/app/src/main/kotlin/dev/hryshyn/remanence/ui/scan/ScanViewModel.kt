@@ -86,6 +86,8 @@ data class ChooserRow(
     val trustedSenderHandle: String? = null,
     val createdAtEpochSeconds: Long? = null,
     val placeLabel: String? = null,
+    /** The owner sent this one to themselves. */
+    val own: Boolean = false,
 )
 
 /**
@@ -256,6 +258,14 @@ class ScanViewModel internal constructor(
 
     private val _matchState = MutableStateFlow<ScanMatchUiState>(ScanMatchUiState.AwaitingCapture)
     val matchState: StateFlow<ScanMatchUiState> = _matchState.asStateFlow()
+
+    /**
+     * Only meaningful beside [ScanMatchUiState.IndexUnavailable]: the phone is
+     * online and nothing was ever delivered to this account, so there is
+     * nothing to connect or repair.
+     */
+    private val _nothingReceived = MutableStateFlow(false)
+    val nothingReceived: StateFlow<Boolean> = _nothingReceived.asStateFlow()
 
     private val _terminal = MutableStateFlow<ScanTerminalState>(ScanTerminalState.Idle)
     val terminal: StateFlow<ScanTerminalState> = _terminal.asStateFlow()
@@ -802,6 +812,7 @@ class ScanViewModel internal constructor(
             val outboxRows = LinkedHashMap<UUID, OutboxCapsuleEntity>()
             val addressedOutbox = HashSet<UUID>()
             val incomingMembership = HashSet<UUID>()
+            val ownCapsules = HashSet<UUID>()
             for (page in indexedIds.chunked(MAX_SELF_PROOF_DUAL_IDS)) {
                 // Admission asks whether a durable row exists, not whether it
                 // appears in the narrower READY/index-cached scan projection.
@@ -810,7 +821,10 @@ class ScanViewModel internal constructor(
                     page.map { it.toString() }, owner.toRestString(),
                 ).forEach { row ->
                     val id = runCatching { UUID.fromString(row.capsuleId) }.getOrNull()
-                    if (row.ownerUserId == owner.toRestString() && id in page) incomingMembership += requireNotNull(id)
+                    if (row.ownerUserId == owner.toRestString() && id in page) {
+                        incomingMembership += requireNotNull(id)
+                        if (row.senderUserId == row.ownerUserId) ownCapsules += id
+                    }
                 }
                 val rowsById = database.outboxCapsuleDao().getByCapsuleIdsAndOwner(
                     page.map { it.toString() },
@@ -833,6 +847,11 @@ class ScanViewModel internal constructor(
                         routing.recipientUserId == owner
                     ) {
                         addressedOutbox += candidateId
+                    }
+                    if (routing is dev.hryshyn.remanence.identity.CapsuleRoutingResolution.Resolved &&
+                        routing.senderUserId == owner && routing.recipientUserId == owner
+                    ) {
+                        ownCapsules += candidateId
                     }
                     if (candidateId in proofIds) outboxRows[candidateId] = row
                 }
@@ -912,11 +931,25 @@ class ScanViewModel internal constructor(
                 candidates = merged,
                 chooserHints = hints,
                 presentationSources = presentationSources,
+                ownCapsules = ownCapsules,
                 diagnostics = sourceDiagnostics.copy(validCandidateCount = merged.size),
             )
         } catch (failure: Throwable) {
             discard()
             throw failure
+        }
+    }
+
+    /** Online, signed in, and not one postcard was ever delivered here. Any doubt answers false. */
+    private suspend fun nothingEverReceived(): Boolean {
+        if (!networkConnected()) return false
+        return try {
+            val owner = identityProvider()?.userId ?: return false
+            withContext(ioDispatcher) { database.incomingCapsuleDao().countForOwner(owner) } == 0
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -1016,8 +1049,12 @@ class ScanViewModel internal constructor(
                     ),
                 )
                 if (candidateIndex.candidates.isEmpty()) {
+                    val nothing = candidateIndex.diagnostics.rawCandidateCount == 0 && nothingEverReceived()
                     if (generation == matchGeneration) {
+                        _nothingReceived.value = nothing
                         _matchState.value = ScanMatchUiState.IndexUnavailable
+                        // A postcard sent a moment ago opens by itself once it arrives.
+                        if (nothing) retryIndexSync()
                     }
                     return@launch
                 }
@@ -1087,6 +1124,7 @@ class ScanViewModel internal constructor(
                         result = result,
                         candidateHints = candidateIndex.chooserHints,
                         presentationSources = candidateIndex.presentationSources,
+                        ownCapsules = candidateIndex.ownCapsules,
                         generation = generation,
                     )
                 }
@@ -1101,6 +1139,7 @@ class ScanViewModel internal constructor(
                     _matchState.value = if (indexLoadComplete) {
                         ScanMatchUiState.RecaptureGuidance(failedAttempts = 1)
                     } else {
+                        _nothingReceived.value = false
                         ScanMatchUiState.IndexUnavailable
                     }
                 }
@@ -1127,6 +1166,7 @@ class ScanViewModel internal constructor(
         result: ScanFlowResult,
         candidateHints: Map<String, ScanChooserHint>,
         presentationSources: Map<UUID, CapsulePresentationSource>,
+        ownCapsules: Set<UUID> = emptySet(),
         generation: Int,
     ) {
         if (generation != matchGeneration) return
@@ -1168,6 +1208,7 @@ class ScanViewModel internal constructor(
                             trustedSenderHandle = hint?.trustedSenderHandle,
                             createdAtEpochSeconds = hint?.createdAtEpochSeconds,
                             placeLabel = hint?.placeLabel,
+                            own = id in ownCapsules,
                         )
                     },
                     origin = result.origin,

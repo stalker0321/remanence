@@ -38,4 +38,6 @@
     <string name="history_status_expired">caducada</string>
     <string name="history_status_unknown">sin detalles</string>
     <string name="history_code_label">código de la postal</string>
+    <string name="history_cancel_stamp">el sello de respuesta incluido en esta postal volverá a tu cuadernillo</string>
+    <string name="history_cancel_stamp_back">cancelada. el sello de respuesta ha vuelto a tu cuadernillo</string>
 </resources>

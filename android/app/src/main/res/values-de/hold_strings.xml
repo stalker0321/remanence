@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">Datum unbekannt</string>
     <string name="hold_language_system">System</string>
     <string name="hold_language_label">Sprache</string>
+    <string name="hold_scan_empty_title">Ihnen hat noch niemand eine Postkarte gesendet</string>
+    <string name="hold_chooser_detail">mehr als eine Postkarte passt zu Ihrem Foto</string>
+    <string name="hold_chooser_own">Ihre eigene, die Sie sich selbst geschickt haben</string>
+    <string name="hold_scan_empty_body">wenn Ihnen jemand eine sendet, fotografieren Sie die Bildseite, und sie öffnet sich hier</string>
 </resources>

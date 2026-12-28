@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">avame…</string>
     <string name="capsule_route_failure">ei õnnestunud avada</string>
     <string name="capsule_route_closed">see sulgus automaatselt</string>
+    <string name="beta_recent_senders">saatjad, kelle postkaarte olete avanud</string>
+    <string name="beta_report_note">teade saatja @%1$s kohta. valige põhjus ja see saadetakse meile</string>
+    <string name="beta_report_title">mis juhtus?</string>
 </resources>

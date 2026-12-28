@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">ismeretlen dátum</string>
     <string name="hold_language_system">rendszer</string>
     <string name="hold_language_label">nyelv</string>
+    <string name="hold_scan_empty_title">még senki sem küldött képeslapot</string>
+    <string name="hold_chooser_detail">több képeslap is egyezik ezzel a fotóval</string>
+    <string name="hold_chooser_own">saját, magának küldte</string>
+    <string name="hold_scan_empty_body">ha valaki küld egyet, fotózza le a képes oldalát, és itt megnyílik</string>
 </resources>

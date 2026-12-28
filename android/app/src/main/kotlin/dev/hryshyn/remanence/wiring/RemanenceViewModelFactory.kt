@@ -107,7 +107,8 @@ class RemanenceViewModelFactory(
                 boundary = container.sessionBoundary,
                 pendingEnabled = dev.hryshyn.remanence.pending.PendingFeatureGate.isEnabled(),
                 // A postcard taken back brings its reply stamp home.
-                onCancelled = { container.postcardBilling?.detachReplyStamp(it) },
+                onCancelled = { container.postcardBilling?.detachReplyStamp(it) == true },
+                stampBehind = { container.postcardBilling?.replyStamp(it)?.received == false },
             ) as T
         dev.hryshyn.remanence.pending.PendingHandleSetupViewModel::class.java ->
             dev.hryshyn.remanence.pending.PendingHandleSetupViewModel(

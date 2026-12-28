@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">ukjent dato</string>
     <string name="hold_language_system">system</string>
     <string name="hold_language_label">språk</string>
+    <string name="hold_scan_empty_title">ingen har sendt deg et postkort ennå</string>
+    <string name="hold_chooser_detail">mer enn ett postkort stemmer med bildet ditt</string>
+    <string name="hold_chooser_own">ditt, sendt til deg selv</string>
+    <string name="hold_scan_empty_body">når noen sender deg ett, tar du et bilde av bildesiden, så åpnes det her</string>
 </resources>

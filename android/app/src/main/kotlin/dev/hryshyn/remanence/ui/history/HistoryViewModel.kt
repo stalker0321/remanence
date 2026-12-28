@@ -23,6 +23,8 @@ data class HistoryUiState(
     val confirmKey: String? = null,
     val cancelling: Boolean = false,
     val outcome: HistoryCancelResult? = null,
+    /** The cancelled postcard had a reply stamp behind it, and that stamp is back in the booklet. */
+    val stampReturned: Boolean = false,
 ) {
     val selected: OutgoingItem? get() = items.find { it.key == selectedKey }
 }
@@ -42,8 +44,10 @@ class HistoryViewModel internal constructor(
     private val boundary: SessionBoundary,
     private val pendingEnabled: Boolean,
     scope: CoroutineScope? = null,
-    /** A postcard was cancelled: whatever this device put behind it comes back. */
-    private val onCancelled: (capsuleId: String) -> Unit = {},
+    /** A postcard was cancelled: a reply stamp this device put behind it comes back. True when one did. */
+    private val onCancelled: (capsuleId: String) -> Boolean = { false },
+    /** Whether a reply stamp still waits behind this postcard. */
+    private val stampBehind: (capsuleId: String) -> Boolean = { false },
 ) : ViewModel() {
     private val scope = scope ?: viewModelScope
     private var owner: UserId? = null
@@ -195,6 +199,9 @@ class HistoryViewModel internal constructor(
             null -> false
         }
 
+    /** Cancelling this one would bring a stamp back. */
+    fun returnsStamp(item: OutgoingItem): Boolean = canCancel(item) && stampBehind(item.capsuleId)
+
     fun requestCancel(key: String) {
         val item = _state.value.items.find { it.key == key } ?: return
         if (canCancel(item)) _state.value = _state.value.copy(confirmKey = key, outcome = null)
@@ -206,19 +213,19 @@ class HistoryViewModel internal constructor(
         val item = _state.value.items.find { it.key == _state.value.confirmKey } ?: return
         if (!canCancel(item)) return
         val ticket = generation
-        _state.value = _state.value.copy(confirmKey = null, cancelling = true, outcome = null)
+        _state.value = _state.value.copy(confirmKey = null, cancelling = true, outcome = null, stampReturned = false)
         cancelJob = scope.launch {
             val outcome = try { port.cancel(expectedOwner, item) }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { HistoryCancelResult.UNKNOWN }
             // Before the ticket check: the postcard is taken back even if the list moved on.
-            if (outcome == HistoryCancelResult.SUCCEEDED) onCancelled(item.capsuleId)
+            val stampReturned = outcome == HistoryCancelResult.SUCCEEDED && onCancelled(item.capsuleId)
             publish(ticket) {
                 if (outcome == HistoryCancelResult.SIGN_IN) {
                     retireRejectedSession()
                     return@publish
                 }
-                _state.value = _state.value.copy(cancelling = false, outcome = outcome)
+                _state.value = _state.value.copy(cancelling = false, outcome = outcome, stampReturned = stampReturned)
                 // POST is never retried. GET refetches authoritative status even
                 // after conflict/lost ACK; a failed GET stays an honest error.
                 refresh()

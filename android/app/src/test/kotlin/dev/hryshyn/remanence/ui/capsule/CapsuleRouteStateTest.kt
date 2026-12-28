@@ -262,6 +262,8 @@ class CapsuleRouteStateTest {
 
         composeRule.onNodeWithTag("capsule_unsupported_notice").assertIsDisplayed()
         composeRule.onNodeWithTag("capsule_unsupported_reason").assertIsDisplayed()
+        composeRule.onNodeWithTag("capsule_unsupported_update").assertExists()
+        composeRule.onNodeWithTag("capsule_unsupported_browser").assertExists()
         assertTrue(composeRule.onAllNodesWithTag("capsule_ber1_canvas").fetchSemanticsNodes().isEmpty())
         assertTrue(composeRule.onAllNodesWithTag("capsule_page_indicator").fetchSemanticsNodes().isEmpty())
         // Fail-closed: an unadmittable v2 capsule NEVER falls back to the v1

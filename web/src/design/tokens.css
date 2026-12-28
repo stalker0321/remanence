@@ -119,6 +119,16 @@ input,textarea { min-width:0; }
 video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink); border-radius:.5rem; }
 .scan-frozen { display:block; width:100%; max-height:65dvh; object-fit:contain; border-radius:.5rem; background:var(--ink); }
 .scan-frame video.preview { margin:0; max-height:65dvh; object-fit:contain; }
+.scan-view { position:relative; width:min(100%,calc(65dvh * var(--frame-aspect))); aspect-ratio:var(--frame-aspect); margin-inline:auto; }
+.scan-view video.preview { height:100%; }
+.scan-view>div:first-child { height:100%; }
+/* Android's brackets: white line, soft dark halo, 26px arms. */
+.scan-guide { position:absolute; pointer-events:none; filter:drop-shadow(0 0 1px #0006) drop-shadow(0 0 2px #0004); }
+.scan-guide i { position:absolute; width:min(26px,25%); aspect-ratio:1; border:0 solid #fff; }
+.scan-guide i:nth-child(1) { top:0; left:0; border-width:2.5px 0 0 2.5px; border-top-left-radius:6px; }
+.scan-guide i:nth-child(2) { top:0; right:0; border-width:2.5px 2.5px 0 0; border-top-right-radius:6px; }
+.scan-guide i:nth-child(3) { bottom:0; left:0; border-width:0 0 2.5px 2.5px; border-bottom-left-radius:6px; }
+.scan-guide i:nth-child(4) { bottom:0; right:0; border-width:0 2.5px 2.5px 0; border-bottom-right-radius:6px; }
 .recipient-picker { max-width:36rem; margin-inline:auto; }
 .recipient-picker .handle-form { margin-top:2rem; }
 .recipient-picker input { font-size:1.25rem; }
@@ -128,8 +138,38 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .self-choice { width:100%; justify-content:space-between; padding:1rem 1.25rem; text-align:start; background:var(--bridge); }
 .self-choice span { min-width:0; }
 .self-choice strong,.self-choice small { display:block; font-weight:400; }
-.sender-choice { display:grid; gap:.5rem; margin-block:.75rem; }
-.sender-choice button { width:100%; justify-content:space-between; padding:.85rem 1.1rem; text-align:start; background:var(--bridge); }
+.sender-choice { margin-block:.75rem 1.5rem; }
+.sender-choice h2 { margin-bottom:.35rem; }
+.sender-choice>p { color:var(--muted); font-size:.86rem; }
+/* The matching postcards, backs up: each lies over the one before, a little askew. */
+.postcard-stack { display:grid; padding:1.1rem .5rem .5rem; }
+.sender-choice .postcard-back {
+  position:relative; width:100%; min-height:8.5rem; justify-content:space-between; align-items:flex-start; gap:1rem;
+  padding:1rem 1.1rem; text-align:start; background:#fffdf8; border-color:var(--sand-edge); border-radius:.5rem;
+  box-shadow:0 .2rem .7rem var(--shadow); transform:rotate(-1.4deg); transition:transform 160ms ease,background-color 150ms ease;
+}
+.sender-choice .postcard-back:nth-child(even) { transform:rotate(1.2deg); }
+.sender-choice .postcard-back+.postcard-back { margin-top:-1.4rem; }
+.sender-choice .postcard-back:not(:disabled):hover,.sender-choice .postcard-back:focus-visible { z-index:1; transform:translateY(-.3rem); background:#fffdf8; border-color:var(--lilac-edge); }
+.postcard-back-words { display:grid; gap:.15rem; min-width:0; padding-bottom:1.4rem; font-size:.86rem; color:var(--muted); }
+.postcard-back-sender { font-size:1.15rem; color:var(--ink); overflow-wrap:anywhere; }
+.postcard-back-stamp { flex:none; width:2.2rem; height:2.75rem; border:1.5px dashed var(--lilac-edge); border-radius:.15rem; }
+.postcard-art { display:block; width:11rem; height:auto; }
+.art-sheet { fill:#fffdf8; stroke:var(--sand-edge); }
+.art-paper { fill:#fffdf8; }
+.art-edge { fill:var(--sand-edge); }
+.art-lilac { fill:var(--lilac); }
+.art-hills { fill:var(--lilac-edge); opacity:.75; }
+.art-accent { fill:var(--lilac-deep); }
+.art-pocket { fill:var(--sand); stroke:var(--sand-edge); }
+.art-line { stroke:var(--sand-edge); stroke-width:1.5; stroke-linecap:round; }
+.art-dash { stroke:var(--lilac-edge); stroke-width:1.25; stroke-dasharray:4 3; }
+/* One quiet message in place of the camera: a drawing, a heading, a line and the actions. */
+.quiet-notice { display:grid; justify-items:center; text-align:center; padding:2rem 1rem; }
+.quiet-notice h2 { margin:1.75rem 0 .6rem; font-size:1.5rem; max-width:24rem; }
+.quiet-notice h2:focus { outline:none; }
+.quiet-notice p { max-width:24rem; color:var(--muted); }
+.quiet-notice .actions { justify-content:center; margin-top:1.75rem; }
 .self-choice strong { font-size:1.2rem; }
 .self-choice small { color:var(--muted); font-size:.8rem; }
 .recipient-confirm { padding:2rem; background:var(--lilac); border-radius:.8rem; margin:1.5rem 0; }
@@ -210,9 +250,18 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .history summary::after { content:''; position:absolute; right:.3rem; top:.4rem; width:.5rem; height:.5rem; border-right:1px solid currentColor; border-bottom:1px solid currentColor; transform:rotate(45deg); }
 .history details[open]>summary::after { transform:rotate(225deg); }
 .history summary>span:first-child { font-size:1.25rem; }
-.history summary>span:last-child { grid-column:1/-1; color:var(--muted); font-size:.8rem; }
+.history summary>.history-when { grid-column:1/-1; color:var(--muted); font-size:.8rem; }
 .history-state { padding:.25rem .65rem; font-size:.78rem; background:var(--bridge); border-radius:.3rem; }
 .history details[open]>summary { margin-bottom:1.5rem; }
+.postmark { width:4.1rem; height:auto; grid-column:2; stroke:var(--lilac-deep); stroke-linecap:round; }
+.postmark text { fill:var(--lilac-deep); stroke:none; text-anchor:middle; font-family:HoldSans,StudySans,sans-serif; }
+.postmark--waiting { stroke:var(--lilac-edge); }
+.postmark--faded { stroke:var(--sand-edge); }
+/* Over without being opened: the row stays readable and steps back. */
+.history-list>li[data-over]>details>summary { color:var(--muted); }
+.history-list>li[data-over] .history-state { background:transparent; border:1px solid var(--line); }
+.history-stamp { padding:.8rem 1rem; background:var(--sand); border-radius:.5rem; font-size:.86rem; }
+.empty-state--postcard>.postcard-art { margin-bottom:1.5rem; }
 .history dl>div { display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin:.55rem 0; font-size:.85rem; }
 .history dt { color:var(--muted); }
 .history dd { margin:0; }
@@ -718,6 +767,7 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 @media (prefers-reduced-motion:reduce) {
   button,a.button,.action-card { transition:none; }
   .action-card:hover,.action-card:active { transform:none; }
+  .sender-choice .postcard-back { transition:none; }
 }
 
 /* Google's branding for its sign-in button; never themed with the app's colours. */
@@ -725,6 +775,12 @@ button.google-button { gap:10px; min-height:44px; padding:0 14px; border:1px sol
   background:#fff; color:#1f1f1f; font:500 14px/20px Roboto,"Google Sans",Arial,sans-serif; letter-spacing:.25px; }
 button.google-button:not(:disabled):not([aria-disabled="true"]):hover { background:#f7f8f8; border-color:#747775; }
 .google-button .google-g { width:20px; height:20px; flex:none; }
+/* Google draws its real button here once asked; until then the slot takes no room, and then ours gives way. */
+.google-slot { display:flex; justify-content:center; width:100%; min-height:44px; outline:none; color-scheme:light; }
+.google-slot:empty { display:none; }
+.google-slot:not(:empty)+.google-button { display:none; }
+/* Nothing is being checked while the person is choosing on Google's button. */
+.account-controls:has(.google-slot:not(:empty))>p[role="status"],.legacy-account:has(.google-slot:not(:empty)) .actions>p[role="status"] { display:none; }
 
 /*
  * First gift (/c, /claim, /gift): one paper postcard stays on the page while

@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">åpner…</string>
     <string name="capsule_route_failure">klarte ikke å åpne det</string>
     <string name="capsule_route_closed">det lukket seg automatisk</string>
+    <string name="beta_recent_senders">du har åpnet postkort fra</string>
+    <string name="beta_report_note">rapport om @%1$s. velg en grunn, så sendes den til oss</string>
+    <string name="beta_report_title">hva skjedde?</string>
 </resources>

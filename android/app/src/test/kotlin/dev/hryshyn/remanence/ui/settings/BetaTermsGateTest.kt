@@ -127,6 +127,27 @@ class BetaTermsGateTest {
         rule.onNodeWithTag("settings_block_handle").assert(hasText("friend").not())
     }
 
+    @Test fun openedSendersFillTheFieldAndOneReasonSendsTheReport() {
+        val reports = mutableListOf<Pair<String, String>>()
+        var asked = 0
+        val state = accepted.copy(blocked_handles = listOf("blocked_one"))
+        rule.setContent { HoldTheme {
+            BetaSafetyPanelWithActions("owner", { state }, { true }, { who, why -> reports += who to why; true }, { true },
+                openedSenders = { asked++; listOf("mira", "blocked_one") })
+        } }
+        assertEquals("nobody is named until the section is opened", 0, asked)
+        rule.onNodeWithTag("settings_safety_row").performClick()
+        rule.onNodeWithTag("settings_sender_blocked_one").assertDoesNotExist()
+        rule.onNodeWithTag("settings_sender_mira").performClick()
+        rule.onNodeWithTag("settings_block_handle").assertTextContains("mira")
+        rule.onNodeWithTag("settings_report").performClick()
+        assertTrue(reports.isEmpty())
+        rule.onNodeWithTag("report_reason_HARASSMENT").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf("mira" to "HARASSMENT"), reports)
+        rule.onNodeWithTag("report_reason_HARASSMENT").assertDoesNotExist()
+    }
+
     @Test fun safetyFetchFailureOffersBusyGuardedRetryAndPreservesInputOnRecreation() {
         val restoration = StateRestorationTester(rule)
         var fetches = 0

@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">nieznana data</string>
     <string name="hold_language_system">systemowy</string>
     <string name="hold_language_label">język</string>
+    <string name="hold_scan_empty_title">nikt jeszcze nie przysłał ci pocztówki</string>
+    <string name="hold_chooser_detail">do twojego zdjęcia pasuje więcej niż jedna pocztówka</string>
+    <string name="hold_chooser_own">twoja, wysłana do siebie</string>
+    <string name="hold_scan_empty_body">gdy ktoś wyśle ci pocztówkę, zrób zdjęcie strony z obrazkiem, a otworzy się tutaj</string>
 </resources>

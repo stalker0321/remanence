@@ -403,6 +403,7 @@ private fun RootSurface(
                 copyCode = historyViewModel::codeForCopy,
                 onCreate = { rootViewModel.requestHomeIntent(HomeIntent.MAKE) },
                 showHeader = false,
+                returnsStamp = historyViewModel::returnsStamp,
             )
         },
         settingsContent = {
@@ -414,7 +415,12 @@ private fun RootSurface(
                 telemetryContent = { dev.hryshyn.remanence.ui.settings.TelemetryPreferences(container.telemetry) },
                 safetyContent = {
                     if (BuildConfig.REMANENCE_PLAY_BETA) dev.hryshyn.remanence.ui.settings.BetaSafetyPanel(
-                        container.apiStack.safetyRepository, signedIn.userId)
+                        container.apiStack.safetyRepository, signedIn.userId, openedSenders = {
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                container.incomingSenderIndexCandidateProvider.openedSenders(
+                                    dev.hryshyn.remanence.core.model.UserId.parseRest(signedIn.userId))
+                            }
+                        })
                 },
                 sendAccessContent = {
                     dev.hryshyn.remanence.ui.settings.SendAccessSettings(
@@ -587,6 +593,8 @@ private fun RootSurface(
                                 container.openPendingAdmittedPhotos(owner, capsuleId)
                             } catch (cancelled: kotlin.coroutines.cancellation.CancellationException) {
                                 throw cancelled
+                            } catch (unavailable: dev.hryshyn.remanence.ui.capsule.CapsuleMediaUnavailableException) {
+                                throw unavailable
                             } catch (_: Exception) {
                                 error("pending capsule is no longer available")
                             }

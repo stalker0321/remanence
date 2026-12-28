@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">datum onbekend</string>
     <string name="hold_language_system">systeemtaal</string>
     <string name="hold_language_label">taal</string>
+    <string name="hold_scan_empty_title">niemand heeft je nog een ansichtkaart gestuurd</string>
+    <string name="hold_chooser_detail">er passen meerdere ansichtkaarten bij je foto</string>
+    <string name="hold_chooser_own">van jou, naar jezelf gestuurd</string>
+    <string name="hold_scan_empty_body">als iemand je er een stuurt, maak je een foto van de kant met de afbeelding en opent hij hier</string>
 </resources>

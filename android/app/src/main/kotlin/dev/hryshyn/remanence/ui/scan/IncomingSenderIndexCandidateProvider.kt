@@ -59,6 +59,8 @@ internal data class ScanCandidateIndex(
     val chooserHints: Map<String, ScanChooserHint> = emptyMap(),
     /** Ephemeral presentation-plane binding, independent of CandidateOrigin. */
     val presentationSources: Map<java.util.UUID, CapsulePresentationSource> = emptyMap(),
+    /** Postcards the owner sent to themselves; the chooser says so instead of naming a sender. */
+    val ownCapsules: Set<java.util.UUID> = emptySet(),
     val diagnostics: ScanCandidateLoadDiagnostics = ScanCandidateLoadDiagnostics(
         rawCandidateCount = candidates.size,
         validCandidateCount = candidates.size,
@@ -95,6 +97,7 @@ internal operator fun ScanCandidateIndex.plus(other: ScanCandidateIndex): ScanCa
         candidates = candidates + other.candidates,
         chooserHints = chooserHints + other.chooserHints,
         presentationSources = presentationSources + other.presentationSources,
+        ownCapsules = ownCapsules + other.ownCapsules,
         diagnostics = diagnostics + other.diagnostics,
     )
 }
@@ -181,6 +184,11 @@ internal class IncomingSenderIndexCandidateProvider(
     private val senderIndexBundleReader: SenderIndexBundleReader,
     private val currentOwner: suspend () -> UserId?,
 ) {
+    private companion object {
+        const val OPENED_SENDERS = 5
+        /** Several postcards can come from one person; reading stops well before a whole archive. */
+        const val OPENED_POSTCARDS_READ = 20
+    }
 
     /** Loads only the authenticated owner's accepted sender-index candidates. */
     suspend fun load(ownerUserId: UserId): ScanCandidateIndex {
@@ -230,6 +238,23 @@ internal class IncomingSenderIndexCandidateProvider(
             candidates.forEach { it.front.wipe() }
             throw failure
         }
+    }
+
+    /**
+     * Directory handles of people whose postcards were really opened here,
+     * freshest first, for the block/report picks in Settings. Only the
+     * authenticated handle counts; a sender's own claim is never offered.
+     */
+    suspend fun openedSenders(ownerUserId: UserId, limit: Int = OPENED_SENDERS): List<String> {
+        if (currentOwner() != ownerUserId) return emptyList()
+        val handles = LinkedHashSet<String>()
+        for (candidate in incomingCapsuleDao.selectOpenedCandidatesForOwner(ownerUserId, OPENED_POSTCARDS_READ)) {
+            val (indexed, hint) = readCandidate(ownerUserId, candidate) ?: continue
+            indexed.front.wipe()
+            hint.trustedSenderHandle?.takeIf { it.isNotBlank() }?.let { handles += it }
+            if (handles.size == limit) break
+        }
+        return if (currentOwner() == ownerUserId) handles.toList() else emptyList()
     }
 
     private suspend fun readCandidate(

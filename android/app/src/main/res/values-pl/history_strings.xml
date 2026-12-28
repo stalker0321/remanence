@@ -38,4 +38,6 @@
     <string name="history_status_expired">wygasła</string>
     <string name="history_status_unknown">brak szczegółów</string>
     <string name="history_code_label">kod pocztówki</string>
+    <string name="history_cancel_stamp">znaczek na odpowiedź dołożony do tej pocztówki wróci do twojej książeczki</string>
+    <string name="history_cancel_stamp_back">anulowano. znaczek na odpowiedź wrócił do twojej książeczki</string>
 </resources>

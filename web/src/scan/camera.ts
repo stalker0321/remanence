@@ -16,6 +16,17 @@ export interface CameraPort {
   open(signal?: AbortSignal): Promise<CameraSession>
 }
 
+/**
+ * A sharp rear frame. The matcher reads the frame with its long side brought to
+ * 960 px, so 4:3 keeps a third more of the postcard than 16:9 at the same size.
+ * Only `ideal`: a camera without this mode gives its nearest one, never an error.
+ */
+export const CAMERA_VIDEO: MediaTrackConstraints = {
+  facingMode: { ideal: 'environment' },
+  width: { ideal: 1920 },
+  height: { ideal: 1440 },
+}
+
 /** Local preview and still. Nothing in this module talks to the API. */
 export function browserCamera(doc: Document): CameraPort {
   return {
@@ -27,7 +38,7 @@ export function browserCamera(doc: Document): CameraPort {
       try {
         stream = await media.getUserMedia({
           audio: false,
-          video: { facingMode: { ideal: 'environment' } },
+          video: CAMERA_VIDEO,
         })
       } catch (error) {
         if (named(error, 'NotAllowedError') || named(error, 'SecurityError')) throw new ScanError('CAMERA_DENIED')

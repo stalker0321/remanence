@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">valmistellaan kameraa…</string>
     <string name="capsule_audit_unsupported">tämä versio ei pysty vielä näyttämään tätä postikorttia</string>
     <string name="capsule_audit_unsupported_detail">päivitä sovellus remanence ja avaa postikortti uudelleen. sisältö ei muutu</string>
+    <string name="capsule_media_failed_detail">tarkista verkkoyhteys ja yritä uudelleen. uutta kuvaa ei tarvitse ottaa</string>
+    <string name="capsule_media_failed_title">postikortti ei latautunut</string>
+    <string name="capsule_unsupported_browser">avaa selaimessa</string>
+    <string name="capsule_unsupported_no_browser">linkkiä ei voitu avata. siirry selaimessa osoitteeseen remanence.to</string>
+    <string name="capsule_unsupported_update">päivitä Google Play -kaupassa</string>
 </resources>

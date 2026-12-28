@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">data nežinoma</string>
     <string name="hold_language_system">kaip sistemoje</string>
     <string name="hold_language_label">kalba</string>
+    <string name="hold_scan_empty_title">niekas dar neatsiuntė jums atviruko</string>
+    <string name="hold_chooser_detail">jūsų nuotrauką atitinka daugiau nei vienas atvirukas</string>
+    <string name="hold_chooser_own">jūsų, išsiųstas sau</string>
+    <string name="hold_scan_empty_body">kai kas nors jums atsiųs atviruką, nufotografuokite pusę su paveikslėliu, ir jis atsidarys čia</string>
 </resources>

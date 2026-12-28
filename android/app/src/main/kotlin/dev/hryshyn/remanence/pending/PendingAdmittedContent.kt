@@ -3,6 +3,7 @@ package dev.hryshyn.remanence.pending
 import dev.hryshyn.remanence.core.crypto.PendingArtifactCryptor
 import dev.hryshyn.remanence.core.crypto.PendingPublishVerifier
 import dev.hryshyn.remanence.core.data.network.PendingBlobBytesResult
+import dev.hryshyn.remanence.ui.capsule.CapsuleMediaUnavailableException
 import java.util.Base64
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -205,13 +206,17 @@ class PendingAdmittedContent(
                             blobPort.download(row.deliveryId, blobId, token)
                         } catch (cancelled: CancellationException) {
                             throw cancelled
-                        } catch (_: Exception) {
-                            throw IllegalStateException("pending blob download failed")
+                        } catch (failure: Exception) {
+                            throw CapsuleMediaUnavailableException("pending blob download failed", failure)
                         }
                     ) {
                         is PendingBlobBytesResult.Bytes -> downloaded.bytes
-                        is PendingBlobBytesResult.Failure ->
-                            throw IllegalStateException("pending blob download failed")
+                        // A lost connection can be tried again; a refusal cannot.
+                        is PendingBlobBytesResult.Failure -> throw if (downloaded.retryable) {
+                            CapsuleMediaUnavailableException("pending blob download failed")
+                        } else {
+                            IllegalStateException("pending blob download failed")
+                        }
                     }
                     checkSession(ownerUserId)
                     if (ciphertext.size.toLong() != binding.ciphertextSize) {

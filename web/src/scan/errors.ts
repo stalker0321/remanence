@@ -9,6 +9,7 @@ export const scanCodes = [
   'CANCELLED',
   'EMPTY',
   'GRANT_MISMATCH',
+  'MEDIA_UNREACHED',
   'NO_MATCH',
   'RECOGNITION_UNAVAILABLE',
   'STALE',

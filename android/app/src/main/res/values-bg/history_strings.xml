@@ -38,4 +38,6 @@
     <string name="history_status_expired">срокът е изтекъл</string>
     <string name="history_status_unknown">няма подробности</string>
     <string name="history_code_label">код на картичката</string>
+    <string name="history_cancel_stamp">марката за отговор зад тази картичка ще се върне в книжката ви</string>
+    <string name="history_cancel_stamp_back">отменено. марката за отговор отново е в книжката ви</string>
 </resources>

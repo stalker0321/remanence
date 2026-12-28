@@ -158,6 +158,14 @@ def android_holes(text: str) -> Counter:
     return Counter(ANDROID_HOLE.findall(text.replace("%%", "")))
 
 
+def pending(repo: Repo, surface: str, lang: str) -> set[str]:
+    """Keys waiting for the next translation round (tools/l10n_pending.json); en, ru and uk never wait."""
+    path = repo.root / "tools" / "l10n_pending.json"
+    if lang in ("en", "ru", "uk") or not path.is_file():
+        return set()
+    return set(json.loads(path.read_text(encoding="utf-8"))[surface])
+
+
 def check_android(repo: Repo, lang: str, report: Report) -> int:
     where = "android/" + repo.values(lang).name
     if not repo.values(lang).is_dir():
@@ -166,7 +174,8 @@ def check_android(repo: Repo, lang: str, report: Report) -> int:
     english = android_strings(repo.values("en"), Report() if lang != "en" else report, "android/values")
     mine = english if lang == "en" else android_strings(repo.values(lang), report, where)
     for name in sorted(english.keys() - mine.keys() - {"app_name"}):
-        report.error(f"{where}/{english[name]['file']}", f"{name} is missing")
+        say = report.warn if name in pending(repo, "android", lang) else report.error
+        say(f"{where}/{english[name]['file']}", f"{name} is missing")
     for name in sorted(mine.keys() - english.keys()):
         report.error(f"{where}/{mine[name]['file']}", f"{name} is not in English")
     for name, entry in mine.items():
@@ -253,7 +262,8 @@ def check_web(repo: Repo, lang: str, report: Report) -> int:
         return 0
     source = web_source(english, lang)
     for key in sorted(source.keys() - mine.keys()):
-        report.error(where, f"{key} is missing")
+        say = report.warn if key in pending(repo, "web", lang) else report.error
+        say(where, f"{key} is missing")
     for key in sorted(mine.keys() - source.keys()):
         report.error(where, f"{key} is not expected (not in English, or not a plural form of {lang})")
     if lang == "en":

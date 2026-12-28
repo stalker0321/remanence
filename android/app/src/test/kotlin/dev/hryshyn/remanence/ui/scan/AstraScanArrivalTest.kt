@@ -1,5 +1,9 @@
 package dev.hryshyn.remanence.ui.scan
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.performScrollTo
 import android.content.Context
 import android.provider.Settings
 import androidx.compose.material3.MaterialTheme
@@ -181,6 +185,7 @@ class AstraScanArrivalTest {
                     onSelected = { chosen = it },
                     onRecapture = { recaptured = true },
                     motion = AstraMotionSpec.Resolved.FULL,
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
                 )
             }
         }
@@ -190,13 +195,14 @@ class AstraScanArrivalTest {
         composeRule.onNodeWithTag("chooser_row_cap-a").assertIsDisplayed()
         composeRule.onNodeWithTag("chooser_row_cap-b").assertIsDisplayed()
         composeRule.onNodeWithTag("chooser_recapture_button")
+            .performScrollTo()
             .assertIsDisplayed()
             .assertHasClickAction()
 
         composeRule.onNodeWithTag("chooser_row_cap-b").performClick()
         assertEquals("cap-b", chosen?.candidateId)
 
-        composeRule.onNodeWithTag("chooser_recapture_button").performClick()
+        composeRule.onNodeWithTag("chooser_recapture_button").performScrollTo().performClick()
         assertEquals(true, recaptured)
         // Recapture never selects: the arrival preserves chooser actions.
         assertEquals("cap-b", chosen?.candidateId)
@@ -211,6 +217,7 @@ class AstraScanArrivalTest {
                     onSelected = {},
                     onRecapture = {},
                     motion = AstraMotionSpec.Resolved.INSTANT,
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
                 )
             }
         }
@@ -219,7 +226,7 @@ class AstraScanArrivalTest {
         composeRule.onNodeWithTag("chooser_title").assertIsDisplayed()
         composeRule.onNodeWithTag("chooser_row_cap-a").assertIsDisplayed()
         composeRule.onNodeWithTag("chooser_row_cap-b").assertIsDisplayed()
-        composeRule.onNodeWithTag("chooser_recapture_button").assertIsDisplayed()
+        composeRule.onNodeWithTag("chooser_recapture_button").performScrollTo().assertIsDisplayed()
     }
 
     private fun putAnimatorScale(value: String) {

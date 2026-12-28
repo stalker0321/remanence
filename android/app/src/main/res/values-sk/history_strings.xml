@@ -38,4 +38,6 @@
     <string name="history_status_expired">po platnosti</string>
     <string name="history_status_unknown">bez podrobností</string>
     <string name="history_code_label">kód pohľadnice</string>
+    <string name="history_cancel_stamp">známka na odpoveď priložená k tejto pohľadnici sa vráti do vášho zošitka</string>
+    <string name="history_cancel_stamp_back">zrušené. známka na odpoveď je späť vo vašom zošitku</string>
 </resources>

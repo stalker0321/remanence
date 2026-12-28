@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">nepoznat datum</string>
     <string name="hold_language_system">jezik sustava</string>
     <string name="hold_language_label">jezik</string>
+    <string name="hold_scan_empty_title">još vam nitko nije poslao razglednicu</string>
+    <string name="hold_chooser_detail">vašoj fotografiji odgovara više od jedne razglednice</string>
+    <string name="hold_chooser_own">vaša, poslali ste je sebi</string>
+    <string name="hold_scan_empty_body">kad vam netko pošalje razglednicu, fotografirajte stranu sa slikom i otvorit će se ovdje</string>
 </resources>

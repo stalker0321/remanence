@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">abriendo…</string>
     <string name="capsule_route_failure">no se pudo abrir</string>
     <string name="capsule_route_closed">se cerró automáticamente</string>
+    <string name="beta_recent_senders">has abierto postales de</string>
+    <string name="beta_report_note">denuncia sobre @%1$s. elige un motivo y se nos enviará</string>
+    <string name="beta_report_title">¿qué ha pasado?</string>
 </resources>

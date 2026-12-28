@@ -38,4 +38,6 @@
     <string name="history_status_expired">vypršela</string>
     <string name="history_status_unknown">bez podrobností</string>
     <string name="history_code_label">kód pohlednice</string>
+    <string name="history_cancel_stamp">známka na odpověď přiložená k této pohlednici se vrátí do vašeho sešitku</string>
+    <string name="history_cancel_stamp_back">zrušeno. známka na odpověď je zpět ve vašem sešitku</string>
 </resources>

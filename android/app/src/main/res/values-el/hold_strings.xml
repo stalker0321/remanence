@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">άγνωστη ημερομηνία</string>
     <string name="hold_language_system">συστήματος</string>
     <string name="hold_language_label">γλώσσα</string>
+    <string name="hold_scan_empty_title">κανείς δεν σας έχει στείλει καρτ ποστάλ ακόμα</string>
+    <string name="hold_chooser_detail">περισσότερες από μία καρτ ποστάλ ταιριάζουν με τη φωτογραφία σας</string>
+    <string name="hold_chooser_own">δική σας, τη στείλατε στον εαυτό σας</string>
+    <string name="hold_scan_empty_body">όταν κάποιος σας στείλει μία, φωτογραφίστε την πλευρά με την εικόνα και θα ανοίξει εδώ</string>
 </resources>

@@ -3,22 +3,31 @@ package dev.hryshyn.remanence.ui.settings
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.hryshyn.remanence.BuildConfig
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.core.data.network.SafetyRepository
 import dev.hryshyn.remanence.core.data.network.SafetyState
+import dev.hryshyn.remanence.ui.capsule.ActionSheet
 import dev.hryshyn.remanence.ui.hold.*
 import dev.hryshyn.remanence.ui.auth.AccessPage
 import dev.hryshyn.remanence.ui.auth.AccessHeading
@@ -178,31 +187,44 @@ internal fun BetaTermsPage(agreed: Boolean, busy: Boolean, available: Boolean, f
 }
 
 @Composable
-internal fun BetaSafetyPanel(repository: SafetyRepository, owner: String) {
+internal fun BetaSafetyPanel(repository: SafetyRepository, owner: String, openedSenders: suspend () -> List<String>) {
     BetaSafetyPanelWithActions(owner, repository::state, repository::block,
-        repository::report, repository::unblock)
+        repository::report, repository::unblock, openedSenders)
 }
 
 @Composable
 internal fun BetaSafetyPanelWithActions(owner: String, fetchState: suspend () -> SafetyState?,
     block: suspend (String) -> Boolean, report: suspend (String, String) -> Boolean,
-    unblock: suspend (String) -> Boolean) {
-    key(owner) { BetaSafetyOwnerContent(owner, fetchState, block, report, unblock) }
+    unblock: suspend (String) -> Boolean,
+    /** People whose postcards were already opened here; an unopened one stays a surprise. */
+    openedSenders: suspend () -> List<String> = { emptyList() }) {
+    key(owner) { BetaSafetyOwnerContent(owner, fetchState, block, report, unblock, openedSenders) }
 }
 
 @Composable
 private fun BetaSafetyOwnerContent(owner: String, fetchState: suspend () -> SafetyState?,
     block: suspend (String) -> Boolean, report: suspend (String, String) -> Boolean,
-    unblock: suspend (String) -> Boolean) {
+    unblock: suspend (String) -> Boolean, openedSenders: suspend () -> List<String>) {
     var state by remember(owner) { mutableStateOf<SafetyState?>(null) }
     var handle by rememberSaveable(owner) { mutableStateOf("") }
-    var reason by rememberSaveable(owner) { mutableStateOf("SPAM") }
+    var choosingReason by rememberSaveable(owner) { mutableStateOf(false) }
+    var senders by remember(owner) { mutableStateOf(emptyList<String>()) }
     var busy by remember(owner) { mutableStateOf(true) }
     var fetchFailed by remember(owner) { mutableStateOf(false) }
     var message by remember(owner) { mutableStateOf<Int?>(null) }
     val scope = rememberCoroutineScope()
     var expanded by rememberSaveable(owner) { mutableStateOf(false) }
     LaunchedEffect(owner) { state = fetchState(); fetchFailed = state == null; busy = false }
+    // Read only when the section is open: naming people nobody asked about is not needed.
+    LaunchedEffect(owner, expanded) {
+        if (expanded) senders = try {
+            openedSenders()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
     fun operation(action: suspend () -> Boolean, success: Int) {
         if (busy) return
         busy = true; message = null
@@ -217,26 +239,30 @@ private fun BetaSafetyOwnerContent(owner: String, fetchState: suspend () -> Safe
         if (expanded) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.beta_safety_detail), style = MaterialTheme.typography.bodyMedium)
+        val picks = senders - state?.blocked_handles.orEmpty().toSet()
+        if (picks.isNotEmpty()) Column(Modifier.fillMaxWidth().testTag("settings_opened_senders"),
+            verticalArrangement = Arrangement.spacedBy(HoldSpace.Small)) {
+            Text(stringResource(R.string.beta_recent_senders), style = MaterialTheme.typography.labelLarge, color = HoldColors.Muted)
+            FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(HoldSpace.Small),
+                verticalArrangement = Arrangement.spacedBy(HoldSpace.Small)) {
+                picks.forEach { SenderPick(it, selected = it == handle, enabled = !busy) { handle = it } }
+            }
+        }
         HoldInput(handle, { if (it.length <= 30) handle = it.lowercase().removePrefix("@") },
             label = { Text(stringResource(R.string.mvp_handle_label)) }, singleLine = true, enabled = !busy,
             modifier = Modifier.fillMaxWidth().testTag("settings_block_handle"))
         val valid = handle.matches(Regex("[a-z0-9_.]{3,30}")) && !busy
-        HoldSecondaryButton(enabled = valid, onClick = { operation({ block(handle) }, R.string.beta_blocked) }, modifier = Modifier.fillMaxWidth()) {
+        HoldSecondaryButton(enabled = valid, onClick = { operation({ block(handle) }, R.string.beta_blocked) },
+            modifier = Modifier.fillMaxWidth().testTag("settings_block")) {
             Text(stringResource(R.string.beta_block))
         }
-        val reasons = listOf("SPAM" to R.string.beta_reason_spam, "HARASSMENT" to R.string.beta_reason_harassment,
-            "INAPPROPRIATE_CONTENT" to R.string.beta_reason_content, "OTHER" to R.string.beta_reason_other)
-        var chooseReason by remember { mutableStateOf(false) }
-        Box {
-            HoldTextButton(enabled = !busy, onClick = { chooseReason = true }) {
-                Text(stringResource(reasons.first { it.first == reason }.second))
-            }
-            DropdownMenu(expanded = chooseReason, onDismissRequest = { chooseReason = false }) {
-                reasons.forEach { (key, label) -> DropdownMenuItem(text = { Text(stringResource(label)) }, onClick = { reason = key; chooseReason = false }) }
-            }
-        }
-        HoldSecondaryButton(enabled = valid, onClick = { operation({ report(handle, reason) }, R.string.beta_report_received) }, modifier = Modifier.fillMaxWidth()) {
+        HoldSecondaryButton(enabled = valid, onClick = { choosingReason = true },
+            modifier = Modifier.fillMaxWidth().testTag("settings_report")) {
             Text(stringResource(R.string.beta_report))
+        }
+        if (choosingReason && handle.isNotEmpty()) ReportReasonSheet(handle, onDismiss = { choosingReason = false }) { reason ->
+            choosingReason = false
+            operation({ report(handle, reason) }, R.string.beta_report_received)
         }
         state?.blocked_handles?.forEach { blocked ->
             HoldTextButton(enabled = !busy, onClick = { operation({ unblock(blocked) }, R.string.beta_unblocked) }) {
@@ -259,6 +285,37 @@ private fun BetaSafetyOwnerContent(owner: String, fetchState: suspend () -> Safe
         message?.takeUnless { fetchFailed && it == R.string.beta_network_failed }
             ?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall) }
         }
+        }
+    }
+}
+
+@Composable
+private fun SenderPick(handle: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Text("\u2068@$handle\u2069", style = MaterialTheme.typography.bodyMedium, color = HoldColors.Ink,
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.clip(RoundedCornerShape(14.dp))
+            .background(if (selected) HoldColors.Lilac else HoldColors.Paper)
+            .border(1.dp, if (selected) HoldColors.Accent else HoldColors.LilacEdge, RoundedCornerShape(14.dp))
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            .heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 14.dp)
+            .testTag("settings_sender_$handle"))
+}
+
+/** The reasons the server knows, in its own words for each. */
+private val REPORT_REASONS = listOf("SPAM" to R.string.beta_reason_spam, "HARASSMENT" to R.string.beta_reason_harassment,
+    "INAPPROPRIATE_CONTENT" to R.string.beta_reason_content, "OTHER" to R.string.beta_reason_other)
+
+/** One question, one tap: choosing the reason sends the report, and the note says so. */
+@Composable
+private fun ReportReasonSheet(handle: String, onDismiss: () -> Unit, onReason: (String) -> Unit) {
+    ActionSheet(stringResource(R.string.beta_report_title), onDismiss, "report_reasons",
+        note = stringResource(R.string.beta_report_note, handle)) {
+        REPORT_REASONS.forEach { (reason, label) ->
+            Text(stringResource(label), style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(HoldColors.Field)
+                    .clickable(role = Role.Button) { onReason(reason) }
+                    .heightIn(min = 56.dp).wrapContentHeight().padding(horizontal = 16.dp, vertical = 12.dp)
+                    .testTag("report_reason_$reason"))
         }
     }
 }

@@ -196,7 +196,7 @@ class LocaleScanSessionRecreationTest {
         awaitPublicHome()
         composeRule.onNodeWithTag("access_language").performScrollTo().performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("language_option_russian").performClick()
+        composeRule.onNodeWithTag("language_option_russian").performScrollTo().performClick()
         composeRule.waitForIdle()
     }
 

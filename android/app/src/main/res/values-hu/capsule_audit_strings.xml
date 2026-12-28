@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">kamera előkészítése…</string>
     <string name="capsule_audit_unsupported">ez a verzió még nem tudja megjeleníteni ezt a képeslapot</string>
     <string name="capsule_audit_unsupported_detail">frissítse a remanence alkalmazást, majd nyissa meg újra a képeslapot. a tartalma nem változik</string>
+    <string name="capsule_media_failed_detail">ellenőrizze az internetkapcsolatot, és próbálja újra. nem kell új fotót készíteni</string>
+    <string name="capsule_media_failed_title">a képeslap nem töltődött be</string>
+    <string name="capsule_unsupported_browser">megnyitás böngészőben</string>
+    <string name="capsule_unsupported_no_browser">nem sikerült megnyitni a linket. lépjen a remanence.to oldalra a böngészőben</string>
+    <string name="capsule_unsupported_update">frissítés a Google Play áruházban</string>
 </resources>

@@ -79,7 +79,7 @@
     <string name="hold_scan_still_hold">знято, телефон можна прибрати</string>
     <string name="hold_scan_opening_body">перевіряємо, чи можна відкрити</string>
     <string name="hold_scan_material_online_body">завантажуємо те, що всередині</string>
-    <string name="hold_chooser_title">від кого ця листівка?</string>
+    <string name="hold_chooser_title">яку листівку відкрити?</string>
     <string name="hold_chooser_from">від %1$s</string>
     <string name="hold_chooser_unverified">відправника не підтверджено</string>
     <string name="hold_chooser_claim">ім’я від відправника: %1$s (не підтверджено)</string>
@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">дата невідома</string>
     <string name="hold_language_system">як у системі</string>
     <string name="hold_language_label">мова</string>
+    <string name="hold_scan_empty_body">коли вам надішлють листівку, сфотографуйте бік із картинкою, і вона відкриється тут</string>
+    <string name="hold_chooser_detail">вашому знімку відповідає більше ніж одна листівка</string>
+    <string name="hold_chooser_own">ваша, ви надіслали її собі</string>
+    <string name="hold_scan_empty_title">вам поки не приходили листівки</string>
 </resources>

@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">date inconnue</string>
     <string name="hold_language_system">système</string>
     <string name="hold_language_label">langue</string>
+    <string name="hold_scan_empty_title">personne ne vous a encore envoyé de carte postale</string>
+    <string name="hold_chooser_detail">plusieurs cartes postales correspondent à votre photo</string>
+    <string name="hold_chooser_own">la vôtre, que vous vous êtes envoyée</string>
+    <string name="hold_scan_empty_body">quand quelqu’un vous en enverra une, prenez en photo le côté image et elle s’ouvrira ici</string>
 </resources>

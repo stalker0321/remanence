@@ -42,8 +42,28 @@ class HistoryViewModelTest {
         val cancelled = mutableListOf<String>()
         val boundary = SessionBoundary()
         var lease: SessionRequestLease? = SessionRequestLease(UserId.parseRest(HISTORY_OWNER), 1)
-        val vm = HistoryViewModel(port, { lease }, { it == lease }, boundary, pending, scope, onCancelled = { cancelled += it })
+        val vm = HistoryViewModel(port, { lease }, { it == lease }, boundary, pending, scope, onCancelled = { cancelled.add(it) },
+            stampBehind = { it !in cancelled })
         init { vm.bind(HISTORY_OWNER) }
+    }
+
+    @Test fun aStampIsPromisedBeforeCancellingAndReportedBackAfterIt() = runTest {
+        val f = Fixture(this)
+        f.vm.refresh(); runCurrent()
+        assertTrue(f.vm.returnsStamp(historyItem()))
+        assertFalse("nothing to cancel, nothing to return", f.vm.returnsStamp(historyItem().copy(cancelAction = null)))
+        f.vm.requestCancel(historyItem().key); f.vm.confirmCancel(); runCurrent()
+        assertEquals(HistoryCancelResult.SUCCEEDED, f.vm.state.value.outcome)
+        assertTrue(f.vm.state.value.stampReturned)
+    }
+
+    @Test fun aFailedCancellationNeverClaimsTheStampCameBack() = runTest {
+        val f = Fixture(this)
+        f.port.cancellation = { HistoryCancelResult.CONFLICT }
+        f.vm.refresh(); runCurrent()
+        f.vm.requestCancel(historyItem().key); f.vm.confirmCancel(); runCurrent()
+        assertFalse(f.vm.state.value.stampReturned)
+        assertTrue(f.cancelled.isEmpty())
     }
 
     @Test fun emptyIsDifferentFromUnsupportedAndExplicitRetryLoadsRealPage() = runTest {

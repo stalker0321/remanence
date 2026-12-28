@@ -38,4 +38,6 @@
     <string name="history_status_expired">utgånget</string>
     <string name="history_status_unknown">inga uppgifter</string>
     <string name="history_code_label">vykortskod</string>
+    <string name="history_cancel_stamp">svarsfrimärket bakom det här vykortet läggs tillbaka i ditt frimärkshäfte</string>
+    <string name="history_cancel_stamp_back">avbrutet. svarsfrimärket är tillbaka i ditt frimärkshäfte</string>
 </resources>

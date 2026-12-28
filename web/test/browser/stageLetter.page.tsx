@@ -147,7 +147,7 @@ function painted(held: HeldSheet, tint: string): boolean {
   // The card has landed from its reveal (a tap while it turns only skips it).
   if (exportButton().disabled || document.querySelector('.stage [data-reveal]') !== null) return false
   const corner = held.scene.photos[0]!.destination
-  const pixel = stageCanvas().getContext('2d')!.getImageData(Math.ceil(corner.x) + 3, Math.ceil(corner.y) + 3, 1, 1).data
+  const pixel = stageCanvas().getContext('2d')!.getImageData(Math.ceil((corner.x + 3) * stageCanvas().width / 360), Math.ceil((corner.y + 3) * stageCanvas().width / 360), 1, 1).data
   const want = [1, 3, 5].map((at) => parseInt(tint.slice(at, at + 2), 16))
   return pixel[3] === 255 && want.every((value, index) => Math.abs(pixel[index]! - value) <= 24)
 }
@@ -250,9 +250,10 @@ async function main(): Promise<void> {
     report.mark = { ...place, lastLine: last.text, lastLineWidth: last.width, noteSize: note.size, region: note.region, rows: rows.length }
     if (!place.backed) {
       const context = stageCanvas().getContext('2d')!
-      const x0 = Math.ceil(place.x)
-      const y0 = Math.ceil(place.y)
-      const side = Math.floor(place.size) - 1
+      const dense = stageCanvas().width / 360
+      const x0 = Math.ceil(place.x * dense)
+      const y0 = Math.ceil(place.y * dense)
+      const side = Math.floor((place.size - 1) * dense)
       const pixels = context.getImageData(x0, y0, side, side).data
       const paper = [(scene.paper >>> 16) & 255, (scene.paper >>> 8) & 255, scene.paper & 255]
       let inked = 0

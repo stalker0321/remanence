@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">apertura…</string>
     <string name="capsule_route_failure">non è stato possibile aprirla</string>
     <string name="capsule_route_closed">si è chiusa automaticamente</string>
+    <string name="beta_recent_senders">hai aperto cartoline inviate da</string>
+    <string name="beta_report_note">segnalazione su @%1$s. scegli un motivo e ci verrà inviata</string>
+    <string name="beta_report_title">cos’è successo?</string>
 </resources>

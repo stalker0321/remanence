@@ -38,4 +38,6 @@
     <string name="history_status_expired">termiņš beidzies</string>
     <string name="history_status_unknown">nav ziņu</string>
     <string name="history_code_label">pastkartes kods</string>
+    <string name="history_cancel_stamp">šai pastkartei pievienotā atbildes pastmarka atgriezīsies jūsu grāmatiņā</string>
+    <string name="history_cancel_stamp_back">atcelts. atbildes pastmarka atkal ir jūsu grāmatiņā</string>
 </resources>

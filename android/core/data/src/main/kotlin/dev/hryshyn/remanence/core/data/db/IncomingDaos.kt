@@ -176,6 +176,37 @@ abstract class IncomingCapsuleDao {
         throw cancelled
     }
 
+    /** Whether anything was ever delivered to this account here, readable or not. A count, never a listing. */
+    @Query("SELECT COUNT(*) FROM incoming_capsule WHERE owner_user_id = :ownerUserId")
+    abstract suspend fun countForOwner(ownerUserId: String): Int
+
+    /**
+     * Identities of the freshest postcards this account has really opened
+     * (server-confirmed first open) from somebody else, for naming their
+     * senders in Settings. A postcard nobody opened yet stays a surprise and is
+     * never returned.
+     */
+    @Query(
+        "SELECT capsule_id, owner_user_id FROM incoming_capsule " +
+            "WHERE owner_user_id = :ownerUserId AND sender_user_id != :ownerUserId " +
+            "AND server_status = 'READY' " +
+            "AND material_state IN ('INDEX_CACHED', 'MATERIAL_CACHED', 'FINGERPRINT_ACCEPTED') " +
+            "AND first_open_claimed_at_epoch_ms IS NOT NULL " +
+            "ORDER BY first_open_claimed_at_epoch_ms DESC, capsule_id ASC LIMIT :limit",
+    )
+    internal abstract suspend fun selectOpenedCandidateRows(
+        ownerUserId: String,
+        limit: Int,
+    ): List<IncomingSenderIndexCandidateRow>
+
+    open suspend fun selectOpenedCandidatesForOwner(
+        ownerUserId: UserId,
+        limit: Int,
+    ): List<IncomingSenderIndexCandidate> =
+        selectOpenedCandidateRows(ownerUserId.toRestString(), limit).map { row ->
+            IncomingSenderIndexCandidate(UserId.parseRest(row.ownerUserId), CapsuleId.parseRest(row.capsuleId))
+        }
+
     /**
      * Emits only the bounded owner-scoped readiness cardinality used by Scan
      * to retry an already captured FRONT after an index/material transition.

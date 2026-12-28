@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -289,7 +290,33 @@ class ScanReadinessTest {
     }
 
     @Test
-    fun emptyIndexReportsIndexUnavailableInsteadOfVisualRecapture() {
+    fun anAccountThatNeverReceivedAnythingIsNotToldToConnect() {
+        val vm = viewModel(includeCandidate = false)
+        captureMatchingPair(vm)
+        awaitCondition("the quiet empty state") { vm.nothingReceived.value }
+
+        composeRule.setContent {
+            MaterialTheme { ScanScreen(viewModel = vm, requestPermissionOnAttach = false) }
+        }
+        composeRule.onNodeWithTag("scan_empty").assertIsDisplayed()
+        composeRule.onNodeWithTag("scan_index_unavailable").assertDoesNotExist()
+        assertTrue("it keeps looking by itself", scheduled.count { it == ownerA } >= 2)
+        composeRule.onNodeWithTag("scan_empty_again").performClick()
+        assertEquals(ScanMatchUiState.AwaitingCapture, vm.matchState.value)
+    }
+
+    @Test
+    fun aDeliveredButUnreadablePostcardIsNotCalledNothing() {
+        seedIndexCached(ownerA)
+        val vm = viewModel(includeCandidate = false)
+        captureMatchingPair(vm)
+        assertEquals(ScanMatchUiState.IndexUnavailable, vm.matchState.value)
+        assertFalse(vm.nothingReceived.value)
+    }
+
+    @Test
+    fun emptyIndexOfflineReportsIndexUnavailableInsteadOfVisualRecapture() {
+        connected.set(false)
         val vm = viewModel(includeCandidate = false)
         captureMatchingPair(vm)
         assertEquals(ScanMatchUiState.IndexUnavailable, vm.matchState.value)
@@ -387,7 +414,7 @@ class ScanReadinessTest {
             scheduleIgnoresCancellation = true,
             scheduleCalls = scheduleCalls,
             scheduleOutcome = { call ->
-                if (call == 3) {
+                if (call == 4) {
                     IncomingSyncSchedulingOutcome.Queued
                 } else {
                     IncomingSyncSchedulingOutcome.AlreadyWaiting(
@@ -404,7 +431,8 @@ class ScanReadinessTest {
 
         vm.retryIndexSync()
         vm.retryIndexSync()
-        assertEquals(3, scheduleCalls.get())
+        // Entry, the automatic retry for an account with nothing received, two manual retries.
+        assertEquals(4, scheduleCalls.get())
 
         scheduleGate.complete(Unit)
         readiness.value = 1

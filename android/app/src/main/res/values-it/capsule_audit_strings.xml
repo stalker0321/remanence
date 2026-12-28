@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">preparazione della fotocamera…</string>
     <string name="capsule_audit_unsupported">questa versione non può ancora mostrare questa cartolina</string>
     <string name="capsule_audit_unsupported_detail">aggiorna remanence e riapri la cartolina. quello che c’è dentro non cambierà</string>
+    <string name="capsule_media_failed_detail">controlla la connessione e riprova. non serve scattare di nuovo la foto</string>
+    <string name="capsule_media_failed_title">la cartolina non si è caricata</string>
+    <string name="capsule_unsupported_browser">apri nel browser</string>
+    <string name="capsule_unsupported_no_browser">non è stato possibile aprire il link. vai su remanence.to dal browser</string>
+    <string name="capsule_unsupported_update">aggiorna su Google Play</string>
 </resources>

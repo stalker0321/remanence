@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">Kamera wird vorbereitet…</string>
     <string name="capsule_audit_unsupported">diese Version kann diese Postkarte noch nicht anzeigen</string>
     <string name="capsule_audit_unsupported_detail">aktualisieren Sie Remanence und öffnen Sie die Postkarte erneut. der Inhalt ändert sich nicht</string>
+    <string name="capsule_media_failed_detail">prüfen Sie Ihre Verbindung und versuchen Sie es erneut. ein neues Foto ist nicht nötig</string>
+    <string name="capsule_media_failed_title">die Postkarte konnte nicht geladen werden</string>
+    <string name="capsule_unsupported_browser">im Browser öffnen</string>
+    <string name="capsule_unsupported_no_browser">der Link konnte nicht geöffnet werden. rufen Sie remanence.to im Browser auf</string>
+    <string name="capsule_unsupported_update">in Google Play aktualisieren</string>
 </resources>

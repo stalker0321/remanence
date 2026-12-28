@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import dev.hryshyn.remanence.ui.hold.HoldButton as Button
+import dev.hryshyn.remanence.ui.hold.HoldNotice
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -126,6 +127,8 @@ fun ScanScreen(
     val openingPostcard by viewModel.openingPostcard.collectAsStateWithLifecycle()
     val scanTimings by viewModel.scanTimings.collectAsStateWithLifecycle()
 
+    val nothingReceived by viewModel.nothingReceived.collectAsStateWithLifecycle()
+
     // A card with a code gets its own page in place of the camera; closing it
     // returns to this same capture surface.
     val cardProofVm = newProofVm
@@ -134,7 +137,7 @@ fun ScanScreen(
         is ScanMatchUiState.Matching, is ScanMatchUiState.Accepted, is ScanMatchUiState.MaterialPending -> ScanPane.WAITING
         is ScanMatchUiState.Chooser -> ScanPane.CHOOSER
         is ScanMatchUiState.RecaptureGuidance -> ScanPane.NOT_FOUND
-        is ScanMatchUiState.IndexUnavailable -> ScanPane.NO_INDEX
+        is ScanMatchUiState.IndexUnavailable -> if (nothingReceived) ScanPane.NOTHING_YET else ScanPane.NO_INDEX
         is ScanMatchUiState.OpenUnconfirmed -> ScanPane.UNCONFIRMED
     }
     // A search that ended without a postcard; a rotation over the same message stays silent.
@@ -154,6 +157,19 @@ fun ScanScreen(
             newProofVm = cardProofVm,
             onClose = { showPendingCode = false },
         )
+        return@AstraCrossfade
+    }
+    if (pane == ScanPane.NOTHING_YET) {
+        HoldNotice(
+            title = stringResource(R.string.hold_scan_empty_title),
+            detail = stringResource(R.string.hold_scan_empty_body),
+            titleTag = "scan_empty",
+            detailTag = "scan_empty_body",
+        ) {
+            Button(onClick = viewModel::resetSession, modifier = Modifier.fillMaxWidth().testTag("scan_empty_again")) {
+                Text(stringResource(R.string.hold_scan_again))
+            }
+        }
         return@AstraCrossfade
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -211,18 +227,7 @@ fun ScanScreen(
             // The pane dissolve above is the chooser's arrival; mapping and
             // both actions are verbatim production behavior.
             is ScanMatchUiState.Chooser -> ScanChooserBranch(
-                rows = current.rows.map { row ->
-                    ChooserHintRow(
-                        candidateId = row.candidateId,
-                        primarySenderLabel = chooserPrimaryLabel(row.trustedSenderHandle),
-                        senderIdentityVerified = chooserTrustedHandle(row.trustedSenderHandle) != null,
-                        claimedSenderHandle = row.senderHandleSnapshot,
-                        yearAndDateLabel = row.createdAtEpochSeconds?.let {
-                            java.time.LocalDate.ofEpochDay(it / 86400L).year.toString()
-                        } ?: stringResource(R.string.hold_chooser_unknown_date),
-                        placeLabel = row.placeLabel,
-                    )
-                },
+                rows = current.rows.map { row -> chooserHintRow(row) },
                 onSelected = { hint -> viewModel.onChooserSelected(hint.candidateId) },
                 onRecapture = {
                     // FIX-STATE-05: recapture resets the WHOLE flow and
@@ -272,7 +277,7 @@ fun ScanScreen(
     }
 }
 
-private enum class ScanPane { CODE, CAPTURE, WAITING, CHOOSER, NOT_FOUND, NO_INDEX, UNCONFIRMED }
+private enum class ScanPane { CODE, CAPTURE, WAITING, CHOOSER, NOT_FOUND, NO_INDEX, NOTHING_YET, UNCONFIRMED }
 
 /** The FRONT capture, rendered from its authoritative controller. */
 @Composable

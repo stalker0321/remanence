@@ -38,4 +38,6 @@
     <string name="history_status_expired">verlopen</string>
     <string name="history_status_unknown">geen gegevens</string>
     <string name="history_code_label">kaartcode</string>
+    <string name="history_cancel_stamp">de antwoordpostzegel achter deze ansichtkaart komt terug in je boekje</string>
+    <string name="history_cancel_stamp_back">geannuleerd. de antwoordpostzegel zit weer in je boekje</string>
 </resources>

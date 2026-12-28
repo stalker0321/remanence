@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">deschidem…</string>
     <string name="capsule_route_failure">nu s-a putut deschide</string>
     <string name="capsule_route_closed">s-a închis automat</string>
+    <string name="beta_recent_senders">ați deschis cărți poștale de la</string>
+    <string name="beta_report_note">raportare despre @%1$s. alegeți un motiv și ne va fi trimisă</string>
+    <string name="beta_report_title">ce s-a întâmplat?</string>
 </resources>

@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">ouverture…</string>
     <string name="capsule_route_failure">impossible de l’ouvrir</string>
     <string name="capsule_route_closed">elle s’est fermée automatiquement</string>
+    <string name="beta_recent_senders">vous avez ouvert des cartes postales de</string>
+    <string name="beta_report_note">signalement concernant @%1$s. choisissez un motif et il nous sera envoyé</string>
+    <string name="beta_report_title">que s’est-il passé ?</string>
 </resources>

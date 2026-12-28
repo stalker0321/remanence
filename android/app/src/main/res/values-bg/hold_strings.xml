@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">неизвестна дата</string>
     <string name="hold_language_system">системен</string>
     <string name="hold_language_label">език</string>
+    <string name="hold_scan_empty_title">все още никой не ви е изпратил картичка</string>
+    <string name="hold_chooser_detail">повече от една картичка отговаря на снимката ви</string>
+    <string name="hold_chooser_own">ваша, изпратили сте я на себе си</string>
+    <string name="hold_scan_empty_body">когато някой ви изпрати картичка, снимайте страната с картинката и тя ще се отвори тук</string>
 </resources>

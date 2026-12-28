@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">προετοιμασία κάμερας…</string>
     <string name="capsule_audit_unsupported">αυτή η έκδοση δεν μπορεί ακόμα να δείξει αυτή την καρτ ποστάλ</string>
     <string name="capsule_audit_unsupported_detail">ενημερώστε το remanence και ανοίξτε ξανά την καρτ ποστάλ. όσα κρύβει μέσα δεν θα αλλάξουν</string>
+    <string name="capsule_media_failed_detail">ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά. δεν χρειάζεται να βγάλετε ξανά φωτογραφία</string>
+    <string name="capsule_media_failed_title">η καρτ ποστάλ δεν φορτώθηκε</string>
+    <string name="capsule_unsupported_browser">άνοιγμα στο πρόγραμμα περιήγησης</string>
+    <string name="capsule_unsupported_no_browser">δεν ήταν δυνατό το άνοιγμα του συνδέσμου. μπείτε στο remanence.to από το πρόγραμμα περιήγησης</string>
+    <string name="capsule_unsupported_update">ενημέρωση στο Google Play</string>
 </resources>

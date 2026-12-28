@@ -2,4 +2,9 @@
     <string name="capsule_audit_preparing_scan">gør kameraet klar…</string>
     <string name="capsule_audit_unsupported">denne version kan ikke vise dette postkort endnu</string>
     <string name="capsule_audit_unsupported_detail">opdater remanence, og åbn postkortet igen. indholdet ændrer sig ikke</string>
+    <string name="capsule_media_failed_detail">tjek din forbindelse, og prøv igen. du behøver ikke tage et nyt foto</string>
+    <string name="capsule_media_failed_title">postkortet kunne ikke indlæses</string>
+    <string name="capsule_unsupported_browser">åbn i browseren</string>
+    <string name="capsule_unsupported_no_browser">kunne ikke åbne linket. gå til remanence.to i din browser</string>
+    <string name="capsule_unsupported_update">opdater i Google Play</string>
 </resources>

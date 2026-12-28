@@ -22,4 +22,7 @@
     <string name="capsule_route_loading">otvaranje…</string>
     <string name="capsule_route_failure">nije bilo moguće otvoriti</string>
     <string name="capsule_route_closed">zatvorila se automatski</string>
+    <string name="beta_recent_senders">otvarali ste razglednice od</string>
+    <string name="beta_report_note">prijava pošiljatelja @%1$s. odaberite razlog i bit će nam poslana</string>
+    <string name="beta_report_title">što se dogodilo?</string>
 </resources>

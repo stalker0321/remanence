@@ -38,4 +38,6 @@
     <string name="history_status_expired">expirado</string>
     <string name="history_status_unknown">sem detalhes</string>
     <string name="history_code_label">código do postal</string>
+    <string name="history_cancel_stamp">o selo de resposta atrás deste postal voltará para a sua carteira</string>
+    <string name="history_cancel_stamp_back">cancelado. o selo de resposta voltou para a sua carteira</string>
 </resources>

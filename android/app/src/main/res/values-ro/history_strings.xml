@@ -38,4 +38,6 @@
     <string name="history_status_expired">expirată</string>
     <string name="history_status_unknown">fără detalii</string>
     <string name="history_code_label">codul cărții poștale</string>
+    <string name="history_cancel_stamp">timbrul pentru răspuns din spatele acestei cărți poștale va reveni în carnet</string>
+    <string name="history_cancel_stamp_back">anulat. timbrul pentru răspuns este din nou în carnet</string>
 </resources>

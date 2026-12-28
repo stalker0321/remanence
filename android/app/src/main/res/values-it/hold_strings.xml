@@ -87,4 +87,8 @@
     <string name="hold_chooser_unknown_date">data sconosciuta</string>
     <string name="hold_language_system">di sistema</string>
     <string name="hold_language_label">lingua</string>
+    <string name="hold_scan_empty_title">nessuno ti ha ancora inviato una cartolina</string>
+    <string name="hold_chooser_detail">più di una cartolina corrisponde alla tua foto</string>
+    <string name="hold_chooser_own">tua, te la sei inviata</string>
+    <string name="hold_scan_empty_body">quando qualcuno te ne invia una, scatta una foto del lato con l’immagine e si aprirà qui</string>
 </resources>

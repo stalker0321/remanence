@@ -647,5 +647,8 @@
   "historyStampReturns": "znamka za odgovor, priložena tej razglednici, se bo vrnila v vašo knjižico",
   "mediaFailedBody": "preverite internetno povezavo in poskusite znova. razglednice ni treba še enkrat fotografirati",
   "mediaFailedTitle": "razglednica se ni naložila",
-  "openUnsupportedBody": "osvežite stran in znova odprite razglednico. vsebina se ne bo spremenila"
+  "openUnsupportedBody": "osvežite stran in znova odprite razglednico. vsebina se ne bo spremenila",
+  "openedToastBy": "vaša razglednica je bila odprta: @{handle}",
+  "openedToastSomeone": "vaša razglednica je bila odprta",
+  "openedToastCount": "vaše odprte razglednice: {n}"
 }

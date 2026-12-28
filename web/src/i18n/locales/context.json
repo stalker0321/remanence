@@ -635,5 +635,8 @@
   "placeDatePickDate": "Button that opens the calendar.",
   "placeDateReset": "Button: removes the place and date. Short.",
   "placeDateDone": "Button: saves and closes. Short.",
-  "placeDateCancel": "Button: closes without saving. Short."
+  "placeDateCancel": "Button: closes without saving. Short.",
+  "openedToastBy": "Small note on the home screen for the sender: the recipient {handle} (a username, always after @) opened the postcard they were sent for the first time. Must not reveal or guess the gender of {handle}. Up to about 60 characters.",
+  "openedToastSomeone": "Same home note when the username of the recipient is not known.",
+  "openedToastCount": "Same home note when several sent postcards were opened since the last visit; {n} is 2 or more and stands after a colon so no plural forms are needed."
 }

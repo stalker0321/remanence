@@ -647,5 +647,8 @@
   "historyStampReturns": "znaczek na odpowiedź dołożony do tej pocztówki wróci do twojej książeczki",
   "mediaFailedBody": "sprawdź połączenie i spróbuj ponownie. nie trzeba robić zdjęcia jeszcze raz",
   "mediaFailedTitle": "nie udało się wczytać pocztówki",
-  "openUnsupportedBody": "odśwież stronę i otwórz pocztówkę ponownie. to, co w środku, się nie zmieni"
+  "openUnsupportedBody": "odśwież stronę i otwórz pocztówkę ponownie. to, co w środku, się nie zmieni",
+  "openedToastBy": "twoja pocztówka została otwarta przez @{handle}",
+  "openedToastSomeone": "twoja pocztówka została otwarta",
+  "openedToastCount": "twoje pocztówki zostały otwarte: {n}"
 }

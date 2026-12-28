@@ -647,5 +647,8 @@
   "composerFailed": "не вдалося підготувати цей варіант. спробуйте інший або додайте фото знову",
   "composerAdjustTitle": "поправити кадр",
   "composerAdjustHint": "оберіть фото й поправте кадр. оригінальне фото не зміниться",
-  "composerTransform": "масштаб {z} · зсув {x} {y}"
+  "composerTransform": "масштаб {z} · зсув {x} {y}",
+  "openedToastBy": "вашу листівку відкрили: @{handle}",
+  "openedToastSomeone": "вашу листівку відкрили",
+  "openedToastCount": "ваші листівки відкрили: {n}"
 }

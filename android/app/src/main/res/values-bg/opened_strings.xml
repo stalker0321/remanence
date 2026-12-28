@@ -1,0 +1,10 @@
+<resources>
+    <!-- One sent postcard was opened, on Home and in a notification. %1$s is a username; never guess its gender. -->
+    <string name="opened_toast_by">\@%1$s отвори картичката ви</string>
+    <!-- The same when the username is not known. -->
+    <string name="opened_toast_someone">картичката ви беше отворена</string>
+    <!-- Several were opened; %1$d is 2 or more and stays after the colon, so no plural forms are needed. -->
+    <string name="opened_toast_count">картичките ви бяха отворени: %1$d</string>
+    <!-- The kind of notification, as listed in the phone's settings. -->
+    <string name="opened_channel_name">отворена картичка</string>
+</resources>

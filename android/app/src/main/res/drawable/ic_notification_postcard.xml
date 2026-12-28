@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ic_postcard on the square the status bar needs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="2" android:translateY="5">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.4"
+            android:pathData="M2.3,0.7L17.7,0.7A1.6,1.6 0,0 1,19.3 2.3L19.3,11.7A1.6,1.6 0,0 1,17.7 13.3L2.3,13.3A1.6,1.6 0,0 1,0.7 11.7L0.7,2.3A1.6,1.6 0,0 1,2.3 0.7Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M13.6,3L16.4,3A0.6,0.6 0,0 1,17 3.6L17,7A0.6,0.6 0,0 1,16.4 7.6L13.6,7.6A0.6,0.6 0,0 1,13 7L13,3.6A0.6,0.6 0,0 1,13.6 3Z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="1.4"
+            android:strokeLineCap="round"
+            android:pathData="M3,9.5L10,9.5M3,7L8,7" />
+    </group>
+</vector>

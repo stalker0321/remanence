@@ -18,6 +18,21 @@ let state: ShellState = {
 const listeners = new Set<() => void>()
 let prompt: InstallPrompt | null = null
 let started = false
+let registered: ServiceWorkerRegistration | null = null
+let language: string | null = null
+
+/** The worker installs without the languages; it keeps the one in use, so it also opens offline. */
+export function keepLanguageOffline(code: string): void {
+  language = code
+  askToKeepLanguage()
+}
+function askToKeepLanguage(): void {
+  if (language === null || registered === null) return
+  // A waiting version has its own cache: fill it before it takes over.
+  for (const worker of [registered.active, registered.waiting]) {
+    worker?.postMessage({ type: 'REMANENCE_KEEP_LANGUAGE_V1', language })
+  }
+}
 function change(patch: Partial<ShellState>) {
   state = { ...state, ...patch }
   for (const listener of listeners) listener()
@@ -94,10 +109,14 @@ export function startShell(base: string): void {
       const registration = await navigator.serviceWorker.register(`${base}sw.js`, {
         scope: base, updateViaCache: 'none',
       })
-      const refresh = () => change({
-        support: registration.active?.state === 'activated' ? 'available' : 'pending',
-        waiting: registration.waiting !== null && registration.active !== null,
-      })
+      registered = registration
+      const refresh = () => {
+        change({
+          support: registration.active?.state === 'activated' ? 'available' : 'pending',
+          waiting: registration.waiting !== null && registration.active !== null,
+        })
+        askToKeepLanguage()
+      }
       const watch = (worker: ServiceWorker | null) => {
         if (!worker) return
         worker.addEventListener('statechange', () => {

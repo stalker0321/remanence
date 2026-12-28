@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import { runInNewContext } from 'node:vm'
 import { webcrypto } from 'node:crypto'
-import { shellArtifacts, shellBase, shellBundleFiles } from '../tools/static-shell.mjs'
+import { shellArtifacts, shellBase, shellBundleFiles, shellLocaleFiles } from '../tools/static-shell.mjs'
 
+const RU = 'assets/locale-ru-Ab_-1.js'
+const locales = () => new Map([[RU, 'export default {}'], ['assets/locale-uk-b2.js', 'export default 2']])
 const files = () => new Map([['index.html', '<p>public</p>'], ['assets/lazy.js', 'export default 1']])
 function rig(base = '/', options = {}) {
-  const { manifest, worker } = shellArtifacts(base, files())
+  const { manifest, worker } = shellArtifacts(base, files(), options.lazy ? locales() : undefined)
   const events = {}
   const stores = new Map(options.stores)
   const requests = []
@@ -34,7 +36,7 @@ function rig(base = '/', options = {}) {
     requests.push({ url, init })
     const path = new URL(url).pathname
     const name = path.slice(base.length)
-    const response = new Response(options.badBody ? 'private data' : files().get(name), {
+    const response = new Response(options.badBody ? 'private data' : files().get(name) ?? locales().get(name), {
       status: options.status ?? 200,
       headers: { 'content-type': options.mime ?? (name.endsWith('.js') ? 'text/javascript' : 'text/html') },
     })
@@ -148,5 +150,56 @@ describe('static shell safety', () => {
     r.events.fetch({ request: new Request('https://app.invalid/#/settings'), respondWith: (promise) => { result = promise } })
     expect(await (await result).text()).toBe('<p>public</p>')
     expect(r.requests).toHaveLength(2)
+  })
+  it('leaves the languages out of the install list, under their own', () => {
+    const chunk = (fileName) => ({ type: 'chunk', fileName, code: 'x' })
+    const bundle = Object.fromEntries(['assets/index-a.js', RU, 'assets/landing-locale-ru-c.js'].map((name) => [name, chunk(name)]))
+    expect([...shellBundleFiles(bundle).keys()]).toEqual(['assets/index-a.js'])
+    expect([...shellLocaleFiles(bundle).keys()]).toEqual([RU])
+    const changed = locales()
+    changed.set(RU, 'export default 3')
+    expect(shellArtifacts('/', files(), changed).manifest.version).not.toBe(shellArtifacts('/', files(), locales()).manifest.version)
+  })
+  const ask = async (r, name) => {
+    const waits = []
+    let answer
+    r.events.fetch({ request: new Request(`https://app.invalid/${name}`), respondWith: (promise) => { answer = promise }, waitUntil: (promise) => waits.push(promise) })
+    const response = await answer
+    await Promise.all(waits)
+    return response
+  }
+  const tell = async (r, language) => {
+    const waits = []
+    r.events.message({ data: { type: 'REMANENCE_KEEP_LANGUAGE_V1', language }, ports: [], waitUntil: (promise) => waits.push(promise) })
+    await Promise.all(waits)
+  }
+  const kept = (r) => [...r.stores.get(r.manifest.cacheName)?.keys() ?? []].filter((url) => url.includes('locale-'))
+  it('caches a language when it is first used, and answers from the cache after', async () => {
+    const r = rig('/', { lazy: true })
+    await r.lifecycle('install')
+    expect(kept(r)).toEqual([])
+    expect(await (await ask(r, RU)).text()).toBe('export default {}')
+    expect(kept(r)).toEqual([`https://app.invalid/${RU}`])
+    const before = r.requests.length
+    expect((await ask(r, RU)).status).toBe(200)
+    expect(r.requests).toHaveLength(before)
+  })
+  it('keeps the language the page names, once, and only a listed one', async () => {
+    const r = rig('/', { lazy: true })
+    await r.lifecycle('install')
+    const before = r.requests.length
+    for (const language of ['ru', 'ru', 'en', '../x', undefined]) await tell(r, language)
+    expect(kept(r)).toEqual([`https://app.invalid/${RU}`])
+    expect(r.requests).toHaveLength(before + 1)
+  })
+  it('never keeps a wrong language body, and never starts a cache before install', async () => {
+    const wrong = rig('/', { lazy: true, badBody: true })
+    wrong.stores.set(wrong.manifest.cacheName, new Map())
+    expect(await (await ask(wrong, RU)).text()).toBe('private data')
+    await tell(wrong, 'ru')
+    expect(kept(wrong)).toEqual([])
+    const early = rig('/', { lazy: true })
+    await tell(early, 'ru')
+    expect(early.stores.size).toBe(0)
   })
 })

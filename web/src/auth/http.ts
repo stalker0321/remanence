@@ -11,7 +11,7 @@ const DRAFT_PATH = '/v1/capsules'
 const UPLOAD_PATH = /^\/v1\/capsules\/([0-9a-f-]{36})\/blobs\/([0-9a-f-]{36})$/
 const PENDING_CANCEL_PATH = /^\/v2\/pending-deliveries\/([0-9a-f-]{36})\/cancel$/
 /** ADR-020: the first-gift journey. Exact shapes, nothing else under /v2/. */
-const GIFT_POST_PATH = /^\/v2\/(?:phone-proofs(?:\/[0-9a-f-]{36}\/check)?|pending-deliveries\/[0-9a-f-]{36}\/claim(?:\/options)?)$/
+const GIFT_POST_PATH = /^\/v2\/(?:phone-proofs(?:\/[0-9a-f-]{36}\/check)?|pending-deliveries\/[0-9a-f-]{36}\/claim(?:\/options)?|capsules\/[0-9a-f-]{36}\/locator-open-completion)$/
 const GIFT_GET_PATH = /^\/v2\/(?:pending-incoming|pending-deliveries\/[0-9a-f-]{36}\/(?:claim|control|blobs\/[0-9a-f-]{36}))$/
 
 /**
@@ -291,11 +291,11 @@ function endpoint(origin: string, path: string, query?: Record<string, string>):
 
 /**
  * Dots are legal in a handle. A `.` or `..` segment is not a handle.
- * The music routes are the ones outside `/v1/`.
+ * The music routes and the opened-postcards feed are the ones outside `/v1/`.
  */
 function safeApiPath(path: string): boolean {
   if (path.includes('?') || path.includes('#') || path.includes('%')) return false
-  if (path === '/music/v1/search' || path === '/music/v1/cover') return true
+  if (path === '/music/v1/search' || path === '/music/v1/cover' || path === '/capsules/v1/opened-events') return true
   const pendingCancel = PENDING_CANCEL_PATH.exec(path)
   if (pendingCancel && isCanonicalUuid(pendingCancel[1] as string)) return true
   if (GIFT_POST_PATH.test(path) || GIFT_GET_PATH.test(path)) return true

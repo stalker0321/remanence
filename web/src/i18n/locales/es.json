@@ -641,5 +641,8 @@
   "historyStampReturns": "el sello de respuesta incluido en esta postal volverá a tu cuadernillo",
   "mediaFailedBody": "comprueba tu conexión e inténtalo de nuevo. no hace falta volver a hacer la foto",
   "mediaFailedTitle": "la postal no se ha cargado",
-  "openUnsupportedBody": "recarga la página y vuelve a abrir la postal. lo que hay dentro no cambiará"
+  "openUnsupportedBody": "recarga la página y vuelve a abrir la postal. lo que hay dentro no cambiará",
+  "openedToastBy": "@{handle} ha abierto tu postal",
+  "openedToastSomeone": "han abierto tu postal",
+  "openedToastCount": "han abierto tus postales: {n}"
 }

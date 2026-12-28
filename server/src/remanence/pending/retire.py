@@ -3,7 +3,9 @@
 Owner override (binding): content display NEVER waits for this. After
 actual presentation success the client enqueues a durable account-fenced
 request (opaque IDs only) and retries in the background; backend failure
-never affects display or entitlement. No sender notification/analytics.
+never affects display or entitlement. The completion time doubles as the
+gift's first-open time: its sender sees it through
+``GET /capsules/v1/opened-events`` (metadata only, no view counts).
 
 Completion and locator retirement commit in ONE transaction; envelope,
 claim, and incoming availability are never deleted or rotated here.
@@ -99,6 +101,9 @@ def complete_locator_open(
     """Atomic completion + ACTIVE->RETIRED_OPEN. Frozen R15 DTO in/out;
     admission is read from the DB (no client readiness fields).
 
+    A phone gift (ADR-020 card seal) never had a public locator: for its
+    claimant the completion alone is recorded, with nothing to retire.
+
     Replay by the owner with the same publication hash returns the same
     durable completion; a changed hash conflicts. Concurrent replays are
     serialized on the locator row lock with a savepoint + recheck, so no
@@ -107,14 +112,17 @@ def complete_locator_open(
 
     if len(publication_sha256) != 32:
         raise RetireError("GIFT_UNAVAILABLE")
+    locator = None
     if locator_id is None:
-        # Completion exists only to operate the locator; legacy
-        # no-locator capsules keep their existing admission behavior.
-        raise RetireError("GIFT_UNAVAILABLE")
-    # Lock first: the locator row serializes concurrent completions.
-    locator = session.get(GiftLocator, locator_id, with_for_update=True)
-    if locator is None or locator.capsule_id != capsule_id:
-        raise RetireError("GIFT_UNAVAILABLE")
+        # Legacy no-locator v1 capsules keep their own first-open admission;
+        # only a claimed pending gift is completed without a locator.
+        if session.get(Capsule, capsule_id) is not None:
+            raise RetireError("GIFT_UNAVAILABLE")
+    else:
+        # Lock first: the locator row serializes concurrent completions.
+        locator = session.get(GiftLocator, locator_id, with_for_update=True)
+        if locator is None or locator.capsule_id != capsule_id:
+            raise RetireError("GIFT_UNAVAILABLE")
     expected = owner_publication_hash(session, capsule_id=capsule_id, account_user_id=account_user_id)
     if expected is None or expected != bytes(publication_sha256):
         raise RetireError("GIFT_UNAVAILABLE")
@@ -141,10 +149,11 @@ def complete_locator_open(
         if winner is not None and bytes(winner.publication_sha256) == bytes(publication_sha256):
             return winner
         raise RetireError("CLAIM_CONFLICT")
-    try:
-        retire_locator(session, locator_id=locator.id, terminal=False, now=now)
-    except LocatorStoreError as exc:
-        raise RetireError("GIFT_UNAVAILABLE") from exc
+    if locator is not None:
+        try:
+            retire_locator(session, locator_id=locator.id, terminal=False, now=now)
+        except LocatorStoreError as exc:
+            raise RetireError("GIFT_UNAVAILABLE") from exc
     session.flush()
     return completion
 

@@ -6,11 +6,17 @@
   --column:70rem; --touch:2.75rem;
   color:var(--ink); background:var(--paper); color-scheme:light;
   font-family:HoldSans,StudySans,system-ui,sans-serif; font-size:18px; line-height:1.5;
+  /* iPhone Safari otherwise enlarges some text when the phone lies on its side. */
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
 }
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
-body { margin:0; min-height:100vh; }
+body { margin:0; min-height:100vh; min-height:100svh; }
 button,a,input,textarea,select { font:inherit; color:inherit; }
+/* iPhone Safari zooms the page into a field with type under 16px, and leaves it zoomed. */
+input,textarea,select { font-size:max(16px,1em); }
+/* Two quick taps on a control are two taps, not a zoom. */
+button,a,summary,label { touch-action:manipulation; }
 button,a.button,label.button {
   display:inline-flex; align-items:center; justify-content:center; gap:.65rem;
   min-height:var(--touch); max-width:100%; padding:.7rem 1.15rem;
@@ -19,9 +25,9 @@ button,a.button,label.button {
   white-space:normal; overflow-wrap:anywhere;
   transition:background-color 150ms ease,border-color 150ms ease;
 }
-button:not(:disabled):not([aria-disabled="true"]):hover,a.button:hover,label.button:hover { background:var(--bridge); border-color:var(--lilac-edge); }
+@media (hover:hover) { button:not(:disabled):not([aria-disabled="true"]):hover,a.button:hover,label.button:hover { background:var(--bridge); border-color:var(--lilac-edge); } }
 button.primary,a.button.primary,label.button.primary { background:var(--lilac-deep); color:#fffdf8; border-color:var(--lilac-deep); }
-button.primary:not(:disabled):not([aria-disabled="true"]):hover,a.button.primary:hover,label.button.primary:hover { background:#424d80; }
+@media (hover:hover) { button.primary:not(:disabled):not([aria-disabled="true"]):hover,a.button.primary:hover,label.button.primary:hover { background:#424d80; } }
 button:disabled { opacity:.45; cursor:default; }
 button[aria-disabled="true"] { opacity:.65; cursor:wait; }
 button.quiet,a.button.quiet { background:transparent; border-color:transparent; box-shadow:none; text-decoration:underline; text-underline-offset:.2em; }
@@ -38,7 +44,7 @@ input,textarea { min-width:0; }
 .mark { font-size:1.45rem; letter-spacing:-.01em; line-height:1; text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
 .main-nav { display:flex; flex-wrap:wrap; gap:.25rem; margin-inline:auto; }
 .main-nav a { display:flex; min-height:44px; align-items:center; padding:.5rem .8rem; border-radius:.45rem; text-decoration:none; font-size:.86rem; line-height:1.3; }
-.main-nav a:hover { background:#e9e8ef80; }
+@media (hover:hover) { .main-nav a:hover { background:#e9e8ef80; } }
 .main-nav a[aria-current] { background:var(--lilac); }
 .main-nav .ui-icon { display:none; }
 .main-nav .nav-phone { display:none; }
@@ -97,7 +103,7 @@ input,textarea { min-width:0; }
 .action-card-footer { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; width:100%; margin-top:auto; padding-top:2rem; font-size:.86rem; }
 .action-card-footer>span:first-child { flex:1 1 12ch; min-width:min(100%,12ch); overflow-wrap:anywhere; }
 .arrow-tile { display:flex; align-items:center; justify-content:center; width:2.7rem; height:2.7rem; border:1px solid #33395140; border-radius:50%; flex:0 0 auto; }
-.action-card:hover { transform:translateY(-2px); }
+@media (hover:hover) { .action-card:hover { transform:translateY(-2px); } }
 .action-card:active { transform:translateY(3px); box-shadow:0 1px 0 var(--lilac-edge); }
 .site-footer { display:flex; flex-wrap:wrap; gap:.4rem 1rem; align-items:baseline; justify-content:space-between; padding-top:1.5rem; margin-top:3.5rem; border-top:1px solid var(--line); color:var(--muted); font-size:.72rem; }
 .site-footer p { margin:0; }
@@ -139,7 +145,8 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .self-choice span { min-width:0; }
 .self-choice strong,.self-choice small { display:block; font-weight:400; }
 .sender-choice { margin-block:.75rem 1.5rem; }
-.sender-choice h2 { margin-bottom:.35rem; }
+.sender-choice h2 { margin-bottom:.35rem; scroll-margin-block-start:1.5rem; }
+.sender-choice h2:focus { outline:none; }
 .sender-choice>p { color:var(--muted); font-size:.86rem; }
 /* The matching postcards, backs up: each lies over the one before, a little askew. */
 .postcard-stack { display:grid; padding:1.1rem .5rem .5rem; }
@@ -150,7 +157,8 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 }
 .sender-choice .postcard-back:nth-child(even) { transform:rotate(1.2deg); }
 .sender-choice .postcard-back+.postcard-back { margin-top:-1.4rem; }
-.sender-choice .postcard-back:not(:disabled):hover,.sender-choice .postcard-back:focus-visible { z-index:1; transform:translateY(-.3rem); background:#fffdf8; border-color:var(--lilac-edge); }
+@media (hover:hover) { .sender-choice .postcard-back:not(:disabled):hover { z-index:1; transform:translateY(-.3rem); background:#fffdf8; border-color:var(--lilac-edge); } }
+.sender-choice .postcard-back:focus-visible { z-index:1; transform:translateY(-.3rem); background:#fffdf8; border-color:var(--lilac-edge); }
 .postcard-back-words { display:grid; gap:.15rem; min-width:0; padding-bottom:1.4rem; font-size:.86rem; color:var(--muted); }
 .postcard-back-sender { font-size:1.15rem; color:var(--ink); overflow-wrap:anywhere; }
 .postcard-back-stamp { flex:none; width:2.2rem; height:2.75rem; border:1.5px dashed var(--lilac-edge); border-radius:.15rem; }
@@ -253,7 +261,7 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .history summary>.history-when { grid-column:1/-1; color:var(--muted); font-size:.8rem; }
 .history-state { padding:.25rem .65rem; font-size:.78rem; background:var(--bridge); border-radius:.3rem; }
 .history details[open]>summary { margin-bottom:1.5rem; }
-.postmark { width:4.1rem; height:auto; grid-column:2; stroke:var(--lilac-deep); stroke-linecap:round; }
+.postmark { width:4.1rem; height:auto; grid-column:2; justify-self:end; stroke:var(--lilac-deep); stroke-linecap:round; }
 .postmark text { fill:var(--lilac-deep); stroke:none; text-anchor:middle; font-family:HoldSans,StudySans,sans-serif; }
 .postmark--waiting { stroke:var(--lilac-edge); }
 .postmark--faded { stroke:var(--sand-edge); }
@@ -404,7 +412,7 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .stage button.hit:active { transform: none; box-shadow: none; }
 
 /* Nor paint over it: the site's button hover is a panel, and under a mouse it would cover the photo. */
-.stage button.hit:hover { background: transparent; }
+@media (hover:hover) { .stage button.hit:hover { background: transparent; } }
 
 /* The letter is the back of the card: the sheet turns over in place. */
 .card-sides { position: relative; container-type: inline-size; perspective: 1600px; touch-action: pan-y; }
@@ -505,7 +513,7 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
   container-type: inline-size;
   cursor: pointer;
 }
-.card-sides button.video-square:hover { background: transparent; }
+@media (hover:hover) { .card-sides button.video-square:hover { background: transparent; } }
 .card-sides button.video-square video {
   position: absolute;
   max-width: none;
@@ -549,8 +557,7 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 }
 
 /* The site's button hover paints a panel; over the card it would cover the note. */
-.card-sides button.letter-mark:hover,
-.card-sides button.voice-band:hover { background: transparent; }
+@media (hover:hover) { .card-sides button.letter-mark:hover,.card-sides button.voice-band:hover { background: transparent; } }
 
 /*
  * The back: white cardstock (card width = 100cqw, height 177.78cqw). The
@@ -581,7 +588,7 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
   transition: filter .2s, transform .15s;
 }
 .card-sides button.card-back-stamp { cursor: pointer; }
-.card-sides button.card-back-stamp:hover { background: transparent; filter: drop-shadow(0 .55cqw .8cqw #141f3244); transform: translateY(-.55cqw); }
+@media (hover:hover) { .card-sides button.card-back-stamp:hover { background: transparent; filter: drop-shadow(0 .55cqw .8cqw #141f3244); transform: translateY(-.55cqw); } }
 .card-sides button.card-back-stamp:active { transform: scale(.965); }
 .card-back-stamp svg, .card-back-post svg { display: block; width: 100%; height: auto; pointer-events: none; }
 .card-back-post,
@@ -593,7 +600,7 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 /* Only the round cancel is the button. The postmark lies under the stamp (z-index 1 against its 2). */
 .card-sides button.card-back-post { width: 23.2cqw; height: 23.2cqw; border-radius: 50%; overflow: visible; pointer-events: auto; cursor: pointer; }
 .card-sides button.card-back-post svg { width: 64cqw; }
-.card-sides button.card-back-post:hover { background: transparent; }
+@media (hover:hover) { .card-sides button.card-back-post:hover { background: transparent; } }
 /* The address block: four ruled lines, 104 to 146, clear of the header, the imprint and the plates' ground line (109 to 112). Android `BACK_LINES` is the same. */
 .card-back-form { position: absolute; left: 11cqw; right: 11cqw; top: 90cqw; z-index: 1; }
 .card-back-line {
@@ -610,11 +617,13 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 .card-back-line small { margin-right: 2.4cqw; }
 .card-back-sender small { flex-basis: 8.25cqw; }
 .card-back[data-layout="letter"] .card-back-text {
-  position: absolute; left: 11cqw; right: 11cqw; top: 44cqw; bottom: 34cqw;
+  /* The padding is room for slanted letters: they overhang, and the scroller cuts at its edge. */
+  position: absolute; left: 9.5cqw; right: 11cqw; top: 44cqw; bottom: 34cqw; padding-left: 1.5cqw;
   overflow: auto; font-size: 5cqw; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .card-back-sender {
-  position: absolute; left: 11cqw; right: 11cqw; bottom: 19cqw; margin: 0;
+  /* Same room on three sides: a one-em line box is lower than the letters in it. */
+  position: absolute; left: 9.5cqw; right: 11cqw; bottom: 17.5cqw; margin: 0; padding: 1.5cqw 0 1.5cqw 1.5cqw;
   display: flex; align-items: baseline; gap: 3cqw; font: italic 400 5.4cqw/1 StudySerif, serif; white-space: nowrap; overflow: hidden;
 }
 .card-back-imprint {
@@ -715,6 +724,7 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
   .account-link .ui-icon { display:none; }
   /* Phones and the installed app: thumb-reach tab bar. */
   .shell { padding-bottom:calc(5.5rem + env(safe-area-inset-bottom)); }
+  .notice { scroll-margin-block-end:calc(6.5rem + env(safe-area-inset-bottom)); }
   .main-nav {
     position:fixed; z-index:1; inset:auto 0 0 0; margin:0; gap:0; justify-content:space-around; flex-wrap:nowrap;
     padding:.35rem max(.5rem,env(safe-area-inset-right)) max(.35rem,env(safe-area-inset-bottom)) max(.5rem,env(safe-area-inset-left));
@@ -724,7 +734,7 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
      icon on a pill that marks the current one, its word under it. */
   .main-nav { container-type:inline-size; }
   .main-nav a { flex:1 1 0; flex-direction:column; gap:.2rem; min-width:0; padding:.35rem .1rem; font-size:.8rem; text-align:center; justify-content:center; color:var(--muted); }
-  .main-nav a:hover { background:transparent; }
+  @media (hover:hover) { .main-nav a:hover { background:transparent; } }
   .main-nav a[aria-current] { background:transparent; color:var(--ink); }
   .main-nav .ui-icon { display:block; width:min(1.5rem,30px); height:min(1.5rem,30px); padding:min(.3rem,6px) min(1.05rem,21px); border-radius:2rem; box-sizing:content-box; }
   .main-nav a[aria-current] .ui-icon { background:var(--lilac); }
@@ -753,6 +763,15 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
   .action-card-footer { padding-top:1.3rem; }
   .scan-layout,.settings-layout { grid-template-columns:minmax(0,1fr); gap:1.4rem; }
   .scan-placeholder { min-height:13rem; }
+  /* With the camera on, the whole picture and the shutter fit above the tab bar: the words
+     step aside, and the picture takes the height that the header, buttons and tabs leave. */
+  .scan-page.is-live>.page-heading { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .scan-page.is-live { --scan-room:max(12rem,calc(100dvh - 21.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
+  .scan-page.is-live .scan-frame { padding:.6rem; }
+  .scan-page.is-live .scan-view { width:min(100%,calc(var(--scan-room) * var(--frame-aspect))); }
+  .scan-page.is-live .scan-frame video.preview,.scan-page.is-live .scan-frozen { max-height:var(--scan-room); }
+  /* After the shot its next step comes first, in the shutter's place. */
+  .scan-page.is-live .scan-controls .actions .primary { order:-1; }
   .scan-account { margin-top:1.2rem; padding-top:1rem; }
   .step-trail { gap:.6rem .8rem; margin-bottom:1.8rem; font-size:.75rem; }
   .step-number { width:1.4rem; height:1.4rem; }
@@ -773,7 +792,7 @@ video.preview { display:block; width:100%; margin-top:1rem; background:var(--ink
 /* Google's branding for its sign-in button; never themed with the app's colours. */
 button.google-button { gap:10px; min-height:44px; padding:0 14px; border:1px solid #747775; border-radius:.6rem;
   background:#fff; color:#1f1f1f; font:500 14px/20px Roboto,"Google Sans",Arial,sans-serif; letter-spacing:.25px; }
-button.google-button:not(:disabled):not([aria-disabled="true"]):hover { background:#f7f8f8; border-color:#747775; }
+@media (hover:hover) { button.google-button:not(:disabled):not([aria-disabled="true"]):hover { background:#f7f8f8; border-color:#747775; } }
 .google-button .google-g { width:20px; height:20px; flex:none; }
 /* Google draws its real button here once asked; until then the slot takes no room, and then ours gives way. */
 .google-slot { display:flex; justify-content:center; width:100%; min-height:44px; outline:none; color-scheme:light; }
@@ -855,7 +874,7 @@ button.google-button:not(:disabled):not([aria-disabled="true"]):hover { backgrou
 .gift-sms-input { text-align:center; font:400 26px/1 StudyMono,ui-monospace,monospace; letter-spacing:.32em; padding-left:.32em; }
 .gift-phone { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr); gap:.5rem; }
 .gift-phone input { font-size:1.1rem; }
-.gift-phone select { font-size:.86rem; text-overflow:ellipsis; }
+.gift-phone select { font-size:max(16px,.86rem); text-overflow:ellipsis; }
 .gift-code input:focus-visible,.gift-sms-input:focus-visible,.gift-phone select:focus-visible,.gift-phone input:focus-visible {
   outline:none; border-color:var(--lilac-deep); box-shadow:0 0 0 3px var(--lilac); }
 .gift-code[data-invalid] input,.gift-form input[aria-invalid="true"] { border-color:var(--gift-error); }
@@ -863,7 +882,7 @@ button.google-button:not(:disabled):not([aria-disabled="true"]):hover { backgrou
 .gift-claim .actions { margin-top:.4rem; }
 .gift-claim .actions .primary { width:100%; min-height:54px; border-radius:32px; }
 .gift-quiet,.gift-claim button.quiet { align-self:center; min-height:44px; gap:.45rem; color:var(--lilac-deep); font-size:.83rem; text-decoration:none; }
-.gift-claim button.quiet:not(:disabled):not([aria-disabled="true"]):hover { background:transparent; border-color:transparent; text-decoration:underline; }
+@media (hover:hover) { .gift-claim button.quiet:not(:disabled):not([aria-disabled="true"]):hover { background:transparent; border-color:transparent; text-decoration:underline; } }
 .gift-quiet .ui-icon { width:1.05rem; height:1.05rem; }
 .gift-where { align-self:center; text-align:center; font-size:.83rem; }
 .gift-where summary { display:inline-flex; align-items:center; min-height:44px; padding:0 .5rem; color:var(--lilac-deep); cursor:pointer; list-style:none; }
@@ -976,14 +995,15 @@ button.sheet-return { flex:none; gap:.4rem; min-height:var(--touch); margin-inli
 .sheet-return .ui-icon { width:1.2rem; height:1.2rem; }
 .sheet-close { width:var(--touch); height:var(--touch); padding:0; border:0; border-radius:50%; margin-inline-end:-.4rem; }
 .sheet-note { margin:0 0 .3rem; font-size:.82rem; color:var(--muted); overflow-wrap:anywhere; }
-.sheet-body { min-height:0; flex:1 1 auto; overflow-y:auto; display:grid; align-content:start; gap:.5rem; padding-block:.2rem; }
+/* The side room keeps shadows and perforations from being cut by the scroller. */
+.sheet-body { min-height:0; flex:1 1 auto; overflow-y:auto; display:grid; align-content:start; gap:.5rem; padding:.2rem .4rem; margin-inline:-.4rem; }
 .stage .sheet-layer button:not(.primary) { background:transparent; color:var(--ink); border-color:var(--line); }
 .stage .sheet-layer button.sheet-close { border-color:transparent; }
 button.action-row, .stage .sheet-layer button.action-row {
   justify-content:flex-start; gap:.85rem; width:100%; min-height:3.75rem; padding:.6rem .85rem; text-align:start;
   background:var(--bridge); border-color:transparent; border-radius:1rem;
 }
-button.action-row:not(:disabled):hover { background:var(--lilac); border-color:transparent; }
+@media (hover:hover) { button.action-row:not(:disabled):hover { background:var(--lilac); border-color:transparent; } }
 .action-row-mark { display:grid; place-items:center; width:2.5rem; height:2.5rem; flex:none; border-radius:.75rem; background:var(--surface); color:var(--lilac-deep); }
 .action-row-words { display:grid; min-width:0; }
 .action-row-words small { font-size:.78rem; color:var(--muted); }
@@ -1018,11 +1038,11 @@ button.action-row:not(:disabled):hover { background:var(--lilac); border-color:t
 /* The × keeps a 44 px target without covering the frame. */
 .content-slot .photo-remove::before { content:""; position:absolute; inset:-.45rem; }
 button.content-slot-open { position:absolute; inset:0; min-height:0; padding:0; border:0; border-radius:0; background:transparent; }
-button.content-slot-open:not(:disabled):hover { background:#ffffff1f; }
+@media (hover:hover) { button.content-slot-open:not(:disabled):hover { background:#ffffff1f; } }
 .content-slot.is-empty { background:transparent; box-shadow:none; }
 .content-slot-pick { position:relative; aspect-ratio:1; display:grid; place-content:center; justify-items:center; gap:.15rem; width:100%; height:100%; border:1.5px dashed var(--lilac-edge); border-radius:.7rem; color:var(--lilac-deep); font-size:.78rem; cursor:pointer; background:#ffffff4d; }
 button.content-slot-pick { min-height:0; padding:.2rem; line-height:1.2; }
-button.content-slot-pick:not(:disabled):hover { background:#ffffff99; border-color:var(--lilac-deep); }
+@media (hover:hover) { button.content-slot-pick:not(:disabled):hover { background:#ffffff99; border-color:var(--lilac-deep); } }
 .content-slot-pick .ui-icon { width:1.4rem; height:1.4rem; }
 .content-tray-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
 .content-tray-actions > * { flex:1 1 9rem; min-height:var(--touch); padding:.5rem .8rem; font-size:.88rem; background:var(--surface); border-color:transparent; border-radius:999px; gap:.45rem; }
@@ -1030,7 +1050,7 @@ button.content-slot-pick:not(:disabled):hover { background:#ffffff99; border-col
 .content-tray .field-hint { margin:0 !important; color:var(--lilac-deep); }
 .content-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
 button.content-card { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:.5rem; min-height:7.2rem; padding:.85rem; text-align:start; background:var(--surface); border:1px solid var(--line); border-radius:1rem; box-shadow:0 1px 3px var(--shadow); }
-button.content-card:not(:disabled):hover { background:var(--surface); border-color:var(--lilac-edge); }
+@media (hover:hover) { button.content-card:not(:disabled):hover { background:var(--surface); border-color:var(--lilac-edge); } }
 button.content-card.is-filled { border-color:var(--lilac-edge); }
 .cover-wait { display:inline-block; width:1rem; height:1rem; vertical-align:-.15em; border-radius:50%; border:2px solid currentColor; border-top-color:transparent; opacity:.7; animation:cover-wait .9s linear infinite; }
 @keyframes cover-wait { to { transform:rotate(360deg); } }
@@ -1058,3 +1078,17 @@ button.content-card.is-filled { border-color:var(--lilac-edge); }
 /* One dissolve between ordinary screens and steps (ui/dissolve.ts, Android AstraCrossfade). */
 ::view-transition { pointer-events:none; }
 ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root) { animation-duration:220ms; animation-timing-function:cubic-bezier(.32,0,.28,1); }
+
+/* Home's quiet note that a sent postcard was opened: over the page, above the phone tab bar. */
+.opened-toast-region { position:fixed; z-index:2; inset:auto 0 max(1.5rem,env(safe-area-inset-bottom)) 0; display:flex; justify-content:center; padding-inline:18px; pointer-events:none; }
+.opened-toast { display:flex; align-items:center; gap:.25rem; max-width:min(100%,30rem); padding:.35rem .35rem .35rem 1.1rem; pointer-events:auto;
+  background:#fdf8ec; border:1px solid var(--lilac-edge); border-radius:1rem; box-shadow:0 .6rem 1.8rem var(--shadow); animation:opened-toast-in 400ms ease-out; }
+.opened-toast[data-leaving] { animation:opened-toast-out 400ms ease-in forwards; }
+.opened-toast a { display:flex; align-items:center; gap:.85rem; min-width:0; min-height:var(--touch); text-decoration:none; overflow-wrap:anywhere; line-height:1.35; }
+.opened-toast-mark { flex:none; width:2.75rem; height:1.75rem; color:var(--lilac-deep); transform:rotate(-6deg); }
+.opened-toast button { flex:none; width:var(--touch); padding:0; color:var(--muted); }
+.opened-toast button .ui-icon { width:1.1rem; height:1.1rem; }
+@keyframes opened-toast-in { from { opacity:0; transform:translateY(.75rem); } }
+@keyframes opened-toast-out { to { opacity:0; } }
+@media (max-width:700px) { .opened-toast-region { bottom:calc(5rem + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion:reduce) { .opened-toast,.opened-toast[data-leaving] { animation:none; } }

@@ -11,9 +11,10 @@ from starlette.responses import JSONResponse
 
 from remanence.api.dependencies import AuthenticatedPrincipal, DatabaseUnavailableError, get_authenticated_principal, get_db_session
 from remanence.api.problems import PROBLEM_MEDIA_TYPE, REQUEST_ID_HEADER, problem_payload, problem_response, request_id_of
+from remanence.capsules.opened_events import opened_events
 from remanence.capsules.outgoing_query_service import HistoryQueryError, OutgoingQueryService
 
-_PATHS = frozenset(("/v1/capsules/outgoing", "/v1/recipients/recent"))
+_PATHS = frozenset(("/v1/capsules/outgoing", "/v1/recipients/recent", "/capsules/v1/opened-events"))
 _PRIVATE = "private, no-store"
 
 
@@ -44,7 +45,7 @@ router = APIRouter(route_class=HistoryRoute)
 
 
 class HistoryPrivacyMiddleware:
-    """Cover dependency/auth/error responses too, only on the two new paths."""
+    """Cover dependency/auth/error responses too, only on this module's paths."""
     def __init__(self, app):
         self.app = app
 
@@ -116,3 +117,33 @@ def outgoing(request: Request, principal: AuthenticatedPrincipal = Depends(get_a
 def recent(request: Request, principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
            session: Session = Depends(get_db_session)):
     return _read(request, session, principal, recent=True)
+
+
+def _since(request: Request) -> datetime | None:
+    pairs = request.query_params.multi_items()
+    if not pairs:
+        return None
+    if len(pairs) != 1 or pairs[0][0] != "since" or len(pairs[0][1]) > 40:
+        raise HistoryQueryError("invalid query")
+    try:
+        since = datetime.fromisoformat(pairs[0][1])
+        if since.tzinfo is None:
+            raise ValueError("timezone required")
+        return since.astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
+        raise HistoryQueryError("invalid since") from exc
+
+
+@router.get("/capsules/v1/opened-events")
+def opened(request: Request, principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
+           session: Session = Depends(get_db_session)):
+    """The caller's sent postcards that were opened, newest first; ``since`` is exclusive."""
+    try:
+        events = opened_events(session, sender=principal.user_id, since=_since(request))
+        return JSONResponse({"events": events}, headers={"Cache-Control": _PRIVATE})
+    except HistoryQueryError:
+        return problem_response(request, "VALIDATION_FAILED")
+    except SQLAlchemyError:
+        return _unavailable(request)
+    except Exception:
+        return problem_response(request, "INTERNAL_ERROR")

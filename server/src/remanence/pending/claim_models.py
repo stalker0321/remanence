@@ -308,7 +308,8 @@ class PendingIncoming(Base):
 
 
 class LocatorOpenCompletion(Base):
-    """Minimal operational completion bit. No view metrics, no analytics."""
+    """First presentation of a gift by its owner, once. For a claimed pending
+    gift ``completed_at`` is its first-open time. No view metrics."""
 
     __tablename__ = "locator_open_completions"
 

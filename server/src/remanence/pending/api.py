@@ -1796,7 +1796,8 @@ def locator_completion(
 ):
     """Frozen R15: request {publication_sha256_hex, operation_id};
     response {capsule_id, completion:true, locator_state:'RETIRED_OPEN'}.
-    Admission is read from the DB; no client readiness fields."""
+    Admission is read from the DB; no client readiness fields. A phone gift
+    has no locator: same frozen answer, meaning no live code is left."""
     ctx = _gate(request, "pending_claims_enabled")
     if isinstance(ctx, JSONResponse):
         return ctx

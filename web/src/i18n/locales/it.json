@@ -641,5 +641,8 @@
   "historyStampReturns": "il francobollo per la risposta dietro questa cartolina tornerà nel tuo libretto",
   "mediaFailedBody": "controlla la connessione e riprova. non serve scattare di nuovo la foto",
   "mediaFailedTitle": "la cartolina non si è caricata",
-  "openUnsupportedBody": "aggiorna la pagina e riapri la cartolina. quello che c’è dentro non cambierà"
+  "openUnsupportedBody": "aggiorna la pagina e riapri la cartolina. quello che c’è dentro non cambierà",
+  "openedToastBy": "@{handle} ha aperto la tua cartolina",
+  "openedToastSomeone": "la tua cartolina è stata aperta",
+  "openedToastCount": "le tue cartoline sono state aperte: {n}"
 }

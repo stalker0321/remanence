@@ -635,5 +635,8 @@
   "composerFailed": "couldn’t prepare this layout. try another one or add the photos again",
   "composerAdjustTitle": "adjust the photos",
   "composerAdjustHint": "choose a photo and adjust the crop. the original stays as it is",
-  "composerTransform": "zoom {z} · pan {x} {y}"
+  "composerTransform": "zoom {z} · pan {x} {y}",
+  "openedToastBy": "@{handle} opened your postcard",
+  "openedToastSomeone": "your postcard was opened",
+  "openedToastCount": "your postcards were opened: {n}"
 }

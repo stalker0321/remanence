@@ -647,5 +647,8 @@
   "historyStampReturns": "známka na odpověď přiložená k této pohlednici se vrátí do vašeho sešitku",
   "mediaFailedBody": "zkontrolujte připojení a zkuste to znovu. pohlednici nemusíte znovu fotit",
   "mediaFailedTitle": "pohlednice se nenačetla",
-  "openUnsupportedBody": "obnovte stránku a otevřete pohlednici znovu. to, co je uvnitř, se nezmění"
+  "openUnsupportedBody": "obnovte stránku a otevřete pohlednici znovu. to, co je uvnitř, se nezmění",
+  "openedToastBy": "vaše pohlednice byla otevřena: @{handle}",
+  "openedToastSomeone": "vaše pohlednice byla otevřena",
+  "openedToastCount": "vaše pohlednice byly otevřeny: {n}"
 }

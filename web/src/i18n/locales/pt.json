@@ -641,5 +641,8 @@
   "historyStampReturns": "o selo de resposta atrás deste postal voltará para a sua carteira",
   "mediaFailedBody": "verifique a ligação e tente novamente. não é preciso tirar outra foto",
   "mediaFailedTitle": "o postal não carregou",
-  "openUnsupportedBody": "atualize a página e abra o postal novamente. o que está lá dentro não muda"
+  "openUnsupportedBody": "atualize a página e abra o postal novamente. o que está lá dentro não muda",
+  "openedToastBy": "@{handle} abriu o seu postal",
+  "openedToastSomeone": "o seu postal foi aberto",
+  "openedToastCount": "os seus postais foram abertos: {n}"
 }

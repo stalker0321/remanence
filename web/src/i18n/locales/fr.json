@@ -641,5 +641,8 @@
   "historyStampReturns": "le timbre pour la réponse glissé derrière cette carte postale reviendra dans votre carnet",
   "mediaFailedBody": "vérifiez votre connexion et réessayez. pas besoin de reprendre la photo",
   "mediaFailedTitle": "la carte postale ne s’est pas chargée",
-  "openUnsupportedBody": "actualisez la page et ouvrez la carte postale à nouveau. ce qu’il y a dedans ne changera pas"
+  "openUnsupportedBody": "actualisez la page et ouvrez la carte postale à nouveau. ce qu’il y a dedans ne changera pas",
+  "openedToastBy": "@{handle} a ouvert votre carte postale",
+  "openedToastSomeone": "votre carte postale a été ouverte",
+  "openedToastCount": "vos cartes postales ont été ouvertes : {n}"
 }

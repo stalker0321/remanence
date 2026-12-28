@@ -647,5 +647,8 @@
   "historyStampReturns": "už šio atviruko įdėtas pašto ženklas atsakymui grįš į jūsų knygelę",
   "mediaFailedBody": "patikrinkite interneto ryšį ir pabandykite dar kartą. fotografuoti iš naujo nereikia",
   "mediaFailedTitle": "nepavyko įkelti atviruko",
-  "openUnsupportedBody": "atnaujinkite puslapį ir atidarykite atviruką dar kartą. tai, kas viduje, nepasikeis"
+  "openUnsupportedBody": "atnaujinkite puslapį ir atidarykite atviruką dar kartą. tai, kas viduje, nepasikeis",
+  "openedToastBy": "@{handle} atidarė jūsų atviruką",
+  "openedToastSomeone": "jūsų atvirukas buvo atidarytas",
+  "openedToastCount": "jūsų atvirukai buvo atidaryti: {n}"
 }

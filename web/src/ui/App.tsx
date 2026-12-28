@@ -18,6 +18,8 @@ import { ROUTE_CHANGE, currentLocation, currentRoute, href, interceptLinks, navi
 import { PresentationHistory } from '../router/presentationHistory'
 import { LanguageMenu } from './LanguageMenu'
 import { ShellStatus } from '../pwa/ShellStatus'
+import { keepLanguageOffline } from '../pwa/shell'
+import { OpenedToast } from './OpenedToast'
 import type { PresentationMemory } from '../collage/memory'
 import { browserCamera, type CameraPort, type CameraSession, type StillCapture } from '../scan/camera'
 import { ScanError } from '../scan/errors'
@@ -169,6 +171,7 @@ export function App({
   const layers = useSyncExternalStore(navigation.subscribe, navigation.getSnapshot)
   const presenting = view.phase === 'presentation-admitted' && held !== null
   const t = (key: MessageKey) => translate(view.language, key)
+  useEffect(() => { keepLanguageOffline(view.language) }, [view.language])
   // Recognized: felt as the postcard starts to open, before its reveal.
   useEffect(() => { if (presenting) haptics.matchLocked() }, [presenting, held])
   // A reply stamp behind the opened postcard is credited the moment that postcard closes, however it
@@ -312,6 +315,8 @@ export function App({
       <ShellStatus t={t} details={false} />
       <main className={`route-content route-${route}`} id="route-content" ref={content} tabIndex={-1}>
       {route === 'home' ? <Home t={t} signedIn={view.phase !== 'signed-out'} billing={billing} language={view.language} /> : null}
+      {route === 'home' && view.accountId !== null && view.phase !== 'signed-out' && !presenting && replyStamp === null
+        ? <OpenedToast key={view.accountId} accountId={view.accountId} store={store} transport={transport} preferences={preferences} t={t} /> : null}
       {route === 'gift' && pendingServicePin ? <Suspense fallback={null}><GiftPage t={t} store={store} keys={keys} transport={transport} pin={pendingServicePin} language={view.language} /></Suspense> : null}
       {route === 'gift' && !pendingServicePin ? <GiftUnavailable t={t} onRetry={() => window.location.reload()} /> : null}
       {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} onCancelled={(capsuleId) => billing?.detachReplyStamp(capsuleId) ?? false} stampBehind={(capsuleId) => billing?.replyStamp(capsuleId)?.state === 'waiting'} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
@@ -361,7 +366,7 @@ export function App({
           onNotice={setNotice}
         />
       ) : null}
-      {deploymentUnavailable || notice === 'errorRegion' || (route === 'account' && atomicRegistration) ? null : <p className="notice" role="alert">{t(notice)}</p>}
+      {deploymentUnavailable || notice === 'errorRegion' || (route === 'account' && atomicRegistration) ? null : <p key={notice} ref={bringIntoView} className="notice" role="alert">{t(notice)}</p>}
       </main>
       <footer className="site-footer"><span>remanence</span><p>{t('homePrivate')}</p></footer>
     </div>
@@ -582,7 +587,7 @@ export function Scan({
       showFrozen(picture.bytes)
       setChoices([])
       setHeld(true)
-      onNotice('cameraHeld')
+      onNotice('errorRegion')
     } catch {
       if (operation.current === attempt) { haptics.reject(); setCameraFailure({ notice: 'cameraUnavailable' }) }
     } finally {
@@ -750,7 +755,7 @@ export function Scan({
   }
 
   return (
-    <section className="card scan-page">
+    <section className={`card scan-page${live ? ' is-live' : ''}`}>
       <header className="page-heading"><h1>{t('scanTitle')}</h1><p className="page-lead">{t('scanGuideHint')}</p></header>
       {failure !== null ? <ScanFailurePanel failure={failure} t={t} onRetry={() => { void match(lastChosen.current) }} onClose={close} onRefresh={() => window.location.reload()} /> : null}
       <div className="scan-layout" hidden={failure !== null}>
@@ -761,7 +766,7 @@ export function Scan({
       </div>
       <div className="scan-controls">
       {!live && !cameraFailure ? <p>{t('scanWaiting')}</p> : null}
-      {held ? <p>{t('cameraHeld')}</p> : null}
+      {held ? <p role="alert">{t('cameraHeld')}</p> : null}
       {working ? <p role="status">{t(openStatus)}</p> : null}
       {cameraFailure ? <CameraFeedback failure={cameraFailure} t={t} /> : null}
       {choices.length >= 2 && held && !working ? (
@@ -792,6 +797,11 @@ export function Scan({
 // The letter on the back of the card: receiving one always works; sending is on (owner, 23 November)
 // unless the build sets VITE_SENDS_LETTER=false.
 export const WEB_SENDS_LETTER = import.meta.env.VITE_SENDS_LETTER !== 'false'
+
+/** The page's notice sits under its content, on a phone often below the tab bar: bring it to the reader. */
+function bringIntoView(element: HTMLElement | null) {
+  element?.scrollIntoView?.({ block: 'nearest' })
+}
 
 /** The one text field's two sides; without the letter the whole text is the note, as before. */
 function sides(text: string | null): LetterSplit {

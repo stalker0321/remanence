@@ -28,10 +28,15 @@ export function shellBase(base) {
 }
 
 // This is the worker program, serialized into the build. It has no runtime
-// manifest fetch and no runtime cache admission. Changing it changes VERSION.
+// manifest fetch. After install it admits only `lazy` files (the interface
+// languages): listed at build time and checked by hash like the rest, but
+// kept when first used, so an install does not download every language.
+// Nothing outside the build is ever cached (`runtimeCache: false`).
+// Changing it changes VERSION.
 function workerProgram(manifest) {
-  const { base, entries, namespace, cacheName } = manifest
+  const { base, entries, lazy, namespace, cacheName } = manifest
   const allowed = new Map(entries.map((entry) => [entry.path, entry]))
+  const onUse = new Map(lazy.map((entry) => [entry.path, entry]))
   const denied = /\/(?:api|v1|v2|auth|recovery|music|blob|blobs|photo|photos|artwork|capsules|opencv)(?:\/|$)|\/(?:app-config|atomic-test-config)\.json$/i
   // Mirrors isAppPath in src/router/route.ts; /review is a server page.
   const appPage = (pathname) => pathname.startsWith(base) &&
@@ -39,9 +44,44 @@ function workerProgram(manifest) {
     !/^(?:review|legal)\/?$/.test(pathname.slice(base.length))
   const hex = (buffer) => Array.from(new Uint8Array(buffer), (n) => n.toString(16).padStart(2, '0')).join('')
   const validPath = (url) => url.origin === self.location.origin &&
-    !url.search && !url.hash && !denied.test(url.pathname) && allowed.has(url.pathname)
+    !url.search && !url.hash && !denied.test(url.pathname) && (allowed.has(url.pathname) || onUse.has(url.pathname))
+
+  /** One build file from the network: exactly its bytes, or an error. */
+  const fetchEntry = async (entry) => {
+    const url = new URL(entry.path, self.location.origin)
+    if (!validPath(url)) throw new Error('Invalid shell path')
+    const response = await fetch(url.href, {
+      credentials: 'omit', redirect: 'error', cache: 'no-store',
+    })
+    const mime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
+    if (response.status !== 200 || response.type !== 'basic' ||
+        response.redirected || response.url !== url.href ||
+        !entry.types.includes(mime) ||
+        (response.headers.get('vary') || '').split(',').some((value) => !['', 'accept-encoding'].includes(value.trim().toLowerCase())) ||
+        hex(await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer())) !== entry.sha256) {
+      throw new Error('Invalid shell response')
+    }
+    return [url.href, response]
+  }
+  /** Adds a lazy file to this version's cache. Only an installed version has one; never creates a partial shell. */
+  const keep = async (url, response) => {
+    if (await caches.has(cacheName)) await (await caches.open(cacheName)).put(url, response)
+  }
 
   self.addEventListener('message', (event) => {
+    if (event.data?.type === 'REMANENCE_KEEP_LANGUAGE_V1' && /^[a-z]{2}$/.test(event.data.language)) {
+      const entry = lazy.find((item) => item.path.startsWith(`${base}assets/locale-${event.data.language}-`))
+      if (!entry) return
+      event.waitUntil((async () => {
+        try {
+          if (await caches.match(new URL(entry.path, self.location.origin).href, { cacheName })) return
+          await keep(...await fetchEntry(entry))
+        } catch {
+          // Offline or no room: the language still loads online.
+        }
+      })())
+      return
+    }
     if (event.data?.type === 'REMANENCE_STATIC_POLICY_V1' && event.ports?.length === 1) {
       event.ports[0].postMessage({ type: 'REMANENCE_STATIC_POLICY_V1', base, runtimeCache: false, configNetworkOnly: true })
     }
@@ -52,22 +92,7 @@ function workerProgram(manifest) {
       // Validate the WHOLE graph before opening a new cache. A partial cache
       // can never be used by an active worker, even after a quota/write failure.
       const responses = []
-      for (const entry of entries) {
-        const url = new URL(entry.path, self.location.origin)
-        if (!validPath(url)) throw new Error('Invalid shell path')
-        const response = await fetch(url.href, {
-          credentials: 'omit', redirect: 'error', cache: 'no-store',
-        })
-        const mime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
-        if (response.status !== 200 || response.type !== 'basic' ||
-            response.redirected || response.url !== url.href ||
-            !entry.types.includes(mime) ||
-            (response.headers.get('vary') || '').split(',').some((value) => !['', 'accept-encoding'].includes(value.trim().toLowerCase())) ||
-            hex(await crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer())) !== entry.sha256) {
-          throw new Error('Invalid shell response')
-        }
-        responses.push([url.href, response])
-      }
+      for (const entry of entries) responses.push(await fetchEntry(entry))
       const existed = await caches.has(cacheName)
       try {
         const cache = await caches.open(cacheName)
@@ -102,7 +127,7 @@ function workerProgram(manifest) {
     // /<nick>) share the one built document; nothing else falls back to it.
     const path = url.pathname === base || (request.mode === 'navigate' && appPage(url.pathname))
       ? `${base}index.html` : url.pathname
-    if (!allowed.has(path)) return
+    if (!allowed.has(path) && !onUse.has(path)) return
     event.respondWith((async () => {
       try {
         const response = await caches.match(new URL(path, self.location.origin).href, { cacheName })
@@ -110,15 +135,25 @@ function workerProgram(manifest) {
       } catch {
         // Storage may be denied or evicted after a successful install.
       }
+      if (onUse.has(path)) {
+        try {
+          const [href, response] = await fetchEntry(onUse.get(path))
+          const kept = response.clone()
+          event.waitUntil(keep(href, kept).catch(() => undefined))
+          return response
+        } catch {
+          // Not the built file, or offline: the plain request below decides.
+        }
+      }
       // Normal online behavior remains usable. Never persist this response.
       return fetch(request)
     })())
   })
 }
 
-export function shellArtifacts(base, files) {
+export function shellArtifacts(base, files, lazyFiles = new Map()) {
   shellBase(base)
-  const entries = [...files].map(([name, bytes]) => {
+  const list = (from) => [...from].map(([name, bytes]) => {
     const path = `${base}${name}`
     if (!/^[A-Za-z0-9._~/-]+$/.test(name) || name.startsWith('/') ||
         name.split('/').some((part) => part === '..' || part === '.') ||
@@ -130,11 +165,13 @@ export function shellArtifacts(base, files) {
     if (!mime) throw new Error(`Unknown shell MIME: ${name}`)
     return { path, sha256: hash(bytes), types: mime }
   }).sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)
+  const entries = list(files)
+  const lazy = list(lazyFiles)
   if (!files.has('index.html')) throw new Error('Shell document missing')
   const program = workerProgram.toString()
-  const version = hash(JSON.stringify({ base, entries, program }))
+  const version = hash(JSON.stringify({ base, entries, lazy, program }))
   const namespace = `remanence-static-${hash(base)}-`
-  const manifest = { base, version, namespace, cacheName: `${namespace}${version}`, entries }
+  const manifest = { base, version, namespace, cacheName: `${namespace}${version}`, entries, lazy }
   return { manifest, worker: `(${program})(${JSON.stringify(manifest)});\n` }
 }
 
@@ -145,9 +182,16 @@ export function shellArtifacts(base, files) {
  */
 export const isLandingOutput = (fileName) => /^assets\/landing-/.test(fileName)
 
+/** An interface language (`assets/locale-<code>-*`, named in vite.config.ts): cached when first used, not at install. */
+export const isLocaleOutput = (fileName) => /^assets\/locale-[a-z]+-[A-Za-z0-9_-]+\.js$/.test(fileName)
+
+export const shellLocaleFiles = (bundle) => new Map(Object.values(bundle)
+  .filter((output) => output.type === 'chunk' && isLocaleOutput(output.fileName))
+  .map((output) => [output.fileName, output.code]))
+
 /**
  * The emitted files the worker precaches: every JS chunk (dynamic imports
- * included) and the static assets of a shell MIME type. Anything else stays
+ * included, languages not) and the static assets of a shell MIME type. Anything else stays
  * out of the install: the 1.3 MB postcard stamp art (`postcardStampArt-*.json`)
  * is fetched online when a city's back is first shown, so a first visit never
  * downloads and hashes it; the landing (`isLandingOutput`) likewise.
@@ -155,7 +199,7 @@ export const isLandingOutput = (fileName) => /^assets\/landing-/.test(fileName)
 export function shellBundleFiles(bundle) {
   const files = new Map()
   for (const output of Object.values(bundle)) {
-    if (isLandingOutput(output.fileName)) continue
+    if (isLandingOutput(output.fileName) || isLocaleOutput(output.fileName)) continue
     if (output.type === 'chunk') files.set(output.fileName, output.code)
     else if (types[extname(output.fileName)]) files.set(output.fileName, output.source)
   }
@@ -190,7 +234,7 @@ export function staticShell() {
             files.set(relative, await readFile(join(config.publicDir, relative)))
           }
         }
-        const { manifest, worker } = shellArtifacts(base, files)
+        const { manifest, worker } = shellArtifacts(base, files, shellLocaleFiles(bundle))
         this.emitFile({ type: 'asset', fileName: 'sw.js', source: worker })
         this.emitFile({ type: 'asset', fileName: 'shell-manifest.json', source: JSON.stringify(manifest, null, 2) + '\n' })
       },

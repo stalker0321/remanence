@@ -635,5 +635,8 @@
   "historyStampReturns": "a képeslap mögötti válaszbélyeg visszakerül a bélyegfüzetbe",
   "mediaFailedBody": "ellenőrizze az internetkapcsolatot, és próbálja újra. nem kell új fotót készíteni",
   "mediaFailedTitle": "a képeslap nem töltődött be",
-  "openUnsupportedBody": "frissítse az oldalt, majd nyissa meg újra a képeslapot. a tartalma nem változik"
+  "openUnsupportedBody": "frissítse az oldalt, majd nyissa meg újra a képeslapot. a tartalma nem változik",
+  "openedToastBy": "@{handle} megnyitotta az Ön képeslapját",
+  "openedToastSomeone": "megnyitották az Ön képeslapját",
+  "openedToastCount": "megnyitották az Ön képeslapjait: {n}"
 }

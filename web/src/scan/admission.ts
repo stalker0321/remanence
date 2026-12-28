@@ -1,4 +1,5 @@
 import type { ApiTransport } from '../auth/http'
+import { bytesToHex } from '../protocol/bytes'
 import { isCanonicalUuid } from '../protocol/uuid'
 import { ScanError } from './errors'
 
@@ -33,6 +34,17 @@ export async function admitFirstOpen(
     }
   }
   throw new ScanError('ADMISSION_UNAVAILABLE')
+}
+
+/** A claimed first gift is already on screen: its opening is noted for the
+ * sender in the background, as Android does. Opening it again repeats the same
+ * note, so a lost one is not retried here and never reaches the reader. */
+export function noteGiftOpened(transport: ApiTransport | undefined, capsuleId: string, statementSha256: Uint8Array, token: string): void {
+  if (!transport || !isCanonicalUuid(capsuleId)) return
+  void transport.request({
+    method: 'POST', path: `/v2/capsules/${capsuleId}/locator-open-completion`, token,
+    body: { publication_sha256_hex: bytesToHex(statementSha256), operation_id: crypto.randomUUID() },
+  }).catch(() => undefined)
 }
 
 function valid(value: unknown, capsuleId: string): boolean {

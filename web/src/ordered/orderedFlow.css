@@ -6,7 +6,7 @@
 
 .order-intro { display:grid; gap:.9rem; }
 button.order-cover-frame { display:grid; place-items:center; width:100%; aspect-ratio:3/2; border-radius:1rem; border:1.5px dashed var(--sand-edge); background:var(--surface); color:var(--muted); font-size:.88rem; text-align:center; padding:1rem; }
-button.order-cover-frame:not(:disabled):hover { background:var(--surface); border-color:var(--lilac-edge); }
+@media (hover:hover) { button.order-cover-frame:not(:disabled):hover { background:var(--surface); border-color:var(--lilac-edge); } }
 button.order-cover-frame.has-cover { border:0; padding:0; background:none; }
 .order-explain { margin:0; font-size:.95rem; line-height:1.5; }
 .order-status { display:flex; align-items:center; gap:.6rem; margin:0; padding:.65rem .9rem; border-radius:.85rem; background:var(--bridge); font-size:.88rem; color:var(--muted); }
@@ -29,7 +29,7 @@ button.order-pick { width:100%; }
 .cover-ready .field-hint { margin:0 !important; }
 .cover-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
 button.cover-option { position:relative; display:block; padding:0; border:2px solid transparent; border-radius:.75rem; background:none; overflow:hidden; min-height:0; }
-button.cover-option:not(:disabled):hover { background:none; border-color:var(--lilac-edge); }
+@media (hover:hover) { button.cover-option:not(:disabled):hover { background:none; border-color:var(--lilac-edge); } }
 button.cover-option.is-picked { border-color:var(--lilac-deep); }
 .cover-option .cover-image { border-radius:.6rem; }
 .cover-own-label { position:absolute; left:.4rem; bottom:.4rem; padding:.15rem .5rem; border-radius:999px; background:#fffdf8e8; font-size:.72rem; color:var(--ink); }
@@ -48,14 +48,14 @@ button.cover-option.is-picked { border-color:var(--lilac-deep); }
 .cover-style { display:grid; gap:.35rem; }
 .cover-style-label { font-size:.88rem; color:var(--muted); }
 button.style-row { display:flex; justify-content:flex-start; gap:.85rem; width:100%; padding:.55rem .8rem .55rem .55rem; border:1px solid var(--line); border-radius:1rem; background:#fffef8; text-align:start; }
-button.style-row:not(:disabled):hover { background:#fffef8; border-color:var(--lilac-edge); }
+@media (hover:hover) { button.style-row:not(:disabled):hover { background:#fffef8; border-color:var(--lilac-edge); } }
 .style-row .style-art { flex:none; width:5.25rem; height:3.6rem; }
 .style-row .style-words { flex:1; }
 .style-row > .ui-icon { flex:none; width:1.25rem; height:1.25rem; color:var(--lilac-deep); }
 /* The list of styles: a view of the same sheet, as long as it needs to be. */
 .style-list { display:grid; gap:.35rem; }
 button.style-option { display:flex; justify-content:flex-start; gap:.9rem; width:100%; padding:.4rem; border:0; border-radius:1rem; background:none; text-align:start; }
-button.style-option:not(:disabled):hover { background:var(--bridge); }
+@media (hover:hover) { button.style-option:not(:disabled):hover { background:var(--bridge); } }
 button.style-option:focus-visible { outline-offset:-3px; }
 .style-option-art { position:relative; flex:none; width:min(44%,10.5rem); }
 .style-option .style-art { width:100%; aspect-ratio:3/2; }
@@ -79,7 +79,7 @@ button.ordered-back { gap:.35rem; padding-inline:.2rem; text-decoration:none; }
 .ordered-actions button.primary { gap:.5rem; }
 
 button.ordered-flip { display:block; width:100%; padding:0; border:0; background:none; perspective:1400px; min-height:0; }
-button.ordered-flip:not(:disabled):hover { background:none; }
+@media (hover:hover) { button.ordered-flip:not(:disabled):hover { background:none; } }
 .ordered-flip-inner { position:relative; display:block; aspect-ratio:3/2; transition:transform .55s cubic-bezier(.3,.7,.3,1); transform-style:preserve-3d; }
 .ordered-flip.is-back .ordered-flip-inner { transform:rotateY(180deg); }
 .ordered-face { position:absolute; inset:0; backface-visibility:hidden; border-radius:.7rem; overflow:hidden; box-shadow:0 6px 22px var(--shadow),0 1px 3px var(--shadow); }
@@ -147,7 +147,7 @@ button.ordered-flip:not(:disabled):hover { background:none; }
 button.booklet-pack { display:grid; grid-template-columns:5.2rem minmax(0,1fr) auto; gap:.7rem; width:100%; min-height:3.9rem; padding:.7rem .75rem .45rem; border:0; border-radius:0; text-align:start;
   background:radial-gradient(circle,var(--lilac-deep) 2px,#0000 2.5px) 0 -1px/9px 7px repeat-x,#fdfbf4; }
 button.booklet-pack:last-child { border-radius:0 0 .3rem 2px; }
-button.booklet-pack:not(:disabled):hover { background:radial-gradient(circle,var(--lilac-deep) 2px,#0000 2.5px) 0 -1px/9px 7px repeat-x,#f3f1f7; }
+@media (hover:hover) { button.booklet-pack:not(:disabled):hover { background:radial-gradient(circle,var(--lilac-deep) 2px,#0000 2.5px) 0 -1px/9px 7px repeat-x,#f3f1f7; } }
 button.booklet-pack:focus-visible { outline-offset:-3px; }
 .booklet-pack-art { display:flex; }
 .booklet-pack-art .logo-stamp { flex:0 1 1.35rem; min-width:0; }

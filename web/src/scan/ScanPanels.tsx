@@ -27,8 +27,11 @@ export function chooserDate(seconds: bigint | null, language: Language, timeZone
 export function PostcardStack({ choices, t, language, onChoose }: {
   choices: readonly ScanChoice[]; t: Translate; language: Language; onChoose: (capsuleId: string) => void
 }) {
+  const heading = useRef<HTMLHeadingElement>(null)
+  // On a phone the stack lies below the picture: bring it to the reader.
+  useEffect(() => { heading.current?.focus({ preventScroll: true }); heading.current?.scrollIntoView({ block: 'start' }) }, [])
   return <div className="sender-choice" role="group" aria-label={t('chooseSender')}>
-    <h2>{t('chooseSender')}</h2>
+    <h2 ref={heading} tabIndex={-1}>{t('chooseSender')}</h2>
     <p>{t('chooserDetail')}</p>
     <div className="postcard-stack">
       {choices.map((choice, position) => <button key={choice.capsuleId} type="button" className="postcard-back" onClick={() => onChoose(choice.capsuleId)}>

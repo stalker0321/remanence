@@ -635,5 +635,8 @@
   "historyStampReturns": "die Antwortmarke hinter dieser Postkarte kommt zurück in Ihr Briefmarkenheft",
   "mediaFailedBody": "prüfen Sie Ihre Verbindung und versuchen Sie es erneut. ein neues Foto ist nicht nötig",
   "mediaFailedTitle": "die Postkarte konnte nicht geladen werden",
-  "openUnsupportedBody": "aktualisieren Sie die Seite und öffnen Sie die Postkarte erneut. der Inhalt ändert sich nicht"
+  "openUnsupportedBody": "aktualisieren Sie die Seite und öffnen Sie die Postkarte erneut. der Inhalt ändert sich nicht",
+  "openedToastBy": "@{handle} hat Ihre Postkarte geöffnet",
+  "openedToastSomeone": "Ihre Postkarte wurde geöffnet",
+  "openedToastCount": "Ihre Postkarten wurden geöffnet: {n}"
 }

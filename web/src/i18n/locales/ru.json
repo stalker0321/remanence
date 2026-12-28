@@ -647,5 +647,8 @@
   "composerFailed": "не получилось подготовить этот вариант. попробуйте другой или добавьте фото заново",
   "composerAdjustTitle": "поправить кадр",
   "composerAdjustHint": "выберите фото и поправьте кадр. исходное фото не изменится",
-  "composerTransform": "масштаб {z} · сдвиг {x} {y}"
+  "composerTransform": "масштаб {z} · сдвиг {x} {y}",
+  "openedToastBy": "вашу открытку открыли: @{handle}",
+  "openedToastSomeone": "вашу открытку открыли",
+  "openedToastCount": "ваши открытки открыли: {n}"
 }

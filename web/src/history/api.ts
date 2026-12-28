@@ -149,6 +149,28 @@ export async function recentRecipients(store: SessionStore, transport: ApiTransp
   if (result.status !== 200) throw new HistoryError(result.status === 401 ? 'auth' : 'unavailable')
   return readRecent(result.body, owner)
 }
+export interface OpenedEvent { capsuleId: string; recipientHandle: string | null; openedAt: string }
+/** The most the server gives at once, freshest first. */
+const OPENED_LIMIT = 50
+
+export function readOpened(value: unknown): OpenedEvent[] {
+  const { events } = record(value, ['events'])
+  if (!Array.isArray(events) || events.length > OPENED_LIMIT) return invalid()
+  return events.map((value) => {
+    const row = record(value, ['capsuleId', 'recipientHandle', 'openedAt', 'kind'])
+    if (row.kind !== 'direct' && row.kind !== 'pending') return invalid()
+    return {
+      capsuleId: uuid(row.capsuleId), openedAt: time(row.openedAt) ?? invalid(),
+      recipientHandle: row.recipientHandle === null ? null : handle(row.recipientHandle),
+    }
+  })
+}
+/** Sent postcards their recipients have opened. */
+export async function openedEvents(store: SessionStore, transport: ApiTransport, signal: AbortSignal): Promise<OpenedEvent[]> {
+  const { result } = await ownedRequest(store, transport, { path: '/capsules/v1/opened-events', method: 'GET', signal })
+  if (result.status !== 200) throw new HistoryError(result.status === 401 ? 'auth' : 'unavailable')
+  return readOpened(result.body)
+}
 export async function cancelOutgoing(store: SessionStore, transport: ApiTransport, row: HistoryItem, signal: AbortSignal): Promise<void> {
   const v1 = row.cancel_action === 'REVOKE_V1' && row.protocol_version === 1
   const v2 = row.cancel_action === 'CANCEL_PENDING_V2' && row.protocol_version === 2 && row.delivery_id !== null

@@ -635,5 +635,8 @@
   "historyStampReturns": "de antwoordpostzegel achter deze ansichtkaart komt terug in je boekje",
   "mediaFailedBody": "controleer je verbinding en probeer het opnieuw. je hoeft geen nieuwe foto te maken",
   "mediaFailedTitle": "de ansichtkaart is niet geladen",
-  "openUnsupportedBody": "vernieuw de pagina en open de ansichtkaart opnieuw. wat erin zit verandert niet"
+  "openUnsupportedBody": "vernieuw de pagina en open de ansichtkaart opnieuw. wat erin zit verandert niet",
+  "openedToastBy": "@{handle} heeft je ansichtkaart geopend",
+  "openedToastSomeone": "je ansichtkaart is geopend",
+  "openedToastCount": "je ansichtkaarten zijn geopend: {n}"
 }

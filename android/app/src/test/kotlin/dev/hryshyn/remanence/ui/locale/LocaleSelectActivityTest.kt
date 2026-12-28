@@ -147,17 +147,19 @@ class LocaleSelectActivityTest {
                 )
             }
         }
+        composeRule.onNodeWithTag("access_language").performScrollTo().performClick()
         composeRule.onNodeWithTag("language_option_russian").performScrollTo().performClick()
 
         assertEquals(listOf(AppLocale.RUSSIAN), tapped)
         assertEquals(AppLocale.RUSSIAN, AppLocaleRepository().load())
         assertEquals("ru", AppLocaleRepository().currentTag())
         assertEquals(1, host.recreations)
-        composeRule.onNodeWithTag("language_option_russian").assertIsSelected()
         composeRule.onNodeWithTag("create_action").assertIsDisplayed()
         composeRule.onNodeWithTag("scan_action").performScrollTo().assertIsDisplayed()
 
         // Re-selecting the active locale requests no restart at all.
+        composeRule.onNodeWithTag("access_language").performScrollTo().performClick()
+        composeRule.onNodeWithTag("language_option_russian").assertIsSelected()
         composeRule.onNodeWithTag("language_option_russian").performScrollTo().performClick()
         assertEquals(1, host.recreations)
         assertEquals(AppLocale.RUSSIAN, AppLocaleRepository().load())

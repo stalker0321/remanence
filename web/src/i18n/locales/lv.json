@@ -641,5 +641,8 @@
   "historyStampReturns": "šai pastkartei pievienotā atbildes pastmarka atgriezīsies jūsu grāmatiņā",
   "mediaFailedBody": "pārbaudiet savienojumu un mēģiniet vēlreiz. pastkarte nav jāfotografē no jauna",
   "mediaFailedTitle": "pastkarti neizdevās ielādēt",
-  "openUnsupportedBody": "pārlādējiet lapu un atveriet pastkarti vēlreiz. tas, kas iekšpusē, nemainīsies"
+  "openUnsupportedBody": "pārlādējiet lapu un atveriet pastkarti vēlreiz. tas, kas iekšpusē, nemainīsies",
+  "openedToastBy": "@{handle} atvēra jūsu pastkarti",
+  "openedToastSomeone": "jūsu pastkarte tika atvērta",
+  "openedToastCount": "jūsu pastkartes tika atvērtas: {n}"
 }

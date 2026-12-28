@@ -16,6 +16,7 @@ import dev.hryshyn.remanence.core.model.UserId
  *
  * Canonical unique names (architecture.md section 11):
  *  - incoming sync  : `remanence.account.<user-uuid>.incoming-sync`
+ *  - opened postcards: `remanence.account.<user-uuid>.opened-postcards`
  *  - outbox         : `remanence.account.<user-uuid>.outbox.<capsule-uuid>`
  *
  * Required tag set, in this order:
@@ -51,6 +52,7 @@ data class AccountWorkIdentity(
         private const val ACCOUNT_PREFIX: String = "remanence.account."
         private const val CAPSULE_PREFIX: String = "remanence.capsule."
         private const val INCOMING_SUFFIX: String = "incoming-sync"
+        private const val OPENED_SUFFIX: String = "opened-postcards"
         private const val OUTBOX_MIDDLE: String = "outbox."
 
         /**
@@ -65,6 +67,12 @@ data class AccountWorkIdentity(
                 tags = listOf(GLOBAL_TAG, accountTag),
             )
         }
+
+        /** The periodic look for sent postcards that were opened; one per account, cancelled with it. */
+        fun openedPostcards(userId: UserId): AccountWorkIdentity = AccountWorkIdentity(
+            uniqueName = "$ACCOUNT_PREFIX${userId.toRestString()}.$OPENED_SUFFIX",
+            tags = listOf(GLOBAL_TAG, accountTag(userId)),
+        )
 
         /**
          * The unique name and tag set for one account/capsule-scoped outbox

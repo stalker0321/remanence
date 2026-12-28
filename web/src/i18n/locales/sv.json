@@ -635,5 +635,8 @@
   "historyStampReturns": "svarsfrimärket bakom det här vykortet läggs tillbaka i ditt frimärkshäfte",
   "mediaFailedBody": "kontrollera anslutningen och försök igen. du behöver inte ta om fotot",
   "mediaFailedTitle": "vykortet kunde inte laddas",
-  "openUnsupportedBody": "uppdatera sidan och öppna vykortet igen. innehållet ändras inte"
+  "openUnsupportedBody": "uppdatera sidan och öppna vykortet igen. innehållet ändras inte",
+  "openedToastBy": "@{handle} öppnade ditt vykort",
+  "openedToastSomeone": "ditt vykort öppnades",
+  "openedToastCount": "dina vykort öppnades: {n}"
 }

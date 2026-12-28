@@ -5,6 +5,10 @@
     <!-- ADR-021: a voice note recorded for the song band, only while the sender records. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- "Your postcard was opened". Never asked for by the app: on Android 13+
+         the person turns notifications on in the system settings, and without
+         this line that switch would not exist. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <uses-feature
         android:name="android.hardware.camera.any"

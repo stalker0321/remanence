@@ -61,6 +61,31 @@ class OutgoingHistoryRepositoryTest {
         assertEquals("opaque+cursor==", server.takeRequest().url.queryParameter("cursor"))
     } }
 
+    @Test fun openedEventsFollowTheServerContractAndSendSinceOnlyWhenGiven() = runTest { fixture { server, stack ->
+        fun event(handle: String = "\"friend_qa\"", kind: String = "direct", at: String = "2026-12-01T10:00:00.123456+00:00") =
+            """{"capsuleId":"$capsule","recipientHandle":$handle,"openedAt":"$at","kind":"$kind"}"""
+        server.respond("""{"events":[${event()},${event("null", "pending")}]}""")
+        val events = assertIs<HistoryResult.Loaded<List<OpenedEvent>>>(stack.outgoingHistoryRepository.opened(owner)).value
+        assertEquals(listOf("friend_qa", null), events.map { it.recipientHandle })
+        assertEquals(capsule, events.first().capsuleId)
+        val request = server.takeRequest()
+        assertEquals("/capsules/v1/opened-events", request.url.encodedPath)
+        assertNull(request.url.encodedQuery)
+        assertEquals("Bearer synthetic-access", request.headers["Authorization"])
+        server.respond("""{"events":[]}""")
+        assertTrue(assertIs<HistoryResult.Loaded<List<OpenedEvent>>>(stack.outgoingHistoryRepository
+            .opened(owner, java.time.Instant.parse("2026-12-01T10:00:00.123456789Z"))).value.isEmpty())
+        assertEquals("2026-12-01T10:00:00.123456Z", server.takeRequest().url.queryParameter("since"))
+        val broken = listOf("{}", "nope", """{"events":[${event(kind = "future")}]}""", """{"events":[${event("\"NOT ok\"")}]}""",
+            """{"events":[${event(at = "yesterday")}]}""", """{"events":[${List(51) { event() }.joinToString(",")}]}""")
+        for (body in broken) {
+            server.respond(body)
+            assertEquals(HistoryResult.Failed(HistoryFailure.INVALID_RESPONSE), stack.outgoingHistoryRepository.opened(owner))
+        }
+        server.respond("""{"detail":"Not Found"}""", 404)
+        assertEquals(HistoryResult.Failed(HistoryFailure.UNAVAILABLE), stack.outgoingHistoryRepository.opened(owner))
+    } }
+
     @Test fun pendingAndRetiredLocatorsNeverRevealClaimedIdentityOrRetiredCode() = runTest { fixture { server, stack ->
         for (locator in listOf("RETIRED_OPEN", "RETIRED_TERMINAL", "UNAVAILABLE")) {
             server.respond(page(item(2, "CLAIMED", locator, action = "null")))

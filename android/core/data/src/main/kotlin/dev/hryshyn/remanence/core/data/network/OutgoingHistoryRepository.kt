@@ -4,8 +4,10 @@ import dev.hryshyn.remanence.core.model.CapsuleId
 import dev.hryshyn.remanence.core.model.NormalizedHandle
 import dev.hryshyn.remanence.core.model.UserId
 import java.io.IOException
+import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -57,6 +59,17 @@ interface OutgoingHistoryPort {
     suspend fun cancel(owner: UserId, item: OutgoingItem): HistoryCancelResult
 }
 
+/** The first opening of a postcard this account sent. [recipientHandle] is null for an account without one. */
+data class OpenedEvent(val capsuleId: String, val recipientHandle: String?, val openedAt: String)
+
+interface OpenedEventsPort {
+    /** Newest first, at most 50, opened strictly after [since] when given. */
+    suspend fun opened(owner: UserId, since: Instant? = null): HistoryResult<List<OpenedEvent>>
+}
+
+/** The most the server gives at once. */
+private const val OPENED_LIMIT = 50
+
 /** The most the server gives (its default is 8): the name field filters all of them. */
 private const val RECENT_LIMIT = 20
 
@@ -69,7 +82,7 @@ class OutgoingHistoryRepository internal constructor(
     private val baseUrl: ApiBaseUrl,
     private val leases: SessionRequestLeaseProvider,
     private val revoke: CapsuleRevokePort,
-) : OutgoingHistoryPort {
+) : OutgoingHistoryPort, OpenedEventsPort {
     private val json = Json { ignoreUnknownKeys = true }
 
     override suspend fun outgoing(owner: UserId, cursor: String?): HistoryResult<OutgoingPage> {
@@ -98,6 +111,21 @@ class OutgoingHistoryRepository internal constructor(
                 RecentRecipient(it.user_id, it.handle, it.last_sent_at)
             }.also { require(it.map { item -> item.userId }.distinct().size == it.size) }
         }
+
+    override suspend fun opened(owner: UserId, since: Instant?): HistoryResult<List<OpenedEvent>> {
+        val url = baseUrl.resolve("capsules/v1/opened-events").newBuilder()
+        // The server keeps microseconds.
+        since?.let { url.addQueryParameter("since", it.truncatedTo(ChronoUnit.MICROS).toString()) }
+        return get(owner, Request.Builder().url(url.build())) { raw ->
+            val dto = json.decodeFromString<OpenedDto>(raw)
+            require(dto.events.size <= OPENED_LIMIT)
+            dto.events.map {
+                require(validId(it.capsuleId) && validTime(it.openedAt) && it.kind in setOf("direct", "pending"))
+                require(it.recipientHandle == null || validHandle(it.recipientHandle))
+                OpenedEvent(it.capsuleId, it.recipientHandle, it.openedAt)
+            }
+        }
+    }
 
     private suspend fun <T> get(
         owner: UserId,
@@ -254,4 +282,6 @@ private fun ResponseBody.readHistoryBody(): String? {
 @Serializable private data class LocatorDto(val status: String, val code: String?)
 @Serializable private data class RecentDto(val items: List<RecentDtoItem>)
 @Serializable private data class RecentDtoItem(val user_id: String, val handle: String, val last_sent_at: String)
+@Serializable private data class OpenedDto(val events: List<OpenedDtoItem>)
+@Serializable private data class OpenedDtoItem(val capsuleId: String, val recipientHandle: String?, val openedAt: String, val kind: String)
 @Serializable private data class CancelDto(val delivery_id: String, val state: String)

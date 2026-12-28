@@ -635,5 +635,8 @@
   "historyStampReturns": "svarfrimærket bag dette postkort kommer tilbage i dit frimærkehæfte",
   "mediaFailedBody": "tjek din forbindelse, og prøv igen. du behøver ikke tage et nyt foto",
   "mediaFailedTitle": "postkortet kunne ikke indlæses",
-  "openUnsupportedBody": "opdater siden, og åbn postkortet igen. indholdet ændrer sig ikke"
+  "openUnsupportedBody": "opdater siden, og åbn postkortet igen. indholdet ændrer sig ikke",
+  "openedToastBy": "@{handle} åbnede dit postkort",
+  "openedToastSomeone": "dit postkort blev åbnet",
+  "openedToastCount": "dine postkort blev åbnet: {n}"
 }

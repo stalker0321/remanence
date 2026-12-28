@@ -635,5 +635,8 @@
   "historyStampReturns": "svarfrimerket bak dette postkortet går tilbake til frimerkeheftet ditt",
   "mediaFailedBody": "sjekk internettforbindelsen og prøv igjen. du trenger ikke å ta bildet på nytt",
   "mediaFailedTitle": "postkortet ble ikke lastet inn",
-  "openUnsupportedBody": "oppdater siden og åpne postkortet på nytt. det som er inni, endres ikke"
+  "openUnsupportedBody": "oppdater siden og åpne postkortet på nytt. det som er inni, endres ikke",
+  "openedToastBy": "@{handle} åpnet postkortet ditt",
+  "openedToastSomeone": "postkortet ditt ble åpnet",
+  "openedToastCount": "postkortene dine ble åpnet: {n}"
 }

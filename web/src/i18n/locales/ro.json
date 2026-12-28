@@ -641,5 +641,8 @@
   "historyStampReturns": "timbrul pentru răspuns din spatele acestei cărți poștale va reveni în carnet",
   "mediaFailedBody": "verificați conexiunea la internet și încercați din nou. nu trebuie să o mai fotografiați",
   "mediaFailedTitle": "cartea poștală nu s-a încărcat",
-  "openUnsupportedBody": "reîncărcați pagina și deschideți din nou cartea poștală. ce este înăuntru nu se va schimba"
+  "openUnsupportedBody": "reîncărcați pagina și deschideți din nou cartea poștală. ce este înăuntru nu se va schimba",
+  "openedToastBy": "@{handle} v-a deschis cartea poștală",
+  "openedToastSomeone": "cartea poștală v-a fost deschisă",
+  "openedToastCount": "cărțile poștale v-au fost deschise: {n}"
 }

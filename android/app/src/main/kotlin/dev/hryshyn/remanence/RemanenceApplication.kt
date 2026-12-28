@@ -442,6 +442,15 @@ class AppContainer private constructor(
         (dev.hryshyn.remanence.core.model.UserId, String) -> IdentityBundleRepository.LoadResult =
         identityLoadOverride ?: { owner, bundle -> ownerIdentityStores.resolve(owner.toRestString(), bundle) }
 
+    /** Sent postcards that were opened and that this device has not said so about yet. */
+    internal val openedPostcards: dev.hryshyn.remanence.opened.OpenedPostcards by lazy {
+        dev.hryshyn.remanence.opened.OpenedPostcards(
+            feed = apiStack.outgoingHistoryRepository,
+            seen = dev.hryshyn.remanence.opened.OpenedSeenStore(appContext),
+            boundary = sessionBoundary,
+        )
+    }
+
     val sessionTokenStore: SessionTokenStore by lazy {
         if (!kekBoundary.hasKey(SESSION_TOKEN_KEK_ALIAS)) {
             kekBoundary.createAes256GcmKey(SESSION_TOKEN_KEK_ALIAS)
@@ -2050,7 +2059,11 @@ class AppContainer private constructor(
             credentialSink = dev.hryshyn.remanence.auth.LogoutCredentialSink {
                 authTokenHolder.clearSession()
             },
-            accounts = { currentAccountStore.clear() },
+            accounts = {
+                runCatching { openedPostcards.forget() }
+                runCatching { dev.hryshyn.remanence.opened.OpenedNotification.cancel(appContext) }
+                currentAccountStore.clear()
+            },
             grants = {
                 // App-level grant state dies with the account context.
                 appLevelGrantCleanup.forEach { cleanup -> cleanup() }

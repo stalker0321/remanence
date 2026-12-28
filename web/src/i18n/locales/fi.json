@@ -635,5 +635,8 @@
   "historyStampReturns": "tähän postikorttiin lisätty vastauspostimerkki palautuu vihkoosi",
   "mediaFailedBody": "tarkista verkkoyhteys ja yritä uudelleen. uutta kuvaa ei tarvitse ottaa",
   "mediaFailedTitle": "postikortti ei latautunut",
-  "openUnsupportedBody": "päivitä sivu ja avaa postikortti uudelleen. sisältö ei muutu"
+  "openUnsupportedBody": "päivitä sivu ja avaa postikortti uudelleen. sisältö ei muutu",
+  "openedToastBy": "@{handle} avasi postikorttisi",
+  "openedToastSomeone": "postikorttisi avattiin",
+  "openedToastCount": "postikorttejasi avattiin: {n}"
 }

@@ -635,5 +635,8 @@
   "historyStampReturns": "selle postkaardi taga olev vastusemark tuleb teie postmargivihikusse tagasi",
   "mediaFailedBody": "kontrollige internetiühendust ja proovige uuesti. uut fotot pole vaja teha",
   "mediaFailedTitle": "postkaarti ei õnnestunud laadida",
-  "openUnsupportedBody": "värskendage lehte ja avage postkaart uuesti. selle sisu ei muutu"
+  "openUnsupportedBody": "värskendage lehte ja avage postkaart uuesti. selle sisu ei muutu",
+  "openedToastBy": "@{handle} avas teie postkaardi",
+  "openedToastSomeone": "teie postkaart avati",
+  "openedToastCount": "teie postkaardid avati: {n}"
 }

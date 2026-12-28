@@ -14,7 +14,7 @@ import type { StillCapture } from './camera'
 import { ScanError } from './errors'
 import { admitScan, considerCapture, type RecognitionEngine } from './grant'
 import type { RecognitionIndex } from './recognitionIndex'
-import { admitFirstOpen } from './admission'
+import { admitFirstOpen, noteGiftOpened } from './admission'
 
 export interface CiphertextPort {
   read(item: IncomingCapsule, blobId: string, signal: AbortSignal): Promise<Uint8Array>
@@ -114,8 +114,9 @@ export async function receivePostcard(
     currentToken()
     // A first gift's opening needs no server admission: the claim already fixed ownership.
     if (!item.pending) await admitFirstOpen(transport, item.capsuleId, currentToken, signal)
-    currentToken()
+    const token = currentToken()
     showGrantedPostcard(session, memory, opened)
+    if (item.pending) noteGiftOpened(transport, item.capsuleId, item.statementSha256, token)
   } catch (error) {
     if (matchedGeneration !== null) session.retryMatchedPostcard(matchedGeneration)
     throw error

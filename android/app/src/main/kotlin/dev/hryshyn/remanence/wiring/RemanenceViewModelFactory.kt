@@ -86,6 +86,11 @@ class RemanenceViewModelFactory(
                 leaseLive = container.apiStack::isSessionRequestLeaseLive,
                 boundary = container.sessionBoundary,
             ) as T
+        dev.hryshyn.remanence.ui.home.OpenedPostcardsViewModel::class.java ->
+            dev.hryshyn.remanence.ui.home.OpenedPostcardsViewModel(
+                takeNew = { owner -> container.openedPostcards.takeNew(owner) },
+                boundary = container.sessionBoundary,
+            ) as T
         dev.hryshyn.remanence.ui.history.HistoryViewModel::class.java ->
             dev.hryshyn.remanence.ui.history.HistoryViewModel(
                 port = dev.hryshyn.remanence.pending.CardCodeHistoryPort(container.apiStack.outgoingHistoryRepository) { sealed, capsuleId ->

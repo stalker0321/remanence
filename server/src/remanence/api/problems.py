@@ -267,6 +267,42 @@ PROBLEM_CATALOG: Final[dict[str, ProblemSpec]] = {
         "Idempotency conflict",
         "The idempotency key conflicts with a different request.",
     ),
+    "INSUFFICIENT_STAMPS": _spec(
+        "INSUFFICIENT_STAMPS",
+        402,
+        "Not enough stamps",
+        "The stamp balance is too low.",
+    ),
+    "PROMO_CODE_INVALID": _spec(
+        "PROMO_CODE_INVALID",
+        404,
+        "Promo code invalid",
+        "The promo code cannot be redeemed.",
+    ),
+    "REPLY_VOUCHER_NOT_FOUND": _spec(
+        "REPLY_VOUCHER_NOT_FOUND",
+        404,
+        "Reply stamp not found",
+        "The reply stamp was not found.",
+    ),
+    "REPLY_VOUCHER_SELF_SEND": _spec(
+        "REPLY_VOUCHER_SELF_SEND",
+        409,
+        "Reply stamp not allowed",
+        "A capsule sent to yourself cannot carry a reply stamp.",
+    ),
+    "REPLY_VOUCHER_EXISTS": _spec(
+        "REPLY_VOUCHER_EXISTS",
+        409,
+        "Reply stamp already used",
+        "This capsule already has a reply stamp record.",
+    ),
+    "REPLY_VOUCHER_NOT_PENDING": _spec(
+        "REPLY_VOUCHER_NOT_PENDING",
+        409,
+        "Reply stamp already settled",
+        "The reply stamp was already claimed, cancelled or expired.",
+    ),
     "PROTOCOL_UNSUPPORTED": _spec(
         "PROTOCOL_UNSUPPORTED",
         422,

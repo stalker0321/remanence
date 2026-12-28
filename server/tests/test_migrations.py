@@ -11,7 +11,7 @@ from psycopg import sql
 from sqlalchemy.engine import make_url
 
 _ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
-_HEAD = "0022_video_blob_kind"
+_HEAD = "0023_stamp_ledger"
 _HEAD_TABLES = {
     "account_send_access",
     "address_proof_attempts",
@@ -35,6 +35,7 @@ _HEAD_TABLES = {
     "pending_send_routes",
     "recipient_delivery_state",
     "recipient_tombstone_counters",
+    "reply_stamp_vouchers",
     "recovery_challenges",
     "recovery_credentials",
     "recovery_records",
@@ -45,6 +46,10 @@ _HEAD_TABLES = {
     "retire_outbox",
     "safety_reports",
     "send_publications",
+    "stamp_accounts",
+    "stamp_ledger_entries",
+    "stamp_promo_codes",
+    "stamp_promo_redemptions",
     "terms_acceptances",
     "used_locator_tombstones",
     "user_blocks",

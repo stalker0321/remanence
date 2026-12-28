@@ -28,6 +28,7 @@ from remanence.api.slow_requests import SlowRequestLogMiddleware
 from remanence.api.users import router as users_router
 from remanence.api.recovery import router as recovery_router
 from remanence.api.safety import router as safety_router
+from remanence.api.stamps import router as stamps_router
 from remanence.api.legal import router as legal_router
 from remanence.capsules.upload_reservations import (
     UploadReservationManager,
@@ -288,6 +289,7 @@ def create_app(
     app.include_router(music_router)
     app.include_router(recovery_router)
     app.include_router(safety_router)
+    app.include_router(stamps_router)
     app.include_router(legal_router)
     if resolved.pending_protocol_enabled and pending_ctx is not None:
         # Experimental pending router ONLY under the master flag with

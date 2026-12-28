@@ -22,6 +22,9 @@ from remanence.telemetry.models import AnonymousTelemetryReport
 from remanence.pending.claim_models import PendingDelivery
 from remanence.pending.models import PendingSendRoute, GiftLocator
 from remanence.send_access.models import AccountSendAccess, SendPublication
+from remanence.stamps.models import (
+    ReplyStampVoucher, StampAccount, StampLedgerEntry, StampPromoCode, StampPromoRedemption,
+)
 
 target_metadata = Base.metadata
 

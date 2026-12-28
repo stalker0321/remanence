@@ -134,3 +134,17 @@ refresh_limit = limit_by_client("refresh", per_minute=30, burst=10)
 recovery_limit = limit_by_client("recovery", per_minute=10, burst=10)
 registration_limit = limit_by_client("registration", per_minute=30, burst=15)
 directory_limit = limit_by_client("directory", per_minute=30, burst=15)
+
+# Promo codes are guessable words: limit guesses per address and per account.
+promo_limit = limit_by_client("promo", per_minute=10, burst=20)
+_promo_account_limiter = TokenBucketLimiter(per_minute=10 / 60, burst=10)
+_limiters.append(_promo_account_limiter)
+
+
+def check_promo_account(request: Request, account: Hashable) -> None:
+    """Ten promo attempts, refilled at ten an hour, per signed-in account."""
+    if getattr(request.app.state, "rate_limits_disabled", False):
+        return
+    allowed, retry_after = _promo_account_limiter.check(account)
+    if not allowed:
+        raise RateLimitedError(retry_after)

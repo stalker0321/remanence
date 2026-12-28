@@ -8,13 +8,9 @@
   display: inline-flex;
 }
 
-/* Anchor the header popover to the full bar, including when the trigger wraps. */
-.bar > .language-menu {
-  position: static;
-  margin-inline-start: auto;
-  max-width: 100%;
-}
-.header-tools .language-list {
+/* On Home and the sign-in page the menu hangs from the right edge. */
+.home-tools .language-list,
+.flow-bar .language-list {
   min-width: 9.5rem;
   max-width: calc(100vw - 36px);
 }
@@ -57,20 +53,10 @@
   box-shadow: 0 12px 28px var(--shadow);
 }
 
-/*
- * The Settings trigger sits at the left of its card, so its menu must grow
- * rightwards. Scoping the anchor per context keeps BOTH popovers inside a
- * 320px viewport (the previous global narrow rule re-anchored the header menu
- * left and pushed it off-screen).
- */
-.settings-group .language-menu {
-  display: flex;
-}
-
-.settings-group .language-list {
-  left: 0;
-  right: auto;
-}
+/* Settings: the trigger is a whole Android row, and the list opens under it. */
+.settings-group .language-menu { display: flex; }
+.settings-group .language-trigger { justify-content: space-between; width: 100%; min-height: 64px; padding: 14px 16px; border: 0; border-radius: 18px; color: var(--ink); font-size: 16px; }
+.settings-group .language-list { left: 0; right: 0; width: auto; max-width: none; top: 100%; }
 
 .language-option {
   justify-content: flex-start;
@@ -83,48 +69,20 @@
 
 .language-option[aria-selected="true"] {
   background: var(--lilac);
-  font-weight: 700;
-}
+  }
 
 .language-option:focus-visible {
   outline: 2px solid var(--lilac-deep);
   outline-offset: 2px;
 }
 
-.settings-group h2 {
-  margin: 0 0 0.6rem;
-  font-weight: 500;
-  font-size: 1.2rem;
-}
-
-.settings-facts {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.3rem 1rem;
-  margin: 0;
-}
-
-.settings-facts dt {
-  color: var(--lilac-deep);
-}
-
-.settings-facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.send-access .settings-facts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.settings-facts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; width: 100%; margin: 0; font-size: 14px; line-height: 22px; }
+.settings-facts dt { color: var(--muted); }
+.settings-facts dd { margin: 0; overflow-wrap: anywhere; }
 .send-access button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .send-access button[aria-disabled="true"] { opacity: .6; cursor: wait; }
 
-@media (prefers-reduced-motion: reduce) {
-  .language-trigger::after {
-    transition: none;
-  }
-}
-
 /* Beta postcard billing lab: quiet QA rows, deliberately plain. */
-.billing-lab h2 { color: var(--muted); }
 .billing-lab-status { font-size: 0.85rem; color: var(--muted); }
 .billing-lab-rows { display: grid; justify-items: start; gap: 0.1rem; }
-.billing-lab-rows button { min-height: 2.5rem; padding-inline: 0; font-size: 0.9rem; color: var(--muted); }
+.settings-text .billing-lab-rows button { min-height: 2.75rem; padding-inline: 0; background: none; font-size: 0.9rem; color: var(--muted); }

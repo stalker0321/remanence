@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 import { explainFailure, explainGoogle, explainRestore } from '../auth/notice'
 import { browserGoogleIdentity } from '../auth/googleBrowser'
 import { continueWithGoogle, type GoogleIdentityPort } from '../auth/google'
@@ -19,13 +19,16 @@ import { PresentationHistory } from '../router/presentationHistory'
 import { LanguageMenu } from './LanguageMenu'
 import { ShellStatus } from '../pwa/ShellStatus'
 import { keepLanguageOffline } from '../pwa/shell'
-import { OpenedToast } from './OpenedToast'
+import { FlowBar, HomeBar } from './FlowBar'
+import { useOpenedUnread } from '../history/openedUnread'
+import type { OpenedEvent } from '../history/api'
 import type { PresentationMemory } from '../collage/memory'
 import { browserCamera, type CameraPort, type CameraSession, type StillCapture } from '../scan/camera'
 import { ScanError } from '../scan/errors'
 import { type RecognitionEngine } from '../scan/grant'
 import { explainScan } from '../scan/notice'
-import { Viewfinder } from '../scan/Viewfinder'
+import { ScanStage, type FrozenShot } from '../scan/ScanStage'
+import { pickedStill } from '../scan/pickedStill'
 import { warmRecognition } from '../scan/warmup'
 import { PostcardStack, ScanFailurePanel, scanFailure, type ScanChoice, type ScanFailure } from '../scan/ScanPanels'
 import { GiftUnavailable } from '../gift/GiftUnavailable'
@@ -205,6 +208,8 @@ export function App({
     const capsuleId = openedCapsule.current
     openedCapsule.current = null
     if (capsuleId === null || view.phase !== 'keys-unlocked') return
+    // Closing an opened postcard ends the visit to the scanner, as on Android: home, not a camera that wakes up again.
+    navigation.whenSettled(() => { if (currentLocation().route === 'scan' && memory.getSnapshot() === null) navigate(href('home'), 'replace') })
     const closed = Date.now()
     whenAnswered(billing?.receiveReplyStamp(capsuleId) ?? null, (received) => {
       // Credited either way. After a slow answer the person is already busy with something else.
@@ -222,9 +227,11 @@ export function App({
   const content = useRef<HTMLElement>(null)
   const previousRoute = useRef(route)
   const [accountReturn, setAccountReturn] = useState<RouteName | null>(null)
+  const [accountFrom, setAccountFrom] = useState<RouteName | null>(null)
 
   useEffect(() => {
     if (previousRoute.current === route) return
+    setAccountFrom(route === 'account' ? previousRoute.current : null)
     if (route === 'account' && ['scan', 'create', 'history', 'gift'].includes(previousRoute.current)) setAccountReturn(previousRoute.current)
     else if (route !== 'account') setAccountReturn(null)
     previousRoute.current = route
@@ -312,45 +319,36 @@ export function App({
     return () => { visits += 1; stopRoutes(); stopLinks(); stopSession() }
   }, [])
 
+  const unread = useOpenedUnread({ accountId: view.phase === 'signed-out' ? null : view.accountId, generation: view.generation, route, store, transport, preferences })
+  // Create goes back through its own steps before the arrow leaves it.
+  const createBack = useRef<(() => boolean) | null>(null)
+  const signedIn = view.phase !== 'signed-out'
+  /** The arrow on the account page leads to the screen that sent the person there. */
+  const cameFrom: RouteName = route === 'account' ? accountReturn ?? (accountFrom === 'settings' ? 'settings' : 'home') : 'home'
+
   const selectLanguage = (language: Language) => { void chooseLanguage(preferences, store, language) }
 
   return (
     <>
-    <div className="shell" inert={presenting || replyStamp !== null} tabIndex={-1}>
+    <div className="shell" data-route={route} inert={presenting || replyStamp !== null} tabIndex={-1}>
       <button className="skip-content" onClick={() => content.current?.focus()}>{t('skipContent')}</button>
-      <header className="bar">
-        <a className="mark" href={href('home')} aria-label={`remanence · ${t('navHome')}`} aria-current={route === 'home' ? 'page' : undefined}>remanence</a>
-        {/* Wide screens: a top menu. Phones: the Android tab bar (home, history,
-            settings) once signed in; open and make live on the home cards. */}
-        <nav className={`main-nav${view.phase === 'signed-out' ? ' main-nav--signed-out' : ''}`} aria-label={t('navMain')}>
-          {(['home', 'scan', 'create', 'history', 'settings'] as const).map((item) => <a key={item} href={href(item)} aria-current={route === item ? 'page' : undefined}
-            className={item === 'home' ? 'nav-phone' : item === 'scan' || item === 'create' ? 'nav-wide' : undefined}>
-            <Icon name={({ home: 'home', scan: 'scan', create: 'postcard', history: 'history', settings: 'settings' } as const)[item]} />
-            <span>{t(({ home: 'navHome', scan: 'navScan', create: 'navMake', history: 'navHistory', settings: 'settingsTitle' } as const)[item])}</span>
-          </a>)}
-        </nav>
-        <div className="header-tools">
-        <a className="account-link" href={href('account')} aria-label={t('navAccount')} aria-current={route === 'account' ? 'page' : undefined}>
-          <Icon name="key" /><span>{view.handle ? `@${view.handle}` : t('account')}</span>
-        </a>
-        <LanguageMenu language={view.language} onSelect={selectLanguage} label={t('language')} compact />
-        </div>
-      </header>
+      {/* One header per screen, as on Android: Home carries its own row, the camera floats its own way back. */}
+      {route === 'home' || route === 'scan' ? null
+        : <FlowBar t={t} back={cameFrom} close={route === 'create'} onBack={route === 'create' ? () => createBack.current?.() ?? false : undefined}
+          tools={route === 'account' && !signedIn ? <LanguageMenu language={view.language} onSelect={selectLanguage} label={t('language')} compact /> : undefined} />}
       {deploymentUnavailable ? <p className="notice notice--warning" role="alert" data-deployment-unavailable>{t('deploymentUnavailable')}</p> : null}
       <ShellStatus t={t} details={false} />
       <main className={`route-content route-${route}`} id="route-content" ref={content} tabIndex={-1}>
-      {route === 'home' ? <Home t={t} signedIn={view.phase !== 'signed-out'} billing={billing} language={view.language} /> : null}
-      {route === 'home' && view.accountId !== null && view.phase !== 'signed-out' && !presenting && replyStamp === null
-        ? <OpenedToast key={view.accountId} accountId={view.accountId} store={store} transport={transport} preferences={preferences} t={t} /> : null}
+      {route === 'home' ? <Home t={t} signedIn={signedIn} billing={billing} language={view.language} onSelectLanguage={selectLanguage} unread={unread} /> : null}
       {route === 'gift' && pendingServicePin ? <Suspense fallback={null}><GiftPage t={t} store={store} keys={keys} transport={transport} pin={pendingServicePin} language={view.language} /></Suspense> : null}
       {route === 'gift' && !pendingServicePin ? <GiftUnavailable t={t} onRetry={() => window.location.reload()} /> : null}
-      {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} onCancelled={(capsuleId) => billing?.postcardCancelled(capsuleId) ?? false} stampBehind={(capsuleId) => billing?.replyStamp(capsuleId)?.state === 'waiting'} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
+      {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} fresh={unread} onCancelled={(capsuleId) => billing?.postcardCancelled(capsuleId) ?? false} stampBehind={(capsuleId) => billing?.replyStamp(capsuleId)?.state === 'waiting'} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
       {route === 'scan' ? (
         <Scan
           t={t}
           language={view.language}
           camera={camera}
-          onNotice={setNotice}
+          onNotice={SHOWN_BY_SCAN}
           store={store}
           keys={keys}
           memory={memory}
@@ -360,7 +358,7 @@ export function App({
         />
       ) : null}
       {route === 'create' ? (
-        <Create t={t} store={store} transport={transport} recipient={recipient} camera={camera} note={note} photos={photos} music={music} onNotice={setNotice} keys={keys} linked={linkedRecipient} onLinkedUsed={() => setLinkedRecipient(null)} billing={billing} />
+        <Create t={t} store={store} transport={transport} recipient={recipient} camera={camera} note={note} photos={photos} music={music} onNotice={setNotice} keys={keys} linked={linkedRecipient} onLinkedUsed={() => setLinkedRecipient(null)} billing={billing} goBack={createBack} />
       ) : null}
       {route === 'settings' ? (
         <Suspense fallback={null}>
@@ -391,9 +389,9 @@ export function App({
           onNotice={setNotice}
         />
       ) : null}
-      {deploymentUnavailable || notice === 'errorRegion' || (route === 'account' && atomicRegistration) ? null : <p key={notice} ref={bringIntoView} className="notice" role="alert">{t(notice)}</p>}
+      {deploymentUnavailable || notice === 'errorRegion' || route === 'scan' || (route === 'account' && atomicRegistration) ? null : <p key={notice} ref={bringIntoView} className="notice" role="alert">{t(notice)}</p>}
       </main>
-      <footer className="site-footer"><span>remanence</span><p>{t('homePrivate')}</p></footer>
+      {route === 'home' && !signedIn ? <footer className="site-footer"><p>{t('homePrivate')}</p></footer> : null}
     </div>
     {presenting && held ? (
       <Suspense fallback={null}>
@@ -414,6 +412,8 @@ export function App({
   )
 }
 
+/** The scan screen shows its own messages over the camera. */
+const SHOWN_BY_SCAN = () => {}
 /** How long "Choose a design" waits for a cover that is still loading. */
 const COVER_GRACE_MS = 2_000
 const NO_BILLING = () => () => {}
@@ -424,15 +424,20 @@ function useEntitlements(billing: PostcardBilling | null): PostcardEntitlements 
   return useSyncExternalStore(billing?.subscribe ?? NO_BILLING, billing?.getSnapshot ?? NO_ENTITLEMENTS, billing?.getSnapshot ?? NO_ENTITLEMENTS)
 }
 
-function Home({ t, signedIn, billing, language }: { t: (key: MessageKey) => string; signedIn: boolean; billing: PostcardBilling | null; language: Language }) {
+function Home({ t, signedIn, billing, language, onSelectLanguage, unread }: {
+  t: (key: MessageKey) => string; signedIn: boolean; billing: PostcardBilling | null; language: Language
+  onSelectLanguage: (language: Language) => void; unread: readonly OpenedEvent[]
+}) {
   const ent = useEntitlements(billing)
   const [counterOpen, setCounterOpen] = useState(false)
   // Signed in: the printed-postcard pill is the feature's only Home surface (no banner, no trial text), shown at 0 too.
   const pill = signedIn && billing !== null && ent !== null
   return (
     <>
-      <header className={`home-intro${pill ? ' has-pill' : ''}`}><h1>{t('homeTitle')}</h1>
-        {pill ? <PrintedPostcardPill balance={ent.printedBalance} t={t} onClick={() => setCounterOpen(true)} /> : null}</header>
+      <HomeBar t={t} signedIn={signedIn} unread={unread}>
+        {pill ? <PrintedPostcardPill balance={ent.printedBalance} t={t} onClick={() => setCounterOpen(true)} /> : null}
+        {signedIn ? null : <LanguageMenu language={language} onSelect={onSelectLanguage} label={t('language')} compact />}
+      </HomeBar>
       {counterOpen && billing ? <Suspense fallback={null}><PrintedCounterSheet billing={billing} t={t} language={language} onClose={() => setCounterOpen(false)} /></Suspense> : null}
       <div className="home-actions">
       <a className="action-card action-card--receive" href={href('scan')} aria-label={t('scan')}>
@@ -446,7 +451,7 @@ function Home({ t, signedIn, billing, language }: { t: (key: MessageKey) => stri
         <span className="action-card-footer"><span>{t('make')}</span><span className="arrow-tile"><Icon name="arrow" /></span></span>
       </a>
       </div>
-      <details className="home-about"><summary>{t('homeHow')}</summary><p>{t('homeExplanation')}</p>{!signedIn ? <p>{t('homeAccountHint')}</p> : null}</details>
+      {signedIn ? null : <details className="home-about"><summary>{t('homeHow')}</summary><p>{t('homeTitle')}</p><p>{t('homeExplanation')}</p><p>{t('homeAccountHint')}</p></details>}
     </>
   )
 }
@@ -483,7 +488,10 @@ export function Scan({
   const cameraButton = useRef<HTMLButtonElement>(null)
   const focusAfterClose = useRef(false)
   const [live, setLive] = useState(false)
-  const [held, setHeld] = useState(false)
+  const { phase } = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
+  const [opening, setOpening] = useState(false)
+  /** Why the last picture opened nothing, in one line; the photo stays held for another try. */
+  const [message, setMessage] = useState<MessageKey | null>(null)
   const [working, setWorking] = useState(false)
   /** The photo fits several received postcards: which one to open. */
   const [choices, setChoices] = useState<readonly ScanChoice[]>([])
@@ -493,14 +501,14 @@ export function Scan({
   const [openStatus, setOpenStatus] = useState<MessageKey>('scanPreparing')
   const [cameraFailure, setCameraFailure] = useState<CameraFailure | null>(null)
   const frozenUrl = useRef<string | null>(null)
-  const [frozen, setFrozen] = useState<string | null>(null)
+  const [frozen, setFrozen] = useState<FrozenShot | null>(null)
 
   useEffect(() => {
     if (!live && focusAfterClose.current) {
       focusAfterClose.current = false
       cameraButton.current?.focus()
     }
-  }, [live, held, working])
+  }, [live, working])
 
   // Recognition downloads while the person aims, not after the shutter. A given engine brings its own.
   useEffect(() => {
@@ -524,11 +532,21 @@ export function Scan({
   }
 
   // The captured frame stays on screen while the postcard is matched; the live viewfinder is hidden behind it.
-  function showFrozen(bytes: Uint8Array | null) {
+  function showFrozen(shot: StillCapture | null) {
     if (frozenUrl.current !== null) URL.revokeObjectURL(frozenUrl.current)
-    frozenUrl.current = bytes === null ? null : URL.createObjectURL(new Blob([arrayBuffer(bytes)], { type: 'image/jpeg' }))
-    setFrozen(frozenUrl.current)
+    frozenUrl.current = shot === null ? null : URL.createObjectURL(new Blob([arrayBuffer(shot.bytes)], { type: 'image/jpeg' }))
+    setFrozen(shot === null || frozenUrl.current === null ? null : { url: frozenUrl.current, width: shot.width, height: shot.height })
   }
+
+  // The scanner opens looking, as on Android. A reader who cannot open anything yet is asked to sign in first.
+  const ready = phase === 'keys-unlocked'
+  const lastPhase = useRef(phase)
+  useEffect(() => {
+    const closing = lastPhase.current === 'presentation-admitted'
+    lastPhase.current = phase
+    if (ready && !closing && currentRoute() === 'scan') void open()
+    // open reads the current render; becoming ready is the only thing that starts the camera by itself.
+  }, [ready, phase])
 
   useEffect(() => {
     let previous = store.getSnapshot()
@@ -560,6 +578,7 @@ export function Scan({
   async function open() {
     if (busy.current) return
     busy.current = true
+    setOpening(true)
     setCameraFailure(null)
     onNotice('errorRegion')
     const attempt = ++operation.current
@@ -581,14 +600,13 @@ export function Scan({
         if (operation.current !== attempt || session.current !== next) return
         host.current?.replaceChildren(next.preview)
         setLive(true)
-        setHeld(false)
         onNotice('errorRegion')
       })
     } catch (error) {
       if (controller.signal.aborted || operation.current !== attempt) return
       setCameraFailure({ notice: error instanceof ScanError && error.code === 'CAMERA_DENIED' ? 'cameraDenied' : 'cameraUnavailable' })
     } finally {
-      if (operation.current === attempt) busy.current = false
+      if (operation.current === attempt) { busy.current = false; setOpening(false) }
     }
   }
 
@@ -607,23 +625,58 @@ export function Scan({
         picture.bytes.fill(0)
         return
       }
-      heldShot.current?.bytes.fill(0)
-      heldShot.current = picture
-      showFrozen(picture.bytes)
-      setChoices([])
-      setHeld(true)
-      onNotice('errorRegion')
+      hold(picture)
     } catch {
-      if (operation.current === attempt) { haptics.reject(); setCameraFailure({ notice: 'cameraUnavailable' }) }
-    } finally {
-      if (operation.current === attempt) busy.current = false
+      if (operation.current === attempt) { busy.current = false; haptics.reject(); setCameraFailure({ notice: 'cameraUnavailable' }) }
     }
   }
 
-  /** Some refusals get a whole screen; the rest are one line under the page. */
+  /** A picture in hand is looked up at once: there is nothing to confirm. */
+  function hold(picture: StillCapture) {
+    heldShot.current?.bytes.fill(0)
+    heldShot.current = picture
+    showFrozen(picture)
+    busy.current = false
+    void match()
+  }
+
+  /** Without a camera a photo from the library does the same job. */
+  async function pick(file: File | undefined) {
+    if (!file || busy.current) return
+    busy.current = true
+    const attempt = ++operation.current
+    try {
+      const picture = await pickedStill(document, file)
+      if (operation.current !== attempt) { picture.bytes.fill(0); return }
+      setCameraFailure(null)
+      hold(picture)
+    } catch {
+      if (operation.current === attempt) { busy.current = false; haptics.reject(); setMessage('scanRetake') }
+    }
+  }
+
+  /** Back to the live picture for another try; the camera never stopped, unless there was none. */
+  function retake() {
+    operation.current += 1
+    busy.current = false
+    openAbort.current?.abort()
+    openAbort.current = null
+    heldShot.current?.bytes.fill(0)
+    heldShot.current = null
+    showFrozen(null)
+    setChoices([])
+    setFailure(null)
+    setMessage(null)
+    setWorking(false)
+    onNotice('errorRegion')
+    if (session.current === null) void open()
+  }
+
+  /** Some refusals come with a drawing and their own actions; the rest are one line and one button. */
   function refuse(notice: MessageKey) {
     const screen = scanFailure(notice)
     setFailure(screen)
+    setMessage(screen === null ? notice : null)
     onNotice(screen === null ? notice : 'errorRegion')
   }
 
@@ -632,7 +685,7 @@ export function Scan({
     const picture = heldShot.current
     if (!picture) return
     if (store.getSnapshot().phase !== 'keys-unlocked') {
-      onNotice('keysLocked')
+      refuse('keysLocked')
       return
     }
     busy.current = true
@@ -640,6 +693,7 @@ export function Scan({
     setWorking(true)
     setChoices([])
     setFailure(null)
+    setMessage(null)
     onNotice('errorRegion')
     setOpenStatus('scanPreparing')
     let senders = new Map<string, string>()
@@ -739,7 +793,6 @@ export function Scan({
       if (!controller.signal.aborted && operation.current === attempt) {
         release()
         setLive(false)
-        setHeld(false)
         setWorking(false)
         onNotice('errorRegion')
       }
@@ -771,51 +824,56 @@ export function Scan({
     focusAfterClose.current = true
     setChoices([])
     setFailure(null)
+    setMessage(null)
     release()
+    setOpening(false)
     setLive(false)
-    setHeld(false)
     setWorking(false)
     setCameraFailure(null)
     onNotice('errorRegion')
   }
 
-  return (
-    <section className={`card scan-page${live ? ' is-live' : ''}`}>
-      <header className="page-heading"><h1>{t('scanTitle')}</h1><p className="page-lead">{t('scanGuideHint')}</p></header>
-      {failure !== null ? <ScanFailurePanel failure={failure} t={t} onRetry={() => { void match(lastChosen.current) }} onClose={close} onRefresh={() => window.location.reload()} /> : null}
-      <div className="scan-layout" hidden={failure !== null}>
-      <div className="scan-frame">
-        {!live ? <div className="scan-placeholder"><Icon name="scan" /><p>{t('scanGuide')}</p></div> : null}
-        {frozen !== null && working ? <img className="scan-frozen" src={frozen} alt="" /> : null}
-        <Viewfinder host={host} video={live ? session.current?.preview ?? null : null} hidden={frozen !== null && working} />
-      </div>
-      <div className="scan-controls">
-      {!live && !cameraFailure ? <p>{t('scanWaiting')}</p> : null}
-      {held ? <p role="alert">{t('cameraHeld')}</p> : null}
-      {working ? <p role="status">{t(openStatus)}</p> : null}
-      {cameraFailure ? <CameraFeedback failure={cameraFailure} t={t} /> : null}
-      {choices.length >= 2 && held && !working ? (
-        <PostcardStack choices={choices} t={t} language={language ?? store.getSnapshot().language} onChoose={(capsuleId) => { void match(capsuleId) }} />
-      ) : null}
-      {/* ADR-020: a card with a code on the back opens by its code first, so this sits above the camera button and is shown before any camera permission prompt. */}
-      {pendingServicePin && !live ? <p className="scan-gift">{t('homeGiftTitle')} <a href={href('gift')} onClick={close}>{t('homeGiftAction')}<Icon name="arrow" /></a></p> : null}
+  const locked = phase === 'signed-out' || phase === 'authenticated'
+  // The same photo again only helps when the photo was not the problem.
+  const again = message !== null && RETAKE.includes(message)
+  const sheet = locked ? <>
+    <p>{t('scanAccountHint')}</p>
+    <div className="actions"><a className="button primary" href={href('account')} onClick={close}>{t(phase === 'signed-out' ? 'signInToOpen' : 'unlockToOpen')}<Icon name="arrow" /></a></div>
+  </> : failure !== null ? <ScanFailurePanel failure={failure} t={t} onRetry={() => { void match(lastChosen.current) }} onClose={retake} onRefresh={() => window.location.reload()} />
+    : message !== null ? <>
+      <p role="alert">{t(message)}</p>
       <div className="actions">
-        {live ? (
-          <>
-            <button type="button" className={held ? undefined : 'primary'} aria-disabled={working} onClick={() => { void take() }}>{t('takePicture')}</button>
-            {held ? <button type="button" className="primary" aria-disabled={working} onClick={() => { void match() }}>{t('matchPicture')}</button> : null}
-            <button type="button" onClick={close}>{t('closeCamera')}</button>
-          </>
-        ) : (
-          <button ref={cameraButton} type="button" className="primary" onClick={() => { void open() }}>{t('useCamera')}</button>
-        )}
+        {again || frozen === null ? <button type="button" className="primary" onClick={retake}>{t('scanAgain')}</button> : <>
+          <button type="button" className="primary" onClick={() => { void match(lastChosen.current) }}>{t('accessRetry')}</button>
+          <button type="button" className="quiet" onClick={retake}>{t('scanAgain')}</button></>}
       </div>
-      {store.getSnapshot().phase === 'signed-out' || store.getSnapshot().phase === 'authenticated' ? <aside className="scan-account"><p>{t('scanAccountHint')}</p><div className="actions"><a className="button" href={href('account')} onClick={close}>{t(store.getSnapshot().phase === 'signed-out' ? 'signInToOpen' : 'unlockToOpen')}<Icon name="arrow" /></a></div></aside> : null}
+    </> : cameraFailure !== null ? <>
+      <CameraFeedback failure={cameraFailure} t={t} />
+      <div className="actions">
+        <button type="button" className="primary" onClick={() => { void open() }}>{t('accessRetry')}</button>
+        <label className="scan-pick" title={t('addPhotos')}><Icon name="image" /><input type="file" accept="image/jpeg,image/png,image/webp" aria-label={t('addPhotos')}
+          onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void pick(file) }} /></label>
       </div>
-      </div>
-    </section>
-  )
+    </> : !live && !opening && frozen === null ? <>
+      <p>{t('scanWaiting')}</p>
+      <div className="actions"><button ref={cameraButton} type="button" className="primary" onClick={() => { void open() }}>{t('useCamera')}</button></div>
+    </> : null
+
+  return <ScanStage t={t} host={host} video={live ? session.current?.preview ?? null : null} frozen={frozen} working={working}
+    status={working ? t(openStatus) : live && frozen === null ? t('scanGuideHint') : null}
+    canShoot={live && frozen === null} onShoot={() => { void take() }} onLeave={close}
+    // ADR-020: a card with a code on the back opens by its code first, so the way there is offered before any picture is taken.
+    gift={pendingServicePin && frozen === null ? <p className="scan-gift"><a href={href('gift')} aria-label={`${t('homeGiftTitle')} ${t('homeGiftAction')}`} onClick={close}>{t('homeGiftAction')}<Icon name="arrow" /></a></p> : null}
+    sheet={sheet}
+    chooser={choices.length >= 2 && !working ? <>
+      <div className="flow-bar"><button type="button" className="flow-button" aria-label={t('back')} title={t('back')} onClick={retake}><Icon name="back" /></button></div>
+      <PostcardStack choices={choices} t={t} language={language ?? store.getSnapshot().language} onChoose={(capsuleId) => { void match(capsuleId) }} />
+      <button type="button" className="scan-rescan" onClick={retake}>{t('scanAgain')}</button>
+    </> : null} />
 }
+
+/** Refusals that a new picture can fix. */
+const RETAKE: readonly MessageKey[] = ['noMatch', 'noMatchUnreadable', 'ambiguousMatch', 'scanRetake']
 
 
 
@@ -861,7 +919,10 @@ export function Create({
   photoCodec = browserPhotoCodec(document),
   imageDecode = browserImageDecode(),
   billing = null,
+  goBack,
 }: {
+  /** The page header's arrow asks Create to go one step back first. */
+  goBack?: RefObject<(() => boolean) | null>
   t: (key: MessageKey) => string
   store: SessionStore
   transport: ApiTransport
@@ -1830,6 +1891,38 @@ export function Create({
     // lookup reads the current render; the link is consumed exactly once.
   }, [linked, open])
 
+  function stepBack(): boolean {
+    if (!open) return false
+    if (confirmed === null) {
+      if (pending === null) return false
+      askAnotherRecipient()
+      return true
+    }
+    if (createStep === 'content' || sendPhase !== 'idle' || busy) return false
+    if (createStep === 'postcard' && attachMode === 'order' && orderedSnap.active) {
+      // A placed order has nothing to go back to: the arrow leaves it as its own button does.
+      if (orderedSnap.stage === 'done') { finishSend(); return false }
+      ordered.back()
+      return true
+    }
+    showCreateStep(createStep === 'postcard' ? 'composition' : 'content')
+    return true
+  }
+  useEffect(() => {
+    if (!goBack) return
+    goBack.current = stepBack
+    return () => { goBack.current = null }
+  })
+
+  function askAnotherRecipient(): void {
+    abort.current?.abort()
+    recipient.restart()
+    dissolve(() => {
+      setStamp((value) => value + 1)
+      onNotice('errorRegion')
+    })
+  }
+
   if (!open) {
     return (
       <section className="card create-locked">
@@ -1975,14 +2068,7 @@ export function Create({
           </button>
           <button
             type="button"
-            onClick={() => {
-              abort.current?.abort()
-              recipient.restart()
-              dissolve(() => {
-                setStamp((value) => value + 1)
-                onNotice('errorRegion')
-              })
-            }}
+            onClick={askAnotherRecipient}
           >
             {t('recipientChange')}
           </button>

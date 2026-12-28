@@ -16,8 +16,9 @@ export function ShellStatus({ t, details }: { t: (key: MessageKey) => string; de
         {state.waiting ? <p>{t('shellUpdate')}</p> : null}
       </div> : null}
       {details ? (
-        <section className="card settings-group">
+        <section className="settings-block">
           <h2>{t('shellTitle')}</h2>
+          <div className="settings-group settings-text">
           <p>{t(status)}</p>
           {state.support !== 'disabled' ? <p ref={description} tabIndex={-1}>
             {t(state.installed ? 'shellInstalled' : 'shellInstallHelp')}
@@ -30,6 +31,7 @@ export function ShellStatus({ t, details }: { t: (key: MessageKey) => string; de
               if (document.activeElement === document.body) description.current?.focus({ preventScroll: true })
             }}>{t('shellInstall')}</button>
           ) : null}
+          </div>
         </section>
       ) : null}
     </>

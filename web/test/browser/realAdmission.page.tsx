@@ -118,7 +118,11 @@ async function mount(): Promise<void> {
     camera={{ open: async () => ({ preview: document.createElement('video'),
       capture: async () => ({ bytes: material.quad.slice(), width: 640, height: 480 }), stop() {} }) }} />)
 }
-async function scan(): Promise<void> { await click('useCamera'); await click('takePicture'); await click('matchPicture') }
+async function scan(): Promise<void> {
+  const shutter = () => document.querySelector<HTMLButtonElement>('.scan-shutter:not(:disabled)')
+  await waitFor(() => shutter() !== null, 'scanner shutter')
+  shutter()!.click()
+}
 function gate(at: 'request' | 'response') {
   let reached!: () => void, release!: () => void
   const entered = new Promise<void>((ok) => { reached = ok })
@@ -176,7 +180,7 @@ fixture.t398 = { checks, async run(phase) {
     await waitFor(() => document.body.textContent?.includes(catalog.en.openUnconfirmed) === true, 'lost real reply')
     check('lost real reply is unconfirmed, no local presentation', !stage() && rec.memory.getSnapshot() === null
       && rec.store.getSnapshot().phase === 'keys-unlocked' && zero(rec.plain))
-    loseReply = false; await click('matchPicture'); await waitFor(stage, 'explicit real replay after loss')
+    loseReply = false; await click('accessRetry'); await waitFor(stage, 'explicit real replay after loss')
     check('explicit retry after lost response admits', rec.memory.getSnapshot()?.photos.size === 3)
     return { capsuleId: openedId }
   }

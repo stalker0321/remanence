@@ -2,6 +2,7 @@ import type { Language, MessageKey } from '../i18n/catalog'
 import type { ReactNode } from 'react'
 import { href } from '../router/route'
 import { LanguageMenu } from './LanguageMenu'
+import { Icon } from './Primitives'
 import { ShellStatus } from '../pwa/ShellStatus'
 import type { PostcardBilling, PostcardBillingLabControls } from '../billing/postcardBilling'
 import { BillingLabSection } from '../ordered/BillingLabSection'
@@ -33,28 +34,22 @@ export interface SettingsProps {
 export function Settings({ t, language, onSelectLanguage, handle, signedIn, sessionState, sendAccess, billingLab = null }: SettingsProps) {
   return (
     <>
-      <header className="page-heading">
-        <h1>{t('settingsTitle')}</h1>
-        <p className="page-lead">{t('settingsBody')}</p>
-      </header>
+      <header className="page-heading"><h1>{t('settingsTitle')}</h1></header>
       <div className="settings-layout">
-      <section className="card settings-group">
-        <h2>{t('account')}</h2>
-        {signedIn ? <dl className="settings-facts">
-          <dt>{t('handleLabel')}</dt>
-          <dd className="settings-handle">{handle !== null ? `@${handle}` : '—'}</dd>
-          {sessionState === null ? null : <><dt>{t('settingsSession')}</dt>
-          <dd>{sessionState}</dd></>}
-        </dl> : <p>{t('settingsSignedOut')}</p>}
-        <div className="actions">
-          <a className="button" href={href('account')}>{t(signedIn ? 'account' : 'signInToMake')}</a>
+      <section className="settings-block" aria-labelledby="settings-account">
+        <h2 id="settings-account">{t('account')}</h2>
+        <div className="settings-group">
+          <a className="settings-row" href={href('account')}>
+            <span><span className={signedIn && handle !== null ? 'settings-handle' : undefined}>{signedIn && handle !== null ? `@${handle}` : t(signedIn ? 'account' : 'signInToMake')}</span>
+              {signedIn ? sessionState === null ? null : <small>{sessionState}</small> : <small>{t('settingsSignedOut')}</small>}</span>
+            <Icon name="arrow" />
+          </a>
         </div>
       </section>
       {sendAccess}
-      <section className="card settings-group">
-        <h2>{t('language')}</h2>
-        <p>{t('languageHint')}</p>
-        <LanguageMenu language={language} onSelect={onSelectLanguage} label={t('language')} />
+      <section className="settings-block" aria-labelledby="settings-language">
+        <h2 id="settings-language">{t('language')}</h2>
+        <div className="settings-group"><LanguageMenu language={language} onSelect={onSelectLanguage} label={t('language')} /></div>
       </section>
       {billingLab ? <BillingLabSection billing={billingLab} t={t} /> : null}
       <ShellStatus t={t} details />

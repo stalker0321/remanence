@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { browserCamera } from '../src/scan/camera'
 import { guideFrame } from '../src/scan/guideFrame'
 import { frameBounds } from '../src/scan/s3/frozenMatcher'
-import { GuideCorners } from '../src/scan/Viewfinder'
+import { GuideCorners } from '../src/scan/GuideCorners'
 import { warmRecognition } from '../src/scan/warmup'
 
 const load = vi.hoisted(() => ({ opencv: vi.fn(), asset: vi.fn(), localizer: vi.fn() }))

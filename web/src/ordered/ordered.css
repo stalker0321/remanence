@@ -1,17 +1,17 @@
 /* Ordered printed postcards + own-card trial (main chunk: Home pill, attach tabs, trial lines). */
-.home-intro.has-pill { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
-.home-intro.has-pill h1 { min-width:0; }
 button.printed-pill {
-  flex:none; gap:.45rem; min-height:var(--touch); padding:.25rem .3rem .25rem .8rem; border-radius:999px;
+  flex:none; position:relative; gap:7px; min-height:36px; padding:4px 4px 4px 11px; border-radius:999px;
   background:#fff; border:1px solid #d9d6cc; color:var(--muted); font-size:1rem; line-height:1;
 }
 button.printed-pill.has-balance { color:var(--ink); }
 .logo-stamp,.stamp-slot,.big-stamp { display:block; overflow:visible; }
 .logo-stamp:not(.is-muted) { filter:drop-shadow(0 1px 1px #24273d38); }
 .big-stamp { filter:drop-shadow(0 1px 1px #24273d33) drop-shadow(0 3px 4px #24273d22); }
-.printed-pill .logo-stamp { flex:none; width:1.4rem; }
+.printed-pill .logo-stamp { flex:none; width:21px; }
+.order-status .logo-stamp { flex:none; width:21px; }
 .printed-pill-count { min-width:.6em; text-align:center; }
-.printed-pill-plus { display:grid; place-items:center; width:1.75rem; height:1.75rem; border-radius:50%; background:var(--lilac); color:var(--ink); }
+.printed-pill::after { content:""; position:absolute; inset:-5px 0; }
+.printed-pill-plus { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--lilac); color:var(--ink); }
 @media (hover:hover) { button.printed-pill:not(:disabled):hover { background:#fff; border-color:var(--lilac-edge); } }
 
 .attach-step { display:grid; gap:1rem; min-width:0; align-content:start; }

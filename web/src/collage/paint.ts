@@ -3,7 +3,7 @@ import { centreOf, type ArtShape } from './cardArt'
 import type { SceneArt } from './cardScene'
 import { bandLayout, placeCover, roundRadii } from './geometry'
 import { paintCreatorNote } from './creatorNote'
-import type { PhotoShape, Rect } from './model'
+import { SENDER_PREFIX, type PhotoShape, type Rect } from './model'
 import { spineCopyPlacements, type Scene, type SceneDecor } from './prepare'
 
 export interface DrawableSource {
@@ -62,6 +62,8 @@ export function paintScene(
   artwork: PaintImage | null,
   /** Backing pixels per composition unit; the layout itself never changes. */
   scale = 1,
+  /** The reader's own word for the sealed "From ": it changes what is drawn, never the scene. */
+  from: string | null = null,
 ): boolean {
   const sources = new Map<string, DrawableSource>()
   for (const [id, image] of images) sources.set(id, image)
@@ -146,7 +148,7 @@ export function paintScene(
     } else if (op.kind === 'provenance') {
       const mark = scene.provenance[op.index]
       if (!mark) return false
-      for (const part of mark.parts ?? [mark]) paintMark(context, part)
+      for (const part of mark.parts ?? [mark]) paintMark(context, part, shownMark(part, from))
     }
     if (band !== null) context.restore()
   }
@@ -326,13 +328,18 @@ function paintMic(context: CanvasRenderingContext2D, box: { x: number; y: number
   context.restore()
 }
 
+/** The sender's mark with "From " in the reader's language; every other mark as it was sealed. */
+export function shownMark(mark: Pick<Scene['provenance'][number], 'kind' | 'text'>, from: string | null): string {
+  return from && mark.kind === 'sender' && mark.text.startsWith(SENDER_PREFIX) ? `${from} ${mark.text.slice(SENDER_PREFIX.length)}` : mark.text
+}
+
 /**
  * Android `CollageCanvas` provenance: the mark set in its sealed face with
  * brand tracking, placed along its reading direction by its alignment;
  * vertical-up turns -90° about the box's bottom-left, vertical-down +90°
  * about its top-right. Horizontal marks are clipped to their box.
  */
-function paintMark(context: CanvasRenderingContext2D, mark: Scene['provenance'][number]): void {
+function paintMark(context: CanvasRenderingContext2D, mark: Scene['provenance'][number], text = mark.text): void {
   const { region } = mark
   const horizontal = mark.orientation === 'horizontal'
   const baseline = mark.setting?.baseline ?? mark.size
@@ -356,16 +363,24 @@ function paintMark(context: CanvasRenderingContext2D, mark: Scene['provenance'][
   context.fillStyle = css(mark.color)
   context.font = fontOf(mark)
   const spacing = mark.tracking * mark.size
-  const glyphs = [...mark.text]
-  const width = Math.ceil(context.measureText(mark.text).width + spacing * glyphs.length)
-  const lead = Math.max(0, (horizontal ? region.width : region.height) - width) * alignShare(mark.align)
+  const glyphs = [...text]
+  const natural = Math.ceil(context.measureText(text).width + spacing * glyphs.length)
+  const room = horizontal ? region.width : region.height
+  // The sealed text was checked to fit; a longer word for "From" is drawn narrower rather than cut.
+  const squeeze = text !== mark.text && natural > room ? room / natural : 1
+  const lead = Math.max(0, room - natural * squeeze) * alignShare(mark.align)
+  if (squeeze < 1) {
+    context.translate(lead, 0)
+    context.scale(squeeze, 1)
+  }
+  const start = squeeze < 1 ? 0 : lead
   if (spacing === 0) {
-    context.fillText(mark.text, lead, baseline)
+    context.fillText(text, start, baseline)
   } else {
     // Android's letterSpacing puts half the space before each glyph and half after.
     let prefix = ''
     glyphs.forEach((glyph, index) => {
-      context.fillText(glyph, lead + context.measureText(prefix).width + spacing * (index + 0.5), baseline)
+      context.fillText(glyph, start + context.measureText(prefix).width + spacing * (index + 0.5), baseline)
       prefix += glyph
     })
   }

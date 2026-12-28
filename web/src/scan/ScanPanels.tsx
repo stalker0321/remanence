@@ -28,8 +28,8 @@ export function PostcardStack({ choices, t, language, onChoose }: {
   choices: readonly ScanChoice[]; t: Translate; language: Language; onChoose: (capsuleId: string) => void
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
-  // On a phone the stack lies below the picture: bring it to the reader.
-  useEffect(() => { heading.current?.focus({ preventScroll: true }); heading.current?.scrollIntoView({ block: 'start' }) }, [])
+  // The choice replaces the camera: the reader continues from its question.
+  useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [])
   return <div className="sender-choice" role="group" aria-label={t('chooseSender')}>
     <h2 ref={heading} tabIndex={-1}>{t('chooseSender')}</h2>
     <p>{t('chooserDetail')}</p>

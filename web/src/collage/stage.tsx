@@ -149,7 +149,7 @@ export function CollageStage({
     // The cleanup below emptied the bitmap; React only writes sizes that changed.
     sizeCanvas(target, raster)
     target.dataset.painted = 'pending'
-    void paintHeld(context, held, raster.scale, loadImagePort, loadFacesPort, () => token === epoch.current)
+    void paintHeld(context, held, raster.scale, loadImagePort, loadFacesPort, t('backFrom'), () => token === epoch.current)
       .then((painted) => {
         if (token !== epoch.current) return
         if (!painted) {
@@ -208,7 +208,8 @@ export function CollageStage({
     if (returnFrame.current !== null) cancelAnimationFrame(returnFrame.current)
     const active = document.activeElement
     if (active instanceof HTMLElement && active !== document.body && active !== document.documentElement && !panel.current?.contains(active)) entryFocus.current = active
-    closeButton.current?.focus({ preventScroll: true })
+    // Focus moves into the card for the keyboard; nobody asked for a ring around the button.
+    closeButton.current?.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
     return () => {
       returnFrame.current = requestAnimationFrame(() => {
         // A replacement sheet owns focus now; do not focus behind its modal.
@@ -261,7 +262,7 @@ export function CollageStage({
     const token = epoch.current
     return encodeSheet(target, sheet.scene, {
       createCanvas: () => document.createElement('canvas'),
-      paint: (context, scale) => paintHeld(context, sheet, scale, loadImagePort, loadFacesPort, () => token === epoch.current),
+      paint: (context, scale) => paintHeld(context, sheet, scale, loadImagePort, loadFacesPort, t('backFrom'), () => token === epoch.current),
       encode: encodePort,
     })
   }
@@ -329,6 +330,13 @@ export function CollageStage({
   return (
     <div ref={panel} className={`stage${leaving ? ' is-leaving' : ''}`} role="dialog" aria-modal="true" aria-label={t('sheetViewer')}>
       <div className="stage-main" inert={viewerOpen || openMenu !== null}>
+        {/* Android `CapsuleSheetFrame`: share on the left, close on the right, the card between, the flip under it. */}
+        <div className="stage-top">
+          <button type="button" className="icon-action" aria-label={t('shareTitle')} title={t('shareTitle')} aria-haspopup="dialog" data-testid="share-open"
+            disabled={paintState !== 'ready'} onClick={() => { setExportFailed(false); setMenu({ kind: 'share', owner: held }) }}><Icon name="share" /></button>
+          <button ref={closeButton} type="button" className="icon-action" aria-label={t('closeSheet')} title={t('closeSheet')}
+            onClick={close}><Icon name="close" /></button>
+        </div>
         <div className={`stage-viewport${hasReplyStamp ? ' has-stamp' : ''}`}>
           {/* The table under the card: only the reveal's shadow is drawn on it. */}
           <div className="reveal-table" aria-hidden="true"><div ref={tableRef} className="reveal-shadow"><div /></div></div>
@@ -387,15 +395,9 @@ export function CollageStage({
         </div>
         <div className="stage-chrome">
           <p className="status" role="status" aria-live="polite">{status}</p>
-          <div className="actions">
-            {/* A front that shows only the start of the letter says the rest is on the back, like the creator and Android. */}
-            <button type="button" className={`quiet card-flip${continued ? ' continued' : ''}`} aria-pressed={turned} data-testid="card-flip"
-              onClick={() => turnTo(!turned)}><Icon name="flip" /><span>{t(continued ? 'backFlipContinued' : 'backFlip')}</span></button>
-            <button type="button" className="icon-action" aria-label={t('shareTitle')} title={t('shareTitle')} aria-haspopup="dialog" data-testid="share-open"
-              disabled={paintState !== 'ready'} onClick={() => { setExportFailed(false); setMenu({ kind: 'share', owner: held }) }}><Icon name="share" /></button>
-            <button ref={closeButton} type="button" className="icon-action" aria-label={t('closeSheet')} title={t('closeSheet')}
-              onClick={close}><Icon name="close" /></button>
-          </div>
+          {/* A front that shows only the start of the letter says the rest is on the back, like the creator and Android. */}
+          <button type="button" className={`card-flip${continued ? ' continued' : ''}`} aria-pressed={turned} data-testid="card-flip"
+            onClick={() => turnTo(!turned)}><Icon name="flip" /><span>{t(continued ? 'backFlipContinued' : 'backFlip')}</span></button>
         </div>
       </div>
       {openMenu === 'share' ? (
@@ -439,6 +441,7 @@ async function paintHeld(
   scale: number,
   load: StagePorts['loadImage'],
   faces: StagePorts['loadFaces'],
+  from: string,
   isCurrent: () => boolean,
 ): Promise<boolean> {
   if (!isCurrent()) return false
@@ -458,7 +461,7 @@ async function paintHeld(
   await faces(held.scene)
   if (!isCurrent()) return false
   context.imageSmoothingQuality = 'high'
-  return paintScene(context, held.scene, images, artwork, scale)
+  return paintScene(context, held.scene, images, artwork, scale, from)
 }
 
 function loadImage(url: string): Promise<PaintImage> {

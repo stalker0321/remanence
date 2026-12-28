@@ -106,7 +106,6 @@ export function AtomicAccount(props: { store: SessionStore; keys: MemoryKeys; tr
     {!signedIn && !start ? <StepTrail labels={['stepAccount', 'stepHandle', 'atomicStepCreate', 'atomicStepVerify']} current={state.phase === 'idle' || state.phase === 'google' ? 0 : choosing ? 1 : creating || pendingCredential ? 2 : 3} t={t} /> : null}
     <div className="account-layout">
     <div className="account-intro">
-    <span className="account-emblem"><Icon name="key" /></span>
     <h1 ref={heading} tabIndex={-1}>{t(title)}</h1>
     {view.handle ? <p className="account-handle">@{view.handle}</p> : null}
     {state.phase !== 'unknown' && state.phase !== 'terminal' ? <p>{t(body)}</p> : null}
@@ -140,15 +139,14 @@ export function AtomicAccount(props: { store: SessionStore; keys: MemoryKeys; tr
     {!signedIn && verifying && !busy && !unsupported ? <p className="field-hint">{t('atomicVerifyHint')}</p> : null}
     {busy && !phaseMessage ? <p role="status">{t('accountWorking')}</p> : null}
     </div>
-    <aside className="key-explanation"><h2>{t('accountKeysTitle')}</h2><p>{t('atomicPrivacy')}</p></aside>
     </div>
-    <footer className="account-footer">
+    {/* The way out of an unfinished registration. The plain Google sign-in shows none of it. */}
+    {signedIn || !start ? <footer className="account-footer">
       {signedIn ? <div className="actions"><button className="quiet" onClick={() => { leave(); store.signOut() }}>{t('signOut')}</button></div> : null}
-      {!signedIn && state.phase !== 'idle' ? <details><summary>{t('atomicOptions')}</summary><p className="field-hint">{t('atomicLeaveHint')}</p><div className="actions">
+      {!signedIn ? <details><summary>{t('atomicOptions')}</summary><p className="field-hint">{t('atomicLeaveHint')}</p><div className="actions">
         <button type="button" onClick={leave}>{t('atomicLater')}</button>
         {state.reservationState === 'RESERVED' && state.phase !== 'unknown' ? <button className="quiet" disabled={busy} onClick={() => { void controller.cancelReservation() }}>{t('cancelRegistration')}</button> : null}
       </div></details> : null}
-      <a href={href('home')} onClick={leave}>{t('back')}</a>
-    </footer>
+    </footer> : null}
   </section>
 }

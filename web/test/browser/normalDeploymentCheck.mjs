@@ -255,7 +255,7 @@ try {
   await page.context().close()
   reset(); page = await fresh(); await control(page)
   for (const [lang, name] of [['en', 'English'], ['ru', 'Русский'], ['uk', 'Українська']]) {
-    await page.locator('.bar .language-trigger').click(); await page.getByRole('option', { name, exact: true }).click()
+    await page.locator('.flow-bar .language-trigger').click(); await page.getByRole('option', { name, exact: true }).click()
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
     check(lang + ': large-text normal App remains localized with no document horizontal overflow', await page.evaluate(lang => document.documentElement.lang === lang && document.documentElement.scrollWidth <= innerWidth, lang))
     await shot(page, lang + '-large-normal')

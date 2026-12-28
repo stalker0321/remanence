@@ -193,21 +193,6 @@ async function waitFor(cond: () => boolean, what: string, timeoutMs = 120000): P
   }
 }
 
-function buttonByText(text: string): HTMLButtonElement | null {
-  for (const button of document.querySelectorAll('button')) {
-    if (button.textContent === text) return button as HTMLButtonElement
-  }
-  return null
-}
-
-async function clickText(text: string, what: string): Promise<void> {
-  await waitFor(() => {
-    const button = buttonByText(text)
-    return button !== null && !button.disabled
-  }, `${what} clickable`)
-  buttonByText(text)!.click()
-}
-
 function bodyText(): string {
   return document.body.textContent ?? ''
 }
@@ -401,11 +386,8 @@ async function main(): Promise<void> {
     }
 
     mountScan(observingEngine)
-    await waitFor(() => buttonByText(t('useCamera')) !== null, 'scan camera button')
-    await clickText(t('useCamera'), 'scan open')
-    await clickText(t('takePicture'), 'scan take')
-    await waitFor(() => buttonByText(t('matchPicture')) !== null, 'match button')
-    await clickText(t('matchPicture'), 'scan match')
+    await waitFor(() => document.querySelector<HTMLButtonElement>('.scan-shutter:not(:disabled)') !== null, 'scan shutter')
+    document.querySelector<HTMLButtonElement>('.scan-shutter:not(:disabled)')!.click()
     await waitFor(() => notices.includes('noMatch'), 'noMatch notice')
 
     const capture1 = await getJson<{ recognition: number; content: number; photo: number }>('/__capture')
@@ -422,11 +404,8 @@ async function main(): Promise<void> {
     notices.length = 0
     scanQuad = await texturedQuadJpeg(11, 640, 480)
     mountScan(unavailableRecognition())
-    await waitFor(() => buttonByText(t('useCamera')) !== null, 'scan camera button (default engine)')
-    await clickText(t('useCamera'), 'scan open (default engine)')
-    await clickText(t('takePicture'), 'scan take (default engine)')
-    await waitFor(() => buttonByText(t('matchPicture')) !== null, 'match button (default engine)')
-    await clickText(t('matchPicture'), 'scan match (default engine)')
+    await waitFor(() => document.querySelector<HTMLButtonElement>('.scan-shutter:not(:disabled)') !== null, 'scan shutter (default engine)')
+    document.querySelector<HTMLButtonElement>('.scan-shutter:not(:disabled)')!.click()
     await waitFor(() => notices.includes('recognitionUnavailable'), 'recognitionUnavailable notice')
     const capture2 = await getJson<{ recognition: number; content: number; photo: number }>('/__capture')
     assert('default unavailable engine still refuses', notices.includes('recognitionUnavailable'))

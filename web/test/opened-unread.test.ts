@@ -4,13 +4,15 @@ import { readFileSync } from 'node:fs'
 import { afterEach, expect, it, vi } from 'vitest'
 import { fetchTransport, type ApiRequest } from '../src/auth/http'
 import { openedEvents, readOpened, type OpenedEvent } from '../src/history/api'
-import { takeNewlyOpened } from '../src/history/openedSeen'
+import { markOpenedSeen, newlyOpened } from '../src/history/openedSeen'
+import { openedText } from '../src/history/openedUnread'
 import { catalog, loadLanguage, type Language, type MessageKey } from '../src/i18n/catalog'
 import { safePreferences } from '../src/preferences/safeStorage'
 import type { PreferencePort } from '../src/preferences/language'
 import { noteGiftOpened } from '../src/scan/admission'
 import { SessionStore } from '../src/session/session'
-import { OpenedCard, openedText } from '../src/ui/OpenedToast'
+import { HistoryRow } from '../src/history/HistoryPage'
+import { HomeBar } from '../src/ui/FlowBar'
 
 const id = (n: number) => `aaaaaaaa-bbbb-4ccc-8ddd-${String(n).padStart(12, '0')}`
 const anna = id(900), boris = id(901)
@@ -29,33 +31,35 @@ function signedIn() {
 }
 afterEach(() => vi.unstubAllGlobals())
 
-it('stays quiet about openings older than the first look, then tells each one once', () => {
+it('stays quiet about openings older than the first look, then keeps each new one until History is opened', () => {
   const { preferences } = port()
-  expect(takeNewlyOpened(preferences, anna, [event(2), event(1)])).toEqual([])
-  expect(takeNewlyOpened(preferences, anna, [event(2), event(1)])).toEqual([])
-  expect(takeNewlyOpened(preferences, anna, [event(4), event(3), event(2)])).toEqual([event(4), event(3)])
-  expect(takeNewlyOpened(preferences, anna, [event(4), event(3), event(2)])).toEqual([])
+  expect(newlyOpened(preferences, anna, [event(2), event(1)])).toEqual([])
+  const feed = [event(4), event(3), event(2)]
+  expect(newlyOpened(preferences, anna, feed)).toEqual([event(4), event(3)])
+  expect(newlyOpened(preferences, anna, feed)).toEqual([event(4), event(3)])
+  markOpenedSeen(preferences, anna, feed)
+  expect(newlyOpened(preferences, anna, feed)).toEqual([])
 })
 it('tells about the very first opening after an empty look', () => {
   const { preferences } = port()
-  expect(takeNewlyOpened(preferences, anna, [])).toEqual([])
-  expect(takeNewlyOpened(preferences, anna, [event(1)])).toEqual([event(1)])
+  expect(newlyOpened(preferences, anna, [])).toEqual([])
+  expect(newlyOpened(preferences, anna, [event(1)])).toEqual([event(1)])
 })
 it('keeps accounts apart, and stores nothing but postcard ids', () => {
   const { preferences, held } = port()
-  takeNewlyOpened(preferences, anna, [])
-  takeNewlyOpened(preferences, anna, [event(1)])
-  expect(takeNewlyOpened(preferences, boris, [event(1)])).toEqual([])
+  newlyOpened(preferences, anna, [])
+  markOpenedSeen(preferences, anna, [event(1)])
+  expect(newlyOpened(preferences, boris, [event(1)])).toEqual([])
   expect([...held]).toEqual([[`remanence.opened-seen.${anna}`, JSON.stringify([id(1)])], [`remanence.opened-seen.${boris}`, JSON.stringify([id(1)])]])
 })
 it('is silent, not repetitive, with damaged or refused storage', () => {
   const { preferences, held } = port()
   held.set(`remanence.opened-seen.${anna}`, '{broken')
-  expect(takeNewlyOpened(preferences, anna, [event(1)])).toEqual([])
-  expect(takeNewlyOpened(preferences, anna, [event(2), event(1)])).toEqual([event(2)])
+  expect(newlyOpened(preferences, anna, [event(1)])).toEqual([])
+  expect(newlyOpened(preferences, anna, [event(2), event(1)])).toEqual([event(2)])
   const refused = safePreferences(() => { throw new Error('denied') })
-  expect(takeNewlyOpened(refused, anna, [event(1)])).toEqual([])
-  expect(takeNewlyOpened(refused, anna, [event(1)])).toEqual([])
+  expect(newlyOpened(refused, anna, [event(1)])).toEqual([])
+  expect(newlyOpened(refused, anna, [event(1)])).toEqual([])
 })
 
 it('asks the exact endpoint with the bearer and reads only the agreed fields', async () => {
@@ -92,10 +96,19 @@ it('names one reader, counts several, and has copy for an unknown one', async ()
   expect(openedText([event(1, null)], t('ru'))).toBe('вашу открытку открыли')
   expect(openedText([event(1), event(2)], t('ru'))).toBe('ваши открытки открыли: 2')
 })
-it('draws a link to history and a close button, nothing to reply with', () => {
-  const html = renderToStaticMarkup(createElement(OpenedCard, { text: '@anna opened your postcard', close: 'close', leaving: false, onHold: () => {}, onClose: () => {} }))
-  expect(html).toMatch(/<a href="\/history">.*@anna opened your postcard/)
-  expect(html.match(/<button/g)).toHaveLength(1)
-  expect(html).toContain('aria-label="close"')
-  expect(readFileSync('src/design/tokens.css', 'utf8')).toMatch(/prefers-reduced-motion:reduce\) \{ \.opened-toast,/)
+it('is a dot on the History icon of Home and nothing over the page', () => {
+  const t = (key: MessageKey) => catalog.en[key]
+  const bar = (unread: OpenedEvent[]) => renderToStaticMarkup(createElement(HomeBar, { t, signedIn: true, unread }))
+  expect(bar([event(1)])).toMatch(/<a [^>]*data-testid="home-history"[^>]*href="\/history" aria-label="[^"]*@anna opened your postcard"/)
+  expect(bar([event(1)]).match(/unread-dot/g)).toHaveLength(1)
+  expect(bar([])).not.toContain('unread-dot')
+  expect(readFileSync('src/design/tokens.css', 'utf8')).not.toContain('toast')
+})
+it('highlights the newly opened row in History', () => {
+  const row = { capsule_id: id(1), protocol_version: 1, delivery_id: null, status: 'OPENED', created_at: time, published_at: time, expires_at: null, first_opened_at: time, revoked_at: null,
+    recipient: { user_id: boris, handle: 'anna', hint: null, is_self: false }, locator: { status: 'ACTIVE', code: null }, cancel_action: null, cancel_deadline: null }
+  const html = (fresh: boolean) => renderToStaticMarkup(createElement(HistoryRow, { row: row as never, t: (key: MessageKey) => catalog.en[key], language: 'en', disabled: false, alive: () => true, returnsStamp: false, onCancel: () => {}, fresh }))
+  expect(html(true)).toContain('data-fresh="true"')
+  expect(html(true)).toContain('unread-dot')
+  expect(html(false)).not.toMatch(/data-fresh|unread-dot/)
 })

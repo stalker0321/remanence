@@ -505,11 +505,10 @@ async function main(): Promise<void> {
       )
     }
     const runScan = async (what: string): Promise<void> => {
-      await waitFor(() => buttonByText(t('useCamera')) !== null, `${what} camera`)
-      await clickText(t('useCamera'), `${what} open`)
-      await clickText(t('takePicture'), `${what} take`)
-      await waitFor(() => buttonByText(t('matchPicture')) !== null, `${what} match`)
-      await clickText(t('matchPicture'), `${what} match click`)
+      // The camera opens by itself and the taken picture is looked up at once.
+      const shutter = () => document.querySelector<HTMLButtonElement>('.scan-shutter:not(:disabled)')
+      await waitFor(() => shutter() !== null, `${what} camera`)
+      shutter()!.click()
     }
     const captureCounts = () => getJson<{
       recognition: number
@@ -521,8 +520,8 @@ async function main(): Promise<void> {
     const waitNotice = (key: MessageKey) => waitFor(() => bodyText().includes(t(key)), `notice ${key}`)
     const stageShown = () => document.querySelector('.stage') !== null
     const senderChoices = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.sender-choice button'))
-    // The mark in the shell's header is a link home; the app turns the click into a route change.
-    const leaveByLink = (): void => { (document.querySelector('.shell a.mark') as HTMLAnchorElement).click() }
+    // The scanner's back arrow is a link home; the app turns the click into a route change.
+    const leaveByLink = (): void => { (document.querySelector('.scan-back') as HTMLAnchorElement).click() }
 
     // ---- POSITIVE: production DEFAULT engine opens the exact sealed capsule ----
     // Real server terminal semantics: has_more=false with a NON-NULL cursor.
@@ -575,14 +574,14 @@ async function main(): Promise<void> {
         rec.store.setLanguage('en')
       }
       await postJson('/__admission', { mode: 'ok' })
-      await clickText(t('matchPicture'), 'explicit retry same held capture')
+      await clickText(t('accessRetry'), 'explicit retry same held capture')
       await waitFor(() => stageShown(), 'replay after failed admission')
       assert(`${mode}: explicit replay displays three photos`, rec.memory.getSnapshot()?.photos.size === 3)
       rec.store.lock(); await waitFor(() => !stageShown(), 'clear admitted replay')
       assert(`${mode}: close wipes held plaintext`, rec.memory.getSnapshot() === null && allZero())
       rootRef.current?.unmount()
     }
-    for (const interruption of ['cancel', 'back', 'logout', 'reentry', 'owner'] as const) {
+    for (const interruption of ['back', 'logout', 'reentry', 'owner'] as const) {
       rec = makeRecipient(); mountApp(rec)
       await postJson('/__admission', { mode: 'ok', hold: true })
       const before = await captureCounts()
@@ -596,8 +595,7 @@ async function main(): Promise<void> {
         await new Promise((ok) => setTimeout(ok, 20))
       }
       assert(`${interruption}: no presentation while admission unresolved`, !stageShown() && rec.memory.getSnapshot() === null)
-      if (interruption === 'cancel') await clickText(t('closeCamera'), 'cancel admission')
-      else if (interruption === 'back') { leaveByLink(); await waitFor(() => !buttonByText(t('matchPicture')), 'back unmount') }
+      if (interruption === 'back') { leaveByLink(); await waitFor(() => document.querySelector('.scan-stage') === null, 'back unmount') }
       else {
         rec.store.signOut()
         if (interruption !== 'logout') {
@@ -608,12 +606,8 @@ async function main(): Promise<void> {
       const newer = rec.store.getSnapshot()
       await postJson('/__admission', { mode: 'ok', hold: false })
       await waitFor(allZero, 'late prepared bytes wiped')
-      if (interruption === 'cancel') {
-        await waitFor(() => document.activeElement === buttonByText(t('useCamera')), 'cancel returns camera focus')
-        assert('cancel admission restores camera keyboard focus', document.activeElement === buttonByText(t('useCamera')))
-      }
       assert(`${interruption}: late reply cannot present or overwrite newer owner`, !stageShown() && rec.memory.getSnapshot() === null
-        && (interruption === 'cancel' || interruption === 'back' ? rec.store.getSnapshot().phase === 'keys-unlocked' : rec.store.getSnapshot() === newer))
+        && (interruption === 'back' ? rec.store.getSnapshot().phase === 'keys-unlocked' : rec.store.getSnapshot() === newer))
       rootRef.current?.unmount()
     }
     // Abort during local decrypt/preparation must never send first-open.
@@ -623,7 +617,7 @@ async function main(): Promise<void> {
     const beforePrepare = await captureCounts(), beforeBytes = preparedBytes.length
     await runScan('abort local preparation')
     await waitFor(() => preparedBytes.length >= beforeBytes + 3, 'photo decrypt held')
-    await clickText(t('closeCamera'), 'abort during local preparation')
+    leaveByLink()
     prepareGate = null; releasePrepare()
     await waitFor(allZero, 'aborted preparation bytes zero')
     assert('prepare cancellation never admits or presents', (await captureCounts()).admissions.length === beforePrepare.admissions.length
@@ -665,7 +659,7 @@ async function main(): Promise<void> {
       stopObservation()
       if (navigationKind === 'browser-back') {
         history.forward()
-        await waitFor(() => currentRoute() === 'scan' && buttonByText(t('useCamera')) !== null, 'forward returns idle scan')
+        await waitFor(() => currentRoute() === 'scan' && document.querySelector<HTMLButtonElement>('.scan-shutter:not(:disabled)') !== null, 'forward returns a live scan with nothing held')
         assert('forward cannot resurrect cancelled admission', rec.memory.getSnapshot() === null && !stageShown())
         await runScan('explicit scan after forward')
         await waitFor(stageShown, 'forward explicit replay')

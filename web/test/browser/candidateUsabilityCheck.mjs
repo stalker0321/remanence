@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { follow } from './follow.mjs'
+import { follow, goHome } from './follow.mjs'
 const [web, proof] = process.argv.slice(2)
 const { fixtureHost } = await import(pathToFileURL(join(web, 'test/browser/fixtureHost.mjs')))
 const host = await fixtureHost(web, proof, 'candidateUsability.page.tsx')
@@ -22,17 +22,10 @@ try {
     const button = async key => page.getByRole('button', { name: await text(key), exact: true })
     const shot = async name => { const file = `${lang}-${name}.png`; await page.evaluate(() => document.fonts.ready); await page.screenshot({ path: join(proof, file), fullPage: true }); images.push(file); check(`${file}: no horizontal overflow`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) }
     await follow(page, '/scan')
-    await (await button('useCamera')).waitFor()
-    check(`${lang}: receive entry does not start camera automatically`, (await state()).cameraStarts === 0)
-    await (await button('useCamera')).click(); await page.locator('video.preview').waitFor()
+    await page.locator('.scan-sheet a[href="/account"]').waitFor()
+    check(`${lang}: signed-out scanner asks to sign in and leaves the camera off`, (await state()).cameraStarts === 0)
     await shot('receive')
-    await page.evaluate(() => history.back()); await page.waitForURL(url => url.pathname === '/')
-    await page.waitForFunction(() => window.candidateUI.state().cameraStops === 1)
-    check(`${lang}: native Back closes owned preview`, (await state()).cameraStarts === 1 && await page.locator('video.preview').count() === 0)
-    await page.evaluate(() => history.forward()); await page.waitForURL(url => url.pathname === '/scan')
-    await (await button('useCamera')).waitFor()
-    check(`${lang}: Forward is idle, not capture/resume`, (await state()).cameraStarts === 1)
-    await page.locator('.mark').click()
+    await goHome(page)
     await follow(page, '/create')
     await page.locator('.route-create h1').waitFor()
     check(`${lang}: signed-out Create directs to Account`, await page.locator('.route-create a[href="/account"]').count() === 1 && await page.locator('.photo-draft').count() === 0)
@@ -76,11 +69,11 @@ try {
     await shot('composition-adjust')
     await page.locator('[data-testid=creator-freeze]').click()
     await page.locator('.postcard-workspace').waitFor()
-    check(`${lang}: choosing a painted composition advances once, without camera auto-start`, !await page.locator('.composition-workspace').isVisible() && (await state()).cameraStarts === 1)
+    check(`${lang}: choosing a painted composition advances once, without camera auto-start`, !await page.locator('.composition-workspace').isVisible() && (await state()).cameraStarts === 0)
     await shot('postcard')
     await (await button('useCamera')).click(); await page.locator('video.preview').waitFor()
     await (await button('createBackComposition')).click()
-    check(`${lang}: leaving postcard step closes owned camera`, (await state()).cameraStops === 2 && await page.locator('video.preview').count() === 0)
+    check(`${lang}: leaving postcard step closes owned camera`, (await state()).cameraStops === 1 && await page.locator('video.preview').count() === 0)
     await (await button('createEditContent')).click()
     await page.locator('[data-testid=content-text-open]').click()
     await page.locator('.content-workspace textarea').fill('An edited moment by the sea.')
@@ -96,7 +89,7 @@ try {
     const event = lang === 'ru' ? 'remanence:route' : 'popstate'
     await page.evaluate(event => window.candidateUI.releaseOnNavigation(event), event)
     if (event === 'popstate') await page.evaluate(() => history.back())
-    else { await page.keyboard.press('Escape'); await page.locator('.mark').click() }
+    else { await page.keyboard.press('Escape'); await goHome(page) }
     await page.waitForURL(url => url.pathname === '/')
     await page.waitForTimeout(50)
     check(`${lang}: leaving Create fences late music response`, (await state()).hits === 0)
@@ -109,7 +102,14 @@ try {
     await page.waitForFunction(() => window.candidateUI.state().hits === 1)
     check(`${lang}: same-route hash keeps legitimate search alive`, (await state()).musicReplies.at(-1)?.aborted === false)
     await page.keyboard.press('Escape')
-    await page.locator('.mark').click()
+    await goHome(page)
+    // Signed in, the scanner opens the camera by itself, and leaving it lets the camera go.
+    await follow(page, '/scan')
+    await page.locator('.scan-stage video').waitFor()
+    await shot('scan-live')
+    await page.evaluate(() => history.back()); await page.waitForURL(url => url.pathname === '/')
+    await page.waitForFunction(() => window.candidateUI.state().cameraStops === 2)
+    check(`${lang}: native Back closes the scanner's camera`, (await state()).cameraStarts === 2 && await page.locator('video').count() === 0)
     await follow(page, '/settings')
     await page.locator('.settings-group .language-trigger').click()
     await page.getByRole('option', { name: 'English', exact: true }).click()

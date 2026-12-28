@@ -336,7 +336,6 @@ export function OrderedTab({ state, billing, backStamp, senderLabel = null, reci
     {!inFlow ? <OrderIntro printedBalance={ent?.serverStamps ? 0 : ent?.printedBalance ?? 0} cover={null} onPickCover={() => state.openSheet()} t={t} language={language} />
       : <div className="ordered-flow" data-testid="ordered_flow">
         {snap.stage !== 'rendering' && snap.stage !== 'done' ? <div className="ordered-top">
-          <button type="button" className="quiet ordered-back" data-testid="ordered_back" onClick={() => state.back()}><Icon name="back" />{t('orderedFlowBack')}</button>
           <p className="ordered-kicker">{recipientLabel ? fill(t('orderedPreviewKicker'), { name: recipientLabel }) : t('orderedPreviewKickerPlain')}</p>
         </div> : null}
         {snap.stage === 'preview' ? <PreviewStep state={state} snap={snap} postmark={postmark} t={t} /> : null}

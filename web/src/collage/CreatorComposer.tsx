@@ -479,7 +479,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       const coverImage = scene.artwork !== null && cover !== null
         ? { source: cover.image, width: cover.ref.width, height: cover.ref.height }
         : null
-      const painted = paintScene(context, { ...scene, note: null }, images, coverImage)
+      const painted = paintScene(context, { ...scene, note: null }, images, coverImage, 1, t.backFrom)
       // The card's mark sits after the note's last painted word, so the scene keeps the rows.
       setPaintedScene(!painted ? null : scene.note !== null && noteLayout !== null ? { ...scene, note: { ...scene.note, noteLayout } } : scene)
       if (painted && scene.note !== null && noteLayout !== null && noteFace !== null) {
@@ -517,7 +517,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       renderedRef.current = null
       setReadySig(null)
     }
-  }, [view, props.photos, viewNote, props.track, voiceWords, props.measurer, styleId, tornDown, senderHandle, signature, cover])
+  }, [view, props.photos, viewNote, props.track, voiceWords, props.measurer, styleId, tornDown, senderHandle, signature, cover, t.backFrom])
 
   // Unmount: release the parent snapshot. Paint is synchronous, so no
   // async fence is needed here; the fonts gate owns its own epoch.

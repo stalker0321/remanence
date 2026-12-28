@@ -1,3 +1,4 @@
+import { goHome } from './follow.mjs'
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -131,7 +132,7 @@ try {
       await page.screenshot({ path: join(proof, `states-${language}-${width}.png`), fullPage: true })
       check(`layout ${language}/${width}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     }
-    await page.locator('.mark').click()
+    await goHome(page)
     await page.locator('a[href="/history"]').waitFor()
     await page.goBack()
     await loaded(page)

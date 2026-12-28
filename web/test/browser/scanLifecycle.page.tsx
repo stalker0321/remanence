@@ -30,13 +30,6 @@ function deferred<T>() {
   return { promise, resolve, reject }
 }
 const t = (key: Parameters<typeof translate>[1]) => translate('en', key)
-const button = (key: Parameters<typeof translate>[1]) =>
-  [...document.querySelectorAll('button')].find((node) => node.textContent === t(key))
-const press = (key: Parameters<typeof translate>[1]) => {
-  const node = button(key)
-  if (!node) throw new Error(`missing ${key}`)
-  node.click()
-}
 const store = new SessionStore()
 const keys = new MemoryKeys()
 const memory = new PresentationMemory()
@@ -47,6 +40,8 @@ const transport = {
 const host = document.createElement('main')
 host.className = 'shell'
 document.body.appendChild(host)
+// The scanner looks only on its own page.
+history.replaceState(null, '', '/scan')
 const root = createRoot(host)
 let opens = 0
 let stops = 0
@@ -71,42 +66,41 @@ function signIn(id: string) {
 async function main() {
   try {
     root.render(<Scan t={t} camera={camera} onNotice={(key) => notices.push(key)} store={store} keys={keys} memory={memory} transport={transport} />)
-    await until(() => Boolean(button('useCamera')))
-    press('useCamera')
-    await until(() => Boolean(button('takePicture')))
-    press('takePicture')
+    // Nothing to open yet: the scanner asks to sign in and leaves the camera alone.
+    await until(() => document.querySelector('.scan-sheet a') !== null)
+    check('signed out: the camera stays off', opens === 0)
+    signIn('33333333-3333-4333-8333-333333333333')
+    store.unlock()
+    const shutter = () => document.querySelector<HTMLButtonElement>('.scan-shutter:not(:disabled)')
+    await until(() => shutter() !== null)
+    check('unlocked: the scanner opens looking', opens === 1)
+    shutter()!.click()
     await wait()
-    press('closeCamera')
+    // The account changes while the picture is still being taken.
+    signIn('11111111-1111-4111-8111-111111111111')
     await wait()
-    const count = opens
-    press('useCamera')
-    await wait()
-    check('close releases busy before old capture settles', opens === count + 1)
+    check('account switch stops the camera', stops === 1 && !host.querySelector('video'))
     const stale = { bytes: new Uint8Array([255, 216, 1]), width: 1, height: 1 }
     captureGate.resolve(stale)
     await wait()
-    check('late capture does not publish a held shot', !button('matchPicture'))
+    check('late capture does not publish a held shot', !document.querySelector('.scan-card'))
     check('late capture bytes are cleared', stale.bytes.every((n) => n === 0))
     check('late capture does not replace cleared notice', notices.at(-1) === 'errorRegion')
-    // Continue independent cases even when the original bug is reproduced.
-    if (button('closeCamera')) press('closeCamera')
-    await wait()
     captureGate = deferred<StillCapture>()
-    press('useCamera')
-    await until(() => Boolean(button('takePicture')))
-    press('takePicture')
+    store.unlock()
+    await until(() => shutter() !== null)
+    check('close releases busy before old capture settles', opens === 2)
+    shutter()!.click()
     await wait()
-    press('closeCamera')
+    signIn('44444444-4444-4444-8444-444444444444')
     await wait()
     const noticeCount = notices.length
     captureGate.reject(new Error('late device failure'))
     await wait()
-    check('late capture failure cannot overwrite next screen notice', notices.length === noticeCount)
+    check('late capture failure cannot overwrite next screen notice', notices.length === noticeCount && !document.querySelector('.camera-feedback'))
     // An outstanding permission/camera-open result belongs to the old account.
-    signIn('11111111-1111-4111-8111-111111111111')
-    await wait()
     openGate = deferred<CameraSession>()
-    press('useCamera')
+    store.unlock()
     await wait()
     const stoppedBefore = stops
     signIn('22222222-2222-4222-8222-222222222222')
@@ -115,12 +109,9 @@ async function main() {
     check('late old-account camera is stopped', stops > stoppedBefore)
     check('account switch does not attach old camera preview', !host.querySelector('video'))
     openGate = null
-    // Closing is idempotent and the same mounted screen can recover.
-    if (button('closeCamera')) press('closeCamera')
-    await wait()
-    press('useCamera')
-    await until(() => Boolean(button('takePicture')))
-    check('same mounted screen can open again', Boolean(button('takePicture')))
+    store.unlock()
+    await until(() => shutter() !== null)
+    check('same mounted screen can open again', shutter() !== null)
     const unmountStops = stops
     root.unmount()
     check('unmount stops its live camera', stops > unmountStops)

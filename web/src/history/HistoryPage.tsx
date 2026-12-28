@@ -3,7 +3,7 @@ import type { ApiTransport } from '../auth/http'
 import type { Language, MessageKey } from '../i18n/catalog'
 import { href } from '../router/route'
 import type { SessionStore } from '../session/session'
-import { cancelOutgoing, HistoryError, historyKey, outgoing, type HistoryItem, type HistoryStatus } from './api'
+import { cancelOutgoing, HistoryError, historyKey, outgoing, type OpenedEvent, type HistoryItem, type HistoryStatus } from './api'
 import { Icon } from '../ui/Primitives'
 import { BlankPostcard, Postmark, type PostmarkKind } from '../ui/PostcardArt'
 
@@ -21,7 +21,9 @@ export function postmarkOf(status: HistoryStatus): PostmarkKind | null {
   return status === 'READY' || status === 'PENDING' || status === 'CLAIMED' ? 'waiting' : null
 }
 /** Mounted with an owner/generation key: private rows never survive a session change. */
-export function HistoryPage({ store, transport, t, language, onCancelled, stampBehind }: {
+export function HistoryPage({ store, transport, t, language, onCancelled, stampBehind, fresh = [] }: {
+  /** Postcards opened since the last look: their rows are highlighted for this visit. */
+  fresh?: readonly Pick<OpenedEvent, 'capsuleId'>[]
   /** Says whether a reply stamp came back to the booklet. */
   onCancelled?: (capsuleId: string) => boolean | Promise<boolean>
   /** Whether this postcard still holds a reply stamp that cancelling returns. */
@@ -99,22 +101,24 @@ export function HistoryPage({ store, transport, t, language, onCancelled, stampB
   return <section className="card history" data-testid="history-page">
     <header className="page-heading"><h1 ref={heading} tabIndex={-1}>{t('historyTitle')}</h1>
     <p className="page-lead">{t('historyBody')}</p></header>
-    {signedIn && (rows.length > 0 || loading || failed) ? <div className="history-toolbar"><button type="button" className="quiet" disabled={loading || cancelling} onClick={() => { setNotice(null); void load(null) }}>{t('historyRefresh')}</button><a href={href('create')}>{t('make')}<Icon name="arrow" /></a></div> : null}
-    {!signedIn ? <div className="empty-state"><Icon name="postcard" /><p>{t('historyAuth')}</p><div className="actions"><a className="button primary" href={href('account')}>{t('signInToHistory')}<Icon name="arrow" /></a></div></div> : <>
+    {!signedIn ? <div className="empty-state empty-state--postcard"><BlankPostcard /><p>{t('historyAuth')}</p><div className="actions"><a className="button primary" href={href('account')}>{t('signInToHistory')}<Icon name="arrow" /></a></div></div> : <>
       {notice ? <p role="status" data-testid="history-result">{t(notice)}</p> : null}
       {loading ? <p role="status">{t('historyLoading')}</p> : null}
       {failed ? <div role="alert"><p>{t('historyUnavailable')}</p><button type="button" disabled={loading || cancelling} onClick={() => { void load(cursor) }}>{t('historyRetry')}</button></div> : null}
       {!loading && !failed && rows.length === 0 ? <div className="empty-state empty-state--postcard"><BlankPostcard /><h2>{t('historyEmptyTitle')}</h2><p data-testid="history-empty">{t('historyEmpty')}</p><div className="actions"><a className="button primary" href={href('create')}>{t('make')}<Icon name="arrow" /></a><button type="button" className="quiet" disabled={cancelling} onClick={() => { setNotice(null); void load(null) }}>{t('historyRefresh')}</button></div></div> : null}
       <ol className="history-list" aria-busy={loading || cancelling}>
-        {rows.map((row) => <HistoryRow key={historyKey(row)} row={row} t={t} language={language}
+        {rows.map((row) => <HistoryRow key={historyKey(row)} row={row} t={t} language={language} fresh={row.status === 'OPENED' && fresh.some((event) => event.capsuleId === row.capsule_id)}
           disabled={loading || cancelling || failed} alive={alive} returnsStamp={row.cancel_action !== null && stampBehind?.(row.capsule_id) === true} onCancel={() => { void cancel(row) }} />)}
       </ol>
       {cursor && !failed ? <button type="button" disabled={loading || cancelling} onClick={() => { void load(cursor) }}>{t('historyMore')}</button> : null}
+      {rows.length > 0 || loading || failed ? <button type="button" className="quiet history-refresh" disabled={loading || cancelling} onClick={() => { setNotice(null); void load(null) }}>{t('historyRefresh')}</button> : null}
     </>}
   </section>
 }
 
-export function HistoryRow({ row, t, language, disabled, alive, returnsStamp, onCancel }: {
+export function HistoryRow({ row, t, language, disabled, alive, returnsStamp, onCancel, fresh = false }: {
+  /** Opened since the last look at History. */
+  fresh?: boolean
   returnsStamp: boolean
   row: HistoryItem; t: Translate; language: Language; disabled: boolean; alive: () => boolean; onCancel: () => void
 }) {
@@ -134,9 +138,9 @@ export function HistoryRow({ row, t, language, disabled, alive, returnsStamp, on
   const mark = postmarkOf(row.status)
   // Only a real opening day is stamped; the dates below repeat it in words.
   const opened = mark === 'inked' && row.first_opened_at ? new Date(row.first_opened_at) : null
-  return <li data-history-key={historyKey(row)} data-over={mark === 'faded' || undefined}>
+  return <li data-history-key={historyKey(row)} data-over={mark === 'faded' || undefined} data-fresh={fresh || undefined}>
     <details onToggle={(event) => { if (!event.currentTarget.open) { setConfirm(false); setCopy(null) } }}>
-      <summary><span>{row.recipient.is_self ? t('historySelf') : row.recipient.handle ? `@${row.recipient.handle}` : row.recipient.hint ?? t('historyRecipient')}</span>
+      <summary><span className="history-name">{fresh ? <i className="unread-dot" aria-hidden="true" /> : null}{row.recipient.is_self ? t('historySelf') : row.recipient.handle ? `@${row.recipient.handle}` : row.recipient.hint ?? t('historyRecipient')}</span>
         <span className="history-state">{t(statuses[row.status])}</span><span className="history-when">{date(row.created_at)}</span>
         {mark ? <Postmark kind={mark} day={opened?.toLocaleDateString(language, { day: 'numeric' })} month={opened?.toLocaleDateString(language, { month: 'short' }).replace(/\.$/, '').toLocaleLowerCase(language)} /> : null}</summary>
       {code ? <div className="history-code"><p>{t('historyCode')}: <code>{code}</code></p>

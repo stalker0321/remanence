@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { follow } from './follow.mjs'
+import { follow, goHome } from './follow.mjs'
 const [web, proof] = process.argv.slice(2)
 const { fixtureHost } = await import(pathToFileURL(join(web, 'test/browser/fixtureHost.mjs')))
 const host = await fixtureHost(web, proof, 'candidateUsability.page.tsx')
@@ -28,11 +28,18 @@ try {
         await page.screenshot({ path: join(proof, file), fullPage }); images.push(file)
       }
     }
+    // The scanner opens the camera by itself; after a refusal its button says "try again".
+    const start = async route => {
+      if (route === 'create') { await (await button('useCamera')).click(); return }
+      if ((await state()).phase === 'signed-out') { await page.evaluate(() => window.candidateUI.unlock()); return }
+      if (new URL(page.url()).pathname !== '/scan') { await follow(page, '/scan'); return }
+      await (await button('accessRetry')).click()
+    }
     const recover = async (route, kind, enlarged = false) => {
       const label = `${lang}/${route}/${kind}/${enlarged ? 'text200' : 'normal'}`
       await mode(kind)
       const before = (await state()).cameraAttempts
-      await (await button('useCamera')).click()
+      await start(route)
       const feedback = page.locator('.camera-feedback')
       await feedback.waitFor()
       await page.waitForFunction(() => document.activeElement?.classList.contains('camera-feedback'))
@@ -75,14 +82,16 @@ try {
       await recover(route, 'denied', true)
       await page.evaluate(() => { document.documentElement.style.fontSize = '' })
       await page.setViewportSize({ width: 390, height: 760 })
-      await mode('ready'); await (await button('useCamera')).click(); await page.locator('video.preview').waitFor()
+      await mode('ready'); await start(route); await page.locator('video.preview').waitFor()
       check(`${lang}/${route}: explicit retry clears failure and opens one preview`, await page.locator('.camera-feedback').count() === 0)
-      await (await button('closeCamera')).click()
-      await mode('pending-denied'); await (await button('useCamera')).click()
-      await page.locator('.mark').click(); await page.waitForURL(url => url.pathname === '/')
+      await mode('pending-denied')
+      if (route === 'create') await (await button('closeCamera')).click()
+      else await goHome(page)
+      await start(route)
+      await goHome(page); await page.waitForURL(url => url.pathname === '/')
       await page.evaluate(() => window.candidateUI.rejectCamera())
       await page.waitForTimeout(60)
-      check(`${lang}/${route}: stale denial cannot steal focus or publish on Home`, await page.locator('.camera-feedback').count() === 0 && await page.locator('.home-intro h1').evaluate(el => el === document.activeElement))
+      check(`${lang}/${route}: stale denial cannot steal focus or publish on Home`, await page.locator('.camera-feedback').count() === 0 && await page.locator('.home-bar h1').evaluate(el => el === document.activeElement))
     }
     check(`${lang}: no auth/publication/admission mutation`, (await state()).forbidden.length === 0 && (await state()).calls.every(c => c.method === 'GET'))
     await page.close()

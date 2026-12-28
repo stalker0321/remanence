@@ -38,8 +38,9 @@ export function SendAccessSection({ store, transport, t }: {
   }, [])
   if (state.kind === 'hidden') return null
   const access = state.kind === 'available' ? state.access : null
-  return <section className="card settings-group send-access" data-testid="send-access" aria-busy={state.kind === 'loading'}>
+  return <section className="settings-block send-access" data-testid="send-access" aria-busy={state.kind === 'loading'}>
     <h2>{t('accessTitle')}</h2>
+    <div className="settings-group settings-text">
     {state.kind === 'loading' ? <p role="status">{t('accessLoading')}</p> : null}
     {state.kind === 'unavailable' ? <p role="alert">{t('accessUnavailable')}</p> : null}
     {access ? <>
@@ -58,5 +59,6 @@ export function SendAccessSection({ store, transport, t }: {
     }}>
       {t(state.kind === 'unavailable' ? 'accessRetry' : 'accessRefresh')}
     </button>
+    </div>
   </section>
 }

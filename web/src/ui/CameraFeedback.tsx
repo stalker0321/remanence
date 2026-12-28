@@ -8,7 +8,7 @@ export function CameraFeedback({ failure, t }: { failure: CameraFailure; t: (key
   const feedback = useRef<HTMLDivElement>(null)
   useEffect(() => {
     feedback.current?.focus({ preventScroll: true })
-    feedback.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    feedback.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   }, [failure])
   return <div ref={feedback} className="notice camera-feedback" role="alert" tabIndex={-1}>
     <p className="camera-feedback-title">{t(failure.notice)}</p>

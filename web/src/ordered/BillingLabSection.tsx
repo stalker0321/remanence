@@ -16,11 +16,13 @@ export function BillingLabSection({ billing, t }: { billing: PostcardBilling & P
     ['orderedLabBalanceZero', 'settings_lab_balance_zero', () => billing.setPrintedBalance(0)],
     ['orderedLabPromosReset', 'settings_lab_promos_reset', () => billing.resetPromoCodes()],
   ]
-  return <section className="card settings-group billing-lab" data-testid="settings_billing_lab" aria-labelledby="billing-lab-title">
+  return <section className="settings-block billing-lab" data-testid="settings_billing_lab" aria-labelledby="billing-lab-title">
     <h2 id="billing-lab-title">{t('orderedLabTitle')}</h2>
+    <div className="settings-group settings-text">
     <p className="billing-lab-status" data-testid="settings_lab_status" aria-live="polite">{status}</p>
     <div className="billing-lab-rows">
       {rows.map(([label, tag, act]) => <button key={tag} type="button" className="quiet" data-testid={tag} onClick={act}>{t(label)}</button>)}
+    </div>
     </div>
   </section>
 }

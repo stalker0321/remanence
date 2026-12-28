@@ -23,7 +23,7 @@ export function postmarkOf(status: HistoryStatus): PostmarkKind | null {
 /** Mounted with an owner/generation key: private rows never survive a session change. */
 export function HistoryPage({ store, transport, t, language, onCancelled, stampBehind }: {
   /** Says whether a reply stamp came back to the booklet. */
-  onCancelled?: (capsuleId: string) => boolean
+  onCancelled?: (capsuleId: string) => boolean | Promise<boolean>
   /** Whether this postcard still holds a reply stamp that cancelling returns. */
   stampBehind?: (capsuleId: string) => boolean
   store: SessionStore; transport: ApiTransport; t: Translate; language: Language
@@ -81,7 +81,7 @@ export function HistoryPage({ store, transport, t, language, onCancelled, stampB
     try {
       await cancelOutgoing(store, transport, row, controller.signal)
       // A reply stamp behind a cancelled postcard goes back to its owner.
-      const returned = onCancelled?.(row.capsule_id) ?? false
+      const returned = await onCancelled?.(row.capsule_id) ?? false
       if (!alive()) return
       setNotice(returned ? 'historyStampReturned' : 'historyCancelled')
     } catch (error) {

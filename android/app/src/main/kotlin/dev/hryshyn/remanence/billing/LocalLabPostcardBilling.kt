@@ -2,6 +2,7 @@ package dev.hryshyn.remanence.billing
 
 import android.content.Context
 import android.content.SharedPreferences
+import dev.hryshyn.remanence.core.data.network.StampsPort
 import dev.hryshyn.remanence.ui.create.ordered.OrderedPostcardsFeature
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,8 @@ class LocalLabPostcardBilling(private val prefs: SharedPreferences) : PostcardBi
     private val _state = MutableStateFlow(read())
     override val state: StateFlow<PostcardEntitlements> = _state.asStateFlow()
     override val isLab: Boolean = true
+
+    override suspend fun refresh() = Unit
 
     override suspend fun buyPrintedPack(pack: PrintedPack): PurchaseResult = synchronized(this) {
         PurchaseResult.Granted(write { it.copy(printedBalance = it.printedBalance + pack.count) })
@@ -54,14 +57,21 @@ class LocalLabPostcardBilling(private val prefs: SharedPreferences) : PostcardBi
         PrintOrderResult.Placed(paidFromBalance = fromBalance, entitlements = after)
     }
 
-    override fun attachReplyStamp(sendId: String, from: String?): Boolean = synchronized(this) {
+    override suspend fun putReplyStamp(sendId: String, from: String?): ReplyStampPut =
+        if (attachReplyStamp(sendId, from)) ReplyStampPut.PUT else ReplyStampPut.NO_STAMPS
+    override suspend fun takeBackReplyStamp(sendId: String): Boolean = detachReplyStamp(sendId)
+    override suspend fun postcardCancelled(sendId: String): Boolean = detachReplyStamp(sendId)
+    override suspend fun findReplyStamp(capsuleId: String): Boolean = replyStamp(capsuleId)?.received == false
+    override suspend fun takeReplyStamp(capsuleId: String): ReceivedReplyStamp? = receiveReplyStamp(capsuleId)
+
+    fun attachReplyStamp(sendId: String, from: String?): Boolean = synchronized(this) {
         if (replyStamp(sendId) != null) return true
         if (_state.value.printedBalance < 1) return false
         write({ putString(replyKey(sendId), WAITING + from.orEmpty()) }) { it.copy(printedBalance = it.printedBalance - 1) }
         true
     }
 
-    override fun detachReplyStamp(sendId: String): Boolean = synchronized(this) {
+    fun detachReplyStamp(sendId: String): Boolean = synchronized(this) {
         if (replyStamp(sendId)?.received != false) return false
         write({ remove(replyKey(sendId)) }) { it.copy(printedBalance = it.printedBalance + 1) }
         true
@@ -71,7 +81,7 @@ class LocalLabPostcardBilling(private val prefs: SharedPreferences) : PostcardBi
         ReplyStamp(from = stored.drop(1).ifEmpty { null }, received = stored.startsWith(RECEIVED))
     }
 
-    override fun receiveReplyStamp(sendId: String): ReceivedReplyStamp? = synchronized(this) {
+    fun receiveReplyStamp(sendId: String): ReceivedReplyStamp? = synchronized(this) {
         val stamp = replyStamp(sendId)?.takeUnless { it.received } ?: return null
         val before = _state.value.printedBalance
         // The credit and the "received" mark are one edit: neither can happen without the other.
@@ -141,6 +151,10 @@ class LocalLabPostcardBilling(private val prefs: SharedPreferences) : PostcardBi
  * When Play Billing lands, return the real implementation here.
  */
 object PostcardBillingProvider {
-    fun forBuild(context: Context, enabled: Boolean = OrderedPostcardsFeature.enabled): PostcardBilling? =
-        if (enabled) LocalLabPostcardBilling.create(context) else null
+    fun forBuild(context: Context, enabled: Boolean = OrderedPostcardsFeature.enabled, stamps: StampsPort? = null): PostcardBilling? {
+        if (!enabled) return null
+        val lab = LocalLabPostcardBilling.create(context)
+        return if (stamps == null) lab else ServerPostcardBilling(lab, stamps,
+            context.applicationContext.getSharedPreferences(ServerPostcardBilling.PREFS_NAME, Context.MODE_PRIVATE))
+    }
 }

@@ -12,6 +12,8 @@ data class PostcardEntitlements(
     val ownCardTrialRemaining: Int = OWN_CARD_TRIAL_SENDS,
     val fullVersion: Boolean = false,
     val printedBalance: Int = 0,
+    /** [printedBalance] is the server's ledger: no lab stamps are in it, and packs and print orders do not move it yet. */
+    val serverStamps: Boolean = false,
 ) {
     /** Whether the own-card path may attach to a paper card right now. */
     val canSendOwnCard: Boolean get() = fullVersion || ownCardTrialRemaining > 0
@@ -38,10 +40,15 @@ sealed interface PromoResult {
     data object AlreadyUsed : PromoResult
     data object Unknown : PromoResult
     data object Empty : PromoResult
+    data object RateLimited : PromoResult
+    data object Offline : PromoResult
 }
 
-/** A stamp put behind a sent postcard for the reply; [received] for good once that postcard was opened here. */
+/** A stamp put behind a sent postcard for the reply; [received] once it is taken, for good: no other can follow it. */
 data class ReplyStamp(val from: String?, val received: Boolean)
+
+/** NOT_ALLOWED: this postcard can carry no (other) stamp. FAILED: no answer, asking again is safe. */
+enum class ReplyStampPut { PUT, NO_STAMPS, NOT_ALLOWED, FAILED }
 
 /** One reply stamp credited just now; [balanceBefore] lets the reveal count N -> N+1. */
 data class ReceivedReplyStamp(val from: String?, val balanceBefore: Int)
@@ -68,22 +75,24 @@ sealed interface PrintOrderResult {
 
 /**
  * The one seam between the postcard UI and money. The UI only talks to this
- * interface; today [LocalLabPostcardBilling] backs it in debug/beta builds
- * (everything free, fulfilled instantly, persisted locally).
+ * interface. In debug/beta builds [ServerPostcardBilling] keeps the real stamps
+ * (balance, promo codes, reply stamps) over [LocalLabPostcardBilling], which is
+ * everything else and the whole of it where there is no server ledger.
  *
- * Swapping to production later means one new implementation, no UI change:
+ * Still to come, with no UI change:
  *  - [buyPrintedPack] / [unlockFullVersion] -> Google Play Billing purchase
  *    flow, then server-side token verification which returns entitlements;
- *  - [redeemPromo] -> a backend redeem endpoint;
  *  - [placePrintOrder] -> the print-order API (balance spend or checkout);
- *  - [recordOwnCardSend] -> the server counting sends per capsule id;
- *  - [state] -> entitlements cached from the server.
+ *  - [recordOwnCardSend] -> the server counting sends per capsule id.
  */
 interface PostcardBilling {
     val state: StateFlow<PostcardEntitlements>
 
     /** True when nothing is charged (the local lab); the UI may show a quiet "test mode" note. */
     val isLab: Boolean
+
+    /** Asks the server for the balance and finishes what an earlier failure left owed. Never fails. */
+    suspend fun refresh()
 
     suspend fun buyPrintedPack(pack: PrintedPack): PurchaseResult
 
@@ -104,19 +113,23 @@ interface PostcardBilling {
     /**
      * Takes one stamp and puts it behind the sent postcard [sendId] (its
      * capsule id, or the order id). One per postcard: a second call changes
-     * nothing. False when there is no stamp to take. Local to this device
-     * until the server carries reply stamps; nothing about it is in the sealed
-     * postcard.
+     * nothing. Nothing about it is in the sealed postcard.
      */
-    fun attachReplyStamp(sendId: String, from: String?): Boolean
+    suspend fun putReplyStamp(sendId: String, from: String?): ReplyStampPut
 
-    /** Takes a stamp that still waits back into the balance; false when there is none to take. */
-    fun detachReplyStamp(sendId: String): Boolean
+    /** Takes a stamp that still waits back into the balance; false when it did not come back (now). */
+    suspend fun takeBackReplyStamp(sendId: String): Boolean
+
+    /** The postcard was cancelled: its stamp comes back, later if not now. True when it is back already. */
+    suspend fun postcardCancelled(sendId: String): Boolean
 
     fun replyStamp(sendId: String): ReplyStamp?
 
-    /** The postcard was opened: credits its waiting stamp exactly once, else null. */
-    fun receiveReplyStamp(sendId: String): ReceivedReplyStamp?
+    /** Whether a stamp waits behind this opened postcard. */
+    suspend fun findReplyStamp(capsuleId: String): Boolean
+
+    /** The opened postcard was closed: credits its waiting stamp exactly once, else null. */
+    suspend fun takeReplyStamp(capsuleId: String): ReceivedReplyStamp?
 }
 
 /** QA-only controls for on-device testing. Only lab implementations offer it. */

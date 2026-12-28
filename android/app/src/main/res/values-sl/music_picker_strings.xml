@@ -9,7 +9,7 @@
     <string name="music_picker_results">najdeno: %1$d</string>
     <string name="music_picker_empty">nič najdenega. poskusite drug naslov ali izvajalca</string>
     <string name="music_picker_unavailable">iskanje glasbe trenutno ni na voljo</string>
-    <string name="music_picker_rate_limited">počakajte trenutek, preden iščete znova</string>
+    <string name="music_picker_rate_limited">preveč poskusov. malo počakajte in poskusite znova</string>
     <string name="music_picker_auth_invalid">za iskanje se ponovno prijavite</string>
     <string name="music_picker_validation_failed">poskusite drugo iskanje</string>
     <string name="music_picker_error">iskanje se ni dokončalo. poskusite znova</string>

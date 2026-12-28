@@ -9,6 +9,8 @@ export interface PostcardEntitlements {
   readonly ownCardTrialRemaining: number
   readonly fullVersion: boolean
   readonly printedBalance: number
+  /** `printedBalance` is the server's ledger: no lab stamps are in it, and packs and print orders do not move it yet. */
+  readonly serverStamps?: true
 }
 
 export const OWN_CARD_TRIAL_SENDS = 3
@@ -39,9 +41,22 @@ export type PromoResult =
   | { readonly kind: 'already-used' }
   | { readonly kind: 'unknown' }
   | { readonly kind: 'empty' }
+  | { readonly kind: 'rate-limited' }
+  | { readonly kind: 'offline' }
 
-/** A stamp put behind a sent postcard for the reply. `waiting` until that postcard is opened, then `received` for good. */
+/** A stamp put behind a sent postcard for the reply. `waiting` until it is taken, then `received` for good: no other can follow it. */
 export interface ReplyStamp { readonly from: string | null; readonly state: 'waiting' | 'received' }
+
+/** `not-allowed`: this postcard can carry no (other) stamp. `failed`: no answer, asking again is safe. */
+export type ReplyStampAttach = 'attached' | 'no-stamps' | 'not-allowed' | 'failed'
+
+export type MaybePromise<T> = T | Promise<T>
+
+/** The lab answers at once and the server later; an answer that is already here is used without a pause. */
+export function whenAnswered<T>(answer: MaybePromise<T>, use: (value: T) => void): void {
+  if (answer instanceof Promise) void answer.then(use)
+  else use(answer)
+}
 
 /** One reply stamp credited just now; `balanceBefore` lets the reveal count N → N+1. */
 export interface ReceivedReplyStamp { readonly from: string | null; readonly balanceBefore: number }
@@ -64,16 +79,14 @@ export type PrintOrderResult =
 
 /**
  * The one seam between the postcard UI and money (Android `PostcardBilling`).
- * The UI only talks to this interface; today `LocalLabPostcardBilling` backs
- * it in the beta web app (everything free, fulfilled instantly, persisted in
- * this browser).
+ * The UI only talks to this interface. `ServerPostcardBilling` keeps the real
+ * stamps (balance, promo codes, reply stamps) over `LocalLabPostcardBilling`,
+ * which is everything else and the whole of it where there is no server ledger.
  *
- * Swapping to production later means one new implementation, no UI change:
+ * Still to come, with no UI change:
  *  - `buyPrintedPack` / `unlockFullVersion` → a checkout, then server-side verification returning entitlements;
- *  - `redeemPromo` → a backend redeem endpoint;
  *  - `placePrintOrder` → the print-order API (balance spend or checkout);
- *  - `recordOwnCardSend` → the server counting sends per capsule id;
- *  - `getSnapshot` / `subscribe` → entitlements cached from the server.
+ *  - `recordOwnCardSend` → the server counting sends per capsule id.
  */
 export interface PostcardBilling {
   /** `useSyncExternalStore` pair; the snapshot is a stable object until something changes. */
@@ -81,6 +94,8 @@ export interface PostcardBilling {
   readonly getSnapshot: () => PostcardEntitlements
   /** True when nothing is charged (the local lab); the UI may show a quiet "test mode" note. */
   readonly isLab: boolean
+  /** Asks the server for the balance and finishes what an earlier failure left owed. Never throws. */
+  refresh(): Promise<void>
   buyPrintedPack(pack: PrintedPack): Promise<PurchaseResult>
   redeemPromo(code: string): Promise<PromoResult>
   unlockFullVersion(): Promise<PurchaseResult>
@@ -94,15 +109,18 @@ export interface PostcardBilling {
   /**
    * Takes one stamp and puts it behind the sent postcard `sendId` (its capsule
    * id, or the order id). One per postcard: a second call changes nothing.
-   * Local to this device until the server carries reply stamps; nothing about
-   * it is in the sealed postcard.
+   * Nothing about it is in the sealed postcard.
    */
-  attachReplyStamp(sendId: string, from: string | null): 'attached' | 'no-stamps'
-  /** Takes a stamp that still waits back into the balance; false when there is none to take. */
-  detachReplyStamp(sendId: string): boolean
+  attachReplyStamp(sendId: string, from: string | null): MaybePromise<ReplyStampAttach>
+  /** Takes a stamp that still waits back into the balance; false when it did not come back (now). */
+  detachReplyStamp(sendId: string): MaybePromise<boolean>
+  /** The postcard was cancelled: its stamp comes back, later if not now. True when it is back already. */
+  postcardCancelled(sendId: string): MaybePromise<boolean>
   replyStamp(sendId: string): ReplyStamp | null
-  /** The postcard was opened: credits its waiting stamp exactly once, else null. */
-  receiveReplyStamp(sendId: string): ReceivedReplyStamp | null
+  /** Whether a stamp waits behind this opened postcard. */
+  findReplyStamp(capsuleId: string): MaybePromise<boolean>
+  /** The opened postcard was closed: credits its waiting stamp exactly once, else null. */
+  receiveReplyStamp(capsuleId: string): MaybePromise<ReceivedReplyStamp | null>
 }
 
 /** QA-only controls for in-browser testing. Only lab implementations offer it. */

@@ -45,7 +45,7 @@ class HistoryViewModel internal constructor(
     private val pendingEnabled: Boolean,
     scope: CoroutineScope? = null,
     /** A postcard was cancelled: a reply stamp this device put behind it comes back. True when one did. */
-    private val onCancelled: (capsuleId: String) -> Boolean = { false },
+    private val onCancelled: suspend (capsuleId: String) -> Boolean = { false },
     /** Whether a reply stamp still waits behind this postcard. */
     private val stampBehind: (capsuleId: String) -> Boolean = { false },
 ) : ViewModel() {

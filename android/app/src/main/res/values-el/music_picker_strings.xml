@@ -9,7 +9,7 @@
     <string name="music_picker_results">βρέθηκαν %1$d</string>
     <string name="music_picker_empty">δεν βρέθηκε τίποτα. δοκιμάστε άλλο τίτλο ή καλλιτέχνη</string>
     <string name="music_picker_unavailable">η αναζήτηση μουσικής δεν είναι διαθέσιμη αυτή τη στιγμή</string>
-    <string name="music_picker_rate_limited">περιμένετε λίγο πριν αναζητήσετε ξανά</string>
+    <string name="music_picker_rate_limited">πάρα πολλές προσπάθειες. περιμένετε λίγο και δοκιμάστε ξανά</string>
     <string name="music_picker_auth_invalid">συνδεθείτε ξανά για αναζήτηση</string>
     <string name="music_picker_validation_failed">δοκιμάστε διαφορετική αναζήτηση</string>
     <string name="music_picker_error">η αναζήτηση δεν ολοκληρώθηκε. δοκιμάστε ξανά</string>

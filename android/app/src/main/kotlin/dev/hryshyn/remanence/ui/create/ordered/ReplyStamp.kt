@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -61,6 +62,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.billing.PostcardBilling
 import dev.hryshyn.remanence.billing.ReceivedReplyStamp
+import dev.hryshyn.remanence.billing.ReplyStampPut
 import dev.hryshyn.remanence.ui.hold.HoldColors
 import dev.hryshyn.remanence.ui.hold.HoldTextButton
 import dev.hryshyn.remanence.ui.motion.AstraMotionSpec
@@ -72,13 +74,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 
 /**
  * The quiet card on a "done" screen: one tap puts a stamp behind the sent
  * postcard, one tap takes it out. With an empty booklet the tap opens it.
  * [from] is the sender as the finder will read it; [recipient] is "@name", or
  * null when the postcard goes to oneself; [opensHere] says the postcard can be
- * opened on this device, so the beta note makes sense.
+ * opened on this device, so the beta note makes sense. A real stamp goes only to
+ * another person, behind a postcard they open.
  */
 @Composable
 fun ReplyStampCard(billing: PostcardBilling, sendId: String, from: String?, recipient: String?,
@@ -88,12 +92,25 @@ fun ReplyStampCard(billing: PostcardBilling, sendId: String, from: String?, reci
     val stamp = remember(ent, sendId) { billing.replyStamp(sendId) }
     val haptics = rememberRemanenceHaptics()
     var counterOpen by rememberSaveable { mutableStateOf(false) }
-    if (stamp?.received == true) return
+    val scope = rememberCoroutineScope()
+    var busy by remember(sendId) { mutableStateOf(false) }
+    var failed by remember(sendId) { mutableStateOf(false) }
+    if (stamp?.received == true || (ent.serverStamps && (!opensHere || recipient == null))) return
+    // The lab answers before this returns, the server later.
+    fun act(work: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { try { work() } finally { busy = false } }
+    }
     val shape = RoundedCornerShape(18.dp)
     Row(
         modifier.fillMaxWidth().clip(shape).background(Color.White).border(1.dp, PostcardLine, shape)
             .then(if (stamp == null) Modifier.clickable(role = Role.Button) {
-                if (billing.attachReplyStamp(sendId, from)) haptics.perform(HapticCue.StampPress) else counterOpen = true
+                act {
+                    val put = billing.putReplyStamp(sendId, from)
+                    failed = put == ReplyStampPut.FAILED
+                    if (put == ReplyStampPut.PUT) haptics.perform(HapticCue.StampPress) else if (put == ReplyStampPut.NO_STAMPS) counterOpen = true
+                }
             } else Modifier)
             .heightIn(min = 76.dp).padding(horizontal = 14.dp, vertical = 10.dp).testTag("reply_stamp_card"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -105,6 +122,7 @@ fun ReplyStampCard(billing: PostcardBilling, sendId: String, from: String?, reci
                 style = MaterialTheme.typography.bodyLarge, color = HoldColors.Ink)
             Text(
                 when {
+                    failed -> stringResource(R.string.pending_sender_network)
                     stamp != null -> stringResource(R.string.ordered_reply_left, ent.printedBalance)
                     ent.printedBalance < 1 -> stringResource(R.string.ordered_reply_empty)
                     recipient != null -> stringResource(R.string.ordered_reply_hint, recipient)
@@ -112,9 +130,15 @@ fun ReplyStampCard(billing: PostcardBilling, sendId: String, from: String?, reci
                 },
                 style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
             )
-            if (stamp != null && billing.isLab && opensHere) Text(stringResource(R.string.ordered_reply_lab),
+            if (stamp != null && billing.isLab && !ent.serverStamps && opensHere) Text(stringResource(R.string.ordered_reply_lab),
                 style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted, modifier = Modifier.testTag("reply_stamp_lab"))
-            if (stamp != null) HoldTextButton({ if (billing.detachReplyStamp(sendId)) haptics.perform(HapticCue.Tick) }, Modifier.testTag("reply_stamp_undo")) {
+            if (stamp != null) HoldTextButton({
+                act {
+                    val returned = billing.takeBackReplyStamp(sendId)
+                    failed = !returned
+                    if (returned) haptics.perform(HapticCue.Tick)
+                }
+            }, Modifier.testTag("reply_stamp_undo")) {
                 Text(stringResource(R.string.ordered_reply_undo))
             }
         }

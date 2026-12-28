@@ -132,7 +132,7 @@ internal fun CapsuleRoute(
      */
     onSupportedReady: (capsuleId: String) -> Unit = {},
     /** Whether a reply stamp waits behind this postcard; its edge then looks out from under the card. */
-    hasReplyStamp: (capsuleId: String) -> Boolean = { false },
+    hasReplyStamp: suspend (capsuleId: String) -> Boolean = { false },
     modifier: Modifier = Modifier,
 ) {
     var state by remember(grantId) {
@@ -350,8 +350,11 @@ internal fun CapsuleRoute(
     // A card with a stamp behind it slides off its stamp before the route closes.
     val leaving = remember(grantId) { Animatable(0f) }
     var closing by remember(grantId) { mutableStateOf(false) }
-    val replyStamp = remember(supportedReadyId) {
-        supportedReadyId?.takeIf(hasReplyStamp)?.let { id -> ReplyStampBehind(id) { leaving.value } }
+    // The server may take a moment to say so; the card does not wait for it.
+    var stampBehind by remember(grantId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(grantId, supportedReadyId) { stampBehind = supportedReadyId?.takeIf { hasReplyStamp(it) } }
+    val replyStamp = remember(supportedReadyId, stampBehind) {
+        stampBehind?.takeIf { it == supportedReadyId }?.let { id -> ReplyStampBehind(id) { leaving.value } }
     }
     val slides = rememberAstraMotion() == AstraMotionSpec.Resolved.FULL
     val closeNow by rememberUpdatedState(onClose)

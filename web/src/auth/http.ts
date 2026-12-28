@@ -14,6 +14,9 @@ const PENDING_CANCEL_PATH = /^\/v2\/pending-deliveries\/([0-9a-f-]{36})\/cancel$
 const GIFT_POST_PATH = /^\/v2\/(?:phone-proofs(?:\/[0-9a-f-]{36}\/check)?|pending-deliveries\/[0-9a-f-]{36}\/claim(?:\/options)?|capsules\/[0-9a-f-]{36}\/locator-open-completion)$/
 const GIFT_GET_PATH = /^\/v2\/(?:pending-incoming|pending-deliveries\/[0-9a-f-]{36}\/(?:claim|control|blobs\/[0-9a-f-]{36}))$/
 
+/** The stamps ledger (server/src/remanence/api/stamps.py). Exact shapes, nothing else under /stamps/. */
+const STAMPS_PATH = /^\/stamps\/v1\/(?:balance|promo\/redeem|reply-vouchers(?:\/for-capsule\/([0-9a-f-]{36})|\/([0-9a-f-]{36})\/(?:claim|cancel))?)$/
+
 /**
  * `fetch` has no time limit of its own: on a train a dead connection would hold
  * a screen for minutes. Every call here ends by itself; a limit that runs out is
@@ -259,6 +262,8 @@ export function fetchTransport(origin: string): ApiTransport & ByteTransport & U
         try {
           return { status: response.status, body: JSON.parse(text) as unknown }
         } catch {
+          // No such route yet: whatever stands in front of the API answers in its own words.
+          if ((response.status === 404 || response.status === 405) && STAMPS_PATH.test(input.path)) return { status: response.status, body: null }
           throw new AuthError('TRANSPORT_FAILED')
         }
       } finally {
@@ -291,11 +296,13 @@ function endpoint(origin: string, path: string, query?: Record<string, string>):
 
 /**
  * Dots are legal in a handle. A `.` or `..` segment is not a handle.
- * The music routes and the opened-postcards feed are the ones outside `/v1/`.
+ * The music routes, the opened-postcards feed and the stamps are the ones outside `/v1/`.
  */
 function safeApiPath(path: string): boolean {
   if (path.includes('?') || path.includes('#') || path.includes('%')) return false
   if (path === '/music/v1/search' || path === '/music/v1/cover' || path === '/capsules/v1/opened-events') return true
+  const stamps = STAMPS_PATH.exec(path)
+  if (stamps) return [stamps[1], stamps[2]].every((id) => id === undefined || isCanonicalUuid(id))
   const pendingCancel = PENDING_CANCEL_PATH.exec(path)
   if (pendingCancel && isCanonicalUuid(pendingCancel[1] as string)) return true
   if (GIFT_POST_PATH.test(path) || GIFT_GET_PATH.test(path)) return true

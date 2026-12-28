@@ -1,5 +1,11 @@
 package dev.hryshyn.remanence.ui.capsule
 
+import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
+import dev.hryshyn.remanence.ui.motion.AstraMotionSpec
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,6 +49,9 @@ internal fun CapsuleSheetFrame(export: CapsuleImageExport, enabled: Boolean, rat
     replyStamp: ReplyStampBehind? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
     sheet: @Composable (Modifier) -> Unit) {
+    // The stamp may be heard of after the card is already shown: the card moves over, it does not jump.
+    val room by animateFloatAsState(if (replyStamp == null) 0f else 1f,
+        if (rememberAstraMotion() == AstraMotionSpec.Resolved.FULL) tween(300) else snap(), label = "stampRoom")
     Column(modifier.fillMaxSize().background(HoldColors.Field).then(
         if (replyStamp == null) Modifier else Modifier.graphicsLayer {
             val gone = replyStamp.leaving()
@@ -57,8 +66,7 @@ internal fun CapsuleSheetFrame(export: CapsuleImageExport, enabled: Boolean, rat
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
             contentAlignment = Alignment.Center) {
             if (maxWidth > 0.dp && maxHeight > 0.dp) {
-                val (width, height) = if (replyStamp == null) capsuleSheetSize(maxWidth, maxHeight, ratio)
-                    else capsuleSheetSize((maxWidth - 20.dp).coerceAtLeast(1.dp), (maxHeight - 48.dp).coerceAtLeast(1.dp), ratio)
+                val (width, height) = capsuleSheetSize((maxWidth - 20.dp * room).coerceAtLeast(1.dp), (maxHeight - 48.dp * room).coerceAtLeast(1.dp), ratio)
                 Box(Modifier.size(width, height).then(if (cardShadow) Modifier.shadow(8.dp, RoundedCornerShape(2.dp), clip = false) else Modifier)
                     .testTag("capsule_sheet")) {
                     // First in the box, so the card lies on it; outside the exported layer.

@@ -9,7 +9,7 @@
     <string name="music_picker_results">leitud %1$d</string>
     <string name="music_picker_empty">midagi ei leitud. proovige teist pealkirja või esitajat</string>
     <string name="music_picker_unavailable">muusikaotsing pole praegu saadaval</string>
-    <string name="music_picker_rate_limited">oodake hetk enne uut otsingut</string>
+    <string name="music_picker_rate_limited">liiga palju katseid. oodake natuke ja proovige uuesti</string>
     <string name="music_picker_auth_invalid">otsimiseks logige uuesti sisse</string>
     <string name="music_picker_validation_failed">proovige teist otsingut</string>
     <string name="music_picker_error">otsing jäi pooleli. proovige uuesti</string>

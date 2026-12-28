@@ -662,7 +662,8 @@ private fun ColumnScope.AddressStep(state: OrderedPostcardState) {
 @Composable
 private fun ColumnScope.ReviewStep(state: OrderedPostcardState, billing: PostcardBilling?, recipientLabel: String?, onTopUp: () -> Unit, onSubmit: () -> Unit) {
     val ent = billing?.state?.collectAsStateWithLifecycle()?.value ?: PostcardEntitlements()
-    val fromBalance = ent.printedBalance >= 1
+    // A real stamp cannot pay for a print until the server has a debit for it.
+    val fromBalance = ent.printedBalance >= 1 && !ent.serverStamps
     val lab = billing?.isLab != false
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("ordered_review")) {
         Text(stringResource(R.string.ordered_review_title), style = MaterialTheme.typography.headlineSmall, color = HoldColors.Ink)

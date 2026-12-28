@@ -118,6 +118,9 @@ class ProductionApiStack private constructor(
     val outgoingHistoryRepository: OutgoingHistoryRepository =
         OutgoingHistoryRepository(authenticatedClient, baseUrl, requestLeaseProvider, capsuleRevokeRepository)
 
+    val stampsRepository: StampsRepository =
+        StampsRepository(authenticatedClient, baseUrl, requestLeaseProvider)
+
     val sendAccessRepository: SendAccessRepository =
         SendAccessRepository(authenticatedClient, baseUrl, requestLeaseProvider)
 

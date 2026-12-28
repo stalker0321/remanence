@@ -87,8 +87,9 @@ import { Sheet } from './Sheet'
 import { soundAfterTab, soundSummary, textKind, textPreview, traySlots, type ContentSheet } from '../create/contentBuilder'
 import { voiceLength } from '../collage/songBand'
 import type { VideoRecording } from '../create/videoSquare'
-import { canSendOwnCard, hasLabControls, type PostcardBilling, type PostcardEntitlements, type ReceivedReplyStamp } from '../billing/postcardBilling'
+import { canSendOwnCard, hasLabControls, whenAnswered, type PostcardBilling, type PostcardEntitlements, type ReceivedReplyStamp } from '../billing/postcardBilling'
 import { postcardBillingForBuild } from '../billing/provider'
+import { serverStampsApi } from '../billing/stampsApi'
 import { AttachModeSwitch, OwnExhaustedCard, OwnTrialLine, PrintedPostcardPill, SentTrialFooter } from '../ordered/AttachModes'
 import { ReplyStampCard, ReplyStampReveal } from '../ordered/ReplyStamp'
 import { OrderedPostcardState } from '../ordered/orderedState'
@@ -112,6 +113,8 @@ const ROUTE_PAGES: Partial<Record<RouteName, { preload: () => Promise<unknown> }
 }
 /** A slow chunk holds the old screen no longer than this. */
 const PAGE_WAIT_MS = 1500
+/** A reply stamp credited later than this after its postcard closed shows only in the balance. */
+const REVEAL_WAIT_MS = 4000
 
 export function App({
   store,
@@ -150,11 +153,12 @@ export function App({
   deploymentUnavailable?: boolean
   /** ADR-020: public key that signs first-gift claims. Absent keeps the journey off. */
   pendingServicePin?: ServicePin
-  /** Ordered postcards + own-card trial; absent = this build's default (the free beta lab), null = feature off. */
+  /** Ordered postcards + own-card trial; absent = this build's default (server stamps over the free beta lab), null = feature off. */
   billing?: PostcardBilling | null
 }) {
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot)
-  const [billing] = useState<PostcardBilling | null>(() => billingProp !== undefined ? billingProp : postcardBillingForBuild())
+  const [billing] = useState<PostcardBilling | null>(() => billingProp !== undefined ? billingProp
+    : postcardBillingForBuild(undefined, undefined, serverStampsApi(store, transport)))
   const held = useSyncExternalStore(memory.subscribe, memory.getSnapshot)
   const draft = useRef(new RegistrationDraft())
   const [initialLocation] = useState(() => {
@@ -174,6 +178,23 @@ export function App({
   useEffect(() => { keepLanguageOffline(view.language) }, [view.language])
   // Recognized: felt as the postcard starts to open, before its reveal.
   useEffect(() => { if (presenting) haptics.matchLocked() }, [presenting, held])
+  // The balance is asked for again on every screen, and when the page comes back to the front.
+  useEffect(() => {
+    if (billing === null) return
+    const refresh = () => { if (document.visibilityState === 'visible') void billing.refresh() }
+    refresh()
+    document.addEventListener('visibilitychange', refresh)
+    return () => document.removeEventListener('visibilitychange', refresh)
+  }, [billing, view.accountId, route])
+  // Whether a stamp waits behind the opened postcard: its edge appears when the answer is there.
+  const [stampBehind, setStampBehind] = useState<string | null>(null)
+  const shownCapsule = presenting ? held?.capsuleId ?? null : null
+  useLayoutEffect(() => {
+    if (billing === null || shownCapsule === null) return
+    let current = true
+    whenAnswered(billing.findReplyStamp(shownCapsule), (waits) => { if (current && waits) setStampBehind(shownCapsule) })
+    return () => { current = false; setStampBehind(null) }
+  }, [billing, shownCapsule])
   // A reply stamp behind the opened postcard is credited the moment that postcard closes, however it
   // closes; the reveal only shows it. Signing out leaves the stamp waiting for the next opening.
   const [replyStamp, setReplyStamp] = useState<ReceivedReplyStamp | null>(null)
@@ -184,11 +205,15 @@ export function App({
     const capsuleId = openedCapsule.current
     openedCapsule.current = null
     if (capsuleId === null || view.phase !== 'keys-unlocked') return
-    const received = billing?.receiveReplyStamp(capsuleId) ?? null
-    if (received === null) return
-    revealingStamp.current = true
-    setReplyStamp(received)
-    navigation.whenSettled(() => { if (currentLocation().route !== 'home') navigate(href('home')) })
+    const closed = Date.now()
+    whenAnswered(billing?.receiveReplyStamp(capsuleId) ?? null, (received) => {
+      // Credited either way. After a slow answer the person is already busy with something else.
+      if (received === null || Date.now() - closed > REVEAL_WAIT_MS
+        || store.getSnapshot().accountId !== view.accountId || memory.getSnapshot() !== null) return
+      revealingStamp.current = true
+      setReplyStamp(received)
+      navigation.whenSettled(() => { if (currentLocation().route !== 'home') navigate(href('home')) })
+    })
   }, [presenting, held, view.phase, billing, navigation])
   // An account that ends takes its scene with it.
   useEffect(() => {
@@ -319,7 +344,7 @@ export function App({
         ? <OpenedToast key={view.accountId} accountId={view.accountId} store={store} transport={transport} preferences={preferences} t={t} /> : null}
       {route === 'gift' && pendingServicePin ? <Suspense fallback={null}><GiftPage t={t} store={store} keys={keys} transport={transport} pin={pendingServicePin} language={view.language} /></Suspense> : null}
       {route === 'gift' && !pendingServicePin ? <GiftUnavailable t={t} onRetry={() => window.location.reload()} /> : null}
-      {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} onCancelled={(capsuleId) => billing?.detachReplyStamp(capsuleId) ?? false} stampBehind={(capsuleId) => billing?.replyStamp(capsuleId)?.state === 'waiting'} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
+      {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} onCancelled={(capsuleId) => billing?.postcardCancelled(capsuleId) ?? false} stampBehind={(capsuleId) => billing?.replyStamp(capsuleId)?.state === 'waiting'} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
       {route === 'scan' ? (
         <Scan
           t={t}
@@ -372,7 +397,7 @@ export function App({
     </div>
     {presenting && held ? (
       <Suspense fallback={null}>
-        <CollageStage held={held} t={t} lang={view.language} hasReplyStamp={held.capsuleId ? billing?.replyStamp(held.capsuleId)?.state === 'waiting' : false} onClose={() => navigation.closeSheet()} navigation={{
+        <CollageStage held={held} t={t} lang={view.language} hasReplyStamp={stampBehind !== null && stampBehind === held.capsuleId} onClose={() => navigation.closeSheet()} navigation={{
           index: layers?.owner === held ? layers.index : null,
           open: (index) => navigation.openPhoto(index),
           select: (index) => navigation.selectPhoto(index),

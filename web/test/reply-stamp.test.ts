@@ -184,7 +184,7 @@ describe('the reveal', () => {
 
   it('App credits on every close of the postcard, before anything is animated', () => {
     const app = readFileSync(new URL('../src/ui/App.tsx', import.meta.url), 'utf8')
-    expect(app).toMatch(/view\.phase !== 'keys-unlocked'\) return\n\s+const received = billing\?\.receiveReplyStamp\(capsuleId\)/)
+    expect(app).toMatch(/view\.phase !== 'keys-unlocked'\) return\n\s+const closed = Date\.now\(\)\n\s+whenAnswered\(billing\?\.receiveReplyStamp\(capsuleId\)/)
   })
 })
 

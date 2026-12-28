@@ -81,6 +81,8 @@ export class LocalLabPostcardBilling implements PostcardBilling, PostcardBilling
 
   readonly getSnapshot = (): PostcardEntitlements => this.snapshot
 
+  async refresh(): Promise<void> { /* everything is already here */ }
+
   async buyPrintedPack(pack: PrintedPack): Promise<PurchaseResult> {
     return { kind: 'granted', entitlements: this.write({ balance: this.data.balance + pack.count }) }
   }
@@ -127,6 +129,10 @@ export class LocalLabPostcardBilling implements PostcardBilling, PostcardBilling
     this.write({ balance: this.data.balance + 1, replyStamps: this.data.replyStamps.filter((s) => s.id !== id) })
     return true
   }
+
+  postcardCancelled(sendId: string): boolean { return this.detachReplyStamp(sendId) }
+
+  findReplyStamp(capsuleId: string): boolean { return this.replyStamp(capsuleId)?.state === 'waiting' }
 
   replyStamp(sendId: string): ReplyStamp | null {
     const found = this.data.replyStamps.find((s) => s.id === sendId.toLowerCase())

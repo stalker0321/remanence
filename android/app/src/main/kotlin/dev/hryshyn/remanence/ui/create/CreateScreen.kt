@@ -213,7 +213,7 @@ fun CreateScreen(
 
     // A cancelled postcard gives its reply stamp back.
     if (postcardBilling != null) LaunchedEffect(revokeStatus, viewModel.capsuleId) {
-        if (revokeStatus is CreateViewModel.CapsuleRevokeStatus.Succeeded) postcardBilling.detachReplyStamp(viewModel.capsuleId)
+        if (revokeStatus is CreateViewModel.CapsuleRevokeStatus.Succeeded) postcardBilling.postcardCancelled(viewModel.capsuleId)
     }
 
     BackHandler(enabled = step == CreateViewModel.Step.RECIPIENT_CONFIRM) {

@@ -1,5 +1,6 @@
 package dev.hryshyn.remanence
 
+import kotlinx.coroutines.launch
 import androidx.compose.ui.res.stringResource
 import dev.hryshyn.remanence.R
 import android.os.Bundle
@@ -125,6 +126,9 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
+/** A reply stamp credited later than this after its postcard closed shows only in the balance. */
+private const val STAMP_REVEAL_WAIT_MS = 4_000L
+
 /**
  * The single Compose lifecycle bridge for authenticated restart/resume work.
  * The root owns the resolution; WorkManager KEEP coalesces duplicate attempts.
@@ -228,6 +232,10 @@ private fun RootSurface(
 
     val authState by rootViewModel.authState.collectAsStateWithLifecycle()
     val destination by rootViewModel.destination.collectAsStateWithLifecycle()
+
+    // Real stamps follow the account: asked for on sign-in, on every return to the app and to another screen.
+    val rootScope = androidx.compose.runtime.rememberCoroutineScope()
+    LaunchedEffect(authState, healthCheckEpoch, destination) { container.postcardBilling?.refresh() }
 
     // Real capability derivation: authenticated AND both keysets on device.
     LaunchedEffect(authState) {
@@ -642,7 +650,18 @@ private fun RootSurface(
                 onClose = {
                     wipePendingPhotos()
                     // Credited here, before anything plays; a second close finds nothing to take.
-                    shownCapsuleId?.let { container.postcardBilling?.receiveReplyStamp(it) }?.let(onStampReceived)
+                    val closed = shownCapsuleId
+                    val billing = container.postcardBilling
+                    if (closed != null && billing != null) {
+                        val at = android.os.SystemClock.elapsedRealtime()
+                        // The lab answers before the next line, the server a moment later.
+                        rootScope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                            val gift = billing.takeReplyStamp(closed) ?: return@launch
+                            // Credited either way. After a slow answer the person is already busy with something else.
+                            if (android.os.SystemClock.elapsedRealtime() - at <= STAMP_REVEAL_WAIT_MS &&
+                                rootViewModel.authState.value is AuthUiState.Authenticated) onStampReceived(gift)
+                        }
+                    }
                     rootViewModel.closeCapsule()
                 },
                 onFailure = {
@@ -655,7 +674,7 @@ private fun RootSurface(
                 // T186: genuine supported-presentation hook. Nonblocking: the
                 // container persists + schedules on its application scope and
                 // re-validates grant + owner; display never waits for it.
-                hasReplyStamp = { container.postcardBilling?.replyStamp(it)?.received == false },
+                hasReplyStamp = { container.postcardBilling?.findReplyStamp(it) == true },
                 onSupportedReady = { capsuleId ->
                     shownCapsuleId = capsuleId
                     val owner = (authState as? AuthUiState.Authenticated)?.userId

@@ -241,7 +241,7 @@ fun ColumnScope.AttachStep(
         Column(Modifier.fillMaxSize()) {
             when (ordered.attachMode) {
                 AttachMode.OWN -> OwnCardTab(ent, billing.isLab, onUnlock, { ordered.attachMode = AttachMode.ORDER }, camera)
-                AttachMode.ORDER -> OrderIntroTab(ent.printedBalance, ordered.chosen, ordered::openSheet)
+                AttachMode.ORDER -> OrderIntroTab(if (ent.serverStamps) 0 else ent.printedBalance, ordered.chosen, ordered::openSheet)
             }
         }
     }

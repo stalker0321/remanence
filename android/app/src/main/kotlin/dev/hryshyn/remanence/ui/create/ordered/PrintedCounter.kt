@@ -1,5 +1,7 @@
 package dev.hryshyn.remanence.ui.create.ordered
 
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -116,8 +118,8 @@ fun PrintedCounterSheet(billing: PostcardBilling, onDismiss: () -> Unit) {
 
 /**
  * Stamp booklet body. Everything acts through [billing]; in the lab a pack tap
- * adds its stamps at once. The promo row is always open (no accordion) and the column
- * scrolls, so it stays reachable on small screens and at 2x font.
+ * adds its stamps at once. Real stamps have no checkout yet, so their booklet offers
+ * no packs. The promo row is always open (no accordion) and the column scrolls, so it stays reachable on small screens and at 2x font.
  */
 @Composable
 fun PrintedCounterSheetContent(billing: PostcardBilling, onClose: () -> Unit, modifier: Modifier = Modifier) {
@@ -125,16 +127,28 @@ fun PrintedCounterSheetContent(billing: PostcardBilling, onClose: () -> Unit, mo
     val scope = rememberCoroutineScope()
     val haptics = rememberRemanenceHaptics()
     var promo by remember { mutableStateOf("") }
-    var promoMsg by remember { mutableStateOf<Pair<Int, Boolean>?>(null) }
+    var promoMsg by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    var applying by remember { mutableStateOf(false) }
+    val resources = LocalResources.current
+    val lab = billing.isLab && !ent.serverStamps
+    LaunchedEffect(billing) { billing.refresh() }
     var added by remember { mutableStateOf<Int?>(null) }
     fun applyPromo() {
+        if (applying) return
+        applying = true
         scope.launch {
-            promoMsg = when (billing.redeemPromo(promo)) {
-                is PromoResult.Applied -> { haptics.perform(HapticCue.Tick); promo = ""; R.string.ordered_promo_ok to true }
-                PromoResult.AlreadyUsed -> R.string.ordered_promo_used to false
-                PromoResult.Unknown -> R.string.ordered_promo_unknown to false
-                PromoResult.Empty -> R.string.ordered_promo_empty to false
-            }
+            val result = billing.redeemPromo(promo)
+            applying = false
+            if (result is PromoResult.Applied) { haptics.perform(HapticCue.Tick); promo = "" }
+            promoMsg = when (result) {
+                is PromoResult.Applied -> if (result.credited == 1) resources.getString(R.string.ordered_promo_ok)
+                    else resources.getString(R.string.ordered_counter_added, result.credited)
+                PromoResult.AlreadyUsed -> resources.getString(R.string.ordered_promo_used)
+                PromoResult.Unknown -> resources.getString(R.string.ordered_promo_unknown)
+                PromoResult.Empty -> resources.getString(R.string.ordered_promo_empty)
+                PromoResult.RateLimited -> resources.getString(R.string.music_picker_rate_limited)
+                PromoResult.Offline -> resources.getString(R.string.pending_sender_network)
+            } to (result is PromoResult.Applied)
         }
     }
     Column(
@@ -157,7 +171,7 @@ fun PrintedCounterSheetContent(billing: PostcardBilling, onClose: () -> Unit, mo
         Text(stringResource(R.string.ordered_rule), style = MaterialTheme.typography.bodyLarge, color = HoldColors.Ink,
             modifier = Modifier.testTag("counter_rule"))
         Spacer(Modifier.height(14.dp))
-        Booklet(ent.printedBalance) { pack ->
+        Booklet(ent.printedBalance, packs = !ent.serverStamps) { pack ->
             scope.launch {
                 if (billing.buyPrintedPack(pack) is PurchaseResult.Granted) {
                     haptics.perform(HapticCue.Tick)
@@ -188,14 +202,14 @@ fun PrintedCounterSheetContent(billing: PostcardBilling, onClose: () -> Unit, mo
         }
         val msg = promoMsg
         Text(
-            if (msg != null) stringResource(msg.first) else if (billing.isLab) stringResource(R.string.ordered_promo_lab_hint) else stringResource(R.string.ordered_promo_hint),
+            if (msg != null) msg.first else if (lab) stringResource(R.string.ordered_promo_lab_hint) else stringResource(R.string.ordered_promo_hint),
             style = MaterialTheme.typography.bodySmall,
             color = when (msg?.second) { true -> WarmInk; false -> HoldColors.Error; null -> HoldColors.Muted },
             modifier = Modifier.padding(start = 4.dp, top = 6.dp).testTag("counter_promo_message"),
         )
         Text(stringResource(R.string.ordered_counter_separate), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
             modifier = Modifier.padding(start = 4.dp, top = 12.dp).testTag("counter_separate_note"))
-        if (billing.isLab) {
+        if (lab) {
             Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.ordered_counter_lab_note), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
                 modifier = Modifier.padding(start = 4.dp).testTag("counter_lab_note"))
@@ -239,7 +253,7 @@ private const val DrawnStamps = 10
 
 /** The stamps there are on one page, and tear-off packs of 1, 3 and 5 under it. */
 @Composable
-private fun Booklet(have: Int, onPack: (PrintedPack) -> Unit) {
+private fun Booklet(have: Int, packs: Boolean, onPack: (PrintedPack) -> Unit) {
     val shape = RoundedCornerShape(topStart = 5.dp, topEnd = 14.dp, bottomEnd = 14.dp, bottomStart = 5.dp)
     val drawn = minOf(have, DrawnStamps)
     val word = stringResource(R.string.ordered_stamp_word)
@@ -258,7 +272,7 @@ private fun Booklet(have: Int, onPack: (PrintedPack) -> Unit) {
             if (have > drawn) Text(stringResource(R.string.ordered_booklet_more, have - drawn), Modifier.align(Alignment.End).testTag("counter_more"),
                 style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
         }
-        PrintedPack.entries.forEach { pack -> PackRow(pack) { onPack(pack) } }
+        if (packs) PrintedPack.entries.forEach { pack -> PackRow(pack) { onPack(pack) } }
     }
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import type { MessageKey } from '../i18n/catalog'
-import type { PostcardBilling, ReceivedReplyStamp } from '../billing/postcardBilling'
+import { whenAnswered, type PostcardBilling, type ReceivedReplyStamp } from '../billing/postcardBilling'
 import { fill } from './copy'
 import { BigStamp, LogoStamp, StampSlot } from './stampArt'
 import { creditPress, peekSpot, startReveal, type RevealPhase } from './replyStamp'
@@ -12,6 +12,7 @@ type T = (key: MessageKey) => string
 /**
  * The quiet card on a "done" screen: one tap puts a stamp behind the sent
  * postcard, one tap takes it out. With an empty booklet the tap opens it.
+ * A real stamp goes only to another person, behind a postcard they open.
  */
 export function ReplyStampCard({ billing, sendId, from, recipient, opensHere = false, onEmpty, t }: {
   billing: PostcardBilling
@@ -27,19 +28,38 @@ export function ReplyStampCard({ billing, sendId, from, recipient, opensHere = f
   t: T
 }) {
   // Every attach and undo moves the balance, so the entitlements tell when to look again.
-  const { printedBalance } = useSyncExternalStore(billing.subscribe, billing.getSnapshot, billing.getSnapshot)
+  const { printedBalance, serverStamps } = useSyncExternalStore(billing.subscribe, billing.getSnapshot, billing.getSnapshot)
   const stamp = billing.replyStamp(sendId)
-  if (stamp?.state === 'received') return null
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  if (stamp?.state === 'received' || (serverStamps && (!opensHere || recipient === null))) return null
+  const attach = () => {
+    setBusy(true)
+    whenAnswered(billing.attachReplyStamp(sendId, from), (result) => {
+      setBusy(false)
+      setFailed(result === 'failed')
+      if (result === 'no-stamps') onEmpty()
+      else if (result === 'attached') haptics.stampPress()
+    })
+  }
+  const detach = () => {
+    setBusy(true)
+    whenAnswered(billing.detachReplyStamp(sendId), (returned) => {
+      setBusy(false)
+      setFailed(!returned)
+      if (returned) haptics.tick()
+    })
+  }
   if (stamp) return <div className="reply-stamp is-attached" data-testid="reply_stamp_card">
     <span className="reply-stamp-art" aria-hidden="true"><StampSlot /></span>
     <span className="reply-stamp-words" role="status"><span>{t('orderedReplyAttached')}</span>
-      <small>{fill(t('orderedReplyLeft'), { n: printedBalance })}</small>
-      {billing.isLab && opensHere ? <small data-testid="reply_stamp_lab">{t('orderedReplyLab')}</small> : null}</span>
-    <button type="button" className="quiet" data-testid="reply_stamp_undo" onClick={() => { if (billing.detachReplyStamp(sendId)) haptics.tick() }}>{t('orderedReplyUndo')}</button>
+      <small>{failed ? t('recipientUnreached') : fill(t('orderedReplyLeft'), { n: printedBalance })}</small>
+      {billing.isLab && !serverStamps && opensHere ? <small data-testid="reply_stamp_lab">{t('orderedReplyLab')}</small> : null}</span>
+    <button type="button" className="quiet" data-testid="reply_stamp_undo" disabled={busy} onClick={detach}>{t('orderedReplyUndo')}</button>
   </div>
-  const hint = printedBalance < 1 ? t('orderedReplyEmpty') : recipient ? fill(t('orderedReplyHint'), { name: recipient }) : t('orderedReplyHintPlain')
+  const hint = failed ? t('recipientUnreached') : printedBalance < 1 ? t('orderedReplyEmpty') : recipient ? fill(t('orderedReplyHint'), { name: recipient }) : t('orderedReplyHintPlain')
   return <button type="button" className="reply-stamp" data-testid="reply_stamp_card"
-    onClick={() => { if (billing.attachReplyStamp(sendId, from) === 'no-stamps') onEmpty(); else haptics.stampPress() }}>
+    disabled={busy} onClick={attach}>
     <span className="reply-stamp-art"><BigStamp word={t('orderedStampWord')} reply={t('orderedReplyFace')} /></span>
     <span className="reply-stamp-words"><span>{t('orderedReplyTitle')}</span><small>{hint}</small></span>
   </button>

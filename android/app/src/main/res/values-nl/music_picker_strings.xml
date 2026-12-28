@@ -9,7 +9,7 @@
     <string name="music_picker_results">%1$d gevonden</string>
     <string name="music_picker_empty">niets gevonden. probeer een andere titel of artiest</string>
     <string name="music_picker_unavailable">muziek zoeken is nu niet beschikbaar</string>
-    <string name="music_picker_rate_limited">wacht even voordat je opnieuw zoekt</string>
+    <string name="music_picker_rate_limited">te veel pogingen. wacht even en probeer het opnieuw</string>
     <string name="music_picker_auth_invalid">log opnieuw in om te zoeken</string>
     <string name="music_picker_validation_failed">probeer een andere zoekopdracht</string>
     <string name="music_picker_error">zoeken is niet gelukt. probeer het opnieuw</string>

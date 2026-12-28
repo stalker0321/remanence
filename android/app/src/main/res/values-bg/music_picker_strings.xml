@@ -9,7 +9,7 @@
     <string name="music_picker_results">намерени: %1$d</string>
     <string name="music_picker_empty">нищо не е намерено. опитайте друго заглавие или изпълнител</string>
     <string name="music_picker_unavailable">търсенето на музика не е налично в момента</string>
-    <string name="music_picker_rate_limited">изчакайте малко, преди да потърсите отново</string>
+    <string name="music_picker_rate_limited">твърде много опити. изчакайте малко и опитайте отново</string>
     <string name="music_picker_auth_invalid">влезте отново, за да търсите</string>
     <string name="music_picker_validation_failed">опитайте друго търсене</string>
     <string name="music_picker_error">търсенето не завърши. опитайте отново</string>

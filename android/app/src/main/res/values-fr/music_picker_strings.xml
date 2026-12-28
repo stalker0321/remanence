@@ -9,7 +9,7 @@
     <string name="music_picker_results">résultats : %1$d</string>
     <string name="music_picker_empty">rien trouvé. essayez un autre titre ou un autre artiste</string>
     <string name="music_picker_unavailable">la recherche musicale n’est pas disponible pour le moment</string>
-    <string name="music_picker_rate_limited">attendez un instant avant de rechercher à nouveau</string>
+    <string name="music_picker_rate_limited">trop de tentatives. attendez un peu puis réessayez</string>
     <string name="music_picker_auth_invalid">reconnectez-vous pour rechercher</string>
     <string name="music_picker_validation_failed">essayez une autre recherche</string>
     <string name="music_picker_error">la recherche n’a pas abouti. réessayez</string>

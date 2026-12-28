@@ -64,6 +64,8 @@ button.reply-stamp:active .reply-stamp-art { transform:rotate(0) translateY(2px)
 
 /* Its edge behind the opened postcard; the card gives up a little room for it. */
 .stage-viewport.has-stamp { overflow:visible; }
+/* The server may tell of it after the card is already shown: the card moves over, it does not jump. */
+.stage-viewport.has-stamp .sheet { transition:width 300ms ease; }
 .stage-viewport.has-stamp .sheet { width:min(100% - 3rem,calc((100dvh - 14rem) * 360 / 640)); }
 @supports (height:100cqh) { .stage-viewport.has-stamp .sheet { width:min(100% - 3rem,calc((100cqh - 5.5rem) * 360 / 640)); } }
 .stage button.peek-stamp {
@@ -99,5 +101,5 @@ button.reply-stamp:active .reply-stamp-art { transform:rotate(0) translateY(2px)
 .stamp-reveal:not(.is-arriving) .stamp-reveal-count span { transform:translateY(-100%); }
 @media (prefers-reduced-motion:reduce) {
   .stage button.peek-stamp,.stamp-reveal-stamp,.stamp-reveal p,.stamp-reveal-counter { animation:none; }
-  .stage-main,.stamp-reveal,.stamp-reveal-count span,.reply-stamp-art { transition:none; }
+  .stage-viewport.has-stamp .sheet,.stage-main,.stamp-reveal,.stamp-reveal-count span,.reply-stamp-art { transition:none; }
 }

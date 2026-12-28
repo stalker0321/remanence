@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Language, MessageKey } from '../i18n/catalog'
 import { PRINTED_PACKS, type PostcardBilling, type PromoResult } from '../billing/postcardBilling'
 import { Sheet } from '../ui/Sheet'
@@ -11,6 +11,7 @@ type T = (key: MessageKey) => string
 
 const PROMO_MESSAGE: Record<PromoResult['kind'], MessageKey> = {
   applied: 'orderedPromoOk', 'already-used': 'orderedPromoUsed', unknown: 'orderedPromoUnknown', empty: 'orderedPromoEmpty',
+  'rate-limited': 'giftRateLimited', offline: 'recipientUnreached',
 }
 
 /** The booklet draws at most this many stamps; the rest are a number. */
@@ -30,22 +31,31 @@ function RulePicture({ word }: { word: string }) {
 
 /**
  * Stamp booklet body (Android `PrintedCounterSheetContent`). Everything acts
- * through `billing`; in the lab a pack tap adds its stamps at once. The promo
- * row is always open (no accordion).
+ * through `billing`; in the lab a pack tap adds its stamps at once. Real stamps
+ * have no checkout yet, so their booklet offers no packs. The promo row is
+ * always open (no accordion).
  */
 export function PrintedCounterContent({ billing, t, language }: { billing: PostcardBilling; t: T; language: Language }) {
   const ent = useSyncExternalStore(billing.subscribe, billing.getSnapshot, billing.getSnapshot)
   const [promo, setPromo] = useState('')
-  const [promoResult, setPromoResult] = useState<PromoResult['kind'] | null>(null)
+  const [promoResult, setPromoResult] = useState<PromoResult | null>(null)
+  const [applying, setApplying] = useState(false)
   const [added, setAdded] = useState<number | null>(null)
 
+  useEffect(() => { void billing.refresh() }, [billing])
+
   async function applyPromo() {
+    if (applying) return
+    setApplying(true)
     const result = await billing.redeemPromo(promo)
+    setApplying(false)
     if (result.kind === 'applied') { haptics.tick(); setPromo('') }
-    setPromoResult(result.kind)
+    setPromoResult(result)
   }
 
-  const message = promoResult !== null ? t(PROMO_MESSAGE[promoResult]) : t(billing.isLab ? 'orderedPromoLabHint' : 'orderedPromoHint')
+  const lab = billing.isLab && !ent.serverStamps
+  const message = promoResult === null ? t(lab ? 'orderedPromoLabHint' : 'orderedPromoHint')
+    : promoResult.kind === 'applied' && promoResult.credited !== 1 ? fill(t('orderedCounterAdded'), { n: promoResult.credited }) : t(PROMO_MESSAGE[promoResult.kind])
   const have = ent.printedBalance
   const drawn = Math.min(have, DRAWN_STAMPS)
   const cells = Math.max(5, Math.ceil(drawn / 5) * 5)
@@ -59,7 +69,7 @@ export function PrintedCounterContent({ billing, t, language }: { billing: Postc
         {Array.from({ length: cells }, (_, i) => i < drawn ? <span key={`s${i}`} className="booklet-stamp"><BigStamp word={t('orderedStampWord')} /></span> : <span key={`e${i}`}><StampSlot /></span>)}
         {have > drawn ? <small>{fill(t('orderedBookletMore'), { n: have - drawn })}</small> : null}
       </div>
-      {PRINTED_PACKS.map((pack) => {
+      {ent.serverStamps ? null : PRINTED_PACKS.map((pack) => {
         const stamps = plural(t, language, 'orderedPostcards', pack.count)
         const each = pack.count === 3 ? t('orderedPackEach3') : pack.count === 5 ? t('orderedPackEach5') : null
         return <button key={pack.count} type="button" className="booklet-pack" data-testid={`counter_pack_${pack.count}`} aria-label={`${fill(t('orderedPackAdd'), { cards: stamps })} · ${pack.priceLabel}`}
@@ -76,13 +86,13 @@ export function PrintedCounterContent({ billing, t, language }: { billing: Postc
       <div className="counter-promo-row">
         <input id="counter-promo-field" data-testid="counter_promo_field" value={promo} maxLength={32} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false}
           aria-describedby="counter-promo-message" onChange={(event) => { setPromo(event.target.value.slice(0, 32)); setPromoResult(null) }} />
-        <button type="submit" data-testid="counter_promo_apply">{t('orderedPromoApply')}</button>
+        <button type="submit" data-testid="counter_promo_apply" disabled={applying}>{t('orderedPromoApply')}</button>
       </div>
-      <p id="counter-promo-message" className={`counter-promo-message${promoResult === 'applied' ? ' is-ok' : promoResult !== null ? ' is-error' : ''}`}
+      <p id="counter-promo-message" className={`counter-promo-message${promoResult?.kind === 'applied' ? ' is-ok' : promoResult !== null ? ' is-error' : ''}`}
         role={promoResult !== null ? 'status' : undefined} data-testid="counter_promo_message">{message}</p>
     </form>
     <p className="counter-separate" data-testid="counter_separate_note">{t('orderedCounterSeparate')}</p>
-    {billing.isLab ? <p className="counter-lab-note" data-testid="counter_lab_note">{t('orderedCounterLabNote')}</p> : null}
+    {lab ? <p className="counter-lab-note" data-testid="counter_lab_note">{t('orderedCounterLabNote')}</p> : null}
   </div>
 }
 

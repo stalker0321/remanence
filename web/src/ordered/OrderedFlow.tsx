@@ -244,7 +244,8 @@ function ReviewStep({ state, snap, billing, recipientLabel, onTopUp, t }: {
   state: OrderedPostcardState; snap: OrderedSnapshot; billing: PostcardBilling | null; recipientLabel: string | null; onTopUp: () => void; t: T
 }) {
   const ent = useEntitlements(billing) ?? LAB_FALLBACK
-  const fromBalance = ent.printedBalance >= 1
+  // A real stamp cannot pay for a print until the server has a debit for it.
+  const fromBalance = ent.printedBalance >= 1 && !ent.serverStamps
   const lab = billing?.isLab !== false
   const row = (label: string, value: React.ReactNode, tag?: string) => <div className="ledger-row" data-testid={tag}><dt>{label}</dt><dd>{value}</dd></div>
   return <div className="ordered-step" data-testid="ordered_review">
@@ -332,7 +333,7 @@ export function OrderedTab({ state, billing, backStamp, senderLabel = null, reci
   const postmark = postmarkLine(backStamp)
   const inFlow = snap.active && snap.chosen !== null
   return <>
-    {!inFlow ? <OrderIntro printedBalance={ent?.printedBalance ?? 0} cover={null} onPickCover={() => state.openSheet()} t={t} language={language} />
+    {!inFlow ? <OrderIntro printedBalance={ent?.serverStamps ? 0 : ent?.printedBalance ?? 0} cover={null} onPickCover={() => state.openSheet()} t={t} language={language} />
       : <div className="ordered-flow" data-testid="ordered_flow">
         {snap.stage !== 'rendering' && snap.stage !== 'done' ? <div className="ordered-top">
           <button type="button" className="quiet ordered-back" data-testid="ordered_back" onClick={() => state.back()}><Icon name="back" />{t('orderedFlowBack')}</button>

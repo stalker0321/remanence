@@ -9,7 +9,7 @@
     <string name="music_picker_results">fant %1$d</string>
     <string name="music_picker_empty">ingenting funnet. prøv en annen tittel eller artist</string>
     <string name="music_picker_unavailable">musikksøk er ikke tilgjengelig akkurat nå</string>
-    <string name="music_picker_rate_limited">vent litt før du søker på nytt</string>
+    <string name="music_picker_rate_limited">for mange forsøk. vent litt og prøv igjen</string>
     <string name="music_picker_auth_invalid">logg inn på nytt for å søke</string>
     <string name="music_picker_validation_failed">prøv et annet søk</string>
     <string name="music_picker_error">søket ble ikke fullført. prøv igjen</string>

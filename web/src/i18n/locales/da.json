@@ -406,7 +406,7 @@
   "shareTitle": "del",
   "shareApps": "del i en app",
   "shareWarning": "dette gemmer det, du ser, som et billede. alle, der får billedet, kan se det, det er ikke længere krypteret",
-  "shareWarningVideo": "dette laver en video eller et billede af kortet. alle, der får filen, kan se den, den er ikke længere krypteret",
+  "shareWarningVideo": "dette laver en video eller et billede af postkortet. alle, der får filen, kan se den, den er ikke længere krypteret",
   "listenTitle": "lyt i",
   "listenSearch": "åbner i en musiktjeneste",
   "orderedPillLabel": "frimærker: {n}, åbn frimærkehæftet",

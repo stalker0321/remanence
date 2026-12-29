@@ -406,7 +406,7 @@
   "shareTitle": "megosztás",
   "shareApps": "megosztás alkalmazásban",
   "shareWarning": "ez képként menti el a képernyőn látható tartalmat. bárki láthatja, akihez eljut, már nem lesz titkosítva",
-  "shareWarningVideo": "ebből videó vagy kép készül a képeslapról. bárki láthatja, akihez eljut, már nem lesz titkosítva",
+  "shareWarningVideo": "így videó vagy kép készül a képeslapról. bárki láthatja, akihez eljut, már nem lesz titkosítva",
   "listenTitle": "hallgatás itt",
   "listenSearch": "zenei szolgáltatásban nyílik meg",
   "orderedPillLabel": "bélyegek: {n}, bélyegfüzet megnyitása",

@@ -3,7 +3,7 @@
     <string name="capsule_export_apps">sdílet v aplikaci</string>
     <string name="capsule_export_file">uložit obrázek</string>
     <string name="capsule_export_warning">uloží se to, co vidíte, jako obrázek. uvidí ho každý, komu se dostane do rukou, už není zašifrovaný</string>
-    <string name="capsule_export_warning_video">z pohlednice vznikne video nebo obrázek. uvidí ho každý, komu se dostane do rukou, už není zašifrovaný</string>
+    <string name="capsule_export_warning_video">z pohlednice vznikne video nebo obrázek. soubor uvidí každý, komu se dostane do rukou, už není zašifrovaný</string>
     <string name="capsule_export_working">připravujeme…</string>
     <string name="capsule_export_failed">nepodařilo se uložit obrázek. nechte pohlednici otevřenou a zkuste to znovu</string>
     <string name="capsule_export_whole">uložit celou pohlednici: %1$s</string>

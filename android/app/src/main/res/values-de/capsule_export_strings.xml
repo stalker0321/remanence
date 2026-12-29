@@ -3,7 +3,7 @@
     <string name="capsule_export_apps">in einer App teilen</string>
     <string name="capsule_export_file">Bild speichern</string>
     <string name="capsule_export_warning">dadurch wird das, was Sie sehen, als Bild gespeichert. jeder, der das Bild erhält, kann es sehen, es ist nicht mehr verschlüsselt</string>
-    <string name="capsule_export_warning_video">so entsteht ein Video oder ein Bild der Karte. jeder, der die Datei erhält, kann sie ansehen, sie ist nicht mehr verschlüsselt</string>
+    <string name="capsule_export_warning_video">so entsteht ein Video oder ein Bild der Postkarte. jeder, der die Datei erhält, kann sie ansehen, sie ist nicht mehr verschlüsselt</string>
     <string name="capsule_export_working">wird vorbereitet…</string>
     <string name="capsule_export_failed">das Bild konnte nicht gespeichert werden. lassen Sie die Postkarte geöffnet und versuchen Sie es erneut</string>
     <string name="capsule_export_whole">ganze Postkarte speichern: %1$s</string>

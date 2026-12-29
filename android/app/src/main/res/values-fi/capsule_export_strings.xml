@@ -3,7 +3,7 @@
     <string name="capsule_export_apps">jaa sovellukseen</string>
     <string name="capsule_export_file">tallenna kuva</string>
     <string name="capsule_export_warning">tämä tallentaa näkemäsi kuvana. kuka tahansa kuvan saava voi nähdä sen, eikä se ole enää salattu</string>
-    <string name="capsule_export_warning_video">tämä tekee kortista videon tai kuvan. kuka tahansa tiedoston saava voi nähdä sen, eikä se ole enää salattu</string>
+    <string name="capsule_export_warning_video">tämä tekee postikortista videon tai kuvan. kuka tahansa tiedoston saava voi nähdä sen, eikä se ole enää salattu</string>
     <string name="capsule_export_working">valmistellaan…</string>
     <string name="capsule_export_failed">kuvaa ei voitu tallentaa. pidä postikortti auki ja yritä uudelleen</string>
     <string name="capsule_export_whole">tallenna koko postikortti: %1$s</string>

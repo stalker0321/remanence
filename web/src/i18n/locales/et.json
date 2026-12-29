@@ -406,7 +406,7 @@
   "shareTitle": "jaga",
   "shareApps": "jaga rakenduses",
   "shareWarning": "nii salvestatakse ekraanil olev vaade pildina. igaüks, kes pildi saab, näeb seda, see pole enam krüptitud",
-  "shareWarningVideo": "nii saab kaardist video või pilt. igaüks, kes faili saab, näeb seda, see pole enam krüptitud",
+  "shareWarningVideo": "nii saab postkaardist video või pilt. igaüks, kes faili saab, näeb seda, see pole enam krüptitud",
   "listenTitle": "kuula teenuses",
   "listenSearch": "avaneb muusikateenuses",
   "orderedPillLabel": "postmarke: {n}, ava postmargivihik",

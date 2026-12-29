@@ -3,7 +3,7 @@
     <string name="capsule_export_apps">partager dans une application</string>
     <string name="capsule_export_file">enregistrer en image</string>
     <string name="capsule_export_warning">cela enregistre ce que vous voyez sous forme d’image. toute personne qui reçoit l’image peut la voir, elle n’est plus chiffrée</string>
-    <string name="capsule_export_warning_video">cela crée une vidéo ou une image de la carte. toute personne qui reçoit le fichier peut le voir, il n’est plus chiffré</string>
+    <string name="capsule_export_warning_video">cela crée une vidéo ou une image de la carte postale. toute personne qui reçoit le fichier peut le voir, il n’est plus chiffré</string>
     <string name="capsule_export_working">préparation…</string>
     <string name="capsule_export_failed">impossible d’enregistrer l’image. gardez la carte postale ouverte et réessayez</string>
     <string name="capsule_export_whole">enregistrer toute la carte postale : %1$s</string>

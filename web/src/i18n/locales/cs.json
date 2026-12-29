@@ -408,7 +408,7 @@
   "shareTitle": "sdílet",
   "shareApps": "sdílet v aplikaci",
   "shareWarning": "uloží se to, co vidíte, jako obrázek. uvidí ho každý, komu se dostane do rukou, už není zašifrovaný",
-  "shareWarningVideo": "z pohlednice vznikne video nebo obrázek. uvidí ho každý, komu se dostane do rukou, už není zašifrovaný",
+  "shareWarningVideo": "z pohlednice vznikne video nebo obrázek. soubor uvidí každý, komu se dostane do rukou, už není zašifrovaný",
   "listenTitle": "kde poslouchat",
   "listenSearch": "otevře se v hudební službě",
   "orderedPillLabel": "známky: {n}, otevřít sešitek známek",

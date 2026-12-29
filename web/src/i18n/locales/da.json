@@ -224,6 +224,8 @@
   "nextPhoto": "næste",
   "exportComposition": "gem som billede",
   "exportVideo": "gem som video",
+  "exportFormatPicture": "billede",
+  "exportVideoFailed": "videoen kunne ikke laves. du kan gemme eller dele billedet i stedet",
   "sheetPreparing": "forbereder…",
   "sheetUnavailable": "kunne ikke forberede billedet",
   "sheetSaveFailed": "kunne ikke gemme. prøv igen",

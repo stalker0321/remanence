@@ -229,6 +229,8 @@
   "nextPhoto": "Photo viewer button to show the next photo.",
   "exportComposition": "Postcard viewer button that saves the composition as an image.",
   "exportVideo": "Opened postcard with a video square, share sheet: saves the card as a video file in which only the square plays.",
+  "exportFormatPicture": "Opened postcard with a video square, share sheet: the second of two short tabs at the top, video | image; the choice decides what is saved and shared. One word, nominative.",
+  "exportVideoFailed": "Opened postcard with a video square, share sheet: quiet note after the video could not be made; the image tab is chosen instead.",
   "sheetPreparing": "Postcard viewer status while the image is being prepared.",
   "sheetUnavailable": "Postcard viewer status when the image could not be prepared.",
   "sheetSaveFailed": "Postcard viewer status when saving the image failed.",

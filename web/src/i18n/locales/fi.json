@@ -224,6 +224,8 @@
   "nextPhoto": "seuraava",
   "exportComposition": "tallenna kuvana",
   "exportVideo": "tallenna videona",
+  "exportFormatPicture": "kuva",
+  "exportVideoFailed": "videota ei voitu luoda. voit tallentaa tai jakaa kuvan",
   "sheetPreparing": "valmistellaan…",
   "sheetUnavailable": "kuvaa ei voitu valmistella",
   "sheetSaveFailed": "tallennus ei onnistunut. yritä uudelleen",

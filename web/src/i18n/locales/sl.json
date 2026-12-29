@@ -224,6 +224,8 @@
   "nextPhoto": "naslednja",
   "exportComposition": "shrani kot sliko",
   "exportVideo": "shrani kot video",
+  "exportFormatPicture": "slika",
+  "exportVideoFailed": "videa ni bilo mogoče ustvariti. namesto njega lahko shranite ali delite sliko",
   "sheetPreparing": "priprava…",
   "sheetUnavailable": "slike ni bilo mogoče pripraviti",
   "sheetSaveFailed": "shranjevanje ni uspelo. poskusite znova",

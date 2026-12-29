@@ -229,6 +229,8 @@
   "nextPhoto": "наступне",
   "exportComposition": "зберегти як зображення",
   "exportVideo": "зберегти як відео",
+  "exportFormatPicture": "зображення",
+  "exportVideoFailed": "не вдалося зробити відео. можна зберегти зображення або поділитися ним",
   "sheetPreparing": "готуємо…",
   "sheetUnavailable": "не вдалося підготувати зображення",
   "sheetSaveFailed": "не вдалося зберегти. спробуйте ще раз",

@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">röstmeddelande</string>
     <string name="capsule_export_item_video">video</string>
     <string name="capsule_export_item_and">%1$s och %2$s</string>
+    <string name="capsule_export_format_picture">bild</string>
+    <string name="capsule_export_video">spara som video</string>
+    <string name="capsule_export_video_failed">kunde inte skapa videon. du kan spara eller dela bilden i stället</string>
+    <string name="capsule_export_video_saved">videon har sparats i galleriet</string>
 </resources>

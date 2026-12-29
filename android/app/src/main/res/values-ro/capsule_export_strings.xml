@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">voce</string>
     <string name="capsule_export_item_video">video</string>
     <string name="capsule_export_item_and">%1$s și %2$s</string>
+    <string name="capsule_export_format_picture">imagine</string>
+    <string name="capsule_export_video">salvați ca video</string>
+    <string name="capsule_export_video_failed">nu am putut crea videoclipul. puteți salva sau distribui imaginea</string>
+    <string name="capsule_export_video_saved">videoclip salvat în galerie</string>
 </resources>

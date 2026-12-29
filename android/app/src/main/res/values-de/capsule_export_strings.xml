@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">Sprachnotiz</string>
     <string name="capsule_export_item_video">Video</string>
     <string name="capsule_export_item_and">%1$s und %2$s</string>
+    <string name="capsule_export_format_picture">Bild</string>
+    <string name="capsule_export_video">als Video speichern</string>
+    <string name="capsule_export_video_failed">das Video konnte nicht erstellt werden. Sie können stattdessen das Bild speichern oder teilen</string>
+    <string name="capsule_export_video_saved">Video in der Galerie gespeichert</string>
 </resources>

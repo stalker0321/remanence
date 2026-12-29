@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">balso įrašą</string>
     <string name="capsule_export_item_video">video</string>
     <string name="capsule_export_item_and">%1$s ir %2$s</string>
+    <string name="capsule_export_format_picture">paveikslėlis</string>
+    <string name="capsule_export_video">išsaugoti kaip vaizdo įrašą</string>
+    <string name="capsule_export_video_failed">nepavyko sukurti vaizdo įrašo. galite išsaugoti paveikslėlį arba juo pasidalinti</string>
+    <string name="capsule_export_video_saved">vaizdo įrašas išsaugotas galerijoje</string>
 </resources>

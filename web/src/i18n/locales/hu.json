@@ -224,6 +224,8 @@
   "nextPhoto": "következő",
   "exportComposition": "mentés képként",
   "exportVideo": "mentés videóként",
+  "exportFormatPicture": "kép",
+  "exportVideoFailed": "nem sikerült elkészíteni a videót. helyette mentheti vagy megoszthatja a képet",
   "sheetPreparing": "előkészítés…",
   "sheetUnavailable": "nem sikerült előkészíteni a képet",
   "sheetSaveFailed": "nem sikerült menteni. próbálja újra",

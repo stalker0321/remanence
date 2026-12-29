@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">talemelding</string>
     <string name="capsule_export_item_video">video</string>
     <string name="capsule_export_item_and">%1$s og %2$s</string>
+    <string name="capsule_export_format_picture">bilde</string>
+    <string name="capsule_export_video">lagre som video</string>
+    <string name="capsule_export_video_failed">klarte ikke å lage videoen. du kan lagre eller dele bildet i stedet</string>
+    <string name="capsule_export_video_saved">videoen er lagret i galleriet</string>
 </resources>

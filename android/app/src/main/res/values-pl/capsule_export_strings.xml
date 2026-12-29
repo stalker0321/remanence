@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">głos</string>
     <string name="capsule_export_item_video">wideo</string>
     <string name="capsule_export_item_and">%1$s i %2$s</string>
+    <string name="capsule_export_format_picture">obraz</string>
+    <string name="capsule_export_video">zapisz jako wideo</string>
+    <string name="capsule_export_video_failed">nie udało się utworzyć wideo. zamiast tego można zapisać lub udostępnić obraz</string>
+    <string name="capsule_export_video_saved">wideo zapisane w galerii</string>
 </resources>

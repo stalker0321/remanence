@@ -233,6 +233,7 @@ video.preview { display:block; width:100%; background:#23262f; border-radius:18p
 .sound-tabs { display:inline-flex; gap:2px; padding:2px; margin-bottom:1rem; background:var(--bridge); border-radius:.5rem; }
 .sound-tabs button { border:0; background:transparent; border-radius:.4rem; min-height:var(--touch); padding:.4rem 1.1rem; font-size:.85rem; }
 .sound-tabs button[aria-selected="true"] { background:var(--surface); box-shadow:0 1px 2px var(--shadow); }
+.sound-tabs.share-format { display:grid; grid-template-columns:1fr 1fr; margin-bottom:.2rem; }
 .voice-draft { display:grid; gap:.6rem; max-width:36rem; }
 .voice-row { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
 .video-draft { display:grid; gap:.6rem; max-width:36rem; margin-top:.8rem; }

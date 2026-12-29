@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">voice</string>
     <string name="capsule_export_item_video">video</string>
     <string name="capsule_export_item_and">%1$s and %2$s</string>
+    <string name="capsule_export_format_picture">image</string>
+    <string name="capsule_export_video">save as video</string>
+    <string name="capsule_export_video_failed">couldn’t make the video. you can save or share the image instead</string>
+    <string name="capsule_export_video_saved">video saved to the gallery</string>
 </resources>

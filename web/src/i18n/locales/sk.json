@@ -224,6 +224,8 @@
   "nextPhoto": "ďalšia",
   "exportComposition": "uložiť ako obrázok",
   "exportVideo": "uložiť ako video",
+  "exportFormatPicture": "obrázok",
+  "exportVideoFailed": "video sa nepodarilo vytvoriť. môžete uložiť alebo zdieľať obrázok",
   "sheetPreparing": "pripravujeme…",
   "sheetUnavailable": "nepodarilo sa pripraviť obrázok",
   "sheetSaveFailed": "nepodarilo sa uložiť. skúste to znova",

@@ -224,6 +224,8 @@
   "nextPhoto": "volgende",
   "exportComposition": "opslaan als afbeelding",
   "exportVideo": "opslaan als video",
+  "exportFormatPicture": "afbeelding",
+  "exportVideoFailed": "kon de video niet maken. je kunt de afbeelding opslaan of delen",
   "sheetPreparing": "voorbereiden…",
   "sheetUnavailable": "kon de afbeelding niet voorbereiden",
   "sheetSaveFailed": "opslaan mislukt. probeer het opnieuw",

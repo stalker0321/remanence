@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">hääl</string>
     <string name="capsule_export_item_video">video</string>
     <string name="capsule_export_item_and">%1$s ja %2$s</string>
+    <string name="capsule_export_format_picture">pilt</string>
+    <string name="capsule_export_video">salvesta videona</string>
+    <string name="capsule_export_video_failed">videot ei õnnestunud teha. selle asemel saate salvestada pildi või seda jagada</string>
+    <string name="capsule_export_video_saved">video on galeriisse salvestatud</string>
 </resources>

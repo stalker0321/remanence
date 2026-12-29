@@ -224,6 +224,8 @@
   "nextPhoto": "nākamais",
   "exportComposition": "saglabāt kā attēlu",
   "exportVideo": "saglabāt kā video",
+  "exportFormatPicture": "attēls",
+  "exportVideoFailed": "neizdevās izveidot video. varat saglabāt attēlu vai dalīties ar to",
   "sheetPreparing": "gatavojam…",
   "sheetUnavailable": "neizdevās sagatavot attēlu",
   "sheetSaveFailed": "neizdevās saglabāt. mēģiniet vēlreiz",

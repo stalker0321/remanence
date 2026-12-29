@@ -224,6 +224,8 @@
   "nextPhoto": "seguinte",
   "exportComposition": "guardar como imagem",
   "exportVideo": "guardar como vídeo",
+  "exportFormatPicture": "imagem",
+  "exportVideoFailed": "não foi possível criar o vídeo. pode guardar ou partilhar a imagem",
   "sheetPreparing": "a preparar…",
   "sheetUnavailable": "não foi possível preparar a imagem",
   "sheetSaveFailed": "não foi possível guardar. tente novamente",

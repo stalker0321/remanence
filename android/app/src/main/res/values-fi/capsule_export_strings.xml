@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">ääniviesti</string>
     <string name="capsule_export_item_video">video</string>
     <string name="capsule_export_item_and">%1$s ja %2$s</string>
+    <string name="capsule_export_format_picture">kuva</string>
+    <string name="capsule_export_video">tallenna videona</string>
+    <string name="capsule_export_video_failed">videota ei voitu luoda. voit tallentaa tai jakaa kuvan</string>
+    <string name="capsule_export_video_saved">video tallennettu galleriaan</string>
 </resources>

@@ -224,6 +224,8 @@
   "nextPhoto": "järgmine",
   "exportComposition": "salvesta pildina",
   "exportVideo": "salvesta videona",
+  "exportFormatPicture": "pilt",
+  "exportVideoFailed": "videot ei õnnestunud teha. selle asemel saate salvestada pildi või seda jagada",
   "sheetPreparing": "valmistame ette…",
   "sheetUnavailable": "pilti ei õnnestunud ette valmistada",
   "sheetSaveFailed": "salvestamine ei õnnestunud. proovige uuesti",

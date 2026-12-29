@@ -224,6 +224,8 @@
   "nextPhoto": "neste",
   "exportComposition": "lagre som bilde",
   "exportVideo": "lagre som video",
+  "exportFormatPicture": "bilde",
+  "exportVideoFailed": "klarte ikke å lage videoen. du kan lagre eller dele bildet i stedet",
   "sheetPreparing": "gjør klar…",
   "sheetUnavailable": "klarte ikke å gjøre klart bildet",
   "sheetSaveFailed": "klarte ikke å lagre. prøv igjen",

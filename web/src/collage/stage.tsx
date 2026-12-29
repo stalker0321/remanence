@@ -15,6 +15,7 @@ import { bandTurn, photoTurn } from './stageBoxes'
 import { VideoSquare } from './VideoSquare'
 import { Icon } from '../ui/Primitives'
 import { ActionRow, Sheet } from '../ui/Sheet'
+import { ShareChoices, shareFormat, type ShareFormat } from './ShareChoices'
 import { useReveal, useCardTurn } from './motion'
 import { backMirror, revealStyleForSeed } from './reveal'
 import { LISTEN_SERVICES, listenUrl } from './listen'
@@ -108,7 +109,9 @@ export function CollageStage({
   const stories = useRef<StoryExport | null>(null)
   stories.current ??= new StoryExport(setStory)
   const slot = held.video !== null && held.film !== null ? storySlot(held.scene, held.video.posterContentId, held.video.posterSide) : null
-  const hasStory = slot !== null && story.kind !== 'picture' && storySupported()
+  const canFilm = slot !== null && storySupported()
+  const [chosenFormat, setChosenFormat] = useState<ShareFormat>('video')
+  const format = shareFormat(canFilm, chosenFormat, story)
   const sheetRef = useRef<HTMLDivElement>(null)
   const paperRef = useRef<HTMLDivElement>(null)
   const frontRef = useRef<HTMLDivElement>(null)
@@ -192,7 +195,7 @@ export function CollageStage({
     if (viewer !== null && viewer.owner !== held) setViewer(null)
   }, [held, viewer])
 
-  useEffect(() => () => stories.current?.reset(), [held])
+  useEffect(() => () => { stories.current?.reset(); setChosenFormat('video') }, [held])
 
   // Another card closes the share or "listen in" sheet; coming back opens on the card, not on a stale sheet.
   useEffect(() => {
@@ -280,6 +283,18 @@ export function CollageStage({
   function openShare(): void {
     setExportFailed(false)
     setMenu({ kind: 'share', owner: held })
+    if (chosenFormat === 'video') startStory()
+  }
+
+  /** The picture is there at once; a film already in the making goes on behind it. */
+  function chooseFormat(next: ShareFormat): void {
+    setExportFailed(false)
+    setChosenFormat(next)
+    if (next === 'video') startStory()
+  }
+
+  /** Does nothing while the film is being made or is ready; one that failed is tried again. */
+  function startStory(): void {
     const { film, video } = held
     if (slot === null || film === null || video === null || !storySupported()) return
     const sheet = held
@@ -301,9 +316,9 @@ export function CollageStage({
     setMenu(null)
   }
 
-  /** The film if it is ready and this browser can hand it over; otherwise the picture. */
+  /** The film if it was chosen and this browser can hand it over; otherwise the picture. */
   function shareable(): File | null {
-    return story.kind === 'ready' && navigator.canShare?.({ files: [story.file] }) ? story.file : null
+    return format === 'video' && story.kind === 'ready' && navigator.canShare?.({ files: [story.file] }) ? story.file : null
   }
 
   async function saveStory(): Promise<void> {
@@ -389,7 +404,9 @@ export function CollageStage({
     if (outcome === 'failed' || outcome === 'empty') setExportFailed(true)
   }
 
-  const making = hasStory && story.kind === 'making' ? `${t('sheetPreparing')} ${Math.floor(story.share * 100)}%` : null
+  const shareNote = exportFailed ? 'sheetSaveFailed'
+    : canFilm && chosenFormat === 'video' && story.kind === 'picture' ? 'exportVideoFailed'
+      : canFilm ? 'shareWarningVideo' : 'shareWarning'
 
   return (
     <div ref={panel} className={`stage${leaving ? ' is-leaving' : ''}`} role="dialog" aria-modal="true" aria-label={t('sheetViewer')}>
@@ -465,18 +482,11 @@ export function CollageStage({
         </div>
       </div>
       {openMenu === 'share' ? (
-        <Sheet title={t('shareTitle')} closeLabel={t('closeSheet')} note={exportFailed ? t('sheetSaveFailed') : t(hasStory ? 'shareWarningVideo' : 'shareWarning')} testId="share-sheet"
-          onClose={closeMenu}>
-          {canShareFiles ? <ActionRow icon="share" label={t('shareApps')} detail={making} testId="share-apps" disabled={exporting || paintState !== 'ready' || making !== null}
-            onClick={() => { void shareSheet() }} /> : null}
-          {hasStory ? <ActionRow icon="download" label={t('exportVideo')} detail={canShareFiles ? null : making} testId="share-video" disabled={exporting || story.kind !== 'ready'}
-            onClick={() => { void saveStory() }} /> : null}
-          <ActionRow icon="download" label={t('exportComposition')} testId="share-image" disabled={exporting || paintState !== 'ready'}
-            onClick={() => { void exportSheet() }} />
-          {held.letter !== null || held.sound !== null || held.film !== null ? (
-            <ActionRow icon="postcard" label={t('exportPostcard')} testId="share-whole" disabled={exporting || paintState !== 'ready'}
-              onClick={() => { void exportSheet(true) }} />
-          ) : null}
+        <Sheet title={t('shareTitle')} closeLabel={t('closeSheet')} note={t(shareNote)} testId="share-sheet" onClose={closeMenu}>
+          <ShareChoices canFilm={canFilm} format={format} story={story} canShare={canShareFiles} ready={paintState === 'ready'} busy={exporting}
+            whole={held.letter !== null || held.sound !== null || held.film !== null} t={t} onFormat={chooseFormat}
+            onShare={() => { void shareSheet() }} onSaveVideo={() => { void saveStory() }}
+            onSavePicture={() => { void exportSheet() }} onSaveWhole={() => { void exportSheet(true) }} />
         </Sheet>
       ) : null}
       {openMenu === 'listen' && held.scene.music !== null && held.voice === null ? (

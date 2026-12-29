@@ -224,6 +224,8 @@
   "nextPhoto": "următoarea",
   "exportComposition": "salvați ca imagine",
   "exportVideo": "salvați ca video",
+  "exportFormatPicture": "imagine",
+  "exportVideoFailed": "nu am putut crea videoclipul. puteți salva sau distribui imaginea",
   "sheetPreparing": "pregătim…",
   "sheetUnavailable": "nu am putut pregăti imaginea",
   "sheetSaveFailed": "nu am putut salva. încercați din nou",

@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">glas</string>
     <string name="capsule_export_item_video">video</string>
     <string name="capsule_export_item_and">%1$s i %2$s</string>
+    <string name="capsule_export_format_picture">slika</string>
+    <string name="capsule_export_video">spremi kao video</string>
+    <string name="capsule_export_video_failed">video nije uspio. umjesto njega možete spremiti ili podijeliti sliku</string>
+    <string name="capsule_export_video_saved">video je spremljen u galeriju</string>
 </resources>

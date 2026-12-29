@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">hlas</string>
     <string name="capsule_export_item_video">video</string>
     <string name="capsule_export_item_and">%1$s a %2$s</string>
+    <string name="capsule_export_format_picture">obrázok</string>
+    <string name="capsule_export_video">uložiť ako video</string>
+    <string name="capsule_export_video_failed">video sa nepodarilo vytvoriť. môžete uložiť alebo zdieľať obrázok</string>
+    <string name="capsule_export_video_saved">video je uložené v galérii</string>
 </resources>

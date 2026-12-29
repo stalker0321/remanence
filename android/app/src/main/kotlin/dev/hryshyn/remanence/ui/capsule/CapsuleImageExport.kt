@@ -1,12 +1,18 @@
 package dev.hryshyn.remanence.ui.capsule
 
 import android.content.ClipData
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -35,6 +41,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withResumed
 import dev.hryshyn.remanence.R
+import dev.hryshyn.remanence.ui.create.SegmentTabs
 import dev.hryshyn.remanence.ui.hold.HoldColors
 import dev.hryshyn.remanence.ui.hold.HoldIconButton
 import dev.hryshyn.remanence.ui.hold.HoldTextButton
@@ -44,6 +51,7 @@ import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -106,6 +114,32 @@ internal object CapsuleExportFiles {
             putExtra(Intent.EXTRA_STREAM, uri)
             clipData = ClipData.newRawUri("Remanence", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }
+}
+
+/** The phone's own gallery. Needs no permission from Android 10; older phones ask where to save instead. */
+internal object CapsuleGallery {
+    const val FOLDER = "Movies/Remanence"
+
+    /** Copies [film] into the gallery. Other apps see it only once it is whole; a failed or stopped copy leaves nothing. */
+    @RequiresApi(Build.VERSION_CODES.Q)
+    fun saveVideo(context: Context, film: File, checkActive: () -> Unit = {}): Uri {
+        val resolver = context.contentResolver
+        val uri = checkNotNull(resolver.insert(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, film.name)
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            put(MediaStore.Video.Media.RELATIVE_PATH, FOLDER)
+            put(MediaStore.Video.Media.IS_PENDING, 1)
+        }))
+        try {
+            checkNotNull(resolver.openOutputStream(uri, "w")).use { out -> film.inputStream().use { it.copyTo(out) } }
+            checkActive()
+            check(resolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null) == 1)
+            return uri
+        } catch (failure: Throwable) {
+            runCatching { resolver.delete(uri, null, null) }
+            throw failure
         }
     }
 }
@@ -213,12 +247,21 @@ internal fun CapsuleImageExportButton(
     // The film takes seconds: its share is shown, and a tap on it stops the export.
     var filming by remember { mutableStateOf<Float?>(null) }
     var filmJob by remember { mutableStateOf<Job?>(null) }
+    // A card with a video square goes out as its film unless the picture is chosen.
+    var filmChosen by remember { mutableStateOf(true) }
+    var filmFailed by remember { mutableStateOf(false) }
+    val asFilm = export.story != null && filmChosen
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     // Not saved state. A cancelled document picker or disposed route clears the bytes.
     val pending = remember { mutableStateOf<ByteArray?>(null) }
     val title = stringResource(R.string.capsule_export_share)
     val working = stringResource(R.string.capsule_export_working)
-    DisposableEffect(export) { onDispose { pending.value?.fill(0); pending.value = null } }
+    // A finished film waiting for the document picker (Android 9 and older).
+    val pendingFilm = remember { mutableStateOf<File?>(null) }
+    DisposableEffect(export) { onDispose {
+        pending.value?.fill(0); pending.value = null
+        pendingFilm.value?.delete(); pendingFilm.value = null
+    } }
     fun writeOrForget(bytes: ByteArray?, uri: android.net.Uri?) {
         if (bytes != null) scope.launch {
             try {
@@ -249,10 +292,30 @@ internal fun CapsuleImageExportButton(
         pending.value = null
         writeOrForget(bytes, uri)
     }
+    val saveFilm = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("video/mp4")) { uri ->
+        val film = pendingFilm.value
+        pendingFilm.value = null
+        if (film == null) {
+            busy = false
+            if (uri != null) interrupted = true
+        } else scope.launch {
+            try {
+                if (uri != null) {
+                    export.validate()
+                    withContext(Dispatchers.IO) {
+                        checkNotNull(context.contentResolver.openOutputStream(uri, "wt")).use { out -> film.inputStream().use { it.copyTo(out) } }
+                    }
+                }
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { filmFailed = true; filmChosen = false }
+            finally { film.delete(); busy = false }
+        }
+    }
     fun performWhole() {
         menu = false
         busy = true
         failed = false
+        filmFailed = false
         interrupted = false
         scope.launch {
             try {
@@ -273,7 +336,7 @@ internal fun CapsuleImageExportButton(
             catch (_: Exception) { pending.value?.fill(0); pending.value = null; failed = true; busy = false }
         }
     }
-    /** The card's film in the export folder, or null when this phone could not make it: then the picture goes out. */
+    /** The card's film in the export folder, or null when this phone could not make it. */
     suspend fun film(): File? {
         val story = export.story ?: return null
         val target = withContext(Dispatchers.IO) { CapsuleExportFiles.video(context) }
@@ -294,24 +357,60 @@ internal fun CapsuleImageExportButton(
             return target
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (failure: Throwable) { // out of memory included: the picture needs far less
-            Log.w("CapsuleStory", "sharing the picture instead: ${failure.javaClass.simpleName} ${failure.message}")
+            Log.w("CapsuleStory", "no film: ${failure.javaClass.simpleName} ${failure.message}")
             return null
         } finally {
             filming = null
             if (!kept) target.delete()
         }
     }
-    fun perform(toFile: Boolean) {
+    fun saveAsFilm() {
         menu = false
         busy = true
         failed = false
+        filmFailed = false
+        interrupted = false
+        filmJob = scope.launch {
+            var file: File? = null
+            try {
+                export.validate()
+                file = film()
+                val made = checkNotNull(file)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    export.validate() // expiry/account switch while the film was made must not let it out
+                    withContext(Dispatchers.IO) { CapsuleGallery.saveVideo(context, made) { ensureActive() } }
+                    Toast.makeText(context, R.string.capsule_export_video_saved, Toast.LENGTH_SHORT).show()
+                    busy = false
+                } else {
+                    CapsuleExportCleanupWorker.schedule(context)
+                    lifecycle.withResumed {
+                        pendingFilm.value = made
+                        saveFilm.launch("remanence.mp4")
+                    }
+                    file = null // the picker's answer or disposal deletes it
+                }
+            } catch (cancelled: CancellationException) { busy = false; throw cancelled }
+            catch (_: Exception) { pendingFilm.value = null; filmFailed = true; filmChosen = false; busy = false }
+            finally { file?.delete() }
+        }
+    }
+    fun perform(toFile: Boolean) {
+        val wantsFilm = asFilm && !toFile
+        menu = false
+        busy = true
+        failed = false
+        filmFailed = false
         interrupted = false
         val job = scope.launch {
             var bytes: ByteArray? = null
             var file: File? = null
             try {
                 export.validate()
-                if (!toFile) file = film()
+                if (wantsFilm) {
+                    file = film()
+                    // The picture goes out instead, and the person is told why.
+                    if (file == null) Toast.makeText(context, R.string.capsule_export_video_failed, Toast.LENGTH_LONG).show()
+                }
                 if (file == null) bytes = export.capture()
                 if (toFile) {
                     pending.value = bytes
@@ -348,12 +447,22 @@ internal fun CapsuleImageExportButton(
     if (menu) ActionSheet(title, onDismiss = { menu = false }, tag = "capsule_share_sheet",
         note = stringResource(if (export.story != null) R.string.capsule_export_warning_video else R.string.capsule_export_warning)) {
         val ink = dev.hryshyn.remanence.ui.hold.HoldColors.Accent
+        if (export.story != null) SegmentTabs(
+            tabs = listOf(
+                Triple(stringResource(R.string.capsule_export_item_video), "capsule_export_format_video", false),
+                Triple(stringResource(R.string.capsule_export_format_picture), "capsule_export_format_picture", false),
+            ),
+            selected = if (asFilm) 0 else 1,
+            onSelect = { filmChosen = it == 0 },
+        )
         ActionRow(stringResource(R.string.capsule_export_apps), "capsule_export_apps", { perform(false) }) {
             androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_share), null,
                 tint = ink, modifier = Modifier.size(22.dp))
         }
-        ActionRow(stringResource(R.string.capsule_export_file), "capsule_export_file", { perform(true) }) {
-            dev.hryshyn.remanence.ui.create.Glyph(dev.hryshyn.remanence.ui.create.ContentGlyph.IMAGE, color = ink)
+        ActionRow(stringResource(if (asFilm) R.string.capsule_export_video else R.string.capsule_export_file), "capsule_export_file",
+            { if (asFilm) saveAsFilm() else perform(true) }) {
+            dev.hryshyn.remanence.ui.create.Glyph(
+                if (asFilm) dev.hryshyn.remanence.ui.create.ContentGlyph.VIDEO else dev.hryshyn.remanence.ui.create.ContentGlyph.IMAGE, color = ink)
         }
         if (extras != null) {
             val wholeItems = capsuleExportSummary(
@@ -373,7 +482,12 @@ internal fun CapsuleImageExportButton(
             }
         }
     }
-    if (failed || interrupted) AlertDialog(onDismissRequest = { failed = false; interrupted = false },
-        text = { Text(stringResource(if (interrupted) R.string.media_export_interrupted else R.string.capsule_export_failed)) },
-        confirmButton = { HoldTextButton(onClick = { failed = false; interrupted = false }) { Text(stringResource(R.string.hold_close)) } })
+    val closeNotice = { failed = false; filmFailed = false; interrupted = false }
+    if (failed || filmFailed || interrupted) AlertDialog(onDismissRequest = closeNotice,
+        text = { Text(stringResource(when {
+            interrupted -> R.string.media_export_interrupted
+            filmFailed -> R.string.capsule_export_video_failed
+            else -> R.string.capsule_export_failed
+        })) },
+        confirmButton = { HoldTextButton(onClick = closeNotice) { Text(stringResource(R.string.hold_close)) } })
 }

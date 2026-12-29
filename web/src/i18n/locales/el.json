@@ -224,6 +224,8 @@
   "nextPhoto": "επόμενη",
   "exportComposition": "αποθήκευση ως εικόνα",
   "exportVideo": "αποθήκευση ως βίντεο",
+  "exportFormatPicture": "εικόνα",
+  "exportVideoFailed": "δεν ήταν δυνατή η δημιουργία του βίντεο. μπορείτε να αποθηκεύσετε ή να κοινοποιήσετε την εικόνα",
   "sheetPreparing": "προετοιμασία…",
   "sheetUnavailable": "δεν ήταν δυνατή η προετοιμασία της εικόνας",
   "sheetSaveFailed": "δεν αποθηκεύτηκε. δοκιμάστε ξανά",

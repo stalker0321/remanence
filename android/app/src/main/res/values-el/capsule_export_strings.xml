@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">φωνή</string>
     <string name="capsule_export_item_video">βίντεο</string>
     <string name="capsule_export_item_and">%1$s και %2$s</string>
+    <string name="capsule_export_format_picture">εικόνα</string>
+    <string name="capsule_export_video">αποθήκευση ως βίντεο</string>
+    <string name="capsule_export_video_failed">δεν ήταν δυνατή η δημιουργία του βίντεο. μπορείτε να αποθηκεύσετε ή να κοινοποιήσετε την εικόνα</string>
+    <string name="capsule_export_video_saved">το βίντεο αποθηκεύτηκε στη συλλογή</string>
 </resources>

@@ -12,4 +12,8 @@
     <string name="capsule_export_item_voice">глас</string>
     <string name="capsule_export_item_video">видео</string>
     <string name="capsule_export_item_and">%1$s и %2$s</string>
+    <string name="capsule_export_format_picture">изображение</string>
+    <string name="capsule_export_video">запазете като видео</string>
+    <string name="capsule_export_video_failed">видеото не се получи. можете да запазите или споделите изображението</string>
+    <string name="capsule_export_video_saved">видеото е запазено в галерията</string>
 </resources>

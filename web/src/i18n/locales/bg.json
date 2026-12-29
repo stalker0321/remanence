@@ -224,6 +224,8 @@
   "nextPhoto": "следваща",
   "exportComposition": "запазете като изображение",
   "exportVideo": "запазете като видео",
+  "exportFormatPicture": "изображение",
+  "exportVideoFailed": "видеото не се получи. можете да запазите или споделите изображението",
   "sheetPreparing": "подготвяме…",
   "sheetUnavailable": "не успяхме да подготвим изображението",
   "sheetSaveFailed": "не успяхме да запазим. опитайте отново",

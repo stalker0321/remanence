@@ -224,6 +224,8 @@
   "nextPhoto": "następne",
   "exportComposition": "zapisz jako obraz",
   "exportVideo": "zapisz jako wideo",
+  "exportFormatPicture": "obraz",
+  "exportVideoFailed": "nie udało się utworzyć wideo. zamiast tego można zapisać lub udostępnić obraz",
   "sheetPreparing": "przygotowywanie…",
   "sheetUnavailable": "nie udało się przygotować obrazu",
   "sheetSaveFailed": "nie udało się zapisać. spróbuj ponownie",

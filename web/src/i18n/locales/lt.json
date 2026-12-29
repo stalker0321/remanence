@@ -224,6 +224,8 @@
   "nextPhoto": "kita",
   "exportComposition": "išsaugoti kaip paveikslėlį",
   "exportVideo": "išsaugoti kaip vaizdo įrašą",
+  "exportFormatPicture": "paveikslėlis",
+  "exportVideoFailed": "nepavyko sukurti vaizdo įrašo. galite išsaugoti paveikslėlį arba juo pasidalinti",
   "sheetPreparing": "ruošiama…",
   "sheetUnavailable": "nepavyko paruošti paveikslėlio",
   "sheetSaveFailed": "nepavyko išsaugoti. pabandykite dar kartą",

@@ -546,7 +546,7 @@
   "composerPalette": "palett {index} av {total}",
   "composerHintTap": "tryck på ett foto för att flytta det i ramen",
   "composerHintMove": "ramen står kvar, fotot rör sig. nyp för att zooma",
-  "composerHintSwap": "håll och dra ett foto för att byta plats",
+  "composerHintSwap": "håll ned på ett foto och dra för att byta plats",
   "composerZoom": "zoom",
   "composerHintVideo": "videon stannar i sin egen ruta",
   "contentCity": "stad",

@@ -3,7 +3,7 @@
     <string name="create_more_layouts">veel kujundusi</string>
     <string name="create_hint_tap">puudutage fotot, et seda raamis nihutada</string>
     <string name="create_hint_move">raam jääb paigale, foto liigub. kahe sõrmega saab suumida</string>
-    <string name="create_hint_swap">hoidke fotot ja lohistage, et kohad vahetada</string>
+    <string name="create_hint_swap">hoidke fotot all ja lohistage, et kohad vahetada</string>
     <string name="create_swap_with">vaheta koht fotoga %1$d</string>
     <string name="create_zoom">suum</string>
     <string name="create_hint_video">video jääb oma ruutu</string>

@@ -551,7 +551,7 @@
   "composerPalette": "paleta {index} de {total}",
   "composerHintTap": "toque numa foto para a mover na moldura",
   "composerHintMove": "a moldura fica fixa, a foto move-se. amplie com dois dedos",
-  "composerHintSwap": "mantenha e arraste uma foto para trocar",
+  "composerHintSwap": "mantenha premida uma foto e arraste-a para trocar",
   "composerZoom": "zoom",
   "composerHintVideo": "o vídeo fica no seu quadrado",
   "contentCity": "cidade",

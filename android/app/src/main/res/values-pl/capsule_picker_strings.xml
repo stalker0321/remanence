@@ -3,7 +3,7 @@
     <string name="create_more_layouts">więcej układów</string>
     <string name="create_hint_tap">dotknij zdjęcia, żeby przesunąć je w ramce</string>
     <string name="create_hint_move">ramka stoi w miejscu, przesuwa się zdjęcie. przybliżaj dwoma palcami</string>
-    <string name="create_hint_swap">przytrzymaj i przeciągnij zdjęcie, żeby zamienić</string>
+    <string name="create_hint_swap">przytrzymaj i przeciągnij zdjęcie, żeby zamienić miejscami</string>
     <string name="create_swap_with">zamień miejscami ze zdjęciem %1$d</string>
     <string name="create_zoom">powiększenie</string>
     <string name="create_hint_video">wideo zostaje w swoim kwadracie</string>

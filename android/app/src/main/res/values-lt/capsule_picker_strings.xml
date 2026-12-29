@@ -3,7 +3,7 @@
     <string name="create_more_layouts">daugiau variantų</string>
     <string name="create_hint_tap">bakstelėkite nuotrauką, kad pastumtumėte ją rėmelyje</string>
     <string name="create_hint_move">rėmelis nejuda, juda nuotrauka. priartinkite dviem pirštais</string>
-    <string name="create_hint_swap">palaikykite nuotrauką ir vilkite, kad sukeistumėte</string>
+    <string name="create_hint_swap">palaikykite nuspaudę nuotrauką ir vilkite, kad sukeistumėte</string>
     <string name="create_swap_with">sukeisti su nuotrauka %1$d</string>
     <string name="create_zoom">mastelis</string>
     <string name="create_hint_video">vaizdo įrašas lieka savo kvadrate</string>

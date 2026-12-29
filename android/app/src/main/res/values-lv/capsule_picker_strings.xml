@@ -3,7 +3,7 @@
     <string name="create_more_layouts">vēl varianti</string>
     <string name="create_hint_tap">pieskarieties foto, lai to pabīdītu rāmītī</string>
     <string name="create_hint_move">rāmītis nekustas, kustas foto. tuviniet ar diviem pirkstiem</string>
-    <string name="create_hint_swap">turiet un velciet foto, lai samainītu vietām</string>
+    <string name="create_hint_swap">pieturiet foto un velciet, lai samainītu vietām</string>
     <string name="create_swap_with">samainīt ar foto %1$d</string>
     <string name="create_zoom">tālummaiņa</string>
     <string name="create_hint_video">video paliek savā kvadrātā</string>

@@ -3,7 +3,7 @@
     <string name="create_more_layouts">flere oppsett</string>
     <string name="create_hint_tap">trykk på et bilde for å flytte det i rammen</string>
     <string name="create_hint_move">rammen står stille, bildet flytter seg. knip for å zoome</string>
-    <string name="create_hint_swap">hold og dra et bilde for å bytte plass</string>
+    <string name="create_hint_swap">hold inne et bilde og dra for å bytte plass</string>
     <string name="create_swap_with">bytt plass med bilde %1$d</string>
     <string name="create_zoom">zoom</string>
     <string name="create_hint_video">videoen blir i sin egen rute</string>

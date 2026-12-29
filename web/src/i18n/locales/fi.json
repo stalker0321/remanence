@@ -546,7 +546,7 @@
   "composerPalette": "väripaletti {index} / {total}",
   "composerHintTap": "napauta kuvaa, niin voit siirtää sitä kehyksessä",
   "composerHintMove": "kehys pysyy paikallaan, kuva liikkuu. zoomaa nipistämällä",
-  "composerHintSwap": "vaihda paikkaa pitämällä kuvaa ja vetämällä",
+  "composerHintSwap": "vaihda paikkaa painamalla kuvaa pitkään ja vetämällä",
   "composerZoom": "zoomaus",
   "composerHintVideo": "video pysyy omassa neliössään",
   "contentCity": "kaupunki",

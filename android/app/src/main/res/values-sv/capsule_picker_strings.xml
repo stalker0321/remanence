@@ -3,7 +3,7 @@
     <string name="create_more_layouts">fler layouter</string>
     <string name="create_hint_tap">tryck på ett foto för att flytta det i ramen</string>
     <string name="create_hint_move">ramen står kvar, fotot rör sig. nyp för att zooma</string>
-    <string name="create_hint_swap">håll och dra ett foto för att byta plats</string>
+    <string name="create_hint_swap">håll ned på ett foto och dra för att byta plats</string>
     <string name="create_swap_with">byt plats med foto %1$d</string>
     <string name="create_zoom">zoom</string>
     <string name="create_hint_video">videon stannar i sin egen ruta</string>

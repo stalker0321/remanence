@@ -3,7 +3,7 @@
     <string name="create_more_layouts">meer indelingen</string>
     <string name="create_hint_tap">tik op een foto om die binnen het kader te verschuiven</string>
     <string name="create_hint_move">het kader blijft staan, de foto beweegt. knijp om in te zoomen</string>
-    <string name="create_hint_swap">houd een foto vast en sleep om te wisselen</string>
+    <string name="create_hint_swap">houd een foto ingedrukt en sleep om te wisselen</string>
     <string name="create_swap_with">wisselen met foto %1$d</string>
     <string name="create_zoom">zoom</string>
     <string name="create_hint_video">de video blijft in het eigen vierkant</string>

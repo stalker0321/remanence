@@ -3,7 +3,7 @@
     <string name="create_more_layouts">flere layouts</string>
     <string name="create_hint_tap">tryk på et foto for at flytte det i rammen</string>
     <string name="create_hint_move">rammen bliver stående, fotoet flytter sig. knib for at zoome</string>
-    <string name="create_hint_swap">hold på et foto og træk for at bytte plads</string>
+    <string name="create_hint_swap">hold fingeren på et foto og træk for at bytte plads</string>
     <string name="create_swap_with">byt plads med foto %1$d</string>
     <string name="create_zoom">zoom</string>
     <string name="create_hint_video">videoen bliver i sit eget felt</string>

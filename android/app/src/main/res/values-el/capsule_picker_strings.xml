@@ -3,7 +3,7 @@
     <string name="create_more_layouts">κι άλλες διατάξεις</string>
     <string name="create_hint_tap">πατήστε μια φωτογραφία για να τη μετακινήσετε στο πλαίσιο</string>
     <string name="create_hint_move">το πλαίσιο μένει σταθερό, η φωτογραφία κινείται. ζουμ με δύο δάχτυλα</string>
-    <string name="create_hint_swap">κρατήστε και σύρετε μια φωτογραφία για αλλαγή θέσης</string>
+    <string name="create_hint_swap">κρατήστε πατημένη μια φωτογραφία και σύρετέ την για αλλαγή θέσης</string>
     <string name="create_swap_with">αλλαγή θέσης με τη φωτογραφία %1$d</string>
     <string name="create_zoom">ζουμ</string>
     <string name="create_hint_video">το βίντεο μένει στο δικό του τετράγωνο</string>

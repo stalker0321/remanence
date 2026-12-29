@@ -3,7 +3,7 @@
     <string name="create_more_layouts">más diseños</string>
     <string name="create_hint_tap">toca una foto para moverla dentro del marco</string>
     <string name="create_hint_move">el marco no se mueve, la foto sí. pellizca para ampliar</string>
-    <string name="create_hint_swap">mantén pulsada una foto y arrástrala para cambiarla</string>
+    <string name="create_hint_swap">mantén pulsada una foto y arrástrala para intercambiarla</string>
     <string name="create_swap_with">intercambiar con la foto %1$d</string>
     <string name="create_zoom">zoom</string>
     <string name="create_hint_video">el vídeo se queda en su cuadrado</string>

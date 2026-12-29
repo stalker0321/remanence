@@ -3,7 +3,9 @@
     <string name="create_more_layouts">altri layout</string>
     <string name="create_hint_tap">tocca una foto per spostarla nella cornice</string>
     <string name="create_hint_move">la cornice resta ferma, la foto si sposta. pizzica per ingrandire</string>
-    <string name="create_hint_swap">tocca un’altra foto per scambiarle</string>
+    <string name="create_hint_swap">tieni premuta una foto e trascinala per scambiarla</string>
+    <string name="create_swap_with">scambia con la foto %1$d</string>
+    <string name="create_zoom">zoom</string>
     <string name="create_hint_video">il video resta nel suo quadrato</string>
     <string name="content_city">città</string>
     <string name="create_layout_option">layout %1$d di %2$d</string>

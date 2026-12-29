@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -70,6 +71,25 @@ class PostcardBackLoadTest {
         composeRule.onNodeWithTag("capsule_card_back").assertExists()
         composeRule.onNodeWithTag("card_back_stamp").assertDoesNotExist()
         composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
+    }
+
+    @Test
+    fun whileACardIsMadeATapOnTheStampChangesItAndNothingComesUp() {
+        assertNotNull(PostcardStamps.art(ApplicationProvider.getApplicationContext<android.content.Context>().assets))
+        val stamp = dev.hryshyn.remanence.core.model.PostcardBackStamp(cityId = "rome", dateIso = "2026-06-13", variant = 0)
+        var taps = 0
+        composeRule.setContent { Box(Modifier.size(300.dp, 533.dp)) { PostcardBack(scene, letter = null, stamp = stamp, onStampTap = { taps++ }) } }
+        composeRule.onNodeWithTag("card_back_stamp").performClick()
+        composeRule.waitForIdle()
+        org.junit.Assert.assertEquals(1, taps)
+        composeRule.onNodeWithTag("card_back_stamp_close_up").assertDoesNotExist()
+    }
+
+    @Test
+    fun theStampUpCloseIsAboutTwoAndAHalfTimesAsLargeAndStaysOnTheCard() {
+        assertTrue(CLOSE_UP_SCALE in 2.3f..2.5f)
+        // The drawn frame is 4:3 at the most, on a 9:16 card.
+        assertTrue(24.5f * CLOSE_UP_SCALE < 100f && 24.5f * CLOSE_UP_SCALE * 4 / 3 < 177f)
     }
 
     @Test

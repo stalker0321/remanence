@@ -3,7 +3,9 @@
     <string name="create_more_layouts">mais opções</string>
     <string name="create_hint_tap">toque numa foto para a mover na moldura</string>
     <string name="create_hint_move">a moldura fica fixa, a foto move-se. amplie com dois dedos</string>
-    <string name="create_hint_swap">toque noutra foto para as trocar</string>
+    <string name="create_hint_swap">mantenha e arraste uma foto para trocar</string>
+    <string name="create_swap_with">trocar com a foto %1$d</string>
+    <string name="create_zoom">zoom</string>
     <string name="create_hint_video">o vídeo fica no seu quadrado</string>
     <string name="content_city">cidade</string>
     <string name="create_layout_option">opção %1$d de %2$d</string>

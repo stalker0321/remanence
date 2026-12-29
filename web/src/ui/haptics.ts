@@ -1,9 +1,10 @@
 /**
  * What the hand feels, named by the physical moment (Android
- * `RemanenceHaptics`, the same six cues). One cue per discrete event: never
+ * `RemanenceHaptics`, the same cues). One cue per discrete event: never
  * per drag frame, never on ordinary buttons.
  */
 export type HapticCue = 'tick' | 'shutter' | 'cardFlip' | 'stampPress' | 'reject' | 'matchLocked'
+  | 'stampOut' | 'stampBack' | 'photoLift' | 'slotEnter' | 'photoDrop' | 'zoomDetent'
 
 /** Milliseconds, as `navigator.vibrate` takes them: pulse, or pulse, pause, pulse. */
 export const HAPTIC_PATTERNS: Readonly<Record<HapticCue, number | readonly number[]>> = {
@@ -19,6 +20,17 @@ export const HAPTIC_PATTERNS: Readonly<Record<HapticCue, number | readonly numbe
   reject: [14, 30, 14],
   /** The postcard is recognized and its opening begins. */
   matchLocked: 16,
+  /** The stamp on an opened card's back comes up to be looked at, and goes back. */
+  stampOut: 9,
+  stampBack: 6,
+  /** A photo comes off the card under the finger. */
+  photoLift: 15,
+  /** The lifted photo is over another it can trade with. */
+  slotEnter: 6,
+  /** Two photos have traded places. */
+  photoDrop: 18,
+  /** The zoom slider falls into its notch at 1×. */
+  zoomDetent: 5,
 }
 
 /** Best effort: silent without support, with reduced motion, or before the page was ever touched. */
@@ -42,4 +54,10 @@ export const haptics: Readonly<Record<HapticCue, () => void>> = {
   stampPress: () => perform('stampPress'),
   reject: () => perform('reject'),
   matchLocked: () => perform('matchLocked'),
+  stampOut: () => perform('stampOut'),
+  stampBack: () => perform('stampBack'),
+  photoLift: () => perform('photoLift'),
+  slotEnter: () => perform('slotEnter'),
+  photoDrop: () => perform('photoDrop'),
+  zoomDetent: () => perform('zoomDetent'),
 }

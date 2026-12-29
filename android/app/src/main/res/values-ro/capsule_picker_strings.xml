@@ -3,7 +3,9 @@
     <string name="create_more_layouts">mai multe variante</string>
     <string name="create_hint_tap">atingeți o fotografie ca s-o mutați în ramă</string>
     <string name="create_hint_move">rama stă pe loc, fotografia se mișcă. măriți cu două degete</string>
-    <string name="create_hint_swap">atingeți altă fotografie pentru a le inversa</string>
+    <string name="create_hint_swap">țineți apăsat și trageți o fotografie pentru schimb</string>
+    <string name="create_swap_with">schimbă cu fotografia %1$d</string>
+    <string name="create_zoom">zoom</string>
     <string name="create_hint_video">videoclipul rămâne în pătratul lui</string>
     <string name="content_city">oraș</string>
     <string name="create_layout_option">varianta %1$d din %2$d</string>

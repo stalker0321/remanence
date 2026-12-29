@@ -2,6 +2,9 @@ package dev.hryshyn.remanence.ui.capsule
 
 import android.graphics.Paint
 import android.graphics.Typeface
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +26,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,8 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -52,6 +59,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
@@ -71,6 +79,12 @@ import androidx.compose.ui.unit.sp
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.core.model.PostcardBackStamp
 import dev.hryshyn.remanence.ui.collage.CollageRenderer
+import dev.hryshyn.remanence.ui.motion.AstraMotionSpec
+import dev.hryshyn.remanence.ui.motion.CardShadowPainter
+import dev.hryshyn.remanence.ui.motion.RevealPose
+import dev.hryshyn.remanence.ui.motion.cardShadow
+import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
+import dev.hryshyn.remanence.ui.motion.shadowOutline
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -96,6 +110,8 @@ internal fun PostcardBack(
     onStampTap: (() -> Unit)? = null,
     /** Creator only: a tap on the postmark opens the place and date. */
     onPostmarkTap: (() -> Unit)? = null,
+    /** Reader only: a tap on the stamp brings it up to look at, another tap anywhere puts it back. */
+    closeUp: StampCloseUp? = null,
     /** Sent to oneself: no sender line at all, as on a collector's postcard (owner, 22 December 2026). */
     selfAddressed: Boolean = false,
 ) {
@@ -132,6 +148,8 @@ internal fun PostcardBack(
             drawBackFrame(rule, 1.dp.toPx())
             if (art != null && palette != null && face != null) drawPlate(art, face, palette, size.width / 100f, prints)
         }
+        // Set while the stamp is out of its corner: it is drawn last, over everything on the card.
+        var raised: State<Float>? = null
         if (art != null && face != null && palette != null) {
             // The postmark goes down first: the stamp lies over the ends of its waves.
             val postWidth = 64f * u
@@ -140,12 +158,21 @@ internal fun PostcardBack(
                 Modifier.absoluteOffset((10.2f * u).dp, (11.2f * u).dp).size(postWidth.dp, postHeight.dp)
                     .testTag("card_back_postmark"),
             ) { drawPostmark(art, face, accent.copy(alpha = 0.87f), fonts) }
-            val stampTap = onStampTap.takeIf { face.count > 1 }
+            val stampTap = if (closeUp != null) ({ closeUp.onChange(true) }) else onStampTap.takeIf { face.count > 1 }
+            val near = animateFloatAsState(
+                if (closeUp?.open == true) 1f else 0f,
+                if (rememberAstraMotion() == AstraMotionSpec.Resolved.INSTANT) snap()
+                else if (closeUp?.open == true) spring(dampingRatio = 0.68f, stiffness = 330f)
+                else spring(dampingRatio = 0.9f, stiffness = 420f, visibilityThreshold = 0.002f),
+                label = "stamp-close-up",
+            )
+            val away by remember { derivedStateOf { near.value > 0f } }
+            if (away || closeUp?.open == true) raised = near
             // A generated stamp goes by its city's name, a drawn one by its picture's.
             val generated = face.raster?.takeIf { it.stamps.isNotEmpty() && (prints.stamp != null || prints.loading) }
             val stampName = if (generated != null) face.city?.names?.get(lang) ?: generated.stampLabel else face.art.names[lang] ?: face.art.motif
             val stampLabel = stringResource(
-                if (stampTap != null) R.string.postcard_back_stamp_change else R.string.postcard_back_stamp,
+                if (stampTap != null && closeUp == null) R.string.postcard_back_stamp_change else R.string.postcard_back_stamp,
                 stampName, face.variant + 1, face.count,
             )
             val stampWidth = 24.5f * u
@@ -163,7 +190,7 @@ internal fun PostcardBack(
                     .semantics { contentDescription = stampLabel }
                     .testTag("card_back_stamp"),
             ) {
-                Canvas(Modifier.fillMaxSize()) { drawStamp(art, face, palette, fonts, prints) }
+                Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (away) 0f else 1f }) { drawStamp(art, face, palette, fonts, prints) }
             }
             if (onPostmarkTap != null) {
                 val label = stringResource(R.string.postcard_back_postmark)
@@ -245,8 +272,67 @@ internal fun PostcardBack(
             maxLines = 1,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = (9.7f * u).dp).fillMaxWidth(),
         )
+        if (closeUp != null && raised != null && art != null && face != null && palette != null) {
+            StampUpClose(art, face, palette, fonts, prints, raised, u, heightU, onClose = { closeUp.onChange(false) })
+        }
     }
 }
+
+/** Whether the stamp of an opened card is up to be looked at; the card's owner keeps it, so a turn and Back can put it away. */
+internal class StampCloseUp(val open: Boolean, val onChange: (Boolean) -> Unit)
+
+/** The stamp in the middle of the card is this many times its size in the corner. The site's `.card-back-closeup` is the same. */
+internal const val CLOSE_UP_SCALE = 2.4f
+
+/**
+ * The stamp on its way to the middle of the card and back ([near] 0..1), over
+ * a quiet dim. It is printed for its full size there, so it is as sharp as in
+ * its corner.
+ */
+@Composable
+private fun StampUpClose(
+    art: PostcardStampArt, face: BackFace, palette: StampPalette, fonts: BackFonts, small: RasterPrints,
+    near: State<Float>, u: Float, heightU: Float, onClose: () -> Unit,
+) {
+    val width = STAMP_WIDTH * CLOSE_UP_SCALE
+    val widthPx = with(LocalDensity.current) { (width * u).dp.toPx() }
+    val large = rememberRasterPrints(face, palette, widthPx, fonts, plate = false)
+    // The corner's print stands in until the large one is made.
+    val prints = if (large.stamp != null) large else small
+    val height = width * stampAspect(art, face, prints)
+    val shadow = remember { CardShadowPainter() }
+    Box(
+        Modifier.fillMaxSize().drawBehind { drawRect(CLOSE_UP_DIM, alpha = near.value.coerceIn(0f, 1f)) }
+            .clickable(interactionSource = null, indication = null, onClickLabel = stringResource(R.string.hold_close), onClick = onClose)
+            .testTag("card_back_stamp_close_up"),
+    ) {
+        Canvas(
+            Modifier.absoluteOffset(((100f - width) / 2f * u).dp, ((heightU - height) / 2f * u).dp)
+                .size((width * u).dp, (height * u).dp)
+                .graphicsLayer {
+                    val p = near.value
+                    val scale = 1f / CLOSE_UP_SCALE + (1f - 1f / CLOSE_UP_SCALE) * p
+                    scaleX = scale
+                    scaleY = scale
+                    // From the corner's middle to the card's.
+                    translationX = (100f - STAMP_INSET - STAMP_WIDTH / 2f - 50f) * u * density * (1f - p)
+                    translationY = (STAMP_INSET + height / CLOSE_UP_SCALE / 2f - heightU / 2f) * u * density * (1f - p)
+                },
+        ) {
+            val lift = near.value.coerceIn(0f, 1f)
+            drawIntoCanvas {
+                shadow.draw(it.nativeCanvas, shadowOutline(Rect(Offset.Zero, size), RevealPose.Rest), cardShadow(lift, density, strength = 2.2f * lift), density)
+            }
+            drawStamp(art, face, palette, fonts, prints)
+        }
+    }
+}
+
+private val CLOSE_UP_DIM = Color(0x4D141A2C)
+
+/** The stamp's width and its distance from the card's top and right edges, in card widths. */
+private const val STAMP_WIDTH = 24.5f
+private const val STAMP_INSET = 9.45f
 
 /** The back's current stamp as a small print, for chrome outside the card (the place pill). */
 @Composable

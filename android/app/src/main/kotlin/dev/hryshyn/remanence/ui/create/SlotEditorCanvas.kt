@@ -1,6 +1,10 @@
 package dev.hryshyn.remanence.ui.create
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -28,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
@@ -40,16 +45,25 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -61,6 +75,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.ui.collage.CollageRenderer
@@ -72,11 +87,14 @@ import dev.hryshyn.remanence.ui.collage.photoFramePath
 import dev.hryshyn.remanence.ui.haptics.HapticCue
 import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 import dev.hryshyn.remanence.ui.motion.AstraMotionSpec
+import dev.hryshyn.remanence.ui.motion.CardShadowPainter
+import dev.hryshyn.remanence.ui.motion.RevealPose
+import dev.hryshyn.remanence.ui.motion.cardShadow
 import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
+import dev.hryshyn.remanence.ui.motion.shadowOutline
 import java.text.NumberFormat
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
@@ -85,38 +103,15 @@ import kotlinx.coroutines.delay
 /** What the hand can do next; the line under the card says it. */
 enum class SlotHint { TAP, MOVE, SWAP, VIDEO }
 
-/** What a tap does, see [slotTap]. */
-internal enum class SlotTap { OPEN, CLOSE, SWAP, NONE }
-
-/** The frame under a card point, or -1; turned frames are met in their own axes. */
-internal fun slotAt(photos: List<CollageRenderer.ScenePhoto>, x: Double, y: Double): Int = photos.indexOfFirst { photo ->
-    val r = photo.destination
-    val cx = r.x + r.width / 2.0
-    val cy = r.y + r.height / 2.0
-    val (dx, dy) = turned(x - cx, y - cy, -photo.rotationDeg)
-    cx + dx >= r.x && cx + dx <= r.x + r.width && cy + dy >= r.y && cy + dy <= r.y + r.height
-}
-
-/** What a tap on slot [hit] does while slot [at] is open (-1: none). */
-internal fun slotTap(at: Int, hit: Int, video: Int?): SlotTap = when {
-    hit < 0 || hit == at -> if (at < 0) SlotTap.NONE else SlotTap.CLOSE
-    at < 0 -> SlotTap.OPEN
-    hit == video || at == video -> SlotTap.OPEN
-    else -> SlotTap.SWAP
-}
-
-private fun turned(x: Double, y: Double, degrees: Double): Pair<Double, Double> {
-    if (degrees == 0.0) return x to y
-    val angle = degrees * PI / 180
-    return x * cos(angle) - y * sin(angle) to x * sin(angle) + y * cos(angle)
-}
-
 private const val W = 360f
 private const val H = 640f
 
-/** A press that travels less is a tap (card units). */
+/** A press that travels less is a tap (card units, along the whole path). */
 private const val TAP_SLOP = 5.0
 private const val DRAG_START = 3.0
+
+/** A press that has gone further than this from where it began is a drag, never a hold. */
+private const val HOLD_SLOP = 8f
 private const val KEY_STEP = 8.0
 
 /** The nudge may zoom past the limit for a moment. */
@@ -138,16 +133,43 @@ private class SlotHand {
     var down = false
     var moved = 0.0
 
+    /** Every finger is up but the zoom slider is held. */
+    var railed = false
+
+    /** The zoom the slider fades out with. */
+    var lastZoom = 1.0
+
+    val dragging: Boolean get() = railed || (down && moved > DRAG_START)
+
     fun rest() {
+        lastZoom = live?.z ?: lastZoom
+        railed = false
         live = null; ghost = 0f; grid = 0f; nudge = 0f; pill = 0f; goal = 0f; spring = false; down = false; moved = 0.0
     }
+}
+
+/** A photo off the card, under the finger; everything is in card units. */
+private class SlotCarry {
+    var from by mutableIntStateOf(-1)
+    var over by mutableIntStateOf(-1)
+    var by by mutableStateOf(Offset.Zero)
+
+    /** Where the finger took hold: that point of the photo stays under it. */
+    var grab = Offset.Zero
+
+    /** Where it was let go: the slot it lands in, its own when it goes back; -1 while it is held. */
+    var landing by mutableIntStateOf(-1)
+    val lift = Animatable(0f)
+    val fall = Animatable(0f)
 }
 
 /**
  * Photos on the card, moved by hand (the owner's approved round 2 gesture):
  * a tap opens a frame, which stays put while its photo slides and zooms under
- * it; a glimpse of the photo's hidden edges shows what there is to find; a tap
- * on another photo trades the two. The card itself is repainted only when the
+ * it, with the zoom also on a slider beside the card; a glimpse of the photo's
+ * hidden edges shows what there is to find. A tap on another photo opens that
+ * one, a tap anywhere else lets go. Held for a moment, a photo comes off the
+ * card, and dropped on another the two trade places. The card itself is repainted only when the
  * hand lets go, everything before that is drawn on this layer. The site's
  * `SlotEditor` follows the same rules.
  */
@@ -164,6 +186,8 @@ internal fun SlotEditorCanvas(
     onFraming: (String, Framing) -> Unit,
     onSwap: (Int, Int) -> Unit,
     onHint: (SlotHint) -> Unit,
+    /** Counts the taps beside the card and the turns of the card: each lets go of the open photo. */
+    dismiss: Int = 0,
     modifier: Modifier = Modifier,
 ) {
     val photos = scene.photos
@@ -171,6 +195,10 @@ internal fun SlotEditorCanvas(
     var at by remember(layout) { mutableIntStateOf(-1) }
     var learned by remember { mutableStateOf(false) }
     val hand = remember(layout) { SlotHand() }
+    val carry = remember(layout) { SlotCarry() }
+    // The video was asked to leave its square.
+    var refused by remember(layout) { mutableStateOf(false) }
+    val shadow = remember { CardShadowPainter() }
     val haptics = rememberRemanenceHaptics()
     val calm = rememberAstraMotion() == AstraMotionSpec.Resolved.INSTANT
     val currentFraming by rememberUpdatedState(onFraming)
@@ -193,19 +221,14 @@ internal fun SlotEditorCanvas(
         if (calm) hand.ghost = 1f else hand.nudge = 1f
         hand.awake = true
         haptics.perform(HapticCue.Tick)
+        refused = false
         at = index
     }
 
     fun tap(index: Int) {
-        val now = at
-        when (slotTap(now, index, video)) {
+        when (slotTap(at, index)) {
             SlotTap.OPEN -> select(index)
             SlotTap.CLOSE -> close()
-            SlotTap.SWAP -> {
-                close()
-                haptics.perform(HapticCue.CardFlip)
-                currentSwap(now, index)
-            }
             SlotTap.NONE -> Unit
         }
     }
@@ -241,14 +264,15 @@ internal fun SlotEditorCanvas(
         val photo = photos.getOrNull(at) ?: return false
         val size = sources[photo.contentId] ?: return false
         val ease = if (calm) 1f else 1f - 0.8f.pow(frames)
-        val dragging = hand.down && hand.moved > DRAG_START
+        val pressed = hand.down || hand.railed
+        val dragging = hand.dragging
         hand.ghost += (hand.goal - hand.ghost) * ease
         hand.grid += ((if (dragging) 1f else 0f) - hand.grid) * ease
         if (hand.nudge > 0f) {
             hand.nudge = if (calm) 0f else (hand.nudge - 0.02f * frames).coerceAtLeast(0f)
-            if (hand.nudge == 0f && !hand.down) hand.goal = 0f
+            if (hand.nudge == 0f && !pressed) hand.goal = 0f
         }
-        if (hand.pill > 0f && !hand.down) hand.pill = (hand.pill - 0.03f * frames).coerceAtLeast(0f)
+        if (hand.pill > 0f && !pressed) hand.pill = (hand.pill - 0.03f * frames).coerceAtLeast(0f)
         val live = hand.live
         if (hand.spring && live != null) {
             val goal = min(SlotFraming.ZOOM_MAX, live.z)
@@ -256,7 +280,7 @@ internal fun SlotEditorCanvas(
             hand.live = SlotFraming.settle(size, cell(photo), live.copy(z = z), SlotFraming.ZOOM_SLACK)
             if (z == goal) hand.spring = false
         }
-        return hand.nudge > 0f || hand.spring || (hand.pill > 0f && !hand.down) || abs(hand.goal - hand.ghost) > 0.01f ||
+        return hand.nudge > 0f || hand.spring || (hand.pill > 0f && !pressed) || abs(hand.goal - hand.ghost) > 0.01f ||
             (hand.grid > 0.01f && !dragging) || (dragging && hand.grid < 0.98f)
     }
 
@@ -277,7 +301,75 @@ internal fun SlotEditorCanvas(
             if (!hand.down) { hand.goal = 0f; hand.awake = true }
         }
     }
+    LaunchedEffect(dismiss) { if (carry.from < 0) close() }
+
+    /** Takes slot [index] off the card at the end of a hold; false for the video, which says it stays. */
+    fun lift(index: Int, grab: Offset): Boolean {
+        val photo = photos.getOrNull(index)
+        if (carry.from >= 0 || photo == null || images[photo.contentId] == null) return false
+        refused = index == video
+        if (refused) return false
+        carry.over = -1
+        carry.landing = -1
+        carry.by = Offset.Zero
+        carry.grab = grab
+        carry.from = index
+        haptics.perform(HapticCue.PhotoLift)
+        return true
+    }
+
+    fun carryTo(point: Offset, start: Offset) {
+        carry.by = point - start
+        val hit = slotAt(photos, point.x.toDouble(), point.y.toDouble())
+        refused = hit >= 0 && hit == video
+        val over = if (canSwap(carry.from, hit, video)) hit else -1
+        if (over == carry.over) return
+        carry.over = over
+        if (over >= 0) haptics.perform(HapticCue.SlotEnter)
+    }
+
+    /** Follows finger [id] with the lifted photo until it is let go. [toCard] turns the node's points into the card's. */
+    suspend fun AwaitPointerEventScope.follow(id: PointerId, start: Offset, toCard: (Offset) -> Offset) {
+        var dropped = false
+        try {
+            while (true) {
+                // Before the buttons under the finger, so none of them takes the release for a tap.
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val finger = event.changes.firstOrNull { it.id == id }
+                val cancelled = finger == null || (finger.isConsumed && !finger.pressed)
+                event.changes.forEach { it.consume() }
+                if (finger == null || cancelled) break
+                if (!finger.pressed) { dropped = true; break }
+                carryTo(toCard(finger.position), start)
+            }
+        } finally {
+            carry.landing = if (dropped && carry.over >= 0) carry.over else carry.from
+        }
+    }
+
+    LaunchedEffect(carry, carry.from) {
+        if (carry.from < 0) return@LaunchedEffect
+        if (calm) carry.lift.snapTo(1f) else carry.lift.animateTo(1f, tween(140, easing = LinearOutSlowInEasing))
+    }
+    LaunchedEffect(carry, carry.landing) {
+        val from = carry.from
+        val to = carry.landing
+        if (from < 0 || to < 0) return@LaunchedEffect
+        if (!calm) carry.fall.animateTo(1f, tween(LAND_MS, easing = FastOutSlowInEasing))
+        // The keys of this effect are cleared last: nothing after them may suspend.
+        carry.lift.snapTo(0f)
+        carry.fall.snapTo(0f)
+        close()
+        carry.from = -1
+        carry.over = -1
+        carry.landing = -1
+        if (to != from) {
+            haptics.perform(HapticCue.PhotoDrop)
+            currentSwap(from, to)
+        }
+    }
     val hint = when {
+        refused -> SlotHint.VIDEO
         at < 0 -> SlotHint.TAP
         !learned -> SlotHint.MOVE
         at == video -> SlotHint.VIDEO
@@ -297,7 +389,9 @@ internal fun SlotEditorCanvas(
     val locale = LocalConfiguration.current.locales[0]
     val number = remember(locale) { NumberFormat.getNumberInstance(locale).apply { minimumFractionDigits = 1; maximumFractionDigits = 1 } }
 
-    BoxWithConstraints(modifier.fillMaxSize().clipToBounds().testTag("slot_editor").onKeyEvent { event ->
+    Box(modifier.fillMaxSize()) {
+    val root = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { root[0] = it }.clipToBounds().testTag("slot_editor").onKeyEvent { event ->
         if (at < 0 || event.type != KeyEventType.KeyDown) return@onKeyEvent false
         when (event.key) {
             Key.DirectionLeft -> pan(-KEY_STEP, 0.0)
@@ -315,7 +409,9 @@ internal fun SlotEditorCanvas(
         true
     }) {
         val unit = maxWidth / W
+        val swapLabels = photos.indices.map { stringResource(R.string.create_swap_with, it + 1) }
         photos.forEachIndexed { index, photo ->
+            val self = remember { arrayOfNulls<LayoutCoordinates>(1) }
             val rect = photo.destination
             val label = stringResource(R.string.media_crop_photo, index + 1, photos.size)
             // A screen reader moves the photo without opening it: the window over the photo goes the named way.
@@ -330,13 +426,36 @@ internal fun SlotEditorCanvas(
             Box(
                 Modifier.absoluteOffset(unit * rect.x, unit * rect.y).size(unit * rect.width, unit * rect.height)
                     .photoDress(photo)
+                    .onGloballyPositioned { self[0] = it }
+                    // The card itself still takes swipes and the song's taps: only a hold on a photo is caught here.
+                    .pointerInput(hand, index) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            fun toCard(point: Offset): Offset {
+                                val card = root[0]?.takeIf { it.isAttached } ?: return Offset.Zero
+                                val here = self[0]?.takeIf { it.isAttached } ?: return Offset.Zero
+                                return card.localPositionOf(here, point) * (W / card.size.width)
+                            }
+                            val start = toCard(down.position)
+                            if (held(down, HOLD_SLOP * size.width / rect.width) && lift(index, start)) follow(down.id, start, ::toCard)
+                        }
+                    }
                     .clickable(role = Role.Button, onClickLabel = label) { tap(index) }
                     .semantics {
                         contentDescription = label
                         selected = index == at
                         customActions = moves.map { (name, by) -> CustomAccessibilityAction(name) { adjust(by, 1.0) } } +
                             CustomAccessibilityAction(zoomIn) { adjust(0.0 to 0.0, 1.1) } +
-                            CustomAccessibilityAction(zoomOut) { adjust(0.0 to 0.0, 1 / 1.1) }
+                            CustomAccessibilityAction(zoomOut) { adjust(0.0 to 0.0, 1 / 1.1) } +
+                            // Dragging is not for a screen reader, so the trade is an action as well.
+                            photos.indices.filter { canSwap(index, it, video) }.map { other ->
+                                CustomAccessibilityAction(swapLabels[other]) {
+                                    close()
+                                    haptics.perform(HapticCue.PhotoDrop)
+                                    currentSwap(index, other)
+                                    true
+                                }
+                            }
                     }
                     .testTag("crop_hotspot_$index"),
             )
@@ -347,13 +466,33 @@ internal fun SlotEditorCanvas(
                     val scale = W / size.width
                     val down = awaitFirstDown(requireUnconsumed = false)
                     down.consume()
-                    val start = slotAt(photos, (down.position.x * scale).toDouble(), (down.position.y * scale).toDouble())
+                    if (carry.from >= 0) return@awaitEachGesture
+                    val first = down.position * scale
+                    val start = slotAt(photos, first.x.toDouble(), first.y.toDouble())
+                    val before = hand.live
+                    var last = down.uptimeMillis
+                    var still = start >= 0
+                    refused = false
                     hand.down = true
                     hand.moved = 0.0
                     hand.nudge = 0f
                     try {
-                        do {
-                            val event = awaitPointerEvent()
+                        while (true) {
+                            val event = if (!still) awaitPointerEvent() else {
+                                withTimeoutOrNull((HOLD_MS - (last - down.uptimeMillis)).coerceAtLeast(1)) { awaitPointerEvent() }
+                            }
+                            if (event == null) {
+                                still = false
+                                if (lift(start, first)) {
+                                    // What the finger moved before the hold was over goes back.
+                                    hand.live = before
+                                    follow(down.id, first) { it * scale }
+                                    return@awaitEachGesture
+                                }
+                                continue
+                            }
+                            last = event.changes.maxOf { it.uptimeMillis }
+                            still = still && event.changes.size == 1 && (event.changes[0].position * scale - first).getDistance() <= HOLD_SLOP
                             hand.moved += event.changes.sumOf { (it.positionChange().getDistance() * scale).toDouble() }
                             if (hand.moved > DRAG_START) {
                                 hand.goal = 1f
@@ -366,7 +505,8 @@ internal fun SlotEditorCanvas(
                                 hand.awake = true
                             }
                             event.changes.forEach { it.consume() }
-                        } while (event.changes.any { it.pressed })
+                            if (event.changes.none { it.pressed }) break
+                        }
                     } finally {
                         hand.down = false
                         hand.goal = 0f
@@ -379,6 +519,8 @@ internal fun SlotEditorCanvas(
                 }
             },
         ) {
+            // While a photo is off the card the layer under it shows the places instead.
+            if (carry.from >= 0) return@Canvas
             val size = sources[open.contentId] ?: return@Canvas
             val image = images[open.contentId] ?: return@Canvas
             val live = hand.live ?: return@Canvas
@@ -417,9 +559,6 @@ internal fun SlotEditorCanvas(
                     drawPath(outline, CREAM, style = Stroke(3f))
                     drawPath(corners(frame), CREAM, style = Stroke(6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
-                if (at != video) photos.forEachIndexed { index, other ->
-                    if (index != at && index != video) swapMark(other.destination, 1 - hand.ghost)
-                }
                 if (hand.pill > 0f) {
                     val alpha = min(1f, hand.pill * 2)
                     val top = Offset(middle.x - 23f, frame.y + 11f)
@@ -431,7 +570,89 @@ internal fun SlotEditorCanvas(
             }
         }
     }
+    photos.getOrNull(carry.from)?.let { photo ->
+        // Not cut at the card's edge: the photo is in the hand now.
+        Canvas(Modifier.fillMaxSize().testTag("slot_carry")) {
+            val image = images[photo.contentId] ?: return@Canvas
+            val size = sources[photo.contentId] ?: return@Canvas
+            val crop = SlotFraming.crop(size, cell(photo), framings[photo.contentId] ?: return@Canvas) ?: return@Canvas
+            val frame = photo.destination
+            scale(this.size.width / W, this.size.height / H, Offset.Zero) {
+                fun DrawScope.place(at: CollageRenderer.ScenePhoto, wash: Color, line: Color, width: Float) {
+                    val shape = photoFramePath(scene.grammarId, at.destination, at.shape, at.clip)
+                    rotate(at.rotationDeg.toFloat(), at.destination.middle()) {
+                        drawPath(shape, wash)
+                        drawPath(shape, line, style = Stroke(width))
+                    }
+                }
+                place(photo, DIM, CREAM.copy(alpha = 0.35f), 1.5f)
+                photos.getOrNull(carry.over)?.let { place(it, CREAM.copy(alpha = 0.25f), CREAM, 4f) }
+                val target = photos.getOrNull(carry.landing)
+                val fall = carry.fall.value
+                val up = 1f + (liftScale(frame.width, frame.height) - 1f) * carry.lift.value
+                val rest = target?.destination?.let { min(it.width / frame.width.toFloat(), it.height / frame.height.toFloat()) } ?: 1f
+                val way = target?.let { it.destination.middle() - frame.middle() } ?: Offset.Zero
+                val held = carry.by + (carry.grab - frame.middle()) * (1f - up)
+                val by = held + (way - held) * fall
+                val height = carry.lift.value * (1f - fall)
+                val area = Size((frame.width / crop.width).toFloat(), (frame.height / crop.height).toFloat())
+                translate(by.x, by.y) {
+                    scale(up + (rest - up) * fall, frame.middle()) {
+                        rotate(photo.rotationDeg.toFloat(), frame.middle()) {
+                            val rect = Rect(Offset(frame.x.toFloat(), frame.y.toFloat()), Size(frame.width.toFloat(), frame.height.toFloat()))
+                            drawIntoCanvas { shadow.draw(it.nativeCanvas, shadowOutline(rect, RevealPose.Rest), cardShadow(height, 1f, strength = 1.8f * height), 1f) }
+                            clipPath(photoFramePath(scene.grammarId, frame, photo.shape, photo.clip)) {
+                                withTransform({
+                                    translate((frame.x - crop.x * area.width).toFloat(), (frame.y - crop.y * area.height).toFloat())
+                                    scale(area.width / image.width, area.height / image.height, Offset.Zero)
+                                }) { drawImage(image, colorFilter = if (photo.mono) MONO_FILTER else null, filterQuality = FilterQuality.High) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val height = (maxHeight * 0.44f).coerceIn(150.dp, 260.dp)
+        SlotZoomSlider(
+            open = open != null && carry.from < 0,
+            zoom = { hand.live?.z ?: hand.lastZoom },
+            onZoom = { z ->
+                hand.live?.let { live ->
+                    hand.railed = true
+                    hand.goal = 1f
+                    hand.nudge = 0f
+                    zoom(z / live.z, null, SlotFraming.ZOOM_MAX)
+                    // The notch is exactly 1, whatever the division left.
+                    hand.live = hand.live?.copy(z = z)
+                    learned = true
+                    hand.awake = true
+                }
+            },
+            onDetent = { haptics.perform(HapticCue.ZoomDetent) },
+            onEnd = {
+                hand.railed = false
+                hand.goal = 0f
+                commit()
+                hand.awake = true
+            },
+            calm = calm,
+            modifier = Modifier.absoluteOffset(maxWidth, (maxHeight - height) / 2).size(SLOT_ZOOM_WIDTH, height),
+        )
+    }
+    }
 }
+
+private fun CollageRenderer.RectI.middle() = Offset(x + width / 2f, y + height / 2f)
+
+/** True once [down] has been kept still for [HOLD_MS]; false as soon as it is let go, moves off or is joined by another finger. */
+private suspend fun AwaitPointerEventScope.held(down: PointerInputChange, slop: Float): Boolean = withTimeoutOrNull(HOLD_MS) {
+    while (true) {
+        val event = awaitPointerEvent(PointerEventPass.Initial)
+        if (event.changes.size > 1 || !event.changes[0].pressed || (event.changes[0].position - down.position).getDistance() > slop) break
+    }
+} == null
 
 /** The open frame's four corner ticks. */
 private fun corners(frame: CollageRenderer.RectI): Path {
@@ -449,16 +670,4 @@ private fun corners(frame: CollageRenderer.RectI): Path {
             lineTo(corner.x, corner.y + arm * way.y)
         }
     }
-}
-
-/** Two arrows on a photo that a tap would trade with the open one. */
-private fun DrawScope.swapMark(frame: CollageRenderer.RectI, alpha: Float) {
-    val cx = frame.x + frame.width / 2f
-    val cy = frame.y + frame.height / 2f
-    drawCircle(Color(0xFFFAF9F5), 19f, Offset(cx, cy), alpha = alpha)
-    val arrows = Path().apply {
-        moveTo(cx - 8, cy - 4); lineTo(cx + 8, cy - 4); lineTo(cx + 4, cy - 8)
-        moveTo(cx + 8, cy + 4); lineTo(cx - 8, cy + 4); lineTo(cx - 4, cy + 8)
-    }
-    drawPath(arrows, Color(0xFF333951), alpha = alpha, style = Stroke(2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }

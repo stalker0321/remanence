@@ -265,7 +265,7 @@ internal object RasterArt {
 
     /** The drawn width for [target] px: a few steps, so nearby sizes share one print. */
     fun bucket(target: Float): Int = BUCKETS.firstOrNull { it >= target } ?: BUCKETS.last()
-    private val BUCKETS = intArrayOf(96, 192, 288, 384, 576)
+    private val BUCKETS = intArrayOf(96, 192, 288, 384, 576, 768)
 
     private fun key(city: RasterCity, variant: Int, palette: RasterPalette, bucket: Int) =
         "${city.slug}|$variant|${palette.hashCode()}|$bucket"

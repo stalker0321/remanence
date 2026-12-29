@@ -179,7 +179,7 @@ fun AstraPostcardFlip(
                     // 0 is silent: the recognition cue has just played.
                     1 -> beats.turn()
                     2 -> beats.edge()
-                    3 -> haptics.perform(HapticCue.CardFlip)
+                    3 -> haptics.perform(HapticCue.Landing)
                 }
             }
     }

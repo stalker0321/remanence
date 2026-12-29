@@ -1,6 +1,7 @@
 package dev.hryshyn.remanence.ui.capsule
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.core.data.network.ArtworkCache
@@ -374,10 +376,19 @@ internal fun CollagePresentationHost(
                     // The card turned over to its white back (with or without a letter);
                     // another card opens on its front.
                     var turned by remember(state, state.letter) { mutableStateOf(false) }
+                    // The stamp on the back brought up to look at. Nothing on the card says it can be.
+                    var stampUp by remember(state) { mutableStateOf(false) }
                     val haptics = rememberRemanenceHaptics()
+                    val lookAtStamp: (Boolean) -> Unit = { up ->
+                        if (up != stampUp) {
+                            stampUp = up
+                            haptics.perform(if (up) HapticCue.StampOut else HapticCue.StampBack)
+                        }
+                    }
                     val turnTo: (Boolean) -> Unit = { side ->
                         if (side != turned) {
                             turned = side
+                            stampUp = false
                             haptics.perform(HapticCue.CardFlip)
                         }
                     }
@@ -402,9 +413,10 @@ internal fun CollagePresentationHost(
                     val export = remember(sealed, contentScene, images, artwork, exportMeasurer, status.film, video, posterSide) {
                         collageExport(sealed, contentScene, images, exportMeasurer, artwork, status.film, video, posterSide)
                     }
-                    CapsuleSheetFrame(export, enabled = state.status is CollagePresentationState.Status.Ready,
+                    CapsuleSheetFrame(export, modifier = if (!stampUp) modifier else modifier.pointerInput(Unit) { detectTapGestures { lookAtStamp(false) } },
+                        enabled = state.status is CollagePresentationState.Status.Ready,
                         ratio = result.scene.canvasWidth.toFloat() / result.scene.canvasHeight, cardShadow = false,
-                        onClose = { state.close(); onClose() }, modifier = modifier, closeTag = "capsule_collage_close", replyStamp = replyStamp,
+                        onClose = { state.close(); onClose() }, closeTag = "capsule_collage_close", replyStamp = replyStamp,
                         extraNames = listOfNotNull(
                             letter?.let { "letter.txt" },
                             status.sound?.let { "voice.m4a" },
@@ -429,6 +441,8 @@ internal fun CollagePresentationHost(
                     // System Back from the back turns the card to its front
                     // first; only the next Back leaves the postcard.
                     LetterBackHandler(turned = turned, onTurnBack = { turnTo(false) })
+                    // Registered later, so it goes first: the stamp returns before the card turns.
+                    LetterBackHandler(turned = stampUp, onTurnBack = { lookAtStamp(false) })
                     CardSides(turned, Modifier.fillMaxSize(), shadow = true, front = {
                     CollageCanvas(
                         scene = contentScene,
@@ -461,7 +475,7 @@ internal fun CollagePresentationHost(
                         }
                     }
                     }, back = {
-                        PostcardBack(result.scene, letter, state.backStamp, selfAddressed = state.selfAddressed)
+                        PostcardBack(result.scene, letter, state.backStamp, closeUp = StampCloseUp(stampUp, lookAtStamp), selfAddressed = state.selfAddressed)
                     }, onSwipe = { turnTo(!turned) })
                     }
                     originalPhoto?.let { id ->

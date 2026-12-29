@@ -3,7 +3,9 @@
     <string name="create_more_layouts">další rozvržení</string>
     <string name="create_hint_tap">klepněte na fotku a posuňte ji v rámečku</string>
     <string name="create_hint_move">rámeček zůstává, fotka se v něm posouvá. přibližujte dvěma prsty</string>
-    <string name="create_hint_swap">klepnutím na jinou fotku je prohodíte</string>
+    <string name="create_hint_swap">podržte fotku a přetažením ji prohoďte s jinou</string>
+    <string name="create_swap_with">prohodit s fotkou %1$d</string>
+    <string name="create_zoom">přiblížení</string>
     <string name="create_hint_video">video zůstává ve svém čtverci</string>
     <string name="content_city">město</string>
     <string name="create_layout_option">rozvržení %1$d z %2$d</string>

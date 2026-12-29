@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { creatorChoices, editView, type CreatorCandidateView } from '../src/collage/creatorPreview'
 import { framingCrop, framingOf, framingWindow, FRAMING_ZOOM_MAX, panFraming, settleFraming, swapSeats, zoomFraming, type Framing } from '../src/collage/framing'
-import { slotAt, tapAction } from '../src/collage/SlotEditor'
+import { slotAt } from '../src/collage/SlotEditor'
 import { NOTE, SENDER, TRACK, measurer, photos, sealAndOpen } from './packSeal'
 
 /**
@@ -74,8 +74,6 @@ describe('a photo inside its frame', () => {
     expect(swapSeats([0, 1, 2], 0, 1, 0)).toBeNull()
     expect(swapSeats([0, 1, 2], 1, 1, null)).toBeNull()
     expect(swapSeats([0, 1, 2], 1, 3, null)).toBeNull()
-    expect([tapAction(-1, 1, null), tapAction(1, 1, null), tapAction(1, 2, null), tapAction(1, -1, null), tapAction(-1, -1, null)]).toEqual(['open', 'close', 'swap', 'close', 'none'])
-    expect([tapAction(1, 0, 0), tapAction(0, 1, 0)]).toEqual(['open', 'open'])
   })
 })
 

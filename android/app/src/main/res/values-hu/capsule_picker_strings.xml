@@ -3,7 +3,9 @@
     <string name="create_more_layouts">további elrendezések</string>
     <string name="create_hint_tap">koppintson egy fotóra, hogy elmozdítsa a keretben</string>
     <string name="create_hint_move">a keret nem mozdul, csak a fotó. két ujjal nagyíthat</string>
-    <string name="create_hint_swap">koppintson egy másik fotóra a cseréhez</string>
+    <string name="create_hint_swap">tartsa lenyomva és húzza a fotót a cseréhez</string>
+    <string name="create_swap_with">csere ezzel a fotóval: %1$d</string>
+    <string name="create_zoom">nagyítás</string>
     <string name="create_hint_video">a videó a saját négyzetében marad</string>
     <string name="content_city">város</string>
     <string name="create_layout_option">%1$d / %2$d. elrendezés</string>

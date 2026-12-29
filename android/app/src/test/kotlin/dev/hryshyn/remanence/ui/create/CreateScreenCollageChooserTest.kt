@@ -1,5 +1,6 @@
 package dev.hryshyn.remanence.ui.create
 
+import androidx.compose.ui.test.click
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
@@ -1318,7 +1319,7 @@ class CreateScreenCollageChooserTest {
     }
 
     @Test
-    fun aDragSlidesThePhotoAndATapOnAnotherSwapsThem() {
+    fun aDragSlidesThePhotoAndAHeldOneDroppedOnAnotherSwapsThem() {
         val vm = fixtureVm()
         composeRule.setContent { CreateScreen(vm, adapterFactory = null, requestPermissionOnAttach = false) }
         driveToComposeCandidates(vm)
@@ -1342,7 +1343,16 @@ class CreateScreenCollageChooserTest {
         assertEquals(before.map { it.x to it.y }, placements().map { it.x to it.y })
         composeRule.onNodeWithTag("slot_editor_open").assertExists()
 
+        // A tap on another photo only moves on to it; a tap on the step's title lets go.
         composeRule.onNodeWithTag("crop_hotspot_1").performClick()
+        composeRule.onNodeWithTag("slot_editor_open").assertExists()
+        assertEquals(before.map { it.x to it.y }, placements().map { it.x to it.y })
+        composeRule.onNodeWithTag("create_step_label").performTouchInput { click() }
+        composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
+
+        fun middle(index: Int) = composeRule.onNodeWithTag("crop_hotspot_$index").fetchSemanticsNode().boundsInRoot.center
+        val (from, to) = middle(0) to middle(1)
+        composeRule.onRoot().performTouchInput { down(from); advanceEventTime(400); move(); moveTo(to); up() }
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
         assertEquals(before.map { it.contentId }, placements().map { it.contentId })

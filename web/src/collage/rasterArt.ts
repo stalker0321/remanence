@@ -212,7 +212,7 @@ export function drawTintedMask(ctx: CanvasRenderingContext2D, mask: CanvasImageS
 }
 
 /** The drawn width for [target] device px: a few steps, so nearby sizes share one print. */
-const BUCKETS = [96, 192, 288, 384, 576]
+const BUCKETS = [96, 192, 288, 384, 576, 768]
 export function stampBucket(target: number): number {
   return BUCKETS.find((bucket) => bucket >= target) ?? BUCKETS[BUCKETS.length - 1]!
 }

@@ -3,7 +3,9 @@
     <string name="create_more_layouts">ещё варианты</string>
     <string name="create_hint_tap">нажмите на фото, чтобы подвинуть его в рамке</string>
     <string name="create_hint_move">рамка на месте, фото ездит внутри. щипок приближает</string>
-    <string name="create_hint_swap">нажмите на другое фото, чтобы поменять местами</string>
+    <string name="create_hint_swap">зажмите и перетащите фото, чтобы поменять местами</string>
+    <string name="create_swap_with">поменять местами с фото %1$d</string>
+    <string name="create_zoom">масштаб</string>
     <string name="create_hint_video">видео живёт только в своём квадрате</string>
     <string name="content_city">город</string>
     <string name="create_layout_option">вариант %1$d из %2$d</string>

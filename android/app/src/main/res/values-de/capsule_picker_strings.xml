@@ -3,7 +3,9 @@
     <string name="create_more_layouts">weitere Layouts</string>
     <string name="create_hint_tap">Foto antippen, um es im Rahmen zu verschieben</string>
     <string name="create_hint_move">der Rahmen bleibt, das Foto bewegt sich. mit zwei Fingern zoomen</string>
-    <string name="create_hint_swap">ein anderes Foto antippen, um beide zu tauschen</string>
+    <string name="create_hint_swap">Foto halten und ziehen, um zu tauschen</string>
+    <string name="create_swap_with">mit Foto %1$d tauschen</string>
+    <string name="create_zoom">Zoom</string>
     <string name="create_hint_video">das Video bleibt in seinem Quadrat</string>
     <string name="content_city">Stadt</string>
     <string name="create_layout_option">Layout %1$d von %2$d</string>

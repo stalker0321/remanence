@@ -90,7 +90,17 @@ export function CollageStage({
   const turnTo = (side: boolean): void => {
     if (side === turned) return
     setTurnedOwner(side ? held : null)
+    setStampOwner(null)
     haptics.cardFlip()
+  }
+  // The stamp on the back brought up to look at. Nothing on the card says it can be.
+  const [stampOwner, setStampOwner] = useState<HeldSheet | null>(null)
+  const stampUp = turned && stampOwner === held
+  const lookAtStamp = (open: boolean): void => {
+    if (open === stampUp) return
+    setStampOwner(open ? held : null)
+    if (open) haptics.stampOut()
+    else haptics.stampBack()
   }
   const swipe = useSwipeFlip(() => turnTo(!turned))
   const backCopy: BackCopy = {
@@ -243,7 +253,8 @@ export function CollageStage({
       if (event.key === 'Escape') {
         event.preventDefault()
         // Like Back on Android: the back turns to the front before the card closes.
-        if (turned) { setTurnedOwner(null); haptics.cardFlip() }
+        if (stampUp) lookAtStamp(false)
+        else if (turned) { setTurnedOwner(null); haptics.cardFlip() }
         else closeNow.current()
         return
       }
@@ -261,7 +272,7 @@ export function CollageStage({
     }
     document.addEventListener('keydown', onKey, true)
     return () => document.removeEventListener('keydown', onKey, true)
-  }, [viewerOpen, openMenu, turned])
+  }, [viewerOpen, openMenu, turned, stampUp])
 
   function openPhoto(index: number, trigger: HTMLButtonElement): void {
     restoreFocus.current = { trigger, owner: held }
@@ -418,7 +429,8 @@ export function CollageStage({
           <button ref={closeButton} type="button" className="icon-action" aria-label={t('closeSheet')} title={t('closeSheet')}
             onClick={close}><Icon name="close" /></button>
         </div>
-        <div className={`stage-viewport${hasReplyStamp ? ' has-stamp' : ''}`}>
+        <div className={`stage-viewport${hasReplyStamp ? ' has-stamp' : ''}`}
+          onClick={(event) => { if (stampUp && !sheetRef.current?.contains(event.target as Node)) lookAtStamp(false) }}>
           {/* The table under the card: only the reveal's shadow is drawn on it. */}
           <div className="reveal-table" aria-hidden="true"><div ref={tableRef} className="reveal-shadow"><div /></div></div>
           <div ref={sheetRef} className="sheet card-sides" data-turned={turned ? 'true' : undefined}
@@ -463,7 +475,7 @@ export function CollageStage({
             </div>
             <div className="sheet-back" inert={!turned}>
               <CardBack scene={held.scene} letter={held.letter} stamp={held.backStamp ?? null} lang={lang} copy={backCopy}
-                selfAddressed={held.selfAddressed ?? false} />
+                closeUp={{ open: stampUp, onChange: lookAtStamp }} selfAddressed={held.selfAddressed ?? false} />
             </div>
             {/* Plain white cardstock over the card until the reveal turns it over. */}
             <div ref={paperRef} className="reveal-paper" aria-hidden="true" inert>

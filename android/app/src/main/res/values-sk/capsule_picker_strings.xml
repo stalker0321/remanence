@@ -3,7 +3,9 @@
     <string name="create_more_layouts">ďalšie rozloženia</string>
     <string name="create_hint_tap">ťuknite na fotku a posuňte ju v ráme</string>
     <string name="create_hint_move">rám zostáva, fotka sa v ňom posúva. približujte dvoma prstami</string>
-    <string name="create_hint_swap">ťuknutím na inú fotku ich vymeníte</string>
+    <string name="create_hint_swap">podržte fotku a potiahnutím ju vymeňte s inou</string>
+    <string name="create_swap_with">vymeniť s fotkou %1$d</string>
+    <string name="create_zoom">priblíženie</string>
     <string name="create_hint_video">video zostáva vo svojom štvorci</string>
     <string name="content_city">mesto</string>
     <string name="create_layout_option">rozloženie %1$d z %2$d</string>

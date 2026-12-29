@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { css } from './paint'
 import type { Scene, SceneText } from './prepare'
 import type { PostcardBackStamp } from './postcardBackStamp'
@@ -243,7 +243,30 @@ export function backPalette(scene: Scene): Palette {
   return tones === null ? paletteOf(paletteFor(frontColors(scene))) : tonedPalette(tones)
 }
 
-export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostmarkTap, selfAddressed = false, unwritten = false }: {
+export interface StampCloseUp { open: boolean; onChange: (open: boolean) => void }
+
+/** The stamp's way back to its corner, with a little to spare (`.card-back-closeup`). */
+export const CLOSE_UP_MS = 340
+
+/** `present` outlives `open` by [ms], so there is something to animate away; `shown` starts a frame later than `present`. */
+function useLingering(open: boolean, ms: number): { present: boolean; shown: boolean } {
+  const [present, setPresent] = useState(open)
+  const [shown, setShown] = useState(open)
+  useEffect(() => {
+    if (!open) {
+      setShown(false)
+      const timer = setTimeout(() => setPresent(false), ms)
+      return () => clearTimeout(timer)
+    }
+    setPresent(true)
+    // Painted once in its corner first, or there is no way for it to come from there.
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setShown(true)) })
+    return () => cancelAnimationFrame(frame)
+  }, [open, ms])
+  return { present, shown: shown && open }
+}
+
+export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostmarkTap, closeUp, selfAddressed = false, unwritten = false }: {
   scene: Scene
   letter: string | null
   stamp: PostcardBackStamp | null | undefined
@@ -253,6 +276,8 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   onStampTap?: () => void
   /** Creator only: a tap on the postmark opens the place and date. */
   onPostmarkTap?: () => void
+  /** Reader only: a tap on the stamp brings it up to look at, another tap anywhere puts it back. */
+  closeUp?: StampCloseUp
   /** Sent to oneself: no sender line at all, as on a collector's postcard. */
   selfAddressed?: boolean
   /** In the middle of the opening turn: a letter is read afterwards, so its lines stay empty. */
@@ -272,6 +297,7 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   const stampLabel = copy.stamp(localName(face.art.names, lang), face.variant + 1, face.count)
   const style: CSSProperties = { background: STOCK, color: BACK_TEXT }
   const [letterBox, letterStep] = useLetterStep(letter)
+  const near = useLingering(closeUp?.open ?? false, CLOSE_UP_MS)
   return (
     <section className="card-back" data-layout={letter ? 'letter' : 'composition-a'}
       data-plate={face.engraving || face.rasterPlate || face.plateLoading ? face.city!.id : 'remanence'}
@@ -290,6 +316,9 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
         <button type="button" className="card-back-stamp" aria-label={stampLabel} title={stampLabel} onClick={onStampTap}>
           <StampPrint face={face} palette={palette} />
         </button>
+      ) : closeUp ? (
+        <button type="button" className="card-back-stamp" data-testid="back-stamp" aria-label={stampLabel} aria-expanded={closeUp.open} data-away={near.present ? 'true' : undefined}
+          onClick={() => closeUp.onChange(true)}><StampPrint face={face} palette={palette} /></button>
       ) : (
         <div className="card-back-stamp" role="img" aria-label={stampLabel}><StampPrint face={face} palette={palette} /></div>
       )}
@@ -328,6 +357,11 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
         </div>
       )}
       <div className="card-back-imprint" aria-hidden="true" style={{ color: `color-mix(in srgb, ${STOCK} 61%, ${palette.accent})` }}>REMANENCE</div>
+      {/* Printed again at its full size, so it is as sharp there as in its corner. */}
+      {closeUp && near.present ? (
+        <button type="button" className="card-back-closeup" data-testid="back-stamp-closeup" data-open={near.shown ? 'true' : undefined} aria-label={stampLabel}
+          onClick={() => closeUp.onChange(false)}><span><StampPrint face={face} palette={palette} /></span></button>
+      ) : null}
     </section>
   )
 }

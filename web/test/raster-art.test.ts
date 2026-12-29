@@ -234,7 +234,7 @@ describe('the framed stamp', () => {
   })
 
   it('shares prints between nearby sizes and forgets the oldest', () => {
-    expect([10, 96, 97, 264, 9999].map(stampBucket)).toEqual([96, 96, 192, 288, 576])
+    expect([10, 96, 97, 264, 577, 9999].map(stampBucket)).toEqual([96, 96, 192, 288, 768, 768])
     const cache = new Lru<number>(2)
     cache.set('a', 1); cache.set('b', 2); cache.get('a'); cache.set('c', 3)
     expect([cache.get('a'), cache.get('b'), cache.get('c')]).toEqual([1, undefined, 3])

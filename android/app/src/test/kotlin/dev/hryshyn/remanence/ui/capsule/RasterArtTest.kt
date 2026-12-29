@@ -176,7 +176,7 @@ class RasterArtTest {
         assertSame(first.plate, again.plate)
         assertTrue(RasterArt.cached(city, art.palette("wine"), 288, plate = true).loading)
         assertTrue(RasterArt.cached(city, art.palette("blue"), 96, plate = false).loading)
-        assertEquals(listOf(96, 192, 288, 576), listOf(23f, 97f, 264f, 5000f).map(RasterArt::bucket))
+        assertEquals(listOf(96, 192, 288, 576, 768), listOf(23f, 97f, 264f, 500f, 5000f).map(RasterArt::bucket))
     }
 
     @Test

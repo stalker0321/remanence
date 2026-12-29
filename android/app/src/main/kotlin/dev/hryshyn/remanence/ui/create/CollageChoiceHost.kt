@@ -110,6 +110,8 @@ internal fun CollageChoiceHost(
     onSlotFraming: ((String, Framing) -> Unit)? = null,
     onSlotSwap: (Int, Int) -> Unit = { _, _ -> },
     onSlotHint: (SlotHint) -> Unit = {},
+    /** Counts the taps beside the card: each lets go of the photo being framed. */
+    slotDismiss: Int = 0,
     /** A layout with the photos moved by hand, for its thumbnail. */
     arranged: (CollageCandidate) -> GeneratorExpression.ResolvedExpression = { it.expression },
     /** The country layout of the city on the back, see [StylePicker.countryGrammar]. */
@@ -277,7 +279,10 @@ internal fun CollageChoiceHost(
                         // Every card has a white back; the flip is chrome under the card, never on it.
                         val chrome = backChrome || back != null
                         val chromeHeight = if (backChrome) ROW_GAP + FLIP_ARROW_FACE + FLIP_ARROW_EDGE else if (chrome) 56.dp else 0.dp
-                        val width = if (maxHeight != Dp.Infinity) minOf(maxWidth, (maxHeight - chromeHeight).coerceAtLeast(0.dp) * ratio) else maxWidth
+                        // The zoom slider stands beside the card, never on it and never off the screen.
+                        val room = if (onSlotFraming == null) maxWidth else (maxWidth - SLOT_ZOOM_WIDTH * 2).coerceAtLeast(0.dp)
+                        val width = if (maxHeight != Dp.Infinity) minOf(room, (maxHeight - chromeHeight).coerceAtLeast(0.dp) * ratio) else room
+                        var turns by remember { mutableIntStateOf(0) }
                         // The controls take the screen's width: on a short phone the card is much narrower than its words need.
                         val rowWidth = maxOf(width, minOf(maxWidth, ROW_MAX))
                         val canvas = Modifier.size(width, width / ratio).onGloballyPositioned { coordinates ->
@@ -312,7 +317,7 @@ internal fun CollageChoiceHost(
                                     }
                                     SlotEditorCanvas(result.scene, images, sizes, framings,
                                         video = result.scene.photos.indexOfFirst { it.contentId == videoPosterContentId }.takeIf { it >= 0 },
-                                        onFraming = onSlotFraming, onSwap = onSlotSwap, onHint = onSlotHint)
+                                        onFraming = onSlotFraming, onSwap = onSlotSwap, onHint = onSlotHint, dismiss = slotDismiss + turns)
                                 }
                             }
                         }
@@ -325,6 +330,7 @@ internal fun CollageChoiceHost(
                             val turnTo: (Boolean) -> Unit = { side ->
                                 if (side != turned) {
                                     turned = side
+                                    turns++
                                     haptics.perform(HapticCue.CardFlip)
                                 }
                             }

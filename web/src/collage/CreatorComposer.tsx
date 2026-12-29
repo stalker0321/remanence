@@ -714,8 +714,8 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
           <canvas ref={canvasRef} data-testid="creator-canvas" role="img" aria-label={t.preview} width={360} height={640} />
           {paintedScene !== null ? (
             <SlotEditor scene={paintedScene} images={images} sources={sizes} framings={current} video={videoSlot}
-              copy={{ tap: t.hintTap, move: t.hintMove, swap: t.hintSwap, video: t.hintVideo, slot: t.slot }}
-              onFraming={(id, framing) => setFramings((prev) => ({ ...prev, [id]: framing }))} onSwap={swap} onHint={setHint} />
+              copy={{ tap: t.hintTap, move: t.hintMove, swap: t.hintSwap, video: t.hintVideo, slot: t.slot, zoom: t.zoom }}
+              onFraming={(id, framing) => setFramings((prev) => ({ ...prev, [id]: framing }))} onSwap={swap} onHint={setHint} away={showBack} />
           ) : null}
           {viewLetter && paintedScene !== null ? <LetterMark scene={paintedScene} label={t.letterMark} onTurn={() => turnTo(true)} /> : null}
         </div>

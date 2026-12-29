@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.border
@@ -72,6 +73,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1211,6 +1213,7 @@ private fun ContentAndCompositionFlow(
     val session = viewModel.collageChoices
     val frozen = viewModel.frozenCollageSelection
     var slotHint by remember { mutableStateOf(SlotHint.TAP) }
+    var slotDismiss by remember { mutableIntStateOf(0) }
 
     // Stay with the user's content until there is a drawable first sheet.
     // The chooser below remains mounted across this boundary.
@@ -1268,12 +1271,13 @@ private fun ContentAndCompositionFlow(
                 viewModel,
                 modifier = if (step == CreateViewModel.Step.COMPOSE) Modifier.fillMaxSize() else Modifier.size(0.dp),
                 editable = step == CreateViewModel.Step.COMPOSE && !reviewing,
-                onSlotHint = { slotHint = it },
+                onSlotHint = { slotHint = it }, slotDismiss = slotDismiss,
                 // The back, its flip and the place belong to the chosen layout's style and review, not the layout browse.
                 backChrome = step == CreateViewModel.Step.COMPOSE && frozen != null,
                 contentWrapper = { canvas, nav ->
                     if (step == CreateViewModel.Step.COMPOSE) {
-                        Column(Modifier.fillMaxSize()) {
+                        // A tap on nothing, anywhere on the step, lets go of the photo being framed.
+                        Column(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { slotDismiss++ } }) {
                             Text(
                                 stringResource(if (reviewing) R.string.create_review_title else if (frozen != null)
                                     R.string.hold_selected_title else R.string.hold_compose_title),
@@ -1395,6 +1399,7 @@ private fun CollageStepChooser(
     /** The sender may move the photos on the card. */
     editable: Boolean = false,
     onSlotHint: (SlotHint) -> Unit = {},
+    slotDismiss: Int = 0,
     /** The Design step: the preview turns over, its stamp cycles, "Place & date" edits the postmark. */
     backChrome: Boolean = false,
     contentWrapper: @Composable (CanvasParcel, NavParcel) -> Unit,
@@ -1442,7 +1447,7 @@ private fun CollageStepChooser(
             onPrepared = viewModel::onCandidatePrepared, prepareInputs = viewModel.prepareInputs(),
             onShown = viewModel::onTelemetryShown,
             onSlotFraming = if (editable) ({ id, framing -> viewModel.frameSlot(id, framing) }) else null,
-            onSlotSwap = { a, b -> viewModel.swapSlots(a, b) }, onSlotHint = onSlotHint, arranged = viewModel::arranged,
+            onSlotSwap = { a, b -> viewModel.swapSlots(a, b) }, onSlotHint = onSlotHint, slotDismiss = slotDismiss, arranged = viewModel::arranged,
             country = country, choosing = step == CreateViewModel.Step.COMPOSE,
             onMood = { viewModel.photoMood = it }, pickSignals = { viewModel.pickSignals(input.photos, country) },
             candidateBuilder = { viewModel.buildAllFamilySealedCandidates(it) },

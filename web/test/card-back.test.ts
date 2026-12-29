@@ -62,6 +62,31 @@ describe('the back while the city drawing is on its way', () => {
   })
 })
 
+describe('a look at the stamp of an opened card', () => {
+  const arnhem = { cityId: 'arnhem', place: null, dateIso: '2026-06-13', variant: 0 }
+  const reader = (open: boolean) => renderToStaticMarkup(createElement(CardBack, {
+    scene: scene(), letter: null, stamp: arnhem, lang: 'ru', copy, closeUp: { open, onChange: () => {} },
+  }))
+  beforeAll(() => { installStampArt(artJson) })
+
+  it('is a plain stamp until it is tapped, then the same print once more, large', () => {
+    expect(reader(false)).toMatch(/<button[^>]*class="card-back-stamp"[^>]*aria-expanded="false"/)
+    expect(reader(false)).not.toContain('card-back-closeup')
+    const up = reader(true)
+    expect(up).toMatch(/<button[^>]*class="card-back-closeup"[^>]*data-open="true"/)
+    expect(up).toMatch(/class="card-back-stamp"[^>]*data-away="true"/)
+    // No words, no icon: the stamp alone says nothing new.
+    expect(up.match(/ARNHEM/g)!.length).toBeGreaterThan(reader(false).match(/ARNHEM/g)!.length)
+  })
+
+  it('does not exist while a card is being made: there a tap changes the print', () => {
+    const making = render(null, arnhem, true)
+    expect(making).not.toContain('aria-expanded')
+    expect(making).not.toContain('card-back-closeup')
+    expect(render(null, arnhem)).toMatch(/<div class="card-back-stamp" role="img"/)
+  })
+})
+
 describe('the white back of the card', () => {
   beforeAll(() => { installStampArt(artJson) })
 

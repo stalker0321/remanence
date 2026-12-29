@@ -3,7 +3,9 @@
     <string name="create_more_layouts">lisää asetteluja</string>
     <string name="create_hint_tap">napauta kuvaa, niin voit siirtää sitä kehyksessä</string>
     <string name="create_hint_move">kehys pysyy paikallaan, kuva liikkuu. zoomaa nipistämällä</string>
-    <string name="create_hint_swap">vaihda kuvien paikat napauttamalla toista kuvaa</string>
+    <string name="create_hint_swap">vaihda paikkaa pitämällä kuvaa ja vetämällä</string>
+    <string name="create_swap_with">vaihda paikkaa kuvan %1$d kanssa</string>
+    <string name="create_zoom">zoomaus</string>
     <string name="create_hint_video">video pysyy omassa neliössään</string>
     <string name="content_city">kaupunki</string>
     <string name="create_layout_option">asettelu %1$d / %2$d</string>

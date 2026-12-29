@@ -3,7 +3,9 @@
     <string name="create_more_layouts">d’autres options</string>
     <string name="create_hint_tap">touchez une photo pour la déplacer dans son cadre</string>
     <string name="create_hint_move">le cadre reste fixe, la photo bouge. pincez pour zoomer</string>
-    <string name="create_hint_swap">touchez une autre photo pour les échanger</string>
+    <string name="create_hint_swap">maintenez et glissez une photo pour échanger</string>
+    <string name="create_swap_with">échanger avec la photo %1$d</string>
+    <string name="create_zoom">zoom</string>
     <string name="create_hint_video">la vidéo reste dans son carré</string>
     <string name="content_city">ville</string>
     <string name="create_layout_option">option %1$d sur %2$d</string>

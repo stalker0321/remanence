@@ -283,6 +283,46 @@ class CollagePresentationHostTest {
     }
 
     @Test
+    fun theStampOfAnOpenedCardComesUpToBeLookedAt() {
+        val stamp = dev.hryshyn.remanence.core.model.PostcardBackStamp(cityId = "rome", dateIso = "2026-06-13", variant = 1)
+        val state = loadedState(expressionV3(), backStamp = stamp)
+        val haptics = RecordingHaptics()
+        var left = 0
+        var dispatcher: androidx.activity.OnBackPressedDispatcher? = null
+        composeRule.setContent {
+            dispatcher = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            androidx.activity.compose.BackHandler { left++ }
+            haptics.Provide { CollagePresentationHost(state, "collage", onClose = {}) }
+        }
+        fun up(there: Boolean) = composeRule.onNodeWithTag("card_back_stamp_close_up").run { if (there) assertExists() else assertDoesNotExist() }
+        composeRule.onNodeWithTag("capsule_flip").performClick()
+        up(false)
+        composeRule.onNodeWithTag("card_back_stamp").performClick()
+        up(true)
+        // Another tap, anywhere on the card, puts it back.
+        composeRule.onNodeWithTag("card_back_stamp_close_up").performTouchInput { click(Offset(20f, height - 20f)) }
+        composeRule.waitForIdle()
+        up(false)
+        assertEquals(listOf(HapticCue.CardFlip, HapticCue.StampOut, HapticCue.StampBack), haptics.cues)
+
+        // Back returns the stamp before it turns the card.
+        composeRule.onNodeWithTag("card_back_stamp").performClick()
+        composeRule.runOnIdle { dispatcher!!.onBackPressed() }
+        composeRule.waitForIdle()
+        up(false)
+        composeRule.onNodeWithTag("capsule_card_back").assertExists()
+        assertEquals(0, left)
+
+        // Turning the card puts it away as well.
+        composeRule.onNodeWithTag("card_back_stamp").performClick()
+        composeRule.onNodeWithTag("capsule_flip").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("capsule_flip").performClick()
+        composeRule.waitForIdle()
+        up(false)
+    }
+
+    @Test
     fun aHorizontalSwipeTurnsTheCardOverAndBack() {
         val state = loadedState(expressionV3())
         val haptics = RecordingHaptics()

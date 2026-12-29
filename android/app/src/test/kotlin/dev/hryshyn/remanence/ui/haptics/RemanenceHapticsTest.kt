@@ -69,6 +69,13 @@ class RemanenceHapticsTest {
             HapticCue.StampPress to HapticFeedbackConstants.CONTEXT_CLICK,
             HapticCue.Reject to HapticFeedbackConstants.LONG_PRESS,
             HapticCue.MatchLocked to HapticFeedbackConstants.CONTEXT_CLICK,
+            HapticCue.Landing to HapticFeedbackConstants.CONTEXT_CLICK,
+            HapticCue.StampOut to HapticFeedbackConstants.CLOCK_TICK,
+            HapticCue.StampBack to HapticFeedbackConstants.CLOCK_TICK,
+            HapticCue.PhotoLift to HapticFeedbackConstants.LONG_PRESS,
+            HapticCue.SlotEnter to HapticFeedbackConstants.CLOCK_TICK,
+            HapticCue.PhotoDrop to HapticFeedbackConstants.CONTEXT_CLICK,
+            HapticCue.ZoomDetent to HapticFeedbackConstants.CLOCK_TICK,
         ), on(29))
         val android11 = mapOf(
             HapticCue.Tick to HapticFeedbackConstants.CLOCK_TICK,
@@ -77,11 +84,18 @@ class RemanenceHapticsTest {
             HapticCue.StampPress to HapticFeedbackConstants.CONFIRM,
             HapticCue.Reject to HapticFeedbackConstants.REJECT,
             HapticCue.MatchLocked to HapticFeedbackConstants.CONFIRM,
+            HapticCue.Landing to HapticFeedbackConstants.CONFIRM,
+            HapticCue.StampOut to HapticFeedbackConstants.CLOCK_TICK,
+            HapticCue.StampBack to HapticFeedbackConstants.CLOCK_TICK,
+            HapticCue.PhotoLift to HapticFeedbackConstants.LONG_PRESS,
+            HapticCue.SlotEnter to HapticFeedbackConstants.CLOCK_TICK,
+            HapticCue.PhotoDrop to HapticFeedbackConstants.CONFIRM,
+            HapticCue.ZoomDetent to HapticFeedbackConstants.CLOCK_TICK,
         )
         assertEquals(android11, on(30))
         assertEquals(android11, on(33))
-        assertEquals(android11 + mapOf(
-            HapticCue.Tick to HapticFeedbackConstants.SEGMENT_FREQUENT_TICK,
+        val ticks = listOf(HapticCue.Tick, HapticCue.StampOut, HapticCue.StampBack, HapticCue.SlotEnter, HapticCue.ZoomDetent)
+        assertEquals(android11 + ticks.associateWith { HapticFeedbackConstants.SEGMENT_FREQUENT_TICK } + mapOf(
             HapticCue.CardFlip to HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE,
         ), on(34))
     }
@@ -93,6 +107,20 @@ class RemanenceHapticsTest {
         composeRule.runOnIdle {
             real.perform(HapticCue.Reject)
             assertEquals(HapticFeedbackConstants.REJECT, shadowOf(view).lastHapticFeedbackPerformed())
+        }
+    }
+
+    @Test fun aSignatureCueIsComposedForTheMotorAndTheViewStaysOutOfIt() {
+        lateinit var view: View
+        lateinit var real: RemanenceHaptics
+        val motor = shadowOf(context.getSystemService(android.os.VibratorManager::class.java).defaultVibrator)
+        motor.setHasVibrator(true)
+        motor.setSupportedPrimitives((1..8).toList())
+        composeRule.setContent { view = LocalView.current; real = rememberRemanenceHaptics() }
+        composeRule.runOnIdle {
+            real.perform(HapticCue.MatchLocked)
+            assertEquals(2, motor.primitiveSegmentsInPrimitiveEffects!!.size)
+            assertEquals(-1, shadowOf(view).lastHapticFeedbackPerformed())
         }
     }
 

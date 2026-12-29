@@ -61,6 +61,29 @@
 .card-sides .slot-editor button.slot-hit { position: absolute; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
 @media (hover:hover) { .card-sides .slot-editor button.slot-hit:hover { background: transparent; } }
 .card-sides .slot-editor button.slot-hit:focus-visible { outline: 3px solid var(--lilac-deep, #59649b); outline-offset: -3px; }
+.slot-ghost {
+  position: absolute; z-index: 5; width: 0; height: 0; visibility: hidden; pointer-events: none;
+  filter: drop-shadow(0 .5cqw .6cqw #14203038) drop-shadow(0 2.6cqw 4.5cqw #14203059); transition: scale 140ms ease-out;
+}
+.slot-ghost[data-carried] { visibility: visible; scale: var(--lift, 1.05); will-change: translate; }
+.slot-ghost[data-landing] { transition: translate 180ms cubic-bezier(.2, .8, .3, 1), scale 180ms cubic-bezier(.2, .8, .3, 1); }
+/* The open photo's zoom, off the card's right edge: a thin rail with one thumb, 40px wide for the finger. */
+.slot-zoom {
+  position: absolute; z-index: 5; left: calc(100% + 1px); top: 50%; width: 40px; height: clamp(150px, 44%, 260px); translate: 0 -50%;
+  display: grid; justify-items: center; padding-block: 12px; box-sizing: border-box; cursor: ns-resize;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border-radius: 20px;
+  opacity: 0; transform: translateX(-8px); transition: opacity 160ms, transform 200ms cubic-bezier(.2, .8, .3, 1);
+}
+.slot-zoom[data-open] { opacity: 1; transform: none; }
+.slot-zoom:focus-visible { outline: 3px solid var(--lilac-deep, #59649b); outline-offset: -3px; }
+.slot-zoom-track { position: relative; width: 4px; height: 100%; border-radius: 2px; background: linear-gradient(to top, var(--lilac-deep, #59649b) calc(var(--zoom, 0) * 100%), rgb(51 57 81 / .2) 0); }
+.slot-zoom-track i {
+  position: absolute; left: 50%; bottom: calc(var(--zoom, 0) * 100%); width: 20px; height: 20px; translate: -50% 50%;
+  border-radius: 50%; background: #fffef8; box-shadow: 0 0 0 1.5px var(--lilac-deep, #59649b), 0 2px 5px rgb(36 39 61 / .28); transition: scale 120ms;
+}
+.slot-zoom:active .slot-zoom-track i { scale: 1.15; }
+/* A narrow screen gives the rail its room: with the page's gutter it never reaches the edge. */
+@media (max-width: 460px) { .creator-composer .creator-sides { width: calc(100% - 28px); margin-inline: auto; } }
 .slot-hint { min-height: 2.6em; margin: .7rem 0 0; text-align: center; font-size: .85rem; line-height: 1.3; color: var(--muted, #626a80); }
 .slot-hint[data-quiet] { visibility: hidden; }
 

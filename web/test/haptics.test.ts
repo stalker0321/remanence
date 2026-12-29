@@ -43,9 +43,9 @@ beforeEach(() => { vibrate.mockReset(); vibrate.mockReturnValue(true); vi.stubGl
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
 
 describe('haptic cues', () => {
-  it('are six short pulses, none longer than a notch', () => {
+  it('are short pulses, none longer than a notch', () => {
     for (const cue of Object.keys(HAPTIC_PATTERNS) as HapticCue[]) haptics[cue]()
-    expect(felt()).toEqual([8, 12, 10, [10, 24, 14], [14, 30, 14], 16])
+    expect(felt()).toEqual([8, 12, 10, [10, 24, 14], [14, 30, 14], 16, 9, 6, 15, 6, 18, 5])
     for (const pattern of Object.values(HAPTIC_PATTERNS)) {
       expect([pattern].flat().filter((_, i) => i % 2 === 0).every((ms) => ms <= 20)).toBe(true)
     }
@@ -144,6 +144,8 @@ describe('where they are felt', () => {
     ['ui/App.tsx', /setFpState\('failed'\)\n\s+haptics\.reject\(\)/],
     ['ui/App.tsx', /outcome\?\.kind === 'sent'\) haptics\.stampPress\(\)/],
     ['collage/motion.ts', /if \(t >= 1\) settle\(\)/],
+    ['collage/stage.tsx', /if \(open\) haptics\.stampOut\(\)\n\s+else haptics\.stampBack\(\)/],
+    ['collage/SlotEditor.tsx', /haptics\.photoDrop\(\)\n\s+latest\.current\.onSwap\(from, to\)/],
     ['collage/stage.tsx', /useSwipeFlip\(\(\) => turnTo\(!turned\)\)/],
     ['collage/CreatorComposer.tsx', /useSwipeFlip\(\(\) => turnTo\(!turned\)\)/],
     ['ui/VoiceDraft.tsx', /haptics\.shutter\(\)[\s\S]+haptics\.shutter\(\)/],

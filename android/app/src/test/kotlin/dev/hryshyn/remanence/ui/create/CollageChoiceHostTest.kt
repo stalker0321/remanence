@@ -1,5 +1,13 @@
 package dev.hryshyn.remanence.ui.create
 
+import dev.hryshyn.remanence.ui.collage.Framing
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.platform.testTag
 import dev.hryshyn.remanence.ui.haptics.HapticCue
 import dev.hryshyn.remanence.ui.haptics.RecordingHaptics
 import android.graphics.Bitmap
@@ -133,15 +141,159 @@ class CollageChoiceHostTest {
                 .assertContentDescriptionEquals("$prefix ${index + 1} $separator ${placements.size}")
             assertTrue(placement.contentId in contentIds)
         }
-        // A tap opens a photo, a tap on another trades the two, a second tap on the same one closes it.
+        // A tap opens a photo, a tap on another moves on to that one without a swap, a second tap on it closes it.
         composeRule.onNodeWithTag("crop_hotspot_0").performClick()
         composeRule.onNodeWithTag("slot_editor_open").assertExists()
         composeRule.onNodeWithTag("crop_hotspot_1").performClick()
-        assertEquals(listOf(0 to 1), swapped)
+        composeRule.onNodeWithTag("slot_editor_open").assertExists()
+        composeRule.onNodeWithTag("crop_hotspot_0").assertIsNotSelected()
+        composeRule.onNodeWithTag("crop_hotspot_1").assertIsSelected()
+        composeRule.onNodeWithTag("crop_hotspot_1").performClick()
         composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
         composeRule.onNodeWithTag("crop_hotspot_2").performClick().performClick()
         composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
-        assertEquals(1, swapped.size)
+        assertTrue(swapped.isEmpty())
+    }
+
+    private class Desk(val swapped: MutableList<Pair<Int, Int>>, val framed: MutableList<Framing>, val hints: MutableList<SlotHint>, val haptics: RecordingHaptics)
+
+    /** The card on a 360 dp wide step, as on a small phone. */
+    private fun desk(video: Boolean = false, dismiss: () -> Int = { 0 }): Desk {
+        val desk = Desk(mutableListOf(), mutableListOf(), mutableListOf(), RecordingHaptics())
+        val session = CollageChoiceSession()
+        composeRule.setContent {
+            desk.haptics.Provide {
+                Box(Modifier.size(324.dp, 700.dp).testTag("desk")) {
+                    CollageChoiceHost(session, input(), sources(), null, null, cropSource(), onSlotFraming = { _, framing -> desk.framed += framing },
+                        onSlotSwap = { a, b -> desk.swapped += a to b }, onSlotHint = { desk.hints += it }, slotDismiss = dismiss(),
+                        videoPosterContentId = if (video) session.displayed?.expression?.placements?.get(1)?.contentId else null)
+                }
+            }
+        }
+        awaitCandidates(session)
+        return desk
+    }
+
+    private fun middle(tag: String) = composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.center
+
+    /** Holds slot [from] for [ms], carries it to [to], [then] further, and lets go there. */
+    private fun carry(from: Int, to: androidx.compose.ui.geometry.Offset, then: androidx.compose.ui.geometry.Offset? = null, ms: Long = 400, release: Boolean = true) {
+        val start = middle("crop_hotspot_$from")
+        composeRule.onRoot().performTouchInput {
+            down(start)
+            advanceEventTime(ms)
+            move()
+            moveTo(to)
+            then?.let { moveTo(it) }
+            if (release) up()
+        }
+        composeRule.waitForIdle()
+    }
+
+    @Test fun aHeldPhotoDroppedOnAnotherTradesPlacesWithIt() {
+        val desk = desk()
+        carry(0, middle("crop_hotspot_1"), release = false)
+        composeRule.onNodeWithTag("slot_carry").assertExists()
+        assertEquals(listOf(HapticCue.PhotoLift, HapticCue.SlotEnter), desk.haptics.cues)
+        assertTrue("nothing trades before the drop", desk.swapped.isEmpty())
+        composeRule.onRoot().performTouchInput { up() }
+        composeRule.waitForIdle()
+        assertEquals(listOf(0 to 1), desk.swapped)
+        assertEquals(listOf(HapticCue.PhotoLift, HapticCue.SlotEnter, HapticCue.PhotoDrop), desk.haptics.cues)
+        composeRule.onNodeWithTag("slot_carry").assertDoesNotExist()
+        composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
+    }
+
+    @Test fun aHeldPhotoWorksTheSameWhileOneIsBeingFramed() {
+        val desk = desk()
+        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
+        composeRule.onNodeWithTag("slot_zoom").assertExists()
+        carry(2, middle("crop_hotspot_0"), release = false)
+        composeRule.onNodeWithTag("slot_carry").assertExists()
+        composeRule.onNodeWithTag("slot_zoom").assertDoesNotExist()
+        composeRule.onRoot().performTouchInput { up() }
+        composeRule.waitForIdle()
+        assertEquals(listOf(2 to 0), desk.swapped)
+        composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
+    }
+
+    @Test fun aPhotoLetGoAnywhereElseGoesBack() {
+        val desk = desk()
+        carry(0, middle("crop_hotspot_1"), androidx.compose.ui.geometry.Offset(2f, 2f))
+        carry(1, middle("crop_hotspot_1"))
+        assertTrue(desk.swapped.isEmpty())
+        assertTrue(HapticCue.PhotoDrop !in desk.haptics.cues)
+        composeRule.onNodeWithTag("slot_carry").assertDoesNotExist()
+        composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
+    }
+
+    @Test fun aQuickDragIsNeverASwap() {
+        val desk = desk()
+        carry(0, middle("crop_hotspot_1"), ms = 60)
+        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
+        carry(0, middle("crop_hotspot_1"), ms = 60)
+        assertTrue(desk.swapped.isEmpty())
+        assertTrue(HapticCue.PhotoLift !in desk.haptics.cues)
+    }
+
+    @Test fun theVideoStaysInItsSquare() {
+        val desk = desk(video = true)
+        carry(0, middle("crop_hotspot_1"), release = false)
+        assertEquals(SlotHint.VIDEO, desk.hints.last())
+        composeRule.onRoot().performTouchInput { up() }
+        composeRule.waitForIdle()
+        carry(1, middle("crop_hotspot_0"))
+        assertTrue(desk.swapped.isEmpty())
+        // It was lifted once, for the photo; the video never came off.
+        assertEquals(1, desk.haptics.cues.count { it == HapticCue.PhotoLift })
+        assertTrue(HapticCue.SlotEnter !in desk.haptics.cues)
+    }
+
+    @Test fun theZoomSliderStandsBesideTheCardOnlyWhileAPhotoIsOpen() {
+        val desk = desk()
+        composeRule.onNodeWithTag("slot_zoom").assertDoesNotExist()
+        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
+        val rail = composeRule.onNodeWithTag("slot_zoom").fetchSemanticsNode().boundsInRoot
+        val card = composeRule.onNodeWithTag("slot_editor").fetchSemanticsNode().boundsInRoot
+        val step = composeRule.onNodeWithTag("desk").fetchSemanticsNode().boundsInRoot
+        assertTrue("$rail is clear of $card", rail.left >= card.right - 0.5f)
+        assertTrue("$rail is on the screen $step", rail.right <= step.right + 0.5f && rail.height >= 150f)
+
+        fun zoom() = composeRule.onNodeWithTag("slot_zoom").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo].current
+        // The fixture's crop shows half of the photo, so the thumb begins in the middle.
+        assertEquals(2f, zoom(), 0.01f)
+        // Up to the top: the most a frame allows; the photo is resealed once, on release.
+        composeRule.onNodeWithTag("slot_zoom").performTouchInput { down(center); moveTo(percentOffset(0.5f, 0.3f)); moveTo(topCenter); up() }
+        composeRule.waitForIdle()
+        assertEquals(3.0, desk.framed.single().z, 1e-9)
+        // Back down past the bottom: exactly 1, with one notch on the way.
+        composeRule.onNodeWithTag("slot_zoom").performTouchInput { down(topCenter + androidx.compose.ui.geometry.Offset(0f, 14f)); moveTo(center); moveTo(bottomCenter); moveBy(androidx.compose.ui.geometry.Offset(0f, 9f)); up() }
+        composeRule.waitForIdle()
+        assertEquals(1.0, desk.framed.last().z, 0.0)
+        assertEquals(1, desk.haptics.cues.count { it == HapticCue.ZoomDetent })
+        composeRule.onNodeWithTag("slot_editor_open").assertExists()
+
+        // A pinch moves the same thumb.
+        composeRule.onNodeWithTag("crop_hotspot_0").performTouchInput {
+            val near = androidx.compose.ui.geometry.Offset(8f, 0f)
+            pinch(center - near, center - near * 3f, center + near, center + near * 3f)
+        }
+        composeRule.waitForIdle()
+        assertEquals(desk.framed.last().z.toFloat(), zoom(), 0.01f)
+        assertTrue(zoom() > 1.2f)
+
+        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
+        composeRule.onNodeWithTag("slot_zoom").assertDoesNotExist()
+    }
+
+    @Test fun aTapBesideTheCardLetsGo() {
+        var taps by mutableStateOf(0)
+        desk(dismiss = { taps })
+        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
+        composeRule.onNodeWithTag("slot_editor_open").assertExists()
+        composeRule.runOnIdle { taps++ }
+        composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
+        composeRule.onNodeWithTag("slot_zoom").assertDoesNotExist()
     }
 
     @Test

@@ -15,7 +15,7 @@ export function composerCopy(lang: Language) {
   return {
     more: t('composerMore'), palettes: t('composerPalettes'),
     palette: (index: number, total: number) => fill(t('composerPalette'), { index: index + 1, total }),
-    hintTap: t('composerHintTap'), hintMove: t('composerHintMove'), hintSwap: t('composerHintSwap'), hintVideo: t('composerHintVideo'),
+    hintTap: t('composerHintTap'), hintMove: t('composerHintMove'), hintSwap: t('composerHintSwap'), hintVideo: t('composerHintVideo'), zoom: t('composerZoom'),
     count: (index: number, total: number) => fill(t('composerCount'), { index: index + 1, total }),
     branch: (branch: string) => fill(t('composerBranch'), { branch }),
     slot: (index: number) => fill(t('composerSlot'), { index: index + 1 }),

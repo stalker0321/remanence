@@ -75,7 +75,7 @@ class AstraPostcardFlipTest {
         composeRule.mainClock.advanceTimeBy(500)
         assertTrue(landed())
         assertEquals("the capsule is never restarted", 1, mounts)
-        assertEquals("the card settles once", listOf(HapticCue.CardFlip), haptics.cues)
+        assertEquals("the card settles once", listOf(HapticCue.Landing), haptics.cues)
     }
 
     @Test
@@ -99,7 +99,7 @@ class AstraPostcardFlipTest {
         composeRule.onNodeWithTag("astra_postcard_flip_skip").performClick()
         composeRule.mainClock.advanceTimeBy(100)
         assertTrue(landed())
-        assertEquals(listOf(HapticCue.CardFlip), haptics.cues)
+        assertEquals(listOf(HapticCue.Landing), haptics.cues)
     }
 
     @Test

@@ -3,7 +3,9 @@
     <string name="create_more_layouts">more layouts</string>
     <string name="create_hint_tap">tap a photo to move it inside its frame</string>
     <string name="create_hint_move">the frame stays, the photo moves. pinch to zoom</string>
-    <string name="create_hint_swap">tap another photo to swap them</string>
+    <string name="create_hint_swap">hold and drag a photo to swap</string>
+    <string name="create_swap_with">swap with photo %1$d</string>
+    <string name="create_zoom">zoom</string>
     <string name="create_hint_video">the video stays in its own square</string>
     <string name="content_city">city</string>
     <string name="create_layout_option">layout %1$d of %2$d</string>

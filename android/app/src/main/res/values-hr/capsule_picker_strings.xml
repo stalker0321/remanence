@@ -3,7 +3,9 @@
     <string name="create_more_layouts">još rasporeda</string>
     <string name="create_hint_tap">dodirnite fotografiju da je pomaknete u okviru</string>
     <string name="create_hint_move">okvir miruje, fotografija se pomiče. približite s dva prsta</string>
-    <string name="create_hint_swap">dodirnite drugu fotografiju da ih zamijenite</string>
+    <string name="create_hint_swap">držite i povucite fotografiju za zamjenu</string>
+    <string name="create_swap_with">zamijeni s fotografijom %1$d</string>
+    <string name="create_zoom">zumiranje</string>
     <string name="create_hint_video">video ostaje u svom kvadratu</string>
     <string name="content_city">grad</string>
     <string name="create_layout_option">raspored %1$d od %2$d</string>

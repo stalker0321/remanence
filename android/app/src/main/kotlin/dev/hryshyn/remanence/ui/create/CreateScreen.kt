@@ -341,6 +341,7 @@ fun CreateScreen(
                             showGuideInstruction = false,
                             // The sender's scan gives the same live hints as the receiver's.
                             liveGuidance = true,
+                            livePorts = viewModel.livePorts,
                             )
                         }
                         }

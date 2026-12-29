@@ -13,7 +13,47 @@ import dev.hryshyn.remanence.core.model.SiftRootSiftFingerprint
  */
 class FrozenMatcherS3VisualEngine(private val vocabulary: FrozenMatcherS3.Vocabulary) {
 
-    fun evaluate(query: SiftRootSiftFingerprint, candidates: List<IndexedCandidate>): VisualScanResult {
+    /**
+     * Visual-word histograms of one candidate index (tens of milliseconds
+     * each), kept as long as that index: while aiming it is matched against
+     * again and again. Whoever owns the index calls [wipe] with it.
+     */
+    class Histograms {
+        private val known = java.util.IdentityHashMap<SiftRootSiftFingerprint, FloatArray>()
+
+        @Synchronized
+        internal fun of(front: SiftRootSiftFingerprint, compute: () -> FloatArray): FloatArray = known.getOrPut(front, compute)
+
+        @Synchronized
+        fun wipe() {
+            known.values.forEach { it.fill(0f) }
+            known.clear()
+        }
+    }
+
+    /** Everything of matching against [candidate] that needs no photo. */
+    fun warm(candidate: IndexedCandidate, histograms: Histograms) {
+        if (FrozenMatcherS3Fingerprint.isS3(candidate.front)) reference(candidate, histograms)
+    }
+
+    private fun reference(candidate: IndexedCandidate, histograms: Histograms?): FrozenMatcherS3.Reference {
+        val features = FrozenMatcherS3Fingerprint.features(candidate.front)
+        val compute = { vocabulary.histogram(features, query = false) }
+        return FrozenMatcherS3.Reference(
+            candidate.capsuleId.toString(), features, histograms?.of(candidate.front, compute) ?: compute(),
+        )
+    }
+
+    /**
+     * [strict]: nobody pressed the shutter, so only the full strict gate may
+     * answer, never the decisive-winner relaxation.
+     */
+    fun evaluate(
+        query: SiftRootSiftFingerprint,
+        candidates: List<IndexedCandidate>,
+        histograms: Histograms? = null,
+        strict: Boolean = false,
+    ): VisualScanResult {
         val frame = FrozenMatcherS3Fingerprint.queryFrame(query)
             ?: return VisualScanResult.RecaptureRequired(MatchDiagnosticOutcome.RECAPTURE)
         val usable = candidates.filter { FrozenMatcherS3Fingerprint.isS3(it.front) }
@@ -21,13 +61,7 @@ class FrozenMatcherS3VisualEngine(private val vocabulary: FrozenMatcherS3.Vocabu
         val references = ArrayList<FrozenMatcherS3.Reference>(usable.size)
         val decision = try {
             for (candidate in usable) {
-                references.add(
-                    FrozenMatcherS3.reference(
-                        candidate.capsuleId.toString(),
-                        FrozenMatcherS3Fingerprint.features(candidate.front),
-                        vocabulary,
-                    )
-                )
+                references.add(reference(candidate, histograms))
             }
             FrozenMatcherS3.match(
                 FrozenMatcherS3Fingerprint.features(query),
@@ -35,6 +69,7 @@ class FrozenMatcherS3VisualEngine(private val vocabulary: FrozenMatcherS3.Vocabu
                 vocabulary,
                 frame.components,
                 requireCentred = true,
+                allowDecisive = !strict,
             )
         } finally {
             references.forEach { it.release() }

@@ -147,7 +147,7 @@ class FrozenMatcherS3SenderCardTest {
             val sender = assertNotNull(FrozenMatcherS3.senderFeatures(image, mask { x, y -> inCard(x, y, grow = 3) }))
             val scan = photo(cardSeed = 1, tableSeed = 7)
             val (query, quality) = try {
-                FrozenMatcherS3.recipientFeatures(scan, mask { x, y -> inCard(x, y) })
+                assertNotNull(FrozenMatcherS3.recipientFeatures(scan, mask { x, y -> inCard(x, y) }))
             } finally {
                 scan.release()
             }
@@ -164,6 +164,54 @@ class FrozenMatcherS3SenderCardTest {
             }
         } finally {
             image.release()
+        }
+    }
+
+    @Test
+    fun aRecipientScanNeverDescribesTheTable() {
+        val scan = photo(cardSeed = 1, tableSeed = 7)
+        try {
+            // No mask, or an empty one: no query at all, never the whole frame.
+            assertNull(FrozenMatcherS3.recipientFeatures(scan, null))
+            assertNull(FrozenMatcherS3.recipientFeatures(scan, mask { _, _ -> false }))
+            // The mask bleeds 6 px onto the table; every keypoint still lies on the card.
+            val (f, _) = assertNotNull(FrozenMatcherS3.recipientFeatures(scan, mask { x, y -> inCard(x, y, grow = 6) }))
+            assertTrue(f.count > 200, "features ${f.count}")
+            for (i in 0 until f.count) {
+                val x = f.xy[2 * i] + f.originX
+                val y = f.xy[2 * i + 1] + f.originY
+                assertTrue(x >= card[0] && x < card[2] && y >= card[1] && y < card[3], "keypoint $x,$y")
+            }
+        } finally {
+            scan.release()
+        }
+    }
+
+    @Test
+    fun theLiveOutlineIsTheMasksCard() {
+        val quad = assertNotNull(FrozenMatcherS3.cardQuad(mask { x, y -> inCard(x, y) }, width, height))
+        val corners = listOf(PointD(160.0, 200.0), PointD(560.0, 200.0), PointD(560.0, 800.0), PointD(160.0, 800.0))
+        assertTrue(CardQuadGeometry.largestShift(quad, corners) < 3, "$quad")
+        assertNull(FrozenMatcherS3.cardQuad(mask { _, _ -> false }, width, height))
+        assertNull(FrozenMatcherS3.cardQuad(mask { x, y -> x < 300 && y < 400 }, width, height))
+    }
+
+    @Test
+    fun withoutTheShutterTheDecisiveRelaxationNeverAnswers() {
+        val (earlier, fresh) = pair(total = 100, consistent = 72)
+        val frame = FrozenMatcherS3Fingerprint.QueryFrame(0, 0, 400, 400, components = 1)
+        val id = java.util.UUID.fromString("00000000-0000-4000-8000-000000000001")
+        val candidate = IndexedCandidate(id, FrozenMatcherS3Fingerprint.toFingerprint(earlier), recipientPreferred = false)
+        val query = FrozenMatcherS3Fingerprint.toFingerprint(fresh, frame)
+        vocabulary().use { words ->
+            val engine = FrozenMatcherS3VisualEngine(words)
+            val histograms = FrozenMatcherS3VisualEngine.Histograms()
+            engine.warm(candidate, histograms)
+            // Kept histograms change nothing about the answer.
+            assertEquals(engine.evaluate(query, listOf(candidate)), engine.evaluate(query, listOf(candidate), histograms))
+            assertEquals(id, (engine.evaluate(query, listOf(candidate), histograms) as VisualScanResult.Accepted).capsuleId)
+            assertTrue(engine.evaluate(query, listOf(candidate), histograms, strict = true) is VisualScanResult.RecaptureRequired)
+            histograms.wipe()
         }
     }
 

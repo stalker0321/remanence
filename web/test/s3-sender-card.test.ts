@@ -131,11 +131,23 @@ describe('sender card', () => {
     const words = vocabulary()
     try {
       const card = sender(1, 2, mask((x, y) => inCard(x, y, 3)))!
-      const scan = withMat(photo(1, 7), (mat) => S3.recipientFeatures(cv, mat, mask((x, y) => inCard(x, y))))
+      const scan = withMat(photo(1, 7), (mat) => S3.recipientFeatures(cv, mat, mask((x, y) => inCard(x, y))))!
       expect(S3.match(cv, scan.features, [S3.reference('card', card, words)], words, scan.components, true).id).toBe('card')
       expect(S3.sameCard(cv, sender(4, 2, mask((x, y) => inCard(x, y)))!, card, words)).toBe(false)
     } finally {
       words.delete()
+    }
+  }, 30_000)
+
+  it('a recipient scan never describes the table: not without a mask, not at the card\'s edge', () => {
+    const scan = (m: Uint8Array | null) => withMat(photo(1, 7), (mat) => S3.recipientFeatures(cv, mat, m))
+    expect(scan(null)).toBeNull()
+    expect(scan(mask(() => false))).toBeNull()
+    // The mask bleeds 6 px onto the table; every keypoint still lies on the card.
+    const { features } = scan(mask((x, y) => inCard(x, y, 6)))!
+    expect(S3.featureCount(features)).toBeGreaterThan(200)
+    for (let i = 0; i < features.xy.length; i += 2) {
+      expect(inCard(features.xy[i]! + features.originX, features.xy[i + 1]! + features.originY)).toBe(true)
     }
   }, 30_000)
 

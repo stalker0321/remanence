@@ -151,4 +151,28 @@ class LiveScanGuidanceTest {
         assertFalse(t.tryAcquire(1_284))
         assertTrue(t.tryAcquire(1_285))
     }
+
+    @Test fun aCardLyingAcrossTheFrameIsJudgedByItsLongSide() {
+        // Landscape in an upright viewfinder: little area, yet as close as it can get.
+        val across = LiveScanFrameSignals(0.25, 200.0, 0.0, longSideRatio = 0.6)
+        assertEquals(LiveScanGuidance.READY, classifyLiveScanFrame(across, thresholds))
+        assertEquals(LiveScanGuidance.TOO_FAR, classifyLiveScanFrame(across.copy(longSideRatio = 0.3), thresholds))
+    }
+
+    @Test fun lookingCostsAtMostFortyPercentOfTheTime() {
+        val pace = LiveScanPace()
+        assertEquals(LiveScanPace.CARD_INTERVAL_MILLIS, pace.looked(40, found = true))
+        assertEquals(750L, pace.looked(300, found = true))
+        // Nobody holds a card there: half as often, and back at once with the card.
+        repeat(LiveScanPace.IDLE_AFTER) { pace.looked(40, found = false) }
+        assertEquals(2 * LiveScanPace.CARD_INTERVAL_MILLIS, pace.looked(40, found = false))
+        assertEquals(LiveScanPace.CARD_INTERVAL_MILLIS, pace.looked(40, found = true))
+    }
+
+    @Test fun onlyAPhoneThatIsFastEnoughRecognisesByItself() {
+        fun after(vararg costs: Long) = LiveScanPace().also { pace -> costs.forEach { pace.looked(it, found = true) } }.recognises
+        assertFalse("not measured yet", after(900, 100, 100))
+        assertTrue("the first run only warms up", after(900, 100, 400, 100))
+        assertFalse(after(100, 400, 400, 100))
+    }
 }

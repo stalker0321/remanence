@@ -6,7 +6,7 @@ export interface WarmupPorts {
 }
 
 const browserPorts: WarmupPorts = {
-  code: () => Promise.all([import('./recognitionEngine'), import('./recognitionIndex'), import('./receive')]),
+  code: () => Promise.all([import('./recognitionEngine'), import('./recognitionIndex'), import('./receive'), import('../collage/stage')]),
   matcher: () => import('./s3/s3Assets').then((assets) => assets.loadFrozenMatcher()),
 }
 

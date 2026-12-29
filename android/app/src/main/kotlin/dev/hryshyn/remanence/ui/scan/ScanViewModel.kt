@@ -5,9 +5,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.hryshyn.remanence.capture.CaptureAttemptController
 import dev.hryshyn.remanence.capture.CaptureDisplayDecoder
+import dev.hryshyn.remanence.capture.LiveCardFinder
+import dev.hryshyn.remanence.capture.LiveScanPorts
+import dev.hryshyn.remanence.capture.PhotoPlace
 import dev.hryshyn.remanence.capture.ProcessedStill
 import dev.hryshyn.remanence.capture.clearCaptureDisplayStill
+import dev.hryshyn.remanence.create.FrozenMatcherS3StillProcessor
 import dev.hryshyn.remanence.create.RealStillFingerprintProcessor
+import dev.hryshyn.remanence.scan.AutoMatch
+import dev.hryshyn.remanence.scan.AutoScanner
 import dev.hryshyn.remanence.scan.ScanCaptureSession
 import dev.hryshyn.remanence.scan.ScannedSide
 import dev.hryshyn.remanence.scan.ScanSideExtractor
@@ -55,6 +61,7 @@ import dev.hryshyn.remanence.core.recognition.ScanFlowResult
 import dev.hryshyn.remanence.core.model.SiftRootSiftFingerprint
 import dev.hryshyn.remanence.core.recognition.SiftRootSiftMatcher
 import dev.hryshyn.remanence.core.recognition.SiftRootSiftMatcherPort
+import dev.hryshyn.remanence.core.recognition.VisualScanResult
 import dev.hryshyn.remanence.ui.capsule.CapsulePresentationSource
 import dev.hryshyn.remanence.ui.capsule.IncomingPresentationPreparation
 import dev.hryshyn.remanence.ui.capsule.IncomingPresentationPreparationRejection
@@ -213,6 +220,7 @@ class ScanViewModel internal constructor(
      * against the current account instead of trusting a caller string.
      */
     private val pendingVerifyCapsule: (suspend (String, UUID) -> Boolean)? = null,
+    private val clockMillis: () -> Long = { System.nanoTime() / 1_000_000 },
 ) : ViewModel() {
 
     val captureSession = ScanCaptureSession(ScanSideExtractor {
@@ -277,6 +285,166 @@ class ScanViewModel internal constructor(
      */
     private val _initializedEpoch = MutableStateFlow<Long?>(null)
     val initializedEpoch: StateFlow<Long?> = _initializedEpoch.asStateFlow()
+
+    // ------------------------------------------------------------------
+    // While aiming: the index read ahead, and recognition without the shutter.
+    // ------------------------------------------------------------------
+
+    /** A postcard two frames in a row agreed on, with the last of them. */
+    internal class AutoFound(val still: ProcessedStill.Accepted, val result: VisualScanResult) {
+        fun wipe() {
+            still.serializedBytes.fill(0)
+            still.openingPostcard?.clear()
+        }
+    }
+
+    private val prepared = AtomicReference<PreparedScanIndex?>()
+    private var preparing: Job? = null
+    private var preparedTryAt = Long.MIN_VALUE
+
+    private val autoScanner = AutoScanner(
+        ready = ::preparedForLive,
+        recognise = ::recogniseFrame,
+        confirmed = { found -> viewModelScope.launch { openConfirmed(found) }.invokeOnCompletion { if (it != null) found.wipe() } },
+        discard = AutoFound::wipe,
+        clockMillis = clockMillis,
+    )
+
+    private var photoPlace: PhotoPlace? = null
+
+    /** The capture's own card finder and, with the frozen matcher, the reader of live frames. */
+    val livePorts: LiveScanPorts = LiveScanPorts(
+        finder = frontProcessor as? LiveCardFinder,
+        reader = autoScanner.takeIf { frontProcessor is FrozenMatcherS3StillProcessor },
+    )
+
+    fun onPhotoPlace(place: PhotoPlace) {
+        photoPlace = place
+    }
+
+    /** The camera shows a picture and nothing is captured yet. */
+    fun onViewfinderLive() {
+        if (captureSession.state != dev.hryshyn.remanence.scan.ScanSessionState.AWAITING_FRONT) return
+        prepareIndex()
+        if (livePorts.reader != null) autoScanner.start()
+    }
+
+    /** The shutter always wins: whatever a live frame is still finding out opens nothing. */
+    fun stopAutoScan() = autoScanner.stop()
+
+    /** The screen went to the background: nothing decrypted waits there. */
+    fun onViewfinderHidden() {
+        stopAutoScan()
+        dropPrepared()
+    }
+
+    internal val autoScanRunning: Boolean get() = autoScanner.isRunning
+    internal val indexPrepared: Boolean get() = prepared.get() != null
+
+    /** Main thread. Reads the index ahead of the shutter unless a fresh one is there or on its way. */
+    private fun prepareIndex() {
+        if (preparing?.isActive == true) return
+        prepared.get()?.let { if (clockMillis() - it.atMillis <= PREPARED_MAX_AGE_MILLIS) return }
+        dropPrepared()
+        preparedTryAt = clockMillis()
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            try {
+                val mine = currentCoroutineContext()[Job]
+                withContext(ioDispatcher) {
+                    val built = PreparedScanIndex(buildCandidateIndex(), clockMillis())
+                    // An empty answer is never kept: a postcard may be arriving right now.
+                    if (built.index.candidates.isEmpty()) { built.close(); return@withContext }
+                    prepared.getAndSet(built)?.close()
+                    // Cancelled in between: whoever cancelled has already looked.
+                    if (mine?.isActive == false && prepared.compareAndSet(built, null)) built.close()
+                }
+                warmHistograms()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // The match after the shutter reads the index itself and reports.
+            }
+        }
+        preparing = job
+        job.start()
+    }
+
+    private suspend fun warmHistograms() = withContext(cpuDispatcher) {
+        val engine = s3Engine ?: return@withContext
+        val held = prepared.get()?.takeIf { it.acquire() } ?: return@withContext
+        try {
+            for (candidate in held.index.candidates) {
+                if (held.closed) break
+                currentCoroutineContext().ensureActive()
+                engine.warm(candidate, held.histograms)
+            }
+        } finally {
+            held.release()
+        }
+    }
+
+    private fun dropPrepared() {
+        preparing?.cancel()
+        preparing = null
+        prepared.getAndSet(null)?.close()
+    }
+
+    /** Analysis thread. True with a fresh index; asks for a new one when it is missing or old. */
+    private fun preparedForLive(): Boolean {
+        val held = prepared.get()
+        if (held != null && clockMillis() - held.atMillis <= PREPARED_MAX_AGE_MILLIS) return true
+        viewModelScope.launch {
+            if (autoScanner.isRunning && clockMillis() - preparedTryAt >= PREPARE_RETRY_MILLIS) prepareIndex()
+        }
+        return false
+    }
+
+    /** Analysis thread: one frame, matched under the full strict gate only. */
+    private fun recogniseFrame(argb: IntArray, width: Int, height: Int): AutoMatch<AutoFound>? {
+        val engine = s3Engine ?: return null
+        val processor = frontProcessor as? FrozenMatcherS3StillProcessor ?: return null
+        val held = prepared.get()?.takeIf { it.acquire() } ?: return null
+        var still: ProcessedStill.Accepted? = null
+        var kept = false
+        try {
+            still = processor.processFrame(argb, width, height) as? ProcessedStill.Accepted ?: return null
+            val query = dev.hryshyn.remanence.core.model.FrontFingerprintCodecs.parse(still.serializedBytes)
+            val result = try {
+                engine.evaluate(query, held.index.candidates, held.histograms, strict = true)
+            } finally {
+                query.wipe()
+            }
+            val answer = autoAnswer(result) ?: return null
+            if (held.closed) return null
+            kept = true
+            return AutoMatch(answer, AutoFound(still, result))
+        } finally {
+            if (!kept) still?.let { it.serializedBytes.fill(0); it.openingPostcard?.clear() }
+            held.release()
+        }
+    }
+
+    /** Two frames agreed: the last one goes the way of a delivered still, its match already made. */
+    internal fun openConfirmed(found: AutoFound) {
+        if (frontAttempt.phase !is dev.hryshyn.remanence.capture.CaptureAttemptPhase.Ready || !beginFrontCapture()) {
+            found.wipe()
+            return
+        }
+        frontAttempt.markProcessing()
+        queuedStill.set(ScannedSide(found.still.profileId, found.still.serializedBytes))
+        try {
+            captureSession.captureFront()
+        } catch (failure: Exception) {
+            clearQueuedStill()
+            found.wipe()
+            frontAttempt.fail(failure.message ?: "capture failed")
+            return
+        }
+        frontAttempt.accept()
+        setOpeningPostcard(found.still.openingPostcard, photoPlace)
+        markTiming("автоскан")
+        evaluateMatch(settled = found.result)
+    }
 
     private val queuedStill = AtomicReference<ScannedSide?>()
     private val frontProcessor = frontProcessor
@@ -372,6 +540,8 @@ class ScanViewModel internal constructor(
     fun beginSession(epoch: Long) {
         if (begunEpoch == epoch) return
         begunEpoch = epoch
+        stopAutoScan()
+        dropPrepared()
         cancelPendingWatcher()
         cancelIncomingSyncSchedule()
         sessionBoundaryEpoch = sessionBoundary?.currentEpoch() ?: sessionBoundaryEpoch
@@ -402,6 +572,9 @@ class ScanViewModel internal constructor(
         if (captureSession.state != dev.hryshyn.remanence.scan.ScanSessionState.AWAITING_FRONT) return false
         return try {
             frontAttempt.beginAttempt()
+            stopAutoScan()
+            // Timed from the touch: focusing and the exposure are part of the wait.
+            ScanTiming.start()
             true
         } catch (_: IllegalStateException) {
             false
@@ -420,9 +593,11 @@ class ScanViewModel internal constructor(
         // job (run path) or is wiped here (reject/stale path).
         val shadowInput = matcherShadow?.snapshot(jpegBytes)
         val generation = deliveryGeneration
+        // The viewfinder is about to leave; this is where it showed the picture.
+        val place = photoPlace
         viewModelScope.launch {
-            ScanTiming.start()
-            val accepted = acceptProcessed(jpegBytes, frontProcessor, generation)
+            markTiming("кадр")
+            val accepted = acceptProcessed(jpegBytes, frontProcessor, generation, place)
             markTiming("снимок")
             if (accepted && captureSession.readyForMatching) {
                 evaluateMatch()
@@ -460,6 +635,7 @@ class ScanViewModel internal constructor(
         jpegBytes: ByteArray,
         processor: dev.hryshyn.remanence.capture.StillProcessor,
         generation: Long,
+        place: PhotoPlace?,
     ): Boolean {
         val attempt = frontAttempt
         if (!attempt.markProcessing()) {
@@ -555,7 +731,7 @@ class ScanViewModel internal constructor(
                     // The attempt is terminal: the display frame must not
                     // survive into Matching/MaterialPending/Capsule.
                     clearDisplayStill()
-                    setOpeningPostcard(processed.openingPostcard)
+                    setOpeningPostcard(processed.openingPostcard, place)
                     true
                 }
             }
@@ -603,7 +779,8 @@ class ScanViewModel internal constructor(
      * recycles (see [clearCaptureDisplayStill]): the frame may still be
      * composed while its terminal transition lands.
      */
-    private fun setOpeningPostcard(next: dev.hryshyn.remanence.capture.CapturedPostcard?) {
+    private fun setOpeningPostcard(next: dev.hryshyn.remanence.capture.CapturedPostcard?, place: PhotoPlace? = null) {
+        next?.place = place
         val previous = _openingPostcard.value
         _openingPostcard.value = next
         if (previous !== next) previous?.clear()
@@ -635,6 +812,8 @@ class ScanViewModel internal constructor(
      * result can never overwrite the fresh capture sequence.
      */
     fun resetSession() {
+        stopAutoScan()
+        dropPrepared()
         setOpeningPostcard(null)
         cancelPendingWatcher()
         cancelIncomingSyncSchedule()
@@ -1007,7 +1186,8 @@ class ScanViewModel internal constructor(
         return selfRouted
     }
 
-    private fun evaluateMatch() {
+    /** [settled]: live frames have already matched the captured FRONT; it is verified and opened as it is. */
+    private fun evaluateMatch(settled: VisualScanResult? = null) {
         val sessionFront = captureSession.front ?: return
         // Snapshot before launching work: resetSession()/consume() owns and
         // wipes the session buffer, while this matching generation owns the
@@ -1022,7 +1202,7 @@ class ScanViewModel internal constructor(
         // that call returns; reset never wipes those objects concurrently.
         matchingJob?.cancel()
         val generation = ++matchGeneration
-        val ownedIndex = AtomicReference<ScanCandidateIndex?>()
+        val ownedIndex = AtomicReference<PreparedScanIndex?>()
         val ownedQuery = AtomicReference<SiftRootSiftFingerprint?>()
         var indexLoadComplete = false
         val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
@@ -1030,11 +1210,15 @@ class ScanViewModel internal constructor(
                 // Room/provider loading is off Main; the loaded collection is
                 // published to an owner slot before the cancellable context
                 // can return, so cancellation cannot strand parsed rows.
-                withContext(ioDispatcher) {
-                    ownedIndex.set(buildCandidateIndex())
-                }
+                // Usually it was read while the person aimed.
+                preparing?.join()
+                val early = prepared.getAndSet(null)
+                    ?.also { ownedIndex.set(it) }
+                    ?.takeIf { clockMillis() - it.atMillis <= PREPARED_MAX_AGE_MILLIS }
+                if (early == null) readIndexInto(ownedIndex)
                 indexLoadComplete = true
-                val candidateIndex = ownedIndex.get() ?: return@launch
+                var held = ownedIndex.get() ?: return@launch
+                var candidateIndex = held.index
                 RecognitionDiagnostics.report(
                     MatchDiagnosticEvent(
                         phase = MatchDiagnosticPhase.INDEX,
@@ -1058,7 +1242,7 @@ class ScanViewModel internal constructor(
                     }
                     return@launch
                 }
-                val engine = LocalMatchEngine(
+                fun engineFor(candidateIndex: ScanCandidateIndex) = LocalMatchEngine(
                     profile = profile,
                     verifier = { capsuleId ->
                         when (candidateIndex.presentationSources[capsuleId]) {
@@ -1085,17 +1269,18 @@ class ScanViewModel internal constructor(
                     matcher = matcher,
                     diagnosticObserver = RecognitionDiagnostics::report,
                 )
-                val visualResult = withContext(cpuDispatcher) {
+                suspend fun look(held: PreparedScanIndex): VisualScanResult = withContext(cpuDispatcher) {
+                    val candidateIndex = held.index
                     // The slot is populated immediately after parse and before
                     // the next suspend point, retaining ownership through any
                     // cancellation at the dispatcher boundary.
                     val parsedQuery = dev.hryshyn.remanence.core.model.FrontFingerprintCodecs.parse(queryBytes)
-                    ownedQuery.set(parsedQuery)
+                    ownedQuery.getAndSet(parsedQuery)?.wipe()
                     val s3 = s3Engine
                     if (s3 != null && dev.hryshyn.remanence.core.recognition.FrozenMatcherS3Fingerprint.isS3(parsedQuery)) {
                         // Frozen matcher: S3 query against the S3 candidates.
                         val started = System.nanoTime()
-                        s3.evaluate(parsedQuery, candidateIndex.candidates).also {
+                        s3.evaluate(parsedQuery, candidateIndex.candidates, held.histograms).also {
                             runCatching {
                                 android.util.Log.i(
                                     "RemanenceS3",
@@ -1104,14 +1289,25 @@ class ScanViewModel internal constructor(
                             }
                         }
                     } else {
-                        engine.evaluateVisual(
+                        engineFor(candidateIndex).evaluateVisual(
                             queryFront = parsedQuery,
                             candidates = candidateIndex.candidates,
                             cancellationCheck = { currentCoroutineContext().ensureActive() },
                         )
                     }
                 }
+                var visualResult = settled ?: look(held)
                 if (generation != matchGeneration) return@launch
+                if (early != null && settled == null && visualResult is VisualScanResult.RecaptureRequired) {
+                    // The postcard may have arrived after the index was read ahead.
+                    readIndexInto(ownedIndex)
+                    if (generation != matchGeneration) return@launch
+                    held = ownedIndex.get() ?: return@launch
+                    candidateIndex = held.index
+                    if (candidateIndex.candidates.isNotEmpty()) visualResult = look(held)
+                    if (generation != matchGeneration) return@launch
+                }
+                val engine = engineFor(candidateIndex)
 
                 // This resumes on the ViewModel's owner/UI context. Crypto,
                 // grant publication, and UI state therefore remain outside
@@ -1146,7 +1342,7 @@ class ScanViewModel internal constructor(
             }
             finally {
                 ownedQuery.getAndSet(null)?.wipe()
-                ownedIndex.getAndSet(null)?.wipeFingerprints()
+                ownedIndex.getAndSet(null)?.close()
                 queryBytes.fill(0)
             }
         }
@@ -1160,6 +1356,11 @@ class ScanViewModel internal constructor(
             if (matchingJob === job) matchingJob = null
         }
         job.start()
+    }
+
+    /** Replaces the slot's index with one read now; the old one is wiped. */
+    private suspend fun readIndexInto(slot: AtomicReference<PreparedScanIndex?>) = withContext(ioDispatcher) {
+        slot.getAndSet(PreparedScanIndex(buildCandidateIndex(), clockMillis()))?.close()
     }
 
     private suspend fun applyResult(
@@ -1729,6 +1930,8 @@ class ScanViewModel internal constructor(
     }
 
     override fun onCleared() {
+        stopAutoScan()
+        dropPrepared()
         setOpeningPostcard(null)
         cancelPendingWatcher()
         cancelIncomingSyncSchedule()
@@ -2122,5 +2325,16 @@ class ScanViewModel internal constructor(
     companion object {
         const val RECOGNITION_BLOB_BYTE = 0x01
         private const val INDEX_READINESS_TIMEOUT_MS = 30_000L
+
+        /** An older index is read again: a postcard may have arrived meanwhile. */
+        internal const val PREPARED_MAX_AGE_MILLIS = 60_000L
+        private const val PREPARE_RETRY_MILLIS = 10_000L
+
+        /** Names what a live frame matched; null when it proves nothing. */
+        internal fun autoAnswer(result: VisualScanResult): String? = when (result) {
+            is VisualScanResult.Accepted -> result.capsuleId.toString()
+            is VisualScanResult.Ambiguous -> result.rows.map { it.first.toString() }.sorted().joinToString(" ")
+            is VisualScanResult.RecaptureRequired -> null
+        }
     }
 }

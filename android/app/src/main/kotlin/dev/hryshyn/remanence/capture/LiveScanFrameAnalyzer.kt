@@ -5,29 +5,44 @@ import android.graphics.Matrix
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import dev.hryshyn.remanence.core.recognition.CaptureQualityMeter
+import dev.hryshyn.remanence.core.recognition.CardQuadGeometry
+import dev.hryshyn.remanence.core.recognition.CardQuadTracker
+import dev.hryshyn.remanence.core.recognition.PointD
 import dev.hryshyn.remanence.core.recognition.PostcardContourDetector
 import dev.hryshyn.remanence.core.recognition.RecognitionProfile
+import dev.hryshyn.remanence.core.recognition.TrackedCard
+import kotlin.math.roundToInt
 
 /**
- * Throttled live viewfinder analysis. Runs on the adapter's single background
- * analysis executor, reuses the recognition signals (`CaptureQualityMeter`,
- * `PostcardContourDetector`) on a small downscaled frame, and reports raw
- * [LiveScanFrameSignals] through [onSignals]. It never feeds the capture or
- * matching pipeline: the one real still is unchanged.
+ * Throttled live viewfinder analysis on the adapter's single background
+ * executor. The same network that crops the capture ([LiveScanPorts.finder])
+ * finds the card on a small upright copy of the frame, [CardQuadTracker]
+ * steadies its corners, and [CaptureQualityMeter] reads glare and sharpness on
+ * the card alone. Raw [LiveScanFrameSignals] go to [onSignals]; a sharp frame
+ * with a card lying still in it is offered to [LiveScanPorts.reader].
  *
  * Every frame is closed in `finally`, every bitmap is recycled, and any
  * analysis failure (including missing OpenCV natives) just skips the frame.
  */
 internal class LiveScanFrameAnalyzer(
+    private val ports: LiveScanPorts = LiveScanPorts(),
     profile: RecognitionProfile = RecognitionProfile.postcardSiftRootSiftV1(),
     private val clockMillis: () -> Long = android.os.SystemClock::elapsedRealtime,
     private val throttle: LiveScanThrottle = LiveScanThrottle(),
+    private val pace: LiveScanPace = LiveScanPace(),
     private val onSignals: (LiveScanFrameSignals) -> Unit,
 ) : ImageAnalysis.Analyzer {
 
+    private val thresholds = thresholds(profile)
     // Created lazily on the analysis thread; the executor is single-threaded.
-    private val detector by lazy { PostcardContourDetector(profile) }
+    // Only builds without the localizer still look for contours.
+    private val finder by lazy {
+        ports.finder ?: PostcardContourDetector(profile).let { contours ->
+            LiveCardFinder { argb, width, height -> contours.detect(argb, width, height).firstOrNull()?.corners?.let(OpeningQuad::order) }
+        }
+    }
     private val meter by lazy { CaptureQualityMeter() }
+    private val tracker = CardQuadTracker()
 
     @Volatile
     private var disabled = false
@@ -37,9 +52,20 @@ internal class LiveScanFrameAnalyzer(
     override fun analyze(image: ImageProxy) {
         try {
             if (disabled || !throttle.tryAcquire(clockMillis())) return
-            val signals = measure(image) ?: return
-            if (!reported) { reported = true; android.util.Log.i("LiveScan", "first frame: area=${signals.detectedAreaRatio}") }
-            onSignals(signals)
+            // toBitmap() returns the whole sensor buffer, ignoring cropRect and rotation. The
+            // viewport's cropRect (buffer coordinates) is what the preview shows, so the card's
+            // place inside it is its place in the viewfinder.
+            val full = image.toBitmap()
+            val visible = liveScanVisibleWindow(
+                image.cropRect.let { PixelWindow(it.left, it.top, it.width(), it.height()) },
+                full.width,
+                full.height,
+            )
+            try {
+                look(full, visible, image.imageInfo.rotationDegrees)
+            } finally {
+                full.recycle()
+            }
         } catch (_: UnsatisfiedLinkError) {
             android.util.Log.w("LiveScan", "natives unavailable")
             disabled = true // natives unavailable: stay silent, never crash the camera
@@ -51,65 +77,109 @@ internal class LiveScanFrameAnalyzer(
         }
     }
 
-    private fun measure(image: ImageProxy): LiveScanFrameSignals? {
-        // toBitmap() returns the whole sensor buffer, ignoring cropRect and rotation. The
-        // viewport's cropRect (buffer coordinates) is what the preview and the still show, so
-        // framing is read inside it. Rotation is left alone: the area ratio and the edge test
-        // below treat both axes alike, so they do not change when the frame is turned.
-        val full = image.toBitmap()
-        var small: Bitmap? = null
+    /** One frame: [visible] is what the viewfinder shows of [full], [rotation] turns it upright. */
+    internal fun look(full: Bitmap, visible: PixelWindow, rotation: Int) {
+        // Sharpness keeps the resolution its threshold was set at.
+        val mid = upright(full, visible, rotation, SHARPNESS_LONG_EDGE)
         try {
-            val visible = liveScanVisibleWindow(
-                image.cropRect.let { PixelWindow(it.left, it.top, it.width(), it.height()) },
-                full.width,
-                full.height,
-            )
-            val scale = liveScanDownscale(visible.width, visible.height)
-            small = Bitmap.createBitmap(
-                full,
-                visible.left,
-                visible.top,
-                visible.width,
-                visible.height,
-                if (scale < 1f) Matrix().apply { setScale(scale, scale) } else null,
-                true,
-            )
+            val scale = liveScanDownscale(mid.width, mid.height)
+            val small = if (scale < 1f) {
+                Bitmap.createScaledBitmap(mid, maxOf(1, (mid.width * scale).roundToInt()), maxOf(1, (mid.height * scale).roundToInt()), true)
+            } else {
+                mid
+            }
             val width = small.width
             val height = small.height
             val pixels = IntArray(width * height)
             small.getPixels(pixels, 0, width, 0, 0, width, height)
-            val glare = meter.measure(pixels, width, height).largestGlareFraction
-            val quad = detector.detect(pixels, width, height).firstOrNull()
+            if (small !== mid) small.recycle()
+            val began = clockMillis()
+            val found = finder.findCard(pixels, width, height)
+            val now = clockMillis()
+            throttle.minIntervalMillis = pace.looked(now - began, found != null)
+            val card = tracker.update(found, width, height, now)
+            if (card == null) ports.reader?.cardLost()
+            val signals = if (found == null || card == null) {
                 // No card: the frame reads SEARCHING whatever its sharpness, so skip that work.
-                ?: return LiveScanFrameSignals(
-                    detectedAreaRatio = null,
-                    laplacianVariance = 0.0,
-                    largestGlareFraction = glare,
-                )
-            val margin = EDGE_MARGIN * maxOf(width, height)
-            val touches = quad.corners.any {
-                it.x <= margin || it.y <= margin || it.x >= width - 1 - margin || it.y >= height - 1 - margin
+                LiveScanFrameSignals(null, 0.0, 0.0, card = card?.shares(width, height))
+            } else {
+                measure(card, pixels, width, height, mid)
             }
-            // Sharpness on the visible frame's centre at its own resolution: a downscale hides blur.
-            val centre = liveScanCentreSquare(visible)
-            val crop = IntArray(centre.width * centre.height)
-            full.getPixels(crop, 0, centre.width, centre.left, centre.top, centre.width, centre.height)
-            return LiveScanFrameSignals(
-                detectedAreaRatio = quad.areaRatio,
-                laplacianVariance = meter.measure(crop, centre.width, centre.height).laplacianVariance,
-                largestGlareFraction = glare,
-                touchesEdge = touches,
-            )
+            pixels.fill(0)
+            if (!reported) { reported = true; android.util.Log.i("LiveScan", "first frame: area=${signals.detectedAreaRatio}") }
+            onSignals(signals)
+            val reader = ports.reader ?: return
+            if (found != null && card?.steady == true && pace.recognises &&
+                signals.laplacianVariance >= thresholds.minLaplacianVariance && reader.wantsFrame()
+            ) {
+                offer(reader, full, visible, rotation)
+            }
         } finally {
-            if (small != null && small !== full) small.recycle()
-            full.recycle()
+            if (mid !== full) mid.recycle()
         }
+    }
+
+    private fun offer(reader: LiveFrameReader, full: Bitmap, visible: PixelWindow, rotation: Int) {
+        val frame = upright(full, visible, rotation, Int.MAX_VALUE)
+        val pixels = IntArray(frame.width * frame.height)
+        try {
+            frame.getPixels(pixels, 0, frame.width, 0, 0, frame.width, frame.height)
+            reader.read(pixels, frame.width, frame.height)
+        } finally {
+            pixels.fill(0)
+            if (frame !== full) frame.recycle()
+        }
+    }
+
+    private fun measure(card: TrackedCard, pixels: IntArray, width: Int, height: Int, mid: Bitmap): LiveScanFrameSignals {
+        val quad = card.quad
+        val margin = EDGE_MARGIN * maxOf(width, height)
+        val toMid = mid.width.toDouble() / width
+        // A lamp or a white table beside the card is no glare on it.
+        val centre = CardQuadGeometry.centre(quad)
+        val inner = liveScanBounds(CardQuadGeometry.lerp(quad, List(4) { centre }, 0.1), width, height)
+        val crop = IntArray(inner.width * inner.height)
+        for (y in 0 until inner.height) pixels.copyInto(crop, y * inner.width, (inner.top + y) * width + inner.left, (inner.top + y) * width + inner.left + inner.width)
+        // The sharpest of five patches: a clear sky in the middle of a card is not blur.
+        val side = (0.3 * minOf(inner.width, inner.height) * toMid).toInt().coerceAtLeast(MIN_PATCH)
+        val sharpness = (listOf(centre) + quad.map { PointD((it.x + centre.x) / 2, (it.y + centre.y) / 2) }).maxOf { at ->
+            val patch = liveScanPatch(PointD(at.x * toMid, at.y * toMid), side, mid.width, mid.height)
+            val argb = IntArray(patch.width * patch.height)
+            mid.getPixels(argb, 0, patch.width, patch.left, patch.top, patch.width, patch.height)
+            meter.measure(argb, patch.width, patch.height).laplacianVariance
+        }
+        return LiveScanFrameSignals(
+            detectedAreaRatio = CardQuadGeometry.area(quad) / (width.toDouble() * height),
+            laplacianVariance = sharpness,
+            largestGlareFraction = meter.measure(crop, inner.width, inner.height).largestGlareFraction,
+            touchesEdge = quad.any {
+                it.x <= margin || it.y <= margin || it.x >= width - 1 - margin || it.y >= height - 1 - margin
+            },
+            longSideRatio = CardQuadGeometry.longestSide(quad) / maxOf(width, height),
+            card = card.shares(width, height),
+        )
+    }
+
+    private fun TrackedCard.shares(width: Int, height: Int) =
+        LiveCard(quad.map { PointD(it.x / width, it.y / height) }, locked, steady)
+
+    /** [window] of [full], turned upright, with its long edge at most [longEdge]. */
+    private fun upright(full: Bitmap, window: PixelWindow, rotation: Int, longEdge: Int): Bitmap {
+        val scale = (longEdge.toFloat() / maxOf(window.width, window.height)).coerceAtMost(1f)
+        val matrix = Matrix().apply {
+            if (scale < 1f) postScale(scale, scale)
+            if (rotation != 0) postRotate(rotation.toFloat())
+        }
+        return Bitmap.createBitmap(full, window.left, window.top, window.width, window.height, matrix, true)
     }
 
     internal companion object {
         const val ANALYSIS_LONG_EDGE = 320
         /** A corner closer than this share of the long edge to the border counts as on it. */
         const val EDGE_MARGIN = 0.015
+        /** Sharpness is measured on a copy of this size: the threshold was set on 640x480 frames. */
+        const val SHARPNESS_LONG_EDGE = 640
+        private const val MIN_PATCH = 16
 
         fun thresholds(profile: RecognitionProfile = RecognitionProfile.postcardSiftRootSiftV1()) =
             LiveScanThresholds.fromGates(
@@ -140,13 +210,22 @@ internal fun liveScanVisibleWindow(cropRect: PixelWindow, bufferWidth: Int, buff
 internal fun liveScanDownscale(width: Int, height: Int): Float =
     (LiveScanFrameAnalyzer.ANALYSIS_LONG_EDGE.toFloat() / maxOf(width, height, 1)).coerceAtMost(1f)
 
-/** Centre square of [window], half its short edge on a side, for the full-resolution sharpness read. */
-internal fun liveScanCentreSquare(window: PixelWindow): PixelWindow {
-    val side = (minOf(window.width, window.height) / 2).coerceAtLeast(1)
+/** The whole-pixel box around [quad], inside the frame and never empty. */
+internal fun liveScanBounds(quad: List<PointD>, width: Int, height: Int): PixelWindow {
+    val left = quad.minOf { it.x }.toInt().coerceIn(0, width - 1)
+    val top = quad.minOf { it.y }.toInt().coerceIn(0, height - 1)
+    val right = quad.maxOf { it.x }.toInt().coerceIn(left + 1, width)
+    val bottom = quad.maxOf { it.y }.toInt().coerceIn(top + 1, height)
+    return PixelWindow(left, top, right - left, bottom - top)
+}
+
+/** A square of [side] around [at], pushed inside the frame. */
+internal fun liveScanPatch(at: PointD, side: Int, width: Int, height: Int): PixelWindow {
+    val size = side.coerceIn(1, minOf(width, height))
     return PixelWindow(
-        left = window.left + (window.width - side) / 2,
-        top = window.top + (window.height - side) / 2,
-        width = side,
-        height = side,
+        left = (at.x - size / 2.0).toInt().coerceIn(0, width - size),
+        top = (at.y - size / 2.0).toInt().coerceIn(0, height - size),
+        width = size,
+        height = size,
     )
 }

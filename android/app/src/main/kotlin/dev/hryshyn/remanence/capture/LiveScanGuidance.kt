@@ -1,5 +1,7 @@
 package dev.hryshyn.remanence.capture
 
+import dev.hryshyn.remanence.core.recognition.CardQuadTracker
+
 /**
  * One quiet line of live viewfinder guidance. Exactly one is shown at a
  * time; the screen maps each to its localized copy.
@@ -18,7 +20,7 @@ enum class LiveScanGuidance {
 
 /**
  * Raw per-frame measurements from the existing recognition signals
- * (`CaptureQualityMeter` + `PostcardContourDetector`), on a downscaled
+ * (the card localizer + `CaptureQualityMeter`), on a downscaled
  * analysis frame. [detectedAreaRatio] is null when no postcard-shaped
  * quadrilateral was found.
  */
@@ -28,6 +30,10 @@ data class LiveScanFrameSignals(
     val largestGlareFraction: Double,
     /** A corner of the detected postcard lies on the frame's edge, so part of it is cut off. */
     val touchesEdge: Boolean = false,
+    /** The postcard's longest side over the frame's; one lying across the frame has little area but is close enough. */
+    val longSideRatio: Double? = null,
+    /** The followed card, for the brackets. */
+    val card: LiveCard? = null,
 )
 
 /** Thresholds for the live hint; derived from the recognition profile gates. */
@@ -72,7 +78,8 @@ fun classifyLiveScanFrame(
     return when {
         area == null -> LiveScanGuidance.SEARCHING
         signals.touchesEdge || area > LiveScanThresholds.MAX_AREA_RATIO -> LiveScanGuidance.TOO_CLOSE
-        area < thresholds.minAreaRatio -> LiveScanGuidance.TOO_FAR
+        signals.longSideRatio?.let { it < CardQuadTracker.MIN_LONG_SIDE } ?: (area < thresholds.minAreaRatio) ->
+            LiveScanGuidance.TOO_FAR
         signals.largestGlareFraction > thresholds.maxGlareFraction -> LiveScanGuidance.GLARE
         signals.laplacianVariance < thresholds.minLaplacianVariance -> LiveScanGuidance.HOLD_STEADY
         else -> LiveScanGuidance.READY
@@ -152,8 +159,8 @@ class LiveScanGuidanceStabilizer(
     }
 }
 
-/** Admits at most one analysis frame per interval (~3.5 FPS by default). */
-class LiveScanThrottle(private val minIntervalMillis: Long = DEFAULT_INTERVAL_MILLIS) {
+/** Admits at most one analysis frame per interval (~3.5 FPS until a [LiveScanPace] sets it). */
+class LiveScanThrottle(var minIntervalMillis: Long = DEFAULT_INTERVAL_MILLIS) {
     private var last = Long.MIN_VALUE
 
     fun tryAcquire(nowMillis: Long): Boolean {
@@ -164,5 +171,41 @@ class LiveScanThrottle(private val minIntervalMillis: Long = DEFAULT_INTERVAL_MI
 
     companion object {
         const val DEFAULT_INTERVAL_MILLIS = 285L
+    }
+}
+
+/**
+ * How often to look, from what looking costs on this phone: about four times a
+ * second on a card, half as often while there is none, and never more than
+ * about 40% of one core. A phone too slow to follow a card also leaves
+ * recognising to the shutter ([recognises]).
+ */
+class LiveScanPace {
+    private val costs = ArrayList<Long>()
+    private var warm = false
+    private var empty = 0
+
+    /** Null until enough frames are measured. */
+    private var typicalMillis: Long? = null
+
+    val recognises: Boolean get() = typicalMillis?.let { it <= SLOWEST_AUTO_MILLIS } ?: false
+
+    /** @return the interval to the next look. */
+    fun looked(costMillis: Long, found: Boolean): Long {
+        empty = if (found) 0 else empty + 1
+        // The first run warms the model up and says nothing about the phone.
+        if (!warm) warm = true else if (typicalMillis == null) {
+            costs += costMillis
+            if (costs.size >= MEASURED_FRAMES) typicalMillis = costs.sorted()[costs.size / 2]
+        }
+        val wanted = if (empty >= IDLE_AFTER) 2 * CARD_INTERVAL_MILLIS else CARD_INTERVAL_MILLIS
+        return maxOf(wanted, costMillis * 5 / 2)
+    }
+
+    companion object {
+        const val CARD_INTERVAL_MILLIS = 250L
+        const val SLOWEST_AUTO_MILLIS = 350L
+        const val MEASURED_FRAMES = 3
+        const val IDLE_AFTER = 8
     }
 }

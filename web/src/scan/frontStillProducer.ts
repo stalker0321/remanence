@@ -454,7 +454,7 @@ async function extractFrozenMatcher(
   let features: S3.Features
   try {
     if (role === 'sender') {
-      const card = S3.senderFeatures(cv, bgr, localizer.mask(bgr))
+      const card = S3.senderFeatures(cv, bgr, await localizer.mask(bgr))
       if (!card) throw refuse('crop')
       features = card
       if (S3.featureCount(features) < 12) throw refuse('features')
@@ -465,7 +465,8 @@ async function extractFrozenMatcher(
       const framed = view.clone()
       view.delete()
       try {
-        const recipient = S3.recipientFeatures(cv, framed, localizer.mask(framed))
+        const recipient = S3.recipientFeatures(cv, framed, await localizer.mask(framed))
+        if (!recipient) throw refuse('crop')
         features = recipient.features
         if (S3.featureCount(features) < 1) throw refuse('features')
         fingerprint = toS3Fingerprint(features, {

@@ -245,14 +245,11 @@ internal class CameraXBindingController(
         }
     }
 
-    /** Starts bounded center AF/AE for the current bound camera. */
-    internal fun startCenterFocus(
-        onFocused: () -> Unit,
-        onError: (String) -> Unit,
-    ): FocusCancellation {
+    /** Starts bounded center AF/AE for the current bound camera; without one the still itself reports the failure. */
+    internal fun startCenterFocus(onSettled: () -> Unit): FocusCancellation {
         val cameraControl = activeCameraControl
         if (cameraControl == null) {
-            onError("Camera focus is unavailable; capture was not taken.")
+            onSettled()
             return FocusCancellation {}
         }
         val driver = CameraXCenterFocusDriver(
@@ -265,7 +262,7 @@ internal class CameraXBindingController(
         return BoundedCenterFocus(
             driver = driver,
             timeoutScheduler = focusTimeoutScheduler,
-        ).start(onFocused, onError)
+        ).start(onSettled)
     }
 
     private fun unbindActive() {
@@ -295,7 +292,7 @@ internal interface FocusTimeoutScheduler {
 
 /** Internal seams for stitching the production binding callbacks in JVM tests. */
 internal fun interface CameraXFocusStarter {
-    fun start(onFocused: () -> Unit, onError: (String) -> Unit): FocusCancellation
+    fun start(onSettled: () -> Unit): FocusCancellation
 }
 
 internal fun interface StillCaptureInvoker {
@@ -316,8 +313,11 @@ internal class HandlerFocusTimeoutScheduler(
 }
 
 /**
- * Waits for center focus with a finite bound. A focus failure or timeout is
- * reported honestly and does not take a still; cancellation is silent.
+ * Gives center focus a moment to settle, then lets the still be taken whatever
+ * the camera answered. In dim light autofocus often never confirms although
+ * the picture is sharp enough; matching judges the photo itself, so an
+ * unconfirmed focus is no reason to refuse it. Only [FocusCancellation.cancel]
+ * (the camera was released) keeps the still from being taken.
  */
 internal class BoundedCenterFocus(
     private val driver: CenterFocusDriver,
@@ -328,49 +328,31 @@ internal class BoundedCenterFocus(
         require(timeoutMillis > 0L)
     }
 
-    fun start(onFocused: () -> Unit, onError: (String) -> Unit): FocusCancellation {
+    /** [onSettled] runs exactly once unless cancelled first: on a lock, a miss, a failure or the timeout. */
+    fun start(onSettled: () -> Unit): FocusCancellation {
         val finished = AtomicBoolean(false)
         val focusRequest = java.util.concurrent.atomic.AtomicReference<FocusCancellation?>()
         val timeoutRequest = java.util.concurrent.atomic.AtomicReference<FocusCancellation?>()
 
-        fun finish(action: () -> Unit) {
+        fun settle() {
             if (!finished.compareAndSet(false, true)) return
             timeoutRequest.getAndSet(null)?.cancel()
-            action()
+            onSettled()
         }
 
         val request = try {
-            driver.start(
-                onResult = { successful ->
-                    finish {
-                        if (successful) {
-                            onFocused()
-                        } else {
-                            onError("Camera focus did not settle; hold steady and try again.")
-                        }
-                    }
-                },
-                onFailure = {
-                    finish { onError("Camera focus is unavailable; capture was not taken.") }
-                },
-            )
+            driver.start(onResult = { settle() }, onFailure = { settle() })
         } catch (_: Exception) {
-            finish { onError("Camera focus is unavailable; capture was not taken.") }
+            settle()
             return FocusCancellation {}
         }
 
         focusRequest.set(request)
-        if (finished.get()) {
-            // The driver may complete synchronously. In the successful case
-            // onFocused() has already started takePicture(); cancelling the
-            // now-completed AF/AE request here would undo that lock.
-            return FocusCancellation {}
-        }
+        // The still is already on its way: cancelling the metering now would
+        // start the lens moving during the exposure. It expires by itself.
+        if (finished.get()) return FocusCancellation {}
 
-        val timeout = timeoutScheduler.schedule(timeoutMillis) {
-            finish { onError("Camera focus timed out; hold steady and try again.") }
-            focusRequest.getAndSet(null)?.cancel()
-        }
+        val timeout = timeoutScheduler.schedule(timeoutMillis) { settle() }
         timeoutRequest.set(timeout)
         if (finished.get()) timeout.cancel()
 
@@ -382,8 +364,9 @@ internal class BoundedCenterFocus(
         }
     }
 
-    private companion object {
-        const val CENTER_FOCUS_TIMEOUT_MILLIS = 1_500L
+    internal companion object {
+        /** The preview has been focusing all along; this is only the last touch. */
+        const val CENTER_FOCUS_TIMEOUT_MILLIS = 800L
     }
 }
 
@@ -533,11 +516,12 @@ class CameraXBinding internal constructor(
     internal fun captureOneStill(
         onDelivered: (ByteArray) -> Unit,
         onError: (String) -> Unit,
+        onWindow: (FrameWindow) -> Unit = {},
     ) {
         val focusFinished = AtomicBoolean(false)
-        val onFocused = {
+        val onSettled = {
             focusFinished.set(true)
-            // The successful metering request must remain in effect while
+            // The metering request must remain in effect while
             // the still is exposed; clearing the lifecycle handle must
             // not cancel AF/AE immediately before takePicture().
             activeFocusRequest.getAndSet(null)
@@ -552,6 +536,7 @@ class CameraXBinding internal constructor(
                             imageCapture = imageCapture,
                             onDelivered = onDelivered,
                             onError = onError,
+                            onWindow = onWindow,
                             onFinished = {
                                 controller.captureFinished()
                                 onCaptureFinishedForTest()
@@ -563,6 +548,7 @@ class CameraXBinding internal constructor(
                             stillCapture = capture,
                             onDelivered = onDelivered,
                             onError = onError,
+                            onWindow = onWindow,
                             onFinished = {
                                 controller.captureFinished()
                                 onCaptureFinishedForTest()
@@ -575,19 +561,7 @@ class CameraXBinding internal constructor(
                 }
             }
         }
-        val onFocusError = { reason: String ->
-            focusFinished.set(true)
-            activeFocusRequest.getAndSet(null)
-            if (!released.get()) onError(reason)
-            controller.captureFinished()
-        }
-        val request = focusStarter?.start(
-            onFocused = onFocused,
-            onError = onFocusError,
-        ) ?: controller.startCenterFocus(
-            onFocused = onFocused,
-            onError = onFocusError,
-        )
+        val request = focusStarter?.start(onSettled) ?: controller.startCenterFocus(onSettled)
         if (focusFinished.get()) {
             request.cancel()
         } else {
@@ -705,6 +679,7 @@ object CameraXPreviewBinder {
         imageCapture: ImageCapture,
         onDelivered: (ByteArray) -> Unit,
         onError: (String) -> Unit,
+        onWindow: (FrameWindow) -> Unit = {},
         onFinished: () -> Unit = {},
     ) {
         captureOneStill(
@@ -714,6 +689,7 @@ object CameraXPreviewBinder {
             },
             onDelivered = onDelivered,
             onError = onError,
+            onWindow = onWindow,
             onFinished = onFinished,
         )
     }
@@ -723,6 +699,7 @@ object CameraXPreviewBinder {
         stillCapture: StillCaptureInvoker,
         onDelivered: (ByteArray) -> Unit,
         onError: (String) -> Unit,
+        onWindow: (FrameWindow) -> Unit = {},
         onFinished: () -> Unit = {},
     ) {
         stillCapture.takePicture(
@@ -736,6 +713,7 @@ object CameraXPreviewBinder {
                             onError("Camera delivered an invalid JPEG still")
                             return
                         }
+                        onWindow(visibleWindow(image))
                         onDelivered(bytes)
                     } finally {
                         try {
@@ -757,6 +735,12 @@ object CameraXPreviewBinder {
             },
         )
     }
+
+    /** The still keeps the whole sensor picture; this is the part of it the viewfinder showed. */
+    private fun visibleWindow(image: ImageProxy): FrameWindow = runCatching {
+        val crop = image.cropRect
+        FrameWindow.upright(crop.left, crop.top, crop.right, crop.bottom, image.width, image.height, image.imageInfo.rotationDegrees)
+    }.getOrDefault(FrameWindow.WHOLE)
 
     internal fun copyValidatedJpegBytes(image: ImageProxy): ByteArray {
         require(image.format == ImageFormat.JPEG) { "ImageProxy format is not JPEG" }

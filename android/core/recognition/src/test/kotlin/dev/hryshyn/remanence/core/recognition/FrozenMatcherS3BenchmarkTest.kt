@@ -105,6 +105,7 @@ class FrozenMatcherS3BenchmarkTest {
                 val frame = frameOf(image)
                 image.release()
                 val (features, quality) = FrozenMatcherS3.recipientFeatures(frame, maskOf(frame, sessions.get()))
+                    ?: (FrozenMatcherS3.Features(FloatArray(0), ByteArray(0), frame.cols(), frame.rows()) to FrozenMatcherS3.MaskQuality(0))
                 frame.release()
                 val expected = q.str("expected")
                 val picked = if (candidateCount <= 0) cards else {
@@ -147,7 +148,7 @@ class FrozenMatcherS3BenchmarkTest {
     }
 
     private fun onnxFeatures(image: Mat, session: FrozenLocalizerSession): FrozenMatcherS3.Features {
-        val f = FrozenMatcherS3.recipientFeatures(image, maskOf(image, session)).first
+        val f = checkNotNull(FrozenMatcherS3.recipientFeatures(image, maskOf(image, session))) { "no card in a reference" }.first
         // A reference is described in its own crop coordinates.
         return FrozenMatcherS3.Features(f.xy, f.descriptors, f.width, f.height)
     }

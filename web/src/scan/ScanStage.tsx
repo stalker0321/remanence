@@ -4,6 +4,9 @@ import { href } from '../router/route'
 import { Icon } from '../ui/Primitives'
 import { cameraBox, type Box } from './cameraBox'
 import { GuideCorners } from './GuideCorners'
+import { LiveBrackets, type CardTrack } from './live/LiveBrackets'
+import { LiftedCard } from './live/LiftedCard'
+import type { CardFace } from './live/viewfinder'
 import './scan.css'
 
 type T = (key: MessageKey) => string
@@ -29,15 +32,21 @@ function Ambient({ source }: { source: HTMLVideoElement | null }) {
 /**
  * The scanner: one dark canvas from edge to edge, the way back at its top left,
  * the brackets in the middle of what the notch and the shutter leave, the
- * shutter under the thumb. A taken picture lies on the same canvas as a card
- * while it is recognised. `sheet` is the one thing that needs an answer; it
+ * shutter under the thumb. A taken picture stays exactly where the live one was,
+ * and the card found in it lifts off it while it is recognised. `sheet` is the one thing that needs an answer; it
  * takes the shutter's place.
  */
-export function ScanStage({ t, host, video, frozen, working, status, canShoot, onShoot, onLeave, gift, sheet, chooser }: {
+export function ScanStage({ t, host, video, track, frozen, face, card, working, status, canShoot, onShoot, onLeave, gift, sheet, chooser }: {
   t: T
   host: Ref<HTMLDivElement>
   video: HTMLVideoElement | null
+  /** The card the live picture is following; without it the brackets only show the guide. */
+  track?: CardTrack
   frozen: FrozenShot | null
+  /** The card found in the taken picture; undefined while it is being looked for, null when there is no clear one. */
+  face?: CardFace | null
+  /** The lifted card's element, for the opening to take over from. */
+  card?: Ref<HTMLDivElement>
   working: boolean
   /** What is happening now, under the picture. */
   status: string | null
@@ -85,9 +94,12 @@ export function ScanStage({ t, host, video, frozen, working, status, canShoot, o
     <Ambient source={video} />
     <div className="scan-view" style={box ? px(box.picture) : undefined} data-framed={box !== null || undefined}>
       <div ref={host} />
-      {frame !== null && frozen === null && box !== null ? <GuideCorners {...frame} /> : null}
+      {frame !== null && frozen === null && box !== null ? track ? <LiveBrackets {...frame} track={track} /> : <GuideCorners {...frame} /> : null}
     </div>
-    {frozen !== null && box !== null ? <div className="scan-card" data-working={working || undefined} style={px(box.guide)}>
+    {/* The taken picture takes the live one's place, pixel for pixel: nothing goes grey in between. */}
+    {frozen !== null && box !== null ? <img className="scan-still" src={frozen.url} alt="" style={px(box.picture)} data-dim={face !== undefined || undefined} /> : null}
+    {frozen !== null && box !== null && face ? <LiftedCard face={face} picture={box.picture} guide={box.guide} working={working} element={card} /> : null}
+    {frozen !== null && box !== null && face === null ? <div className="scan-card" data-working={working || undefined} style={px(box.guide)}>
       <img src={frozen.url} alt="" style={{
         left: `${(box.picture.left - box.guide.left) / box.guide.width * 100}%`, top: `${(box.picture.top - box.guide.top) / box.guide.height * 100}%`,
         width: `${box.picture.width / box.guide.width * 100}%`, height: `${box.picture.height / box.guide.height * 100}%`,

@@ -38,8 +38,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -50,7 +53,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.hryshyn.remanence.BuildConfig
 import dev.hryshyn.remanence.R
-import dev.hryshyn.remanence.core.recognition.PostcardGuideGeometry
 import dev.hryshyn.remanence.core.recognition.QualityReason
 import dev.hryshyn.remanence.ui.haptics.HapticCue
 import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
@@ -171,6 +173,10 @@ fun CaptureAttemptSurface(
      * way in (a card code) exists, so nobody is forced through the dialog.
      */
     manualPermissionRequest: Boolean = false,
+    /** The card finder and, for a scan, the reader of live frames. */
+    livePorts: LiveScanPorts = LiveScanPorts(),
+    /** Where the viewfinder is, and which part of the coming still it showed; told before the still is delivered. */
+    onPhotoPlace: (PhotoPlace) -> Unit = {},
 ) {
     val context = LocalContext.current
     val captureTimeoutCopy = stringResource(R.string.create_audit_capture_timeout)
@@ -287,6 +293,8 @@ fun CaptureAttemptSurface(
                 shutterLabel = shutterLabel,
                 showGuideInstruction = showGuideInstruction,
                 liveGuidance = liveGuidance,
+                livePorts = livePorts,
+                onPhotoPlace = onPhotoPlace,
             )
         }
     }
@@ -306,7 +314,13 @@ private fun GrantedAttemptContent(
     shutterLabel: String?,
     showGuideInstruction: Boolean,
     liveGuidance: Boolean,
+    livePorts: LiveScanPorts,
+    onPhotoPlace: (PhotoPlace) -> Unit,
 ) {
+    // The last picture of the viewfinder and the brackets on it: they stay
+    // while the still is processed, so nothing goes blank in between.
+    val live = remember(controller.bindEpoch) { FrozenViewfinder() }
+    DisposableEffect(live) { onDispose { live.clear() } }
     // Once per camera cycle; a rotation over the same message is not another rejection.
     val haptics = rememberRemanenceHaptics()
     var feltEpoch by rememberSaveable { mutableStateOf(-1L) }
@@ -346,7 +360,7 @@ private fun GrantedAttemptContent(
         // the frame proved undecodable (neutral fallback, same release). No
         // shutter action exists in this state, so no second capture can fire.
         CaptureAttemptPhase.Processing ->
-            ProcessingContent(still = processingStill, shutterTag = shutterTag,
+            ProcessingContent(live = live, still = processingStill, shutterTag = shutterTag,
                 previewMaxHeight = previewMaxHeight, shutterLabel = shutterLabel)
 
         else -> LivePreviewContent(
@@ -360,7 +374,23 @@ private fun GrantedAttemptContent(
             shutterLabel = shutterLabel,
             showGuideInstruction = showGuideInstruction,
             liveGuidance = liveGuidance,
+            livePorts = livePorts,
+            onPhotoPlace = onPhotoPlace,
+            live = live,
         )
+    }
+}
+
+/** What the viewfinder showed last, for the moment between the shutter and the answer. */
+private class FrozenViewfinder {
+    var picture by mutableStateOf<android.graphics.Bitmap?>(null)
+    var card by mutableStateOf<LiveCard?>(null)
+
+    /** Erased, not recycled: a last frame may still be drawing it. */
+    fun clear() {
+        clearCaptureDisplayStill(picture)
+        picture = null
+        card = null
     }
 }
 
@@ -376,6 +406,9 @@ private fun LivePreviewContent(
     shutterLabel: String?,
     showGuideInstruction: Boolean,
     liveGuidance: Boolean,
+    livePorts: LiveScanPorts,
+    onPhotoPlace: (PhotoPlace) -> Unit,
+    live: FrozenViewfinder,
 ) {
     val context = LocalContext.current
     val haptics = rememberRemanenceHaptics()
@@ -417,7 +450,8 @@ private fun LivePreviewContent(
             val census = IntArray(LiveScanGuidance.entries.size)
             val sharpness = ArrayList<Double>(20)
             var frames = 0
-            adapter.enableLiveGuidance { signals ->
+            adapter.enableLiveGuidance(livePorts) { signals ->
+                live.card = signals.card
                 val raw = classifyLiveScanFrame(signals, thresholds)
                 hint = stabilizer.offer(raw, android.os.SystemClock.elapsedRealtime())
                 if (!dev.hryshyn.remanence.BuildConfig.DEBUG) return@enableLiveGuidance
@@ -442,14 +476,25 @@ private fun LivePreviewContent(
         )
     }
 
+    var bounds by remember { mutableStateOf<ViewfinderBounds?>(null) }
+    val tellPlace by androidx.compose.runtime.rememberUpdatedState(onPhotoPlace)
     Column {
-        CaptureFrame(frameTag = "capture_preview", previewMaxHeight = previewMaxHeight) {
+        CaptureFrame(
+            frameTag = "capture_preview",
+            previewMaxHeight = previewMaxHeight,
+            onPlaced = { placed ->
+                bounds = placed
+                // A frame read without the shutter is exactly the visible picture.
+                tellPlace(PhotoPlace(placed))
+            },
+        ) {
             // Composed in the SAME commit that created the adapter, before
             // the bind effect runs, so the hosted PreviewView always exists.
             adapter.preview(Modifier.matchParentSize())
-            PostcardGuideOverlay(
-                Modifier.matchParentSize(),
+            LiveBrackets(
+                live.card,
                 ready = liveGuidance && hint == LiveScanGuidance.READY,
+                Modifier.matchParentSize(),
             )
             if (liveGuidance) LiveGuidanceLine(
                 hint,
@@ -486,8 +531,11 @@ private fun LivePreviewContent(
                         adapter.captureStill(
                             onDelivered = { bytes ->
                                 if (controller.attemptId == expectedAttemptId &&
-                                    controller.phase == CaptureAttemptPhase.Capturing) onDelivered(bytes)
-                                else bytes.fill(0)
+                                    controller.phase == CaptureAttemptPhase.Capturing) {
+                                    live.picture = adapter.freezePreview()
+                                    bounds?.let { tellPlace(PhotoPlace(it, adapter.stillWindow)) }
+                                    onDelivered(bytes)
+                                } else bytes.fill(0)
                             },
                             onError = { reason ->
                                 controller.expireStillCapture(expectedAttemptId, reason)
@@ -525,8 +573,10 @@ private fun LivePreviewContent(
 private fun CaptureFrame(
     frameTag: String?,
     previewMaxHeight: Dp? = null,
+    onPlaced: ((ViewfinderBounds) -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val cornerPx = with(androidx.compose.ui.platform.LocalDensity.current) { VIEWFINDER_CORNER.toPx() }
     val configuration = LocalConfiguration.current
     val screenHeight = configuration.screenHeightDp.dp
     val effectiveMax = previewMaxHeight?.coerceAtLeast(1.dp) ?: capturePreviewMaxHeight(screenHeight)
@@ -546,8 +596,12 @@ private fun CaptureFrame(
             modifier = Modifier
                 .width(preview.width)
                 .height(preview.height)
-                .clip(RoundedCornerShape(18.dp))
-                .background(Color(0xFF23262F))
+                .then(if (onPlaced == null) Modifier else Modifier.onGloballyPositioned { at ->
+                    val origin = at.positionInRoot()
+                    onPlaced(ViewfinderBounds(origin.x, origin.y, origin.x + at.size.width, origin.y + at.size.height, cornerPx))
+                })
+                .clip(RoundedCornerShape(VIEWFINDER_CORNER))
+                .background(VIEWFINDER_DARK)
                 .then(if (frameTag != null) Modifier.testTag(frameTag) else Modifier),
             content = content,
         )
@@ -555,9 +609,10 @@ private fun CaptureFrame(
 }
 
 /**
- * Capture-once Processing surface: when the accepted still decoded, it is
- * held in the same frame the viewfinder used; otherwise a neutral fallback
- * shows the same status with no live preview at all. Either way the camera
+ * Capture-once Processing surface: the viewfinder's last picture stays where
+ * it was with the brackets on it, so the shutter never blanks the screen; a
+ * decoded still is the second choice, and without either the frame stays as
+ * dark as before the camera's first picture. Either way the camera
  * is released (the preview is not composed), the phone-may-move copy shows,
  * and no capture action exists, so exactly one still was taken. The bitmap
  * is display-only: it never reaches the recognition pipeline, which keeps
@@ -565,6 +620,7 @@ private fun CaptureFrame(
  */
 @Composable
 private fun ProcessingContent(
+    live: FrozenViewfinder,
     still: ImageBitmap?,
     shutterTag: String,
     previewMaxHeight: Dp?,
@@ -572,7 +628,16 @@ private fun ProcessingContent(
 ) {
     Column {
         CaptureFrame(frameTag = null, previewMaxHeight = previewMaxHeight) {
-            if (still != null) {
+            val picture = live.picture
+            if (picture != null) {
+                Image(
+                    bitmap = remember(picture) { picture.asImageBitmap() },
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize().testTag("capture_frozen_viewfinder"),
+                )
+                LiveBrackets(live.card, ready = live.card?.locked == true, Modifier.matchParentSize())
+            } else if (still != null) {
                 // Fills the guaranteed area exactly like the live preview did.
                 Image(
                     bitmap = still,
@@ -581,11 +646,8 @@ private fun ProcessingContent(
                     modifier = Modifier.matchParentSize().testTag("capture_processing_still"),
                 )
             } else {
-                Box(Modifier.matchParentSize().background(dev.hryshyn.remanence.ui.hold.HoldColors.Field)
-                    .testTag("capture_processing_neutral"), contentAlignment = Alignment.Center) {
-                    // ProcessingStatus below owns the single progress indicator.
-                    // Do not flash the raw JPEG here while recognition runs.
-                }
+                // ProcessingStatus below owns the single progress indicator.
+                Box(Modifier.matchParentSize().testTag("capture_processing_neutral"))
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -600,42 +662,8 @@ private fun ProcessingContent(
     }
 }
 
-/**
- * Visible capture guide. Its normalized rectangle is the same geometry the
- * still processor uses when contour detection has no credible quadrilateral.
- */
-@Composable
-private fun PostcardGuideOverlay(modifier: Modifier, ready: Boolean = false) {
-    Canvas(modifier = modifier.testTag("postcard_guide_overlay")) {
-        val guide = PostcardGuideGeometry.normalizedFor(size.width.toDouble(), size.height.toDouble())
-        val left = (guide.left * size.width).toFloat()
-        val top = (guide.top * size.height).toFloat()
-        val right = (guide.right * size.width).toFloat()
-        val bottom = (guide.bottom * size.height).toFloat()
-        // Four corner brackets, as on a camera's viewfinder: white while searching, warm once the
-        // postcard sits well. The bounds are still the recognition pipeline's shared guide geometry.
-        val tick = minOf(26.dp.toPx(), (right - left) / 4f)
-        val radius = 6.dp.toPx()
-        fun corner(x: Float, y: Float, dx: Float, dy: Float, color: Color, width: Float) {
-            val path = androidx.compose.ui.graphics.Path().apply {
-                moveTo(x + dx * tick, y)
-                lineTo(x + dx * radius, y)
-                quadraticTo(x, y, x, y + dy * radius)
-                lineTo(x, y + dy * tick)
-            }
-            drawPath(path, color = color, style = Stroke(width = width, cap = androidx.compose.ui.graphics.StrokeCap.Round))
-        }
-        val ink = if (ready) LIVE_READY_WARM else Color.White
-        for ((color, width) in listOf(Color.Black.copy(alpha = 0.22f) to 4.5.dp.toPx(), ink to 2.5.dp.toPx())) {
-            corner(left, top, 1f, 1f, color, width)
-            corner(right, top, -1f, 1f, color, width)
-            corner(left, bottom, 1f, -1f, color, width)
-            corner(right, bottom, -1f, -1f, color, width)
-        }
-    }
-}
-
-private val LIVE_READY_WARM = Color(0xFFF2CE8A)
+private val VIEWFINDER_CORNER = 18.dp
+private val VIEWFINDER_DARK = Color(0xFF23262F)
 
 private fun adapterEpochKey(controller: CaptureAttemptController): Long = controller.bindEpoch
 

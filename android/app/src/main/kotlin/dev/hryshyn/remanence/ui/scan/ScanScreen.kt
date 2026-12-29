@@ -30,7 +30,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.hryshyn.remanence.capture.CaptureAttemptPhase
 import dev.hryshyn.remanence.capture.CaptureAttemptSurface
 import dev.hryshyn.remanence.scan.ScanSessionState
 import dev.hryshyn.remanence.ui.motion.AstraCrossfade
@@ -135,6 +139,8 @@ fun ScanScreen(
     DisposableEffect(Unit) {
         onDispose(onScreenDispose)
     }
+    // Nobody is looking at a page in the background: nothing decrypted waits there.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onViewfinderHidden() }
 
     val openingPostcard by viewModel.openingPostcard.collectAsStateWithLifecycle()
     val scanTimings by viewModel.scanTimings.collectAsStateWithLifecycle()
@@ -212,8 +218,8 @@ fun ScanScreen(
                     )
                     Spacer(Modifier.height(4.dp))
                 }
-                // Like Create, keep processing neutral rather than showing
-                // a raw captured JPEG with a different EXIF orientation.
+                // While processing the surface keeps the viewfinder's own last
+                // picture, never the raw JPEG with its other EXIF orientation.
                 FrontCapture(
                     viewModel,
                     Modifier.fillMaxWidth(),
@@ -305,6 +311,14 @@ private fun FrontCapture(
     previewMaxHeight: Dp? = null,
     manualPermissionRequest: Boolean = false,
 ) {
+    // The camera is looking: received postcards are read now, not after the
+    // shutter, and a card that lies still is recognised without it.
+    if (viewModel.frontAttempt.phase is CaptureAttemptPhase.Ready) {
+        LifecycleStartEffect(viewModel) {
+            viewModel.onViewfinderLive()
+            onStopOrDispose { viewModel.stopAutoScan() }
+        }
+    }
     when (viewModel.captureSession.state) {
         ScanSessionState.AWAITING_FRONT -> CaptureAttemptSurface(
             controller = viewModel.frontAttempt,
@@ -322,6 +336,8 @@ private fun FrontCapture(
             showGuideInstruction = false,
             liveGuidance = true,
             manualPermissionRequest = manualPermissionRequest,
+            livePorts = viewModel.livePorts,
+            onPhotoPlace = viewModel::onPhotoPlace,
         )
 
         ScanSessionState.CONSUMED -> Unit

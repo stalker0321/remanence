@@ -31,9 +31,4 @@ class LiveScanFrameAnalyzerTest {
         assertEquals(1f, liveScanDownscale(200, 100), 0f)
         assertEquals(1f, liveScanDownscale(0, 0), 0f)
     }
-
-    @Test fun sharpnessSquareSitsInTheCentreOfTheVisibleWindow() {
-        assertEquals(PixelWindow(250, 210, 180, 180), liveScanCentreSquare(PixelWindow(0, 120, 680, 360)))
-        assertEquals(PixelWindow(0, 0, 1, 1), liveScanCentreSquare(PixelWindow(0, 0, 1, 1)))
-    }
 }

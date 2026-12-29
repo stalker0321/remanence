@@ -176,7 +176,7 @@ class CameraXStillCameraAdapterProductionPathTest {
                     imageCapture = imageCapture,
                     onBound = {},
                     onError = onError,
-                    focusStarter = CameraXFocusStarter { onFocused, focusError ->
+                    focusStarter = CameraXFocusStarter { onSettled ->
                         val focusDriver = CameraXCenterFocusDriver(
                             cameraControl = focus,
                             meteringPointFactory = IdentityMeteringPointFactory(),
@@ -188,7 +188,7 @@ class CameraXStillCameraAdapterProductionPathTest {
                             driver = focusDriver,
                             timeoutScheduler = timeoutScheduler,
                             timeoutMillis = 10_000L,
-                        ).start(onFocused, focusError)
+                        ).start(onSettled)
                     },
                     stillCaptureInvoker = stillCapture,
                     onCaptureFinishedForTest = { finishCalls.incrementAndGet() },
@@ -239,6 +239,22 @@ class CameraXStillCameraAdapterProductionPathTest {
         assertTrue(errors.isEmpty())
         assertEquals(1, image.closeCalls)
         assertEquals(1, harness.finishCalls.get())
+        harness.adapter.release()
+    }
+
+    @Test
+    fun aStillIsTakenAndDeliveredWhenFocusNeverConfirms() {
+        val harness = harness()
+        val delivered = mutableListOf<ByteArray>()
+        val errors = mutableListOf<String>()
+        harness.adapter.captureStill({ delivered += it }, { errors += it })
+
+        harness.focus.complete(successful = false)
+        assertEquals(1, harness.stillCapture.takePictureCalls)
+        harness.stillCapture.deliver(CountingImageProxy(ImageFormat.JPEG, byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0x03)))
+
+        assertEquals(1, delivered.size)
+        assertTrue(errors.isEmpty())
         harness.adapter.release()
     }
 

@@ -33,7 +33,8 @@ import org.opencv.imgproc.Imgproc
  * Sender side: decode -> ONNX visible mask over the whole photo -> rectified,
  * inset card -> 6x6 grid SIFT; no confident card means no fingerprint
  * ([senderFeatures]; the reference's GrabCut crop is [autoCrop]). Recipient side: decode -> centred 2:3 frame -> ONNX visible mask ->
- * foreground ROI -> grid SIFT with keypoint centres inside the mask. Matching:
+ * foreground ROI -> grid SIFT with keypoint centres well inside the mask; no
+ * card means no query. Matching:
  * soft-assigned TF-IDF over a frozen 1024-word vocabulary, top-8 shortlist,
  * ratio-tested unique matches, MAGSAC homography, projected-bbox checks, the
  * frozen accept floors, then the strict_combined gate.
@@ -360,6 +361,13 @@ object FrozenMatcherS3 {
         }
     }
 
+    /** The one card a mask shows, as ordered corners; null unless it is as clear as a sender's card must be. */
+    fun cardQuad(mask: ByteArray, width: Int, height: Int): List<PointD>? {
+        val (region, area) = mainRegion(mask, width, height) ?: return null
+        val quad = MaskQuad.fromMask(region, width, height) ?: return null
+        return if (isSenderCard(quad, area, width, height)) quad.map { PointD(it.x, it.y) } else null
+    }
+
     /** A card outline the sender clearly meant: it lies under the photo's centre and the mask fills it. */
     internal fun isSenderCard(quad: List<Point>, maskArea: Int, width: Int, height: Int): Boolean {
         if (quad.size != 4 || !convex(quad) || !contains(quad, Point(width / 2.0, height / 2.0))) return false
@@ -393,25 +401,35 @@ object FrozenMatcherS3 {
 
     // ------------------------------------------------------------------ recipient ROI
 
+    /** Short side over the square root of the area of a 3:2 to 4:3 postcard: the inset needs no corners, so a card cut by the frame has one too. */
+    private const val SHORT_SIDE_OF_AREA = 0.84
+
     /**
      * `adapter.build_hypotheses(scheme=roi_foreground, margin=0)` + `features_masked(centres)`
-     * on the 2:3 frame and its localizer mask (1 = foreground). A null mask
-     * means no hypothesis: the whole frame, unfiltered.
+     * on the 2:3 frame and its localizer mask (1 = foreground), with keypoint
+     * centres kept [SENDER_INSET] of the card's short side inside the mask, so
+     * the localizer's soft edge never lets the table in. Null when the mask
+     * shows no card: the whole frame, table included, must never be described
+     * instead.
      */
-    fun recipientFeatures(frame: Mat, mask: ByteArray?): Pair<Features, MaskQuality> {
-        if (mask == null) return gridFeatures(frame) to MaskQuality(0)
+    fun recipientFeatures(frame: Mat, mask: ByteArray?): Pair<Features, MaskQuality>? {
+        if (mask == null) return null
         val w = frame.cols()
         val h = frame.rows()
         var x0 = w; var y0 = h; var x1 = -1; var y1 = -1
+        var area = 0
         for (y in 0 until h) for (x in 0 until w) if (mask[y * w + x].toInt() != 0) {
+            area++
             if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y
         }
+        if (x1 < 0 || x1 + 1 - x0 < 2 || y1 + 1 - y0 < 2) return null
+        val inset = max(1, kotlin.math.ceil(SENDER_INSET * SHORT_SIDE_OF_AREA * sqrt(area.toDouble())).toInt())
         val maskMat = Mat(h, w, CvType.CV_8UC1).apply { put(0, 0, mask) }
+        val kernel = Mat.ones(2 * inset + 1, 2 * inset + 1, CvType.CV_8U)
         try {
             val quality = MaskQuality(components(maskMat))
-            if (x1 < 0 || x1 + 1 - x0 < 2 || y1 + 1 - y0 < 2) {
-                return gridFeatures(frame) to quality
-            }
+            // The frame's own edge is not the card's: beyond it the card goes on.
+            Imgproc.erode(maskMat, maskMat, kernel, Point(-1.0, -1.0), 1, Core.BORDER_CONSTANT, Scalar(255.0))
             val roiRect = Rect(x0, y0, x1 + 1 - x0, y1 + 1 - y0)
             val roi = Mat(frame, roiRect)
             val localMask = Mat(maskMat, roiRect)
@@ -424,6 +442,7 @@ object FrozenMatcherS3 {
                 roi.release()
             }
         } finally {
+            kernel.release()
             maskMat.release()
         }
     }

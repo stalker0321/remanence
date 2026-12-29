@@ -21,7 +21,7 @@
  * no pagination, no persistence/logging of features.
  */
 
-import type { RecognitionEngine, MatchResult } from './grant'
+import type { MatchContext, MatchResult, RecognitionEngine } from './grant'
 import * as S3 from './s3/frozenMatcher'
 import { loadFrozenMatcher, type FrozenMatcherAssets } from './s3/s3Assets'
 import { isS3, queryFrame as s3QueryFrame, toFeatures as toS3Features } from './s3/s3Fingerprint'
@@ -148,6 +148,45 @@ function wipeFingerprint(fingerprint: SiftFingerprint | null): void {
 }
 
 /**
+ * Visual-word histograms of an index's postcards (about 30 ms each), kept for
+ * as long as that index: it is matched against again and again while aiming.
+ */
+const histograms = new WeakMap<object, Map<string, Float32Array>>()
+
+function referencesFor(
+  index: object,
+  entries: readonly { capsuleId: string; fingerprint: SiftFingerprint }[],
+  vocabulary: S3.Vocabulary,
+): S3.Reference[] {
+  let known = histograms.get(index)
+  if (!known) { known = new Map(); histograms.set(index, known) }
+  return entries.map(({ capsuleId, fingerprint }) => {
+    const features = toS3Features(fingerprint)
+    let histogram = known.get(capsuleId)
+    if (!histogram) { histogram = vocabulary.histogram(features, false); known.set(capsuleId, histogram) }
+    return { id: capsuleId, features, histogram }
+  })
+}
+
+/** Everything of matching against `index` that does not need a photo, done while the person aims. */
+export async function warmReferences(index: RecognitionIndex): Promise<void> {
+  const { vocabulary } = await loadFrozenMatcher()
+  for (const { capsuleId } of index.entries()) {
+    const entry = index.disposed ? undefined : index.entries().find((candidate) => candidate.capsuleId === capsuleId)
+    if (!entry) return
+    if (isS3(entry.fingerprint)) referencesFor(index, [entry], vocabulary)
+    // One card per turn of the event loop: the viewfinder keeps moving.
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  }
+}
+
+/** Wipes what matching derived from an index; called where the index itself is disposed. */
+export function forgetReferences(index: object): void {
+  for (const histogram of histograms.get(index)?.values() ?? []) histogram.fill(0)
+  histograms.delete(index)
+}
+
+/**
  * Production connected engine. `match` is the existing ReceivingEngine
  * contract; typed refusals are `RecognitionEngineError` (no fake NO_MATCH).
  */
@@ -158,7 +197,7 @@ export function createRecognitionEngine(deps: RecognitionEngineDeps = {}): Recog
   const extraFence = deps.fence
 
   return {
-    async match(capture: StillCapture, catalog: IncomingCatalog, context?: { index: RecognitionIndex }): Promise<MatchResult> {
+    async match(capture: StillCapture, catalog: IncomingCatalog, context?: MatchContext): Promise<MatchResult> {
       const index = context?.index as IndexLike | undefined
       if (index === undefined || index === null || typeof index.entries !== 'function') {
         throw refuse('unavailable')
@@ -277,8 +316,8 @@ export function createRecognitionEngine(deps: RecognitionEngineDeps = {}): Recog
             throw refuse('unavailable')
           }
           assertLive()
-          const references = candidates.map((entry) => S3.reference(entry.capsuleId, toS3Features(entry.fingerprint), matcher.vocabulary))
-          const decision = S3.match(matcher.cv, toS3Features(query), references, matcher.vocabulary, frame.components, true)
+          const references = referencesFor(index, candidates, matcher.vocabulary)
+          const decision = S3.match(matcher.cv, toS3Features(query), references, matcher.vocabulary, frame.components, true, context?.strict !== true)
           assertLive()
           if (decision.ambiguousIds.length >= 2) {
             const capsuleIds = decision.ambiguousIds.filter((id) => catalogIdSet.has(id))

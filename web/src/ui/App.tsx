@@ -26,7 +26,7 @@ import type { OpenedEvent } from '../history/api'
 import type { PresentationMemory } from '../collage/memory'
 import { browserCamera, type CameraPort, type CameraSession, type StillCapture } from '../scan/camera'
 import { ScanError } from '../scan/errors'
-import { type RecognitionEngine } from '../scan/grant'
+import { settledRecognition, type MatchResult, type RecognitionEngine } from '../scan/grant'
 import { explainScan } from '../scan/notice'
 import { ScanStage, type FrozenShot } from '../scan/ScanStage'
 import { pickedStill } from '../scan/pickedStill'
@@ -38,9 +38,11 @@ import type { ServicePin } from '../gift/claim'
 import { clearPhotoAnalysisCache } from '../collage/analysis/photoAnalyzer'
 import { senderHandles } from '../scan/senders'
 import { downloadCiphertext } from '../sync/incoming'
-import { fetchCompleteIncoming, wipeIncomingCatalog } from '../sync/incomingAll'
-import { fetchPendingIncoming } from '../sync/pendingIncoming'
-import type { RecognitionIndex } from '../scan/recognitionIndex'
+import { PREPARED_MAX_AGE_MS, prepareScan, scannableCatalog, type PreparedScan } from '../scan/prepared'
+import { LiveScan } from '../scan/live/liveScan'
+import type { TrackedQuad } from '../scan/live/quadTracker'
+import { photographedCard, videoDetector, type CardFace } from '../scan/live/viewfinder'
+import { carryCard, dropCarried } from '../scan/live/carry'
 import { canvasTextMeasurer } from '../collage/measure'
 import type { CreatorComposerPhoto } from '../collage/CreatorComposer'
 import { resolveCover, type HeldCover } from '../collage/cover'
@@ -181,6 +183,12 @@ export function App({
   useEffect(() => { keepLanguageOffline(view.language) }, [view.language])
   // Recognized: felt as the postcard starts to open, before its reveal.
   useEffect(() => { if (presenting) haptics.matchLocked() }, [presenting, held])
+  // The photographed card belongs to one opening; closing it early must not keep the picture.
+  const wasPresenting = useRef(false)
+  useEffect(() => {
+    if (wasPresenting.current && !presenting) dropCarried()
+    wasPresenting.current = presenting
+  }, [presenting])
   // The balance is asked for again on every screen, and when the page comes back to the front.
   useEffect(() => {
     if (billing === null) return
@@ -503,6 +511,16 @@ export function Scan({
   const [cameraFailure, setCameraFailure] = useState<CameraFailure | null>(null)
   const frozenUrl = useRef<string | null>(null)
   const [frozen, setFrozen] = useState<FrozenShot | null>(null)
+  /** The card in the taken picture: undefined while it is looked for, null when there is no clear one. */
+  const [face, setFace] = useState<CardFace | null | undefined>(undefined)
+  const faceJob = useRef<Promise<unknown>>(Promise.resolve())
+  const liftedCard = useRef<HTMLDivElement>(null)
+  /** What the picture in hand is already known to show, so another try opens exactly that. */
+  const settled = useRef<MatchResult | null>(null)
+  const preparation = useRef<Preparation | null>(null)
+  const preparedAt = useRef(-Infinity)
+  const liveScan = useRef<LiveScan<AutoFound> | null>(null)
+  const track = useRef<TrackedQuad | null>(null)
 
   useEffect(() => {
     if (!live && focusAfterClose.current) {
@@ -519,7 +537,106 @@ export function Scan({
     return () => leaving.abort()
   }, [engine])
 
-  function release() {
+  /** The received postcards are listed and read while the person aims, not after the shutter. */
+  function startPreparing(): Preparation {
+    preparedAt.current = Date.now()
+    const abort = new AbortController()
+    const next: Preparation = { abort, value: null, scan: prepareScan({ store, keys, transport, pendingServicePin, signal: abort.signal }) }
+    next.scan.then((value) => {
+      if (abort.signal.aborted) { value.dispose(); return }
+      next.value = value
+      const { index } = value
+      if (index && !engine) void import('../scan/recognitionEngine').then(({ warmReferences }) => warmReferences(index)).catch(() => undefined)
+    }, () => { if (preparation.current === next) preparation.current = null })
+    return next
+  }
+
+  function dropPreparation(old: Preparation | null = preparation.current) {
+    if (old === null) return
+    if (preparation.current === old) preparation.current = null
+    old.abort.abort()
+    old.value?.dispose()
+  }
+
+  /** Postcards to match live frames against; asks again for a failed or an old list. */
+  function preparedForLive(): PreparedScan | null {
+    if (store.getSnapshot().phase !== 'keys-unlocked') return null
+    const value = preparation.current?.value ?? null
+    if (value !== null && (value.disposed || Date.now() - value.at > PREPARED_MAX_AGE_MS)) dropPreparation()
+    if (preparation.current === null && Date.now() - preparedAt.current > PREPARE_RETRY_MS) preparation.current = startPreparing()
+    const fresh = preparation.current?.value ?? null
+    return fresh !== null && fresh.index !== null && fresh.index.entries().length > 0 ? fresh : null
+  }
+
+  /**
+   * Follows the card in the live picture and, once it lies still, opens it
+   * without the shutter, after two pictures in a row gave the same postcard.
+   */
+  function startLive() {
+    const camera = session.current
+    if (engine || !camera || heldShot.current !== null || document.hidden || liveScan.current !== null) return
+    let last: AutoFound | null = null
+    const keep = (found: AutoFound | null) => { if (last !== found) last?.picture.bytes.fill(0); last = found }
+    const scan: LiveScan<AutoFound> = new LiveScan<AutoFound>({
+      detect: videoDetector(camera.preview),
+      ready: () => !busy.current && preparedForLive() !== null,
+      async recognise() {
+        const prepared = preparation.current
+        const value = preparedForLive()
+        if (!prepared || !value?.index || busy.current) return null
+        const { createRecognitionEngine } = await import('../scan/recognitionEngine')
+        const picture = await camera.capture()
+        let found: AutoFound | null = null
+        try {
+          const result = await createRecognitionEngine({ signal: prepared.abort.signal })
+            .match(picture, scannableCatalog(value), { index: value.index, strict: true })
+          const ids = result.kind === 'one' && result.capsuleId ? [result.capsuleId] : [...result.capsuleIds ?? []].sort()
+          if (liveScan.current === scan && ids.length > 0) found = { picture, result, answer: ids.join(' ') }
+        } finally {
+          if (found === null) picture.bytes.fill(0)
+        }
+        keep(found)
+        return found && { answer: found.answer, found }
+      },
+      track: (card) => { track.current = card },
+      confirmed({ picture, result }) {
+        liveScan.current = null
+        last = null
+        if (busy.current || session.current !== camera) { picture.bytes.fill(0); return }
+        operation.current += 1
+        haptics.shutter()
+        hold(picture, result)
+      },
+      now: () => performance.now(),
+      wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    })
+    liveScan.current = scan
+    forgetLive.current = () => keep(null)
+    scan.start()
+  }
+
+  const forgetLive = useRef<() => void>(() => undefined)
+  function stopLive() {
+    liveScan.current?.stop()
+    liveScan.current = null
+    forgetLive.current()
+    forgetLive.current = () => undefined
+    track.current = null
+  }
+
+  useEffect(() => {
+    // A page nobody looks at neither searches nor opens anything.
+    const change = () => { if (document.hidden) stopLive(); else startLive() }
+    document.addEventListener('visibilitychange', change)
+    return () => document.removeEventListener('visibilitychange', change)
+  }, [])
+
+  /** `opened`: the lifted card goes on into the opening, which now owns its picture. */
+  function release(opened = false) {
+    stopLive()
+    dropPreparation()
+    if (!opened) dropCarried()
+    settled.current = null
     operation.current += 1
     busy.current = false
     openAbort.current?.abort()
@@ -537,6 +654,19 @@ export function Scan({
     if (frozenUrl.current !== null) URL.revokeObjectURL(frozenUrl.current)
     frozenUrl.current = shot === null ? null : URL.createObjectURL(new Blob([arrayBuffer(shot.bytes)], { type: 'image/jpeg' }))
     setFrozen(shot === null || frozenUrl.current === null ? null : { url: frozenUrl.current, width: shot.width, height: shot.height })
+    setFace(undefined)
+    faceJob.current = shot === null ? Promise.resolve() : liftCard(shot, frozenUrl.current)
+  }
+
+  /** Finds the card in the taken picture; it lifts out of it and stays the one object on screen until it turns over. */
+  async function liftCard(shot: StillCapture, of: string | null) {
+    const found = engine ? null : await photographedCard(shot).catch(() => null)
+    if (frozenUrl.current !== of) { if (found) URL.revokeObjectURL(found.url); return }
+    if (found) {
+      let place: DOMRect | null = null
+      carryCard({ url: found.url, rect: () => (place = liftedCard.current?.getBoundingClientRect() ?? place) })
+    }
+    setFace(found)
   }
 
   // The scanner opens looking, as on Android. A reader who cannot open anything yet is asked to sign in first.
@@ -597,10 +727,12 @@ export function Scan({
       heldShot.current?.bytes.fill(0)
       heldShot.current = null
       next.preview.className = 'preview'
+      if (store.getSnapshot().phase === 'keys-unlocked') preparation.current ??= startPreparing()
       dissolve(() => {
         if (operation.current !== attempt || session.current !== next) return
         host.current?.replaceChildren(next.preview)
         setLive(true)
+        startLive()
         onNotice('errorRegion')
       })
     } catch (error) {
@@ -616,6 +748,7 @@ export function Scan({
     const current = session.current
     if (!current) return
     busy.current = true
+    stopLive()
     setCameraFailure(null)
     const attempt = ++operation.current
     try {
@@ -632,8 +765,11 @@ export function Scan({
     }
   }
 
-  /** A picture in hand is looked up at once: there is nothing to confirm. */
-  function hold(picture: StillCapture) {
+  /** A picture in hand is looked up at once: there is nothing to confirm. `known`: the live scan has already matched it. */
+  function hold(picture: StillCapture, known: MatchResult | null = null) {
+    stopLive()
+    dropCarried()
+    settled.current = known
     heldShot.current?.bytes.fill(0)
     heldShot.current = picture
     showFrozen(picture)
@@ -664,13 +800,17 @@ export function Scan({
     openAbort.current = null
     heldShot.current?.bytes.fill(0)
     heldShot.current = null
+    settled.current = null
     showFrozen(null)
+    dropCarried()
     setChoices([])
     setFailure(null)
     setMessage(null)
     setWorking(false)
     onNotice('errorRegion')
-    if (session.current === null) void open()
+    if (session.current === null) { void open(); return }
+    if (store.getSnapshot().phase === 'keys-unlocked') preparation.current ??= startPreparing()
+    startLive()
   }
 
   /** Some refusals come with a drawing and their own actions; the rest are one line and one button. */
@@ -707,69 +847,48 @@ export function Scan({
     openAbort.current = controller
     try {
       // The recognition stack (matcher, SIFT, OpenCV ports) loads on first scan only.
-      const engineForAttempt = engine ?? (await import('../scan/recognitionEngine')).createRecognitionEngine({ signal: controller.signal })
+      const matching = settled.current !== null ? settledRecognition(settled.current)
+        : engine ?? (await import('../scan/recognitionEngine')).createRecognitionEngine({ signal: controller.signal })
       if (controller.signal.aborted) return
-      const { buildRecognitionIndex } = await import('../scan/recognitionIndex')
+      const lifted = faceJob.current
+      const engineForAttempt: RecognitionEngine = {
+        async match(...input) {
+          const result = await matching.match(...input)
+          // The card that turns over is the person's own: it is nearly always ready by now.
+          await Promise.race([lifted, new Promise((resolve) => setTimeout(resolve, FACE_WAIT_MS))])
+          return result
+        },
+      }
       const { receivePostcard } = await import('../scan/receive')
       if (controller.signal.aborted) return
-      // T353: exhaust the ordered server pages, then present ONE complete
-      // catalog to the unchanged index/engine/grant flow. Terminal non-null
-      // server cursors are normalized only after exhaustion.
-      const incoming = await fetchCompleteIncoming(store, transport, controller.signal)
-      if (controller.signal.aborted) return
-      if (pendingServicePin) {
-        // ADR-020: claimed first gifts join the same catalog and the same scan.
-        const current = store.getSnapshot()
-        const currentCaps = keys.capabilities(current)
-        if (current.accountId && current.bundleId && store.secretsFor(current.generation)) {
-          const pendingItems = await fetchPendingIncoming(
-            transport,
-            () => store.secretsFor(store.getSnapshot().generation)?.accessToken ?? '',
-            {
-              accountId: current.accountId,
-              bundleId: current.bundleId,
-              encryptionPublicKeyset: currentCaps?.encryptionPublicKeyset,
-            },
-            pendingServicePin,
-            controller.signal,
-            () => { unreached = true },
-          )
-          const existingIds = new Set(incoming.items.map((item) => item.capsuleId))
-          for (const item of pendingItems) {
-            if (!existingIds.has(item.capsuleId)) {
-              existingIds.add(item.capsuleId)
-              incoming.items.push(item)
-            }
-          }
-        }
-      }
-      if (controller.signal.aborted) return
-      if (incoming.items.length === 0) {
-        haptics.reject()
-        refuse(unreached ? 'scanLoadIncomplete' : 'emptyIndex')
-        return
-      }
-      // T328: one transient pre-grant recognition index per match attempt,
-      // built after the verified incoming page and always disposed in finally
-      // (match consumption or refusal alike). Keys-unlocked only; no admission.
-      let index: RecognitionIndex | null = null
+      // Prepared while aiming; a list that failed or grew old is asked for now.
+      const early = preparation.current
+      preparation.current = null
+      let own = early !== null && (early.value === null || (!early.value.disposed && Date.now() - early.value.at <= PREPARED_MAX_AGE_MS)) ? early : null
+      if (own === null) { dropPreparation(early); own = startPreparing() }
+      const stop = () => dropPreparation(own)
+      controller.signal.addEventListener('abort', stop, { once: true })
       try {
-        index = await buildRecognitionIndex({
-          session: store,
-          keys,
-          transport,
-          catalog: incoming,
-          signal: controller.signal,
-        })
+        let prepared: PreparedScan
+        try { prepared = await own.scan } catch (error) {
+          if (controller.signal.aborted) return
+          if (own !== early) throw error
+          own = startPreparing()
+          prepared = await own.scan
+        }
         if (controller.signal.aborted) return
+        unreached = prepared.unreached
+        const { catalog, index } = prepared
+        if (catalog.items.length === 0 || index === null) {
+          haptics.reject()
+          refuse(unreached ? 'scanLoadIncomplete' : 'emptyIndex')
+          return
+        }
         unreadable = index.skipped
         const entries = index.entries()
-        const indexedIds = new Set(entries.map((entry) => entry.capsuleId))
         hints = new Map(entries.map((entry) => [entry.capsuleId, { createdAt: entry.createdAt ?? null, place: entry.place ?? null }]))
-        if (indexedIds.size === 0) throw new ScanError('NO_MATCH')
-        const scannableIncoming = unreadable > 0
-          ? { ...incoming, items: incoming.items.filter((item) => indexedIds.has(item.capsuleId)) }
-          : incoming
+        if (entries.length === 0) throw new ScanError('NO_MATCH')
+        const scannableIncoming = scannableCatalog(prepared)
         senders = new Map(scannableIncoming.items.map((item) => [item.capsuleId, item.senderUserId]))
         await receivePostcard(
           store,
@@ -787,12 +906,12 @@ export function Scan({
           chosen,
         )
       } finally {
-        index?.dispose()
-        // This attempt owns the collected metadata buffers.
-        wipeIncomingCatalog(incoming.items)
+        // T328: this attempt owns the transient index and the collected metadata.
+        controller.signal.removeEventListener('abort', stop)
+        dropPreparation(own)
       }
       if (!controller.signal.aborted && operation.current === attempt) {
-        release()
+        release(true)
         setLive(false)
         setWorking(false)
         onNotice('errorRegion')
@@ -860,7 +979,7 @@ export function Scan({
       <div className="actions"><button ref={cameraButton} type="button" className="primary" onClick={() => { void open() }}>{t('useCamera')}</button></div>
     </> : null
 
-  return <ScanStage t={t} host={host} video={live ? session.current?.preview ?? null : null} frozen={frozen} working={working}
+  return <ScanStage t={t} host={host} video={live ? session.current?.preview ?? null : null} track={track} frozen={frozen} face={face} card={liftedCard} working={working}
     status={working ? t(openStatus) : live && frozen === null ? t('scanGuideHint') : null}
     canShoot={live && frozen === null} onShoot={() => { void take() }} onLeave={close}
     // ADR-020: a card with a code on the back opens by its code first, so the way there is offered before any picture is taken.
@@ -872,6 +991,13 @@ export function Scan({
       <button type="button" className="scan-rescan" onClick={retake}>{t('scanAgain')}</button>
     </> : null} />
 }
+
+/** Received postcards on their way to being matched against; `value` once they are ready. */
+interface Preparation { readonly abort: AbortController; readonly scan: Promise<PreparedScan>; value: PreparedScan | null }
+/** A postcard found without the shutter, with the picture it was found in. */
+interface AutoFound { readonly picture: StillCapture; readonly result: MatchResult; readonly answer: string }
+const PREPARE_RETRY_MS = 10_000
+const FACE_WAIT_MS = 1_200
 
 /** Refusals that a new picture can fix. */
 const RETAKE: readonly MessageKey[] = ['noMatch', 'noMatchUnreadable', 'ambiguousMatch', 'scanRetake']

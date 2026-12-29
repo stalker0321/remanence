@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -29,6 +32,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.zIndex
 import dev.hryshyn.remanence.capture.CapturedPostcard
 import dev.hryshyn.remanence.ui.motion.AstraCarryFront
 import dev.hryshyn.remanence.ui.motion.AstraMotionSpec
@@ -41,7 +45,8 @@ import kotlin.math.min
 
 /**
  * The recipient's own postcard while the capsule is looked up: the frozen
- * photo fades away as the card lifts off the table, straightens and settles
+ * photo stays exactly where the viewfinder showed it and fades away as the
+ * card lifts off its four photographed corners, straightens and settles
  * upright in the middle. Its settled bounds and face are published for the
  * capsule opening, which turns the same card over.
  */
@@ -66,13 +71,16 @@ fun CapturedPostcardStage(
         }
     }
     val painter = remember { PostcardPainter() }
+    var stageOrigin by remember { mutableStateOf<Offset?>(null) }
     Box(
         modifier
             .fillMaxWidth()
             .height(STAGE_HEIGHT)
-            .clipToBounds()
+            // The photo still lies where the viewfinder was, over the lines that will take its place.
+            .then(if (postcard.place != null && !settled) Modifier.zIndex(1f) else Modifier.clipToBounds())
             .onGloballyPositioned { coordinates ->
                 val origin = coordinates.positionInRoot()
+                stageOrigin = origin
                 val target = settledCardRect(coordinates.size.toSize(), postcard)
                 carryFront?.publish(
                     OpeningRect(
@@ -94,7 +102,7 @@ fun CapturedPostcardStage(
             }
             .drawBehind {
                 drawIntoCanvas { canvas ->
-                    painter.draw(canvas.nativeCanvas, size, postcard, lift.value, density)
+                    painter.draw(canvas.nativeCanvas, size, postcard, lift.value, density, stageOrigin)
                 }
             }
             .semantics {
@@ -107,7 +115,7 @@ fun CapturedPostcardStage(
 
 /** Width / height of the card once it is upright. */
 internal val CapturedPostcard.uprightRatio: Float
-    get() = if (landscape) aspect.toFloat() else 1f / aspect.toFloat()
+    get() = uprightAspect.toFloat()
 
 /** Upright settled card: postcard proportions, centered, inside the stage. */
 internal fun settledCardRect(stage: Size, postcard: CapturedPostcard): Rect {
@@ -118,6 +126,42 @@ internal fun settledCardRect(stage: Size, postcard: CapturedPostcard): Rect {
     val left = (stage.width - width) / 2f
     val top = (stage.height - height) / 2f
     return Rect(left, top, left + width, top + height)
+}
+
+/** Photo pixels to stage pixels. */
+internal class LaidPhoto(private val dx: Float, private val dy: Float, private val sx: Float, private val sy: Float) {
+    fun x(photoX: Float) = dx + photoX * sx
+    fun y(photoY: Float) = dy + photoY * sy
+}
+
+/**
+ * Where the photo lies before the card lifts: pixel for pixel where the
+ * viewfinder showed it, when that is known; otherwise covering the stage,
+ * centred on the card.
+ */
+internal fun layPhoto(stage: Size, postcard: CapturedPostcard, stageOrigin: Offset?): LaidPhoto {
+    val photo = postcard.photo
+    val place = postcard.place
+    if (place != null && stageOrigin != null) {
+        val (bounds, window) = place
+        val sx = bounds.width / (window.width * photo.width)
+        val sy = bounds.height / (window.height * photo.height)
+        return LaidPhoto(
+            bounds.left - stageOrigin.x - window.left * photo.width * sx,
+            bounds.top - stageOrigin.y - window.top * photo.height * sy,
+            sx, sy,
+        )
+    }
+    val scale = max(stage.width / photo.width, stage.height / photo.height)
+    val cardX = postcard.quad.map { it.x.toFloat() }.average().toFloat()
+    val cardY = postcard.quad.map { it.y.toFloat() }.average().toFloat()
+    // The covering edge can land a hair short of the stage in float math;
+    // an inverted range would throw, so the overflow is never positive.
+    return LaidPhoto(
+        (stage.width / 2f - cardX * scale).coerceIn(min(stage.width - photo.width * scale, 0f), 0f),
+        (stage.height / 2f - cardY * scale).coerceIn(min(stage.height - photo.height * scale, 0f), 0f),
+        scale, scale,
+    )
 }
 
 /** Draws the card mapped from its photographed outline onto [dst] corners. */
@@ -131,29 +175,48 @@ internal class PostcardPainter {
         color = CARDSTOCK_EDGE
         strokeJoin = Paint.Join.MITER
     }
+    private val holePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF000000.toInt() }
     private val path = Path()
+    private val photoWindow = Path()
     private val src = FloatArray(8)
     private val dst = FloatArray(8)
     private val photoRect = RectF()
 
-    fun draw(canvas: android.graphics.Canvas, stage: Size, postcard: CapturedPostcard, lift: Float, density: Float) {
+    /** [stageOrigin] is the stage's place in the root, needed to lay a photo with a [CapturedPostcard.place] back on it. */
+    fun draw(
+        canvas: android.graphics.Canvas,
+        stage: Size,
+        postcard: CapturedPostcard,
+        lift: Float,
+        density: Float,
+        stageOrigin: Offset? = null,
+    ) {
         val photo = postcard.photo
         if (photo.isRecycled) return
-        // Frozen photo, covering the stage and centered on the card.
-        val scale = max(stage.width / photo.width, stage.height / photo.height)
-        val cardCenter = Offset(
-            postcard.quad.map { it.x.toFloat() }.average().toFloat(),
-            postcard.quad.map { it.y.toFloat() }.average().toFloat(),
-        )
-        // The covering edge can land a hair short of the stage in float math;
-        // an inverted range would throw, so the overflow is never positive.
-        val dx = (stage.width / 2f - cardCenter.x * scale).coerceIn(min(stage.width - photo.width * scale, 0f), 0f)
-        val dy = (stage.height / 2f - cardCenter.y * scale).coerceIn(min(stage.height - photo.height * scale, 0f), 0f)
+        val laid = layPhoto(stage, postcard, stageOrigin)
         val photoAlpha = 1f - lift
         if (photoAlpha > 0f) {
-            photoRect.set(dx, dy, dx + photo.width * scale, dy + photo.height * scale)
+            photoRect.set(laid.x(0f), laid.y(0f), laid.x(photo.width.toFloat()), laid.y(photo.height.toFloat()))
             photoPaint.alpha = (255 * photoAlpha).toInt()
+            canvas.save()
+            val bounds = postcard.place?.bounds
+            if (bounds != null && stageOrigin != null) {
+                val left = bounds.left - stageOrigin.x
+                val top = bounds.top - stageOrigin.y
+                photoWindow.reset()
+                photoWindow.addRoundRect(
+                    left, top, left + bounds.width, top + bounds.height, bounds.cornerPx, bounds.cornerPx, Path.Direction.CW,
+                )
+                canvas.clipPath(photoWindow)
+            }
             canvas.drawBitmap(photo, null, photoRect, photoPaint)
+            if (lift > 0f) {
+                // Where the card lay there is its shadow, not a second card.
+                outline(postcard) { i -> laid.x(postcard.quad[i].x.toFloat()) to laid.y(postcard.quad[i].y.toFloat()) }
+                holePaint.alpha = (150 * photoAlpha * min(1f, lift * 5f)).toInt()
+                canvas.drawPath(path, holePaint)
+            }
+            canvas.restore()
         }
         val target = settledCardRect(stage, postcard)
         val corners = cornersFor(target, postcard)
@@ -161,15 +224,12 @@ internal class PostcardPainter {
             val p = postcard.quad[i]
             src[i * 2] = p.x.toFloat()
             src[i * 2 + 1] = p.y.toFloat()
-            val fromX = dx + p.x.toFloat() * scale
-            val fromY = dy + p.y.toFloat() * scale
+            val fromX = laid.x(p.x.toFloat())
+            val fromY = laid.y(p.y.toFloat())
             dst[i * 2] = fromX + (corners[i].x - fromX) * lift
             dst[i * 2 + 1] = fromY + (corners[i].y - fromY) * lift
         }
-        path.reset()
-        path.moveTo(dst[0], dst[1])
-        for (i in 1 until 4) path.lineTo(dst[i * 2], dst[i * 2 + 1])
-        path.close()
+        outline(postcard) { i -> dst[i * 2] to dst[i * 2 + 1] }
         if (lift > 0f) {
             shadowPaint.setShadowLayer(22f * density * lift, 0f, 10f * density * lift, 0x55000000)
             canvas.drawPath(path, shadowPaint)
@@ -184,6 +244,15 @@ internal class PostcardPainter {
             edgePaint.alpha = (255 * lift).toInt()
             canvas.drawPath(path, edgePaint)
         }
+    }
+
+    private inline fun outline(postcard: CapturedPostcard, corner: (Int) -> Pair<Float, Float>) {
+        path.reset()
+        for (i in postcard.quad.indices) {
+            val (x, y) = corner(i)
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
     }
 
     /** Target corners in the photographed corner order (TL, TR, BR, BL). */

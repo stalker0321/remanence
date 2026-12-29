@@ -1,8 +1,12 @@
 package dev.hryshyn.remanence.capture
 
 import android.content.Context
+import android.util.Size
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -45,9 +49,16 @@ interface StillCameraAdapter {
      * Optional live viewfinder guidance. When a host calls this BEFORE [bind],
      * the adapter feeds throttled [LiveScanFrameSignals] (main thread) from a
      * background analyzer; the one-still capture path is unaffected. Adapters
-     * without live frames (tests, fakes) ignore it.
+     * without live frames (tests, fakes) ignore it. [ports] connect the card
+     * finder and the frame reader; both run on the analysis thread.
      */
-    fun enableLiveGuidance(onSignals: (LiveScanFrameSignals) -> Unit) = Unit
+    fun enableLiveGuidance(ports: LiveScanPorts, onSignals: (LiveScanFrameSignals) -> Unit) = Unit
+
+    /** What the viewfinder shows right now, to stay on screen while the still is processed. Main thread. */
+    fun freezePreview(): android.graphics.Bitmap? = null
+
+    /** The part of the last delivered still the viewfinder showed; set before the still is delivered. */
+    val stillWindow: FrameWindow get() = FrameWindow.WHOLE
 }
 
 /** Internal factory used only to stitch the adapter to a real binding in JVM tests. */
@@ -141,6 +152,7 @@ class CameraXStillCameraAdapter(
             activeBinding.captureOneStill(
                 onDelivered = { bytes -> if (!released) onDelivered(bytes) },
                 onError = { reason -> if (!released) onError(reason) },
+                onWindow = { stillWindow = it },
             )
         } catch (failure: Throwable) {
             activeBinding.finishCapture()
@@ -148,17 +160,32 @@ class CameraXStillCameraAdapter(
         }
     }
 
-    override fun enableLiveGuidance(onSignals: (LiveScanFrameSignals) -> Unit) {
+    override var stillWindow: FrameWindow = FrameWindow.WHOLE
+        private set
+
+    override fun freezePreview(): android.graphics.Bitmap? =
+        if (released) null else runCatching { previewView?.bitmap }.getOrNull()
+
+    override fun enableLiveGuidance(ports: LiveScanPorts, onSignals: (LiveScanFrameSignals) -> Unit) {
         if (released || liveAnalysis != null) return
         val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
         val main = android.os.Handler(android.os.Looper.getMainLooper())
         val analysis = ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-            .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+            // Enough pixels for matching (it works at 960); frames that are skipped cost no conversion.
+            .setResolutionSelector(
+                ResolutionSelector.Builder()
+                    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                    .setResolutionStrategy(
+                        ResolutionStrategy(Size(1280, 960), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER),
+                    )
+                    .build(),
+            )
+            .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_YUV_420_888)
             .build()
         analysis.setAnalyzer(
             executor,
-            LiveScanFrameAnalyzer(onSignals = { signals ->
+            LiveScanFrameAnalyzer(ports = ports, onSignals = { signals ->
                 main.post { if (!released) onSignals(signals) }
             }),
         )

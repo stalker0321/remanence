@@ -302,9 +302,13 @@ fun AstraPostcardFlip(
                     drawIntoCanvas { canvas ->
                         val native = canvas.nativeCanvas
                         native.save()
-                        native.clipRect(left, top, left + stage.width, top + stage.height)
+                        // A photo laid back on the viewfinder reaches past the stage.
+                        if (face.place == null) native.clipRect(left, top, left + stage.width, top + stage.height)
                         native.translate(left, top)
-                        liftPainter.draw(native, Size(stage.width, stage.height), face, lift.value, density)
+                        liftPainter.draw(
+                            native, Size(stage.width, stage.height), face, lift.value, density,
+                            androidx.compose.ui.geometry.Offset(stage.left, stage.top),
+                        )
                         native.restore()
                     }
                 },

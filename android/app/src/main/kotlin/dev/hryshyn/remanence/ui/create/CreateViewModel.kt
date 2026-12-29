@@ -210,6 +210,9 @@ class CreateViewModel(
      */
     private val alreadySentFront: (suspend (ownerUserId: String, recipientUserId: String, frontBytes: ByteArray) -> Boolean)? = null,
 ) : ViewModel() {
+
+    /** The capture's own card finder also leads the live brackets. */
+    val livePorts = dev.hryshyn.remanence.capture.LiveScanPorts(finder = frontProcessor as? dev.hryshyn.remanence.capture.LiveCardFinder)
     private val telemetrySession = telemetryCoordinator?.newSession()
 
     /** Current-send state; deliberately contains no history or inbox projection. */

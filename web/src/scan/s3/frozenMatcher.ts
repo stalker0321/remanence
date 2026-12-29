@@ -4,7 +4,8 @@
  * Sender: decode -> ONNX visible-card mask over the whole photo -> rectified,
  * inset card -> 6x6 grid SIFT; no confident card means no fingerprint.
  * Recipient: decode -> centred 2:3 frame -> ONNX visible-card mask ->
- * foreground ROI -> grid SIFT with keypoint centres inside the mask.
+ * foreground ROI -> grid SIFT with keypoint centres well inside the mask; no
+ * card means no query.
  * Matching: soft TF-IDF over the frozen 1024-word vocabulary, top-8 shortlist,
  * ratio-tested unique matches, MAGSAC homography, projected-bbox checks, the
  * frozen floors, strict_combined, the card must reach the frame centre, and
@@ -479,13 +480,91 @@ export function senderFeatures(cv: Cv, bgr: Cv, mask: Uint8Array | null): Featur
 
 // ---------------------------------------------------------------- recipient
 
-/** OpenCV.js dnn session over the frozen ONNX localizer. */
+/** The frozen ONNX card localizer, whichever runtime runs it. */
 export interface Localizer {
   /** Visible-card mask (1 = card) for a BGR image, or null when empty. */
-  mask(bgr: Cv): Uint8Array | null
+  mask(bgr: Cv): Uint8Array | null | Promise<Uint8Array | null>
+  /** The network itself: a planar 1x3x320x320 BGR input to 320x320 logits. */
+  logits?(input: Float32Array): Promise<Float32Array>
+  /** Runs off the main thread, so the viewfinder may ask it again and again. */
+  readonly background?: boolean
   delete?(): void
 }
 
+export interface Letterbox { newW: number; newH: number; padX: number; padY: number }
+
+export function letterbox(width: number, height: number): Letterbox {
+  const scale = Math.min(LOCALIZER_SIZE / width, LOCALIZER_SIZE / height)
+  const newW = Math.max(1, pyRound(width * scale))
+  const newH = Math.max(1, pyRound(height * scale))
+  return { newW, newH, padX: Math.floor((LOCALIZER_SIZE - newW) / 2), padY: Math.floor((LOCALIZER_SIZE - newH) / 2) }
+}
+
+/** Interleaved pixels, already letterbox-sized, as the network's normalised planar BGR input. */
+export function localizerInput(pixels: Uint8Array | Uint8ClampedArray, order: 'bgr' | 'rgba', box: Letterbox): Float32Array {
+  const plane = LOCALIZER_SIZE * LOCALIZER_SIZE
+  const stride = order === 'bgr' ? 3 : 4
+  const out = new Float32Array(3 * plane)
+  for (let ch = 0; ch < 3; ch++) {
+    const mean = MEAN[ch]!, std = STD[ch]!
+    const from = order === 'bgr' ? ch : 2 - ch
+    out.fill((0 - mean) / std, ch * plane, (ch + 1) * plane)
+    for (let y = 0; y < box.newH; y++) {
+      for (let x = 0; x < box.newW; x++) {
+        out[ch * plane + (y + box.padY) * LOCALIZER_SIZE + x + box.padX] = (pixels[(y * box.newW + x) * stride + from]! / 255 - mean) / std
+      }
+    }
+  }
+  return out
+}
+
+/** `localizerInput` of a whole BGR image. */
+function matInput(cv: Cv, bgr: Cv, box: Letterbox): Float32Array {
+  const small = new cv.Mat()
+  try {
+    cv.resize(bgr, small, new cv.Size(box.newW, box.newH), 0, 0, cv.INTER_AREA)
+    return localizerInput(small.data as Uint8Array, 'bgr', box)
+  } finally {
+    small.delete()
+  }
+}
+
+/** Logits back to a 0/1 mask over a `width` x `height` image; null when nothing is a card. */
+export function maskFromLogits(cv: Cv, logits: Float32Array, box: Letterbox, width: number, height: number): Uint8Array | null {
+  const { newW, newH, padX, padY } = box
+  const crop = new cv.Mat(newH, newW, cv.CV_32F)
+  const full = new cv.Mat()
+  try {
+    const p = crop.data32F as Float32Array
+    for (let y = 0; y < newH; y++) {
+      for (let x = 0; x < newW; x++) p[y * newW + x] = 1 / (1 + Math.exp(-logits[(y + padY) * LOCALIZER_SIZE + x + padX]!))
+    }
+    cv.resize(crop, full, new cv.Size(width, height), 0, 0, cv.INTER_LINEAR)
+    const prob = full.data32F as Float32Array
+    const mask = new Uint8Array(width * height)
+    let any = false
+    for (let i = 0; i < mask.length; i++) if (prob[i]! > 0.5) { mask[i] = 1; any = true }
+    return any ? mask : null
+  } finally {
+    crop.delete(); full.delete()
+  }
+}
+
+/** The localizer over any runtime that turns one input into logits (production: onnxruntime-web in a worker). */
+export function networkLocalizer(cv: Cv, run: (input: Float32Array) => Promise<Float32Array>, close?: () => void): Localizer {
+  return {
+    background: true,
+    logits: run,
+    async mask(bgr: Cv) {
+      const width = bgr.cols as number, height = bgr.rows as number
+      const box = letterbox(width, height)
+      return maskFromLogits(cv, await run(matInput(cv, bgr, box)), box, width, height)
+    },
+    delete() { close?.() },
+  }
+}
+
+/** The same network in OpenCV.js's own dnn module: about five times slower, kept for browsers without workers and for parity runs. */
 export function createLocalizer(cv: Cv, modelBytes: Uint8Array): Localizer {
   const path = `frozen-localizer-${Date.now()}-${Math.random().toString(36).slice(2)}.onnx`
   cv.FS_createDataFile('/', path, modelBytes, true, false, false)
@@ -496,67 +575,39 @@ export function createLocalizer(cv: Cv, modelBytes: Uint8Array): Localizer {
     // Always unlink the 13 MB ONNX file from Emscripten MEMFS after loading into Net.
     try { cv.FS_unlink('/' + path) } catch { /* ignore if runtime lacks FS_unlink */ }
   }
+  const forward = (input: Float32Array): Float32Array => {
+    const plane = LOCALIZER_SIZE * LOCALIZER_SIZE
+    const canvas = new cv.Mat(LOCALIZER_SIZE, LOCALIZER_SIZE, cv.CV_32FC3)
+    let blob: Cv = null
+    let out: Cv = null
+    try {
+      const c = canvas.data32F as Float32Array
+      for (let i = 0; i < plane; i++) for (let ch = 0; ch < 3; ch++) c[i * 3 + ch] = input[ch * plane + i]!
+      blob = cv.blobFromImage(canvas, 1, new cv.Size(LOCALIZER_SIZE, LOCALIZER_SIZE), new cv.Scalar(0, 0, 0, 0), false, false)
+      net.setInput(blob)
+      out = net.forward()
+      return (out.data32F as Float32Array).slice()
+    } finally {
+      canvas.delete(); blob?.delete(); out?.delete()
+    }
+  }
   return {
+    logits: async (input) => forward(input),
     mask(bgr: Cv): Uint8Array | null {
-      const width = bgr.cols
-      const height = bgr.rows
-      const scale = Math.min(LOCALIZER_SIZE / width, LOCALIZER_SIZE / height)
-      const newW = Math.max(1, pyRound(width * scale))
-      const newH = Math.max(1, pyRound(height * scale))
-      const padX = Math.floor((LOCALIZER_SIZE - newW) / 2)
-      const padY = Math.floor((LOCALIZER_SIZE - newH) / 2)
-      let small: Cv = null
-      let canvas: Cv = null
-      let blob: Cv = null
-      let out: Cv = null
-      let crop: Cv = null
-      let full: Cv = null
-      try {
-        small = new cv.Mat()
-        cv.resize(bgr, small, new cv.Size(newW, newH), 0, 0, cv.INTER_AREA)
-        canvas = new cv.Mat(LOCALIZER_SIZE, LOCALIZER_SIZE, cv.CV_32FC3)
-        const c = canvas.data32F as Float32Array
-        for (let i = 0; i < LOCALIZER_SIZE * LOCALIZER_SIZE; i++) {
-          for (let ch = 0; ch < 3; ch++) c[i * 3 + ch] = (0 - MEAN[ch]!) / STD[ch]!
-        }
-        const s = small.data as Uint8Array
-        for (let y = 0; y < newH; y++) {
-          for (let x = 0; x < newW; x++) {
-            const from = (y * newW + x) * 3
-            const to = ((y + padY) * LOCALIZER_SIZE + x + padX) * 3
-            for (let ch = 0; ch < 3; ch++) c[to + ch] = (s[from + ch]! / 255 - MEAN[ch]!) / STD[ch]!
-          }
-        }
-        small.delete(); small = null
-        blob = cv.blobFromImage(canvas, 1, new cv.Size(LOCALIZER_SIZE, LOCALIZER_SIZE), new cv.Scalar(0, 0, 0, 0), false, false)
-        canvas.delete(); canvas = null
-        net.setInput(blob)
-        out = net.forward()
-        blob.delete(); blob = null
-        const logits = out.data32F as Float32Array
-        crop = new cv.Mat(newH, newW, cv.CV_32F)
-        const p = crop.data32F as Float32Array
-        for (let y = 0; y < newH; y++) {
-          for (let x = 0; x < newW; x++) {
-            p[y * newW + x] = 1 / (1 + Math.exp(-logits[(y + padY) * LOCALIZER_SIZE + x + padX]!))
-          }
-        }
-        out.delete(); out = null
-        full = new cv.Mat()
-        cv.resize(crop, full, new cv.Size(width, height), 0, 0, cv.INTER_LINEAR)
-        crop.delete(); crop = null
-        const prob = full.data32F as Float32Array
-        const mask = new Uint8Array(width * height)
-        let any = false
-        for (let i = 0; i < mask.length; i++) if (prob[i]! > 0.5) { mask[i] = 1; any = true }
-        full.delete(); full = null
-        return any ? mask : null
-      } finally {
-        small?.delete(); canvas?.delete(); blob?.delete(); out?.delete(); crop?.delete(); full?.delete()
-      }
+      const width = bgr.cols as number, height = bgr.rows as number
+      const box = letterbox(width, height)
+      return maskFromLogits(cv, forward(matInput(cv, bgr, box)), box, width, height)
     },
     delete() { net.delete() },
   }
+}
+
+/** The one card a mask shows, as ordered corners; null unless it is as clear as a sender's card must be. */
+export function cardQuad(cv: Cv, mask: Uint8Array | null, width: number, height: number): Pt[] | null {
+  const main = mask && mainRegion(cv, mask, width, height)
+  if (!main) return null
+  const quad = maskQuad(cv, main.region, width, height)
+  return quad && isSenderCard(quad, main.area, width, height) ? quad : null
 }
 
 /** Mask component count (8-connectivity) for the safety gate. */
@@ -574,15 +625,24 @@ function components(cv: Cv, mask: Uint8Array, width: number, height: number): nu
   }
 }
 
-/** Foreground ROI of the frame mask, features centre-filtered by it. */
-export function recipientFeatures(cv: Cv, frame: Cv, mask: Uint8Array | null): { features: Features; components: number } {
+/** Short side over the square root of the area of a 3:2 to 4:3 postcard: the inset needs no corners, so a card cut by the frame has one too. */
+const SHORT_SIDE_OF_AREA = 0.84
+
+/**
+ * Foreground ROI of the frame mask, with keypoint centres kept `SENDER_INSET`
+ * of the card's short side inside it, so the localizer's soft edge never lets
+ * the table in. Null when the mask shows no card: the whole frame, table
+ * included, must never be described instead.
+ */
+export function recipientFeatures(cv: Cv, frame: Cv, mask: Uint8Array | null): { features: Features; components: number } | null {
+  if (!mask) return null
   const w = frame.cols
   const h = frame.rows
-  if (!mask) return { features: gridFeatures(cv, frame), components: 0 }
-  let x0 = w, y0 = h, x1 = -1, y1 = -1
+  let x0 = w, y0 = h, x1 = -1, y1 = -1, area = 0
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       if (mask[y * w + x] !== 0) {
+        area++
         if (x < x0) x0 = x
         if (x > x1) x1 = x
         if (y < y0) y0 = y
@@ -590,18 +650,26 @@ export function recipientFeatures(cv: Cv, frame: Cv, mask: Uint8Array | null): {
       }
     }
   }
+  if (x1 < 0 || x1 + 1 - x0 < 2 || y1 + 1 - y0 < 2) return null
   const comps = components(cv, mask, w, h)
-  if (x1 < 0 || x1 + 1 - x0 < 2 || y1 + 1 - y0 < 2) return { features: gridFeatures(cv, frame), components: comps }
   const rw = x1 + 1 - x0
   const rh = y1 + 1 - y0
-  const roi = frame.roi(new cv.Rect(x0, y0, rw, rh))
-  const local = new Uint8Array(rw * rh)
-  for (let y = 0; y < rh; y++) local.set(mask.subarray((y + y0) * w + x0, (y + y0) * w + x0 + rw), y * rw)
+  const inset = Math.max(1, Math.ceil(SENDER_INSET * SHORT_SIDE_OF_AREA * Math.sqrt(area)))
+  const region = new cv.Mat(h, w, cv.CV_8UC1)
+  const kernel = cv.Mat.ones(2 * inset + 1, 2 * inset + 1, cv.CV_8U)
+  let roi: Cv = null
   try {
+    ;(region.data as Uint8Array).set(mask)
+    // The frame's own edge is not the card's: beyond it the card goes on.
+    cv.erode(region, region, kernel, new cv.Point(-1, -1), 1, cv.BORDER_CONSTANT, new cv.Scalar(255))
+    const inner = region.data as Uint8Array
+    const local = new Uint8Array(rw * rh)
+    for (let y = 0; y < rh; y++) local.set(inner.subarray((y + y0) * w + x0, (y + y0) * w + x0 + rw), y * rw)
+    roi = frame.roi(new cv.Rect(x0, y0, rw, rh))
     const f = gridFeatures(cv, roi, local, rw)
     return { features: { ...f, originX: x0, originY: y0, frameWidth: w, frameHeight: h }, components: comps }
   } finally {
-    roi.delete()
+    region.delete(); kernel.delete(); roi?.delete()
   }
 }
 

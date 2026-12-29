@@ -1,6 +1,7 @@
 package dev.hryshyn.remanence.capture
 
 import android.graphics.Bitmap
+import dev.hryshyn.remanence.core.recognition.CardQuadGeometry
 import dev.hryshyn.remanence.core.recognition.PointD
 import dev.hryshyn.remanence.core.recognition.QuadCandidate
 import kotlin.math.hypot
@@ -13,20 +14,26 @@ import kotlin.math.min
  * turns over). [quad] is in [photo] pixels, ordered top-left, top-right,
  * bottom-right, bottom-left. Never part of the fingerprint or any payload.
  */
-class CapturedPostcard(val photo: Bitmap, val quad: List<PointD>) {
+class CapturedPostcard(
+    val photo: Bitmap,
+    val quad: List<PointD>,
+    /** Width over height of the card itself; null reads it off the photographed sides. */
+    trueAspect: Double? = null,
+) {
     init {
         require(quad.size == 4)
     }
 
-    /** Long/short edge ratio of the card as photographed. */
-    val aspect: Double get() = OpeningQuad.aspect(quad)
-
-    /** True when the card is wider than tall in the photo. */
-    val landscape: Boolean get() {
+    /** Width / height of the card once it is upright. */
+    val uprightAspect: Double = trueAspect ?: run {
         val horizontal = (OpeningQuad.dist(quad[0], quad[1]) + OpeningQuad.dist(quad[3], quad[2])) / 2.0
         val vertical = (OpeningQuad.dist(quad[0], quad[3]) + OpeningQuad.dist(quad[1], quad[2])) / 2.0
-        return horizontal >= vertical
+        horizontal / vertical
     }
+
+    /** Where the photo was on the screen when it was taken, so the card lifts from right there; null when unknown. */
+    @Volatile
+    var place: PhotoPlace? = null
 
     /** The pixels are gone: this card must not be staged any more. */
     @Volatile
@@ -80,6 +87,15 @@ object OpeningQuad {
             edge >= MIN_EDGE_SUPPORT &&
             aspect(candidate.corners) in MIN_ASPECT..MAX_ASPECT
     }
+
+    /**
+     * The card's own width over height when [quad], TL first in a
+     * [frameWidth] x [frameHeight] photo, is a postcard seen at any tilt; null
+     * when it is not one.
+     */
+    fun postcardAspect(quad: List<PointD>, frameWidth: Int, frameHeight: Int): Double? =
+        CardQuadGeometry.trueAspect(quad, frameWidth.toDouble(), frameHeight.toDouble())
+            .takeIf(CardQuadGeometry::isPostcardAspect)
 
     fun aspect(quad: List<PointD>): Double {
         val a = (dist(quad[0], quad[1]) + dist(quad[2], quad[3])) / 2.0

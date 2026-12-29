@@ -46,7 +46,9 @@ describe.runIf(dir && cvDir)('frozen matcher parity run', () => {
       image.delete()
       let features, components, d
       try {
-        ;({ features, components } = S3.recipientFeatures(cv, frame, localizer.mask(frame)))
+        const found = S3.recipientFeatures(cv, frame, await localizer.mask(frame))
+        if (!found) throw new Error('no card')
+        ;({ features, components } = found)
         d = S3.match(cv, features, refs, vocabulary, components)
       } catch (error) {
         rows.push([q.id, q.expected ?? '', 'error', '', '', 0, 0, 0, 0, 0, 0, 9, String(typeof error === 'number' ? cv.exceptionFromPtr?.(error)?.msg ?? error : error).replace(/,/g, ';')].join(','))

@@ -137,10 +137,7 @@ class CameraFocusDiagnosticsTest {
 
         // BACK and FRONT share this capture adapter; focus is intentionally
         // side-independent and always meters the center.
-        focus.start(
-            onFocused = { events += "still" },
-            onError = { events += "error" },
-        )
+        focus.start { events += "still" }
         events += "focus-started"
 
         assertEquals(listOf("focus-started"), events)
@@ -149,39 +146,33 @@ class CameraFocusDiagnosticsTest {
     }
 
     @Test
-    fun focusTimeoutReportsHonestFailureWithoutStartingStill() {
+    fun inDimLightTheStillIsTakenWithoutAFocusLock() {
         val driver = RecordingFocusDriver()
         val scheduler = ManualTimeoutScheduler()
-        val errors = mutableListOf<String>()
         var stills = 0
-        BoundedCenterFocus(driver, scheduler, timeoutMillis = 100L).start(
-            onFocused = { stills++ },
-            onError = { errors += it },
-        )
+        BoundedCenterFocus(driver, scheduler, timeoutMillis = 100L).start { stills++ }
 
         scheduler.fire()
+        assertEquals(1, stills)
+        // Cancelling the metering now would move the lens during the exposure.
+        assertEquals(0, driver.cancelCalls)
 
-        assertEquals(0, stills)
-        assertEquals(listOf("Camera focus timed out; hold steady and try again."), errors)
-        assertEquals(1, driver.cancelCalls)
+        driver.complete(successful = true)
+        assertEquals("a late lock takes no second still", 1, stills)
+        assertTrue(BoundedCenterFocus.CENTER_FOCUS_TIMEOUT_MILLIS <= 1_000L)
     }
 
     @Test
-    fun focusFailureReportsHonestFailureWithoutStartingStill() {
-        val driver = RecordingFocusDriver()
-        val scheduler = ManualTimeoutScheduler()
-        val errors = mutableListOf<String>()
-        var stills = 0
-        BoundedCenterFocus(driver, scheduler, timeoutMillis = 100L).start(
-            onFocused = { stills++ },
-            onError = { errors += it },
-        )
-
-        driver.fail()
-
-        assertEquals(0, stills)
-        assertEquals(listOf("Camera focus is unavailable; capture was not taken."), errors)
-        assertTrue(scheduler.cancelled)
+    fun aMissedOrFailedFocusStillTakesTheStillAtOnce() {
+        for (answer in listOf<(RecordingFocusDriver) -> Unit>({ it.complete(successful = false) }, { it.fail() })) {
+            val driver = RecordingFocusDriver()
+            val scheduler = ManualTimeoutScheduler()
+            var stills = 0
+            BoundedCenterFocus(driver, scheduler, timeoutMillis = 100L).start { stills++ }
+            answer(driver)
+            assertEquals(1, stills)
+            assertTrue(scheduler.cancelled)
+        }
     }
 
     @Test
@@ -189,10 +180,7 @@ class CameraFocusDiagnosticsTest {
         val driver = RecordingFocusDriver()
         val scheduler = ManualTimeoutScheduler()
         val events = mutableListOf<String>()
-        val cancelled = BoundedCenterFocus(driver, scheduler, timeoutMillis = 100L).start(
-            onFocused = { events += "still" },
-            onError = { events += "error" },
-        )
+        val cancelled = BoundedCenterFocus(driver, scheduler, timeoutMillis = 100L).start { events += "still" }
 
         cancelled.cancel()
         driver.complete(successful = true)

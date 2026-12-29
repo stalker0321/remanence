@@ -2,6 +2,7 @@ package dev.hryshyn.remanence.create
 
 import android.graphics.Bitmap
 import dev.hryshyn.remanence.capture.CapturedPostcard
+import dev.hryshyn.remanence.capture.LiveCardFinder
 import dev.hryshyn.remanence.capture.OpeningQuad
 import dev.hryshyn.remanence.capture.ProcessedStill
 import dev.hryshyn.remanence.capture.StillProcessor
@@ -42,7 +43,7 @@ class FrozenMatcherS3StillProcessor(
     /** Recipient only: also return the photographed card for the opening animation. */
     private val captureOpeningPostcard: Boolean = false,
     private val openLocalizer: (ByteArray) -> FrozenLocalizer.LocalizerRuntime = OrtLocalizerRuntime::open,
-) : StillProcessor, AutoCloseable {
+) : StillProcessor, LiveCardFinder, AutoCloseable {
     enum class Role { SENDER, RECIPIENT }
 
     private val pipeline = StillCapturePipeline()
@@ -66,6 +67,22 @@ class FrozenMatcherS3StillProcessor(
         log("warm-up ${(System.nanoTime() - started) / 1_000_000} ms, ready=${session != null}")
     }
 
+    /** The live viewfinder's card, seen by the same network as the capture. */
+    @Synchronized
+    override fun findCard(argb: IntArray, width: Int, height: Int): List<PointD>? {
+        val bgr = bgrBytes(argb, width, height)
+        try {
+            val mask = localize(bgr, width, height) ?: return null
+            return FrozenMatcherS3.cardQuad(mask, width, height)
+        } finally {
+            bgr.fill(0)
+        }
+    }
+
+    /** Describes an upright camera frame exactly like a delivered still. The caller keeps and wipes [argb]. */
+    @Synchronized
+    fun processFrame(argb: IntArray, width: Int, height: Int): ProcessedStill = describe(argb, width, height)
+
     @Synchronized
     override fun process(jpegBytes: ByteArray): ProcessedStill {
         val started = System.nanoTime()
@@ -83,16 +100,19 @@ class FrozenMatcherS3StillProcessor(
             return ProcessedStill.Rejected(setOf(QualityReason.CROP_UNCERTAIN))
         }
         return working.use { capture ->
-            val pixels = capture.copyArgbPixels()
-            val image = toBgr960(pixels, capture.width, capture.height)
-            try {
-                when (role) {
-                    Role.SENDER -> sender(image)
-                    Role.RECIPIENT -> recipient(image, pixels, capture.width, capture.height)
-                }
-            } finally {
-                image.release()
+            describe(capture.copyArgbPixels(), capture.width, capture.height)
+        }
+    }
+
+    private fun describe(pixels: IntArray, width: Int, height: Int): ProcessedStill {
+        val image = toBgr960(pixels, width, height)
+        try {
+            return when (role) {
+                Role.SENDER -> sender(image)
+                Role.RECIPIENT -> recipient(image, pixels, width, height)
             }
+        } finally {
+            image.release()
         }
     }
 
@@ -116,7 +136,9 @@ class FrozenMatcherS3StillProcessor(
         }
         try {
             val mask = localize(frame)
+            // No card found: the table must never be described instead.
             val (features, quality) = FrozenMatcherS3.recipientFeatures(frame, mask)
+                ?: return ProcessedStill.Rejected(setOf(QualityReason.CROP_UNCERTAIN))
             if (features.count < 1) return ProcessedStill.Rejected(setOf(QualityReason.FEATURES_INSUFFICIENT))
             val query = FrozenMatcherS3Fingerprint.QueryFrame(
                 features.originX, features.originY, features.frameWidth, features.frameHeight, quality.components,
@@ -149,11 +171,15 @@ class FrozenMatcherS3StillProcessor(
         modelBytes()?.let { bytes -> runCatching { FrozenLocalizerSession(openLocalizer(bytes)) }.getOrNull() }
 
     private fun localize(frame: Mat): ByteArray? {
-        if (closed) return null
-        val active = session ?: openSession()?.also { session = it } ?: return null
         val bgr = ByteArray(3 * frame.cols() * frame.rows())
         frame.get(0, 0, bgr)
-        return when (val result = active.localize(bgr, frame.cols(), frame.rows())) {
+        return localize(bgr, frame.cols(), frame.rows())
+    }
+
+    private fun localize(bgr: ByteArray, width: Int, height: Int): ByteArray? {
+        if (closed) return null
+        val active = session ?: openSession()?.also { session = it } ?: return null
+        return when (val result = active.localize(bgr, width, height)) {
             is FrozenLocalizer.LocalizerResult.Proposal -> result.mask
             is FrozenLocalizer.LocalizerResult.Unknown -> null
         }
@@ -163,7 +189,8 @@ class FrozenMatcherS3StillProcessor(
      * The card outline for the opening animation: a perspective quad from the
      * localizer mask (reference `mask_to_quad`), pulled in slightly so mask
      * bleed never shows the table. A card running past the 2:3 frame is
-     * re-localized on the whole photo. Null unless it has postcard proportions.
+     * re-localized on the whole photo. Null unless the card itself, its tilt
+     * undone, has postcard proportions.
      */
     private fun openingPostcard(
         mask: ByteArray,
@@ -185,7 +212,7 @@ class FrozenMatcherS3StillProcessor(
         }
         val toPhoto = width.toDouble() / image.cols()
         val ordered = OpeningQuad.order(MaskQuad.inset(quad, INSET).map { PointD(it.x * toPhoto, it.y * toPhoto) })
-        if (OpeningQuad.aspect(ordered) !in OpeningQuad.MIN_ASPECT..OpeningQuad.MAX_ASPECT) return null
+        val aspect = OpeningQuad.postcardAspect(ordered, width, height) ?: return null
         val scale = minOf(1.0, OPENING_PHOTO_EDGE_PX / max(width, height))
         val full = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
         val photo = if (scale < 1.0) {
@@ -193,17 +220,22 @@ class FrozenMatcherS3StillProcessor(
         } else {
             full
         }
-        CapturedPostcard(photo, ordered.map { PointD(it.x * scale, it.y * scale) })
+        CapturedPostcard(photo, ordered.map { PointD(it.x * scale, it.y * scale) }, aspect)
     }.getOrNull()
 
-    private fun toBgr960(argb: IntArray, width: Int, height: Int): Mat {
+    private fun bgrBytes(argb: IntArray, width: Int, height: Int): ByteArray {
         val bgr = ByteArray(width * height * 3)
-        for (i in argb.indices) {
+        for (i in 0 until width * height) {
             val c = argb[i]
             bgr[3 * i] = c.toByte()
             bgr[3 * i + 1] = (c shr 8).toByte()
             bgr[3 * i + 2] = (c shr 16).toByte()
         }
+        return bgr
+    }
+
+    private fun toBgr960(argb: IntArray, width: Int, height: Int): Mat {
+        val bgr = bgrBytes(argb, width, height)
         val full = Mat(height, width, CvType.CV_8UC3).apply { put(0, 0, bgr) }
         val scale = FrozenMatcherS3.DECODE_MAX_SIDE.toDouble() / max(width, height)
         if (scale >= 1.0) return full

@@ -14,10 +14,17 @@ export interface MatchResult {
 /** T328 — optional pre-grant recognition context for a genuine engine. */
 export interface MatchContext {
   readonly index: RecognitionIndex
+  /** Nobody pressed the shutter: only the full strict gate may answer, never the decisive-winner relaxation. */
+  readonly strict?: boolean
 }
 
 export interface RecognitionEngine {
   match(capture: StillCapture, catalog: IncomingCatalog, context?: MatchContext): Promise<MatchResult>
+}
+
+/** An answer that two pictures in a row have already given (or the photo in hand gave before): opening uses it as it is. */
+export function settledRecognition(result: MatchResult): RecognitionEngine {
+  return { match: () => Promise.resolve(result) }
 }
 
 /** No SIFT implementation is wired. A missing engine is not a match. */

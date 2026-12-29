@@ -10,7 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
@@ -24,14 +23,13 @@ import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
 internal fun atomicRegistrationErrorMessage(reason: String): Int = when (reason) {
     "PRF_UNAVAILABLE" -> R.string.atomic_registration_prf_unavailable
     "CREDENTIAL_PENDING" -> R.string.recovery_verification_pending
-    "HANDLE_TAKEN", "HANDLE_INVALID" -> R.string.atomic_registration_handle_error
     "CLIENT_UPGRADE_REQUIRED" -> R.string.atomic_registration_upgrade
     "REGISTRATION_ADMISSION_CLOSED" -> R.string.atomic_registration_closed
     else -> CredentialFailure.entries.firstOrNull { it.reason == reason }?.message
         ?: R.string.atomic_registration_failed
 }
 
-/** Public handle only; setup capabilities and private identity remain in the controller. */
+/** Setup capabilities and private identity remain in the controller. */
 @Composable
 internal fun AtomicRegistrationPanel(model: AtomicRegistrationViewModel, view: AtomicView, recoveryBusy: Boolean,
     existingAccount: Boolean, onExistingAccount: (Boolean) -> Unit,
@@ -43,13 +41,11 @@ internal fun AtomicRegistrationPanel(model: AtomicRegistrationViewModel, view: A
     LaunchedEffect(view.sessionEstablished) { if (view.sessionEstablished) model.leave() }
     val google = remember(activity) { AndroidGoogleCredentials(activity) }
     val passkeys = remember(activity) { AndroidRecoveryCredentials(activity) }
-    val handle = view.handle
     // Rotation keeps the ViewModel ceremony. Explicit exits and onCleared retire its owner.
-    AtomicRegistrationContent(view, handle, model::editHandle,
-        { model.begin(google) }, { model.save(view.handle, passkeys) }, model::restart, model::resolve,
+    AtomicRegistrationContent(view,
+        { model.begin(google) }, { model.save(passkeys) }, model::restart, model::resolve,
         model::retry, model::cancelReservation, model::leave, recoveryBusy,
-        onChooseHandle = { model.chooseHandle(handle) },
-        onVerify = { model.verify(view.handle.ifEmpty { handle }, passkeys) },
+        onVerify = { model.verify(passkeys) },
         onExitSetup = onExitSetup,
         existingAccount = existingAccount, onExistingAccount = onExistingAccount,
         recoveryContent = recoveryContent)
@@ -57,10 +53,10 @@ internal fun AtomicRegistrationPanel(model: AtomicRegistrationViewModel, view: A
 
 /** Each provider operation has its own intentional screen and user action. */
 @Composable
-internal fun AtomicRegistrationContent(view: AtomicView, handle: String, onHandleChange: (String) -> Unit,
+internal fun AtomicRegistrationContent(view: AtomicView,
     onBegin: () -> Unit, onSave: () -> Unit, onRestart: () -> Unit, onResolve: () -> Unit,
     onRetry: () -> Unit, onCancel: () -> Unit, onLeave: () -> Unit, recoveryBusy: Boolean,
-    onChooseHandle: () -> Unit = {}, onVerify: () -> Unit = {},
+    onVerify: () -> Unit = {},
     onExitSetup: () -> Unit = onLeave,
     existingAccount: Boolean? = null, onExistingAccount: ((Boolean) -> Unit)? = null,
     recoveryContent: @Composable (enabled: Boolean, beforeSignIn: () -> Unit) -> Unit) {
@@ -70,32 +66,28 @@ internal fun AtomicRegistrationContent(view: AtomicView, handle: String, onHandl
     fun showExisting(value: Boolean) { if (onExistingAccount != null) onExistingAccount(value) else localExisting = value }
     val restore = existing || view.phase == AtomicPhase.RESTORE_REQUIRED
     val capabilityBlocked = view.error == "PRF_UNAVAILABLE"
-    val keyboard = LocalSoftwareKeyboardController.current
     BackHandler(existing && !recoveryBusy) { showExisting(false) }
     val step = when (view.phase) {
-        AtomicPhase.HANDLE, AtomicPhase.HANDLE_CONFLICT -> 2
-        AtomicPhase.CREATE_REQUIRED, AtomicPhase.CREATING, AtomicPhase.CREDENTIAL_UNKNOWN -> 3
+        AtomicPhase.CREATE_REQUIRED, AtomicPhase.CREATING, AtomicPhase.CREDENTIAL_UNKNOWN -> 2
         AtomicPhase.VERIFY_REQUIRED, AtomicPhase.VERIFYING, AtomicPhase.ASSERTION_REQUIRED,
-        AtomicPhase.SAVING, AtomicPhase.UNKNOWN, AtomicPhase.READY -> 4
+        AtomicPhase.SAVING, AtomicPhase.UNKNOWN, AtomicPhase.READY -> 3
         else -> 1
     }
     val title = when {
         restore -> R.string.rework_signin_title
         capabilityBlocked -> R.string.rework_capability_title
-        step == 2 -> R.string.mvp_handle_title
         view.phase == AtomicPhase.CREDENTIAL_UNKNOWN -> R.string.rework_creation_unknown_title
-        step == 3 -> R.string.rework_create_key_title
+        step == 2 -> R.string.rework_create_key_title
         view.phase == AtomicPhase.UNKNOWN -> R.string.rework_finishing_title
-        step == 4 -> R.string.rework_verify_title
+        step == 3 -> R.string.rework_verify_title
         else -> R.string.rework_welcome_title
     }
     val detail = when {
         restore -> R.string.rework_signin_detail
-        step == 2 -> R.string.rework_handle_detail
         view.phase == AtomicPhase.CREDENTIAL_UNKNOWN -> R.string.rework_creation_unknown_detail
-        step == 3 -> R.string.rework_create_key_detail
+        step == 2 -> R.string.rework_create_key_detail
         view.phase == AtomicPhase.UNKNOWN -> R.string.atomic_registration_unknown
-        step == 4 -> R.string.rework_verify_detail
+        step == 3 -> R.string.rework_verify_detail
         else -> R.string.rework_welcome_detail
     }
     val scroll = rememberScrollState()
@@ -107,7 +99,7 @@ internal fun AtomicRegistrationContent(view: AtomicView, handle: String, onHandl
         verticalArrangement = Arrangement.spacedBy(HoldSpace.Section)) {
         Column(verticalArrangement = Arrangement.spacedBy(HoldSpace.Related)) {
             Text("remanence", style = MaterialTheme.typography.titleMedium, color = HoldColors.Muted)
-            if (!restore) Text(stringResource(R.string.rework_setup_step, step, 4),
+            if (!restore) Text(stringResource(R.string.rework_setup_step, step, 3),
                 style = MaterialTheme.typography.labelSmall, color = HoldColors.Muted,
                 modifier = Modifier.testTag("atomic_step"))
             AccessHeading(stringResource(title), if (capabilityBlocked) null else stringResource(detail))
@@ -134,26 +126,12 @@ internal fun AtomicRegistrationContent(view: AtomicView, handle: String, onHandl
                     Text(stringResource(R.string.rework_verify_key))
                 }
             } else when (view.phase) {
-                AtomicPhase.HANDLE, AtomicPhase.HANDLE_CONFLICT -> {
-                    val valid = handle.isNotBlank() && HandleFieldValidator.isValid(handle)
-                    Column(verticalArrangement = Arrangement.spacedBy(HoldSpace.Related)) {
-                        HoldInput(handle, onHandleChange, enabled = enabled, singleLine = true,
-                            label = { Text(stringResource(R.string.mvp_handle_label)) },
-                            modifier = Modifier.fillMaxWidth().testTag("atomic_handle"))
-                        Text(stringResource(R.string.auth_handle_rule), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
-                        Text(stringResource(R.string.mvp_handle_permanent), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
-                    }
-                    HoldButton(enabled = enabled && valid, onClick = { keyboard?.hide(); onChooseHandle() },
-                        modifier = Modifier.fillMaxWidth().testTag("atomic_handle_continue")) { Text(stringResource(R.string.mvp_continue)) }
-                }
                 AtomicPhase.CREATE_REQUIRED, AtomicPhase.CREATING -> {
-                    KeyIdentity(view.handle)
                     HoldButton(enabled = enabled && Build.VERSION.SDK_INT >= 28, onClick = onSave,
                         modifier = Modifier.fillMaxWidth().testTag("atomic_create")) { Text(stringResource(R.string.rework_create_key)) }
                     if (Build.VERSION.SDK_INT < 28) Text(stringResource(R.string.auth_credential_unavailable))
                 }
                 AtomicPhase.VERIFY_REQUIRED, AtomicPhase.VERIFYING, AtomicPhase.ASSERTION_REQUIRED, AtomicPhase.SAVING -> {
-                    KeyIdentity(view.handle)
                     HoldButton(enabled = enabled, onClick = onVerify,
                         modifier = Modifier.fillMaxWidth().testTag("atomic_verify")) { Text(stringResource(R.string.rework_verify_key)) }
                     if (view.error != null) Text(stringResource(R.string.rework_verify_retry),
@@ -190,12 +168,6 @@ internal fun AtomicRegistrationContent(view: AtomicView, handle: String, onHandl
         }
     }
     }
-}
-
-@Composable
-private fun KeyIdentity(handle: String) {
-    if (handle.isNotEmpty()) Text("\u2068@$handle\u2069", style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink,
-        modifier = Modifier.testTag("atomic_key_status"))
 }
 
 /** Shared with the root and its rendered journey tests. Leaving never deletes a provider key. */

@@ -10,7 +10,7 @@ class GoogleAuthRepository(private val baseUrl: ApiBaseUrl) {
     private val client = HttpClientFactory.create()
     suspend fun request(path: String, body: JsonObject): JsonObject {
         require(path in setOf("options", "verify", "register"))
-        val request = PendingProfileHeaders.apply(
+        val request = PendingProfileHeaders.applyToSignIn(
             Request.Builder().url(baseUrl.resolve("v1/auth/google/$path"))
                 .header("Accept", "application/json"),
         )

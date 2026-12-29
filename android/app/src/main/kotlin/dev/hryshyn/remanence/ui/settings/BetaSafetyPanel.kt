@@ -40,10 +40,10 @@ internal fun Context.openRemanenceLink(path: String): Boolean = try {
     true
 } catch (_: android.content.ActivityNotFoundException) { false }
 
-internal fun Context.requestAccountDeletion(handle: String): Boolean = try {
+internal fun Context.requestAccountDeletion(handle: String?): Boolean = try {
     val uri = Uri.parse("mailto:$SUPPORT_EMAIL").buildUpon()
         .appendQueryParameter("subject", "Remanence account deletion")
-        .appendQueryParameter("body", "Please delete my Remanence account @$handle and its associated data.\nI understand that copies already received or exported by others cannot be erased remotely.\n")
+        .appendQueryParameter("body", "Please delete my Remanence account ${if (handle != null) "@$handle" else "that uses this email address"} and its associated data.\nI understand that copies already received or exported by others cannot be erased remotely.\n")
         .build()
     startActivity(Intent(Intent.ACTION_SENDTO, uri))
     true
@@ -62,11 +62,7 @@ internal fun BetaLegalLinks(handle: String?) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(HoldSpace.Small)) {
         SettingsActionRow(stringResource(R.string.beta_privacy_policy), onClick = { failed = !context.openRemanenceLink("privacy") }, modifier = Modifier.testTag("settings_privacy_policy"))
         SettingsActionRow(stringResource(R.string.beta_terms), onClick = { failed = !context.openRemanenceLink("terms") }, modifier = Modifier.testTag("settings_terms"))
-        // T186: the account-deletion request names the handle; handleless
-        // accounts get no dead row.
-        if (handle != null) {
-            SettingsActionRow(stringResource(R.string.beta_delete_account), onClick = { failed = !context.requestAccountDeletion(handle) }, modifier = Modifier.testTag("settings_delete_account"), destructive = true)
-        }
+        SettingsActionRow(stringResource(R.string.beta_delete_account), onClick = { failed = !context.requestAccountDeletion(handle) }, modifier = Modifier.testTag("settings_delete_account"), destructive = true)
         Text(SUPPORT_EMAIL, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), color = HoldColors.Muted, style = MaterialTheme.typography.bodySmall)
         if (failed) Text(stringResource(R.string.beta_external_failed), color = HoldColors.Destructive)
     }

@@ -8,7 +8,6 @@
     <string name="rework_signin_title">üdvözöljük újra</string>
     <string name="rework_signin_detail">használja az azonosítókulcsát, hogy visszatérjen a képeslapjaihoz</string>
     <string name="rework_signin_action">bejelentkezés azonosítókulccsal</string>
-    <string name="rework_handle_detail">ez alapján találják majd meg mások</string>
     <string name="rework_create_key_title">ami a sajátja, maradjon is az</string>
     <string name="rework_create_key_detail">válassza ki, hová mentse az azonosítókulcsát. ezután ellenőrizzük, hogy meg tudja-e védeni a képeslapjait</string>
     <string name="rework_create_key">azonosítókulcs létrehozása</string>

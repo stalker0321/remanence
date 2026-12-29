@@ -1,107 +1,64 @@
 package dev.hryshyn.remanence.pending
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hryshyn.remanence.R
-import dev.hryshyn.remanence.ui.hold.HoldButton as Button
-import dev.hryshyn.remanence.ui.hold.HoldSecondaryButton as OutlinedButton
+import dev.hryshyn.remanence.ui.auth.AccessPage
+import dev.hryshyn.remanence.ui.auth.HandleSetupContent
+import dev.hryshyn.remanence.ui.hold.HoldSpace
 import dev.hryshyn.remanence.ui.motion.AstraEnterTransition
 import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
 
 /**
- * T186 M7a: first-send handle form (frozen R17). Real commit through
- * [PendingHandleSetupViewModel]: one-time immutable handle on the SAME
- * account (UUID/keys/tokens preserved, no registration regen). All
- * failures are generic and redacted; the form keeps its input for retry.
- * Visuals/motion follow the Hold surfaces.
+ * The one place a handle is chosen: before the first postcard is made, or from
+ * Settings. It is chosen once ([PendingHandleSetupViewModel]); the account's
+ * id, keys and tokens stay as they are, and a failure keeps what was typed.
  */
 @Composable
 fun PendingHandleSetupScreen(
     viewModel: PendingHandleSetupViewModel,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Test seam: production passes the build-time gate (default). */
-    enabled: Boolean = PendingFeatureGate.isEnabled(),
 ) {
-    if (!enabled) return
     val field by viewModel.field.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val working = state is PendingHandleSetupViewModel.SetupState.Working
+    // Once committed the root re-reads the account and leaves this page.
+    val busy = state is PendingHandleSetupViewModel.SetupState.Working ||
+        state is PendingHandleSetupViewModel.SetupState.Committed
     val failed = state as? PendingHandleSetupViewModel.SetupState.Failed
+    BackHandler { if (!busy) onBack() }
+    // The handle may already have been chosen on the web or another phone.
+    LaunchedEffect(viewModel) { viewModel.adoptExisting() }
 
     AstraEnterTransition(motion = rememberAstraMotion()) {
-        Column(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(16.dp)
-                .testTag("pending_handle_setup"),
-        ) {
-            Text(
-                stringResource(R.string.pending_handle_setup_title),
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.pending_handle_setup_body),
-                style = MaterialTheme.typography.bodySmall,
-                color = dev.hryshyn.remanence.ui.hold.HoldColors.Muted,
-            )
-            Spacer(Modifier.height(12.dp))
-            OutlinedTextField(
-                value = field,
-                onValueChange = viewModel::onFieldChange,
-                label = { Text(stringResource(R.string.pending_handle_setup_label)) },
-                singleLine = true,
-                enabled = !working,
-                isError = failed?.message ==
-                    PendingHandleSetupViewModel.PendingHandleSetupMessage.INVALID_HANDLE,
-                modifier = Modifier.fillMaxWidth().testTag("pending_handle_setup_field"),
-            )
-            if (failed != null) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    stringResource(failed.message.stringRes()),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.testTag("pending_handle_setup_error"),
-                )
+        Box(modifier.fillMaxSize().testTag("pending_handle_setup")) {
+            AccessPage(onBack = onBack, backEnabled = !busy) {
+                Box(Modifier.weight(1f).fillMaxWidth().padding(bottom = HoldSpace.Group)) {
+                    HandleSetupContent(
+                        handle = field,
+                        onChange = { if (it.length <= MAX_TYPED) viewModel.onFieldChange(it) },
+                        busy = busy,
+                        onContinue = viewModel::save,
+                        serverError = failed?.let { stringResource(it.message.stringRes()) },
+                    )
+                }
             }
-            if (state is PendingHandleSetupViewModel.SetupState.Committed) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    stringResource(R.string.pending_handle_setup_committed),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.testTag("pending_handle_setup_committed"),
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            Button(
-                onClick = viewModel::save,
-                enabled = !working && field.isNotBlank(),
-                modifier = Modifier.testTag("pending_handle_setup_continue"),
-            ) { Text(stringResource(R.string.pending_handle_setup_continue)) }
-            Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = onBack,
-                enabled = !working,
-                modifier = Modifier.testTag("pending_handle_setup_back"),
-            ) { Text(stringResource(R.string.pending_handle_setup_back)) }
         }
     }
 }
+
+/** A handle is at most 30 characters. */
+private const val MAX_TYPED = 30
 
 private fun PendingHandleSetupViewModel.PendingHandleSetupMessage.stringRes(): Int =
     when (this) {

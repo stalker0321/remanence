@@ -79,13 +79,14 @@ class GoogleProof(Strict):
 class GoogleRegistration(Strict):
     flow: uuid.UUID
     registration_token: SecretStr = Field(repr=False)
-    handle: str = Field(max_length=32)
+    # Optional: a new account may choose its permanent handle later.
+    handle: str | None = Field(default=None, max_length=32)
     key_bundle: RegistrationKeyBundleRequest
 
     @field_validator("handle")
     @classmethod
     def handle_format(cls, value):
-        return normalize_handle(value)
+        return None if value is None else normalize_handle(value)
 
 
 def fail(reason="GOOGLE_AUTH_REJECTED", status=400):

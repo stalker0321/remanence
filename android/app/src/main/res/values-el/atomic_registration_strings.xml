@@ -4,7 +4,6 @@
     <string name="atomic_registration_unknown">ο λογαριασμός σας ίσως έχει ήδη αποθηκευτεί. ελέγξτε, επαναλάβετε το ίδιο βήμα ή συνδεθείτε ξανά</string>
     <string name="atomic_registration_reauthenticate">επιβεβαιώστε ξανά τον λογαριασμό σας Google για να συνεχίσετε</string>
     <string name="atomic_registration_terminal">αυτή η εγγραφή έληξε. μπορείτε να ξεκινήσετε νέα</string>
-    <string name="atomic_registration_handle_error">διαλέξτε ένα διαθέσιμο όνομα χρήστη: 3–30 λατινικά γράμματα, ψηφία, τελείες ή κάτω παύλες</string>
     <string name="atomic_registration_upgrade">ενημερώστε την εφαρμογή για να ολοκληρώσετε την εγγραφή</string>
     <string name="atomic_registration_closed">η δημιουργία νέων λογαριασμών έχει σταματήσει προσωρινά. μπορείτε ακόμα να συνδεθείτε σε υπάρχοντα</string>
     <string name="atomic_registration_restart">έναρξη από την αρχή</string>

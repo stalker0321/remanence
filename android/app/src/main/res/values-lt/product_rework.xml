@@ -8,7 +8,6 @@
     <string name="rework_signin_title">sveiki sugrįžę</string>
     <string name="rework_signin_detail">naudokite prieigos raktą, kad grįžtumėte prie savo atvirukų</string>
     <string name="rework_signin_action">prisijungti prieigos raktu</string>
-    <string name="rework_handle_detail">pagal jį kiti jus ras</string>
     <string name="rework_create_key_title">tegu jūsų lieka tik jums</string>
     <string name="rework_create_key_detail">pasirinkite, kur išsaugoti prieigos raktą. tada patikrinsime, ar jis gali apsaugoti jūsų atvirukus</string>
     <string name="rework_create_key">sukurti prieigos raktą</string>

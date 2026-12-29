@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">algo salió mal. inténtalo de nuevo</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">elige un nombre de usuario</string>
-    <string name="pending_handle_setup_body">necesitas un nombre de usuario para enviar postales. después no se podrá cambiar</string>
+    <string name="pending_handle_setup_body">tus amigos te encontrarán por él. solo podrás elegirlo una vez</string>
     <string name="pending_handle_setup_label">nombre de usuario</string>
-    <string name="pending_handle_setup_continue">guardar y continuar</string>
-    <string name="pending_handle_setup_back">volver</string>
-    <string name="pending_handle_setup_committed">guardado. volviendo al envío…</string>
+    <string name="pending_handle_setup_continue">guardar nombre de usuario</string>
     <string name="pending_handle_setup_invalid">ese nombre de usuario no sirve. debe tener de 3 a 30 letras latinas minúsculas, números, puntos o guiones bajos</string>
     <string name="pending_handle_setup_conflict">este nombre de usuario ya está en uso, prueba con otro</string>
     <string name="pending_handle_setup_network">sin conexión con remanence. comprueba tu internet e inténtalo de nuevo</string>

@@ -73,6 +73,7 @@ android {
         // @string/app_name; the pending debug block below repoints it at the
         // generated @string/pending_app_name. No duplicated app_name value.
         manifestPlaceholders["pendingAppLabel"] = "@string/app_name"
+        manifestPlaceholders["giftCodeLinks"] = pendingEnabled
     }
 
     buildTypes {

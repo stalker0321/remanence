@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">non ha funzionato. riprova</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">scegli un nome utente</string>
-    <string name="pending_handle_setup_body">ti serve un nome utente per inviare cartoline. non si può cambiare in seguito</string>
+    <string name="pending_handle_setup_body">i tuoi amici ti troveranno con questo nome. puoi sceglierlo una volta sola</string>
     <string name="pending_handle_setup_label">nome utente</string>
-    <string name="pending_handle_setup_continue">salva e continua</string>
-    <string name="pending_handle_setup_back">indietro</string>
-    <string name="pending_handle_setup_committed">salvato. ritorno all’invio…</string>
+    <string name="pending_handle_setup_continue">salva nome utente</string>
     <string name="pending_handle_setup_invalid">questo nome utente non va bene. 3–30 lettere latine minuscole, cifre, punti o trattini bassi</string>
     <string name="pending_handle_setup_conflict">questo nome utente è già in uso, provane un altro</string>
     <string name="pending_handle_setup_network">nessuna connessione con remanence. controlla internet e riprova</string>

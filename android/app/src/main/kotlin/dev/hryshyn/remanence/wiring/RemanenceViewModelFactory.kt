@@ -115,6 +115,7 @@ class RemanenceViewModelFactory(
         dev.hryshyn.remanence.pending.PendingHandleSetupViewModel::class.java ->
             dev.hryshyn.remanence.pending.PendingHandleSetupViewModel(
                 r17 = container.pendingHandleCommitPort,
+                profile = container.profileHandlePort,
                 loadAccount = container.currentAccountStore::load,
                 captureLease = container.apiStack::captureSessionRequestLease,
                 tokenFor = container.apiStack::accessTokenForSessionRequestLease,

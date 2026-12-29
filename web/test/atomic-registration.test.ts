@@ -29,7 +29,7 @@ function gate(f: AtomicFixture, point: string) {
   f.pause = async (current) => { if (current === point) { reached(); await held } }
   return { arrived, release }
 }
-async function saved(c = context()) { await c.controller.begin(); await completeAtomicSteps(c.controller, '@Ada'); return c }
+async function saved(c = context()) { await c.controller.begin(); await completeAtomicSteps(c.controller); return c }
 
 describe('atomic A document ownership / real ADR011 crypto', () => {
   it('construction has no session subscription; effect cleanup/re-attach remains usable', async () => {
@@ -38,7 +38,7 @@ describe('atomic A document ownership / real ADR011 crypto', () => {
     expect(subscribe).not.toHaveBeenCalled()
     controller.dispose(); await controller.begin(); expect(subscribe).toHaveBeenCalledTimes(1)
     controller.dispose(); await controller.begin(); expect(subscribe).toHaveBeenCalledTimes(2)
-    expect(controller.getSnapshot().phase).toBe('handle'); controller.dispose()
+    expect(controller.getSnapshot().phase).toBe('passkey'); controller.dispose()
   })
 
   it.each(['credential/options', 'setup/options'] as const)('wrong %s source owner never generates/finalizes', async (action) => {
@@ -51,8 +51,8 @@ describe('atomic A document ownership / real ADR011 crypto', () => {
     const c = context(); c.f.finalMode = 'expired-grant'; await saved(c)
     const original = c.f.passkeys.get
     c.f.passkeys.get = async (...args) => { const assertion = await original(...args); assertion.prf!.fill(8); return assertion }
-    c.f.finalMode = 'ok'; await c.controller.save('ada')
-    await c.controller.save('ada')
+    c.f.finalMode = 'ok'; await c.controller.save()
+    await c.controller.save()
     expect(c.f.intents).toHaveLength(1); expect(c.session.getSnapshot().phase).toBe('signed-out')
   })
 
@@ -74,7 +74,7 @@ describe('atomic A document ownership / real ADR011 crypto', () => {
     const c = context(); const generate = vi.spyOn(identity, 'generateLocalIdentity')
     await c.controller.begin()
     expect(generate).not.toHaveBeenCalled(); expect(c.session.getSnapshot().phase).toBe('signed-out')
-    const hold = gate(c.f, 'setup/verify:after'); const run = completeAtomicSteps(c.controller, 'ada')
+    const hold = gate(c.f, 'setup/verify:after'); const run = completeAtomicSteps(c.controller)
     await hold.arrived; expect(generate).not.toHaveBeenCalled(); hold.release(); await run
     expect(generate).toHaveBeenCalledTimes(1)
     expect((await generate.mock.results[0]!.value).wiped).toBe(true)
@@ -89,8 +89,8 @@ describe('atomic A document ownership / real ADR011 crypto', () => {
   it('duplicate Enter joins one Google operation and one immutable finalize', async () => {
     const c = context(); const begin = c.controller.begin()
     expect(c.controller.begin()).toBe(begin); await begin
-    c.controller.chooseHandle('ada'); await c.controller.createPasskey()
-    const run = c.controller.save('ada'); expect(c.controller.save('other')).toBe(run); await run
+    await c.controller.createPasskey()
+    const run = c.controller.save(); expect(c.controller.save()).toBe(run); await run
     expect(c.f.creates).toBe(1); expect(c.f.intents).toHaveLength(1); expect(c.f.provisions).toBe(1)
   })
 
@@ -98,25 +98,22 @@ describe('atomic A document ownership / real ADR011 crypto', () => {
     const c = context(); c.f[kind] = true; const generate = vi.spyOn(identity, 'generateLocalIdentity')
     await saved(c)
     expect(generate).not.toHaveBeenCalled(); expect(c.f.intents).toHaveLength(0); expect(c.f.creates).toBe(1)
-    c.f[kind] = false; await c.controller.save('ada')
+    c.f[kind] = false; await c.controller.save()
     expect(c.controller.getSnapshot().phase).toBe('ready'); expect(c.f.creates).toBe(1)
   })
 
-  it('handle correction retains the exact record/bundle/grant and uses only a new operation ID', async () => {
-    const c = context(); c.f.finalMode = 'handle'; await saved(c)
-    const first = c.f.intents[0]!
-    expect(c.controller.getSnapshot().phase).toBe('handle-conflict')
-    c.f.finalMode = 'ok'; await c.controller.save('@NewName')
-    expect(c.f.intents[1]).toEqual({ ...first, operation_id: c.f.intents[1]!.operation_id, handle: 'newname' })
-    expect(c.f.intents[1]!.operation_id).not.toBe(first.operation_id)
-    expect(c.f.assertions).toBe(1); expect(c.f.creates).toBe(1)
+  it('asks for no handle: the account is ready without one and the wire never carries it', async () => {
+    const c = await saved()
+    expect(c.controller.getSnapshot().phase).toBe('ready')
+    expect(c.session.getSnapshot().handle).toBeNull()
+    expect(c.f.intents[0]).not.toHaveProperty('handle')
   })
 
   it('expired final grant reasserts SAME credential/candidate, no automatic new passkey/keys', async () => {
     const c = context(); c.f.finalMode = 'expired-grant'; await saved(c)
     const first = c.f.intents[0]!
     expect(c.controller.getSnapshot().phase).toBe('assertion-required')
-    c.f.finalMode = 'ok'; await c.controller.save('ada')
+    c.f.finalMode = 'ok'; await c.controller.save()
     expect(c.f.intents[1]!.record).toEqual(first.record)
     expect(c.f.intents[1]!.key_bundle).toEqual(first.key_bundle)
     expect(c.f.creates).toBe(1); expect(c.f.assertions).toBe(2)
@@ -126,7 +123,7 @@ describe('atomic A document ownership / real ADR011 crypto', () => {
     const c = context(); c.f.finalMode = 'lost-before'; await saved(c)
     expect(c.controller.getSnapshot().phase).toBe('unknown')
     await c.controller.resolve(); expect(c.controller.getSnapshot().phase).toBe('unknown')
-    await c.controller.save('replacement'); expect(c.f.intents).toHaveLength(1)
+    await c.controller.save(); expect(c.f.intents).toHaveLength(1)
     c.f.finalMode = 'ok'; await c.controller.retry()
     expect(c.f.intents[1]).toEqual(c.f.intents[0]); expect(c.f.provisions).toBe(1)
     expect(c.controller.getSnapshot().phase).toBe('ready')
@@ -149,14 +146,14 @@ describe('atomic A document ownership / real ADR011 crypto', () => {
     expect(c.session.getSnapshot().phase).toBe('authenticated')
     expect(c.keys.capabilities(c.session.getSnapshot())).toBeNull()
     expect(c.f.provisions).toBe(1); expect(c.f.secrets.every((b) => b.every((v) => v === 0))).toBe(true)
-    await c.controller.save('replacement'); expect(c.f.intents).toHaveLength(1)
+    await c.controller.save(); expect(c.f.intents).toHaveLength(1)
     c.f.readMode = 'ok'; await restoreSignedInAccount(c.session, c.f.api, c.f.passkeys, c.keys)
     expect(c.session.getSnapshot().phase).toBe('keys-unlocked')
   })
 
   it.each(['google/provider', 'google/verify:after', 'credential/verify:after', 'passkey/get', 'setup/verify:after', 'finalize:after', 'record:after'])('Back/leave at %s fences late completion and clears only owned buffers', async (point) => {
     const c = context(); const hold = gate(c.f, point)
-    const run = point.startsWith('google/') ? c.controller.begin() : (await c.controller.begin(), completeAtomicSteps(c.controller, 'ada'))
+    const run = point.startsWith('google/') ? c.controller.begin() : (await c.controller.begin(), completeAtomicSteps(c.controller))
     await hold.arrived; c.controller.leave(); hold.release(); await run
     expect(c.controller.getSnapshot().phase).toBe('idle'); expect(c.session.getSnapshot().phase).toBe('signed-out')
     expect(c.keys.capabilities(c.session.getSnapshot())).toBeNull()
@@ -182,17 +179,17 @@ describe('atomic A document ownership / real ADR011 crypto', () => {
   it.each(['credential/verify', 'setup/verify'] as const)('lost %s ACK reconciles status before any further create', async (lost) => {
     const c = context(); let fail = true
     c.f.after = (action, result) => { if (action === lost && fail) throw new AuthErrorForTest(); return result }
-    await saved(c); fail = false; await completeAtomicSteps(c.controller, 'ada')
+    await saved(c); fail = false; await completeAtomicSteps(c.controller)
     expect(c.f.creates).toBe(1); expect(c.controller.getSnapshot().phase).toBe('ready')
   })
 
   it('fresh proof takeover before old commit rejects old epoch without erasing newer candidate', async () => {
     const f = new AtomicFixture(); const a = context(f); const b = context(f)
-    await a.controller.begin(); const hold = gate(f, 'finalize:before'); const old = completeAtomicSteps(a.controller, 'ada')
+    await a.controller.begin(); const hold = gate(f, 'finalize:before'); const old = completeAtomicSteps(a.controller)
     await hold.arrived; f.pause = async () => undefined; await b.controller.begin()
     hold.release(); await old
     expect(a.controller.getSnapshot().phase).toBe('reauthenticate'); expect(f.provisions).toBe(0)
-    await completeAtomicSteps(b.controller, 'ada'); expect(f.provisions).toBe(1); expect(f.creates).toBe(1)
+    await completeAtomicSteps(b.controller); expect(f.provisions).toBe(1); expect(f.creates).toBe(1)
   })
 
   it('fresh document resolves ACTIVE and decrypts ciphertext addressed to ORIGINAL keys', async () => {
@@ -211,7 +208,7 @@ describe('atomic A document ownership / real ADR011 crypto', () => {
   it('terminal reservation requires explicit restart; cancel/leave never restart automatically', async () => {
     const c = context(); c.f.reservation.state = 'EXPIRED'; c.f.reservation.credential_ids = [CREDENTIAL]; await c.controller.begin()
     expect(c.controller.getSnapshot().phase).toBe('terminal'); expect(c.f.calls).not.toContain('restart')
-    await c.controller.restart(); expect(c.controller.getSnapshot().phase).toBe('handle')
+    await c.controller.restart(); expect(c.controller.getSnapshot().phase).toBe('passkey')
     expect(c.f.reservation.id).not.toBe(RESERVATION)
     expect(c.controller.getSnapshot().credentialCount).toBe(0)
     await c.controller.cancelReservation(); expect(c.controller.getSnapshot().phase).toBe('reauthenticate')

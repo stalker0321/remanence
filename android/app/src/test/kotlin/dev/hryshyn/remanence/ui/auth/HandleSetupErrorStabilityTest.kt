@@ -35,9 +35,8 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * Handle-registration errors live next to the input inside the ACTUAL
- * shared ticket host ([TicketClaimContent], the exact tree MainActivity
- * mounts): heading + input + retry action + CTA hold still when a
+ * Handle errors live next to the input inside the form the one-time picker
+ * mounts ([HandleSetupContent]): heading + input + CTA hold still when a
  * realistic wrapping server failure toggles — at default and narrow /
  * large-font layout — carry no content while absent, and typing/busy
  * toggles never reset the draft. Tag-, text- and bounds-based against
@@ -86,14 +85,15 @@ class HandleSetupErrorStabilityTest {
                                 )
                             },
                         ) {
-                            TicketClaimContent(
-                                handle = handle.value,
-                                onHandleChange = onHandleChange,
-                                busy = busy.value,
-                                serverError = serverError.value,
-                                onRetryAccount = {},
-                                onContinue = {},
-                            )
+                            Box(Modifier.weight(1f)) {
+                                HandleSetupContent(
+                                    handle = handle.value,
+                                    onChange = onHandleChange,
+                                    busy = busy.value,
+                                    serverError = serverError.value,
+                                    onContinue = {},
+                                )
+                            }
                         }
                     }
                     if (widthDp == null) {
@@ -119,7 +119,7 @@ class HandleSetupErrorStabilityTest {
         composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.top
 
     private fun titleTop(): Float =
-        composeRule.onNodeWithText(appString(R.string.mvp_handle_title))
+        composeRule.onNodeWithText(appString(R.string.pending_handle_setup_title))
             .fetchSemanticsNode().boundsInRoot.top
 
     /** Rendered editable text, re-fetched on every call (never a cached
@@ -143,7 +143,6 @@ class HandleSetupErrorStabilityTest {
         composeRule.onNodeWithTag("access_handle_server_error").assertTextEquals("")
         val titleRest = titleTop()
         val inputRest = topOf("access_handle_input")
-        val actionRest = topOf("access_google_retry")
         val ctaRest = topOf("access_handle_continue")
         val footerRest = topOf("access_language")
 
@@ -153,7 +152,6 @@ class HandleSetupErrorStabilityTest {
             .assertTextEquals("Handle already taken")
         assertEquals(titleRest, titleTop(), 0f)
         assertEquals(inputRest, topOf("access_handle_input"), 0f)
-        assertEquals(actionRest, topOf("access_google_retry"), 0f)
         assertEquals(ctaRest, topOf("access_handle_continue"), 0f)
         composeRule.onNodeWithTag("access_language").assertIsDisplayed()
         assertEquals(footerRest, topOf("access_language"), 0f)
@@ -162,7 +160,6 @@ class HandleSetupErrorStabilityTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("access_handle_server_error").assertTextEquals("")
         assertEquals(titleRest, titleTop(), 0f)
-        assertEquals(actionRest, topOf("access_google_retry"), 0f)
         assertEquals(ctaRest, topOf("access_handle_continue"), 0f)
         composeRule.onNodeWithTag("access_language").assertIsDisplayed()
         assertEquals(footerRest, topOf("access_language"), 0f)
@@ -187,7 +184,6 @@ class HandleSetupErrorStabilityTest {
         assertEquals(expectedPx, hostWidthPx(), 1f)
         val titleRest = titleTop()
         val inputRest = topOf("access_handle_input")
-        val actionRest = topOf("access_google_retry")
         val ctaRest = topOf("access_handle_continue")
         val footerRest = topOf("access_language")
 
@@ -200,7 +196,6 @@ class HandleSetupErrorStabilityTest {
         composeRule.onNodeWithTag("access_handle_server_error").assertIsDisplayed()
         assertEquals(titleRest, titleTop(), 0f)
         assertEquals(inputRest, topOf("access_handle_input"), 0f)
-        assertEquals(actionRest, topOf("access_google_retry"), 0f)
         assertEquals(ctaRest, topOf("access_handle_continue"), 0f)
         composeRule.onNodeWithTag("access_language").assertIsDisplayed()
         assertEquals(footerRest, topOf("access_language"), 0f)

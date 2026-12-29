@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">nije uspjelo. pokušajte ponovno</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">odaberite korisničko ime</string>
-    <string name="pending_handle_setup_body">za slanje razglednica potrebno vam je korisničko ime. kasnije se ne može promijeniti</string>
+    <string name="pending_handle_setup_body">prijatelji će vas pronalaziti po njemu. možete ga odabrati samo jednom</string>
     <string name="pending_handle_setup_label">korisničko ime</string>
-    <string name="pending_handle_setup_continue">spremi i nastavi</string>
-    <string name="pending_handle_setup_back">natrag</string>
-    <string name="pending_handle_setup_committed">spremljeno. povratak na slanje…</string>
+    <string name="pending_handle_setup_continue">spremi korisničko ime</string>
     <string name="pending_handle_setup_invalid">to korisničko ime ne odgovara. treba 3–30 malih latiničnih slova, znamenki, točaka ili donjih crta</string>
     <string name="pending_handle_setup_conflict">ovo je korisničko ime već zauzeto, pokušajte drugo</string>
     <string name="pending_handle_setup_network">nema veze s uslugom remanence. provjerite internet i pokušajte ponovno</string>

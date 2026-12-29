@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">tämä ei onnistunut. yritä uudelleen</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">valitse käyttäjänimi</string>
-    <string name="pending_handle_setup_body">tarvitset käyttäjänimen postikorttien lähettämiseen. sitä ei voi muuttaa myöhemmin</string>
+    <string name="pending_handle_setup_body">ystäväsi löytävät sinut sillä. voit valita sen vain kerran</string>
     <string name="pending_handle_setup_label">käyttäjänimi</string>
-    <string name="pending_handle_setup_continue">tallenna ja jatka</string>
-    <string name="pending_handle_setup_back">takaisin</string>
-    <string name="pending_handle_setup_committed">tallennettu. palataan lähettämiseen…</string>
+    <string name="pending_handle_setup_continue">tallenna käyttäjänimi</string>
     <string name="pending_handle_setup_invalid">tämä käyttäjänimi ei käy. käytä 3–30 pientä latinalaista kirjainta, numeroa, pistettä tai alaviivaa</string>
     <string name="pending_handle_setup_conflict">tämä käyttäjänimi on jo käytössä, kokeile toista</string>
     <string name="pending_handle_setup_network">yhteyttä palveluun remanence ei saatu. tarkista verkkoyhteys ja yritä uudelleen</string>

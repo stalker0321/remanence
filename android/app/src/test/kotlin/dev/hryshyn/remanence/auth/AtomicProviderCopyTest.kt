@@ -34,9 +34,9 @@ class AtomicProviderCopyTest {
     private fun checkCopy(cancelPrefix: String, failurePrefix: String) {
         var actions = 0
         rule.setContent { MaterialTheme {
-            AtomicRegistrationContent(AtomicView(if (reason == "PRF_UNAVAILABLE") AtomicPhase.VERIFY_REQUIRED else AtomicPhase.HANDLE,
-                error = reason, handle = "synthetic_handle"), "synthetic_handle",
-                { actions++ }, { actions++ }, { actions++ }, { actions++ }, { actions++ },
+            AtomicRegistrationContent(AtomicView(if (reason == "PRF_UNAVAILABLE") AtomicPhase.VERIFY_REQUIRED else AtomicPhase.CREATE_REQUIRED,
+                error = reason),
+                { actions++ }, { actions++ }, { actions++ }, { actions++ },
                 { actions++ }, { actions++ }, { actions++ }, false) { _, _ -> }
         } }
         assertTrue(context.getString(R.string.auth_passkey_cancelled).startsWith(cancelPrefix))
@@ -58,7 +58,7 @@ class AtomicProviderCopyTest {
                 rule.onNodeWithTag("atomic_handle").assertDoesNotExist()
                 rule.onNodeWithTag("atomic_leave_setup").assertExists()
                 rule.onNodeWithTag("atomic_verify").assertExists()
-            } else rule.onNodeWithText("synthetic_handle").assertExists()
+            } else rule.onNodeWithTag("atomic_create").assertExists()
             val text = context.getString(id)
             assertFalse(Regex("PROVIDER_|PRF|50152|UNREGISTERED|dev\\.hryshyn|pm_at_|rgs_|unknown private").containsMatchIn(text))
         }

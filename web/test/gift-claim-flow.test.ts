@@ -171,8 +171,8 @@ describe('the page', () => {
   const B = '66666666-7777-4888-8999-aaaaaaaaaaaa'
   const calls: string[] = []
   const transport: ApiTransport = { request: async (request) => { calls.push(request.path); return { status: 500, body: null } } }
-  const render = (store: SessionStore, language: 'en' | 'ru' = 'en') => renderToStaticMarkup(createElement(GiftPage, {
-    t: (key) => translate(language, key), store, keys: {} as MemoryKeys, transport, pin: {} as ServicePin, language,
+  const render = (store: SessionStore, language: 'en' | 'ru' = 'en', linkedCode?: string) => renderToStaticMarkup(createElement(GiftPage, {
+    t: (key) => translate(language, key), store, keys: {} as MemoryKeys, transport, pin: {} as ServicePin, language, linkedCode,
   }))
   afterEach(() => { clearHeldGiftCode(); calls.length = 0 })
 
@@ -183,6 +183,13 @@ describe('the page', () => {
     expect(html.match(/aria-label="code, group \d of 3"/g)).toHaveLength(3)
     expect(html).toContain('<em>postcard</em>')
     expect(html).toContain('step 1 of 3')
+    expect(calls).toEqual([])
+  })
+  it('fills in the code from a /c/<code> address, ahead of an older held one, and waits for the person', () => {
+    heldGift.code = { parsed: { secret: 'AAAAAAA', hintDigits: '99' }, ownerAccountId: null }
+    const html = render(new SessionStore(), 'en', parseLocation('/c/x4t-p9r-k12').giftCode)
+    expect(html).toContain('data-stage="code"')
+    expect([...html.matchAll(/<input[^>]*value="([^"]*)"/g)].map((match) => match[1])).toEqual(['X4T', 'P9R', 'K12'])
     expect(calls).toEqual([])
   })
   it('keeps a held code across sign-in and asks to sign in first', () => {

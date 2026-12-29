@@ -4,7 +4,6 @@
     <string name="atomic_registration_unknown">vaš je račun možda već spremljen. provjerite, ponovite isti korak ili se ponovno prijavite</string>
     <string name="atomic_registration_reauthenticate">ponovno potvrdite svoj Google račun za nastavak</string>
     <string name="atomic_registration_terminal">ova je registracija završila. možete započeti novu</string>
-    <string name="atomic_registration_handle_error">odaberite slobodno korisničko ime: 3–30 latiničnih slova, znamenki, točaka ili donjih crta</string>
     <string name="atomic_registration_upgrade">ažurirajte aplikaciju da biste dovršili registraciju</string>
     <string name="atomic_registration_closed">izrada novih računa trenutačno je pauzirana. i dalje se možete prijaviti u postojeći račun</string>
     <string name="atomic_registration_restart">počni ispočetka</string>

@@ -8,7 +8,6 @@
     <string name="rework_signin_title">dobrodošli nazaj</string>
     <string name="rework_signin_detail">uporabite svoj ključ za dostop, da se vrnete k razglednicam</string>
     <string name="rework_signin_action">prijavi se s ključem za dostop</string>
-    <string name="rework_handle_detail">po njem vas bodo našli drugi</string>
     <string name="rework_create_key_title">kar je vaše, naj ostane vaše</string>
     <string name="rework_create_key_detail">izberite, kje želite shraniti ključ za dostop. nato bomo preverili, ali lahko zaščiti vaše razglednice</string>
     <string name="rework_create_key">ustvari ključ za dostop</string>

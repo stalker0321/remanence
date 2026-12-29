@@ -8,7 +8,6 @@
     <string name="rework_signin_title">welcome back</string>
     <string name="rework_signin_detail">use your passkey to get back to your postcards</string>
     <string name="rework_signin_action">sign in with a passkey</string>
-    <string name="rework_handle_detail">people will find you by it</string>
     <string name="rework_create_key_title">keep what’s yours, yours</string>
     <string name="rework_create_key_detail">choose where to save your passkey. then we’ll check that it can protect your postcards</string>
     <string name="rework_create_key">create passkey</string>

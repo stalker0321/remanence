@@ -4,8 +4,6 @@
     <string name="access_make_detail">увійдіть, щоб зібрати листівку для когось</string>
     <string name="access_default_detail">місце для того, чим ви ділитеся</string>
     <string name="access_connection_detail">під’єднайтеся до інтернету, щоб перевірити вхід</string>
-    <string name="access_handle_detail">за ним вас знайдуть і зможуть надіслати листівку</string>
-    <string name="access_google_again">обрати інший акаунт Google</string>
     <string name="access_keys_detail">ви увійшли. підтвердьте ключем доступу, щоб відкривати листівки на цьому телефоні</string>
     <string name="access_setup_detail">збережіть ключ доступу, щоб листівки залишилися з вами й на новому телефоні</string>
     <string name="access_manager_detail">оберіть будь-який зручний менеджер паролів. не обов’язково той, через який ви входите</string>

@@ -7,4 +7,5 @@
     <string name="settings_design_access">adgang</string>
     <string name="settings_design_privacy">privatliv</string>
     <string name="settings_design_logout">log ud</string>
+    <string name="settings_choose_handle">vælg et brugernavn</string>
 </resources>

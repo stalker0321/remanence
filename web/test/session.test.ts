@@ -49,6 +49,22 @@ describe('session boundaries', () => {
     expect(() => store.unlock()).toThrow(SessionError)
   })
 
+  it('takes a first handle once, for the signed-in account only', () => {
+    const store = new SessionStore()
+    expect(() => store.adoptHandle(account, 'ada')).toThrow(SessionError)
+    store.signIn({ ...sign(), handle: null })
+    store.unlock()
+    const { generation } = store.getSnapshot()
+    expect(() => store.adoptHandle(other, 'ada')).toThrow(SessionError)
+    expect(() => store.adoptHandle(account, '')).toThrow(SessionError)
+    store.adoptHandle(account, 'ada')
+    // The visit goes on: same generation, keys still open.
+    expect(store.getSnapshot()).toMatchObject({ handle: 'ada', phase: 'keys-unlocked', generation })
+    store.adoptHandle(account, 'ada')
+    expect(() => store.adoptHandle(account, 'grace')).toThrow(SessionError)
+    expect(store.getSnapshot().handle).toBe('ada')
+  })
+
   it('switches A to B without keeping the previous unlock', () => {
     const store = new SessionStore()
     store.signIn(sign())

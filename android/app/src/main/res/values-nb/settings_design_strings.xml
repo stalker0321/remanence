@@ -7,4 +7,5 @@
     <string name="settings_design_access">tilgang</string>
     <string name="settings_design_privacy">personvern</string>
     <string name="settings_design_logout">logg ut</string>
+    <string name="settings_choose_handle">velg et brukernavn</string>
 </resources>

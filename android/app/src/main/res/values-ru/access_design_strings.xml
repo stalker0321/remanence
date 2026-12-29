@@ -4,8 +4,6 @@
     <string name="access_make_detail">войдите, чтобы собрать открытку для кого-то</string>
     <string name="access_default_detail">место для того, чем вы делитесь</string>
     <string name="access_connection_detail">подключитесь к интернету, чтобы проверить вход</string>
-    <string name="access_handle_detail">по нему вас найдут и смогут прислать открытку</string>
-    <string name="access_google_again">выбрать другой аккаунт Google</string>
     <string name="access_keys_detail">вы вошли. подтвердите ключом доступа, чтобы открывать открытки на этом телефоне</string>
     <string name="access_setup_detail">сохраните ключ доступа, чтобы открытки остались с вами и на новом телефоне</string>
     <string name="access_manager_detail">выберите любой удобный менеджер паролей. не обязательно тот, через который вы входите</string>

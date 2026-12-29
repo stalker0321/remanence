@@ -7,4 +7,5 @@
     <string name="settings_design_access">доступ</string>
     <string name="settings_design_privacy">приватность</string>
     <string name="settings_design_logout">выйти из аккаунта</string>
+    <string name="settings_choose_handle">выбрать ник</string>
 </resources>

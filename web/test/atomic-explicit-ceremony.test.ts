@@ -24,10 +24,10 @@ describe('explicit create, then verify ceremony', () => {
     vi.stubGlobal('navigator', { credentials: { create: nativeCreate } })
     f.passkeys.create = (options, signal) => browserPasskey().create({ ...(options as object), challenge: 'AQ' }, signal)
     try {
-      await controller.begin(); controller.chooseHandle('ada'); await controller.createPasskey()
+      await controller.begin(); await controller.createPasskey()
       expect(controller.getSnapshot()).toMatchObject({ phase: 'credential-pending', error: 'PASSKEY_CREATION_UNRESOLVED' })
       f.reservation.credential_ids = ['AQ']
-      await controller.createPasskey(); await controller.save('ada')
+      await controller.createPasskey(); await controller.save()
       expect(nativeCreate).toHaveBeenCalledTimes(1)
       expect(f.assertions).toBe(0)
       expect(f.intents).toHaveLength(0)
@@ -38,11 +38,10 @@ describe('explicit create, then verify ceremony', () => {
     } finally { controller.dispose(); keys.drop(); vi.unstubAllGlobals() }
   })
 
-  it('handle opens no provider; creation returns without GET, crypto generation or READY', async () => {
+  it('signing in opens no passkey provider; creation returns without GET, crypto generation or READY', async () => {
     const { f, controller, session, keys } = fixture()
     try {
       await controller.begin()
-      controller.chooseHandle('ada')
       expect(controller.getSnapshot().phase).toBe('passkey')
       expect(f.creates).toBe(0)
       expect(f.assertions).toBe(0)
@@ -54,7 +53,7 @@ describe('explicit create, then verify ceremony', () => {
       expect(f.calls).not.toContain('setup/options')
       expect(session.getSnapshot().phase).toBe('signed-out')
       expect(keys.capabilities(session.getSnapshot())).toBeNull()
-      await controller.save('ada')
+      await controller.save()
       expect(controller.getSnapshot().phase).toBe('ready')
       expect(f.assertions).toBe(1)
       expect(f.calls.slice(-2)).toEqual(['GET /v1/recovery/status', 'GET /v1/recovery/record'])
@@ -65,7 +64,7 @@ describe('explicit create, then verify ceremony', () => {
     const { f, controller, session, keys } = fixture()
     f.prfAtCreation = true; f.creationGrant = true
     try {
-      await controller.begin(); controller.chooseHandle('ada'); await controller.createPasskey('ada')
+      await controller.begin(); await controller.createPasskey()
       expect(controller.getSnapshot().phase).toBe('ready')
       expect(f.creates).toBe(1)
       expect(f.assertions).toBe(0)
@@ -79,10 +78,10 @@ describe('explicit create, then verify ceremony', () => {
     const { f, controller, keys } = fixture()
     f.prfAtCreation = prf; f.creationGrant = grant
     try {
-      await controller.begin(); controller.chooseHandle('ada'); await controller.createPasskey('ada')
+      await controller.begin(); await controller.createPasskey()
       expect(controller.getSnapshot().phase).toBe('verify')
       expect(f.intents).toHaveLength(0)
-      await controller.save('ada')
+      await controller.save()
       expect(controller.getSnapshot().phase).toBe('ready')
       expect(f.assertions).toBe(1)
     } finally { controller.dispose(); keys.drop() }
@@ -91,15 +90,15 @@ describe('explicit create, then verify ceremony', () => {
   it.each(['cancelProvider', 'noPrf'] as const)('%s keeps the created key and only retries verification', async failure => {
     const { f, controller, keys } = fixture()
     try {
-      await controller.begin(); controller.chooseHandle('ada'); await controller.createPasskey()
+      await controller.begin(); await controller.createPasskey()
       f[failure] = true
-      await controller.save('ada')
+      await controller.save()
       expect(controller.getSnapshot()).toMatchObject({ phase: 'verify', credentialCount: 1 })
       await controller.createPasskey()
       expect(f.creates).toBe(1)
       expect(f.intents).toHaveLength(0)
       f[failure] = false
-      await controller.save('ada')
+      await controller.save()
       expect(controller.getSnapshot().phase).toBe('ready')
       expect(f.creates).toBe(1)
     } finally { controller.dispose(); keys.drop() }
@@ -121,7 +120,7 @@ describe('explicit create, then verify ceremony', () => {
       return request(input)
     }
     try {
-      await controller.begin(); controller.chooseHandle('ada'); await controller.createPasskey()
+      await controller.begin(); await controller.createPasskey()
       expect(controller.getSnapshot().phase).toBe('credential-pending')
       expect(f.creates).toBe(1)
       expect(f.assertions).toBe(0)
@@ -135,7 +134,7 @@ describe('explicit create, then verify ceremony', () => {
       expect(f.assertions).toBe(0)
       if (when === 'before') expect(proofs[1]).toEqual(proofs[0])
       else expect(proofs).toHaveLength(1)
-      await controller.save('ada')
+      await controller.save()
       expect(controller.getSnapshot().phase).toBe('ready')
     } finally { controller.dispose(); keys.drop() }
   })

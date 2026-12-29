@@ -10,7 +10,7 @@ import { claimCardGift, type ClaimHold, type GiftDto, type ServicePin } from './
 import { parseCode, type ParsedCode } from './cardSeal'
 import { ClaimPaper } from './ClaimPaper'
 import {
-  GROUPS, accentParts, backspaceGroup, displayPhone, editGroup, formatCode, isCodeComplete, joinedCode, pasteIntoGroup,
+  GROUPS, accentParts, backspaceGroup, displayPhone, editGroup, formatCode, isCodeComplete, joinedCode, normalizeCodeInput, pasteIntoGroup,
   phoneMatchesCode, resendWait, splitGroups, stageOf, stepNumber, type ClaimStep, type CodeEdit,
 } from './claimFlow'
 import { clearHeldGiftCode, heldGift } from './heldCode'
@@ -22,20 +22,24 @@ export { clearHeldGiftCode }
 const SLOW_AFTER_MS = 2300
 
 /** ADR-020: one enters the code from the postcard, signs in, then proves the number. */
-export function GiftPage({ t, store, keys, transport, pin, language }: {
+export function GiftPage({ t, store, keys, transport, pin, language, linkedCode }: {
   t: (key: MessageKey) => string
   store: SessionStore
   keys: MemoryKeys
   transport: ApiTransport
   pin: ServicePin
   language: string
+  /** The code from a /c/<code> address, as it came. */
+  linkedCode?: string | undefined
 }) {
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
-  const held = heldGift.code
+  const [linked] = useState(() => normalizeCodeInput(linkedCode ?? ''))
+  // A code in the address (/c/<code>) is newer than one held from before.
+  const held = linked === '' ? heldGift.code : null
   const initialCode = held !== null && (held.ownerAccountId === null || held.ownerAccountId === view.accountId)
     ? held.parsed
     : null
-  const [groups, setGroups] = useState<string[]>(() => splitGroups(initialCode ? initialCode.secret + initialCode.hintDigits : ''))
+  const [groups, setGroups] = useState<string[]>(() => splitGroups(initialCode ? initialCode.secret + initialCode.hintDigits : linked))
   const [code, setCode] = useState<ParsedCode | null>(initialCode)
   const [step, setStep] = useState<ClaimStep>(initialCode ? 'phone' : 'code')
   const [phone, setPhone] = useState('')
@@ -58,6 +62,10 @@ export function GiftPage({ t, store, keys, transport, pin, language }: {
   const pendingFocus = useRef<number | null>(null)
   const ids = useId()
   useEffect(() => () => abort.current?.abort(), [])
+  // The code is on the page now; the address and the history keep only /c.
+  useEffect(() => {
+    if (linkedCode !== undefined) window.history.replaceState(window.history.state, '', href('gift'))
+  }, [])
   useEffect(() => {
     const prev = prevAccountRef.current
     prevAccountRef.current = view.accountId

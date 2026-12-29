@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.hryshyn.remanence.core.data.network.HandleCommitFailure
 import dev.hryshyn.remanence.core.data.network.HandleCommitPort
 import dev.hryshyn.remanence.core.data.network.HandleCommitResult
+import dev.hryshyn.remanence.core.data.network.ProfileHandlePort
 import dev.hryshyn.remanence.core.data.network.SessionRequestLease
 import dev.hryshyn.remanence.core.model.NormalizedHandle
 import dev.hryshyn.remanence.session.PersistedAccountSummary
@@ -24,6 +25,10 @@ import kotlinx.coroutines.launch
  * UUID, key bundle, private keys, PRF state and tokens are preserved (no
  * registration regen, no empty placeholder). Identical replay succeeds;
  * a conflicting handle surfaces generically (never echoing taken names).
+ *
+ * The same account may have chosen its handle on the web or another phone:
+ * [adoptExisting] and a `HANDLE_IMMUTABLE` answer both read it back and record
+ * it, so nobody is asked twice for something they can only choose once.
  */
 class PendingHandleSetupViewModel(
     private val r17: HandleCommitPort,
@@ -32,6 +37,8 @@ class PendingHandleSetupViewModel(
     private val tokenFor: (SessionRequestLease) -> String?,
     private val leaseLive: (SessionRequestLease) -> Boolean,
     private val recordHandle: suspend (userId: String, handle: String) -> Unit,
+    /** `GET v1/me`: the handle the account already has on the server, if any. */
+    private val profile: ProfileHandlePort = ProfileHandlePort { null },
     scope: CoroutineScope? = null,
 ) : ViewModel() {
 
@@ -58,6 +65,9 @@ class PendingHandleSetupViewModel(
     private val _state = MutableStateFlow<SetupState>(SetupState.Idle)
     val state: StateFlow<SetupState> = _state.asStateFlow()
 
+    /** Whose typing [field] holds. */
+    private var fieldOwner: String? = null
+
     fun onFieldChange(value: String) {
         _field.value = value
         if (_state.value is SetupState.Failed) _state.value = SetupState.Idle
@@ -65,9 +75,11 @@ class PendingHandleSetupViewModel(
 
     /**
      * Resets terminal states on account change (never clobbers in-flight
-     * work); the field is preserved for retry.
+     * work); the field is preserved for retry by the same [owner] only.
      */
-    fun onAuthChanged() {
+    fun onAuthChanged(owner: String? = null) {
+        if (owner != fieldOwner || _state.value is SetupState.Committed) _field.value = ""
+        fieldOwner = owner
         if (_state.value is SetupState.Working) return
         _state.value = SetupState.Idle
     }
@@ -97,6 +109,35 @@ class PendingHandleSetupViewModel(
                 SetupState.Failed(PendingHandleSetupMessage.GENERIC)
             }
         }
+    }
+
+    /** Silent: a failed read leaves the form as it is. */
+    fun adoptExisting() {
+        if (_state.value is SetupState.Working) return
+        launchScope.launch {
+            val found = try {
+                readExisting()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            } ?: return@launch
+            // A save that started meanwhile reaches the same answer by itself.
+            if (_state.value !is SetupState.Working) _state.value = found
+        }
+    }
+
+    /** Records the handle the server already has for this very account, or null. */
+    private suspend fun readExisting(): SetupState.Committed? {
+        val account = loadAccount()?.takeIf { it.userId.isNotBlank() } ?: return null
+        val lease = captureLease() ?: return null
+        val token = tokenFor(lease)?.takeIf { it.isNotBlank() } ?: return null
+        val found = profile.read(token) ?: return null
+        val handle = found.handle?.takeIf { it.isNotBlank() } ?: return null
+        if (!leaseLive(lease) || found.userId != account.userId) return null
+        if (loadAccount()?.userId != account.userId) return null
+        recordHandle(account.userId, handle)
+        return SetupState.Committed(handle)
     }
 
     private suspend fun commit(normalized: String): SetupState {
@@ -174,7 +215,11 @@ class PendingHandleSetupViewModel(
             is HandleCommitResult.Failure -> when (result.reason) {
                 HandleCommitFailure.NETWORK -> SetupState.Failed(PendingHandleSetupMessage.NETWORK)
                 HandleCommitFailure.HANDLE_IMMUTABLE ->
+                    readExisting() ?: SetupState.Failed(PendingHandleSetupMessage.CONFLICT)
+                HandleCommitFailure.HANDLE_UNAVAILABLE ->
                     SetupState.Failed(PendingHandleSetupMessage.CONFLICT)
+                HandleCommitFailure.VALIDATION_FAILED ->
+                    SetupState.Failed(PendingHandleSetupMessage.INVALID_HANDLE)
                 else -> if (result.retryable) {
                     SetupState.Failed(PendingHandleSetupMessage.NETWORK)
                 } else {

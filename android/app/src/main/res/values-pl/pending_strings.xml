@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">nie udało się. spróbuj ponownie</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">wybierz nazwę użytkownika</string>
-    <string name="pending_handle_setup_body">żeby wysyłać pocztówki, potrzebujesz nazwy użytkownika. później nie można jej zmienić</string>
+    <string name="pending_handle_setup_body">znajomi znajdą cię po tej nazwie. możesz ją wybrać tylko raz</string>
     <string name="pending_handle_setup_label">nazwa użytkownika</string>
-    <string name="pending_handle_setup_continue">zapisz i kontynuuj</string>
-    <string name="pending_handle_setup_back">wróć</string>
-    <string name="pending_handle_setup_committed">zapisano. powrót do wysyłania…</string>
+    <string name="pending_handle_setup_continue">zapisz nazwę użytkownika</string>
     <string name="pending_handle_setup_invalid">ta nazwa użytkownika nie pasuje. potrzeba 3–30 małych liter łacińskich, cyfr, kropek lub podkreśleń</string>
     <string name="pending_handle_setup_conflict">ta nazwa użytkownika jest zajęta, spróbuj innej</string>
     <string name="pending_handle_setup_network">brak połączenia z remanence. sprawdź internet i spróbuj ponownie</string>

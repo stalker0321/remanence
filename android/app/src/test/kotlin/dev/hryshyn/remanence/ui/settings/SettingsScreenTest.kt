@@ -45,6 +45,26 @@ class SettingsScreenTest {
         assertTrue(loggedOut)
     }
 
+    @Test fun accountWithoutHandleOffersToChooseOneAndNeverShowsAnEmptyOne() {
+        var handle by mutableStateOf<String?>(null)
+        compose.setContent { HoldTheme {
+            SettingsScreen(handle, AppLocale.SYSTEM, {}, true, {}, {}, handlePicker = { onBack ->
+                androidx.compose.material3.TextButton(onClick = onBack) { androidx.compose.material3.Text("picker") }
+            })
+        } }
+        compose.onNodeWithTag("settings_handle").assertDoesNotExist()
+        compose.onAllNodes(hasText("@", substring = true)).assertCountEquals(0)
+        compose.onNodeWithTag("settings_choose_handle").performScrollTo().assertHeightIsAtLeast(48.dp).performClick()
+        compose.onNodeWithTag("settings_screen").assertDoesNotExist()
+        compose.onNodeWithText("picker").performClick()
+        compose.onNodeWithTag("settings_choose_handle").performClick()
+        // Chosen: the picker gives way to the handle, which is only shown.
+        compose.runOnIdle { handle = "mila" }
+        compose.onNodeWithText("picker").assertDoesNotExist()
+        compose.onNodeWithTag("settings_choose_handle").assertDoesNotExist()
+        compose.onNodeWithTag("settings_handle").assertTextEquals("\u2068@mila\u2069").assert(hasClickAction().not())
+    }
+
     @Test fun languageRowsAreFullWidthSelectableAndBackRemainsReachable() {
         var selected by mutableStateOf(AppLocale.SYSTEM)
         var back = false

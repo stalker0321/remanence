@@ -7,4 +7,5 @@
     <string name="settings_design_access">pristup</string>
     <string name="settings_design_privacy">privatnost</string>
     <string name="settings_design_logout">odjavi se</string>
+    <string name="settings_choose_handle">odaberi korisničko ime</string>
 </resources>

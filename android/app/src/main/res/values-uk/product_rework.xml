@@ -8,7 +8,6 @@
     <string name="rework_signin_title">з поверненням</string>
     <string name="rework_signin_detail">увійдіть ключем доступу, щоб повернутися до листівок</string>
     <string name="rework_signin_action">увійти з ключем доступу</string>
-    <string name="rework_handle_detail">за ним вас знаходитимуть</string>
     <string name="rework_create_key_title">хай ваше залишиться вашим</string>
     <string name="rework_create_key_detail">оберіть, де зберегти ключ доступу. потім перевіримо, чи може він захистити ваші листівки</string>
     <string name="rework_create_key">створити ключ доступу</string>

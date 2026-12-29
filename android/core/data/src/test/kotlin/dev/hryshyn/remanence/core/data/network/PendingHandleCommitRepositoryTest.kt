@@ -76,6 +76,42 @@ class PendingHandleCommitRepositoryTest {
     }
 
     @Test
+    fun takenHandleIsToldApartFromAnAlreadyChosenOne() = runTest {
+        withServer { server ->
+            server.enqueue(
+                MockResponse.Builder()
+                    .code(409)
+                    .setHeader("Content-Type", "application/problem+json")
+                    .body(problemJson("HANDLE_UNAVAILABLE", 409, false))
+                    .build(),
+            )
+            val result = assertIs<HandleCommitResult.Failure>(repository(server).commit("other", "token"))
+            assertEquals(HandleCommitFailure.HANDLE_UNAVAILABLE, result.reason)
+            assertFalse(result.retryable)
+        }
+    }
+
+    @Test
+    fun readsTheHandleTheAccountAlreadyHas() = runTest {
+        withServer { server ->
+            for (body in listOf(
+                """{"user_id":"u","email":"e","handle":"mila","created_at":"t"}""",
+                """{"user_id":"u","email":"e","handle":null,"created_at":"t"}""",
+                "[]",
+            )) server.enqueue(MockResponse.Builder().setHeader("Content-Type", "application/json").body(body).build())
+            server.enqueue(MockResponse.Builder().code(500).setHeader("Content-Type", "application/problem+json").body("{}").build())
+            val repository = repository(server)
+            assertEquals(ProfileHandle("u", "mila"), repository.read("token"))
+            assertEquals(ProfileHandle("u", null), repository.read("token"))
+            assertEquals(null, repository.read("token"))
+            assertEquals(null, repository.read("token"))
+            val request = server.takeRequest()
+            assertEquals("GET", request.method); assertEquals("/v1/me", request.url.encodedPath)
+            assertEquals("Bearer token", request.headers["Authorization"])
+        }
+    }
+
+    @Test
     fun echoMismatchIsInvalid() = runTest {
         withServer { server ->
             server.enqueue(

@@ -4,7 +4,6 @@
     <string name="atomic_registration_unknown">tilisi saattaa jo olla tallessa. tarkista, toista sama vaihe tai kirjaudu sisään uudelleen</string>
     <string name="atomic_registration_reauthenticate">vahvista Google-tilisi uudelleen jatkaaksesi</string>
     <string name="atomic_registration_terminal">tämä rekisteröityminen on päättynyt. voit aloittaa uuden</string>
-    <string name="atomic_registration_handle_error">valitse vapaa käyttäjänimi: 3–30 latinalaista kirjainta, numeroa, pistettä tai alaviivaa</string>
     <string name="atomic_registration_upgrade">päivitä sovellus viedäksesi rekisteröitymisen loppuun</string>
     <string name="atomic_registration_closed">uusien tilien luominen on toistaiseksi tauolla. voit silti kirjautua olemassa olevalle tilille</string>
     <string name="atomic_registration_restart">aloita alusta</string>

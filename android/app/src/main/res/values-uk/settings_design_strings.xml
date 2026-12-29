@@ -7,4 +7,5 @@
     <string name="settings_design_access">доступ</string>
     <string name="settings_design_privacy">приватність</string>
     <string name="settings_design_logout">вийти з акаунта</string>
+    <string name="settings_choose_handle">обрати нік</string>
 </resources>

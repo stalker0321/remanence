@@ -4,7 +4,6 @@
     <string name="atomic_registration_unknown">il tuo account potrebbe essere già salvato. controlla, riprova lo stesso passaggio o accedi di nuovo</string>
     <string name="atomic_registration_reauthenticate">conferma di nuovo il tuo account Google per continuare</string>
     <string name="atomic_registration_terminal">questa registrazione è terminata. puoi iniziarne una nuova</string>
-    <string name="atomic_registration_handle_error">scegli un nome utente libero: 3–30 lettere latine, cifre, punti o trattini bassi</string>
     <string name="atomic_registration_upgrade">aggiorna l’app per completare la registrazione</string>
     <string name="atomic_registration_closed">i nuovi account sono in pausa per ora. puoi comunque accedere a un account esistente</string>
     <string name="atomic_registration_restart">ricomincia</string>

@@ -82,7 +82,8 @@ class AtomicKeyBundle(RegistrationKeyBundleRequest):
 class FinalRequest(EpochRequest):
     operation_id: str = Field(max_length=36)
     final_authorization: SecretStr = Field(repr=False)
-    handle: str = Field(max_length=32)
+    # Chosen later, before the first send or in Settings; older clients still send one here.
+    handle: str | None = Field(default=None, max_length=32)
     key_bundle: AtomicKeyBundle
     record: EncryptedRecord = Field(repr=False)
 
@@ -94,7 +95,7 @@ class FinalRequest(EpochRequest):
     @field_validator("handle")
     @classmethod
     def normalized_handle(cls, value):
-        return normalize_handle(value)
+        return None if value is None else normalize_handle(value)
 
     @field_validator("final_authorization")
     @classmethod

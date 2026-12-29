@@ -59,6 +59,7 @@
         <activity
             android:name="dev.hryshyn.remanence.MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="locale|layoutDirection|screenLayout">
             <intent-filter>
@@ -66,5 +67,23 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- https://remanence.to/c and /c/<code>: the address written next to a
+             postcard's code. Only builds that can read codes take the link; in
+             the others it stays with the web page. -->
+        <activity-alias
+            android:name="dev.hryshyn.remanence.GiftCodeLinkActivity"
+            android:targetActivity="dev.hryshyn.remanence.MainActivity"
+            android:enabled="${giftCodeLinks}"
+            android:exported="true">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="remanence.to" />
+                <data android:path="/c" />
+                <data android:pathPrefix="/c/" />
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

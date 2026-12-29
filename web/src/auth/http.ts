@@ -14,6 +14,9 @@ const PENDING_CANCEL_PATH = /^\/v2\/pending-deliveries\/([0-9a-f-]{36})\/cancel$
 const GIFT_POST_PATH = /^\/v2\/(?:phone-proofs(?:\/[0-9a-f-]{36}\/check)?|pending-deliveries\/[0-9a-f-]{36}\/claim(?:\/options)?|capsules\/[0-9a-f-]{36}\/locator-open-completion)$/
 const GIFT_GET_PATH = /^\/v2\/(?:pending-incoming|pending-deliveries\/[0-9a-f-]{36}\/(?:claim|control|blobs\/[0-9a-f-]{36}))$/
 
+/** One-time choice of the account's handle. */
+const HANDLE_PATH = '/v2/me/handle'
+
 /** The stamps ledger (server/src/remanence/api/stamps.py). Exact shapes, nothing else under /stamps/. */
 const STAMPS_PATH = /^\/stamps\/v1\/(?:balance|promo\/redeem|reply-vouchers(?:\/for-capsule\/([0-9a-f-]{36})|\/([0-9a-f-]{36})\/(?:claim|cancel))?)$/
 
@@ -305,6 +308,7 @@ function safeApiPath(path: string): boolean {
   if (stamps) return [stamps[1], stamps[2]].every((id) => id === undefined || isCanonicalUuid(id))
   const pendingCancel = PENDING_CANCEL_PATH.exec(path)
   if (pendingCancel && isCanonicalUuid(pendingCancel[1] as string)) return true
+  if (path === HANDLE_PATH) return true
   if (GIFT_POST_PATH.test(path) || GIFT_GET_PATH.test(path)) return true
   if (!path.startsWith('/v1/')) return false
   const parts = path.split('/')

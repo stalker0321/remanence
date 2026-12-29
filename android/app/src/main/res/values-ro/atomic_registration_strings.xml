@@ -4,7 +4,6 @@
     <string name="atomic_registration_unknown">este posibil să fie deja salvat contul. verificați, repetați același pas sau conectați-vă din nou</string>
     <string name="atomic_registration_reauthenticate">confirmați din nou contul Google pentru a continua</string>
     <string name="atomic_registration_terminal">această înregistrare s-a încheiat. puteți începe una nouă</string>
-    <string name="atomic_registration_handle_error">alegeți un nume de utilizator liber: 3–30 de litere latine, cifre, puncte sau linii de subliniere</string>
     <string name="atomic_registration_upgrade">actualizați aplicația pentru a finaliza înregistrarea</string>
     <string name="atomic_registration_closed">crearea de conturi noi este oprită momentan. vă puteți conecta în continuare la un cont existent</string>
     <string name="atomic_registration_restart">începeți din nou</string>

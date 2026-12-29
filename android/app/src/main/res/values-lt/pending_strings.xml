@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">nepavyko. pabandykite dar kartą</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">pasirinkite naudotojo vardą</string>
-    <string name="pending_handle_setup_body">kad galėtumėte siųsti atvirukus, reikalingas naudotojo vardas. vėliau jo pakeisti nebegalėsite</string>
+    <string name="pending_handle_setup_body">draugai jus ras pagal jį. pasirinkti galėsite tik vieną kartą</string>
     <string name="pending_handle_setup_label">naudotojo vardas</string>
-    <string name="pending_handle_setup_continue">išsaugoti ir tęsti</string>
-    <string name="pending_handle_setup_back">atgal</string>
-    <string name="pending_handle_setup_committed">išsaugota. grįžtame prie siuntimo…</string>
+    <string name="pending_handle_setup_continue">išsaugoti naudotojo vardą</string>
     <string name="pending_handle_setup_invalid">šis naudotojo vardas netinka. reikia 3–30 mažųjų lotyniškų raidžių, skaitmenų, taškų arba pabraukimų</string>
     <string name="pending_handle_setup_conflict">šis naudotojo vardas jau užimtas, pabandykite kitą</string>
     <string name="pending_handle_setup_network">nėra ryšio su remanence. patikrinkite interneto ryšį ir pabandykite dar kartą</string>

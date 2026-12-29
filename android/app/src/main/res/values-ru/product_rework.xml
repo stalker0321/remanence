@@ -8,7 +8,6 @@
     <string name="rework_signin_title">с возвращением</string>
     <string name="rework_signin_detail">войдите ключом доступа, чтобы вернуться к открыткам</string>
     <string name="rework_signin_action">войти с ключом доступа</string>
-    <string name="rework_handle_detail">по нему вас будут находить</string>
     <string name="rework_create_key_title">пусть ваше останется вашим</string>
     <string name="rework_create_key_detail">выберите, где сохранить ключ доступа. потом проверим, может ли он защитить ваши открытки</string>
     <string name="rework_create_key">создать ключ доступа</string>

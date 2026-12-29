@@ -45,36 +45,34 @@ class AndroidGoogleCredentials(private val activity: Activity) : GoogleCredentia
 sealed interface GoogleAuthState {
     data object Idle : GoogleAuthState
     data object Working : GoogleAuthState
-    data object ChooseHandle : GoogleAuthState
     data object SignedIn : GoogleAuthState
     data class Failed(val conflict: Boolean,
         val message: AuthMessage = if (conflict) AuthMessage.GOOGLE_CONFLICT else AuthMessage.GOOGLE_FAILED) : GoogleAuthState
 }
 
-/** Tickets live in this retained VM only; no ID token, ticket or password in saved state. */
+/**
+ * No ID token, ticket or password in saved state. A new account is registered
+ * right after Google without a handle; it is chosen before the first send or in Settings.
+ */
 class GoogleAuthViewModel(private val container: AppContainer) : ViewModel() {
     private val api = GoogleAuthRepository(container.apiBaseUrl)
     private val json = Json { ignoreUnknownKeys = false }
     private val mutableState = MutableStateFlow<GoogleAuthState>(GoogleAuthState.Idle)
     val state = mutableState.asStateFlow()
-    private var ticket: JsonObject? = null
-    private var replacementLease: Long? = null
 
     fun start(credentials: GoogleCredentialPort) {
         if (!BuildConfig.REMANENCE_GOOGLE_SIGN_IN_ENABLED || state.value == GoogleAuthState.Working) return
-        ticket = null
         mutableState.value = GoogleAuthState.Working
         viewModelScope.launch {
             try {
                 val lease = container.sessionReplacement.acquireLease()
-                replacementLease = lease
                 val options = api.request("options", JsonObject(emptyMap()))
                 val token = credentials.token(options.text("client_id"), options.text("nonce"))
                 val result = api.request("verify", buildJsonObject {
                     put("flow", options.getValue("flow")); put("nonce", options.getValue("nonce")); put("id_token", token)
                 })
                 when (result.text("status")) {
-                    "NEEDS_HANDLE" -> { ticket = result; mutableState.value = GoogleAuthState.ChooseHandle }
+                    "NEEDS_HANDLE" -> register(result, lease)
                     "SIGNED_IN" -> commit(null, result, lease)
                     else -> error("invalid response")
                 }
@@ -85,37 +83,23 @@ class GoogleAuthViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun register(handle: String) {
-        val pending = ticket ?: return
-        val lease = replacementLease ?: return
-        if (state.value == GoogleAuthState.Working) return
-        mutableState.value = GoogleAuthState.Working
-        viewModelScope.launch {
-            try {
-                // Flow identity is this ticket's server flow: retries on the
-                // same ticket reuse its staged candidate, while a fresh
-                // ticket (new start()) mints independent keys. Nothing is
-                // retained across flows — staging on disk is the only
-                // continuity, so logout/process death cannot leak candidates.
-                val flowKey = "google:" + pending.getValue("flow").jsonPrimitive.content
-                val identity = withContext(Dispatchers.IO) { container.registrationIdentityAdapter.prepareProvisional(flowKey) }
-                val result = api.request("register", buildJsonObject {
-                    put("flow", pending.getValue("flow")); put("registration_token", pending.getValue("registration_token"))
-                    put("handle", handle)
-                    put("key_bundle", buildJsonObject {
-                        put("key_bundle_id", identity.keyBundleId); put("suite", PreparedIdentity.SUITE)
-                        put("protocol_version", PreparedIdentity.PROTOCOL_VERSION)
-                        put("encryption_public_keyset", identity.encryptionPublicKeysetB64Url)
-                        put("signing_public_keyset", identity.signingPublicKeysetB64Url)
-                    })
-                })
-                commit(identity, result, lease)
-            } catch (e: CancellationException) { throw e }
-            catch (e: Exception) { mutableState.value = googleFailureState(e) }
-        }
+    private suspend fun register(pending: JsonObject, lease: Long) {
+        // Flow identity is this ticket's server flow; a fresh start() mints
+        // independent keys. Nothing is retained across flows: staging on disk
+        // is the only continuity, so logout/process death cannot leak candidates.
+        val flowKey = "google:" + pending.getValue("flow").jsonPrimitive.content
+        val identity = withContext(Dispatchers.IO) { container.registrationIdentityAdapter.prepareProvisional(flowKey) }
+        val result = api.request("register", buildJsonObject {
+            put("flow", pending.getValue("flow")); put("registration_token", pending.getValue("registration_token"))
+            put("key_bundle", buildJsonObject {
+                put("key_bundle_id", identity.keyBundleId); put("suite", PreparedIdentity.SUITE)
+                put("protocol_version", PreparedIdentity.PROTOCOL_VERSION)
+                put("encryption_public_keyset", identity.encryptionPublicKeysetB64Url)
+                put("signing_public_keyset", identity.signingPublicKeysetB64Url)
+            })
+        })
+        commit(identity, result, lease)
     }
-
-    val hasTicket: Boolean get() = ticket != null
 
     private suspend fun commit(
         identity: dev.hryshyn.remanence.wiring.PreparedIdentity?,
@@ -127,8 +111,7 @@ class GoogleAuthViewModel(private val container: AppContainer) : ViewModel() {
         var committed = false
         try {
             // T186 receive intent: a SIGNED_IN summary with a null handle
-            // records a receive-only account (deferred handle, no ChooseHandle
-            // — there is nothing to choose yet). Bootstrap maps it to a
+            // records an account that has not chosen one yet. Bootstrap maps it to a
             // handleless Active state; first send prompts for the handle.
             container.sessionReplacement.replace(lease, UserId.parseRest(login.user.userId), login.accessToken, login.refreshToken) {
                 container.currentAccountStore.record(login.user.userId, login.user.handle, login.activeKeyBundle.keyBundleId)
@@ -155,7 +138,7 @@ class GoogleAuthViewModel(private val container: AppContainer) : ViewModel() {
                     assignedBundle,
                 )
             } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { }
-            committed = true; ticket = null; mutableState.value = GoogleAuthState.SignedIn
+            committed = true; mutableState.value = GoogleAuthState.SignedIn
         } finally {
             if (!committed) withContext(NonCancellable) { container.bareAuthRepository.logout(login.accessToken) }
         }

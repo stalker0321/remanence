@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">dat is niet gelukt. probeer het opnieuw</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">kies een gebruikersnaam</string>
-    <string name="pending_handle_setup_body">je hebt een gebruikersnaam nodig om ansichtkaarten te versturen. later kun je hem niet meer aanpassen</string>
+    <string name="pending_handle_setup_body">vrienden vinden je hiermee. je kunt hem maar één keer kiezen</string>
     <string name="pending_handle_setup_label">gebruikersnaam</string>
-    <string name="pending_handle_setup_continue">opslaan en doorgaan</string>
-    <string name="pending_handle_setup_back">terug</string>
-    <string name="pending_handle_setup_committed">opgeslagen. terug naar versturen…</string>
+    <string name="pending_handle_setup_continue">gebruikersnaam opslaan</string>
     <string name="pending_handle_setup_invalid">die gebruikersnaam werkt niet. gebruik 3–30 kleine Latijnse letters, cijfers, punten of liggende streepjes</string>
     <string name="pending_handle_setup_conflict">deze gebruikersnaam is al bezet, probeer een andere</string>
     <string name="pending_handle_setup_network">geen verbinding met remanence. controleer je internet en probeer het opnieuw</string>

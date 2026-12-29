@@ -8,7 +8,6 @@
     <string name="rework_signin_title">добре дошли отново</string>
     <string name="rework_signin_detail">използвайте ключа си за достъп, за да се върнете към картичките си</string>
     <string name="rework_signin_action">влезте с ключ за достъп</string>
-    <string name="rework_handle_detail">хората ще ви намират по него</string>
     <string name="rework_create_key_title">нека вашето си остане ваше</string>
     <string name="rework_create_key_detail">изберете къде да запазите ключа си за достъп. след това ще проверим дали може да защити картичките ви</string>
     <string name="rework_create_key">създайте ключ за достъп</string>

@@ -1,3 +1,7 @@
+import { useEffect, useState, type RefObject } from 'react'
+import { HandlePicker } from '../auth/HandlePicker'
+import type { ApiTransport } from '../auth/http'
+import type { SessionStore } from '../session/session'
 import type { Language, MessageKey } from '../i18n/catalog'
 import { href } from '../router/route'
 import { LanguageMenu } from './LanguageMenu'
@@ -11,7 +15,11 @@ export interface SettingsProps {
   readonly t: (key: MessageKey) => string
   readonly language: Language
   readonly onSelectLanguage: (language: Language) => void
-  /** The session's permanent handle, or null when signed out. */
+  readonly store: SessionStore
+  readonly transport: ApiTransport
+  /** The arrow in the header closes the handle step before it leaves Settings. */
+  readonly goBack?: RefObject<(() => boolean) | null>
+  /** The session's permanent handle, or null when signed out or not picked yet. */
   readonly handle: string | null
   readonly signedIn: boolean
   /** Already-translated session state; null when access simply works and there is nothing to report. */
@@ -29,7 +37,18 @@ export interface SettingsProps {
  * popover). It invents no reset/backup/phone/telemetry/terms controls and makes
  * an honest signed-out state. Navigation uses the existing router links.
  */
-export function Settings({ t, language, onSelectLanguage, handle, signedIn, sessionState, billingLab = null }: SettingsProps) {
+export function Settings({ t, language, onSelectLanguage, handle, store, transport, goBack, signedIn, sessionState, billingLab = null }: SettingsProps) {
+  const [picking, setPicking] = useState(false)
+  const choosable = signedIn && handle === null
+  const pickerOpen = picking && choosable
+  // Saved, or signed out meanwhile: the step is over.
+  useEffect(() => { if (!choosable) setPicking(false) }, [choosable])
+  useEffect(() => {
+    if (!goBack) return
+    goBack.current = () => { if (!pickerOpen) return false; setPicking(false); return true }
+    return () => { goBack.current = null }
+  }, [goBack, pickerOpen])
+  if (pickerOpen) return <HandlePicker t={t} store={store} transport={transport} />
   return (
     <>
       <header className="page-heading"><h1>{t('settingsTitle')}</h1></header>
@@ -42,6 +61,9 @@ export function Settings({ t, language, onSelectLanguage, handle, signedIn, sess
               {signedIn ? sessionState === null ? null : <small>{sessionState}</small> : <small>{t('settingsSignedOut')}</small>}</span>
             <Icon name="arrow" />
           </a>
+          {choosable ? <button type="button" className="settings-row" data-testid="settings-choose-handle" onClick={() => setPicking(true)}>
+            <span>{t('settingsChooseHandle')}</span><Icon name="arrow" />
+          </button> : null}
         </div>
       </section>
       <section className="settings-block" aria-labelledby="settings-language">

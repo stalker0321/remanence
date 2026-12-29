@@ -41,7 +41,7 @@ class AtomicRegistrationRepository(private val baseUrl: ApiBaseUrl) : AtomicRegi
             AtomicWire.capability(requireNotNull(token), "rgs_")
             "v2/registration/reservations/$reservation" + if (action == AtomicAction.STATUS) "" else "/${action.route}"
         }
-        val builder = PendingProfileHeaders.apply(Request.Builder().url(baseUrl.resolve(path))
+        val builder = PendingProfileHeaders.applyToSignIn(Request.Builder().url(baseUrl.resolve(path))
             .header("Accept", "application/json").header("Cache-Control", "no-store"))
         if (!google) builder.header("Authorization", "Bearer $token")
         if (action == AtomicAction.STATUS) require(body == null)

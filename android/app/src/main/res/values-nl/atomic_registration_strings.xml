@@ -4,7 +4,6 @@
     <string name="atomic_registration_unknown">je account is mogelijk al opgeslagen. controleer het, herhaal dezelfde stap of log opnieuw in</string>
     <string name="atomic_registration_reauthenticate">bevestig je Google-account opnieuw om door te gaan</string>
     <string name="atomic_registration_terminal">deze registratie is beëindigd. je kunt een nieuwe beginnen</string>
-    <string name="atomic_registration_handle_error">kies een vrije gebruikersnaam: 3–30 Latijnse letters, cijfers, punten of liggende streepjes</string>
     <string name="atomic_registration_upgrade">werk de app bij om de registratie af te ronden</string>
     <string name="atomic_registration_closed">nieuwe accounts zijn tijdelijk gepauzeerd. je kunt nog wel inloggen op een bestaand account</string>
     <string name="atomic_registration_restart">opnieuw beginnen</string>

@@ -5,14 +5,13 @@ import { unlockAccount, type RecoveryReply } from '../crypto/keyOwner'
 import { prepareRecoveryRecord } from '../crypto/recoveryRecord'
 import type { PublicSession, SessionStore, SignInInput } from '../session/session'
 import type { GoogleIdentityPort } from './google'
-import { normalizeHandle } from './handle'
 import type { ApiTransport } from './http'
 import type { MemoryKeys } from './memoryKeys'
 import { PasskeyCreationUnresolved, type PasskeyAssertion, type PasskeyPort, type PublicAssertion } from './passkey'
 import { AtomicError, binary, login, object, outcome, recoveryReply, reservation, setupReply, string, success, uuid,
   type AtomicPort, type AtomicRequest, type FinalIntent, type Reservation, type SetupAction, type SetupBodies, type SetupReply } from './atomicWire'
 
-export type AtomicPhase = 'idle' | 'google' | 'handle' | 'passkey' | 'creating' | 'credential-pending' | 'verify' | 'saving' | 'unknown' | 'handle-conflict' | 'assertion-required' | 'reauthenticate' | 'terminal' | 'restore-required' | 'ready' | 'existing'
+export type AtomicPhase = 'idle' | 'google' | 'passkey' | 'creating' | 'credential-pending' | 'verify' | 'saving' | 'unknown' | 'assertion-required' | 'reauthenticate' | 'terminal' | 'restore-required' | 'ready' | 'existing'
 export interface AtomicView {
   phase: AtomicPhase; busy: boolean; error: string | null
   reservationState: Reservation['state'] | null; credentialCount: number
@@ -23,8 +22,6 @@ interface Owner {
   buffers: Set<Uint8Array>; candidate: Candidate | null; intent: FinalIntent | null
   grant: string | null; credential: string | null; login: SignInInput | null
   pending: Promise<void> | null
-  /** The chosen handle, only to name the passkey in the password manager. */
-  handle?: string
   /** Only the public creation response. Retained until staging is reconciled. */
   created: { flow: string; response: PublicAssertion } | null
   creationUnresolved: boolean
@@ -83,31 +80,20 @@ export class AtomicRegistration {
     })
   }
 
-  /** A local, reversible step. It cannot open a provider or create keys. */
-  chooseHandle(rawHandle: string): void {
-    const owner = this.#owner
-    if (!owner || owner.pending || this.#view.phase !== 'handle') return
-    try {
-      owner.handle = normalizeHandle(rawHandle)
-      this.#requireReserved(owner)
-      this.#show(owner.credential ? 'verify' : owner.created || owner.creationUnresolved ? 'credential-pending' : 'passkey')
-    } catch (error) { this.#show('handle', errorCode(error)) }
-  }
-
   /**
    * Registers the passkey. When the browser returned the PRF result with the
    * creation, registration finishes here; otherwise a second browser prompt
    * needs the explicit Verify action.
    */
-  createPasskey(rawHandle?: string): Promise<void> {
+  createPasskey(): Promise<void> {
     const owner = this.#owner
     if (!owner || !['passkey', 'creating', 'credential-pending'].includes(this.#view.phase)) return Promise.resolve()
     return this.#run(owner, async () => {
       this.#show('creating')
       await this.#stageCredential(owner)
-      if (rawHandle !== undefined && owner.grant && owner.candidate) {
+      if (owner.grant && owner.candidate) {
         this.#show('saving')
-        await this.#startFinalize(owner, normalizeHandle(rawHandle))
+        await this.#startFinalize(owner)
         return
       }
       this.#show('verify')
@@ -115,23 +101,22 @@ export class AtomicRegistration {
   }
 
   /** Explicit verification, then the unchanged finalize/readback ceremony. */
-  save(rawHandle: string): Promise<void> {
+  save(): Promise<void> {
     const owner = this.#owner
-    if (!owner || !['verify', 'handle-conflict', 'assertion-required'].includes(this.#view.phase)) return Promise.resolve()
+    if (!owner || !['verify', 'assertion-required'].includes(this.#view.phase)) return Promise.resolve()
     return this.#run(owner, async () => {
-      const handle = normalizeHandle(rawHandle)
       this.#requireReserved(owner)
       this.#show('saving')
       if (!owner.grant) await this.#authorize(owner)
-      await this.#startFinalize(owner, handle)
+      await this.#startFinalize(owner)
     })
   }
 
-  async #startFinalize(owner: Owner, handle: string): Promise<void> {
+  async #startFinalize(owner: Owner): Promise<void> {
     this.#check(owner)
     if (!owner.candidate) throw new AtomicError('SETUP_REJECTED')
     owner.intent = Object.freeze({ epoch: owner.setup!.reservation.epoch, operation_id: crypto.randomUUID(),
-      final_authorization: owner.grant!, handle, key_bundle: owner.candidate.bundle, record: owner.candidate.record })
+      final_authorization: owner.grant!, key_bundle: owner.candidate.bundle, record: owner.candidate.record })
     await this.#finalize(owner)
   }
 
@@ -226,7 +211,7 @@ export class AtomicRegistration {
     let creationPrf: Uint8Array | null = null
     if (!owner.created) {
       if (owner.creationUnresolved) throw new AtomicError('PASSKEY_CREATION_UNRESOLVED')
-      const begin = await this.#post(owner, 'credential/options', owner.handle ? { epoch, handle: owner.handle } : { epoch })
+      const begin = await this.#post(owner, 'credential/options', { epoch })
       const flow = uuid(begin.flow)
       if (object(object(begin.options).user).id !== b64(uuidToBytes(owner.setup!.reservation.account_id))) throw new AtomicError('WRONG_ACCOUNT')
       let created: PasskeyAssertion
@@ -342,12 +327,11 @@ export class AtomicRegistration {
     catch (error) {
       this.#check(owner)
       const code = errorCode(error)
-      if (code === 'HANDLE_TAKEN') { this.#show('handle-conflict', code); return }
       if (code === 'SETUP_REJECTED' && error instanceof AtomicError && error.status === 400) { owner.grant = null; this.#show('assertion-required', code); return }
       throw error
     }
     const accepted = outcome(reply.outcome)
-    if (reply.status !== 'ACTIVE' || accepted.operation_id !== intent.operation_id || accepted.account_id !== intent.record.account_id || accepted.bundle_id !== intent.key_bundle.key_bundle_id || accepted.credential_id !== intent.record.credential_id || accepted.handle !== intent.handle) throw new AtomicError('SETUP_REJECTED')
+    if (reply.status !== 'ACTIVE' || accepted.operation_id !== intent.operation_id || accepted.account_id !== intent.record.account_id || accepted.bundle_id !== intent.key_bundle.key_bundle_id || accepted.credential_id !== intent.record.credential_id) throw new AtomicError('SETUP_REJECTED')
     owner.setup = { ...owner.setup!, reservation: { ...owner.setup!.reservation, state: 'ACTIVE', outcome: accepted, credential_ids: [accepted.credential_id] } }
     if (reply.reauthenticate === true) {
       this.#wipe(owner)
@@ -355,7 +339,7 @@ export class AtomicRegistration {
       return
     }
     const signed = login(reply.login)
-    if (signed.accountId !== accepted.account_id || signed.bundleId !== accepted.bundle_id || signed.handle !== accepted.handle) throw new AtomicError('WRONG_ACCOUNT')
+    if (signed.accountId !== accepted.account_id || signed.bundleId !== accepted.bundle_id) throw new AtomicError('WRONG_ACCOUNT')
     owner.login = signed
     this.#show('restore-required')
     try { await this.#readback(owner) }
@@ -445,7 +429,7 @@ export class AtomicRegistration {
   #state(owner: Owner): void {
     const state = owner.setup!.reservation.state
     if (state === 'ACTIVE') { this.#wipe(owner); this.#show('restore-required') }
-    else if (state === 'RESERVED') this.#show('handle')
+    else if (state === 'RESERVED') this.#show(owner.credential ? 'verify' : owner.created || owner.creationUnresolved ? 'credential-pending' : 'passkey')
     else { this.#wipe(owner); this.#show('terminal') }
   }
   #run(owner: Owner, action: () => Promise<void>): Promise<void> {

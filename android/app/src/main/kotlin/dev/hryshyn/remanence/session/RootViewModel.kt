@@ -180,6 +180,14 @@ class RootViewModel internal constructor(
     private val _homeIntent = MutableStateFlow<HomeIntent?>(null)
     val homeIntent: StateFlow<HomeIntent?> = _homeIntent.asStateFlow()
 
+    /**
+     * A `remanence.to/c` link waiting for the code step: "" for an empty one,
+     * otherwise the code to fill in. Memory only; sign-out and giving up on
+     * sign-in drop it.
+     */
+    private val _codeEntry = MutableStateFlow<String?>(null)
+    val codeEntry: StateFlow<String?> = _codeEntry.asStateFlow()
+
     init {
         viewModelScope.launch {
             presentationGrants.incomingRevocations.collect { grantId ->
@@ -224,6 +232,7 @@ class RootViewModel internal constructor(
                 false
             } else {
                 _homeIntent.value = null
+                _codeEntry.value = null
                 logoutInProgress = true
                 refreshGeneration += 1
                 // Retire a trailing refresh while the same synchronous fence
@@ -285,7 +294,34 @@ class RootViewModel internal constructor(
     }
 
     fun cancelHomeIntent() {
-        synchronized(publicationFence) { _homeIntent.value = null }
+        synchronized(publicationFence) {
+            _homeIntent.value = null
+            _codeEntry.value = null
+        }
+    }
+
+    /**
+     * Someone followed the address on a postcard. Signed in, the scanner opens
+     * on the code step; otherwise the usual sign-in comes first. A postcard
+     * being made or read is never torn away: the code step waits for Home.
+     */
+    fun requestCodeEntry(code: String) {
+        synchronized(publicationFence) {
+            if (logoutInProgress) return
+            _codeEntry.value = code
+            if (_authState.value is AuthUiState.Authenticated) openCodeEntryFromHome()
+            else _homeIntent.value = HomeIntent.OPEN
+        }
+    }
+
+    /** The scanner took the code; a rotation must not type it again. */
+    fun onCodeEntryShown() {
+        synchronized(publicationFence) { _codeEntry.value = null }
+    }
+
+    private fun openCodeEntryFromHome() {
+        if (_codeEntry.value == null) return
+        if (controller.current in setOf(AppDestination.Home, AppDestination.History, AppDestination.Settings)) openScan()
     }
 
     fun openSettings() {
@@ -478,6 +514,7 @@ class RootViewModel internal constructor(
         controller.consumeCapsuleAccess()
         controller.navigate(AppDestination.Home)
         _destination.value = controller.current
+        synchronized(publicationFence) { openCodeEntryFromHome() }
     }
 
     /**
@@ -501,6 +538,7 @@ class RootViewModel internal constructor(
             runTransientCleanups(previous)
         }
         _destination.value = controller.current
+        synchronized(publicationFence) { openCodeEntryFromHome() }
     }
 
     /**

@@ -8,6 +8,8 @@ export type LinkedRecipient = { kind: 'self' } | { kind: 'named'; handle: string
 export interface AppLocation {
   route: RouteName
   recipient: LinkedRecipient
+  /** What followed /c/ in the address, as it came; the gift page tidies it. */
+  giftCode?: string
 }
 
 /** Fired after the app changes the URL itself; the browser fires popstate for back and forward. */
@@ -25,6 +27,8 @@ const PATHS: Record<string, RouteName> = {
   '/claim': 'gift',
   '/gift': 'gift',
 }
+// /c/<code>: the short address printed next to a postcard's code. Never a handle.
+const GIFT_PATH = /^\/c\/(.{1,64})$/
 // Handles are 3 to 30 of [a-z0-9_.]; the server keeps app words out of them.
 const HANDLE_PATH = /^\/@?([A-Za-z0-9_.]{3,30})$/
 // One-segment pages the server renders; reserved as handles too.
@@ -32,17 +36,27 @@ const SERVER_PAGES = new Set(['/review', '/legal'])
 
 /**
  * A path names a page and, for /me and /<nick>, who to write to. It does not
- * carry a token, and it does not grant a visit. Old #/ links still resolve.
+ * carry a token, and it does not grant a visit. /c/<code> only fills in the code step. Old #/ links still resolve.
  */
 export function parseLocation(pathname: string, hash = ''): AppLocation {
   const legacy = hash.startsWith('#/') ? hash.slice(1).split('?')[0] ?? '/' : null
   const path = (legacy ?? pathname).replace(/\/+$/, '') || '/'
   const named = PATHS[path]
   if (named) return { route: named, recipient: null }
+  if (path.startsWith('/c/')) {
+    const code = legacy === null ? giftCodeIn(path) : null
+    return code === null ? { route: 'gift', recipient: null } : { route: 'gift', recipient: null, giftCode: code }
+  }
   if (path === '/me') return { route: 'create', recipient: { kind: 'self' } }
   const handle = legacy === null ? HANDLE_PATH.exec(path)?.[1] : undefined
   if (handle && !handle.startsWith('.')) return { route: 'create', recipient: { kind: 'named', handle: handle.toLowerCase() } }
   return { route: 'home', recipient: null }
+}
+
+function giftCodeIn(path: string): string | null {
+  const raw = GIFT_PATH.exec(path)?.[1]
+  if (raw === undefined) return null
+  try { return decodeURIComponent(raw) } catch { return null }
 }
 
 export function parseRoute(pathname: string, hash = ''): RouteName {
@@ -67,7 +81,7 @@ export function href(route: RouteName): string {
 export function isAppPath(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (SERVER_PAGES.has(path)) return false
-  return path in PATHS || path === '/me' || HANDLE_PATH.test(path)
+  return path in PATHS || path.startsWith('/c/') || path === '/me' || HANDLE_PATH.test(path)
 }
 
 export function navigate(path: string, mode: 'push' | 'replace' = 'push'): void {

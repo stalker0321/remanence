@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">nu a funcționat. încercați din nou</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">alegeți un nume de utilizator</string>
-    <string name="pending_handle_setup_body">aveți nevoie de un nume de utilizator pentru a trimite cărți poștale. nu poate fi schimbat ulterior</string>
+    <string name="pending_handle_setup_body">prietenii vă vor găsi după el. îl puteți alege o singură dată</string>
     <string name="pending_handle_setup_label">nume de utilizator</string>
-    <string name="pending_handle_setup_continue">salvați și continuați</string>
-    <string name="pending_handle_setup_back">înapoi</string>
-    <string name="pending_handle_setup_committed">salvat. revenim la trimitere…</string>
+    <string name="pending_handle_setup_continue">salvați numele</string>
     <string name="pending_handle_setup_invalid">acest nume de utilizator nu funcționează. trebuie 3–30 de litere latine mici, cifre, puncte sau linii de subliniere</string>
     <string name="pending_handle_setup_conflict">acest nume de utilizator este deja folosit, încercați altul</string>
     <string name="pending_handle_setup_network">nu există conexiune cu serviciul remanence. verificați internetul și încercați din nou</string>

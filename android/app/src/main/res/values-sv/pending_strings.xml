@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">det fungerade inte. försök igen</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">välj ett användarnamn</string>
-    <string name="pending_handle_setup_body">du behöver ett användarnamn för att skicka vykort. det går inte att ändra senare</string>
+    <string name="pending_handle_setup_body">dina vänner hittar dig med det. du kan bara välja det en gång</string>
     <string name="pending_handle_setup_label">användarnamn</string>
-    <string name="pending_handle_setup_continue">spara och fortsätt</string>
-    <string name="pending_handle_setup_back">tillbaka</string>
-    <string name="pending_handle_setup_committed">sparat. tillbaka till utskicket…</string>
+    <string name="pending_handle_setup_continue">spara användarnamn</string>
     <string name="pending_handle_setup_invalid">det användarnamnet fungerar inte. 3–30 små latinska bokstäver, siffror, punkter eller understreck</string>
     <string name="pending_handle_setup_conflict">det här användarnamnet är upptaget, prova ett annat</string>
     <string name="pending_handle_setup_network">ingen anslutning till remanence. kontrollera internet och försök igen</string>

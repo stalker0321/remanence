@@ -4,7 +4,6 @@
     <string name="atomic_registration_unknown">teie konto võib juba salvestatud olla. kontrollige, korrake sama sammu või logige uuesti sisse</string>
     <string name="atomic_registration_reauthenticate">jätkamiseks kinnitage oma Google’i konto uuesti</string>
     <string name="atomic_registration_terminal">see registreerimine on lõppenud. võite alustada uut</string>
-    <string name="atomic_registration_handle_error">valige vaba kasutajanimi: 3–30 ladina tähte, numbrit, punkti või allkriipsu</string>
     <string name="atomic_registration_upgrade">registreerimise lõpetamiseks uuendage rakendust</string>
     <string name="atomic_registration_closed">uute kontode loomine on praegu peatatud. olemasolevasse kontosse saate endiselt sisse logida</string>
     <string name="atomic_registration_restart">alusta uuesti</string>

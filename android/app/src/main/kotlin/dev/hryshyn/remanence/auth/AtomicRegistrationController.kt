@@ -3,7 +3,6 @@ package dev.hryshyn.remanence.auth
 import dev.hryshyn.remanence.core.crypto.AccountIdentityGenerator
 import dev.hryshyn.remanence.core.crypto.AccountRecoveryCrypto as Crypto
 import dev.hryshyn.remanence.core.data.network.*
-import dev.hryshyn.remanence.core.model.NormalizedHandle
 import dev.hryshyn.remanence.recovery.RecoveryCredentialPort
 import dev.hryshyn.remanence.recovery.RecoveryCapabilityUnavailable
 import dev.hryshyn.remanence.recovery.publicCredential
@@ -16,11 +15,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.*
 
-internal enum class AtomicPhase { IDLE, GOOGLE, HANDLE, CREATE_REQUIRED, CREATING, VERIFY_REQUIRED, VERIFYING,
-    CREDENTIAL_UNKNOWN, SAVING, HANDLE_CONFLICT, ASSERTION_REQUIRED,
+internal enum class AtomicPhase { IDLE, GOOGLE, CREATE_REQUIRED, CREATING, VERIFY_REQUIRED, VERIFYING,
+    CREDENTIAL_UNKNOWN, SAVING, ASSERTION_REQUIRED,
     UNKNOWN, REAUTHENTICATE, TERMINAL, RESTORE_REQUIRED, READY, EXISTING }
 internal data class AtomicView(val phase: AtomicPhase = AtomicPhase.IDLE, val busy: Boolean = false,
-    val error: String? = null, val sessionEstablished: Boolean = false, val handle: String = "")
+    val error: String? = null, val sessionEstablished: Boolean = false)
 
 /** No suspension inside local key installation; serialized with this controller's leave. */
 internal class AtomicPublication(val isCurrent: () -> Boolean, val install: (() -> Unit) -> Unit)
@@ -38,7 +37,10 @@ internal class AtomicEnvironment(
     val cryptoDispatcher: CoroutineDispatcher = Dispatchers.Default,
 )
 
-/** One UI owner, RAM-only candidate, explicit retry. No saved-state private identity. */
+/**
+ * One UI owner, RAM-only candidate, explicit retry. No saved-state private identity.
+ * The account starts without a handle; it is chosen before the first send or in Settings.
+ */
 internal class AtomicRegistrationController(private val env: AtomicEnvironment) {
     private class Owner(val lease: Long) {
         var setup: AtomicSetup? = null
@@ -90,34 +92,12 @@ internal class AtomicRegistrationController(private val env: AtomicEnvironment) 
         }
     }
 
-    fun editHandle(rawHandle: String) {
-        if (state.value.busy || state.value.phase !in setOf(AtomicPhase.HANDLE, AtomicPhase.HANDLE_CONFLICT) || rawHandle.length > 31) return
-        mutable.value = state.value.copy(handle = rawHandle, error = null)
-    }
-
-    fun chooseHandle(rawHandle: String) {
-        val current = owner ?: return
-        if (state.value.busy || state.value.phase !in setOf(AtomicPhase.HANDLE, AtomicPhase.HANDLE_CONFLICT)) return
-        val handle = try { NormalizedHandle.parse(rawHandle).value }
-        catch (_: IllegalArgumentException) { show(state.value.phase, "HANDLE_INVALID"); return }
-        mutable.value = state.value.copy(handle = handle, error = null)
-        show(if (current.credential != null || current.creation != null) AtomicPhase.VERIFY_REQUIRED else AtomicPhase.CREATE_REQUIRED)
-    }
-
-    /** Back before creation is ordinary editing; after creation it must never return to Create. */
-    fun backToHandle(): Boolean {
-        if (state.value.busy || state.value.phase != AtomicPhase.CREATE_REQUIRED) return false
-        show(AtomicPhase.HANDLE)
-        return true
-    }
-
     /**
      * One provider CREATE only. When the provider returns the PRF result with
      * the creation, registration finishes right here; otherwise it stops at an
      * explicit Verify action that reads PRF with an ordinary GET.
      */
-    suspend fun save(rawHandle: String, credentials: RecoveryCredentialPort) {
-        if (state.value.phase == AtomicPhase.HANDLE) chooseHandle(rawHandle)
+    suspend fun save(credentials: RecoveryCredentialPort) {
         val current = owner ?: return
         if (state.value.phase != AtomicPhase.CREATE_REQUIRED) return
         run(current) {
@@ -125,11 +105,7 @@ internal class AtomicRegistrationController(private val env: AtomicEnvironment) 
             reconcileCredential(current)
             if (current.credential == null) {
                 check(!current.creationUncertain && current.creation == null)
-                // The handle only names the passkey in the password manager.
-                val options = post(current, AtomicAction.CREDENTIAL_OPTIONS, buildJsonObject {
-                    put("epoch", current.setup!!.reservation.epoch)
-                    if (state.value.handle.isNotEmpty()) put("handle", state.value.handle)
-                })
+                val options = post(current, AtomicAction.CREDENTIAL_OPTIONS, epoch(current))
                 val publicOptions = options.getValue("options").jsonObject
                 val id = UUID.fromString(current.setup!!.reservation.accountId)
                 val expected = Crypto.encode(ByteBuffer.allocate(16).putLong(id.mostSignificantBits).putLong(id.leastSignificantBits).array())
@@ -150,7 +126,7 @@ internal class AtomicRegistrationController(private val env: AtomicEnvironment) 
                     show(AtomicPhase.VERIFYING)
                     prepareCandidate(current, creationPrf)
                     current.grant = creationGrant
-                    startFinalize(current, state.value.handle)
+                    startFinalize(current)
                     return@run
                 }
             }
@@ -159,24 +135,22 @@ internal class AtomicRegistrationController(private val env: AtomicEnvironment) 
     }
 
     /** User initiated normal GET, bound to the saved credential. Never creates a credential. */
-    suspend fun verify(rawHandle: String, credentials: RecoveryCredentialPort) {
+    suspend fun verify(credentials: RecoveryCredentialPort) {
         val current = owner ?: return
-        if (state.value.phase !in setOf(AtomicPhase.VERIFY_REQUIRED, AtomicPhase.HANDLE_CONFLICT, AtomicPhase.ASSERTION_REQUIRED)) return
+        if (state.value.phase !in setOf(AtomicPhase.VERIFY_REQUIRED, AtomicPhase.ASSERTION_REQUIRED)) return
         run(current) {
-            val handle = try { NormalizedHandle.parse(rawHandle).value }
-            catch (_: IllegalArgumentException) { throw AtomicRegistrationRejected(0, "HANDLE_INVALID") }
             requireReserved(current); show(AtomicPhase.VERIFYING)
             if (current.grant == null) authorize(current, credentials)
-            startFinalize(current, handle)
+            startFinalize(current)
         }
     }
 
-    private suspend fun startFinalize(current: Owner, handle: String) {
+    private suspend fun startFinalize(current: Owner) {
         checkOwner(current)
         val candidate = checkNotNull(current.candidate)
         current.intent = buildJsonObject {
             put("epoch", current.setup!!.reservation.epoch); put("operation_id", UUID.randomUUID().toString())
-            put("final_authorization", checkNotNull(current.grant)); put("handle", handle)
+            put("final_authorization", checkNotNull(current.grant))
             put("key_bundle", candidate.bundle); put("record", candidate.record)
         }
         finalize(current)
@@ -226,7 +200,7 @@ internal class AtomicRegistrationController(private val env: AtomicEnvironment) 
                 require(setup.reservation.id != old.id && setup.reservation.accountId != old.accountId)
                 require(setup.reservation.state == AtomicReservationState.RESERVED && setup.reservation.credentialIds.isEmpty())
                 current.wipe(); current.setup = setup; current.credential = null
-                mutable.value = AtomicView(AtomicPhase.HANDLE, busy = true)
+                mutable.value = AtomicView(AtomicPhase.CREATE_REQUIRED, busy = true)
             }
         }
     }
@@ -315,7 +289,6 @@ internal class AtomicRegistrationController(private val env: AtomicEnvironment) 
         val reply = try { post(current, AtomicAction.FINALIZE, intent) }
         catch (failure: AtomicRegistrationRejected) {
             checkOwner(current)
-            if (failure.reason == "HANDLE_TAKEN") { show(AtomicPhase.HANDLE_CONFLICT, failure.reason); return }
             if (failure.reason == "SETUP_REJECTED" && failure.status == 400) {
                 current.grant = null; show(AtomicPhase.ASSERTION_REQUIRED, failure.reason); return
             }
@@ -324,14 +297,14 @@ internal class AtomicRegistrationController(private val env: AtomicEnvironment) 
         val result = reply.getValue("outcome").jsonObject
         val candidate = checkNotNull(current.candidate)
         require(AtomicWire.text(reply, "status", 16) == "ACTIVE")
-        require(result["operation_id"] == intent["operation_id"] && result["handle"] == intent["handle"])
+        require(result["operation_id"] == intent["operation_id"])
         require(result["account_id"] == candidate.record["account_id"] && result["bundle_id"] == candidate.record["bundle_id"])
         require(result["credential_id"] == candidate.record["credential_id"] && AtomicWire.integer(result, "generation") == 1)
         if (reply["reauthenticate"] == JsonPrimitive(true)) { current.wipe(); show(AtomicPhase.RESTORE_REQUIRED); return }
         val login = AtomicWire.login(reply.getValue("login").jsonObject)
         withIssuedLogin(login) {
             require(login.user.userId == AtomicWire.text(result, "account_id", 36))
-            require(login.activeKeyBundle.keyBundleId == AtomicWire.text(result, "bundle_id", 36) && login.user.handle == AtomicWire.text(result, "handle", 32))
+            require(login.activeKeyBundle.keyBundleId == AtomicWire.text(result, "bundle_id", 36))
             show(AtomicPhase.RESTORE_REQUIRED)
             val restored = try {
                 val status = env.read(login.accessToken, "status"); checkOwner(current)
@@ -382,10 +355,9 @@ internal class AtomicRegistrationController(private val env: AtomicEnvironment) 
     }
     private fun displayReservation(current: Owner) = when (current.setup!!.reservation.state) {
         AtomicReservationState.RESERVED -> show(when {
-            current.credential != null && state.value.handle.isNotEmpty() -> AtomicPhase.VERIFY_REQUIRED
-            current.credential != null -> AtomicPhase.HANDLE
+            current.credential != null -> AtomicPhase.VERIFY_REQUIRED
             current.creationUncertain -> AtomicPhase.CREDENTIAL_UNKNOWN
-            else -> AtomicPhase.HANDLE
+            else -> AtomicPhase.CREATE_REQUIRED
         })
         AtomicReservationState.ACTIVE -> { current.wipe(); show(AtomicPhase.RESTORE_REQUIRED) }
         else -> { current.wipe(); show(AtomicPhase.TERMINAL) }
@@ -422,7 +394,7 @@ internal class AtomicRegistrationController(private val env: AtomicEnvironment) 
                 else -> show(when (state.value.phase) {
                     AtomicPhase.CREATING -> if (current.creationUncertain) AtomicPhase.CREDENTIAL_UNKNOWN else AtomicPhase.CREATE_REQUIRED
                     AtomicPhase.VERIFYING -> AtomicPhase.VERIFY_REQUIRED
-                    AtomicPhase.SAVING -> AtomicPhase.HANDLE
+                    AtomicPhase.SAVING -> AtomicPhase.VERIFY_REQUIRED
                     AtomicPhase.GOOGLE -> AtomicPhase.IDLE
                     else -> state.value.phase
                 }, reason)

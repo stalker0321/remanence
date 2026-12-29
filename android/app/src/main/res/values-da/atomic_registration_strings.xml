@@ -4,7 +4,6 @@
     <string name="atomic_registration_unknown">din konto er måske allerede gemt. tjek, prøv det samme trin igen, eller log ind igen</string>
     <string name="atomic_registration_reauthenticate">bekræft din Google-konto igen for at fortsætte</string>
     <string name="atomic_registration_terminal">denne oprettelse er afsluttet. du kan starte en ny</string>
-    <string name="atomic_registration_handle_error">vælg et ledigt brugernavn: 3–30 latinske bogstaver, tal, punktummer eller understregninger</string>
     <string name="atomic_registration_upgrade">opdater appen for at afslutte oprettelsen</string>
     <string name="atomic_registration_closed">nye konti er sat på pause lige nu. du kan stadig logge ind på en eksisterende</string>
     <string name="atomic_registration_restart">start forfra</string>

@@ -7,4 +7,5 @@
     <string name="settings_design_access">přístup</string>
     <string name="settings_design_privacy">soukromí</string>
     <string name="settings_design_logout">odhlásit se</string>
+    <string name="settings_choose_handle">vybrat uživatelské jméno</string>
 </resources>

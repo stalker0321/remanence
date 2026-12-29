@@ -24,7 +24,8 @@ from remanence.send_access.service import provision
 class RegistrationResult:
     user_id: uuid.UUID
     email: str
-    handle: str
+    # None until the person chooses one (first send or Settings); then permanent.
+    handle: str | None
     created_at: datetime
     active_key_bundle_id: uuid.UUID
     session_id: uuid.UUID
@@ -42,7 +43,7 @@ class RegistrationService:
         self,
         *,
         email_normalized: str,
-        handle_normalized: str,
+        handle_normalized: str | None,
         key_bundle_id: uuid.UUID,
         suite: str,
         protocol_version: int,
@@ -53,9 +54,10 @@ class RegistrationService:
     ) -> RegistrationResult:
         if now.tzinfo is None or now.utcoffset() != timezone.utc.utcoffset(now):
             raise ValueError("invalid timestamp")
-        if normalize_handle(handle_normalized) != handle_normalized:
-            raise ValueError("invalid handle")
-        ensure_claimable(handle_normalized)
+        if handle_normalized is not None:
+            if normalize_handle(handle_normalized) != handle_normalized:
+                raise ValueError("invalid handle")
+            ensure_claimable(handle_normalized)
         if not email_normalized or len(email_normalized) > 320:
             raise ValueError("invalid email")
         if email_normalized != email_normalized.strip(" \t\n\r\f\v").casefold():

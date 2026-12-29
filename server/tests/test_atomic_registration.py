@@ -501,3 +501,41 @@ def test_passkey_is_named_by_the_chosen_handle(atomic):
     # Older clients send no handle; the password manager then shows the Google email.
     assert "@" in unnamed["options"]["user"]["name"] and not unnamed["options"]["user"]["name"].startswith("remanence-")
     post(atomic, a, "credential/options", {"handle": "no spaces"}, 422)
+
+
+@pytest.mark.parametrize("omit", [True, False])
+def test_registration_without_a_handle_then_one_permanent_choice(atomic, omit):
+    client, factory, _, _ = atomic
+    a, body, _ = candidate(atomic, handle=None)
+    if omit: body.pop("handle")
+    reply = final(atomic, a, body)
+    assert reply.status_code == 201, reply.json()
+    assert reply.json()["outcome"]["handle"] is None
+    login = reply.json()["login"]
+    assert login["user"]["handle"] is None
+    assert counts(factory) == [1] * 7
+    # A lost reply replays the very same intent.
+    assert final(atomic, a, body).json()["outcome"]["handle"] is None
+    assert final(atomic, a, dict(body, handle="late")).json()["reason"] == "INTENT_CONFLICT"
+
+    bearer = {"Authorization": "Bearer " + login["access_token"], "X-Remanence-Profile-Version": "2"}
+    # Receiving, history, stamps and settings never need the handle.
+    for path in ("/v1/me", "/v1/capsules/incoming", "/v1/capsules/outgoing", "/v1/recipients/recent",
+                 "/capsules/v1/opened-events", "/stamps/v1/balance", "/v1/recovery/status"):
+        response = client.get(path, headers=bearer)
+        assert response.status_code == 200, (path, response.status_code)
+
+    def sign_in(version):
+        begin = options(client)
+        return client.post("/v1/auth/google/verify", headers=version, json={"flow": begin["flow"], "nonce": begin["nonce"],
+            "id_token": atomic[2](begin, sub="synthetic-subject", email="synthetic-subject@example.com"), "onboarding_version": 1})
+    again = sign_in({"X-Remanence-Profile-Version": "2"}).json()
+    assert again["status"] == "SIGNED_IN" and again["login"]["user"]["handle"] is None
+    # An app from before handles were optional is asked to update, never shown an empty one.
+    assert sign_in({}).status_code == 426
+
+    assert client.post("/v2/me/handle", json={"handle": "Chosen.Later"}, headers=bearer).json()["handle"] == "chosen.later"
+    assert client.get("/v1/me", headers=bearer).json()["handle"] == "chosen.later"
+    changed = client.post("/v2/me/handle", json={"handle": "another"}, headers=bearer)
+    assert (changed.status_code, changed.json()["code"]) == (409, "HANDLE_IMMUTABLE")
+    assert sign_in({}).json()["login"]["user"]["handle"] == "chosen.later"

@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">tas neizdevās. mēģiniet vēlreiz</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">izvēlieties lietotājvārdu</string>
-    <string name="pending_handle_setup_body">lai sūtītu pastkartes, vajadzīgs lietotājvārds. vēlāk to nevarēs mainīt</string>
+    <string name="pending_handle_setup_body">draugi jūs atradīs pēc tā. izvēlēties to varēsiet tikai vienreiz</string>
     <string name="pending_handle_setup_label">lietotājvārds</string>
-    <string name="pending_handle_setup_continue">saglabāt un turpināt</string>
-    <string name="pending_handle_setup_back">atpakaļ</string>
-    <string name="pending_handle_setup_committed">saglabāts. atgriežamies pie sūtīšanas…</string>
+    <string name="pending_handle_setup_continue">saglabāt lietotājvārdu</string>
     <string name="pending_handle_setup_invalid">šāds lietotājvārds nederēs. vajadzīgi 3–30 mazie latīņu burti, cipari, punkti vai pasvītras</string>
     <string name="pending_handle_setup_conflict">šis lietotājvārds jau ir aizņemts, pamēģiniet citu</string>
     <string name="pending_handle_setup_network">nav savienojuma ar remanence. pārbaudiet internetu un mēģiniet vēlreiz</string>

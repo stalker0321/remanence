@@ -260,8 +260,8 @@ class CreateUiHappyPathTest {
             HoldTheme { Surface(Modifier.fillMaxSize()) {
             RootScreen(auth, destination, authenticationContent = {
                 AccessPage(onBack = root::cancelHomeIntent) {
-                    AtomicRegistrationContent(AtomicView(AtomicPhase.VERIFY_REQUIRED, handle = "mykola"), "mykola",
-                        {}, {}, {}, {}, {}, {}, {}, {}, false, onVerify = {
+                    AtomicRegistrationContent(AtomicView(AtomicPhase.VERIFY_REQUIRED),
+                        {}, {}, {}, {}, {}, {}, {}, false, onVerify = {
                             verifications++
                             resolved = SessionState.Active(userUuid.toString(), "mykola", true, true)
                             root.onSessionEstablished()

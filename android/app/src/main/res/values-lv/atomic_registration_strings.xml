@@ -4,7 +4,6 @@
     <string name="atomic_registration_unknown">jūsu konts jau var būt saglabāts. pārbaudiet, atkārtojiet to pašu soli vai ieejiet vēlreiz</string>
     <string name="atomic_registration_reauthenticate">apstipriniet savu Google kontu vēlreiz, lai turpinātu</string>
     <string name="atomic_registration_terminal">šī reģistrācija ir beigusies. varat sākt jaunu</string>
-    <string name="atomic_registration_handle_error">izvēlieties brīvu lietotājvārdu: 3–30 latīņu burti, cipari, punkti vai pasvītras</string>
     <string name="atomic_registration_upgrade">atjauniniet lietotni, lai pabeigtu reģistrāciju</string>
     <string name="atomic_registration_closed">jaunu kontu izveide pagaidām ir apturēta. esošā kontā joprojām varat ieiet</string>
     <string name="atomic_registration_restart">sākt no jauna</string>

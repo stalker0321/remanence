@@ -93,12 +93,24 @@ fun ScanScreen(
      * pending build gate; the action never depends on camera permission.
      */
     codeEntryEnabled: Boolean = dev.hryshyn.remanence.pending.PendingFeatureGate.isEnabled(),
+    /** A remanence.to/c link: opens the code step, filled in unless blank. Null when there is none. */
+    codeEntryRequest: String? = null,
+    onCodeEntryShown: () -> Unit = {},
 ) {
     val matchState by viewModel.matchState.collectAsStateWithLifecycle()
     // T186: pending code sheet state. Local only; feature-gated composables
     // render nothing when the pending build flag is OFF, so beta behavior
     // is unchanged.
-    var showPendingCode by remember { mutableStateOf(false) }
+    val codeStepExists = newProofVm != null && codeEntryEnabled
+    var showPendingCode by remember { mutableStateOf(codeEntryRequest != null && codeStepExists) }
+    var linkedCode by remember { mutableStateOf(codeEntryRequest.orEmpty()) }
+    LaunchedEffect(codeEntryRequest) {
+        if (codeEntryRequest == null) return@LaunchedEffect
+        linkedCode = codeEntryRequest
+        // Only a code step that exists; without it the camera stays.
+        showPendingCode = codeStepExists
+        onCodeEntryShown()
+    }
     // T186 M10: durable gift-intent resume for the SAME owner (loaded off
     // the calling thread; PRF readiness enforced by existing gates).
     var resumeIntent by remember {
@@ -153,10 +165,13 @@ fun ScanScreen(
     // lifts the card out of the photo by itself, so nothing fades under it.
     AstraCrossfade(rememberAstraMotion(), pane, modifier.fillMaxSize(), animate = { _, to -> to != ScanPane.WAITING }) {
     if (pane == ScanPane.CODE && cardProofVm != null) {
-        dev.hryshyn.remanence.pending.PendingCardEntrySheet(
-            newProofVm = cardProofVm,
-            onClose = { showPendingCode = false },
-        )
+        androidx.compose.runtime.key(linkedCode) {
+            dev.hryshyn.remanence.pending.PendingCardEntrySheet(
+                newProofVm = cardProofVm,
+                onClose = { showPendingCode = false },
+                initialCode = linkedCode,
+            )
+        }
         return@AstraCrossfade
     }
     if (pane == ScanPane.NOTHING_YET) {
@@ -192,7 +207,7 @@ fun ScanScreen(
                 // nothing unless the pending build flag is ON; the sheet returns to this surface.
                 if (newProofVm != null) {
                     dev.hryshyn.remanence.pending.PendingCardEntryButton(
-                        onOpen = { showPendingCode = true },
+                        onOpen = { linkedCode = ""; showPendingCode = true },
                         enabled = codeEntryEnabled,
                     )
                     Spacer(Modifier.height(4.dp))

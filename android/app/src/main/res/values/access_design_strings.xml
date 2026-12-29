@@ -4,8 +4,6 @@
     <string name="access_make_detail">sign in to make a postcard for someone</string>
     <string name="access_default_detail">a place for what you share</string>
     <string name="access_connection_detail">connect to the internet to check your sign-in</string>
-    <string name="access_handle_detail">people will find you and send you postcards by it</string>
-    <string name="access_google_again">choose another Google account</string>
     <string name="access_keys_detail">you’re signed in. confirm with your passkey to open your postcards on this phone</string>
     <string name="access_setup_detail">save a passkey so your postcards stay with you, even on a new phone</string>
     <string name="access_manager_detail">pick any password manager you like. it doesn’t have to be the one you sign in with</string>

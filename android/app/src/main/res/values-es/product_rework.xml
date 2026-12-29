@@ -8,7 +8,6 @@
     <string name="rework_signin_title">hola de nuevo</string>
     <string name="rework_signin_detail">usa tu llave de acceso para volver a tus postales</string>
     <string name="rework_signin_action">iniciar sesión con llave de acceso</string>
-    <string name="rework_handle_detail">te encontrarán por él</string>
     <string name="rework_create_key_title">que lo tuyo siga siendo solo tuyo</string>
     <string name="rework_create_key_detail">elige dónde guardar tu llave de acceso. luego comprobaremos que puede proteger tus postales</string>
     <string name="rework_create_key">crear llave de acceso</string>

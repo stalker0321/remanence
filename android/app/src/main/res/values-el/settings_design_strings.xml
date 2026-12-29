@@ -7,4 +7,5 @@
     <string name="settings_design_access">πρόσβαση</string>
     <string name="settings_design_privacy">απόρρητο</string>
     <string name="settings_design_logout">αποσύνδεση</string>
+    <string name="settings_choose_handle">επιλογή ονόματος χρήστη</string>
 </resources>

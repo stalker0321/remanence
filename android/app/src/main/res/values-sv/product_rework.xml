@@ -8,7 +8,6 @@
     <string name="rework_signin_title">välkommen tillbaka</string>
     <string name="rework_signin_detail">använd din nyckel för att komma tillbaka till dina vykort</string>
     <string name="rework_signin_action">logga in med en nyckel</string>
-    <string name="rework_handle_detail">andra hittar dig med det</string>
     <string name="rework_create_key_title">låt det som är ditt förbli ditt</string>
     <string name="rework_create_key_detail">välj var du vill spara din nyckel (passkey). sedan kontrollerar vi att den kan skydda dina vykort</string>
     <string name="rework_create_key">skapa nyckel</string>

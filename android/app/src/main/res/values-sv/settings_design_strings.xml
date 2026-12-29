@@ -7,4 +7,5 @@
     <string name="settings_design_access">åtkomst</string>
     <string name="settings_design_privacy">integritet</string>
     <string name="settings_design_logout">logga ut</string>
+    <string name="settings_choose_handle">välj ett användarnamn</string>
 </resources>

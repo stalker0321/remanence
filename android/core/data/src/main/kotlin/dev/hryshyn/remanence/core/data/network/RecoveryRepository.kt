@@ -22,7 +22,7 @@ class RecoveryRepository(
     private val client = HttpClientFactory.create()
     suspend fun request(path: String, body: JsonObject? = null, token: String? = null): JsonObject {
         require(path in PATHS)
-        val builder = PendingProfileHeaders.apply(
+        val builder = PendingProfileHeaders.applyToSignIn(
             Request.Builder().url(baseUrl.resolve("v1/recovery/$path"))
                 .header("Accept", "application/json"),
         )
@@ -47,7 +47,7 @@ class RecoveryRepository(
         val leases = requestLeases ?: throw RecoveryRejectedException()
         require(path in PATHS)
         if (!leases.isLive(lease)) throw RequestLeaseRejectedException()
-        val builder = PendingProfileHeaders.apply(
+        val builder = PendingProfileHeaders.applyToSignIn(
             Request.Builder().url(baseUrl.resolve("v1/recovery/$path"))
                 .header("Accept", "application/json"),
         )

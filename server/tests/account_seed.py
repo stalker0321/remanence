@@ -153,7 +153,7 @@ def seed_account(client: TestClient, payload: dict) -> dict:
     with factory() as session, session.begin():
         result = RegistrationService(session).register(
             email_normalized=normalize_email(payload["email"]),
-            handle_normalized=normalize_handle(payload["handle"]),
+            handle_normalized=None if payload["handle"] is None else normalize_handle(payload["handle"]),
             key_bundle_id=bundle.key_bundle_id,
             suite=bundle.suite,
             protocol_version=bundle.protocol_version,

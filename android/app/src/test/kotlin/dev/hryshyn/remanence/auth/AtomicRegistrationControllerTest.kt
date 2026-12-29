@@ -19,20 +19,22 @@ class AtomicRegistrationControllerTest {
     @Test fun normalCommitReadsPermanentBytesAndOnlyThenPublishesReadbackKeys(): Unit = runBlocking {
         val f = Fixture(); val c = f.controller()
         c.begin(f.google); assertEquals(0, f.generations); assertNull(f.published)
-        c.complete("@My.Name", f)
+        c.complete(f)
         assertEquals(AtomicPhase.READY, c.state.value.phase)
         assertEquals(1, f.generations); assertEquals(1, f.creates); assertEquals(0, f.immediateGets)
         assertEquals(listOf("status", "record", "publish-keys"), f.reads)
         val keys = checkNotNull(f.installed)
         assertEquals(f.saved!!.getValue("key_bundle").jsonObject["encryption_public_keyset"], JsonPrimitive(Crypto.encode(Crypto.public(keys.encryption))))
-        assertEquals("my.name", f.published!!.user.handle)
+        // The account starts without a handle, and nothing on the way asks for one.
+        assertNull(f.published!!.user.handle)
+        assertFalse(f.requests.any { it.second?.containsKey("handle") == true })
         assertFalse(f.requests.any { it.second?.toString()?.contains("providerPrivate") == true })
         assertFalse(f.requests.any { it.second?.toString()?.contains(Crypto.encode(f.prf)) == true })
     }
 
     @Test fun prfAtCreationFinishesWithoutASecondPasskeyPrompt(): Unit = runBlocking {
         val f = Fixture(); f.prfAtCreation = true; f.creationGrant = true; val c = f.controller()
-        c.begin(f.google); c.chooseHandle("valid"); c.save("valid", f)
+        c.begin(f.google); c.save(f)
         assertEquals(AtomicPhase.READY, c.state.value.phase)
         assertEquals(1, f.creates); assertEquals(0, f.discoveryGets); assertEquals(0, f.immediateGets)
         assertEquals(1, f.generations); assertNotNull(f.installed)
@@ -42,10 +44,10 @@ class AtomicRegistrationControllerTest {
     @Test fun creationWithoutPrfOrGrantStillStopsAtExplicitVerify(): Unit = runBlocking {
         for ((prf, grant) in listOf(false to true, true to false)) {
             val f = Fixture(); f.prfAtCreation = prf; f.creationGrant = grant; val c = f.controller()
-            c.begin(f.google); c.chooseHandle("valid"); c.save("valid", f)
+            c.begin(f.google); c.save(f)
             assertEquals(AtomicPhase.VERIFY_REQUIRED, c.state.value.phase)
             assertEquals(0, f.generations); assertEquals(0, f.discoveryGets)
-            c.verify("valid", f)
+            c.verify(f)
             assertEquals(AtomicPhase.READY, c.state.value.phase); assertEquals(1, f.discoveryGets)
         }
     }
@@ -53,7 +55,7 @@ class AtomicRegistrationControllerTest {
     @Test fun missingPrfOrRejectedAssertionCannotGenerateOrFinalize(): Unit = runBlocking {
         for (mode in listOf("no-prf", "rejected-proof")) {
             val f = Fixture(); f.providerMode = mode; val c = f.controller()
-            c.begin(f.google); c.complete("valid", f)
+            c.begin(f.google); c.complete(f)
             assertEquals(0, f.generations); assertNull(f.saved); assertNull(f.installed)
             assertFalse(c.state.value.sessionEstablished)
         }
@@ -61,42 +63,29 @@ class AtomicRegistrationControllerTest {
 
     @Test fun explicitVerificationRetriesSameIdWithOrdinaryDiscovery(): Unit = runBlocking {
         val f = Fixture(); f.providerMode = "pending"; val c = f.controller()
-        c.begin(f.google); c.complete("valid", f)
+        c.begin(f.google); c.complete(f)
         assertEquals("PROVIDER_NO_CREDENTIAL", c.state.value.error); assertEquals(0, f.generations)
-        f.providerMode = "ok"; c.complete("valid", f)
+        f.providerMode = "ok"; c.complete(f)
         assertEquals(1, f.creates); assertEquals(0, f.immediateGets); assertEquals(2, f.discoveryGets)
         assertEquals(AtomicPhase.READY, c.state.value.phase)
     }
 
     @Test fun lostCredentialVerificationAckReconcilesStatusBeforeAnotherCreate(): Unit = runBlocking {
         val f = Fixture(); f.loseCredentialAck = true; val c = f.controller()
-        c.begin(f.google); c.complete("valid", f)
+        c.begin(f.google); c.complete(f)
         assertEquals(0, f.generations)
-        c.complete("valid", f)
+        c.complete(f)
         assertEquals(1, f.creates); assertEquals(1, f.discoveryGets)
         assertEquals(AtomicPhase.READY, c.state.value.phase)
     }
 
-    @Test fun handleConflictRetainsEveryCandidateByteAndLiveGrant(): Unit = runBlocking {
-        val f = Fixture(); f.finalMode = "handle"; val c = f.controller()
-        c.begin(f.google); c.complete("taken", f)
-        val first = f.finals.single()
-        assertEquals(AtomicPhase.HANDLE_CONFLICT, c.state.value.phase)
-        f.finalMode = "ok"; c.complete("other", f)
-        val second = f.finals.last()
-        assertEquals(first["key_bundle"], second["key_bundle"]); assertEquals(first["record"], second["record"])
-        assertEquals(first["final_authorization"], second["final_authorization"])
-        assertNotEquals(first["operation_id"], second["operation_id"])
-        assertEquals(1, f.generations); assertEquals(1, f.assertions)
-    }
-
     @Test fun sameCredentialReassertionMustOpenOriginalCandidateBeforeRenewedGrant(): Unit = runBlocking {
         val f = Fixture(); f.finalMode = "grant"; val c = f.controller()
-        c.begin(f.google); c.complete("valid", f)
+        c.begin(f.google); c.complete(f)
         assertEquals(AtomicPhase.ASSERTION_REQUIRED, c.state.value.phase)
-        f.finalMode = "ok"; f.prf = ByteArray(32) { 9 }; c.complete("valid", f)
+        f.finalMode = "ok"; f.prf = ByteArray(32) { 9 }; c.complete(f)
         assertEquals(1, f.finals.size); assertEquals(1, f.generations); assertNull(f.published)
-        f.prf = ByteArray(32) { 7 }; c.complete("valid", f)
+        f.prf = ByteArray(32) { 7 }; c.complete(f)
         assertEquals(2, f.finals.size); assertEquals(1, f.generations)
         assertEquals(f.finals.first()["record"], f.finals.last()["record"])
         assertEquals(AtomicPhase.READY, c.state.value.phase)
@@ -104,11 +93,11 @@ class AtomicRegistrationControllerTest {
 
     @Test fun reservedStatusIsNotFenceAndUnknownRetryIsByteExact(): Unit = runBlocking {
         val f = Fixture(); f.finalMode = "lost-before"; val c = f.controller()
-        c.begin(f.google); c.complete("valid", f)
+        c.begin(f.google); c.complete(f)
         assertEquals(AtomicPhase.UNKNOWN, c.state.value.phase)
         val original = f.finals.single()
         c.resolve(); assertEquals(AtomicPhase.UNKNOWN, c.state.value.phase)
-        c.complete("replacement", f); assertEquals(1, f.finals.size)
+        c.complete(f); assertEquals(1, f.finals.size)
         f.finalMode = "ok"; c.retry()
         assertEquals(original, f.finals.last()); assertEquals(1, f.generations)
         assertEquals(AtomicPhase.READY, c.state.value.phase)
@@ -116,7 +105,7 @@ class AtomicRegistrationControllerTest {
 
     @Test fun committedReplyLossReplayAndFreshOwnerKeepOriginalIdentity(): Unit = runBlocking {
         val f = Fixture(); f.finalMode = "lost-after"; val c = f.controller()
-        c.begin(f.google); c.complete("original", f)
+        c.begin(f.google); c.complete(f)
         val original = checkNotNull(f.saved)
         assertEquals(AtomicPhase.UNKNOWN, c.state.value.phase); assertNull(f.published)
         c.retry(); assertEquals(AtomicPhase.RESTORE_REQUIRED, c.state.value.phase)
@@ -134,7 +123,7 @@ class AtomicRegistrationControllerTest {
     @Test fun corruptOrUnavailableReadbackPublishesOnlyRestoreRequiredNeverReady(): Unit = runBlocking {
         for (mode in listOf("corrupt", "unavailable")) {
             val f = Fixture(); f.readMode = mode; val c = f.controller()
-            c.begin(f.google); c.complete("valid", f)
+            c.begin(f.google); c.complete(f)
             assertEquals(AtomicPhase.RESTORE_REQUIRED, c.state.value.phase)
             assertTrue(c.state.value.sessionEstablished); assertNull(f.installed)
             assertEquals(1, f.generations); assertEquals("publish-locked", f.reads.last())
@@ -143,10 +132,10 @@ class AtomicRegistrationControllerTest {
 
     @Test fun mismatchedAcceptedIntentStaysUnknownAndNeverInstalls(): Unit = runBlocking {
         val f = Fixture(); f.finalMode = "wrong-outcome"; val c = f.controller()
-        c.begin(f.google); c.complete("valid", f)
+        c.begin(f.google); c.complete(f)
         assertEquals(AtomicPhase.UNKNOWN, c.state.value.phase)
         assertNull(f.installed); assertNull(f.published); assertTrue(f.reads.isEmpty())
-        c.complete("replacement", f); assertEquals(1, f.finals.size); assertEquals(1, f.generations)
+        c.complete(f); assertEquals(1, f.finals.size); assertEquals(1, f.generations)
     }
 
     @Test fun restartOutcomeOnlyReplayRequiresFreshProofNotAnotherSuccessor(): Unit = runBlocking {
@@ -157,15 +146,15 @@ class AtomicRegistrationControllerTest {
     }
 
     @Test fun expired410NeedsFreshProofThenExplicitRestartWithoutNewKeys(): Unit = runBlocking {
-        val f = Fixture(); f.finalMode = "handle"; val c = f.controller()
-        c.begin(f.google); c.complete("taken", f); f.reservationState = "EXPIRED"
+        val f = Fixture(); f.finalMode = "grant"; val c = f.controller()
+        c.begin(f.google); c.complete(f); f.reservationState = "EXPIRED"
         c.cancelReservation()
         assertEquals(AtomicPhase.REAUTHENTICATE, c.state.value.phase); assertEquals("RESERVATION_TERMINAL", c.state.value.error)
-        c.restart(); c.retry(); c.complete("replacement", f)
+        c.restart(); c.retry(); c.complete(f)
         assertEquals(0, f.restarts); assertEquals(1, f.generations)
         val old = f.account
         c.begin(f.google); assertEquals(AtomicPhase.TERMINAL, c.state.value.phase)
-        c.restart(); assertEquals(AtomicPhase.HANDLE, c.state.value.phase)
+        c.restart(); assertEquals(AtomicPhase.CREATE_REQUIRED, c.state.value.phase)
         assertNotEquals(old, f.account); assertEquals(1, f.restarts); assertEquals(1, f.generations)
         assertNull(f.published)
     }
@@ -174,7 +163,7 @@ class AtomicRegistrationControllerTest {
         val f = Fixture(); val c = f.controller()
         c.begin(f.google); c.cancelReservation(); c.cancelReservation()
         assertEquals(AtomicPhase.REAUTHENTICATE, c.state.value.phase); assertEquals(0, f.generations)
-        c.begin(f.google); c.restart(); f.finalMode = "lost-after"; c.complete("original", f)
+        c.begin(f.google); c.restart(); f.finalMode = "lost-after"; c.complete(f)
         val original = f.saved
         c.cancelReservation()
         assertEquals(AtomicPhase.RESTORE_REQUIRED, c.state.value.phase)
@@ -200,15 +189,15 @@ class AtomicRegistrationControllerTest {
         }
     }
 
-    @Test fun lateHandleFailureAfterLeaveCannotReviveOldForm(): Unit = runBlocking {
+    @Test fun lateFinalizeFailureAfterLeaveCannotReviveOldForm(): Unit = runBlocking {
         withTimeout(5000) {
-            val f = Fixture(); f.finalMode = "handle"; f.hold = AtomicAction.FINALIZE; val c = f.controller()
+            val f = Fixture(); f.finalMode = "grant"; f.hold = AtomicAction.FINALIZE; val c = f.controller()
             c.begin(f.google)
-            val old = launch { c.complete("taken", f) }
+            val old = launch { c.complete(f) }
             f.reached.await(); c.leave(); f.hold = null
-            c.begin(f.google); assertEquals(AtomicPhase.HANDLE, c.state.value.phase)
+            c.begin(f.google); assertEquals(AtomicPhase.VERIFY_REQUIRED, c.state.value.phase)
             f.release.complete(Unit); old.join()
-            assertEquals(AtomicPhase.HANDLE, c.state.value.phase); assertNull(c.state.value.error)
+            assertEquals(AtomicPhase.VERIFY_REQUIRED, c.state.value.phase); assertNull(c.state.value.error)
         }
     }
 
@@ -216,7 +205,7 @@ class AtomicRegistrationControllerTest {
         val f = Fixture(); f.retireOnRead = true; val c = f.controller()
         c.begin(f.google)
         // A separate coroutine owns the cancelled operation, not this test's scope.
-        val request = launch { c.complete("valid", f) }; request.join()
+        val request = launch { c.complete(f) }; request.join()
         assertNull(f.installed); assertNull(f.published); assertEquals(AtomicPhase.IDLE, c.state.value.phase)
     }
 
@@ -233,7 +222,7 @@ class AtomicRegistrationControllerTest {
             for (path in listOf("status", "record")) {
                 val f = Fixture(); f.holdRead = path; val c = f.controller()
                 c.begin(f.google)
-                val saving = launch { c.complete("original", f) }
+                val saving = launch { c.complete(f) }
                 f.readReached.await() // Login already parsed; this is NOT a pre-response cancellation.
                 assertNotNull(f.saved); assertNull(f.published)
                 c.leave(); f.readRelease.complete(Unit); saving.join()
@@ -250,7 +239,7 @@ class AtomicRegistrationControllerTest {
             for (path in listOf("status", "record")) {
                 val f = Fixture(); f.holdRead = path; val c = f.controller()
                 c.begin(f.google)
-                val saving = launch { c.complete("original", f) }
+                val saving = launch { c.complete(f) }
                 f.readReached.await()
                 val newer = f.replaceWithNewOwner()
                 f.readRelease.complete(Unit); saving.join()
@@ -264,7 +253,7 @@ class AtomicRegistrationControllerTest {
     @Test fun adoptedReadyAndRestoreRequiredSessionsAreNeverRevoked(): Unit = runBlocking {
         for (mode in listOf("ok", "corrupt", "unavailable")) {
             val f = Fixture(); f.readMode = mode; val c = f.controller()
-            c.begin(f.google); c.complete("original", f)
+            c.begin(f.google); c.complete(f)
             assertTrue(c.state.value.sessionEstablished)
             assertEquals(if (mode == "ok") AtomicPhase.READY else AtomicPhase.RESTORE_REQUIRED, c.state.value.phase)
             c.leave() // Leaving after adoption is not logout or ACTIVE rollback.
@@ -276,7 +265,7 @@ class AtomicRegistrationControllerTest {
         withTimeout(10000) {
             val f = Fixture(); f.holdRead = "record"; f.logoutFails = true; val c = f.controller()
             c.begin(f.google)
-            val saving = launch { c.complete("original", f) }
+            val saving = launch { c.complete(f) }
             f.readReached.await(); c.leave(); f.readRelease.complete(Unit); saving.join()
             assertEquals(listOf("pm_at_synthetic"), f.revoked)
             assertNull(f.published); assertEquals(AtomicPhase.IDLE, c.state.value.phase)
@@ -284,44 +273,43 @@ class AtomicRegistrationControllerTest {
     }
 
     /** Explicit actions composed only by tests exercising the later publication/lifetime stages. */
-    private suspend fun AtomicRegistrationController.complete(handle: String, credentials: RecoveryCredentialPort) {
-        if (state.value.phase == AtomicPhase.HANDLE) chooseHandle(handle)
+    private suspend fun AtomicRegistrationController.complete(credentials: RecoveryCredentialPort) {
         if (state.value.phase == AtomicPhase.CREDENTIAL_UNKNOWN) resolve()
         if (state.value.phase == AtomicPhase.CREATE_REQUIRED) {
-            save(handle, credentials)
+            save(credentials)
             if (state.value.phase != AtomicPhase.VERIFY_REQUIRED) return
         }
-        verify(handle, credentials)
+        verify(credentials)
     }
 
     @Test fun creationStopsBeforeAnyAssertionAndVerificationCannotCreate(): Unit = runBlocking {
         val f = Fixture(); val c = f.controller()
-        c.begin(f.google); c.chooseHandle("valid"); c.save("valid", f)
+        c.begin(f.google); c.save(f)
         assertEquals(AtomicPhase.VERIFY_REQUIRED, c.state.value.phase)
         assertEquals(1, f.creates); assertEquals(0, f.discoveryGets); assertEquals(0, f.immediateGets)
         assertEquals(0, f.generations); assertNull(f.installed)
         assertFalse(f.requests.any { it.first == AtomicAction.SETUP_OPTIONS })
-        c.save("valid", f)
+        c.save(f)
         assertEquals(1, f.creates); assertEquals(0, f.discoveryGets)
-        c.verify("valid", f)
+        c.verify(f)
         assertEquals(AtomicPhase.READY, c.state.value.phase)
         assertEquals(1, f.creates); assertEquals(1, f.discoveryGets); assertEquals(0, f.immediateGets)
     }
 
     @Test fun savedCredentialSurvivesCancellationAndMissingPrfWithoutAnotherCreate(): Unit = runBlocking {
         val f = Fixture(); val c = f.controller()
-        c.begin(f.google); c.save("valid", f)
-        c.verify("valid", object : RecoveryCredentialPort by f {
+        c.begin(f.google); c.save(f)
+        c.verify(object : RecoveryCredentialPort by f {
             override suspend fun get(options: JsonObject): JsonObject =
                 throw androidx.credentials.exceptions.GetCredentialCancellationException()
         })
         assertEquals(AtomicPhase.VERIFY_REQUIRED, c.state.value.phase)
         assertEquals("PROVIDER_CANCELLED", c.state.value.error)
-        f.providerMode = "no-prf"; c.verify("valid", f)
+        f.providerMode = "no-prf"; c.verify(f)
         assertEquals(AtomicPhase.VERIFY_REQUIRED, c.state.value.phase)
         assertEquals("PRF_UNAVAILABLE", c.state.value.error)
         assertEquals(1, f.creates); assertEquals(0, f.generations); assertNull(f.published)
-        f.providerMode = "ok"; c.verify("valid", f)
+        f.providerMode = "ok"; c.verify(f)
         assertEquals(AtomicPhase.READY, c.state.value.phase); assertEquals(1, f.creates)
     }
 
@@ -340,9 +328,9 @@ class AtomicRegistrationControllerTest {
         val c = AtomicRegistrationController(AtomicEnvironment(port, { 0 }, { true },
             { _, _ -> error("no readback expected") }, { _, _, _, _ -> error("no publish expected") },
             { false }, {}, cryptoDispatcher = Dispatchers.Unconfined))
-        c.begin(f.google); c.save("valid", f)
+        c.begin(f.google); c.save(f)
         assertEquals(AtomicPhase.CREDENTIAL_UNKNOWN, c.state.value.phase)
-        c.save("valid", f); assertEquals(1, f.creates)
+        c.save(f); assertEquals(1, f.creates)
         f.statusIds = listOf("b3RoZXI") // Another staged ID cannot stand in for our retained attestation.
         c.resolve()
         assertEquals(AtomicPhase.VERIFY_REQUIRED, c.state.value.phase)
@@ -352,9 +340,9 @@ class AtomicRegistrationControllerTest {
 
     @Test fun lostAckWithSeveralStagedIdsVerifiesTheCreatedIdNotTheFirst(): Unit = runBlocking {
         val f = Fixture(); val c = f.controller(); f.loseCredentialAck = true
-        c.begin(f.google); c.save("valid", f)
+        c.begin(f.google); c.save(f)
         f.statusIds = listOf("b3RoZXI", Fixture.CREDENTIAL)
-        c.resolve(); c.verify("valid", f)
+        c.resolve(); c.verify(f)
         assertEquals(AtomicPhase.READY, c.state.value.phase)
         assertEquals(1, f.creates); assertEquals(1, f.discoveryGets)
         assertTrue(f.requests.filter { it.first == AtomicAction.SETUP_OPTIONS }.all {
@@ -362,18 +350,17 @@ class AtomicRegistrationControllerTest {
         })
     }
 
-    @Test fun newOwnerAndRestartDropPriorHandleAndCreationUncertainty(): Unit = runBlocking {
+    @Test fun newOwnerAndRestartDropPriorCreationUncertainty(): Unit = runBlocking {
         val f = Fixture(); val c = f.controller()
-        c.begin(f.google); c.chooseHandle("previous")
-        c.save("previous", object : RecoveryCredentialPort by f {
+        c.begin(f.google)
+        c.save(object : RecoveryCredentialPort by f {
             override suspend fun create(options: JsonObject): JsonObject = throw IOException("unknown create")
         })
         assertEquals(AtomicPhase.CREDENTIAL_UNKNOWN, c.state.value.phase)
         f.reservationState = "EXPIRED"; f.freshTerminal = true; c.resolve(); c.restart()
-        assertEquals("", c.state.value.handle); assertEquals(AtomicPhase.HANDLE, c.state.value.phase)
-        c.editHandle("unfinished draft"); assertEquals("unfinished draft", c.state.value.handle)
+        assertEquals(AtomicPhase.CREATE_REQUIRED, c.state.value.phase)
         c.begin(f.google)
-        assertEquals("", c.state.value.handle); assertEquals(AtomicPhase.HANDLE, c.state.value.phase)
+        assertEquals(AtomicPhase.CREATE_REQUIRED, c.state.value.phase)
     }
 
     internal class Fixture : AtomicRegistrationPort, RecoveryCredentialPort {
@@ -469,7 +456,6 @@ class AtomicRegistrationControllerTest {
                 val intent = checkNotNull(body); finals += intent
                 when {
                     saved != null -> accepted(true)
-                    finalMode == "handle" -> throw AtomicRegistrationRejected(409, "HANDLE_TAKEN")
                     finalMode == "grant" -> throw AtomicRegistrationRejected(400, "SETUP_REJECTED")
                     finalMode == "lost-before" -> throw IOException("lost before")
                     else -> { saved = intent; reservationState = "ACTIVE"
@@ -506,7 +492,7 @@ class AtomicRegistrationControllerTest {
         }
         private fun outcome() = buildJsonObject {
             val intent = checkNotNull(saved); val record = intent.getValue("record").jsonObject
-            put("operation_id", intent.getValue("operation_id")); put("handle", intent.getValue("handle"))
+            put("operation_id", intent.getValue("operation_id")); put("handle", JsonNull)
             put("account_id", record.getValue("account_id")); put("bundle_id", record.getValue("bundle_id"))
             put("credential_id", CREDENTIAL); put("generation", 1)
         }
@@ -516,7 +502,7 @@ class AtomicRegistrationControllerTest {
         }
         private fun login() = buildJsonObject {
             val intent = checkNotNull(saved)
-            put("user", buildJsonObject { put("user_id", account); put("email", "synthetic@example.invalid"); put("handle", intent.getValue("handle")); put("created_at", "2026-10-21T10:00:00Z") })
+            put("user", buildJsonObject { put("user_id", account); put("email", "synthetic@example.invalid"); put("handle", JsonNull); put("created_at", "2026-10-21T10:00:00Z") })
             put("active_key_bundle", buildJsonObject { put("key_bundle_id", intent.getValue("record").jsonObject.getValue("bundle_id")); put("suite", PreparedIdentity.SUITE); put("protocol_version", 1); put("status", "ACTIVE") })
             put("session_id", FLOW); put("access_token", "pm_at_synthetic"); put("refresh_token", "pm_rt_synthetic")
             put("access_expires_at", "2026-10-21T10:10:00Z"); put("refresh_expires_at", "2026-11-21T10:00:00Z")

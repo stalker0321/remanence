@@ -7,4 +7,5 @@
     <string name="settings_design_access">hozzáférés</string>
     <string name="settings_design_privacy">adatvédelem</string>
     <string name="settings_design_logout">kijelentkezés</string>
+    <string name="settings_choose_handle">felhasználónév választása</string>
 </resources>

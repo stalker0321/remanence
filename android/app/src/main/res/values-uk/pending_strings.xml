@@ -44,11 +44,9 @@
     <string name="pending_proof_blocked">додати листівку можна буде в наступному тестовому оновленні</string>
     <string name="pending_proof_generic">не вийшло. спробуйте ще раз</string>
     <string name="pending_handle_setup_title">оберіть нік</string>
-    <string name="pending_handle_setup_body">щоб надсилати листівки, потрібен нік. потім його не змінити</string>
+    <string name="pending_handle_setup_body">друзі знайдуть вас за ним. обрати нік можна лише один раз</string>
     <string name="pending_handle_setup_label">нік</string>
-    <string name="pending_handle_setup_continue">зберегти й продовжити</string>
-    <string name="pending_handle_setup_back">назад</string>
-    <string name="pending_handle_setup_committed">збережено. повертаємося до надсилання…</string>
+    <string name="pending_handle_setup_continue">зберегти нік</string>
     <string name="pending_handle_setup_invalid">такий нік не підійде. потрібно 3–30 малих латинських літер, цифр, крапок або підкреслень</string>
     <string name="pending_handle_setup_conflict">цей нік уже зайнятий, спробуйте інший</string>
     <string name="pending_handle_setup_network">не вдалося зв’язатися з remanence. перевірте інтернет і спробуйте ще раз</string>

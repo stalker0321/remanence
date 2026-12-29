@@ -4,6 +4,7 @@ import { browserGoogleIdentity } from '../auth/googleBrowser'
 import { continueWithGoogle, type GoogleIdentityPort } from '../auth/google'
 import { RegistrationDraft } from '../auth/register'
 import type { AtomicPort } from '../auth/atomicWire'
+import { HandlePicker } from '../auth/HandlePicker'
 import { enrollHeldIdentity } from '../auth/enroll'
 import { b64 } from '../../../server/src/remanence/recovery/web/crypto.mjs'
 import { apiOrigin, fetchTransport, type ApiTransport, type ByteTransport } from '../auth/http'
@@ -319,7 +320,7 @@ export function App({
   }, [])
 
   const unread = useOpenedUnread({ accountId: view.phase === 'signed-out' ? null : view.accountId, generation: view.generation, route, store, transport, preferences })
-  // Create goes back through its own steps before the arrow leaves it.
+  // Create and Settings go back through their own steps before the arrow leaves them.
   const createBack = useRef<(() => boolean) | null>(null)
   const signedIn = view.phase !== 'signed-out'
   /** The arrow on the account page leads to the screen that sent the person there. */
@@ -333,13 +334,13 @@ export function App({
       <button className="skip-content" onClick={() => content.current?.focus()}>{t('skipContent')}</button>
       {/* One header per screen, as on Android: Home carries its own row, the camera floats its own way back. */}
       {route === 'home' || route === 'scan' ? null
-        : <FlowBar t={t} back={cameFrom} close={route === 'create'} onBack={route === 'create' ? () => createBack.current?.() ?? false : undefined}
+        : <FlowBar t={t} back={cameFrom} close={route === 'create'} onBack={route === 'create' || route === 'settings' ? () => createBack.current?.() ?? false : undefined}
           tools={route === 'account' && !signedIn ? <LanguageMenu language={view.language} onSelect={selectLanguage} label={t('language')} compact /> : undefined} />}
       {deploymentUnavailable ? <p className="notice notice--warning" role="alert" data-deployment-unavailable>{t('deploymentUnavailable')}</p> : null}
       <ShellStatus t={t} details={false} />
       <main className={`route-content route-${route}`} id="route-content" ref={content} tabIndex={-1}>
       {route === 'home' ? <Home t={t} signedIn={signedIn} billing={billing} language={view.language} onSelectLanguage={selectLanguage} unread={unread} /> : null}
-      {route === 'gift' && pendingServicePin ? <Suspense fallback={null}><GiftPage t={t} store={store} keys={keys} transport={transport} pin={pendingServicePin} language={view.language} /></Suspense> : null}
+      {route === 'gift' && pendingServicePin ? <Suspense fallback={null}><GiftPage t={t} store={store} keys={keys} transport={transport} pin={pendingServicePin} language={view.language} linkedCode={currentLocation().giftCode} /></Suspense> : null}
       {route === 'gift' && !pendingServicePin ? <GiftUnavailable t={t} onRetry={() => window.location.reload()} /> : null}
       {route === 'history' ? <Suspense fallback={null}><HistoryPage key={`${view.accountId}:${view.generation}`} fresh={unread} onCancelled={(capsuleId) => billing?.postcardCancelled(capsuleId) ?? false} stampBehind={(capsuleId) => billing?.replyStamp(capsuleId)?.state === 'waiting'} store={store} transport={transport} t={t} language={view.language} /></Suspense> : null}
       {route === 'scan' ? (
@@ -366,6 +367,9 @@ export function App({
           language={view.language}
           onSelectLanguage={selectLanguage}
           handle={view.handle}
+          store={store}
+          transport={transport}
+          goBack={createBack}
           signedIn={view.phase !== 'signed-out'}
           sessionState={view.phase === 'keys-unlocked' ? null : t(phaseKey(view.phase))}
           billingLab={billing !== null && hasLabControls(billing) ? billing : null}
@@ -1870,12 +1874,12 @@ export function Create({
   useEffect(() => { if (isConfirmed) void CreatorComposer.preload().catch(() => undefined) }, [isConfirmed])
 
   useEffect(() => {
-    if (!linked || !open || busy || pending !== null || confirmed !== null) return
+    if (!linked || !open || view.handle === null || busy || pending !== null || confirmed !== null) return
     onLinkedUsed?.()
     if (linked.kind === 'self') void lookup('self')
     else { setHandle(linked.handle); void lookup('named', linked.handle) }
     // lookup reads the current render; the link is consumed exactly once.
-  }, [linked, open])
+  }, [linked, open, view.handle])
 
   function stepBack(): boolean {
     if (!open) return false
@@ -1923,6 +1927,9 @@ export function Create({
       </section>
     )
   }
+
+  // The first postcard needs a handle; it is picked here once, and Create goes on.
+  if (view.handle === null) return <HandlePicker t={t} store={store} transport={transport} />
 
   const canRetry = sendPhase === 'terminal' && sendRetryable(sendOutcome)
   // The last step: photograph the front, then send. One copy for both layouts of the step.

@@ -1357,7 +1357,7 @@ private fun PostcardBackCode(code: String) {
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             // remanence.to/c opens straight on the code entry.
-            Text(android.net.Uri.parse(dev.hryshyn.remanence.BuildConfig.API_BASE_URL).host.orEmpty() + "/c",
+            Text(dev.hryshyn.remanence.session.GiftCodeLink.PRINTED,
                 style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink,
                 modifier = Modifier.testTag("create_pending_site"))
             Text(code, style = MaterialTheme.typography.headlineLarge.copy(fontFamily = mono, letterSpacing = 2.sp),

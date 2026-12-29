@@ -8,7 +8,6 @@
     <string name="rework_signin_title">laipni lūdzam atpakaļ</string>
     <string name="rework_signin_detail">izmantojiet piekļuves atslēgu, lai atgrieztos pie savām pastkartēm</string>
     <string name="rework_signin_action">ieiet ar piekļuves atslēgu</string>
-    <string name="rework_handle_detail">pēc tā citi jūs atradīs</string>
     <string name="rework_create_key_title">lai jūsu paliek jūsu</string>
     <string name="rework_create_key_detail">izvēlieties, kur saglabāt piekļuves atslēgu. pēc tam pārbaudīsim, vai tā spēj aizsargāt jūsu pastkartes</string>
     <string name="rework_create_key">izveidot piekļuves atslēgu</string>

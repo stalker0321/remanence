@@ -41,7 +41,6 @@ warm, plain and short.
 | the digital object | remanence | реманенс | реманенс |
 | public name | username | ник | нік |
 | the person it goes to | recipient | получатель | одержувач |
-| sending your own card, as a count | free sends | бесплатные отправки | безкоштовні відправлення |
 | the prepaid currency: 1 = one printed postcard, mailed | stamp | марка | марка |
 | a stamp slipped behind a sent card, for the answer | reply stamp | марка на ответ | марка на відповідь |
 | the city stamp drawn on a card's back | city stamp | марка города | марка міста |
@@ -65,10 +64,9 @@ counted, and always keeps its second word (марка города / марка 
 two are never mixed up. "Credits" and "отправления" are not used for either.
 
 Your own paper card needs no stamp: say so wherever the two choices meet ("для
-своей бумажной открытки марка не нужна"). Its trial is counted in free sends.
+своей бумажной открытки марка не нужна"). Sending it is free, without a count or a limit.
 
-Never call stamps free: they may have been paid for. "Free" belongs only to the
-trial for sending your own cards.
+Never call stamps free: they may have been paid for.
 
 ## Adding a language
 

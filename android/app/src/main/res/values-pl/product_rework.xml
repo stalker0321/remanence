@@ -8,7 +8,6 @@
     <string name="rework_signin_title">witaj z powrotem</string>
     <string name="rework_signin_detail">użyj klucza dostępu, żeby wrócić do swoich pocztówek</string>
     <string name="rework_signin_action">zaloguj się kluczem dostępu</string>
-    <string name="rework_handle_detail">inni znajdą cię po tej nazwie</string>
     <string name="rework_create_key_title">niech to, co twoje, zostanie twoje</string>
     <string name="rework_create_key_detail">wybierz, gdzie zapisać klucz dostępu. potem sprawdzimy, czy może chronić twoje pocztówki</string>
     <string name="rework_create_key">utwórz klucz dostępu</string>

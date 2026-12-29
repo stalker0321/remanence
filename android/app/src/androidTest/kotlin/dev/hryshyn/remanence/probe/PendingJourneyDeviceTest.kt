@@ -211,15 +211,15 @@ class PendingJourneyDeviceTest {
             recordHandle = { _, _ -> },
         )
         mountEntry("en") {
-            PendingHandleSetupScreen(viewModel = viewModel, onBack = { backed = true }, enabled = true)
+            PendingHandleSetupScreen(viewModel = viewModel, onBack = { backed = true })
         }
         rule.onNodeWithTag("pending_handle_setup").assertIsDisplayed()
         capture("pending-handle-setup-en")
-        rule.onNodeWithTag("pending_handle_setup_back").performClick()
+        rule.onNodeWithTag("access_back").performClick()
         rule.runOnIdle { assertTrue(backed) }
     }
 
-    @Test fun handleSetupInvalidShowsGenericError() {
+    @Test fun handleSetupKeepsAnInvalidHandleFromBeingSaved() {
         val viewModel = PendingHandleSetupViewModel(
             r17 = dev.hryshyn.remanence.core.data.network.HandleCommitPort { _, _ ->
                 error("no network in this fixture")
@@ -231,12 +231,12 @@ class PendingJourneyDeviceTest {
             recordHandle = { _, _ -> },
         )
         mountEntry("en") {
-            PendingHandleSetupScreen(viewModel = viewModel, onBack = {}, enabled = true)
+            PendingHandleSetupScreen(viewModel = viewModel, onBack = {})
         }
         // Client-side validation only: no network touched for bad input.
-        rule.onNodeWithTag("pending_handle_setup_field").performTextInput("??")
-        rule.onNodeWithTag("pending_handle_setup_continue").performClick()
-        rule.onNodeWithTag("pending_handle_setup_error").assertIsDisplayed()
+        rule.onNodeWithTag("access_handle_input").performTextInput("??")
+        rule.onNodeWithTag("access_handle_continue").assertIsNotEnabled()
+        rule.onNodeWithTag("access_handle_guidance").assertIsDisplayed()
         capture("pending-handle-setup-invalid-en")
     }
 

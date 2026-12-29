@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">ez nem sikerült. próbálja újra</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">válasszon felhasználónevet</string>
-    <string name="pending_handle_setup_body">képeslap küldéséhez felhasználónév szükséges. később nem módosítható</string>
+    <string name="pending_handle_setup_body">a barátai ez alapján találják majd meg. csak egyszer választhatja ki</string>
     <string name="pending_handle_setup_label">felhasználónév</string>
-    <string name="pending_handle_setup_continue">mentés és folytatás</string>
-    <string name="pending_handle_setup_back">vissza</string>
-    <string name="pending_handle_setup_committed">elmentve. vissza a küldéshez…</string>
+    <string name="pending_handle_setup_continue">felhasználónév mentése</string>
     <string name="pending_handle_setup_invalid">ez a felhasználónév nem megfelelő. 3–30 kis latin betű, szám, pont vagy aláhúzás szükséges</string>
     <string name="pending_handle_setup_conflict">ez a felhasználónév már foglalt, próbáljon másikat</string>
     <string name="pending_handle_setup_network">nincs kapcsolat a remanence szolgáltatással. ellenőrizze az internetkapcsolatot, és próbálja újra</string>

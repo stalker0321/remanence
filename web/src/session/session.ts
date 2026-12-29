@@ -164,6 +164,18 @@ export class SessionStore {
     this.#emit()
   }
 
+  /**
+   * The handle this account picked, once. The visit goes on (same generation);
+   * a handle that is already there never changes.
+   */
+  adoptHandle(accountId: string, handle: string): void {
+    if (this.#view.phase === 'signed-out' || this.#view.accountId !== accountId) throw new SessionError('STALE')
+    if (this.#view.handle === handle) return
+    if (this.#view.handle !== null || handle === '') throw new SessionError('INVALID_ACCOUNT')
+    this.#view = { ...this.#view, handle }
+    this.#emit()
+  }
+
   setLanguage(language: Language): void {
     if (this.#view.language === language) return
     this.#view = { ...this.#view, language }

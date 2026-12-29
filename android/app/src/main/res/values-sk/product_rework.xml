@@ -8,7 +8,6 @@
     <string name="rework_signin_title">vitajte späť</string>
     <string name="rework_signin_detail">použite svoj prístupový kľúč, aby ste sa vrátili k pohľadniciam</string>
     <string name="rework_signin_action">prihlásiť sa prístupovým kľúčom</string>
-    <string name="rework_handle_detail">podľa neho vás ostatní nájdu</string>
     <string name="rework_create_key_title">nech to, čo je vaše, zostane vaše</string>
     <string name="rework_create_key_detail">vyberte, kam uložiť prístupový kľúč. potom skontrolujeme, či vie chrániť vaše pohľadnice</string>
     <string name="rework_create_key">vytvoriť prístupový kľúč</string>

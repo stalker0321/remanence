@@ -7,4 +7,5 @@
     <string name="settings_design_access">достъп</string>
     <string name="settings_design_privacy">поверителност</string>
     <string name="settings_design_logout">излезте</string>
+    <string name="settings_choose_handle">избор на потребителско име</string>
 </resources>

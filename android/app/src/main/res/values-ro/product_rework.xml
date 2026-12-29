@@ -8,7 +8,6 @@
     <string name="rework_signin_title">bine ați revenit</string>
     <string name="rework_signin_detail">folosiți cheia de acces pentru a reveni la cărțile poștale</string>
     <string name="rework_signin_action">conectați-vă cu o cheie de acces</string>
-    <string name="rework_handle_detail">oamenii vă vor găsi după el</string>
     <string name="rework_create_key_title">ce vă aparține să rămână al dumneavoastră</string>
     <string name="rework_create_key_detail">alegeți unde să salvați cheia de acces. apoi vom verifica dacă poate proteja cărțile poștale</string>
     <string name="rework_create_key">creați cheia de acces</string>

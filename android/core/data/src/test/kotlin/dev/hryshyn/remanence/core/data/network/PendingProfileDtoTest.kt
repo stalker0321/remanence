@@ -58,6 +58,12 @@ class PendingProfileDtoTest {
     }
 
     @Test
+    fun signInAlwaysSaysItUnderstandsAnAccountWithoutAHandle() {
+        val built = PendingProfileHeaders.applyToSignIn(Request.Builder().url("https://example.org/")).build()
+        assertEquals("2", built.header(PendingProfileHeaders.HEADER))
+    }
+
+    @Test
     fun loginResponseWithProfileVersionDecodes() {
         val dto = NetworkJson.decodeFromString<LoginResponseDto>(
             """{"user":{"user_id":"0198f0a0-0000-7000-8000-00000000aa01","email":"a42@example.test","handle":null,"created_at":"2026-10-13T12:00:00Z","profile_version":2},"active_key_bundle":{"key_bundle_id":"b","suite":"s","protocol_version":1,"status":"ACTIVE"},"session_id":"s","access_token":"a","access_expires_at":"e","refresh_token":"r","refresh_expires_at":"e"}""",

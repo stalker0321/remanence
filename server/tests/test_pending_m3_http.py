@@ -147,6 +147,9 @@ def _build_client(session_factory, *, flags_on: bool, user_id, session_id, ctx_o
     app.dependency_overrides[get_db_session] = _factory
     app.dependency_overrides[get_authenticated_principal] = _principal
     app.include_router(pending_router)
+    from remanence.api.users import router as users_router
+
+    app.include_router(users_router)
     return TestClient(app, raise_server_exceptions=False)
 
 

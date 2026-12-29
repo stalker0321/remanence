@@ -24,7 +24,7 @@ export class AtomicFixture {
   grants = 0
   noPrf = false; cancelProvider = false
   prfAtCreation = false; creationGrant = false
-  finalMode: 'ok' | 'lost-before' | 'lost-after' | 'handle' | 'expired-grant' | 'malformed' = 'ok'
+  finalMode: 'ok' | 'lost-before' | 'lost-after' | 'expired-grant' | 'malformed' = 'ok'
   readMode: 'ok' | 'missing' | 'wrong-account' | 'wrong-bundle' | 'wrong-credential' | 'wrong-anchor' | 'corrupt' | 'offline' = 'ok'
   pause: (point: string) => Promise<void> = async () => undefined
   after: (point: string, result: ApiResult) => ApiResult = (_point, result) => result
@@ -46,7 +46,7 @@ export class AtomicFixture {
   }
   login() {
     if (!this.saved) throw new Error('No account in fixture')
-    return { user: { user_id: this.saved.record.account_id, handle: this.saved.handle }, active_key_bundle: this.saved.key_bundle,
+    return { user: { user_id: this.saved.record.account_id, handle: null }, active_key_bundle: this.saved.key_bundle,
       session_id: FLOW, access_token: 'pm_at_synthetic', refresh_token: 'pm_rt_synthetic', access_expires_at: deadline, refresh_expires_at: deadline }
   }
   reply(): RecoveryReply {
@@ -83,14 +83,13 @@ export class AtomicFixture {
       const intent = structuredClone(input.body) as FinalIntent
       this.intents.push(intent)
       if (this.finalMode === 'lost-before') throw new AuthError('TRANSPORT_FAILED')
-      if (this.finalMode === 'handle') result = { status: 409, body: { reason: 'HANDLE_TAKEN' } }
-      else if (this.finalMode === 'expired-grant') result = { status: 400, body: { reason: 'SETUP_REJECTED' } }
+      if (this.finalMode === 'expired-grant') result = { status: 400, body: { reason: 'SETUP_REJECTED' } }
       else {
         if (!this.saved) {
           this.saved = intent; this.provisions++
           this.reservation.state = 'ACTIVE'
           this.reservation.outcome = { operation_id: intent.operation_id, account_id: intent.record.account_id,
-            bundle_id: intent.key_bundle.key_bundle_id, credential_id: intent.record.credential_id, handle: intent.handle, generation: 1 }
+            bundle_id: intent.key_bundle.key_bundle_id, credential_id: intent.record.credential_id, handle: null, generation: 1 }
           result = { status: 201, body: { status: 'ACTIVE', outcome: this.reservation.outcome, login: this.login() } }
         } else if (JSON.stringify(this.saved) === JSON.stringify(intent)) result.body = { status: 'ACTIVE', outcome: this.reservation.outcome, reauthenticate: true }
         else result = { status: 409, body: { reason: 'ALREADY_ACTIVE' } }

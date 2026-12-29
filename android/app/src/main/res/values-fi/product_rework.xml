@@ -8,7 +8,6 @@
     <string name="rework_signin_title">tervetuloa takaisin</string>
     <string name="rework_signin_detail">käytä avainkoodia palataksesi postikortteihisi</string>
     <string name="rework_signin_action">kirjaudu avainkoodilla</string>
-    <string name="rework_handle_detail">muut löytävät sinut sillä</string>
     <string name="rework_create_key_title">pidä omasi omana</string>
     <string name="rework_create_key_detail">valitse, minne tallennat avainkoodisi. sen jälkeen tarkistamme, että se pystyy suojaamaan postikorttisi</string>
     <string name="rework_create_key">luo avainkoodi</string>

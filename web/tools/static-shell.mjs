@@ -40,7 +40,7 @@ function workerProgram(manifest) {
   const denied = /\/(?:api|v1|v2|auth|recovery|music|blob|blobs|photo|photos|artwork|capsules|opencv)(?:\/|$)|\/(?:app-config|atomic-test-config)\.json$/i
   // Mirrors isAppPath in src/router/route.ts; /review is a server page.
   const appPage = (pathname) => pathname.startsWith(base) &&
-    /^(?:c|me|gift|scan|create|account|settings|history|@?[A-Za-z0-9_.]{3,30})\/?$/.test(pathname.slice(base.length)) &&
+    /^(?:c(?:\/[^/]{1,64})?|me|gift|scan|create|account|settings|history|@?[A-Za-z0-9_.]{3,30})\/?$/.test(pathname.slice(base.length)) &&
     !/^(?:review|legal)\/?$/.test(pathname.slice(base.length))
   const hex = (buffer) => Array.from(new Uint8Array(buffer), (n) => n.toString(16).padStart(2, '0')).join('')
   const validPath = (url) => url.origin === self.location.origin &&

@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">não funcionou. tente novamente</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">escolha um nome de utilizador</string>
-    <string name="pending_handle_setup_body">precisa de um nome de utilizador para enviar postais. não pode ser alterado depois</string>
+    <string name="pending_handle_setup_body">os seus amigos vão encontrar a sua conta por este nome. só pode escolhê-lo uma vez</string>
     <string name="pending_handle_setup_label">nome de utilizador</string>
-    <string name="pending_handle_setup_continue">guardar e continuar</string>
-    <string name="pending_handle_setup_back">voltar</string>
-    <string name="pending_handle_setup_committed">guardado. a voltar ao envio…</string>
+    <string name="pending_handle_setup_continue">guardar nome de utilizador</string>
     <string name="pending_handle_setup_invalid">esse nome de utilizador não funciona. 3–30 letras latinas minúsculas, números, pontos ou sublinhados</string>
     <string name="pending_handle_setup_conflict">este nome de utilizador já está ocupado, tente outro</string>
     <string name="pending_handle_setup_network">sem ligação ao remanence. verifique a internet e tente novamente</string>

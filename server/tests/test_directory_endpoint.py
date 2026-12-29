@@ -217,13 +217,13 @@ def test_lookup_by_user_id_returns_exact_public_allow_list(directory_env) -> Non
     assert "private" not in serialized.lower()
 
 
-def test_lookup_by_user_id_returns_current_handle_after_rename(directory_env) -> None:
+def test_lookup_by_user_id_returns_handle_once_chosen(directory_env) -> None:
     client, _ = directory_env
-    seed = _seed(client)
+    seed = _seed(client, handle=None)
     headers = {"Authorization": f"Bearer {seed['access_token']}"}
     changed = client.patch(
         "/v1/me/handle",
-        json={"handle": "@Renamed_Alice"},
+        json={"handle": "@Chosen_Alice"},
         headers=headers,
     )
     assert changed.status_code == 200
@@ -233,7 +233,7 @@ def test_lookup_by_user_id_returns_current_handle_after_rename(directory_env) ->
     body = response.json()
     assert body["user"] == {
         "user_id": seed["user"]["user_id"],
-        "handle": "renamed_alice",
+        "handle": "chosen_alice",
     }
     assert body["key_bundle"]["user_id"] == seed["user"]["user_id"]
 

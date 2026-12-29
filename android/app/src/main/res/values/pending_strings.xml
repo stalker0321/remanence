@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">that didn’t work. try again</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">pick a username</string>
-    <string name="pending_handle_setup_body">you need a username to send postcards. it can’t be changed later</string>
+    <string name="pending_handle_setup_body">friends will find you by it. you can only choose it once</string>
     <string name="pending_handle_setup_label">username</string>
-    <string name="pending_handle_setup_continue">save and continue</string>
-    <string name="pending_handle_setup_back">back</string>
-    <string name="pending_handle_setup_committed">saved. back to sending…</string>
+    <string name="pending_handle_setup_continue">save username</string>
     <string name="pending_handle_setup_invalid">that username won’t work. 3–30 lowercase latin letters, digits, dots or underscores</string>
     <string name="pending_handle_setup_conflict">this username is taken, try another</string>
     <string name="pending_handle_setup_network">no connection to remanence. check your internet and try again</string>

@@ -8,7 +8,6 @@
     <string name="rework_signin_title">eccoti di nuovo</string>
     <string name="rework_signin_detail">usa la tua passkey per tornare alle tue cartoline</string>
     <string name="rework_signin_action">accedi con una passkey</string>
-    <string name="rework_handle_detail">le persone ti troveranno con questo nome</string>
     <string name="rework_create_key_title">tieni ciò che è tuo solo per te</string>
     <string name="rework_create_key_detail">scegli dove salvare la tua passkey. poi controlleremo che possa proteggere le tue cartoline</string>
     <string name="rework_create_key">crea passkey</string>

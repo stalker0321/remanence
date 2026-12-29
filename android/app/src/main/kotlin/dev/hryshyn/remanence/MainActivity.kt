@@ -14,8 +14,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.saveable.rememberSaveable
 import dev.hryshyn.remanence.ui.hold.HoldTheme
 import dev.hryshyn.remanence.ui.hold.HoldTextButton
-import dev.hryshyn.remanence.ui.motion.AstraEnterTransition
-import dev.hryshyn.remanence.ui.motion.rememberAstraMotion
 import dev.hryshyn.remanence.ui.hold.HoldInformation
 import dev.hryshyn.remanence.ui.hold.HoldSpace
 import dev.hryshyn.remanence.session.HomeIntent
@@ -40,7 +38,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.hryshyn.remanence.session.RootScreen
 import dev.hryshyn.remanence.session.RootViewModel
-import dev.hryshyn.remanence.ui.auth.TicketClaimContent
 import dev.hryshyn.remanence.ui.auth.AccessPage
 import dev.hryshyn.remanence.ui.auth.AccessHeading
 import dev.hryshyn.remanence.ui.auth.GoogleSignInButton
@@ -69,6 +66,23 @@ import dev.hryshyn.remanence.ui.locale.AppLocaleController
  */
 class MainActivity : AppCompatActivity() {
 
+    private val factory by lazy { RemanenceViewModelFactory((application as RemanenceApplication).container) }
+
+    /** remanence.to/c while the app is already open. */
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openCodeLink(intent)
+    }
+
+    private fun openCodeLink(intent: android.content.Intent?) {
+        if (intent?.action != android.content.Intent.ACTION_VIEW) return
+        // Reopened from Recents: the same old link, not a new request.
+        if (intent.flags and android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val code = dev.hryshyn.remanence.session.GiftCodeLink.parse(intent.dataString) ?: return
+        androidx.lifecycle.ViewModelProvider(this, factory)[RootViewModel::class.java].requestCodeEntry(code)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -76,6 +90,7 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
         )
         val container = (application as RemanenceApplication).container
+        if (savedInstanceState == null) openCodeLink(intent)
 
         setContent {
             // Hoisted here (not in a ViewModel): the persisted tag restores
@@ -89,7 +104,6 @@ class MainActivity : AppCompatActivity() {
             var appLocale by remember(localeListTag) {
                 mutableStateOf(container.appLocaleRepository.load())
             }
-            val factory = remember { RemanenceViewModelFactory(container) }
             val rootViewModel: RootViewModel = viewModel(factory = factory)
             val destination by rootViewModel.destination.collectAsStateWithLifecycle()
             // A reply stamp just taken from a closed postcard; it is already credited.
@@ -215,7 +229,7 @@ private fun RootSurface(
         healthMonitor.recheck()
     }
 
-    // T186 M7a: a committed first-send handle re-resolves the root, which
+    // A committed handle re-resolves the root, which
     // reloads Active WITH the handle and continues into Create via the gate.
     val setupViewModel: dev.hryshyn.remanence.pending.PendingHandleSetupViewModel =
         viewModel(factory = factory)
@@ -236,7 +250,7 @@ private fun RootSurface(
     // Real capability derivation: authenticated AND both keysets on device.
     LaunchedEffect(authState) {
         capabilityViewModel.onAuthStateChanged(authState)
-        setupViewModel.onAuthChanged()
+        setupViewModel.onAuthChanged((authState as? AuthUiState.Authenticated)?.userId)
         historyViewModel.bind((authState as? AuthUiState.Authenticated)?.userId)
         (authState as? AuthUiState.Authenticated)?.let {
             dev.hryshyn.remanence.opened.OpenedPostcardsWorker.schedule(container.appContext, it.userId)
@@ -263,10 +277,8 @@ private fun RootSurface(
     val atomicBack: () -> Unit = {
         if (!atomicState.busy && !recoveryBusy) {
             if (atomicExistingAccount) atomicExistingAccount = false
-            else if (!atomicViewModel.backToHandle()) {
-                if (atomicState.phase != dev.hryshyn.remanence.auth.AtomicPhase.IDLE) atomicExitRequested = true
-                else { atomicViewModel.leave(); rootViewModel.cancelHomeIntent() }
-            }
+            else if (atomicState.phase != dev.hryshyn.remanence.auth.AtomicPhase.IDLE) atomicExitRequested = true
+            else { atomicViewModel.leave(); rootViewModel.cancelHomeIntent() }
         }
     }
     BackHandler(authState == AuthUiState.SignedOut && homeIntent != null) {
@@ -293,10 +305,6 @@ private fun RootSurface(
         authState = authState,
         destination = destination,
         authenticationContent = {
-            // One regime read for the auth substate arrivals below; the
-            // wrappers are mount-triggered, so typing/busy/error never
-            // replays them.
-            val authMotion = rememberAstraMotion()
             val setupRequired = authState as? AuthUiState.RecoverySetupRequired
             if (setupRequired != null) {
                 AccessPage(footer = { AccessLanguageControl(current = appLocale, onSelect = onLocaleSelected) }) {
@@ -337,43 +345,27 @@ private fun RootSurface(
                     backEnabled = !recoveryBusy && !googleWorking,
                     footer = { AccessLanguageControl(current = appLocale, onSelect = onLocaleSelected) },
                 ) {
-                    if (googleViewModel.hasTicket && authState == AuthUiState.SignedOut) {
-                        var handle by rememberSaveable { mutableStateOf("") }
-                        AstraEnterTransition(motion = authMotion) {
-                            Column(Modifier.fillMaxSize()) {
-                                TicketClaimContent(
-                                    handle = handle,
-                                    onHandleChange = { if (it.length <= 30) handle = it },
-                                    busy = googleWorking,
-                                    serverError = failed?.let { stringResource(it.message.resourceId) },
-                                    onRetryAccount = { googleViewModel.start(googleCredentials) },
-                                    onContinue = { googleViewModel.register(handle) },
-                                )
-                            }
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = HoldSpace.Gutter),
+                        verticalArrangement = Arrangement.spacedBy(HoldSpace.Section)) {
+                        AccessHeading(stringResource(if (authState == AuthUiState.RecoveryRequired) R.string.access_restore_title else R.string.hold_auth_title), if (authState == AuthUiState.RecoveryRequired) null else stringResource(when (homeIntent) {
+                            HomeIntent.OPEN -> R.string.access_open_detail
+                            HomeIntent.MAKE -> R.string.access_make_detail
+                            else -> R.string.access_default_detail
+                        }))
+                        if (authState == AuthUiState.RequiresConnectivity) {
+                            HoldInformation(stringResource(R.string.access_connection_detail))
+                            HoldTextButton(onClick = rootViewModel::onAppForegrounded) { Text(stringResource(R.string.mvp_retry_connection)) }
                         }
-                    } else {
-                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = HoldSpace.Gutter),
-                            verticalArrangement = Arrangement.spacedBy(HoldSpace.Section)) {
-                            AccessHeading(stringResource(if (authState == AuthUiState.RecoveryRequired) R.string.access_restore_title else R.string.hold_auth_title), if (authState == AuthUiState.RecoveryRequired) null else stringResource(when (homeIntent) {
-                                HomeIntent.OPEN -> R.string.access_open_detail
-                                HomeIntent.MAKE -> R.string.access_make_detail
-                                else -> R.string.access_default_detail
-                            }))
-                            if (authState == AuthUiState.RequiresConnectivity) {
-                                HoldInformation(stringResource(R.string.access_connection_detail))
-                                HoldTextButton(onClick = rootViewModel::onAppForegrounded) { Text(stringResource(R.string.mvp_retry_connection)) }
-                            }
-                            if (BuildConfig.REMANENCE_GOOGLE_SIGN_IN_ENABLED && authState == AuthUiState.SignedOut) {
-                                GoogleSignInButton(onClick = { googleViewModel.start(googleCredentials) }, enabled = !googleWorking && !recoveryBusy, busy = googleWorking)
-                                if (failed != null) Text(stringResource(failed.message.resourceId),
-                                    color = dev.hryshyn.remanence.ui.hold.HoldColors.Error, style = MaterialTheme.typography.bodyMedium)
-                            }
-                            if (!googleWorking) dev.hryshyn.remanence.recovery.RecoveryActions(container, hasIdentity = false,
-                                recoveryRequired = authState == AuthUiState.RecoveryRequired, onRecovered = rootViewModel::onSessionEstablished,
-                                onBusyChange = { recoveryBusy = it })
-                            if (authState == AuthUiState.RecoveryRequired || authState == AuthUiState.RequiresConnectivity) HoldTextButton(enabled = !recoveryBusy, onClick = { logoutRequested = true }) {
-                                Text(stringResource(R.string.hold_logout), color = dev.hryshyn.remanence.ui.hold.HoldColors.Destructive)
-                            }
+                        if (BuildConfig.REMANENCE_GOOGLE_SIGN_IN_ENABLED && authState == AuthUiState.SignedOut) {
+                            GoogleSignInButton(onClick = { googleViewModel.start(googleCredentials) }, enabled = !googleWorking && !recoveryBusy, busy = googleWorking)
+                            if (failed != null) Text(stringResource(failed.message.resourceId),
+                                color = dev.hryshyn.remanence.ui.hold.HoldColors.Error, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        if (!googleWorking) dev.hryshyn.remanence.recovery.RecoveryActions(container, hasIdentity = false,
+                            recoveryRequired = authState == AuthUiState.RecoveryRequired, onRecovered = rootViewModel::onSessionEstablished,
+                            onBusyChange = { recoveryBusy = it })
+                        if (authState == AuthUiState.RecoveryRequired || authState == AuthUiState.RequiresConnectivity) HoldTextButton(enabled = !recoveryBusy, onClick = { logoutRequested = true }) {
+                            Text(stringResource(R.string.hold_logout), color = dev.hryshyn.remanence.ui.hold.HoldColors.Destructive)
                         }
                     }
                 }
@@ -451,7 +443,10 @@ private fun RootSurface(
                     (container.postcardBilling as? dev.hryshyn.remanence.billing.PostcardBillingLabControls)?.let { controls ->
                         dev.hryshyn.remanence.ui.settings.PostcardBillingLabSection(container.postcardBilling!!, controls)
                     }
-                }, showHeader = false)
+                }, showHeader = false,
+                handlePicker = { onBack ->
+                    dev.hryshyn.remanence.pending.PendingHandleSetupScreen(setupViewModel, onBack)
+                })
             }
         },
         createContent = {
@@ -469,18 +464,15 @@ private fun RootSurface(
                 historyViewModel.loadRecent()
             }
             androidx.compose.runtime.key(createEpoch) {
-                // T186 first-send handle gate: a handleless receive-only
-                // account never enters the send flow (no placeholder
-                // identity, no silent v1 send). The notice explains and
-                // returns; the R17 commit lands in milestone 4.
-                val handleGate = dev.hryshyn.remanence.pending.PendingFeatureGate.isEnabled() &&
+                // A new account has no handle until its first postcard: Create
+                // starts with choosing one, in every build.
+                val handleGate = authState is AuthUiState.Authenticated &&
                     dev.hryshyn.remanence.pending.PendingReceivePolicy.shouldPromptForHandleOnSend(
                         dev.hryshyn.remanence.pending.PendingReceiveProfile(
                             handle = (authState as? AuthUiState.Authenticated)?.handle,
                         ),
                     )
                 if (handleGate) {
-                    // T186 M7a: real first-send handle form (frozen R17).
                     // Committed refreshes the root above, which re-resolves
                     // Active WITH the handle and continues into Create.
                     // setupViewModel is hoisted at the root surface so the
@@ -837,8 +829,11 @@ private fun ScanFlowSurface(
         )
         if (!opened) scanViewModel.resetSession()
     }
+    val codeEntry by rootViewModel.codeEntry.collectAsStateWithLifecycle()
     ScanScreen(
         viewModel = scanViewModel,
+        codeEntryRequest = codeEntry,
+        onCodeEntryShown = rootViewModel::onCodeEntryShown,
         pendingLookup = pendingLookup,
         newProofVm = newProofVm,
         resumeOwnerId = resumeOwnerId,

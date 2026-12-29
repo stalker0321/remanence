@@ -8,7 +8,6 @@
     <string name="rework_signin_title">καλώς ορίσατε ξανά</string>
     <string name="rework_signin_detail">χρησιμοποιήστε το κλειδί πρόσβασής σας για να επιστρέψετε στις καρτ ποστάλ σας</string>
     <string name="rework_signin_action">σύνδεση με κλειδί πρόσβασης</string>
-    <string name="rework_handle_detail">με αυτό θα σας βρίσκουν οι άλλοι</string>
     <string name="rework_create_key_title">κρατήστε δικά σας όσα σας ανήκουν</string>
     <string name="rework_create_key_detail">επιλέξτε πού θα αποθηκευτεί το κλειδί πρόσβασής σας. μετά θα ελέγξουμε αν μπορεί να προστατεύσει τις καρτ ποστάλ σας</string>
     <string name="rework_create_key">νέο κλειδί πρόσβασης</string>

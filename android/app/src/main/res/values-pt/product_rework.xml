@@ -8,7 +8,6 @@
     <string name="rework_signin_title">olá de novo</string>
     <string name="rework_signin_detail">use a sua chave de acesso para voltar aos seus postais</string>
     <string name="rework_signin_action">entrar com chave de acesso</string>
-    <string name="rework_handle_detail">é por este nome que encontram a sua conta</string>
     <string name="rework_create_key_title">mantenha o que é seu, só seu</string>
     <string name="rework_create_key_detail">escolha onde guardar a sua chave de acesso. depois verificamos se consegue proteger os seus postais</string>
     <string name="rework_create_key">criar chave de acesso</string>

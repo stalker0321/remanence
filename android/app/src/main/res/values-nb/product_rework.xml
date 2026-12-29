@@ -8,7 +8,6 @@
     <string name="rework_signin_title">velkommen tilbake</string>
     <string name="rework_signin_detail">bruk passnøkkelen din for å komme tilbake til postkortene dine</string>
     <string name="rework_signin_action">logg inn med passnøkkel</string>
-    <string name="rework_handle_detail">folk finner deg med dette</string>
     <string name="rework_create_key_title">hold det som er ditt, for deg selv</string>
     <string name="rework_create_key_detail">velg hvor du vil lagre passnøkkelen din. etterpå sjekker vi at den kan beskytte postkortene dine</string>
     <string name="rework_create_key">opprett passnøkkel</string>

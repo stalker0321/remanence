@@ -20,12 +20,10 @@ export function AtomicAccount(props: { store: SessionStore; keys: MemoryKeys; tr
   const [controller] = useState(() => new AtomicRegistration({ session: store, keys, api: transport, setup, google, passkeys }))
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot)
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot)
-  const [handle, setHandle] = useState('')
   const [restoring, setRestoring] = useState(false)
   const [restoreNotice, setRestoreNotice] = useState<MessageKey | null>(null)
   const restore = useRef<AbortController | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
-  const input = useRef<HTMLInputElement>(null)
   const signedIn = view.phase !== 'signed-out'
   const unlocked = signedIn && view.phase !== 'authenticated'
   // Coming here to sign in ends where the person was going, or at home;
@@ -37,7 +35,6 @@ export function AtomicAccount(props: { store: SessionStore; keys: MemoryKeys; tr
     navigate(returnTo ? href(returnTo) : href('home'), 'replace')
   }, [unlocked, returnTo])
   const busy = state.busy || restoring
-  const choosing = state.phase === 'handle' || state.phase === 'handle-conflict'
   const creating = state.phase === 'passkey' || state.phase === 'creating'
   const verifying = state.phase === 'verify' || state.phase === 'assertion-required' || state.phase === 'saving'
   const pendingCredential = state.phase === 'credential-pending'
@@ -63,11 +60,10 @@ export function AtomicAccount(props: { store: SessionStore; keys: MemoryKeys; tr
   }, [controller, store])
   useEffect(() => {
     if (state.busy) return
-    if (state.phase === 'handle' || state.phase === 'handle-conflict') input.current?.focus()
-    else heading.current?.focus()
+    heading.current?.focus()
   }, [state.phase, state.busy])
 
-  function leave() { restore.current?.abort(); controller.leave(); setHandle(''); setRestoreNotice(null) }
+  function leave() { restore.current?.abort(); controller.leave(); setRestoreNotice(null) }
   async function open() {
     if (restore.current || busy) return
     const abort = new AbortController(); restore.current = abort; setRestoring(true); setRestoreNotice(null)
@@ -81,17 +77,16 @@ export function AtomicAccount(props: { store: SessionStore; keys: MemoryKeys; tr
     : state.phase === 'unknown' ? 'atomicUnknown' : state.phase === 'terminal' ? 'atomicTerminal'
     : state.phase === 'reauthenticate' ? 'atomicReauthenticate' : state.phase === 'restore-required' ? 'atomicRestore'
     : state.phase === 'assertion-required' ? 'atomicAssertion' : state.phase === 'saving' ? 'atomicSaving' : null
-  const errorMessage: MessageKey | null = state.error === null || state.phase === 'unknown' ? null : ({ HANDLE_TAKEN: 'handleTaken', HANDLE_INVALID: 'handleInvalid',
-    PRF_UNAVAILABLE: 'prfUnavailable', PASSKEY_CANCELLED: 'passkeyCancelled', PASSKEY_UNAVAILABLE: 'passkeyUnavailable',
+  const errorMessage: MessageKey | null = state.error === null || state.phase === 'unknown' ? null : ({ PRF_UNAVAILABLE: 'prfUnavailable', PASSKEY_CANCELLED: 'passkeyCancelled', PASSKEY_UNAVAILABLE: 'passkeyUnavailable',
     GOOGLE_CANCELLED: 'googleCancelled', GOOGLE_CLIENT_UNAVAILABLE: 'googleUnavailable', EXISTING_ACCOUNT_REQUIRES_LINK: 'linkRequired', CLIENT_UPGRADE_REQUIRED: 'upgradeRequired',
     REGISTRATION_ADMISSION_CLOSED: 'atomicUnavailable', WRONG_CREDENTIAL: 'wrongPasskey', WRONG_ACCOUNT: 'wrongPasskey',
   } as Record<string, MessageKey>)[state.error] ?? 'atomicFailure'
   const unsupported = state.error === 'PRF_UNAVAILABLE'
   const unreadableCreation = state.error === 'PASSKEY_CREATION_UNRESOLVED'
   const stopped = unsupported || unreadableCreation
-  const title: MessageKey = unreadableCreation ? 'atomicUnreadableTitle' : unsupported ? 'atomicUnsupportedTitle' : unlocked ? 'accountReadyTitle' : signedIn ? 'accountLockedTitle' : choosing ? 'accountHandleTitle'
+  const title: MessageKey = unreadableCreation ? 'atomicUnreadableTitle' : unsupported ? 'atomicUnsupportedTitle' : unlocked ? 'accountReadyTitle' : signedIn ? 'accountLockedTitle'
     : creating ? 'atomicCreateTitle' : verifying || pendingCredential ? 'atomicCreatedTitle' : state.phase === 'unknown' ? 'atomicCheck' : 'atomicSignInTitle'
-  const body: MessageKey = unreadableCreation ? 'atomicUnreadableBody' : unsupported ? 'atomicUnsupportedBody' : signedIn ? unlocked ? 'accountVisitHint' : 'authBody' : choosing ? 'atomicHandleBody'
+  const body: MessageKey = unreadableCreation ? 'atomicUnreadableBody' : unsupported ? 'atomicUnsupportedBody' : signedIn ? unlocked ? 'accountVisitHint' : 'authBody'
     : creating ? 'atomicCreateBody' : pendingCredential ? 'atomicPendingBody' : verifying ? 'atomicVerifyBody' : 'atomicSignInBody'
   // Signed in: who you are, how long it lasts, and the way out. Making and
   // opening live on the home page and the menu, not here.
@@ -103,7 +98,7 @@ export function AtomicAccount(props: { store: SessionStore; keys: MemoryKeys; tr
     <div className="actions"><button type="button" onClick={() => { leave(); store.signOut() }}>{t('signOut')}</button></div>
   </section>
   return <section className="card atomic-account" data-atomic-phase={state.phase}>
-    {!signedIn && !start ? <StepTrail labels={['stepAccount', 'stepHandle', 'atomicStepCreate', 'atomicStepVerify']} current={state.phase === 'idle' || state.phase === 'google' ? 0 : choosing ? 1 : creating || pendingCredential ? 2 : 3} t={t} /> : null}
+    {!signedIn && !start ? <StepTrail labels={['stepAccount', 'atomicStepCreate', 'atomicStepVerify']} current={creating || pendingCredential ? 1 : 2} t={t} /> : null}
     <div className="account-layout">
     <div className="account-intro">
     <h1 ref={heading} tabIndex={-1}>{t(title)}</h1>
@@ -114,20 +109,12 @@ export function AtomicAccount(props: { store: SessionStore; keys: MemoryKeys; tr
     {unlocked ? <p className="account-ready" role="status"><Icon name="check" />{t('atomicReady')}</p> : phaseMessage ? <p className="notice" role="status">{t(phaseMessage)}</p> : null}
     {errorMessage && !unreadableCreation ? <p className="notice notice--warning" role="alert" data-capability-stop={unsupported || undefined}>{t(unsupported ? 'atomicUnsupportedHint' : errorMessage)}</p> : null}
     {restoreNotice ? <p className="notice" role="alert">{t(restoreNotice)}</p> : null}
-    {!signedIn && choosing ? <form onSubmit={(event) => { event.preventDefault(); if (state.phase === 'handle-conflict') void controller.save(handle); else controller.chooseHandle(handle) }}>
-      <label htmlFor="atomic-handle">{t('handleLabel')}</label>
-      <input ref={input} id="atomic-handle" name="handle" value={handle} autoCapitalize="none" autoComplete="off" spellCheck={false} aria-invalid={state.error === 'HANDLE_TAKEN' || state.error === 'HANDLE_INVALID' || undefined}
-        maxLength={31} disabled={busy} aria-describedby="handle-help" onChange={(event) => setHandle(event.target.value)} />
-      <p id="handle-help" className="field-hint">{t('atomicHandleHint')}</p>
-      <div className="actions"><button type="submit" className="primary" aria-disabled={busy}>{t(state.phase === 'handle-conflict' ? 'atomicFinishHandle' : 'atomicContinue')}<Icon name="arrow" /></button></div>
-    </form> : null}
-    {!signedIn && !choosing && !stopped && handle && (creating || verifying || pendingCredential) ? <p className="setup-handle"><span>{t('atomicHandleSummary')}</span><strong>@{handle.replace(/^@/, '').toLowerCase()}</strong></p> : null}
     <div className="actions">
       {stopped ? <a className="button primary" href={href('home')} onClick={leave}>{t('atomicLeave')}</a> : null}
       {!signedIn && start ? <GoogleButton label={t('continueGoogle')} busy={busy} onClick={() => { void controller.begin() }} /> : null}
-      {!signedIn && creating ? <button className="primary" aria-disabled={busy} onClick={() => { void controller.createPasskey(handle) }}><Icon name="key" />{t('atomicCreate')}</button> : null}
-      {!signedIn && pendingCredential && !unreadableCreation ? <button className="primary" aria-disabled={busy} onClick={() => { void controller.createPasskey(handle) }}>{t('atomicLink')}</button> : null}
-      {!signedIn && verifying ? <button className={unsupported ? undefined : 'primary'} aria-disabled={busy} onClick={() => { void controller.save(handle) }}><Icon name="key" />{t(unsupported ? 'atomicVerifyAgain' : 'atomicVerify')}</button> : null}
+      {!signedIn && creating ? <button className="primary" aria-disabled={busy} onClick={() => { void controller.createPasskey() }}><Icon name="key" />{t('atomicCreate')}</button> : null}
+      {!signedIn && pendingCredential && !unreadableCreation ? <button className="primary" aria-disabled={busy} onClick={() => { void controller.createPasskey() }}>{t('atomicLink')}</button> : null}
+      {!signedIn && verifying ? <button className={unsupported ? undefined : 'primary'} aria-disabled={busy} onClick={() => { void controller.save() }}><Icon name="key" />{t(unsupported ? 'atomicVerifyAgain' : 'atomicVerify')}</button> : null}
       {state.phase === 'unknown' && !busy ? <>
         <button className="primary" aria-disabled={busy} onClick={() => { void controller.resolve() }}>{t('atomicCheck')}</button>
         <button aria-disabled={busy} onClick={() => { void controller.retry() }}>{t('atomicRetry')}</button>

@@ -161,3 +161,12 @@ def test_provider_defaults_off(google_env):
     assert not Settings(mode="test").google_sign_in_enabled
     with pytest.raises(ValueError): Settings(mode="test", google_sign_in_enabled=True)
     with pytest.raises(ValueError): Settings(mode="test", recovery_enabled=True, google_sign_in_enabled=True)
+
+
+def test_google_register_without_a_handle(google_env):
+    client, factory, token = google_env
+    start = options(client); body = registration(verify(client, start, token(start)).json()); body.pop("handle")
+    created = client.post("/v1/auth/google/register", json=body)
+    assert created.status_code == 200 and created.json()["login"]["user"]["handle"] is None
+    with factory() as db:
+        user = db.scalar(select(User)); assert user.handle_normalized is None and user.handle_display is None

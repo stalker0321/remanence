@@ -288,7 +288,7 @@ The checker warns when a short text is much longer than English. What to watch:
 - The first screen of the landing hints and never says what is inside: no photo,
   video, voice, letter or note in `title`, `description`, `headlineA`, `headlineB`.
 - The landing's steps carry no numbers and say "send", not "give".
-- Stamps are never called free. "Free" belongs only to the trial of sending your own cards.
+- Stamps are never called free.
 - Errors say what happened and what to do next.
 
 ## 8. Working order

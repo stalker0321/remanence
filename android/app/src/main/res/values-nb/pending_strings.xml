@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">det gikk ikke. prøv igjen</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">velg et brukernavn</string>
-    <string name="pending_handle_setup_body">du trenger et brukernavn for å sende postkort. det kan ikke endres senere</string>
+    <string name="pending_handle_setup_body">vennene dine finner deg med dette. du kan bare velge det én gang</string>
     <string name="pending_handle_setup_label">brukernavn</string>
-    <string name="pending_handle_setup_continue">lagre og fortsett</string>
-    <string name="pending_handle_setup_back">tilbake</string>
-    <string name="pending_handle_setup_committed">lagret. tilbake til sending…</string>
+    <string name="pending_handle_setup_continue">lagre brukernavn</string>
     <string name="pending_handle_setup_invalid">det brukernavnet fungerer ikke. 3–30 små latinske bokstaver, sifre, punktum eller understreker</string>
     <string name="pending_handle_setup_conflict">dette brukernavnet er opptatt, prøv et annet</string>
     <string name="pending_handle_setup_network">ingen kontakt med remanence. sjekk internettforbindelsen og prøv igjen</string>

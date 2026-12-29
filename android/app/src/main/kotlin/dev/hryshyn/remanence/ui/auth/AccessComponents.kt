@@ -96,41 +96,7 @@ fun GoogleSignInButton(onClick: () -> Unit, enabled: Boolean = true, busy: Boole
     }
 }
 
-/**
- * Shared ticket-claim host: the retry action first, then the weighted
- * handle form. Mounted by the ticket branch and by host regression
- * tests; both observe the same tree, tags, and error slot. Must be
- * called inside a Column: the form's weight ParentData is only
- * meaningful with a Column parent (lexical scope never flows into a
- * plain function body, so this is enforced by receiver, not convention).
- */
-@Composable
-fun ColumnScope.TicketClaimContent(
-    handle: String,
-    onHandleChange: (String) -> Unit,
-    busy: Boolean,
-    serverError: String?,
-    onRetryAccount: () -> Unit,
-    onContinue: () -> Unit,
-) {
-    HoldTextButton(
-        enabled = !busy,
-        onClick = onRetryAccount,
-        modifier = Modifier.testTag("access_google_retry"),
-    ) {
-        Text(stringResource(R.string.access_google_again))
-    }
-    Box(Modifier.weight(1f).fillMaxWidth().padding(bottom = HoldSpace.Group)) {
-        HandleSetupContent(
-            handle = handle,
-            onChange = onHandleChange,
-            busy = busy,
-            onContinue = onContinue,
-            serverError = serverError,
-        )
-    }
-}
-
+/** One field and one button. The handle is permanent, and the line under the title says so. */
 @Composable
 fun HandleSetupContent(handle: String, onChange: (String) -> Unit, busy: Boolean, onContinue: () -> Unit,
                        serverError: String? = null) {
@@ -139,13 +105,13 @@ fun HandleSetupContent(handle: String, onChange: (String) -> Unit, busy: Boolean
     HoldFormScaffold(primary = {
         HoldButton(onClick = onContinue, enabled = !busy && valid,
             modifier = Modifier.fillMaxWidth().testTag("access_handle_continue")) {
-            Text(stringResource(if (busy) R.string.mvp_working else R.string.mvp_continue))
+            Text(stringResource(if (busy) R.string.mvp_working else R.string.pending_handle_setup_continue))
         }
     }) {
-        AccessHeading(stringResource(R.string.mvp_handle_title), stringResource(R.string.access_handle_detail))
+        AccessHeading(stringResource(R.string.pending_handle_setup_title), stringResource(R.string.pending_handle_setup_body))
         Spacer(Modifier.height(HoldSpace.Related))
         HoldInput(value = handle, onValueChange = onChange, enabled = !busy, isError = invalid,
-            label = { Text(stringResource(R.string.mvp_handle_label)) }, singleLine = true,
+            label = { Text(stringResource(R.string.pending_handle_setup_label)) }, singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (!busy && valid) onContinue() }),
             modifier = Modifier.fillMaxWidth().testTag("access_handle_input"))
@@ -154,8 +120,8 @@ fun HandleSetupContent(handle: String, onChange: (String) -> Unit, busy: Boolean
             color = if (invalid) HoldColors.Error else HoldColors.Muted,
             modifier = Modifier.testTag("access_handle_guidance").semantics { liveRegion = LiveRegionMode.Polite })
         // Server-side failure (e.g. handle conflict) lives HERE, next to the
-        // input — never above the heading where it would shove the title,
-        // change-account action and CTA down. The slot always reserves two
+        // input — never above the heading where it would shove the title
+        // and CTA down. The slot always reserves two
         // lines (wrapping freely beyond that), so toggling the error never
         // moves surrounding content at any locale or font scale. Empty text
         // carries no content and announces nothing.
@@ -164,6 +130,5 @@ fun HandleSetupContent(handle: String, onChange: (String) -> Unit, busy: Boolean
             style = MaterialTheme.typography.bodySmall,
             color = HoldColors.Error,
             modifier = Modifier.testTag("access_handle_server_error").semantics { liveRegion = LiveRegionMode.Polite })
-        Text(stringResource(R.string.mvp_handle_permanent), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
     }
 }

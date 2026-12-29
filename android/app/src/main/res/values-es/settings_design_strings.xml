@@ -7,4 +7,5 @@
     <string name="settings_design_access">acceso</string>
     <string name="settings_design_privacy">privacidad</string>
     <string name="settings_design_logout">cerrar sesión</string>
+    <string name="settings_choose_handle">elegir nombre de usuario</string>
 </resources>

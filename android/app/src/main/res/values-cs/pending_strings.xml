@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">to se nepodařilo. zkuste to znovu</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">vyberte uživatelské jméno</string>
-    <string name="pending_handle_setup_body">k posílání pohlednic potřebujete uživatelské jméno. později nejde změnit</string>
+    <string name="pending_handle_setup_body">přátelé vás podle něj najdou. vybrat si ho můžete jen jednou</string>
     <string name="pending_handle_setup_label">uživatelské jméno</string>
-    <string name="pending_handle_setup_continue">uložit a pokračovat</string>
-    <string name="pending_handle_setup_back">zpět</string>
-    <string name="pending_handle_setup_committed">uloženo. vracíme se k odesílání…</string>
+    <string name="pending_handle_setup_continue">uložit uživatelské jméno</string>
     <string name="pending_handle_setup_invalid">toto uživatelské jméno neprojde. 3–30 malých písmen bez diakritiky, číslic, teček nebo podtržítek</string>
     <string name="pending_handle_setup_conflict">toto uživatelské jméno je obsazené, zkuste jiné</string>
     <string name="pending_handle_setup_network">bez spojení se službou remanence. zkontrolujte internet a zkuste to znovu</string>

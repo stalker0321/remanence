@@ -136,10 +136,6 @@ class AckRequest(Strict):
     envelope_sha256_hex: str = Field(min_length=64, max_length=64)
 
 
-class HandleRequest(Strict):
-    handle: str = Field(min_length=1, max_length=32)
-
-
 class LocatorCompletionRequest(Strict):
     publication_sha256_hex: str = Field(min_length=64, max_length=64)
     operation_id: uuid.UUID
@@ -1763,28 +1759,6 @@ def gift_lookup(payload: GiftLookupRequest, request: Request, db: Session = Depe
     )
     channel = delivery.channel if delivery is not None else "unknown"
     return {"gift_reference": str(row.id), "channel": channel, "hint": row.hint_mask}
-
-
-@router.post("/v2/me/handle")
-def set_handle(
-    payload: HandleRequest, request: Request, db: Session = Depends(get_db_session),
-    principal: AuthenticatedPrincipal = Depends(get_authenticated_principal),
-):
-    ctx = _gate(request, "pending_protocol_enabled")
-    if isinstance(ctx, JSONResponse):
-        return ctx
-    try:
-        user = profile_service.set_first_handle(
-            db, user_id=principal.user_id, handle=payload.handle
-        )
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        return _problem("HANDLE_UNAVAILABLE", 409)
-    except Exception as exc:
-        db.rollback()
-        return _map_error(exc)
-    return {"user_id": str(user.id), "handle": user.handle_normalized}
 
 
 @router.post("/v2/capsules/{capsule_id}/locator-open-completion")

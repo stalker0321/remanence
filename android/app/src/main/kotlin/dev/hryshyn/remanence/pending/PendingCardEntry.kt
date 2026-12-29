@@ -118,13 +118,15 @@ fun PendingCardEntrySheet(
     newProofVm: (kotlinx.coroutines.CoroutineScope) -> PendingProofViewModel,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    /** From a remanence.to/c link; still sent only by the person's tap. */
+    initialCode: String = "",
 ) {
     val scope = rememberCoroutineScope()
     val viewModel = remember { newProofVm(scope) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val smsCode by viewModel.code.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    var cardCode by remember { mutableStateOf("") }
+    var cardCode by remember { mutableStateOf(initialCode) }
     var phone by remember { mutableStateOf("") }
     var badInput by remember { mutableStateOf(false) }
     BackHandler(onBack = onClose)

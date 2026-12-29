@@ -7,4 +7,5 @@
     <string name="settings_design_access">piekļuve</string>
     <string name="settings_design_privacy">privātums</string>
     <string name="settings_design_logout">iziet no konta</string>
+    <string name="settings_choose_handle">izvēlēties lietotājvārdu</string>
 </resources>

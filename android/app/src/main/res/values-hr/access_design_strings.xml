@@ -4,8 +4,6 @@
     <string name="access_make_detail">prijavite se da biste izradili razglednicu za nekoga</string>
     <string name="access_default_detail">mjesto za ono što dijelite</string>
     <string name="access_connection_detail">povežite se s internetom da biste provjerili prijavu</string>
-    <string name="access_handle_detail">po njemu će vas drugi pronaći i poslati vam razglednicu</string>
-    <string name="access_google_again">odaberi drugi Google račun</string>
     <string name="access_keys_detail">prijavljeni ste. potvrdite pristupnim ključem da biste otvarali razglednice na ovom telefonu</string>
     <string name="access_setup_detail">spremite pristupni ključ kako bi vaše razglednice ostale s vama i na novom telefonu</string>
     <string name="access_manager_detail">odaberite bilo koji upravitelj lozinki koji vam odgovara. ne mora biti onaj kojim se prijavljujete</string>

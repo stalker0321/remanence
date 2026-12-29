@@ -8,7 +8,6 @@
     <string name="rework_signin_title">bon retour</string>
     <string name="rework_signin_detail">utilisez votre clé d’accès pour retrouver vos cartes postales</string>
     <string name="rework_signin_action">se connecter avec une clé d’accès</string>
-    <string name="rework_handle_detail">on vous trouvera grâce à lui</string>
     <string name="rework_create_key_title">gardez ce qui vous appartient</string>
     <string name="rework_create_key_detail">choisissez où enregistrer votre clé d’accès. nous vérifierons ensuite qu’elle peut protéger vos cartes postales</string>
     <string name="rework_create_key">créer une clé d’accès</string>

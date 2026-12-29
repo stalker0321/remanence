@@ -1393,10 +1393,13 @@ class AppContainer private constructor(
     }
 
     /**
-     * T186 M7a: frozen R17 handle-commit port (routes scaffold server-side;
-     * calls fail generic-retryable until mounted — never fake success).
+     * One-time handle choice (`POST v2/me/handle`), and reading back the one
+     * the account already has.
      */
     val pendingHandleCommitPort: dev.hryshyn.remanence.core.data.network.HandleCommitPort by lazy {
+        apiStack.pendingHandleCommitRepository
+    }
+    val profileHandlePort: dev.hryshyn.remanence.core.data.network.ProfileHandlePort by lazy {
         apiStack.pendingHandleCommitRepository
     }
 

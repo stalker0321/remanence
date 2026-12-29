@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">cela n’a pas fonctionné. réessayez</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">choisissez un nom d’utilisateur</string>
-    <string name="pending_handle_setup_body">un nom d’utilisateur est nécessaire pour envoyer des cartes postales. il sera définitif</string>
+    <string name="pending_handle_setup_body">vos amis vous trouveront grâce à lui. vous ne pourrez le choisir qu’une seule fois</string>
     <string name="pending_handle_setup_label">nom d’utilisateur</string>
-    <string name="pending_handle_setup_continue">enregistrer et continuer</string>
-    <string name="pending_handle_setup_back">retour</string>
-    <string name="pending_handle_setup_committed">enregistré. retour à l’envoi…</string>
+    <string name="pending_handle_setup_continue">enregistrer</string>
     <string name="pending_handle_setup_invalid">ce nom d’utilisateur ne convient pas. il faut 3 à 30 lettres latines minuscules, chiffres, points ou tirets bas</string>
     <string name="pending_handle_setup_conflict">ce nom d’utilisateur est déjà pris, essayez-en un autre</string>
     <string name="pending_handle_setup_network">impossible de joindre remanence. vérifiez votre connexion internet et réessayez</string>

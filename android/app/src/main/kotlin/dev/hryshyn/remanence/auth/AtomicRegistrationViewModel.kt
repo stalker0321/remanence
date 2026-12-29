@@ -23,14 +23,11 @@ internal class AtomicRegistrationViewModel(container: AppContainer) : ViewModel(
     fun begin(credentials: GoogleCredentialPort) {
         if (enabled()) viewModelScope.launch { controller.begin(credentials) }
     }
-    fun save(handle: String, credentials: RecoveryCredentialPort) {
-        if (enabled()) viewModelScope.launch { controller.save(handle, credentials) }
+    fun save(credentials: RecoveryCredentialPort) {
+        if (enabled()) viewModelScope.launch { controller.save(credentials) }
     }
-    fun chooseHandle(handle: String) { if (enabled()) controller.chooseHandle(handle) }
-    fun editHandle(handle: String) { if (enabled()) controller.editHandle(handle) }
-    fun backToHandle(): Boolean = enabled() && controller.backToHandle()
-    fun verify(handle: String, credentials: RecoveryCredentialPort) {
-        if (enabled()) viewModelScope.launch { controller.verify(handle, credentials) }
+    fun verify(credentials: RecoveryCredentialPort) {
+        if (enabled()) viewModelScope.launch { controller.verify(credentials) }
     }
     fun retry() { if (enabled()) viewModelScope.launch { controller.retry() } }
     fun resolve() { if (enabled()) viewModelScope.launch { controller.resolve() } }

@@ -255,9 +255,9 @@ Revokes the authenticated session. Idempotent; returns `204`.
 
 Returns authenticated user summary, private email, current active key-bundle metadata, and account timestamps.
 
-### `PATCH /v1/me/handle`
+### `POST /v2/me/handle` (same as `PATCH /v1/me/handle`)
 
-Request `{ "handle": "new_handle" }`. Database uniqueness is atomic. Response returns user ID plus normalized current handle. Existing capsule relations do not change.
+Request `{ "handle": "new_handle" }`. A new account has no handle (`null`) and can receive and open postcards without one; it is chosen once, before the first send or in Settings. Repeating the same handle succeeds, any other later value is `409 HANDLE_IMMUTABLE`, a taken or reserved one is `409 HANDLE_UNAVAILABLE`. Response returns user ID plus normalized handle. Sending without a handle is `403 HANDLE_REQUIRED_FOR_SEND`.
 
 ### `GET /v1/directory/handles/{handle}`
 

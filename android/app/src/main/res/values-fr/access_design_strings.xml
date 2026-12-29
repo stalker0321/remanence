@@ -4,8 +4,6 @@
     <string name="access_make_detail">connectez-vous pour créer une carte postale pour quelqu’un</string>
     <string name="access_default_detail">un endroit pour ce que vous partagez</string>
     <string name="access_connection_detail">internet est nécessaire pour vérifier votre compte</string>
-    <string name="access_handle_detail">on vous trouvera grâce à lui pour vous envoyer des cartes postales</string>
-    <string name="access_google_again">choisir un autre compte Google</string>
     <string name="access_keys_detail">compte connecté. confirmez avec votre clé d’accès pour ouvrir vos cartes postales sur ce téléphone</string>
     <string name="access_setup_detail">enregistrez une clé d’accès pour garder vos cartes postales avec vous, même sur un nouveau téléphone</string>
     <string name="access_manager_detail">choisissez le gestionnaire de mots de passe de votre choix. ce n’est pas forcément celui avec lequel vous vous connectez</string>

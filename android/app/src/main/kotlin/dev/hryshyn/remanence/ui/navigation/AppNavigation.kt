@@ -62,7 +62,8 @@ sealed interface CapsuleAccess {
 /**
  * Every reachable top-level destination of the app. This sealed hierarchy is
  * the single source of truth for what can be navigated to; there is no
- * gallery, inbox, or deep-link destination by construction. Outgoing history
+ * gallery, inbox, or deep-link destination by construction. A remanence.to/c
+ * link only asks for Scan's code step, behind sign-in. Outgoing history
  * contains metadata only, never content or an opening grant. The one
  * capsule presentation surface exists ONLY behind a live memory-only scan
  * grant plus a verified crypto result. Create and Scan are the only required

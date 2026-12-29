@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">не се получи. опитайте отново</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">изберете потребителско име</string>
-    <string name="pending_handle_setup_body">трябва ви потребителско име, за да изпращате картички. по-късно не може да се променя</string>
+    <string name="pending_handle_setup_body">приятелите ви ще ви намират по него. можете да го изберете само веднъж</string>
     <string name="pending_handle_setup_label">потребителско име</string>
-    <string name="pending_handle_setup_continue">запазете и продължете</string>
-    <string name="pending_handle_setup_back">назад</string>
-    <string name="pending_handle_setup_committed">запазено. обратно към изпращането…</string>
+    <string name="pending_handle_setup_continue">запазете името</string>
     <string name="pending_handle_setup_invalid">това потребителско име няма да стане. нужни са 3–30 малки латински букви, цифри, точки или долни черти</string>
     <string name="pending_handle_setup_conflict">това потребителско име е заето, опитайте друго</string>
     <string name="pending_handle_setup_network">няма връзка с remanence. проверете интернета си и опитайте отново</string>

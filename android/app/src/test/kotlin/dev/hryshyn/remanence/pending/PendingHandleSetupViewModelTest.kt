@@ -3,6 +3,8 @@ package dev.hryshyn.remanence.pending
 import dev.hryshyn.remanence.core.data.network.HandleCommitFailure
 import dev.hryshyn.remanence.core.data.network.HandleCommitPort
 import dev.hryshyn.remanence.core.data.network.HandleCommitResult
+import dev.hryshyn.remanence.core.data.network.ProfileHandle
+import dev.hryshyn.remanence.core.data.network.ProfileHandlePort
 import dev.hryshyn.remanence.core.data.network.SessionRequestLease
 import dev.hryshyn.remanence.core.model.UserId
 import dev.hryshyn.remanence.session.PersistedAccountSummary
@@ -170,6 +172,59 @@ class PendingHandleSetupViewModelTest {
         assertEquals(0, calls.commits)
     }
 
+    @Test
+    fun takenHandleAsksForAnotherAndKeepsTheTyping() = runTest {
+        val calls = Calls()
+        val viewModel = vm(this, handleless(), calls = calls,
+            response = { HandleCommitResult.Failure(HandleCommitFailure.HANDLE_UNAVAILABLE, 409, false) })
+        viewModel.onAuthChanged(owner.toRestString())
+        viewModel.onFieldChange("taken")
+        viewModel.save()
+        testScheduler.advanceUntilIdle()
+        assertEquals(PendingHandleSetupViewModel.SetupState.Failed(
+            PendingHandleSetupViewModel.PendingHandleSetupMessage.CONFLICT), viewModel.state.value)
+        viewModel.onAuthChanged(owner.toRestString())
+        assertEquals("taken", viewModel.field.value)
+        assertTrue(calls.records.isEmpty())
+    }
+
+    @Test
+    fun handleChosenOnAnotherDeviceIsRecordedInsteadOfAskingAgain() = runTest {
+        for (typing in listOf(false, true)) {
+            val calls = Calls()
+            val viewModel = vm(this, handleless(), calls = calls,
+                response = { HandleCommitResult.Failure(HandleCommitFailure.HANDLE_IMMUTABLE, 409, false) },
+                profile = { ProfileHandle(owner.toRestString(), "elsewhere") })
+            if (typing) { viewModel.onFieldChange("other"); viewModel.save() } else viewModel.adoptExisting()
+            testScheduler.advanceUntilIdle()
+            assertEquals(PendingHandleSetupViewModel.SetupState.Committed("elsewhere"), viewModel.state.value)
+            assertEquals(listOf(owner.toRestString() to "elsewhere"), calls.records)
+        }
+    }
+
+    @Test
+    fun silentCheckChangesNothingWithoutAHandleOrForAnotherAccount() = runTest {
+        val answers = listOf<ProfileHandle?>(null, ProfileHandle(owner.toRestString(), null),
+            ProfileHandle("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "stranger"))
+        for (answer in answers) {
+            val calls = Calls()
+            val viewModel = vm(this, handleless(), calls = calls, profile = { answer })
+            viewModel.adoptExisting()
+            testScheduler.advanceUntilIdle()
+            assertEquals(PendingHandleSetupViewModel.SetupState.Idle, viewModel.state.value)
+            assertTrue(calls.records.isEmpty())
+        }
+    }
+
+    @Test
+    fun anotherAccountNeverSeesWhatTheLastOneTyped() = runTest {
+        val viewModel = vm(this, handleless(), calls = Calls())
+        viewModel.onAuthChanged("first")
+        viewModel.onFieldChange("draft")
+        viewModel.onAuthChanged("second")
+        assertEquals("", viewModel.field.value)
+    }
+
     private fun vm(
         scope: CoroutineScope,
         account: PersistedAccountSummary?,
@@ -179,6 +234,7 @@ class PendingHandleSetupViewModelTest {
         },
         calls: Calls,
         token: String? = "token",
+        profile: () -> ProfileHandle? = { null },
     ): PendingHandleSetupViewModel = PendingHandleSetupViewModel(
         r17 = HandleCommitPort { handle, _ ->
             calls.commits += 1
@@ -189,6 +245,7 @@ class PendingHandleSetupViewModelTest {
         tokenFor = { token },
         leaseLive = { liveAfter },
         recordHandle = { userId, handle -> calls.records += userId to handle },
+        profile = ProfileHandlePort { profile() },
         scope = scope,
     )
 }

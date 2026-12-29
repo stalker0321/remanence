@@ -33,7 +33,14 @@ fun SettingsScreen(handle: String?, locale: AppLocale, onLocale: (AppLocale) -> 
                    safetyContent: @Composable () -> Unit = {},
                    showHeader: Boolean = true,
                    /** Debug/beta QA controls (postcard billing lab); empty in release. */
-                   labContent: @Composable () -> Unit = {}) {
+                   labContent: @Composable () -> Unit = {},
+                   /** The one-time handle picker, opened in place while [handle] is still null. */
+                   handlePicker: (@Composable (onBack: () -> Unit) -> Unit)? = null) {
+    var choosingHandle by rememberSaveable { mutableStateOf(false) }
+    if (handle == null && choosingHandle && handlePicker != null) {
+        handlePicker { choosingHandle = false }
+        return
+    }
     val gutter = HoldSpace.pageGutter()
     var languages by rememberSaveable { mutableStateOf(false) }
     var access by rememberSaveable { mutableStateOf(false) }
@@ -57,8 +64,13 @@ fun SettingsScreen(handle: String?, locale: AppLocale, onLocale: (AppLocale) -> 
             }
             Column(Modifier.fillMaxWidth().testTag("settings_section_account"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 SettingsLabel(stringResource(R.string.settings_design_account))
-                // T186: handleless receive-only accounts show no handle row.
-                if (handle != null) {
+                // Chosen once, then only shown. Never an empty "@".
+                if (handle == null) {
+                    if (handlePicker != null) SettingsGroup {
+                        SettingsActionRow(stringResource(R.string.settings_choose_handle), onClick = { choosingHandle = true },
+                            modifier = Modifier.testTag("settings_choose_handle"))
+                    }
+                } else {
                     Text("\u2068@$handle\u2069", Modifier.fillMaxWidth().testTag("settings_handle"),
                         style = MaterialTheme.typography.titleMedium, color = HoldColors.Ink)
                 }

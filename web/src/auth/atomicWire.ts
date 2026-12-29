@@ -8,7 +8,9 @@ import type { PublicAssertion } from './passkey'
 /** T403 API v1, SHA256 22e08ea72729432876b72e874cba349a54ae2e3bd78ee5fd78fe8e91ea818abf. */
 export interface Outcome {
   operation_id: string; account_id: string; bundle_id: string
-  credential_id: string; generation: 1; handle: string
+  credential_id: string; generation: 1
+  /** Null until the person picks one, before their first postcard. */
+  handle: string | null
 }
 export interface Reservation {
   id: string; account_id: string; state: 'RESERVED' | 'ACTIVE' | 'CANCELLED' | 'EXPIRED'
@@ -20,12 +22,12 @@ export interface SetupReply {
   setup_token: string; setup_session_id: string; setup_expires_at: string
 }
 export interface FinalIntent {
-  epoch: number; operation_id: string; final_authorization: string; handle: string
+  epoch: number; operation_id: string; final_authorization: string
   key_bundle: PublicKeyBundle; record: RecoveryReply['record']
 }
 export type SetupAction = 'credential/options' | 'credential/verify' | 'setup/options' | 'setup/verify' | 'finalize' | 'leave' | 'cancel' | 'restart'
 export interface SetupBodies {
-  'credential/options': { epoch: number; handle?: string }
+  'credential/options': { epoch: number }
   'credential/verify': { epoch: number; flow: string; response: PublicAssertion }
   'setup/options': { epoch: number; credential_id: string }
   'setup/verify': { epoch: number; flow: string; response: PublicAssertion }
@@ -140,7 +142,7 @@ function date(value: unknown): string {
 export function outcome(value: unknown): Outcome {
   const o = object(value)
   if (o.generation !== 1) throw new AtomicError('SETUP_REJECTED')
-  return { operation_id: uuid(o.operation_id), account_id: uuid(o.account_id), bundle_id: uuid(o.bundle_id), credential_id: binary(o.credential_id, 2048), generation: 1, handle: string(o.handle, 30) }
+  return { operation_id: uuid(o.operation_id), account_id: uuid(o.account_id), bundle_id: uuid(o.bundle_id), credential_id: binary(o.credential_id, 2048), generation: 1, handle: o.handle === null ? null : string(o.handle, 30) }
 }
 export function reservation(value: unknown): Reservation {
   const r = object(value)

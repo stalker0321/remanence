@@ -4,8 +4,6 @@
     <string name="access_make_detail">jelentkezzen be, hogy képeslapot készíthessen valakinek</string>
     <string name="access_default_detail">hely mindannak, amit megoszt</string>
     <string name="access_connection_detail">csatlakozzon az internethez a bejelentkezés ellenőrzéséhez</string>
-    <string name="access_handle_detail">ez alapján találják meg mások, és küldhetnek képeslapot</string>
-    <string name="access_google_again">másik Google-fiók választása</string>
     <string name="access_keys_detail">be van jelentkezve. erősítse meg azonosítókulccsal, hogy ezen a telefonon is megnyithassa a képeslapjait</string>
     <string name="access_setup_detail">mentsen el egy azonosítókulcsot, hogy a képeslapjai egy új telefonon is megmaradjanak</string>
     <string name="access_manager_detail">válasszon bármilyen jelszókezelőt. nem kell ugyanannak lennie, amellyel bejelentkezik</string>

@@ -40,7 +40,7 @@ class AtomicSignInEntryTest {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, if (large) 1.8f else 1f)) {
                 Surface(Modifier.fillMaxSize()) { AccessPage {
-                    AtomicRegistrationContent(view, "", {}, { googleCalls++ }, {}, {}, {}, {}, {},
+                    AtomicRegistrationContent(view, { googleCalls++ }, {}, {}, {}, {}, {},
                         { controller.leave(); view = controller.state.value }, recoveryBusy) { enabled, beforeSignIn ->
                         RecoveryPanel(false, false, false, true, recoveryBusy || !enabled, false, false,
                             0, false, false, "", {}, {}, {
@@ -82,7 +82,7 @@ class AtomicSignInEntryTest {
         controller.leave(); view = controller.state.value; mount()
         rule.onNodeWithTag("atomic_existing").performScrollTo().performClick()
         rule.onNodeWithTag("recovery_restore").performScrollTo().performClick()
-        runBlocking { controller.save("forbidden", fixture); controller.retry() }
+        runBlocking { controller.save(fixture); controller.retry() }
         assertEquals(AtomicPhase.IDLE, controller.state.value.phase)
         assertEquals(0, fixture.generations); assertEquals(0, fixture.creates)
         assertTrue(fixture.finals.isEmpty()); assertEquals(1, restoreCalls); assertEquals(0, googleCalls)
@@ -105,10 +105,10 @@ class AtomicSignInEntryTest {
     }
 
     @Test fun savedStageHasOnlyExplicitVerifyAndRetainsItAfterCancellation() {
-        view = AtomicView(AtomicPhase.VERIFY_REQUIRED, handle = "synthetic_handle")
+        view = AtomicView(AtomicPhase.VERIFY_REQUIRED)
         var verifies = 0
         rule.setContent { HoldTheme { Surface(Modifier.fillMaxSize()) { AccessPage {
-            AtomicRegistrationContent(view, "synthetic_handle", {}, {}, {}, {}, {}, {}, {}, {}, false,
+            AtomicRegistrationContent(view, {}, {}, {}, {}, {}, {}, {}, false,
                 onVerify = { verifies++ }) { _, _ -> error("existing sign-in must not compete with verification") }
         } } } }
         rule.onNodeWithTag("atomic_verify").performScrollTo().assertIsEnabled().performClick()
@@ -119,7 +119,6 @@ class AtomicSignInEntryTest {
         capture("saved")
         rule.runOnIdle { view = view.copy(error = "PROVIDER_CANCELLED") }
         rule.onNodeWithTag("atomic_verify").performScrollTo().assertIsEnabled()
-        rule.onNodeWithTag("atomic_key_status").assertExists()
         capture("saved-cancelled")
     }
 

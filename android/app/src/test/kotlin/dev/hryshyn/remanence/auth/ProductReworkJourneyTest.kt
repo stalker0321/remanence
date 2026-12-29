@@ -35,7 +35,6 @@ import org.robolectric.shadows.ShadowDialog
 class ProductReworkJourneyTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private var phase by mutableStateOf(AtomicPhase.IDLE)
-    private var handle by mutableStateOf("")
     private var error by mutableStateOf<String?>(null)
     private var creates = 0
     private var verifies = 0
@@ -56,10 +55,10 @@ class ProductReworkJourneyTest {
                 publicEntry = true, showLanguageSwitch = false)
             else AccessPage(onBack = { exitRequested = true },
                 footer = { AccessLanguageControl(AppLocale.SYSTEM, {}) }) {
-                AtomicRegistrationContent(AtomicView(phase, error = error, handle = handle), handle,
-                    { handle = it }, { phase = AtomicPhase.HANDLE }, { creates++; phase = AtomicPhase.VERIFY_REQUIRED },
+                AtomicRegistrationContent(AtomicView(phase, error = error),
+                    { phase = AtomicPhase.CREATE_REQUIRED }, { creates++; phase = AtomicPhase.VERIFY_REQUIRED },
                     {}, {}, {}, {}, {}, false,
-                    onChooseHandle = { phase = AtomicPhase.CREATE_REQUIRED }, onVerify = { verifies++ },
+                    onVerify = { verifies++ },
                     onExitSetup = { exitRequested = true }) { _, _ -> }
             }
             if (exitRequested) AtomicLeaveDialog({ exitRequested = false }, { exitRequested = false; left = true })
@@ -70,9 +69,6 @@ class ProductReworkJourneyTest {
         rule.onNodeWithTag("atomic_verify").assertDoesNotExist()
         rule.onNodeWithTag("access_google").performScrollTo().performClick()
         rule.onNodeWithTag("access_google").assertDoesNotExist()
-        rule.onNodeWithTag("atomic_handle").performScrollTo().performTextInput("someone")
-        capture("$locale-name")
-        rule.onNodeWithTag("atomic_handle_continue").performScrollTo().performClick()
         rule.onNodeWithTag("atomic_handle").assertDoesNotExist()
         rule.onNodeWithTag("atomic_create").performScrollTo().assertIsDisplayed()
         capture("$locale-create")

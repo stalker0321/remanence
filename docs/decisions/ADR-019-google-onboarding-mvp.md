@@ -62,9 +62,9 @@ admits Create/Scan, settings, capsule grants or owner background jobs; offline
 state cannot bypass setup. Completed coherent sessions retain existing offline
 behavior. Legacy recovery-disabled behavior remains unchanged.
 
-In this gated MVP profile `PATCH /v1/me/handle` rejects changes with
-`HANDLE_IMMUTABLE`. Legacy recovery-disabled API compatibility remains; it is not
-the new MVP contract and must not be enabled on its eventual production rollout.
+Since 2026-12-29 registration finishes without a handle. It is chosen once,
+before the first send or in Settings (`POST /v2/me/handle`), and is then
+permanent in every mode: another value is `HANDLE_IMMUTABLE`.
 
 ## Settings and verification boundary
 

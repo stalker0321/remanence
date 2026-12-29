@@ -1,15 +1,13 @@
 <resources>
     <string name="mvp_settings">settings</string>
-    <string name="mvp_handle_permanent">your username can’t be changed</string>
     <string name="mvp_recovery_not_ready">access isn’t checked yet</string>
     <string name="mvp_privacy_summary">photos and words are encrypted on your phone before they’re sent</string>
     <string name="mvp_google_continue">Continue with Google</string>
-    <string name="mvp_handle_title">pick a username</string>
     <string name="mvp_handle_label">username</string>
     <string name="mvp_continue">continue</string>
     <string name="mvp_google_retry">couldn’t sign in. try again</string>
-    <string name="mvp_google_conflict">this username may be taken, or this email already has an account</string>
-    <string name="mvp_setup_saved">your account and username are saved. one more step to finish</string>
+    <string name="mvp_google_conflict">this email already has an account</string>
+    <string name="mvp_setup_saved">your account is saved. one more step to finish</string>
     <string name="mvp_working">one moment…</string>
     <string name="mvp_retry_connection">try again</string>
 </resources>

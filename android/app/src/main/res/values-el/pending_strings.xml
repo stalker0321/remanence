@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">δεν πέτυχε. δοκιμάστε ξανά</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">διαλέξτε όνομα χρήστη</string>
-    <string name="pending_handle_setup_body">χρειάζεστε όνομα χρήστη για να στέλνετε καρτ ποστάλ. δεν μπορεί να αλλάξει αργότερα</string>
+    <string name="pending_handle_setup_body">οι φίλοι σας θα σας βρίσκουν με αυτό. μπορείτε να το διαλέξετε μόνο μία φορά</string>
     <string name="pending_handle_setup_label">όνομα χρήστη</string>
-    <string name="pending_handle_setup_continue">αποθήκευση και συνέχεια</string>
-    <string name="pending_handle_setup_back">πίσω</string>
-    <string name="pending_handle_setup_committed">αποθηκεύτηκε. επιστροφή στην αποστολή…</string>
+    <string name="pending_handle_setup_continue">αποθήκευση ονόματος χρήστη</string>
     <string name="pending_handle_setup_invalid">αυτό το όνομα χρήστη δεν κάνει. 3–30 πεζά λατινικά γράμματα, ψηφία, τελείες ή κάτω παύλες</string>
     <string name="pending_handle_setup_conflict">αυτό το όνομα χρήστη χρησιμοποιείται ήδη, δοκιμάστε άλλο</string>
     <string name="pending_handle_setup_network">δεν υπάρχει σύνδεση με το remanence. ελέγξτε το ίντερνετ και δοκιμάστε ξανά</string>

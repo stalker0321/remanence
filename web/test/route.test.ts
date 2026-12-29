@@ -35,6 +35,26 @@ describe('routes', () => {
     expect(parseLocation('/a'.padEnd(32, 'x')).route).toBe('home')
   })
 
+  it('reads the short /c address, and only fills in the code it carries', () => {
+    expect(parseLocation('/c')).toEqual({ route: 'gift', recipient: null })
+    expect(parseLocation('/c/')).toEqual({ route: 'gift', recipient: null })
+    expect(parseLocation('/c/X4T-P9R-K12')).toEqual({ route: 'gift', recipient: null, giftCode: 'X4T-P9R-K12' })
+    expect(parseLocation('/c/x4t%20p9r%20k12/').giftCode).toBe('x4t p9r k12')
+    // Something unreadable is still the code page, never a nick and never the landing.
+    for (const path of ['/c/%', `/c/${'x'.repeat(65)}`]) {
+      expect(parseLocation(path), path).toEqual({ route: 'gift', recipient: null })
+    }
+    for (const path of ['/c', '/c/', '/c/X4T-P9R-K12']) {
+      expect(parseLocation(path).recipient, path).toBeNull()
+      expect(isAppPath(path), path).toBe(true)
+    }
+    // Old #/ links never carried a code.
+    expect(parseLocation('/', '#/c/X4T-P9R-K12').giftCode).toBeUndefined()
+    // The bare site and a nick that starts with c stay what they were.
+    expect(parseLocation('/').route).toBe('home')
+    expect(parseLocation('/cat').recipient).toEqual({ kind: 'named', handle: 'cat' })
+  })
+
   it('round-trips known routes', () => {
     for (const route of ['home', 'scan', 'create', 'account', 'settings', 'history', 'gift'] as const) {
       expect(parseRoute(href(route))).toBe(route)

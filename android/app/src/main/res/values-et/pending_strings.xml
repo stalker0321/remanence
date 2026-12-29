@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">see ei õnnestunud. proovige uuesti</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">valige kasutajanimi</string>
-    <string name="pending_handle_setup_body">postkaartide saatmiseks on vaja kasutajanime. hiljem seda muuta ei saa</string>
+    <string name="pending_handle_setup_body">sõbrad leiavad teid selle järgi üles. valida saab seda ainult ühe korra</string>
     <string name="pending_handle_setup_label">kasutajanimi</string>
-    <string name="pending_handle_setup_continue">salvesta ja jätka</string>
-    <string name="pending_handle_setup_back">tagasi</string>
-    <string name="pending_handle_setup_committed">salvestatud. tagasi saatmise juurde…</string>
+    <string name="pending_handle_setup_continue">salvesta kasutajanimi</string>
     <string name="pending_handle_setup_invalid">see kasutajanimi ei sobi. vaja on 3–30 väikest ladina tähte, numbrit, punkti või allkriipsu</string>
     <string name="pending_handle_setup_conflict">see kasutajanimi on juba võetud, proovige teist</string>
     <string name="pending_handle_setup_network">teenusega remanence puudub ühendus. kontrollige internetiühendust ja proovige uuesti</string>

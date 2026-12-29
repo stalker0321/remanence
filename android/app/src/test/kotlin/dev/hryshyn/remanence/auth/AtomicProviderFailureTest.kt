@@ -41,11 +41,11 @@ class AtomicProviderFailureTest {
         }
     }
 
-    @Test fun createFailureRetainsHandlePhaseWithoutVerifyGenerateFinalizeOrAutomaticRetry(): Unit = runBlocking {
+    @Test fun createFailureStopsAtCreationWithoutVerifyGenerateFinalizeOrAutomaticRetry(): Unit = runBlocking {
         for ((failure, reason) in createFailures()) {
             val f = AtomicRegistrationControllerTest.Fixture(); val c = f.controller(); var calls = 0
             c.begin(f.google)
-            c.save("synthetic_handle", object : RecoveryCredentialPort by f {
+            c.save(object : RecoveryCredentialPort by f {
                 override suspend fun create(options: JsonObject): JsonObject { calls++; throw failure }
             })
             assertEquals(reason, c.state.value.error)
@@ -60,8 +60,7 @@ class AtomicProviderFailureTest {
         for ((failure, reason) in getFailures()) {
             val f = AtomicRegistrationControllerTest.Fixture(); f.registered = true
             val c = f.controller(); var calls = 0; c.begin(f.google)
-            c.chooseHandle("synthetic_handle")
-            c.verify("synthetic_handle", object : RecoveryCredentialPort by f {
+            c.verify(object : RecoveryCredentialPort by f {
                 override suspend fun get(options: JsonObject): JsonObject { calls++; throw failure }
             })
             assertEquals(reason, c.state.value.error); assertEquals(AtomicPhase.VERIFY_REQUIRED, c.state.value.phase)
@@ -73,7 +72,7 @@ class AtomicProviderFailureTest {
 
     @Test fun freshCreationNeverAttemptsImmediateOrOrdinaryGet(): Unit = runBlocking {
         val f = AtomicRegistrationControllerTest.Fixture(); f.providerMode = "pending"; val c = f.controller()
-        c.begin(f.google); c.save("synthetic_handle", f)
+        c.begin(f.google); c.save(f)
         assertNull(c.state.value.error); assertEquals(AtomicPhase.VERIFY_REQUIRED, c.state.value.phase)
         assertEquals(1, f.creates); assertEquals(0, f.immediateGets); assertEquals(0, f.discoveryGets)
         assertEquals(0, f.generations); assertNull(f.published)
@@ -81,8 +80,8 @@ class AtomicProviderFailureTest {
 
     @Test fun missingPrfIsNeitherProviderCancelNorCommittedAccount(): Unit = runBlocking {
         val f = AtomicRegistrationControllerTest.Fixture(); f.providerMode = "no-prf"; val c = f.controller()
-        c.begin(f.google); c.save("synthetic_handle", f)
-        c.verify("synthetic_handle", f)
+        c.begin(f.google); c.save(f)
+        c.verify(f)
         assertEquals("PRF_UNAVAILABLE", c.state.value.error); assertEquals(AtomicPhase.VERIFY_REQUIRED, c.state.value.phase)
         assertEquals(0, f.generations); assertNull(f.saved); assertNull(f.published); assertNull(f.installed)
     }
@@ -105,13 +104,13 @@ class AtomicProviderFailureTest {
             val f = AtomicRegistrationControllerTest.Fixture(); val c = f.controller()
             val arrived = CompletableDeferred<Unit>(); val release = CompletableDeferred<Unit>()
             c.begin(f.google)
-            val old = launch { c.save("old_handle", object : RecoveryCredentialPort by f {
+            val old = launch { c.save(object : RecoveryCredentialPort by f {
                 override suspend fun create(options: JsonObject): JsonObject {
                     withContext(NonCancellable) { arrived.complete(Unit); release.await(); throw CreateCredentialUnknownException(privateText) }
                 }
             }) }
-            arrived.await(); assertNotNull(c.leave()); c.begin(f.google); c.save("new_handle", f)
-            c.verify("new_handle", f)
+            arrived.await(); assertNotNull(c.leave()); c.begin(f.google); c.save(f)
+            c.verify(f)
             val ready = c.state.value; val keys = checkNotNull(f.installed); val login = checkNotNull(f.published)
             assertEquals(AtomicPhase.READY, ready.phase)
             release.complete(Unit); old.join()

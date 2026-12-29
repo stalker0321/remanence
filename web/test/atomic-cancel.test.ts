@@ -49,8 +49,8 @@ describe('cancel terminal wire and lifecycle without regeneration', () => {
     if (mode === 'fresh-terminal-proof') c.f.reservation.state = 'EXPIRED'
     await c.controller.begin()
     if (mode === 'expires-with-live-candidate') {
-      c.f.finalMode = 'handle'; await completeAtomicSteps(c.controller, 'taken')
-      expect(c.controller.getSnapshot().phase).toBe('handle-conflict')
+      c.f.finalMode = 'expired-grant'; await completeAtomicSteps(c.controller)
+      expect(c.controller.getSnapshot().phase).toBe('assertion-required')
       expect(c.f.secrets.some((value) => value.some((byte) => byte !== 0))).toBe(true)
       c.f.reservation.state = 'EXPIRED'
     }
@@ -59,13 +59,13 @@ describe('cancel terminal wire and lifecycle without regeneration', () => {
     expect(c.controller.getSnapshot()).toMatchObject({ phase: 'reauthenticate', error: 'RESERVATION_TERMINAL', busy: false })
     expect(c.session.getSnapshot().phase).toBe('signed-out'); expect(c.keys.capabilities(c.session.getSnapshot())).toBeNull()
     expect(c.f.secrets.every((value) => value.every((byte) => byte === 0))).toBe(true)
-    await c.controller.save('replacement'); await c.controller.retry(); await c.controller.restart()
+    await c.controller.save(); await c.controller.retry(); await c.controller.restart()
     expect(generate).toHaveBeenCalledTimes(before); expect(c.f.creates).toBe(creates)
     expect(c.f.provisions).toBe(0); expect(c.f.calls).not.toContain('restart'); expect(c.f.reservation.id).toBe(old)
     await c.controller.begin()
     expect(c.controller.getSnapshot().phase).toBe('terminal'); expect(c.f.reservation.id).toBe(old)
     await c.controller.restart()
-    expect(c.controller.getSnapshot()).toMatchObject({ phase: 'handle', credentialCount: 0 })
+    expect(c.controller.getSnapshot()).toMatchObject({ phase: 'passkey', credentialCount: 0 })
     expect(c.f.reservation.id).not.toBe(old); expect(generate).toHaveBeenCalledTimes(before); expect(c.f.creates).toBe(creates)
   })
 
@@ -81,13 +81,13 @@ describe('cancel terminal wire and lifecycle without regeneration', () => {
 
   it('ACTIVE409 after a lost finalize cannot imply cancelled account or replace the original keys', async () => {
     const c = context(), generate = vi.spyOn(identity, 'generateLocalIdentity')
-    await c.controller.begin(); c.f.finalMode = 'lost-after'; await completeAtomicSteps(c.controller, 'original')
+    await c.controller.begin(); c.f.finalMode = 'lost-after'; await completeAtomicSteps(c.controller)
     const saved = c.f.saved; expect(c.controller.getSnapshot().phase).toBe('unknown')
     await c.controller.cancelReservation()
     expect(c.controller.getSnapshot()).toMatchObject({ phase: 'restore-required', error: 'ALREADY_ACTIVE' })
     expect(c.session.getSnapshot().phase).toBe('signed-out'); expect(c.f.saved).toBe(saved)
     expect(c.f.secrets.every((value) => value.every((byte) => byte === 0))).toBe(true)
-    await c.controller.save('replacement'); await c.controller.restart(); await c.controller.begin()
+    await c.controller.save(); await c.controller.restart(); await c.controller.begin()
     await restoreSignedInAccount(c.session, c.f.api, c.f.passkeys, c.keys)
     expect(c.keys.capabilities(c.session.getSnapshot())?.bundleId).toBe(saved!.record.bundle_id)
     expect(generate).toHaveBeenCalledTimes(1); expect(c.f.creates).toBe(1); expect(c.f.provisions).toBe(1)
@@ -95,7 +95,7 @@ describe('cancel terminal wire and lifecycle without regeneration', () => {
 
   it.each([200, 410])('late cancel%d after Back/leave cannot revive setup or erase a newer owner', async (status) => {
     const c = context(); await c.controller.begin()
-    c.f.finalMode = 'handle'; await completeAtomicSteps(c.controller, 'taken')
+    c.f.finalMode = 'expired-grant'; await completeAtomicSteps(c.controller)
     if (status === 410) c.f.reservation.state = 'EXPIRED'
     const hold = held(c.f), pending = c.controller.cancelReservation()
     await hold.reached; c.controller.leave()

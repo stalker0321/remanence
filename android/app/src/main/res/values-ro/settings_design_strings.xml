@@ -7,4 +7,5 @@
     <string name="settings_design_access">acces</string>
     <string name="settings_design_privacy">confidențialitate</string>
     <string name="settings_design_logout">deconectați-vă</string>
+    <string name="settings_choose_handle">alegeți un nume de utilizator</string>
 </resources>

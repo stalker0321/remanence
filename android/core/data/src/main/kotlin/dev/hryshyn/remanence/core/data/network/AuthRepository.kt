@@ -46,7 +46,7 @@ class AuthRepository internal constructor(
 
     /** Revokes the authenticated session; the server is idempotent and answers 204. */
     suspend fun logout(accessToken: String): AuthResult<Unit> {
-        val request = PendingProfileHeaders.apply(
+        val request = PendingProfileHeaders.applyToSignIn(
             Request.Builder()
                 .url(baseUrl.resolve("v1/auth/logout"))
                 .header("Accept", "application/json")
@@ -76,7 +76,7 @@ class AuthRepository internal constructor(
         decode: (String) -> T,
     ): AuthResult<T> {
         val requestBody = body.toRequestBody("application/json; charset=utf-8".toMediaTypeOrNull())
-        val request = PendingProfileHeaders.apply(
+        val request = PendingProfileHeaders.applyToSignIn(
             Request.Builder()
                 .url(baseUrl.resolve(path))
                 .header("Accept", "application/json"),

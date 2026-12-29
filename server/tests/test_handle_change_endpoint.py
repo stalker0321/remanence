@@ -1,4 +1,4 @@
-"""Integration tests for the handle-change endpoint against a temporary PostgreSQL database."""
+"""Integration tests for the one-time handle endpoint against a temporary PostgreSQL database."""
 
 import base64
 import os
@@ -51,7 +51,7 @@ def _b64(data: bytes) -> str:
     return base64.b64encode(data, altchars=b"-_").decode("ascii").rstrip("=")
 
 
-def _registration_payload(email="alice@example.com", handle="alice") -> dict:
+def _registration_payload(email="alice@example.com", handle=None) -> dict:
     encryption = _keyset(_key_data("type.googleapis.com/google.crypto.tink.HpkePublicKey", _hpke_public_key().SerializeToString()))
     signing = _keyset(_key_data("type.googleapis.com/google.crypto.tink.Ed25519PublicKey", _ed25519_public_key().SerializeToString()))
     return {
@@ -129,20 +129,39 @@ def test_change_handle_and_me_reflects(handle_env) -> None:
         assert user.handle_display == "new_name"
 
 
-def test_same_handle_repeated_200(handle_env) -> None:
-    client, _ = handle_env
+@pytest.mark.parametrize("method,path", [("PATCH", "/v1/me/handle"), ("POST", "/v2/me/handle")])
+def test_handle_is_claimed_once_and_then_permanent(handle_env, method, path) -> None:
+    client, factory = handle_env
     seed = _seed(client)
     headers = {"Authorization": f"Bearer {seed['access_token']}"}
-    first = client.patch("/v1/me/handle", json={"handle": "new_name"}, headers=headers)
-    assert first.status_code == 200
-    second = client.patch("/v1/me/handle", json={"handle": "new_name"}, headers=headers)
-    assert second.status_code == 200
-    assert second.json()["handle"] == "new_name"
+    assert client.get("/v1/me", headers=headers).json()["handle"] is None
+    first = client.request(method, path, json={"handle": "New_Name"}, headers=headers)
+    assert first.status_code == 200 and first.json()["handle"] == "new_name"
+    # A lost reply is safely repeated; anything else is refused.
+    again = client.request(method, path, json={"handle": "new_name"}, headers=headers)
+    assert again.status_code == 200 and again.json()["handle"] == "new_name"
+    other = client.request(method, path, json={"handle": "other_name"}, headers=headers)
+    assert other.status_code == 409
+    assert other.headers["content-type"].startswith("application/problem+json")
+    assert other.json()["code"] == "HANDLE_IMMUTABLE"
+    with factory() as session:
+        assert session.scalars(select(User)).one().handle_normalized == "new_name"
+
+
+def test_reserved_and_taken_handles_read_the_same(handle_env) -> None:
+    client, _ = handle_env
+    seed = _seed(client)
+    _seed(client, email="bob@example.com", handle="bob")
+    headers = {"Authorization": f"Bearer {seed['access_token']}"}
+    for handle in ("scan", "bob"):
+        response = client.post("/v2/me/handle", json={"handle": handle}, headers=headers)
+        assert (response.status_code, response.json()["code"]) == (409, "HANDLE_UNAVAILABLE")
+    assert client.get("/v1/me", headers=headers).json()["handle"] is None
 
 
 def test_duplicate_handle_fixed_409_original_unchanged(handle_env) -> None:
     client, factory = handle_env
-    seed_a = _seed(client, email="alice@example.com", handle="alice")
+    seed_a = _seed(client, email="alice@example.com")
     _seed(client, email="bob@example.com", handle="bob")
     response = client.patch("/v1/me/handle", json={"handle": "bob"}, headers={"Authorization": f"Bearer {seed_a['access_token']}"})
     assert response.status_code == 409
@@ -151,13 +170,13 @@ def test_duplicate_handle_fixed_409_original_unchanged(handle_env) -> None:
     assert body == problem_payload("HANDLE_UNAVAILABLE", response.headers["x-request-id"])
     assert "bob" not in str(body)
     with factory() as session:
-        alice = next(u for u in session.scalars(select(User)).all() if u.handle_normalized == "alice")
-        assert alice.handle_normalized == "alice"
+        alice = next(u for u in session.scalars(select(User)).all() if u.email_normalized == "alice@example.com")
+        assert alice.handle_normalized is None
 
 
 def test_case_only_collision_409(handle_env) -> None:
     client, factory = handle_env
-    seed_a = _seed(client, handle="alice")
+    seed_a = _seed(client)
     _seed(client, email="bob@example.com", handle="BOB")
     response = client.patch("/v1/me/handle", json={"handle": "Bob"}, headers={"Authorization": f"Bearer {seed_a['access_token']}"})
     assert response.status_code == 409

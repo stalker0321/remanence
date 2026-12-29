@@ -7,4 +7,5 @@
     <string name="settings_design_access">pääsy</string>
     <string name="settings_design_privacy">tietosuoja</string>
     <string name="settings_design_logout">kirjaudu ulos</string>
+    <string name="settings_choose_handle">valitse käyttäjänimi</string>
 </resources>

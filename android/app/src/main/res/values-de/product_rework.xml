@@ -8,7 +8,6 @@
     <string name="rework_signin_title">willkommen zurück</string>
     <string name="rework_signin_detail">verwenden Sie Ihren Passkey, um zu Ihren Postkarten zurückzukehren</string>
     <string name="rework_signin_action">mit Passkey anmelden</string>
-    <string name="rework_handle_detail">darüber finden andere Sie</string>
     <string name="rework_create_key_title">was Ihnen gehört, bleibt bei Ihnen</string>
     <string name="rework_create_key_detail">wählen Sie, wo Ihr Passkey gespeichert wird. danach prüfen wir, ob er Ihre Postkarten schützen kann</string>
     <string name="rework_create_key">Passkey erstellen</string>

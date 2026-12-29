@@ -49,11 +49,9 @@
     <string name="pending_proof_generic">to ni uspelo. poskusite znova</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">izberite uporabniško ime</string>
-    <string name="pending_handle_setup_body">za pošiljanje razglednic potrebujete uporabniško ime. pozneje ga ni mogoče spremeniti</string>
+    <string name="pending_handle_setup_body">prijatelji vas bodo našli po njem. izberete ga lahko samo enkrat</string>
     <string name="pending_handle_setup_label">uporabniško ime</string>
-    <string name="pending_handle_setup_continue">shrani in nadaljuj</string>
-    <string name="pending_handle_setup_back">nazaj</string>
-    <string name="pending_handle_setup_committed">shranjeno. nazaj na pošiljanje…</string>
+    <string name="pending_handle_setup_continue">shrani uporabniško ime</string>
     <string name="pending_handle_setup_invalid">to uporabniško ime ne ustreza. 3–30 malih latiničnih črk, številk, pik ali podčrtajev</string>
     <string name="pending_handle_setup_conflict">to uporabniško ime je zasedeno, poskusite drugo</string>
     <string name="pending_handle_setup_network">ni povezave z remanence. preverite internet in poskusite znova</string>

@@ -7,6 +7,9 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -15,15 +18,12 @@ import okhttp3.Response
 import okhttp3.ResponseBody
 
 /**
- * T186 M5 prep: typed one-time handle-commit client — EXACT frozen T185
- * `api-contract.md` §8 R17 (routes still scaffold server-side: implemented
- * from the frozen contract, backend never claimed to work).
+ * Typed one-time handle-commit client (`api-contract.md` §8 R17).
  *
  * Request: `{"handle": "chosen-handle"}` (valid normalized handle).
  * Response `200`: `{"user_id": "uuid", "handle": "chosen-handle"}`.
- * Identical replay succeeds; a different later value → `HANDLE_IMMUTABLE`.
- * UI wiring (first-send gate commit) lands on the mount-status handoff;
- * MockWebServer tests below verify the client meanwhile.
+ * Identical replay succeeds; a different later value → `HANDLE_IMMUTABLE`;
+ * a name someone else has → `HANDLE_UNAVAILABLE`.
  */
 enum class HandleCommitFailure {
     NETWORK,
@@ -33,6 +33,8 @@ enum class HandleCommitFailure {
     AUTH_INVALID,
     VALIDATION_FAILED,
     HANDLE_IMMUTABLE,
+    /** Taken by someone else, or kept by the service. */
+    HANDLE_UNAVAILABLE,
     INTERNAL_ERROR,
 }
 
@@ -54,6 +56,14 @@ fun interface HandleCommitPort {
     suspend fun commit(handle: String, accessToken: String): HandleCommitResult
 }
 
+/** The account's own handle as the server has it; null until one is chosen. */
+data class ProfileHandle(val userId: String, val handle: String?)
+
+/** Null when it could not be read; callers simply keep what they know. */
+fun interface ProfileHandlePort {
+    suspend fun read(accessToken: String): ProfileHandle?
+}
+
 @Serializable
 private data class HandleCommitRequestDto(val handle: String)
 
@@ -66,7 +76,32 @@ private data class HandleCommitResponseDto(
 class PendingHandleCommitRepository internal constructor(
     private val client: OkHttpClient,
     private val baseUrl: ApiBaseUrl,
-) : HandleCommitPort {
+) : HandleCommitPort, ProfileHandlePort {
+
+    override suspend fun read(accessToken: String): ProfileHandle? {
+        if (accessToken.isBlank()) return null
+        val request = Request.Builder()
+            .url(baseUrl.resolve("v1/me"))
+            .header("Accept", JSON_MEDIA_TYPE)
+            .header("Authorization", BEARER_PREFIX + accessToken)
+            .get()
+            .build()
+        return try {
+            client.executeResponseWithCallLifetime(request) { response ->
+                val bytes = readBounded(response.body)
+                if (bytes == null || response.code != HTTP_OK || !isJson(response, JSON_SUBTYPE)) return@executeResponseWithCallLifetime null
+                val me = NetworkJson.parseToJsonElement(bytes.toString(Charsets.UTF_8)).jsonObject
+                val userId = me["user_id"]?.jsonPrimitive?.contentOrNull ?: return@executeResponseWithCallLifetime null
+                ProfileHandle(userId, me["handle"]?.jsonPrimitive?.contentOrNull)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: IOException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
 
     override suspend fun commit(handle: String, accessToken: String): HandleCommitResult {
         if (accessToken.isBlank() || handle.isBlank()) {
@@ -165,6 +200,7 @@ class PendingHandleCommitRepository internal constructor(
         "RATE_LIMITED" -> HandleCommitFailure.RATE_LIMITED
         "VALIDATION_FAILED" -> HandleCommitFailure.VALIDATION_FAILED
         "HANDLE_IMMUTABLE" -> HandleCommitFailure.HANDLE_IMMUTABLE
+        "HANDLE_UNAVAILABLE" -> HandleCommitFailure.HANDLE_UNAVAILABLE
         "INTERNAL_ERROR" -> HandleCommitFailure.INTERNAL_ERROR
         else -> HandleCommitFailure.HTTP
     }
@@ -207,6 +243,7 @@ class PendingHandleCommitRepository internal constructor(
             "RATE_LIMITED",
             "VALIDATION_FAILED",
             "HANDLE_IMMUTABLE",
+            "HANDLE_UNAVAILABLE",
             "INTERNAL_ERROR",
         )
 

@@ -19,8 +19,6 @@
     <string name="hold_content_title">lidt fra din verden</string>
     <string name="hold_compose_title">hvilket føles rigtigt?</string>
     <string name="hold_selected_title">dette</string>
-    <string name="hold_crop_hint">tryk på et foto for at tilpasse beskæringen</string>
-    <string name="hold_crop_title">tilpas beskæringen</string>
     <string name="hold_track_change">skift</string>
     <string name="hold_remove">fjern sang</string>
     <string name="hold_recognizing">leder efter dit postkort</string>

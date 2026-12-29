@@ -19,8 +19,6 @@
     <string name="hold_content_title">kúsok vášho sveta</string>
     <string name="hold_compose_title">ktoré je vám bližšie?</string>
     <string name="hold_selected_title">toto</string>
-    <string name="hold_crop_hint">ťuknutím na fotku upravíte výrez</string>
-    <string name="hold_crop_title">upravte výrez</string>
     <string name="hold_track_change">zmeniť</string>
     <string name="hold_remove">odstrániť pieseň</string>
     <string name="hold_recognizing">hľadáme vašu pohľadnicu</string>

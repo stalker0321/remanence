@@ -1,10 +1,10 @@
 import type { SongBandLayout } from './songBand'
-import { centreOf, type ArtShape } from './cardArt'
+import { centreOf, outline, type ArtShape } from './cardArt'
 import type { SceneArt } from './cardScene'
 import { bandLayout, placeCover, roundRadii } from './geometry'
 import { paintCreatorNote } from './creatorNote'
 import { SENDER_PREFIX, type PhotoShape, type Rect } from './model'
-import { spineCopyPlacements, type Scene, type SceneDecor } from './prepare'
+import { spineCopyPlacements, type Scene, type SceneDecor, type ScenePhoto } from './prepare'
 
 export interface DrawableSource {
   width: number
@@ -98,9 +98,7 @@ export function paintScene(
       const image = images.get(op.contentId)
       if (!photo || !image) return false
       context.save()
-      if (photo.rotationDeg) turn(context, photo.destination, photo.rotationDeg)
-      if (photo.clip) clipPolygon(context, photo.destination, photo.clip)
-      else clipShape(context, scene.grammarId, photo.destination, op.shape)
+      enterPhotoFrame(context, scene.grammarId, photo)
       context.drawImage(
         image.source,
         photo.source.x, photo.source.y, photo.source.width, photo.source.height,
@@ -457,8 +455,21 @@ function clipPolygon(context: CanvasRenderingContext2D, region: Rect, clip: read
   context.clip()
 }
 
+/** Cuts the context to a photo's frame as the card shows it: turned, then clipped to its outline or shape. */
+export function enterPhotoFrame(context: CanvasRenderingContext2D, grammar: string, photo: ScenePhoto): void {
+  if (photo.rotationDeg) turn(context, photo.destination, photo.rotationDeg)
+  if (photo.clip) clipPolygon(context, photo.destination, photo.clip)
+  else clipShape(context, grammar, photo.destination, photo.shape)
+}
+
+/** The same frame as a path to stroke, after {@link enterPhotoFrame} has cut the context to it. */
+export function tracePhotoFrame(context: CanvasRenderingContext2D, grammar: string, photo: ScenePhoto): void {
+  if (photo.clip) trace(context, outline(photo.destination, photo.clip, 0))
+  else shapePath(context, grammar, photo.destination, photo.shape)
+}
+
 /** Black and white, a touch brighter, over the clip already set; Android uses the same weights in a colour matrix. */
-function monochrome(context: CanvasRenderingContext2D, region: Rect): void {
+export function monochrome(context: CanvasRenderingContext2D, region: Rect): void {
   const mode = context.globalCompositeOperation
   context.globalCompositeOperation = 'saturation'
   context.fillStyle = '#808080'
@@ -514,6 +525,11 @@ const LIT_FOLD: Array<[number, string]> = [[0, 'rgba(255, 255, 255, 0.12)'], [0.
 const DARK_FOLD: Array<[number, string]> = [[0, 'rgba(0, 0, 0, 0.5)'], [0.45, 'rgba(0, 0, 0, 0.12)'], [0.8, 'rgba(0, 0, 0, 0)'], [0.8, 'rgba(255, 255, 255, 0)'], [1, 'rgba(255, 255, 255, 0.08)']]
 
 function clipShape(context: CanvasRenderingContext2D, grammar: string, region: Rect, shape: PhotoShape): void {
+  shapePath(context, grammar, region, shape)
+  context.clip()
+}
+
+function shapePath(context: CanvasRenderingContext2D, grammar: string, region: Rect, shape: PhotoShape): void {
   context.beginPath()
   if (shape === 'ellipse') {
     context.ellipse(
@@ -534,7 +550,6 @@ function clipShape(context: CanvasRenderingContext2D, grammar: string, region: R
   } else {
     context.rect(region.x, region.y, region.width, region.height)
   }
-  context.clip()
 }
 
 function fill(context: CanvasRenderingContext2D, color: number, region: Rect): void {

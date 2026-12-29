@@ -278,7 +278,7 @@ class StoreScreenshotsTest {
         File(dir, "variants.txt").writeText(log.toString() + "built=$built shown=${variants.size}\n" +
             variants.joinToString("\n") { "${it.expression.grammarId} ${it.styleId} ${it.branchId}" } + "\n")
         variants.indices.forEach { index ->
-            if (index > 0) rule.runOnIdle { session.next() }
+            rule.runOnIdle { session.select(index) }
             capture(File(dir, "chooser-%02d.png".format(index)))
             rule.runOnIdle { reviewing = true }
             capture(File(dir, "review-%02d.png".format(index)))
@@ -328,7 +328,7 @@ class StoreScreenshotsTest {
                 return@Column
             }
             nav()
-            Text(stringResource(R.string.hold_crop_hint), textAlign = TextAlign.Center,
+            Text(stringResource(R.string.create_hint_tap), textAlign = TextAlign.Center,
                 color = HoldColors.Muted, style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp))
             Button(onClick = {}, modifier = Modifier.fillMaxWidth()) {

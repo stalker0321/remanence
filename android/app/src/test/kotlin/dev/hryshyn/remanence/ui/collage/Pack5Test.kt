@@ -139,6 +139,7 @@ class Pack5Test {
         }
     }
 
+    /** Packs 5 to 7: every palette of every layout that takes this content; the matinee needs photos that lie. */
     private fun check(count: Int, music: Boolean, video: Boolean, note: String?, expected: Int) {
         val shots = System.getenv("PACK5_SHOTS")?.let(::File)
         val scenes = scenes(count, music, video, note)
@@ -149,13 +150,13 @@ class Pack5Test {
         }
     }
 
-    @Test fun threePhotosWithNoteAndSongRender() = check(3, music = true, video = false, note = "Ещё тоннель, и море.", expected = 22)
+    @Test fun threePhotosWithNoteAndSongRender() = check(3, music = true, video = false, note = "Ещё тоннель, и море.", expected = 64)
 
-    @Test fun fourPhotosWithNoteRender() = check(4, music = false, video = false, note = "Ещё тоннель, и море.", expected = 22)
+    @Test fun fourPhotosWithNoteRender() = check(4, music = false, video = false, note = "Ещё тоннель, и море.", expected = 64)
 
-    @Test fun fourPhotosWithSongRender() = check(4, music = true, video = false, note = null, expected = 22)
+    @Test fun fourPhotosWithSongRender() = check(4, music = true, video = false, note = null, expected = 64)
 
-    @Test fun videoSquareLayoutsRender() = check(4, music = true, video = true, note = "Ещё тоннель, и море.", expected = 17)
+    @Test fun videoSquareLayoutsRender() = check(4, music = true, video = true, note = "Ещё тоннель, и море.", expected = 67)
 
     @Test
     fun olderScenesCarryNoArt() {

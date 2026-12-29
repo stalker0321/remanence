@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_more_layouts">flere layouts</string>
+    <string name="create_hint_tap">tryk på et foto for at flytte det i rammen</string>
+    <string name="create_hint_move">rammen bliver, fotoet flytter sig. knib for at zoome</string>
+    <string name="create_hint_swap">tryk på et andet foto for at bytte dem om</string>
+    <string name="create_hint_video">videoen bliver i sin egen firkant</string>
+    <string name="content_city">by</string>
+    <string name="create_layout_option">layout %1$d af %2$d</string>
+</resources>

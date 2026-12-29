@@ -30,7 +30,6 @@
     <string name="create_audit_preview_unavailable">предпросмотр недоступен. вернитесь и попробуйте снова</string>
     <string name="create_audit_thumbnail_failed">нет превью</string>
     <string name="create_audit_capture_timeout">камера долго не отвечала. снимите ещё раз</string>
-    <string name="create_audit_crop_grid">сетка кадра</string>
     <string name="create_audit_handle_rule">3–30 символов: a–z, 0–9, _ или .</string>
     <string name="create_audit_recent_identity">не получилось подтвердить этого человека. проверьте ник и найдите заново</string>
     <string name="create_discard_title">выбросить эту открытку?</string>

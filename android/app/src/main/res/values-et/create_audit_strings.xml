@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">eelvaade pole saadaval. minge tagasi ja proovige uuesti</string>
     <string name="create_audit_thumbnail_failed">eelvaade puudub</string>
     <string name="create_audit_capture_timeout">kaameral läks liiga kaua aega. tehke foto uuesti</string>
-    <string name="create_audit_crop_grid">kadreerimisvõrk</string>
     <string name="create_audit_handle_rule">3–30 märki: a–z, 0–9, _ või .</string>
     <string name="create_discard_title">kas visata see postkaart ära?</string>
     <string name="create_discard_body">siin valitud saaja, fotod ja sõnad lähevad kaotsi</string>

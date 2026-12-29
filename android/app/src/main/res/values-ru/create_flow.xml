@@ -8,9 +8,6 @@
     <string name="create_style_option">стиль %1$d из %2$d</string>
     <string name="create_preparing_expressions">собираем варианты…</string>
     <string name="create_no_fitting_expression">этим фото и словам не хватает места. попробуйте текст короче или другие фото</string>
-    <string name="create_previous_expression">предыдущий вариант</string>
-    <string name="create_next_expression">следующий вариант</string>
-    <string name="create_selected_expression">выбрано</string>
     <string name="create_for_one_person">для того, о ком думаете</string>
     <string name="create_choose_photographs">выберите фото, которые хотите отправить</string>
     <string name="create_photographs_count">от 3 до 4 фото · %1$d</string>

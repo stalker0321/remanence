@@ -8,9 +8,6 @@
     <string name="create_style_option">%1$d / %2$d. stílus</string>
     <string name="create_preparing_expressions">összeállítás…</string>
     <string name="create_no_fitting_expression">ezeknek a fotóknak és szavaknak több hely kell. próbáljon rövidebb üzenetet vagy más fotókat</string>
-    <string name="create_previous_expression">előző elrendezés</string>
-    <string name="create_next_expression">következő elrendezés</string>
-    <string name="create_selected_expression">kiválasztva</string>
     <string name="create_for_one_person">csak neki</string>
     <string name="create_choose_photographs">válassza ki a küldendő fotókat</string>
     <string name="create_photographs_count">3–4 fotó · %1$d</string>

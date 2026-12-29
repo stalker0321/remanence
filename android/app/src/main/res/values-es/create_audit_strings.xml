@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">la vista previa no está disponible. vuelve atrás e inténtalo de nuevo</string>
     <string name="create_audit_thumbnail_failed">sin vista previa</string>
     <string name="create_audit_capture_timeout">la cámara tardó demasiado. vuelve a hacer la foto</string>
-    <string name="create_audit_crop_grid">cuadrícula de recorte</string>
     <string name="create_audit_handle_rule">de 3 a 30 caracteres: a–z, 0–9, . o _</string>
     <string name="create_discard_title">¿descartar esta postal?</string>
     <string name="create_discard_body">se perderán el destinatario, las fotos y las palabras que has elegido aquí</string>

@@ -8,9 +8,6 @@
     <string name="create_style_option">stil %1$d av %2$d</string>
     <string name="create_preparing_expressions">sätter ihop…</string>
     <string name="create_no_fitting_expression">de här fotona och orden behöver lite mer plats. prova en kortare hälsning eller andra foton</string>
-    <string name="create_previous_expression">föregående layout</string>
-    <string name="create_next_expression">nästa layout</string>
-    <string name="create_selected_expression">vald</string>
     <string name="create_for_one_person">till den du tänker på</string>
     <string name="create_choose_photographs">välj fotona du vill skicka</string>
     <string name="create_photographs_count">3 till 4 foton · %1$d</string>

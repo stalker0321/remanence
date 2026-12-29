@@ -135,13 +135,13 @@ const WEIGHTS = [0.4, 0.25, 0.2, 0.15] as const
 const NIGHT_LIFT = 0.15
 
 /** 0 by day … 1 for a set shot after dark: concerts, clubs, night streets. */
-function nightness(mood: PhotoMood): number {
+export function nightness(mood: PhotoMood): number {
   return clamp((mood.darkness - 0.6) / 0.3)
 }
 
-/** The layouts drawn for the night, and whether these photos call for them; Android `StyleMood.opensAtNight`. */
-export function opensAtNight(grammarId: string, mood: PhotoMood | null): boolean {
-  return mood !== null && nightness(mood) >= 0.5 && (grammarId === 'g51' || grammarId === 'g52')
+/** Warm light on a scene that is neither night nor grey: late sun. */
+export function goldenHour(mood: PhotoMood): boolean {
+  return mood.warmth >= 0.62 && nightness(mood) < 0.5 && mood.vividness >= 0.25
 }
 
 let profiles: { ids: string[]; dims: number[][] } | null = null
@@ -170,6 +170,23 @@ export function styleFit(mood: PhotoMood): Map<string, number> {
   })
   const fit = places(near)
   return new Map(ids.map((id, index) => [id, fit[index]!]))
+}
+
+/** How many palettes of a pack 7 layout a photo set is offered. */
+export const PALETTES_SHOWN = 4
+
+/**
+ * The palettes of one layout that suit these photos best, best first; `ids` in
+ * the registry's own order, which stands when there is no mood. Android
+ * `StyleMood.bestPalettes`.
+ */
+export function bestPalettes(ids: readonly string[], mood: PhotoMood | null, count = PALETTES_SHOWN): string[] {
+  if (mood === null) return ids.slice(0, count)
+  const fit = styleFit(mood)
+  return ids.map((id, index) => ({ id, index, fit: fit.get(id) ?? 0.5 }))
+    .sort((a, b) => b.fit - a.fit || a.index - b.index)
+    .slice(0, count)
+    .map((entry) => entry.id)
 }
 
 /** The palette decides more than chance, yet the draft's own order still shows through. */

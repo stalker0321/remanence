@@ -119,11 +119,13 @@ function canvasState(): string | null {
   if (!(canvas instanceof HTMLCanvasElement)) return null
   return canvas.dataset['painted'] ?? 'missing'
 }
-function readout(): number[] {
-  return [...__textOf('creator-transform-readout').matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]))
+/** A key on a photo's frame, as a keyboard sends it. */
+function press(id: string, key: string): void {
+  document.querySelector(`[data-testid="${id}"]`)!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
 }
-function sameReadout(actual: number[], expected: number[]): boolean {
-  return actual.length === expected.length && actual.every((value, index) => Math.abs(value - expected[index]) <= 1e-9)
+/** Whether the sender has moved, zoomed or swapped a photo on this card. */
+function touched(): boolean {
+  return document.querySelector('[data-testid="creator-reset"]') !== null
 }
 function __textOf(testid: string): string {
   return (document.querySelector(`[data-testid="${testid}"]`)?.textContent) ?? ''
@@ -319,16 +321,19 @@ async function runChecks(h: Harness, files: File[], spare: File, status: HTMLEle
   assert('real Create mounted the composer and painted a candidate', canvasState() === 'ready')
   assert('composer is in the Create document', document.querySelector('[data-testid="creator-composer"]') !== null)
 
-  // 2. Pager + crop affect the real window.
-  __click('creator-next')
-  await waitFor(() => __textOf('creator-count').length > 0, 'pager')
+  // 2. Another layout + a photo framed by hand.
+  const other = document.querySelector<HTMLButtonElement>('[data-testid="creator-strip"] [aria-checked="false"]')!
+  const layout = other.dataset['testid']!
+  other.click()
+  await waitFor(() => document.querySelector(`[data-testid="${layout}"]`)?.getAttribute('aria-checked') === 'true', 'another layout')
+  await waitFor(() => canvasState() === 'ready', 'layout repaint')
   __click('creator-slot-0')
-  __click('creator-zoom-in')
-  await waitFor(() => !sameReadout(readout(), [1, 0, 0]), 'zoom applies')
+  press('creator-slot-0', '+')
+  await waitFor(touched, 'zoom applies')
   await waitFor(() => canvasState() === 'ready', 'zoom repaint')
-  assert('crop zoom changes the real transform', !sameReadout(readout(), [1, 0, 0]))
+  assert('zoom inside the frame is held', touched())
   __click('creator-reset')
-  await waitFor(() => sameReadout(readout(), [1, 0, 0]), 'reset')
+  await waitFor(() => !touched(), 'reset')
 
   // 3. Local freeze + parent callback.
   await waitFor(() => !__disabled('creator-freeze'), 'freeze armed')

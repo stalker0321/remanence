@@ -118,7 +118,7 @@ object StyleRegistry {
         }
     }
 
-    private val PACK_VERSIONS = setOf(PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, PACK5_VERSION, PACK6_VERSION)
+    private val PACK_VERSIONS = setOf(PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, PACK5_VERSION, PACK6_VERSION, PACK7_VERSION)
 
     /** A stamp palette of `PostcardStampArt` ([base]) with its ink and accent replaced. */
     data class BackTones(val base: String, val ink: String, val accent: String)
@@ -1357,7 +1357,7 @@ object StyleRegistry {
             surfaceMode = "flat",
             wordmark = Wordmark(BrandCase.TITLE, ink = "#ff8a3d", align = GeneratorExpression.MarkAlign.LEFT, swapWithSender = true),
         ),
-    ) + refinedStyles() + pack1Styles() + pack2Styles() + pack3Styles() + pack4Styles() + pack5Styles() + pack6Styles()).associateBy { it.id }
+    ) + refinedStyles() + pack1Styles() + pack2Styles() + pack3Styles() + pack4Styles() + pack5Styles() + pack6Styles() + pack7Styles()).associateBy { it.id }
 
     /**
      * Bundled style ids: the 33 frozen treatments, their refinements ([refinedStyles]) and the

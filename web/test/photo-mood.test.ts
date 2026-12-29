@@ -82,7 +82,10 @@ describe('photo mood', () => {
     const names = (views: typeof plain) => views.map((view) => `${view.grammarId}/${view.styleId}`)
     for (const pixels of [RAVE, COAST]) {
       const moody = creatorChoices(choices({ mood: moodOfPixels(pixels) }))
-      expect([...names(moody)].sort()).toEqual([...names(plain)].sort())
+      // Pack 7 shows the four palettes that suit the photos, so only its palettes may change.
+      const steady = (views: typeof plain) => names(views.filter((view) => Number(view.grammarId.slice(1)) < 53)).sort()
+      expect(steady(moody)).toEqual(steady(plain))
+      expect([...new Set(moody.map((view) => view.grammarId))].sort()).toEqual([...new Set(plain.map((view) => view.grammarId))].sort())
       const grammars = new Set(plain.map((view) => view.grammarId)).size
       expect(new Set(moody.slice(0, grammars).map((view) => view.grammarId)).size).toBe(grammars)
       expect(names(creatorChoices(choices({ mood: moodOfPixels(pixels) })))).toEqual(names(moody))
@@ -92,5 +95,5 @@ describe('photo mood', () => {
   })
 })
 
-const GOLDEN_RAVE = ['petrol-pink', 'violet-lime-trail', 'violet-lime', 'midnight-chrome', 'burgundy-brass', 'street-lamp', 'pine-mint', 'rain-check']
-const GOLDEN_COAST = ['registration', 'folio', 'ultraviolet', 'celadon-mist', 'linen', 'saffron-r2']
+const GOLDEN_RAVE = ['violet-lime-trail', 'petrol-pink', 'violet-lime', 'midnight-chrome', 'burgundy-brass', 'street-lamp', 'pine-mint', 'rain-check']
+const GOLDEN_COAST = ['registration', 'folio', 'ultraviolet', 'saffron-r2', 'koto-rice-paper', 'linen']

@@ -30,13 +30,15 @@ import {
 import { markLine, MUSIC_COVER_MODES_V4, type ArtworkRef } from './model'
 import { dressMark, noteSetting, photoDress, sceneArt } from './cardScene'
 import type { ArtSyllable } from './cardArt'
-import { cardLayout, PACK_GRAMMAR_IDS, packEligible, packPlans } from './postcardPacks'
+import { cardLayout, PACK7_GRAMMAR_IDS, PACK_GRAMMAR_IDS, packEligible, packPlans } from './postcardPacks'
 import { fitFront } from '../create/letter'
 import { mountRect } from './mount'
 import { layoutCreatorNote, wrapNoteLines, type CreatorNoteFace, type CreatorNoteLayout } from './creatorNote'
 import { brandDisplay, markFitTracking, offeredToSenders, opaqueColor, POSTCARD_PACKS_OFFERED, roleTextType, styleById, styleIds, type CollageStyle, type Wordmark } from './styles'
 import type { Scene, SceneProvenance } from './prepare'
-import { moodOrderKey, opensAtNight, styleFit, type PhotoMood } from './photoMood'
+import { bestPalettes, moodOrderKey, styleFit, type PhotoMood } from './photoMood'
+import { framingOf, framingWindow, type Framing, type Seating } from './framing'
+import { LANDSCAPE_ASPECT, pickOrder, type PickSignals } from './stylePicker'
 import { solveCropDetailed, type CollageAnalysis } from './analysis/cropSolver'
 import { assign, assignmentOk, hasProminentFace, isObjectPhoto, matrixCell } from './analysis/resolve'
 
@@ -479,7 +481,7 @@ function voiceMode(planned: string, region: Rect): string {
  * typography mirrors the adapter's `textType` (`line = ceil(size*1.12)`)
  * while measurement/fit stays with the injected browser measurer.
  */
-/** `g28`…`g52`: the postcard packs, whose bands keep the form they were drawn with. */
+/** `g28`…`g59`: the postcard packs, whose bands keep the form they were drawn with. */
 function isPackGrammar(grammarId: string): boolean {
   return PACK_GRAMMAR_IDS.includes(Number(grammarId.slice(1)))
 }
@@ -638,7 +640,7 @@ export interface ChoicesInput {
    * region the note overflows is not offered.
    */
   wholeText?: string | null
-  /** Offers the postcard packs, grammars 28–52 (tests, review); `POSTCARD_PACKS_OFFERED` otherwise. */
+  /** Offers the postcard packs, grammars 28–59 (tests, review); `POSTCARD_PACKS_OFFERED` otherwise. */
   packsOffered?: boolean
   /**
    * The photos' analyses (faces, objects, fields), keyed by content id. With
@@ -652,6 +654,8 @@ export interface ChoicesInput {
    * such tile is not offered.
    */
   posterContentId?: string | null
+  /** The country layout of the sender's city (`countryGrammar`); it may join the first five. */
+  country?: string | null
 }
 
 /** ADR-021 §8: the measured floor for the video square's tile. */
@@ -728,10 +732,14 @@ export function creatorChoices(input: ChoicesInput): CreatorCandidateView[] {
   for (const gid of [...packs, ...ACTIVE_GRAMMAR_IDS]) {
     const g = packs.includes(gid) ? null : grammarDef(gid)
     if (g !== null && !applicability(d, g).ok) continue
+    // A pack 7 layout has seven or eight palettes: only those that suit the photos best are offered.
+    const surfaced = input.styleIds === undefined && (PACK7_GRAMMAR_IDS as readonly number[]).includes(gid)
+      ? new Set(bestPalettes(styleIds().filter((id) => styleById(id)!.grammar === gid), input.mood ?? null))
+      : allowed
     const styles = styleIds()
       .sort()
       .map((id) => styleById(id)!)
-      .filter((style) => style.grammar === gid && allowed.has(style.id) && offeredToSenders(style, input.characterOffered, input.packsOffered, input.refinedOffered))
+      .filter((style) => style.grammar === gid && surfaced.has(style.id) && offeredToSenders(style, input.characterOffered, input.packsOffered, input.refinedOffered))
     if (styles.length === 0) continue
     const branches = new Map<string, Branch[]>()
     for (const style of styles) {
@@ -792,8 +800,52 @@ export function creatorChoices(input: ChoicesInput): CreatorCandidateView[] {
     }
   }
   // Layouts that show the whole text come first; those that send part of it to the back follow.
-  const arranged = arrange(drawable, input.seed, input.mood ?? null)
-  return [...arranged.filter((view) => view.noteText === undefined), ...arranged.filter((view) => view.noteText !== undefined)]
+  const signals: PickSignals = {
+    media: input.preview.photos.length,
+    landscape: input.preview.photos.filter((photo) => photo.contentId !== poster && photo.width / photo.height >= LANDSCAPE_ASPECT).length,
+    mood: input.mood ?? null,
+    faces: analysed === null ? 0 : [...analysed.values()].filter(hasProminentFace).length,
+    things: analysed === null ? 0 : [...analysed.values()].filter(isObjectPhoto).length,
+    country: input.country ?? null,
+  }
+  return [
+    ...arrange(drawable.filter((view) => view.noteText === undefined), input.seed, signals),
+    ...arrange(drawable.filter((view) => view.noteText !== undefined), input.seed, signals),
+  ]
+}
+
+/** What the sender did by hand to one layout. */
+export interface SlotEdits {
+  /** For each slot, whose frame its photo took; absent when nothing was swapped. */
+  seats?: Seating
+  /** Framings by photo id. */
+  framings?: ReadonlyMap<string, Framing>
+  /** A pinch in progress may pass the zoom limit a little. */
+  zoomMax?: number
+}
+
+/**
+ * The layout with the sender's swaps and framings: swapped photos take each
+ * other's frame and the slots stay in authored order, so the sealed expression
+ * has the same form as an untouched one. A swapped photo starts centred on what
+ * its own crop held. Android `SlotEdits.apply`.
+ */
+export function editView(view: CreatorCandidateView, edits: SlotEdits, photos: ReadonlyMap<string, { width: number; height: number }>): CreatorCandidateView {
+  const { seats, framings, zoomMax } = edits
+  if (seats === undefined && (framings === undefined || framings.size === 0)) return view
+  const slots = view.slots.map((slot, index): CreatorSlotView => {
+    const frame = view.slots[seats?.[index] ?? index]!
+    const framing = framings?.get(slot.photoId) ?? null
+    if (frame === slot && framing === null) return slot
+    const source = photos.get(slot.photoId)
+    if (source === undefined) fail(`creator is missing source dimensions for ${slot.photoId}`)
+    const own = framingOf(source!, slot.destination, slot.crop)
+    const crop = own === null ? null : framingWindow(source!, frame.destination, framing ?? { ...own, z: 1 }, zoomMax)
+    const sourcePx = crop === null ? null : sourceRect(crop, source!.width, source!.height)
+    if (crop === null || sourcePx === null) return fail(`creator framing refused for ${slot.photoId}`)
+    return { photoId: slot.photoId, destination: { ...frame.destination }, shape: frame.shape, sourcePx, crop, effective: { z: 1, xPercent: 0, yPercent: 0 } }
+  })
+  return { ...view, slots }
 }
 
 interface Branch {
@@ -889,29 +941,24 @@ function tryView(
   }
 }
 
-/** Reliable core and content-fit grammars come first (Android `CollageVariantOrder`). */
-const FIRST_TIER = new Set(['g5', 'g18', 'g23', 'g26', 'g27', 'g6', 'g12', 'g20'])
-
-function arrange(views: CreatorCandidateView[], seed: string, mood: PhotoMood | null): CreatorCandidateView[] {
+/** One card per layout first, in the picker's order, then the layouts' other styles. */
+function arrange(views: CreatorCandidateView[], seed: string, signals: PickSignals): CreatorCandidateView[] {
   const byGrammar = new Map<string, CreatorCandidateView[]>()
   for (const view of views) {
     const list = byGrammar.get(view.grammarId) ?? []
     list.push(view)
     byGrammar.set(view.grammarId, list)
   }
-  const fit = mood === null ? null : styleFit(mood)
+  const fit = signals.mood === null ? null : styleFit(signals.mood)
   const styleKey = (grammar: string, styleId: string): number => moodOrderKey(fit!.get(styleId), chance(rank(seed, grammar, styleId)))
   for (const [grammar, list] of byGrammar) {
     list.sort((a, b) => (fit === null ? 0 : styleKey(grammar, a.styleId) - styleKey(grammar, b.styleId))
       || compare(rank(seed, grammar, a.styleId), rank(seed, grammar, b.styleId)) || a.styleId.localeCompare(b.styleId))
   }
   // A grammar is as fitting as the style it opens with; its own seeded place still counts.
-  const grammarKey = (grammar: string): number => moodOrderKey(fit!.get(byGrammar.get(grammar)![0]!.styleId), chance(rank(seed, grammar)))
-  // A night set brings its own layouts up beside the reliable ones.
-  const tier = (grammar: string): number => FIRST_TIER.has(grammar) || opensAtNight(grammar, mood) ? 0 : 1
-  const grammars = [...byGrammar.keys()].sort((a, b) =>
-    tier(a) - tier(b) || (fit === null ? 0 : grammarKey(a) - grammarKey(b))
-      || compare(rank(seed, a), rank(seed, b)) || a.localeCompare(b))
+  const grammars = pickOrder([...byGrammar].map(([grammar, list]) => ({
+    grammar, fit: fit?.get(list[0]!.styleId) ?? 0.5, chance: chance(rank(seed, grammar)),
+  })), signals)
   const deepest = Math.max(0, ...[...byGrammar.values()].map((list) => list.length))
   const out: CreatorCandidateView[] = []
   for (let round = 0; round < deepest; round++) {

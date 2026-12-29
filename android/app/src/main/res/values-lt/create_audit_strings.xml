@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">peržiūra nepasiekiama. grįžkite ir pabandykite dar kartą</string>
     <string name="create_audit_thumbnail_failed">nėra peržiūros</string>
     <string name="create_audit_capture_timeout">kamera užtruko per ilgai. nufotografuokite dar kartą</string>
-    <string name="create_audit_crop_grid">kadro tinklelis</string>
     <string name="create_audit_handle_rule">3–30 simbolių: a–z, 0–9, _ arba .</string>
     <string name="create_discard_title">išmesti šį atviruką?</string>
     <string name="create_discard_body">gavėjas, nuotraukos ir žodžiai, kuriuos čia pasirinkote, dings</string>

@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { clampTransform, type CropTransform } from './crop'
 import {
   creatorChoices,
   creatorScene,
+  editView,
   sceneNoteLayout,
   type CreatorCandidateView,
 } from './creatorPreview'
@@ -10,7 +10,10 @@ import { freezeSelection, freezeValid, type CreatorFreeze, type CreatorSlotFreez
 import { captureFrozenRenderedPlan, type FrozenRenderedPlan } from './frozenRenderedPlan'
 import { paintCreatorNote, type CreatorNoteFace, type CreatorNoteLayout } from './creatorNote'
 import { bundledFaces } from './fonts'
+import { framingOf, swapSeats, type Framing } from './framing'
 import { moodOfImages } from './photoMood'
+import { SlotEditor } from './SlotEditor'
+import { countryGrammar, pickerPage, pickerPages, PICKER_SIZE } from './stylePicker'
 import { analyzePhotos } from './analysis/photoAnalyzer'
 import type { CollageAnalysis } from './analysis/cropSolver'
 import type { ArtworkRef } from './model'
@@ -22,10 +25,10 @@ import { PlaceDateEditor } from './PlaceDateEditor'
 import { useCardTurn } from './motion'
 import { Icon } from '../ui/Primitives'
 import { haptics } from '../ui/haptics'
-import { nextVariant } from './postcardStamps'
+import { cityOf, nextVariant } from './postcardStamps'
 import { EMPTY_BACK_STAMP, type PostcardBackStamp } from './postcardBackStamp'
 import type { Scene, TextMeasurer } from './prepare'
-import { styleById } from './styles'
+import { styleById, type CollageStyle } from './styles'
 import { composerCopy } from './composerCopy'
 import type { Language } from '../i18n/catalog'
 import type { SessionStore } from '../session/session'
@@ -88,7 +91,6 @@ export interface CreatorComposerProps {
   onBackStampChange?: (stamp: PostcardBackStamp | null) => void
 }
 
-const IDENTITY_CROP: CropTransform = { z: 1, xPercent: 0, yPercent: 0 }
 const ANALYSIS_TIMEOUT_MS = 45_000
 
 /**
@@ -117,7 +119,9 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
   const [seed] = useState(() => crypto.randomUUID())
   const snap = useSyncExternalStore(props.session.subscribe, props.session.getSnapshot)
   const [planIndex, setPlanIndex] = useState(0)
-  const [activeSlot, setActiveSlot] = useState(0)
+  /** Which five layouts the strip shows. */
+  const [page, setPage] = useState(0)
+  const [hint, setHint] = useState('')
   const [paintedScene, setPaintedScene] = useState<Scene | null>(null)
   const [turned, setTurned] = useState(false)
   const sidesRef = useRef<HTMLDivElement>(null)
@@ -128,7 +132,10 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
     if (paintedScene !== null) haptics.cardFlip()
   }
   const swipe = useSwipeFlip(() => turnTo(!turned))
-  const [transforms, setTransforms] = useState<Record<string, CropTransform>>({})
+  /** Framings by photo: a photo keeps its own from layout to layout. */
+  const [framings, setFramings] = useState<Record<string, Framing>>({})
+  /** Swaps by layout: whose frame each slot's photo took. */
+  const [seats, setSeats] = useState<Record<string, number[]>>({})
   const [fontsReady, setFontsReady] = useState(false)
   const [fontsError, setFontsError] = useState<string | null>(null)
   const [frozen, setFrozen] = useState<CreatorFreeze | null>(null)
@@ -192,11 +199,13 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
   const video = props.video ?? null
   const videoKey = video === null ? null : `${video.sha256Hex}:${video.posterContentId}`
 
+  // The city on the back also tells the chooser which country layout belongs here.
+  const country = countryGrammar(cityOf(props.backStamp)?.nation)
+
   const inputKey = useMemo(() => {
     const photosKey = JSON.stringify(props.photos.map((photo) => [photo.contentId, photo.width, photo.height, photo.contentHash]))
-    const transformsKey = JSON.stringify(transforms)
-    return JSON.stringify([photosKey, props.note, transformsKey, onlyStyle, senderHandle, props.track, coverKey, voiceKey, videoKey])
-  }, [props.photos, props.note, transforms, onlyStyle, senderHandle, props.track, coverKey, voiceKey, videoKey])
+    return JSON.stringify([photosKey, props.note, onlyStyle, senderHandle, props.track, coverKey, voiceKey, videoKey])
+  }, [props.photos, props.note, onlyStyle, senderHandle, props.track, coverKey, voiceKey, videoKey])
 
   // Fonts gate: the ONLY async step. Required bundled faces load first;
   // its own epoch, never shared with paint (paint is synchronous after
@@ -250,7 +259,6 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
           note: props.note && props.note.trim() !== '' ? props.note : null,
           music: props.track === null ? (voiceWords === null ? null : { artwork: false }) : { artwork: cover !== null },
         },
-        transforms: new Map(Object.entries(transforms)),
         measurer: props.measurer,
         track: props.track === null ? null : { title: props.track.title, artistDisplay: props.track.artistDisplay },
         voice: voiceWords,
@@ -259,6 +267,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
         analyses,
         cover: cover?.ref ?? null,
         posterContentId: video?.posterContentId ?? null,
+        country,
         wholeText: props.text ?? null,
         ...(onlyStyle === undefined ? {} : { styleIds: [onlyStyle] }),
       })
@@ -266,29 +275,41 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) }
     }
-  }, [tornDown, fontsReady, analysisReady, analyses, cover, inputKey, props.measurer, props.photos, props.note, props.text, props.track, voiceWords, video?.posterContentId, transforms, senderHandle, seed, mood, onlyStyle])
+  }, [tornDown, fontsReady, analysisReady, analyses, cover, inputKey, props.measurer, props.photos, props.note, props.text, props.track, voiceWords, video?.posterContentId, country, senderHandle, seed, mood, onlyStyle])
 
   const views = planned !== null && 'views' in planned ? planned.views : null
-  // The song's cover may arrive while the sender is already choosing. It changes the
-  // offered set, so the layout on screen is found again instead of whatever took its place.
-  // While the composer is still hidden nobody has seen a layout, and the best one opens.
-  const shown = useRef<{ coverKey: string | null; grammarId: string; styleId: string } | null>(null)
+  const layouts = useMemo(() => views === null ? [] : [...new Set(views.map((candidate) => candidate.grammarId))], [views])
+  // The song's cover may arrive, and the city may be named on the back, while the sender is already
+  // choosing. Both change the offered order, so the layout on screen is found again instead of whatever
+  // took its place. While the composer is still hidden nobody has seen a layout, and the best one opens.
+  const orderKey = `${coverKey ?? ''}|${country ?? ''}`
+  const shown = useRef<{ orderKey: string; grammarId: string; styleId: string } | null>(null)
   useLayoutEffect(() => {
     if (views === null) return
     const last = shown.current
-    const current = views[Math.min(planIndex, views.length - 1)]
-    if (last !== null && last.coverKey !== coverKey && canvasRef.current !== null && canvasRef.current.offsetParent !== null) {
-      const place = views.findIndex((candidate) => candidate.grammarId === last.grammarId && candidate.styleId === last.styleId)
-      if (place >= 0 && place !== planIndex) {
-        shown.current = { ...last, coverKey }
-        setPlanIndex(place)
-        return
+    if (last !== null && last.orderKey !== orderKey) {
+      const visible = canvasRef.current !== null && canvasRef.current.offsetParent !== null
+      const place = visible ? views.findIndex((candidate) => candidate.grammarId === last.grammarId && candidate.styleId === last.styleId) : 0
+      if (place >= 0) {
+        shown.current = { ...last, orderKey }
+        setPage(Math.floor(Math.max(0, layouts.indexOf(views[place]?.grammarId ?? '')) / PICKER_SIZE))
+        if (place !== planIndex) { setPlanIndex(place); return }
       }
     }
-    shown.current = current === undefined ? null : { coverKey, grammarId: current.grammarId, styleId: current.styleId }
-  }, [views, planIndex, coverKey])
+    const current = views[Math.min(planIndex, views.length - 1)]
+    shown.current = current === undefined ? null : { orderKey, grammarId: current.grammarId, styleId: current.styleId }
+  }, [views, layouts, planIndex, orderKey])
   const planError = fontsError ?? (planned !== null && 'error' in planned ? planned.error : null)
-  const view = views !== null ? views[Math.min(planIndex, views.length - 1)] ?? null : null
+  const chosenView = views !== null ? views[Math.min(planIndex, views.length - 1)] ?? null : null
+  const sizes = useMemo(() => new Map(props.photos.map((photo) => [photo.contentId, { width: photo.width, height: photo.height }])), [props.photos])
+  const images = useMemo(() => new Map<string, PaintImage>(props.photos.map((photo) => [photo.contentId, { source: photo.image, width: photo.width, height: photo.height }])), [props.photos])
+  const layoutKey = chosenView === null ? '' : `${chosenView.grammarId}/${chosenView.branch}`
+  // The sender's own hand over the solved layout: swapped frames and moved photos.
+  const edited = (candidate: CreatorCandidateView): CreatorCandidateView => {
+    const swapped = seats[`${candidate.grammarId}/${candidate.branch}`]
+    return editView(candidate, { ...(swapped === undefined ? {} : { seats: swapped }), framings: new Map(Object.entries(framings)) }, sizes)
+  }
+  const view = useMemo(() => chosenView === null ? null : edited(chosenView), [chosenView, seats, framings, sizes])
   const styleId = view?.styleId ?? ''
   const draftNote = props.note && props.note.trim() !== '' ? props.note : null
   // This layout's front (fitFront) when the whole text does not fit its region, else the draft's note.
@@ -401,20 +422,33 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
     if (views !== null && planIndex >= views.length) setPlanIndex(0)
   }, [views, planIndex])
 
-  useEffect(() => {
-    if (view !== null && activeSlot >= view.slots.length) setActiveSlot(0)
-  }, [view, activeSlot])
-
-  // The pager and the crop controls change the front, so they show it. A text
+  // The strip and a moved photo change the front, so they show it. A text
   // that got short and long again also starts on the front.
   const hasLetter = !!viewLetter
   useEffect(() => {
     setTurned(false)
-  }, [planIndex, activeSlot, transforms, hasLetter])
+  }, [planIndex, seats, framings, hasLetter])
   const [editing, setEditing] = useState(false)
   const showBack = turned && paintedScene !== null
   useCardTurn(sidesRef, showBack)
   const changeStamp = (stamp: PostcardBackStamp | null): void => { props.onBackStampChange?.(stamp) }
+
+  /** The card a layout makes of this draft. */
+  const sceneOf = (candidate: CreatorCandidateView): Scene => {
+    if (senderHandle === null) throw new Error('no sender')
+    return creatorScene({
+      view: candidate,
+      styleId: candidate.styleId,
+      senderHandle,
+      noteText: candidate.noteText ?? draftNote,
+      photos: sizes,
+      track: props.track === null ? null : { title: props.track.title, artistDisplay: props.track.artistDisplay },
+      voice: voiceWords,
+      measurer: props.measurer,
+      cover: cover?.ref ?? null,
+    })
+  }
+  const coverImage: PaintImage | null = cover === null ? null : { source: cover.image, width: cover.ref.width, height: cover.ref.height }
 
   // Preview paint: real scene → real paint, fully synchronous after
   // the fonts gate. A painted `ready` for the current inputs arms the
@@ -438,22 +472,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
     try {
       const style = styleById(styleId)
       if (!style) throw new Error(`unknown style ${styleId}`)
-      if (senderHandle === null) throw new Error('no sender')
-      const images = new Map<string, PaintImage>()
-      for (const photo of props.photos) {
-        images.set(photo.contentId, { source: photo.image, width: photo.width, height: photo.height })
-      }
-      const scene = creatorScene({
-        view,
-        styleId,
-        senderHandle,
-        noteText: viewNote,
-        photos: new Map(props.photos.map((photo) => [photo.contentId, { width: photo.width, height: photo.height }])),
-        track: props.track === null ? null : { title: props.track.title, artistDisplay: props.track.artistDisplay },
-        voice: voiceWords,
-        measurer: props.measurer,
-        cover: cover?.ref ?? null,
-      })
+      const scene = sceneOf(view)
       // One shared wrapped layout drives BOTH the region (via the same
       // wrap in `plannerFromTextMeasurer`) and the painted rows. The base
       // scene is drawn WITHOUT its single-line note and the wrapper draws
@@ -476,10 +495,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       } else {
         setNoteFits(true)
       }
-      const coverImage = scene.artwork !== null && cover !== null
-        ? { source: cover.image, width: cover.ref.width, height: cover.ref.height }
-        : null
-      const painted = paintScene(context, { ...scene, note: null }, images, coverImage, 1, t.backFrom)
+      const painted = paintScene(context, { ...scene, note: null }, images, scene.artwork !== null ? coverImage : null, 1, t.backFrom)
       // The card's mark sits after the note's last painted word, so the scene keeps the rows.
       setPaintedScene(!painted ? null : scene.note !== null && noteLayout !== null ? { ...scene, note: { ...scene.note, noteLayout } } : scene)
       if (painted && scene.note !== null && noteLayout !== null && noteFace !== null) {
@@ -564,22 +580,34 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
     )
   }
 
-  const activePhotoId = view.slots[activeSlot]?.photoId ?? null
-  const activeTransform: CropTransform = view.slots[activeSlot]?.effective ?? IDENTITY_CROP
-
-  // Plain callback (NOT a hook): it must stay callable after the
-  // conditional returns below. Functional update so rapid taps
-  // accumulate instead of clobbering each other on a stale closure.
-  const setStoredTransform = (next: (current: CropTransform) => CropTransform): void => {
-    if (activePhotoId === null) return
-    setTransforms((prev) => {
-      const cur = prev[activePhotoId] ?? IDENTITY_CROP
-      const wanted = next(cur)
-      // Frozen control domain first: z∈[1,1.25], pan into (z−1)*50,
-      // z=1 ⇒ exactly 0.
-      return { ...prev, [activePhotoId]: clampTransform(wanted.z, wanted.xPercent, wanted.yPercent) ?? IDENTITY_CROP }
-    })
+  const poster = video === null ? -1 : view.slots.findIndex((slot) => slot.photoId === video.posterContentId)
+  const videoSlot = poster < 0 ? null : poster
+  const current = new Map(view.slots.flatMap((slot) => {
+    const size = sizes.get(slot.photoId)
+    const framing = framings[slot.photoId] ?? (size === undefined ? null : framingOf(size, slot.destination, slot.crop))
+    return framing === null ? [] : [[slot.photoId, framing] as const]
+  }))
+  const swap = (a: number, b: number): void => {
+    const next = swapSeats(seats[layoutKey] ?? view.slots.map((_, index) => index), a, b, videoSlot)
+    if (next === null) return
+    // Both photos meet a new frame, so both start afresh in it.
+    const moved = [view.slots[a]!.photoId, view.slots[b]!.photoId]
+    setFramings((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => !moved.includes(id))))
+    setSeats((prev) => ({ ...prev, [layoutKey]: next }))
   }
+  const touched = seats[layoutKey] !== undefined || view.slots.some((slot) => framings[slot.photoId] !== undefined)
+  const resetPhotos = (): void => {
+    const here = view.slots.map((slot) => slot.photoId)
+    setFramings((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => !here.includes(id))))
+    setSeats((prev) => Object.fromEntries(Object.entries(prev).filter(([key]) => key !== layoutKey)))
+  }
+  const show = (index: number): void => {
+    if (index < 0 || index === planIndex) return
+    haptics.tick()
+    setPlanIndex(index)
+  }
+  const strip = pickerPage(layouts, page)
+  const siblings = views.flatMap((candidate, index) => candidate.grammarId === view.grammarId ? [{ candidate, index }] : [])
 
   const freezeBlocked: { disabled: boolean; reason: string | null } = (() => {
     if (senderHandle === null) return { disabled: true, reason: t.noSender }
@@ -677,21 +705,6 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
   return (
     <div className="creator-composer" data-testid="creator-composer" data-analysis={analysisState}>
       <div className="creator-preview">
-      <div className="creator-pager">
-        <button type="button" data-testid="creator-prev" aria-label={t.prev} disabled={planIndex === 0} onClick={() => { haptics.tick(); setPlanIndex((i) => Math.max(0, i - 1)) }}>
-          ‹
-        </button>
-        <span data-testid="creator-count">{t.count(planIndex, views.length)}</span>
-        <button
-          type="button"
-          data-testid="creator-next"
-          aria-label={t.next}
-          disabled={planIndex === views.length - 1}
-          onClick={() => { haptics.tick(); setPlanIndex((i) => Math.min(views.length - 1, i + 1)) }}
-        >
-          ›
-        </button>
-      </div>
       <p className="creator-branch visually-hidden" aria-hidden="true" data-testid="creator-branch">
         {t.branch(view.branch)}
       </p>
@@ -699,6 +712,11 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
         {...swipe}>
         <div className="sheet-front" inert={showBack}>
           <canvas ref={canvasRef} data-testid="creator-canvas" role="img" aria-label={t.preview} width={360} height={640} />
+          {paintedScene !== null ? (
+            <SlotEditor scene={paintedScene} images={images} sources={sizes} framings={current} video={videoSlot}
+              copy={{ tap: t.hintTap, move: t.hintMove, swap: t.hintSwap, video: t.hintVideo, slot: t.slot }}
+              onFraming={(id, framing) => setFramings((prev) => ({ ...prev, [id]: framing }))} onSwap={swap} onHint={setHint} />
+          ) : null}
           {viewLetter && paintedScene !== null ? <LetterMark scene={paintedScene} label={t.letterMark} onTurn={() => turnTo(true)} /> : null}
         </div>
         {paintedScene !== null ? (
@@ -711,6 +729,7 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
           </div>
         ) : null}
       </div>
+      <p className="slot-hint" aria-live="polite" data-testid="slot-hint" data-quiet={showBack ? 'true' : undefined}>{hint}</p>
       {paintedScene !== null ? (
         <div className="creator-back-row">
           {/* The place takes the row; the flip is its arrow alone, under the right thumb (Android `PostcardFlipArrow`). */}
@@ -726,58 +745,34 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       ) : null}
       </div>
       <div className="creator-controls">
-      <details className="creator-adjust">
-      <summary>{t.adjustTitle}</summary><p>{t.adjustHint}</p>
-      <div className="creator-slots" role="group" aria-label={t.preview}>
-        {view.slots.map((slot, index) => (
-          <button
-            key={slot.photoId}
-            type="button"
-            data-testid={`creator-slot-${index}`}
-            aria-pressed={index === activeSlot}
-            aria-label={t.slot(index)}
-            onClick={() => setActiveSlot(index)}
-          >
-            {index + 1}
-          </button>
-        ))}
+      <div className="creator-strip" role="radiogroup" aria-label={t.preview} data-testid="creator-strip">
+        {strip.map((grammar) => {
+          const same = grammar === view.grammarId
+          const index = same ? views.indexOf(chosenView!) : views.findIndex((candidate) => candidate.grammarId === grammar)
+          return (
+            <button key={grammar} type="button" role="radio" aria-checked={same} data-testid={`creator-thumb-${grammar}`}
+              aria-label={t.count(layouts.indexOf(grammar), layouts.length)} onClick={() => show(index)}>
+              <Thumb view={edited(views[index]!)} sceneOf={sceneOf} images={images} cover={coverImage} measurer={props.measurer} from={t.backFrom} />
+            </button>
+          )
+        })}
       </div>
-      <div className="creator-crop">
-        <button type="button" data-testid="creator-zoom-out" aria-label={t.zoomOut} onClick={() => setStoredTransform((current) => ({ ...current, z: current.z - 0.05 }))}>
-          −
-        </button>
-        <button type="button" data-testid="creator-zoom-in" aria-label={t.zoomIn} onClick={() => setStoredTransform((current) => ({ ...current, z: current.z + 0.05 }))}>
-          +
-        </button>
-        <button type="button" data-testid="creator-pan-left" aria-label={t.panLeft} onClick={() => setStoredTransform((current) => ({ ...current, xPercent: current.xPercent - 1 }))}>
-          ←
-        </button>
-        <button type="button" data-testid="creator-pan-right" aria-label={t.panRight} onClick={() => setStoredTransform((current) => ({ ...current, xPercent: current.xPercent + 1 }))}>
-          →
-        </button>
-        <button type="button" data-testid="creator-pan-up" aria-label={t.panUp} onClick={() => setStoredTransform((current) => ({ ...current, yPercent: current.yPercent - 1 }))}>
-          ↑
-        </button>
-        <button type="button" data-testid="creator-pan-down" aria-label={t.panDown} onClick={() => setStoredTransform((current) => ({ ...current, yPercent: current.yPercent + 1 }))}>
-          ↓
-        </button>
-        <button
-          type="button"
-          data-testid="creator-reset"
-          onClick={() => {
-            if (activePhotoId === null) return
-            setTransforms((prev) => {
-              const next = { ...prev }
-              delete next[activePhotoId]
-              return next
-            })
-          }}
-        >
-          {t.reset}
-        </button>
-        <span data-testid="creator-transform-readout">{t.transform(activeTransform.z, activeTransform.xPercent, activeTransform.yPercent)}</span>
-      </div>
-      </details>
+      {pickerPages(layouts.length) > 1 ? (
+        <button type="button" className="creator-more" data-testid="creator-more" onClick={() => {
+          const next = (page + 1) % pickerPages(layouts.length)
+          setPage(next)
+          show(views.findIndex((candidate) => candidate.grammarId === pickerPage(layouts, next)[0]))
+        }}>{t.more}</button>
+      ) : null}
+      {siblings.length > 1 ? (
+        <div className="creator-palettes" role="radiogroup" aria-label={t.palettes} data-testid="creator-palettes">
+          {siblings.map(({ candidate, index }, place) => (
+            <button key={candidate.styleId} type="button" role="radio" aria-checked={index === views.indexOf(chosenView!)} aria-label={t.palette(place, siblings.length)}
+              data-testid={`creator-palette-${place}`} onClick={() => show(index)}><PaletteDot style={styleById(candidate.styleId)} /></button>
+          ))}
+        </div>
+      ) : null}
+      {touched ? <button type="button" className="quiet creator-reset" data-testid="creator-reset" onClick={resetPhotos}>{t.reset}</button> : null}
       {freezeBlocked.reason !== null ? <p data-testid="creator-freeze-blocked">{freezeBlocked.reason}</p> : null}
       <button type="button" data-testid="creator-freeze" disabled={freezeBlocked.disabled} onClick={handleFreeze}>
         {props.chooseLabel ?? t.freeze}
@@ -791,4 +786,38 @@ export function CreatorComposer(props: CreatorComposerProps): React.JSX.Element 
       </div>
     </div>
   )
+}
+
+/** A layout on the strip: the card itself, small. */
+function Thumb({ view, sceneOf, images, cover, measurer, from }: {
+  view: CreatorCandidateView
+  sceneOf: (view: CreatorCandidateView) => Scene
+  images: ReadonlyMap<string, PaintImage>
+  cover: PaintImage | null
+  measurer: TextMeasurer
+  from: string
+}): React.JSX.Element {
+  const ref = useRef<HTMLCanvasElement>(null)
+  const key = JSON.stringify(view)
+  useEffect(() => {
+    const context = ref.current?.getContext('2d')
+    if (!context) return
+    try {
+      const scene = sceneOf(view)
+      const note = sceneNoteLayout(scene, measurer)
+      paintScene(context, scene.note !== null && note !== null ? { ...scene, note: { ...scene.note, noteLayout: note.layout } } : scene,
+        images, scene.artwork !== null ? cover : null, THUMB_SCALE, from)
+    } catch { /* a layout that cannot be drawn small still says so when it is opened */ }
+  }, [key, images, cover?.source, measurer, from])
+  return <canvas ref={ref} width={360 * THUMB_SCALE} height={640 * THUMB_SCALE} aria-hidden="true" />
+}
+
+/** 180 pixels across: sharp at the strip's size on a dense screen. */
+const THUMB_SCALE = 0.5
+
+/** Paper on one half, the band's or the word's colour on the other (Android `CollageStyleDots`). */
+function PaletteDot({ style }: { style: CollageStyle | null }): React.JSX.Element {
+  const paper = style?.palette.paper ?? '#e8e9ee'
+  const second = style === null ? '#333951' : style.palette.sound === style.palette.paper ? style.palette.ink : style.palette.sound
+  return <i style={{ background: `linear-gradient(135deg, ${paper} 50%, ${second} 50%)` }} aria-hidden="true" />
 }

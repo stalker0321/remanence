@@ -1,15 +1,17 @@
 package dev.hryshyn.remanence.ui.create
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.hryshyn.remanence.ui.collage.CollageCandidate
+import dev.hryshyn.remanence.ui.collage.StylePicker
 import java.util.UUID
 
 /**
  * Sender collage chooser state. The built candidate list is stable: it only
  * changes through [replaceCandidates] (an explicit rebuild) or [clear] (an edit
- * invalidation). [previous]/[next] move the selection index without rebuilding,
+ * invalidation). [showLayout] and [showMore] move the cursor without rebuilding,
  * and no candidate becomes publishable until the user calls [select]
  * explicitly.
  */
@@ -31,10 +33,38 @@ class CollageChoiceSession {
         onCandidatesReplaced?.invoke()
     }
 
+    /** How the present candidates were ordered, so a city named later can order them again. */
+    private class Arrangement(val signals: StylePicker.Signals, val whole: (CollageCandidate) -> Boolean)
+
+    private var arrangement: Arrangement? = null
+
+    /** Layouts that show the [whole] text come first; those that send part of it to the back follow. */
     internal fun arrangePreparedCandidates(
         built: List<CollageCandidate>,
-        mood: dev.hryshyn.remanence.ui.collage.PhotoMood? = null,
-    ): List<CollageCandidate> = variantOrder.arrangePrepared(built, mood)
+        signals: StylePicker.Signals,
+        whole: (CollageCandidate) -> Boolean = { true },
+    ): List<CollageCandidate> {
+        arrangement = Arrangement(signals, whole)
+        return built.partition(whole).let { (all, cut) -> variantOrder.arrangePrepared(all, signals) + variantOrder.arrangePrepared(cut, signals) }
+    }
+
+    /**
+     * The sender named another city (or none): its [country] layout joins the first
+     * five. Nothing is built again. A layout already chosen, or on screen with
+     * [keepPlace], stays; otherwise the best one opens.
+     */
+    internal fun arrangeForCountry(country: String?, keepPlace: Boolean) {
+        val last = arrangement ?: return
+        if (last.signals.country == country || candidates.isEmpty()) return
+        val shown = displayed
+        val chosen = selected
+        candidates = arrangePreparedCandidates(candidates, last.signals.copy(country = country), last.whole)
+        // Positions are part of what telemetry reported; the cohort starts over.
+        onTelemetryInvalidated?.invoke()
+        selectedIndex = chosen?.let { candidates.indexOf(it) }?.takeIf { it >= 0 }
+        displayIndex = (if (keepPlace || chosen != null) candidates.indexOf(shown) else 0).coerceAtLeast(0)
+        page = pageOf(displayIndex)
+    }
 
     var candidates: List<CollageCandidate> by mutableStateOf(emptyList())
         private set
@@ -148,6 +178,7 @@ class CollageChoiceSession {
         candidates = built
         displayIndex = returnTo?.let { place -> built.indexOfFirst { it.variantKey() == place } }?.coerceAtLeast(0) ?: 0
         returnTo = null
+        page = pageOf(displayIndex)
         selectedIndex = null
         notice = null
         buildGeneration += 1
@@ -185,40 +216,52 @@ class CollageChoiceSession {
     }
 
     /**
-     * Grammars in chooser order. [CollageVariantOrder] opens the list with one
+     * Layouts in chooser order. [CollageVariantOrder] opens the list with one
      * card per grammar, so a grammar's first index is its browse card; its
-     * other styles are offered after selection, see [styleSiblings].
+     * other styles are its [styleSiblings].
      */
-    private val grammarOrder: List<String>
+    val layouts: List<String>
         get() = candidates.map { it.variantKey().grammarId }.distinct()
 
-    val browseCount: Int
-        get() = grammarOrder.size
+    /** Which five of [layouts] are on screen. */
+    var page: Int by mutableIntStateOf(0)
+        private set
 
-    /** Browse position of the displayed grammar, whichever of its styles is shown. */
-    val browsePosition: Int
-        get() = displayed?.let { grammarOrder.indexOf(it.variantKey().grammarId) }?.coerceAtLeast(0) ?: 0
+    val pageCount: Int
+        get() = StylePicker.pages(layouts.size)
 
-    val hasPrevious: Boolean
-        get() = browsePosition > 0
+    /** The layouts on screen, five at a time. */
+    val pageLayouts: List<String>
+        get() = StylePicker.page(layouts, page)
 
-    val hasNext: Boolean
-        get() = browsePosition < browseCount - 1
+    private fun pageOf(index: Int): Int =
+        layouts.indexOf(candidates.getOrNull(index)?.variantKey()?.grammarId).coerceAtLeast(0) / StylePicker.SIZE
 
-    /** Browsing moves between grammars and invalidates any explicit selection. */
-    fun previous() {
-        if (hasPrevious) showGrammar(browsePosition - 1)
+    /** The candidate a layout's thumbnail stands for: the one shown, or its opening style. */
+    fun cardOf(grammar: String): CollageCandidate? =
+        displayed?.takeIf { it.variantKey().grammarId == grammar } ?: candidates.firstOrNull { it.variantKey().grammarId == grammar }
+
+    /** Shows another layout; browsing drops any explicit selection. */
+    fun showLayout(grammar: String): Boolean {
+        val card = cardOf(grammar) ?: return false
+        displayIndex = candidates.indexOf(card)
         selectedIndex = null
+        return true
     }
 
-    fun next() {
-        if (hasNext) showGrammar(browsePosition + 1)
-        selectedIndex = null
+    /** The next five layouts, none of them seen yet; after the last ones the first return. */
+    fun showMore() {
+        if (pageCount < 2) return
+        page = (page + 1) % pageCount
+        showLayout(pageLayouts.first())
     }
 
-    private fun showGrammar(position: Int) {
-        val grammar = grammarOrder[position]
-        displayIndex = candidates.indexOfFirst { it.variantKey().grammarId == grammar }
+    /** Shows another palette of the displayed layout without choosing it. */
+    fun showStyle(index: Int): Boolean {
+        if (index !in styleSiblings()) return false
+        displayIndex = index
+        selectedIndex = null
+        return true
     }
 
     /** Indices of every style of the displayed grammar, in chooser order. */
@@ -252,7 +295,9 @@ class CollageChoiceSession {
         returnTo = null
         preparedInputs = null
         candidates = emptyList()
+        arrangement = null
         displayIndex = 0
+        page = 0
         selectedIndex = null
         notice = null
     }

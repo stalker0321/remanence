@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">прегледът не е наличен. върнете се и опитайте отново</string>
     <string name="create_audit_thumbnail_failed">няма преглед</string>
     <string name="create_audit_capture_timeout">камерата се забави твърде много. направете снимката отново</string>
-    <string name="create_audit_crop_grid">мрежа за изрязване</string>
     <string name="create_audit_handle_rule">3–30 символа: a–z, 0–9, _ или .</string>
     <string name="create_discard_title">да изхвърлим ли тази картичка?</string>
     <string name="create_discard_body">получателят, снимките и думите, които избрахте тук, ще бъдат загубени</string>

@@ -19,8 +19,6 @@
     <string name="hold_content_title">a little of your world</string>
     <string name="hold_compose_title">which one feels right?</string>
     <string name="hold_selected_title">this one</string>
-    <string name="hold_crop_hint">tap a photo to adjust the crop</string>
-    <string name="hold_crop_title">adjust the crop</string>
     <string name="hold_track_change">change</string>
     <string name="hold_remove">remove song</string>
     <string name="hold_recognizing">looking for your postcard</string>

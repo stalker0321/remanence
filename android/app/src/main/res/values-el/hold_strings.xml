@@ -19,8 +19,6 @@
     <string name="hold_content_title">ένα κομμάτι από τον κόσμο σας</string>
     <string name="hold_compose_title">ποια σας ταιριάζει;</string>
     <string name="hold_selected_title">αυτή εδώ</string>
-    <string name="hold_crop_hint">πατήστε μια φωτογραφία για να ρυθμίσετε το κάδρο</string>
-    <string name="hold_crop_title">ρύθμιση κάδρου</string>
     <string name="hold_track_change">αλλαγή</string>
     <string name="hold_remove">αφαίρεση τραγουδιού</string>
     <string name="hold_recognizing">αναζήτηση της καρτ ποστάλ σας</string>

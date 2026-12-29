@@ -167,7 +167,7 @@ internal class TelemetrySession(private val owner: TelemetryCoordinator) {
     fun shown(admission: TelemetryCoordinator.Admission, build: Long, index: Int, choices: List<TelemetryChoice>, configuration: TelemetryConfig,
         original: List<List<TelemetryBox?>>) = synchronized(owner.fence) {
         val consent = owner.consent.value
-        if (!owner.admits(admission) || (!consent.design && !consent.crops) || index !in choices.indices || choices.size !in 1..128 ||
+        if (!owner.admits(admission) || (!consent.design && !consent.crops) || index !in choices.indices || choices.size !in 1..192 ||
             choices.any { TelemetryChoice.normalized(it.grammar, it.style) != it } ||
             configuration.textBucket !in setOf("none", "short", "long")) return@synchronized
         if (generation != build) {

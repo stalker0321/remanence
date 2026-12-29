@@ -27,7 +27,7 @@ export interface CollageStyle {
   music: TextRole
   tracking: number
   surfaceMode: string
-  /** Packs 5 and 6: up to four more colours, for the parts a layout names by number. */
+  /** Packs 5 to 7: up to four more colours, for the parts a layout names by number. */
   accents?: string[]
   /** Pack 6: the card back's own inks; absent, the front's most colourful paint picks a palette. */
   back?: BackTones
@@ -57,14 +57,15 @@ export interface Wordmark {
 
 export const CHARACTER_VERSION = 'character-1'
 
-/** The postcard packs' styles (grammars 28–52), Android `PACK1_VERSION` … `PACK6_VERSION`. */
+/** The postcard packs' styles (grammars 28–59), Android `PACK1_VERSION` … `PACK7_VERSION`. */
 export const PACK1_VERSION = 'postcards-1-v1'
 export const PACK2_VERSION = 'postcards-2-v1'
 export const PACK3_VERSION = 'postcards-3-v1'
 export const PACK4_VERSION = 'postcards-4-v1'
 export const PACK5_VERSION = 'postcards-5-v1'
 export const PACK6_VERSION = 'postcards-6-v1'
-const PACK_VERSIONS = new Set([PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, PACK5_VERSION, PACK6_VERSION])
+export const PACK7_VERSION = 'postcards-7-v1'
+const PACK_VERSIONS = new Set([PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, PACK5_VERSION, PACK6_VERSION, PACK7_VERSION])
 
 /**
  * Android `PostcardPacks.enabled`: the packs are live, so senders get

@@ -16,6 +16,7 @@ import dev.hryshyn.remanence.ui.collage.CollageRenderer
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
+import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertTrue
 
 /**
@@ -175,8 +176,7 @@ internal object CollageFreezeFixture {
      * Same as [freezeFirstCandidate] but candidates are enumerated through the
      * VM's own production [AndroidCollageCropSource][dev.hryshyn.remanence.ui.collage.AndroidCollageCropSource],
      * so every placement carries a solver-approved window with the slot's own
-     * aspect. Required before [CreateViewModel.applyCropAndClose], whose
-     * T157 gate rejects an aspect-mismatched base window.
+     * aspect.
      */
     fun freezeFirstCandidateWithProductionSource(vm: CreateViewModel): String {
         val input = awaitChooserInput(vm)
@@ -200,4 +200,33 @@ internal object CollageFreezeFixture {
         assertTrue("candidate must freeze", vm.freezeCollageSelection())
         return requireNotNull(vm.frozenCollageSelection).candidateId
     }
+
+    /** What a photo of the layout on screen shows now. */
+    fun framing(vm: CreateViewModel, contentId: String): dev.hryshyn.remanence.ui.collage.Framing {
+        val expression = requireNotNull(vm.collageChoices.displayed).expression
+        val photo = expression.input.photos.first { it.contentId == contentId }
+        val slot = expression.placements.first { it.contentId == contentId }
+        return requireNotNull(dev.hryshyn.remanence.ui.collage.SlotFraming.of(
+            dev.hryshyn.remanence.ui.collage.SlotFraming.Size(photo.widthPx, photo.heightPx),
+            dev.hryshyn.remanence.ui.collage.SlotFraming.Size(slot.width, slot.height), requireNotNull(slot.crop)))
+    }
+
+    /** The sender pinches a photo by [factor] and lets go. */
+    fun zoomPhoto(vm: CreateViewModel, contentId: String, factor: Double = 1.1): Boolean =
+        framing(vm, contentId).let { vm.frameSlot(contentId, it.copy(z = it.z * factor)) }
+}
+
+/** The shown layout's place among all of them, and the ways the chooser moves between them. */
+internal val CollageChoiceSession.shownLayout: Int
+    get() = layouts.indexOf(displayed?.variantKey()?.grammarId)
+
+internal fun CollageChoiceSession.showNextLayout() { layouts.getOrNull(shownLayout + 1)?.let(::showLayout) ?: clearSelection() }
+
+internal fun CollageChoiceSession.showPreviousLayout() { layouts.getOrNull(shownLayout - 1)?.let(::showLayout) ?: clearSelection() }
+
+/** Taps the next layout on the strip, or «more layouts» when it is on the next five. */
+internal fun androidx.compose.ui.test.junit4.ComposeTestRule.tapNextLayout(session: CollageChoiceSession) {
+    val next = session.layouts[session.shownLayout + 1]
+    onNode(androidx.compose.ui.test.hasTestTag(if (next in session.pageLayouts) "collage_thumb_$next" else "collage_more")).performClick()
+    waitForIdle()
 }

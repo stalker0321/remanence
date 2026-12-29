@@ -1,14 +1,12 @@
 <resources>
     <string name="media_collage_description">ваш реманенс</string>
     <string name="media_crop_photo">кадрувати фото %1$d з %2$d</string>
-    <string name="media_crop_position">рамка: %1$d%% зліва, %2$d%% згори, ширина %3$d%%, висота %4$d%%</string>
     <string name="media_crop_left">посунути рамку ліворуч</string>
     <string name="media_crop_right">посунути рамку праворуч</string>
     <string name="media_crop_up">посунути рамку вгору</string>
     <string name="media_crop_down">посунути рамку вниз</string>
     <string name="media_crop_zoom_in">наблизити</string>
     <string name="media_crop_zoom_out">віддалити</string>
-    <string name="media_crop_hint">перетягніть і збільшіть фото</string>
     <string name="media_photo_previous">попереднє фото</string>
     <string name="media_photo_next">наступне фото</string>
     <string name="media_photo_position">фото %1$d з %2$d</string>

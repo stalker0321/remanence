@@ -67,23 +67,65 @@ class CollageChoiceSessionTest {
     }
 
     @Test
-    fun previousAndNextMoveDisplayWithoutRebuilding() {
+    fun showingAnotherLayoutMovesDisplayWithoutRebuilding() {
         val session = CollageChoiceSession()
-        val list = built()
+        val list = listOf(candidate("press", "g5"), candidate("signal", "g6"), candidate("blue-letter", "g17"))
         session.replaceCandidates(list)
         session.select(0)
 
-        session.previous()
-        assertEquals(0, session.displayIndex)
+        assertTrue(session.showLayout("g17"))
+        assertEquals(2, session.displayIndex)
         assertNull(session.selectedIndex)
-        session.next()
+        assertTrue(session.showLayout("g6"))
         assertEquals(1, session.displayIndex)
-        assertNull(session.selectedIndex)
-        session.next()
-        assertEquals(2, session.displayIndex)
-        session.next()
-        assertEquals(2, session.displayIndex)
+        assertFalse(session.showLayout("g99"))
+        assertEquals(1, session.displayIndex)
         assertEquals(list, session.candidates)
+    }
+
+    @Test
+    fun moreAlwaysBringsUnseenLayoutsUntilAllWereShown() {
+        val session = CollageChoiceSession()
+        session.replaceCandidates((1..12).map { candidate("press", "g$it") })
+        val pages = (0 until session.pageCount).map { session.pageLayouts.also { session.showMore() } }
+        assertEquals(listOf(5, 5, 2), pages.map { it.size })
+        assertEquals(session.layouts, pages.flatten())
+        // After the last ones the first return, and each page opens on its first layout.
+        assertEquals(0, session.page)
+        assertEquals(0, session.displayIndex)
+        session.showMore()
+        assertEquals(5, session.displayIndex)
+    }
+
+    @Test
+    fun aCityBringsItsLayoutWithoutTakingTheShownOneAway() {
+        fun session() = CollageChoiceSession().apply {
+            beginDraft("city")
+            val all = dev.hryshyn.remanence.ui.collage.StyleRegistry.ids.map {
+                candidate(it, "g${dev.hryshyn.remanence.ui.collage.StyleRegistry.style(it)!!.grammar}") }
+            replaceCandidates(arrangePreparedCandidates(all, dev.hryshyn.remanence.ui.collage.StylePicker.Signals(media = 4)))
+        }
+        val hidden = session()
+        assertTrue(hidden.pageLayouts.none(dev.hryshyn.remanence.ui.collage.StylePicker::isCountry))
+        assertTrue(hidden.pageLayouts.none { it == "g6" || it == "g51" })
+        val built = hidden.buildGeneration
+        hidden.arrangeForCountry("g53", keepPlace = false)
+        assertTrue(hidden.pageLayouts.indexOf("g53") in 0..2)
+        assertEquals(1, hidden.pageLayouts.count(dev.hryshyn.remanence.ui.collage.StylePicker::isCountry))
+        assertEquals(0, hidden.displayIndex)
+        assertEquals(built, hidden.buildGeneration)
+
+        val open = session()
+        open.showMore()
+        val shown = open.displayed
+        open.select(open.displayIndex)
+        open.arrangeForCountry("g56", keepPlace = true)
+        assertEquals(shown, open.displayed)
+        assertEquals(shown, open.selected)
+        assertTrue(shown!!.variantKey().grammarId in open.pageLayouts)
+        // The city is taken back: no country layout leads any more.
+        open.arrangeForCountry(null, keepPlace = false)
+        assertTrue(open.layouts.take(5).none(dev.hryshyn.remanence.ui.collage.StylePicker::isCountry))
     }
 
     @Test
@@ -92,23 +134,22 @@ class CollageChoiceSessionTest {
         // Arranged order: first styles of g5 and g6, then their second styles.
         session.replaceCandidates(listOf(candidate("press", "g5"), candidate("signal", "g6"),
             candidate("poster", "g5"), candidate("night-air", "g6")))
-        assertEquals(2, session.browseCount)
+        assertEquals(2, session.layouts.size)
         assertEquals(listOf(0, 2), session.styleSiblings())
 
-        session.next()
-        assertEquals(1, session.displayIndex)
-        assertEquals(1, session.browsePosition)
-        assertFalse(session.hasNext)
-        session.next()
+        assertTrue(session.showStyle(2))
+        assertEquals("poster", session.displayed?.styleId)
+        assertNull(session.selectedIndex)
+        assertTrue(session.showLayout("g6"))
         assertEquals(1, session.displayIndex)
         assertEquals(listOf(1, 3), session.styleSiblings())
 
         assertFalse(session.selectStyle(2))
         assertTrue(session.selectStyle(3))
         assertEquals("night-air", session.selected?.styleId)
-        assertEquals(1, session.browsePosition)
+        assertEquals(1, session.shownLayout)
         // Browsing from a refined style moves on to the neighbouring grammar's card.
-        session.previous()
+        session.showLayout("g5")
         assertEquals(0, session.displayIndex)
         assertNull(session.selectedIndex)
     }
@@ -119,11 +160,11 @@ class CollageChoiceSessionTest {
         session.replaceCandidates(built())
         session.select(1)
         assertEquals("blue-letter", session.selected?.styleId)
-        session.next()
+        session.showLayout("g-poster")
         assertNull(session.selectedIndex)
         assertFalse(session.hasSelection)
-        assertEquals(1, session.displayIndex)
-        assertEquals("blue-letter", session.displayed?.styleId)
+        assertEquals(2, session.displayIndex)
+        assertEquals("poster", session.displayed?.styleId)
     }
 
     @Test

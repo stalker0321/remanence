@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">η προεπισκόπηση δεν είναι διαθέσιμη. επιστρέψτε και δοκιμάστε ξανά</string>
     <string name="create_audit_thumbnail_failed">χωρίς προεπισκόπηση</string>
     <string name="create_audit_capture_timeout">η κάμερα καθυστέρησε πολύ. βγάλτε ξανά τη φωτογραφία</string>
-    <string name="create_audit_crop_grid">πλέγμα περικοπής</string>
     <string name="create_audit_handle_rule">3–30 χαρακτήρες: a–z, 0–9, . ή _</string>
     <string name="create_discard_title">απόρριψη αυτής της καρτ ποστάλ;</string>
     <string name="create_discard_body">ο παραλήπτης, οι φωτογραφίες και τα λόγια που επιλέξατε εδώ θα χαθούν</string>

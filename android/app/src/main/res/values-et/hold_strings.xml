@@ -19,8 +19,6 @@
     <string name="hold_content_title">killuke teie maailmast</string>
     <string name="hold_compose_title">milline variant tundub õige?</string>
     <string name="hold_selected_title">see variant</string>
-    <string name="hold_crop_hint">puudutage fotot, et kadreeringut sättida</string>
-    <string name="hold_crop_title">sättige kadreeringut</string>
     <string name="hold_track_change">muuda</string>
     <string name="hold_remove">eemalda laul</string>
     <string name="hold_recognizing">otsime teie postkaarti</string>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_more_layouts">още варианти</string>
+    <string name="create_hint_tap">докоснете снимка, за да я преместите в рамката</string>
+    <string name="create_hint_move">рамката стои, снимката се движи вътре. с два пръста се приближава</string>
+    <string name="create_hint_swap">докоснете друга снимка, за да ги размените</string>
+    <string name="create_hint_video">видеото остава в своя квадрат</string>
+    <string name="content_city">град</string>
+    <string name="create_layout_option">вариант %1$d от %2$d</string>
+</resources>

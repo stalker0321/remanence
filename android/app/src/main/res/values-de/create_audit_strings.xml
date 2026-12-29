@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">die Vorschau ist nicht verfügbar. gehen Sie zurück und versuchen Sie es erneut</string>
     <string name="create_audit_thumbnail_failed">keine Vorschau</string>
     <string name="create_audit_capture_timeout">die Kamera hat zu lange gebraucht. nehmen Sie das Foto erneut auf</string>
-    <string name="create_audit_crop_grid">Zuschnittraster</string>
     <string name="create_audit_handle_rule">3–30 Zeichen: a–z, 0–9, _ oder .</string>
     <string name="create_discard_title">diese Postkarte verwerfen?</string>
     <string name="create_discard_body">der Empfänger, die Fotos und die Worte, die Sie hier gewählt haben, gehen verloren</string>

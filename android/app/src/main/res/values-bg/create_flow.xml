@@ -8,9 +8,6 @@
     <string name="create_style_option">стил %1$d от %2$d</string>
     <string name="create_preparing_expressions">подреждаме вариантите…</string>
     <string name="create_no_fitting_expression">тези снимки и думи имат нужда от малко повече място. опитайте по-кратка бележка или други снимки</string>
-    <string name="create_previous_expression">предишен вариант</string>
-    <string name="create_next_expression">следващ вариант</string>
-    <string name="create_selected_expression">избран</string>
     <string name="create_for_one_person">само за този човек</string>
     <string name="create_choose_photographs">изберете снимките, които искате да изпратите</string>
     <string name="create_photographs_count">от 3 до 4 снимки · %1$d</string>

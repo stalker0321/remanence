@@ -627,8 +627,9 @@ class CreateViewModel(
      * Place, date and stamp on the white back (manifest field 11), or null
      * when the sender chose nothing: the back then shows a neutral stamp and
      * the large Remanence mark, and the manifest carries zero extra bytes.
-     * It is authored on the back itself (tap the stamp, tap "Place & date")
-     * and never changes the front, so layouts and crops stay as they are.
+     * It is authored on the content step (`PlaceDateBar`) or on the back itself
+     * (tap the stamp, tap "Place & date"), one record for both. It never changes
+     * the front; the city only suggests its country's layout to the chooser.
      */
     private val _backStamp = MutableStateFlow<dev.hryshyn.remanence.core.model.PostcardBackStamp?>(null)
     val backStamp: StateFlow<dev.hryshyn.remanence.core.model.PostcardBackStamp?> = _backStamp.asStateFlow()
@@ -716,13 +717,13 @@ class CreateViewModel(
 
     /**
      * Puts a resolved cover on the card. It changes which layouts exist, so a
-     * cover that arrives after the sender chose or cropped a layout stays aside:
+     * cover that arrives after the sender chose a layout or moved a photo stays aside:
      * that work is kept and the card goes out with the song's title as text.
      * While the sender only browses, the layouts are rebuilt around the one shown.
      */
     private fun applyArrivedCover() {
         val cover = arrivedCover ?: return
-        if (frozenCollageSelection != null || _cropSlot.value != null || _cropTransforms.value.isNotEmpty()) return
+        if (frozenCollageSelection != null || slotFramings.isNotEmpty() || slotSeats.isNotEmpty()) return
         arrivedCover = null
         if (_musicArtwork.value != cover.artwork) {
             if (_step.value == Step.COMPOSE) collageChoices.clearKeepingPlace() else collageChoices.clear()
@@ -911,6 +912,8 @@ class CreateViewModel(
 
     /** Explicit sender collage selection; refused if no such candidate. */
     fun selectCollageCandidate(index: Int): Boolean {
+        // What is chosen is what the sender's hand made of the layout.
+        if (!commitSlots(index)) return false
         val candidate = collageChoices.candidates.getOrNull(index) ?: return false
         // Drawable gate: the candidate must carry a matching positive Ready
         // proof from the host's real prepare (never a stale or unknown state).
@@ -918,148 +921,160 @@ class CreateViewModel(
             failGuard("candidate is not drawable")
             return false
         }
-        val selected = collageChoices.select(index)
-        // The display follows the newly displayed candidate's keyed entries.
-        if (selected) refreshCropDisplay()
-        return selected
+        return collageChoices.select(index)
     }
 
     /**
      * Drops a frozen collage choice without touching candidates, preview, or
-     * retained analysis. The chooser host calls this on every Previous/Next
-     * navigation so a frozen id can never name a sheet the canvas no longer
-     * shows. Keyed crop entries SURVIVE navigation (browse persistence);
-     * only the display refocuses on the newly displayed candidate.
+     * retained analysis. The chooser host calls this whenever another layout or
+     * style is shown, so a frozen id can never name a sheet the canvas no longer
+     * shows. Photos moved by hand SURVIVE it: the newly shown layout takes them.
      */
     fun clearFrozenCollageSelection() {
         collageChoices.clearSelection()
         frozenCollageSelection = null
         frozenDrawableInputs = null
         applyArrivedCover()
-        refreshCropDisplay()
+        commitSlots(collageChoices.displayIndex)
     }
 
     // ---------------------------------------------------------------------
-    // Manual crop state is keyed by candidate, slot and content. Done saves
-    // the exact source window chosen by the sender. Composition analysis is
-    // an automatic-crop aid, never a veto of a valid manual frame. Saved crops
-    // survive browsing; Back discards the open draft. Content edits clear both.
+    // Photos moved by hand. A photo keeps its framing from layout to layout;
+    // a swap belongs to the one layout it was made in. The sealed candidate is
+    // always the solver's own layout with these laid over it, so nothing adds
+    // up over edits, and a choice of the sender is never re-judged by the
+    // automatic crop's rules. Content edits clear both.
     // ---------------------------------------------------------------------
 
-    /** Source-window correction relative to the original solver crop. */
-    data class CropCorrection(
-        val contentId: String,
-        val zoom: Float,
-        val panX: Float,
-        val panY: Float,
-    )
+    /** What each moved photo shows, by content id. */
+    internal var slotFramings: Map<String, dev.hryshyn.remanence.ui.collage.Framing> by mutableStateOf(emptyMap())
+        private set
 
-    private val _cropTransforms =
-        MutableStateFlow<Map<dev.hryshyn.remanence.ui.collage.CorrectionKey,
-            dev.hryshyn.remanence.ui.collage.CropTransform>>(emptyMap())
+    /** Swaps by layout: whose frame each slot's photo took. */
+    internal var slotSeats: Map<String, List<Int>> by mutableStateOf(emptyMap())
+        private set
 
-    // Display map for the currently displayed candidate (contentId keyed).
-    private val _cropCorrections = MutableStateFlow<Map<String, CropCorrection>>(emptyMap())
-    val cropCorrections: StateFlow<Map<String, CropCorrection>> = _cropCorrections.asStateFlow()
+    /** The solver's own placements of the layouts a hand has changed. */
+    private var pristine = emptyMap<CollageVariantKey, List<GeneratorExpression.Placement>>()
 
-    /** Open crop stage slot (preview-source contentId), or null when closed. */
-    private val _cropSlot = MutableStateFlow<String?>(null)
-    val cropSlot: StateFlow<String?> = _cropSlot.asStateFlow()
+    private fun layoutKey(candidate: CollageCandidate) = "${candidate.variantKey().grammarId}/${candidate.branchId}"
 
-    private fun cropKeyFor(
-        candidate: dev.hryshyn.remanence.ui.collage.CollageCandidate,
-        contentId: String,
-    ): dev.hryshyn.remanence.ui.collage.CorrectionKey? {
-        val slot = candidate.expression.placements.indexOfFirst { it.contentId == contentId }
-        if (slot < 0) return null
-        return dev.hryshyn.remanence.ui.collage.FixedFrameCropCorrection
-            .correctionKey(candidate.candidateId, slot, contentId)
+    private fun solved(candidate: CollageCandidate): List<GeneratorExpression.Placement> =
+        pristine[candidate.variantKey()] ?: candidate.expression.placements
+
+    /** [candidate]'s layout as the sender's hand has it now; reading it in composition follows the edits. */
+    internal fun arranged(candidate: CollageCandidate): GeneratorExpression.ResolvedExpression {
+        val expression = candidate.expression
+        val placements = dev.hryshyn.remanence.ui.collage.SlotFraming.arrange(
+            solved(candidate),
+            expression.input.photos.associate { it.contentId to dev.hryshyn.remanence.ui.collage.SlotFraming.Size(it.widthPx, it.heightPx) },
+            slotSeats[layoutKey(candidate)],
+            slotFramings,
+        )
+        return if (placements == null || placements == expression.placements) expression else expression.copy(placements = placements)
     }
 
-    private fun keyMatchesCandidate(
-        key: dev.hryshyn.remanence.ui.collage.CorrectionKey,
-        candidate: dev.hryshyn.remanence.ui.collage.CollageCandidate,
-    ): Boolean {
+    /** Puts the sender's edits into the candidate at [index]; a chosen one is frozen again. */
+    private fun commitSlots(index: Int): Boolean {
+        val candidate = collageChoices.candidates.getOrNull(index) ?: return false
+        val corrected = arranged(candidate)
+        if (corrected === candidate.expression) return true
+        if (GeneratorExpression.validateResolved(corrected) !is GeneratorExpression.InputValidation.Valid) {
+            failGuard("corrected collage is invalid")
+            return false
+        }
+        val replacement = candidate.copy(candidateId = GeneratorBer1Provider.candidateIdFor(corrected), expression = corrected)
+        // Only frames and crops change, so the measured text layout still holds.
+        val proof = drawableInputs[candidate.candidateId]?.takeIf { it == prepareInputs() }
+        val selected = collageChoices.selectedIndex == index
+        val frozen = if (!selected) null else {
+            if (proof == null) {
+                failGuard("candidate is not drawable")
+                return false
+            }
+            buildFrozenSelection(candidate = replacement, currentInput = draftInputFor(corrected), capsuleId = _capsuleId) ?: run {
+                failGuard("corrected collage cannot freeze")
+                return false
+            }
+        }
+        val original = solved(candidate)
+        if (!collageChoices.replaceCandidate(index, replacement)) return false
+        pristine = pristine + (candidate.variantKey() to original)
+        drawableInputs.remove(candidate.candidateId)
+        if (proof != null) drawableInputs[replacement.candidateId] = proof
+        if (selected) {
+            frozenCollageSelection = frozen
+            frozenDrawableInputs = proof
+            runCatching { reportTelemetrySelection() }
+        }
+        _flowError.value = null
+        return true
+    }
+
+    /** One edit of the layout on screen; a refused one leaves everything as it was. */
+    private fun editSlots(framings: Map<String, dev.hryshyn.remanence.ui.collage.Framing>, seats: Map<String, List<Int>>): Boolean {
+        val before = slotFramings to slotSeats
+        slotFramings = framings
+        slotSeats = seats
+        if (commitSlots(collageChoices.displayIndex)) return true
+        slotFramings = before.first
+        slotSeats = before.second
+        return false
+    }
+
+    /** The sender moved or zoomed a photo inside its frame. */
+    internal fun frameSlot(contentId: String, framing: dev.hryshyn.remanence.ui.collage.Framing): Boolean {
+        if (_step.value != Step.COMPOSE) return false
+        val placement = collageChoices.displayed?.expression?.placements?.firstOrNull { it.contentId == contentId }
+        if (placement?.crop == null) return false
+        return editSlots(slotFramings + (contentId to framing), slotSeats)
+    }
+
+    /** Two photos of the layout on screen trade frames; the video square stays in its own. */
+    internal fun swapSlots(a: Int, b: Int): Boolean {
+        if (_step.value != Step.COMPOSE) return false
+        val candidate = collageChoices.displayed ?: return false
         val placements = candidate.expression.placements
-        return key.expressionIdentity == candidate.candidateId &&
-            key.slot in placements.indices &&
-            placements[key.slot].contentId == key.contentId
+        val video = videoSlot(candidate.expression)
+        val key = layoutKey(candidate)
+        val seats = dev.hryshyn.remanence.ui.collage.SlotFraming.swapSeats(slotSeats[key] ?: placements.indices.toList(), a, b, video) ?: return false
+        // Both photos meet a new frame, so both start afresh in it.
+        return editSlots(slotFramings - setOf(placements[a].contentId, placements[b].contentId), slotSeats + (key to seats))
     }
 
-    /** Candidate identity the open crop stage was opened against. */
-    private var cropSlotCandidateId: String? = null
+    /** The slot of the video square, or null. */
+    internal fun videoSlot(expression: GeneratorExpression.ResolvedExpression): Int? =
+        posterContentId(expression.input.photos)?.let { poster -> expression.placements.indexOfFirst { it.contentId == poster } }?.takeIf { it >= 0 }
 
-    // Keep the original solver window across successive edits. Reopening a
-    // saved crop must still allow zooming out and Reset to the original frame.
-    private var cropBases = emptyMap<dev.hryshyn.remanence.ui.collage.CorrectionKey, GeneratorExpression.CropWindow>()
-    private var cropEntryTransform: dev.hryshyn.remanence.ui.collage.CropTransform? = null
+    /** Whether the layout on screen differs from the solver's. */
+    internal val slotsTouched: Boolean
+        get() = collageChoices.displayed?.let { candidate ->
+            slotSeats[layoutKey(candidate)] != null || candidate.expression.placements.any { it.contentId in slotFramings }
+        } == true
 
-    private fun restoreCropDraft() {
-        val candidateId = cropSlotCandidateId ?: return
-        val contentId = _cropSlot.value ?: return
-        val candidate = collageChoices.candidates.firstOrNull { it.candidateId == candidateId } ?: return
-        val key = cropKeyFor(candidate, contentId) ?: return
-        val entry = cropEntryTransform
-        _cropTransforms.value = if (entry == null) _cropTransforms.value - key
-            else _cropTransforms.value + (key to entry)
+    /** Every photo of the layout on screen back in its own frame, as it was offered. */
+    internal fun resetSlots(): Boolean {
+        val candidate = collageChoices.displayed ?: return false
+        return editSlots(slotFramings - candidate.expression.placements.map { it.contentId }.toSet(), slotSeats - layoutKey(candidate))
     }
 
-    /** Refreshes the display map from the keyed store for the displayed candidate. */
-    private fun refreshCropDisplay() {
-        val candidate = collageChoices.displayed
-        if (_cropSlot.value != null && candidate?.candidateId != cropSlotCandidateId) {
-            restoreCropDraft()
-            _cropSlot.value = null
-            cropSlotCandidateId = null
-            cropEntryTransform = null
-        }
-        val display = LinkedHashMap<String, CropCorrection>()
-        if (candidate != null) {
-            for ((key, transform) in _cropTransforms.value) {
-                if (!keyMatchesCandidate(key, candidate)) continue
-                display[key.contentId] = CropCorrection(
-                    contentId = key.contentId,
-                    zoom = transform.z.toFloat(),
-                    panX = transform.xPercent.toFloat(),
-                    panY = transform.yPercent.toFloat(),
-                )
-            }
-        }
-        _cropCorrections.value = display
-        // The stage is bound to one photo of one displayed candidate; when the
-        // displayed candidate (or its slots) changes underneath it, close the
-        // stage instead of showing a frame that no longer matches the crop.
-        val slot = _cropSlot.value
-        if (slot != null) {
-            val sameCandidate = candidate != null &&
-                candidate.candidateId == cropSlotCandidateId &&
-                candidate.expression.placements.any { it.contentId == slot }
-            if (!sameCandidate) {
-                _cropSlot.value = null
-                cropSlotCandidateId = null
-            }
-        }
-    }
+    /** What the photos on the card are like, as the chooser host measured them. */
+    internal var photoMood: dev.hryshyn.remanence.ui.collage.PhotoMood? = null
 
-    /** Frame geometry of one slot of the displayed candidate (crop stage input). */
-    data class CropSlotGeometry(
-        /** Fixed window aspect (`slot.w / slot.h`, Astra `--crop-ratio`). */
-        val slotAspect: Float,
-        /** The approved sealed window for this slot, or `null` when absent. */
-        val baseCrop: GeneratorExpression.CropWindow?,
-    )
-
-    /** Geometry belongs to the displayed candidate even before selection. */
-    fun cropSlotGeometry(contentId: String): CropSlotGeometry? {
-        val candidate = collageChoices.displayed ?: return null
-        val placement = candidate.expression.placements
-            .firstOrNull { it.contentId == contentId } ?: return null
-        val aspect = if (placement.height > 0) {
-            placement.width.toFloat() / placement.height.toFloat()
-        } else {
-            return null
-        }
-        return CropSlotGeometry(aspect, cropKeyFor(candidate, contentId)?.let(cropBases::get) ?: placement.crop)
+    /** What the photos and the draft say about the layouts. */
+    internal fun pickSignals(photos: List<GeneratorExpression.PhotoRef>, country: String?): dev.hryshyn.remanence.ui.collage.StylePicker.Signals {
+        val poster = posterContentId(photos)
+        val analyses = photos.map { collageCropSource?.cachedAnalysisFor(it.contentId, it.widthPx, it.heightPx) }
+        val known = analyses.filterNotNull().takeIf { it.size == analyses.size }.orEmpty()
+        return dev.hryshyn.remanence.ui.collage.StylePicker.Signals(
+            media = photos.size,
+            landscape = photos.count { it.contentId != poster &&
+                it.widthPx.toDouble() / it.heightPx >= dev.hryshyn.remanence.ui.collage.StylePicker.LANDSCAPE_ASPECT },
+            mood = photoMood,
+            faces = known.count { analysis -> analysis.faces.any { it.box.width * it.box.height > 0.003 } },
+            things = known.count(AndroidCollageCropMatrixSource::isObject),
+            country = country,
+        )
     }
 
     /**
@@ -1186,7 +1201,7 @@ class CreateViewModel(
             null
         }
         for (candidate in outcome.candidates) {
-          for (style in AllFamilyV4Adapter.stylesForGrammar(candidate.grammarId)) {
+          for (style in offeredStyles(candidate.grammarId)) {
             var sealedOutcome = AllFamilyV4Adapter.seal(candidate, input, senderHandle, style, artwork, markFits, songWords, runWidth, voice = voice != null)
             if (sealedOutcome !is AllFamilyV4Adapter.Outcome.Sealed) continue
             val note = input.note
@@ -1222,222 +1237,51 @@ class CreateViewModel(
         return sealed.ifEmpty { null }
     }
 
-    /** Opens the crop stage for one photo of the DISPLAYED candidate. */
-    fun openCrop(contentId: String): Boolean {
-        if (_step.value != Step.COMPOSE) return false
-        val candidate = collageChoices.displayed
-        if (candidate == null) {
-            failGuard("crop needs a displayed candidate")
-            return false
-        }
-        val key = cropKeyFor(candidate, contentId)
-        val placement = key?.let { candidate.expression.placements.getOrNull(it.slot) }
-        val initialCrop = placement?.crop
-        if (key == null || initialCrop == null) {
-            failGuard("crop needs a current preview photo")
-            return false
-        }
-        if (_cropSlot.value == contentId && cropSlotCandidateId == candidate.candidateId) return true
-        closeCrop()
-        cropBases = cropBases + (key to (cropBases[key] ?: initialCrop))
-        cropEntryTransform = _cropTransforms.value[key]
-        _cropSlot.value = contentId
-        cropSlotCandidateId = candidate.candidateId
-        _flowError.value = null
-        return true
-    }
-
-    /** Moves the draft frame within the original photo; never changes sealed geometry. */
-    fun updateCrop(zoom: Float, panX: Float, panY: Float) {
-        val slot = _cropSlot.value ?: return
-        val candidate = collageChoices.displayed?.takeIf { it.candidateId == cropSlotCandidateId } ?: return
-        val key = cropKeyFor(candidate, slot) ?: return
-        val base = cropBases[key]?.let {
-            dev.hryshyn.remanence.ui.collage.FixedFrameCropCorrection.normalizedCrop(it)
-        } ?: return
-        val clamped = CropEditorGeometry.clamp(base,
-            dev.hryshyn.remanence.ui.collage.CropTransform(zoom.toDouble(), panX.toDouble(), panY.toDouble())) ?: return
-        _cropTransforms.value = _cropTransforms.value + (key to clamped)
-        _flowError.value = null
-        refreshCropDisplay()
-    }
-
-    /** Resets the draft to the original solver window. Done is still required. */
-    fun resetCrop() {
-        val slot = _cropSlot.value ?: return
-        val candidate = collageChoices.displayed?.takeIf { it.candidateId == cropSlotCandidateId }
-        val key = candidate?.let { cropKeyFor(it, slot) }
-        if (key != null) {
-            _cropTransforms.value = _cropTransforms.value +
-                (key to dev.hryshyn.remanence.ui.collage.CropTransform(1.0, 0.0, 0.0))
-        }
-        _flowError.value = null
-        refreshCropDisplay()
-    }
-
-    /** Cancel restores the last saved crop; only Done commits a draft. */
-    fun closeCrop(): Boolean {
-        if (_cropSlot.value == null) return false
-        restoreCropDraft()
-        _cropSlot.value = null
-        cropSlotCandidateId = null
-        cropEntryTransform = null
-        _flowError.value = null
-        refreshCropDisplay()
-        return true
-    }
-
-    /** Saves this photo's frame without turning browsing into a selection. */
-    suspend fun applyCropAndClose(): Boolean {
-        val slot = _cropSlot.value ?: return false
-        val candidate = collageChoices.displayed?.takeIf { it.candidateId == cropSlotCandidateId } ?: return false
-        val key = cropKeyFor(candidate, slot) ?: return false
-        val transform = _cropTransforms.value[key]
-        if (transform == null) {
-            closeCrop()
-            return true
-        }
-        // Prove all live text/music inputs BEFORE replacing any candidate.
-        val priorProof = drawableInputs[candidate.candidateId]
-        if (priorProof == null || priorProof != prepareInputs()) {
-            failGuard("candidate is not drawable")
-            return false
-        }
-        val placement = candidate.expression.placements[key.slot]
-        val base = cropBases[key]?.let {
-            dev.hryshyn.remanence.ui.collage.FixedFrameCropCorrection.normalizedCrop(it)
-        } ?: return false
-        val requested = CropEditorGeometry.window(base, transform) ?: return false
-        // The editor already preserves the slot aspect and clamps the frame
-        // to the full original. Quantize this exact user choice, without
-        // re-running the automatic face/contour/protection-field classifier.
-        // Structural source bounds and the expression/publication guards
-        // below still apply; subjective composition is the sender's choice.
-        val quantized = requested.toCropWindow()
-        val placements = candidate.expression.placements.toMutableList().also {
-            it[key.slot] = placement.copy(crop = quantized)
-        }
-        val corrected = candidate.expression.copy(placements = placements)
-        if (dev.hryshyn.remanence.core.model.GeneratorExpression.validateResolved(corrected)
-            !is dev.hryshyn.remanence.core.model.GeneratorExpression.InputValidation.Valid
-        ) {
-            failGuard("corrected collage is invalid")
-            return false
-        }
-        val index = collageChoices.candidates.indexOfFirst { it.candidateId == candidate.candidateId }
-        if (index < 0) {
-            failGuard("crop needs a displayed candidate")
-            return false
-        }
-        val correctedId = dev.hryshyn.remanence.core.model.GeneratorBer1Provider
-            .candidateIdFor(corrected)
-        val replacement = candidate.copy(candidateId = correctedId, expression = corrected)
-        val wasSelected = collageChoices.selected?.candidateId == candidate.candidateId
-        val updatedFrozen = if (wasSelected) buildFrozenSelection(
-            candidate = replacement, currentInput = draftInputFor(replacement.expression), capsuleId = _capsuleId,
-        ) ?: run {
-            failGuard("corrected collage cannot freeze")
-            return false
-        } else null
-        if (!collageChoices.replaceCandidate(index, replacement)) {
-            failGuard("crop needs a displayed candidate")
-            return false
-        }
-        // Only crops changed, so carry over the unchanged text layout proof.
-        drawableInputs[correctedId] = priorProof
-        if (wasSelected) {
-            frozenCollageSelection = updatedFrozen
-            frozenDrawableInputs = priorProof
-        }
-        fun migrated(key: dev.hryshyn.remanence.ui.collage.CorrectionKey) =
-            if (keyMatchesCandidate(key, candidate)) key.copy(expressionIdentity = correctedId) else key
-        cropBases = cropBases.mapKeys { migrated(it.key) }
-        _cropTransforms.value = _cropTransforms.value.mapKeys { migrated(it.key) }
-        _cropSlot.value = null
-        cropSlotCandidateId = null
-        cropEntryTransform = null
-        _flowError.value = null
-        refreshCropDisplay()
-        // Successful user Done can update an already selected expression
-        // without another freeze call. Export that committed final snapshot;
-        // cancellation/rejection never reaches here, and no-op Done dedupes.
-        if (wasSelected) runCatching { reportTelemetrySelection() }
-        return true
+    /** A pack 7 layout has more palettes than anyone wants to page through: the ones that suit these photos. */
+    private fun offeredStyles(grammar: Int): List<dev.hryshyn.remanence.ui.collage.StyleRegistry.Style> {
+        val styles = AllFamilyV4Adapter.stylesForGrammar(grammar)
+        if (styles.none { it.version == dev.hryshyn.remanence.ui.collage.PACK7_VERSION }) return styles
+        val ids = styles.map { it.id }.toSet()
+        val best = dev.hryshyn.remanence.ui.collage.StyleMood.bestPalettes(
+            dev.hryshyn.remanence.ui.collage.StyleRegistry.ids.filter { it in ids }, photoMood).toSet()
+        return styles.filter { it.id in best }
     }
 
     /**
      * Swaps the frozen choice for another style of the same grammar. Styles never
-     * move frames, so every saved crop is re-applied to the new style's own
-     * solver window; a slot without a saved crop gets its solver window back.
+     * move frames, so the photos keep their places and framings.
      */
     fun switchCollageStyle(index: Int): Boolean {
-        if (frozenCollageSelection == null || _cropSlot.value != null) return false
+        if (frozenCollageSelection == null) return false
         val current = collageChoices.selected ?: return false
         if (index !in collageChoices.styleSiblings()) return false
-        val target = collageChoices.candidates[index]
-        if (target.candidateId == current.candidateId) return true
-        val proof = drawableInputs[target.candidateId]
+        if (collageChoices.candidates[index].candidateId == current.candidateId) return true
+        val proof = drawableInputs[collageChoices.candidates[index].candidateId]
         if (proof == null || proof != prepareInputs()) {
             failGuard("candidate is not drawable")
             return false
         }
-        val bases = LinkedHashMap<Int, GeneratorExpression.CropWindow>()
-        val transforms = LinkedHashMap<Int, dev.hryshyn.remanence.ui.collage.CropTransform>()
-        val placements = target.expression.placements.mapIndexed { slot, placement ->
-            val targetKey = cropKeyFor(target, placement.contentId)
-            val base = targetKey?.let(cropBases::get) ?: placement.crop ?: return@mapIndexed placement
-            bases[slot] = base
-            val saved = cropKeyFor(current, placement.contentId)?.let(_cropTransforms.value::get)
-            val normalized = dev.hryshyn.remanence.ui.collage.FixedFrameCropCorrection.normalizedCrop(base)
-            val transform = saved?.let { normalized?.let { crop -> CropEditorGeometry.clamp(crop, it) } }
-            val window = transform?.let { normalized?.let { crop -> CropEditorGeometry.window(crop, it) } }
-            if (transform != null && window != null) {
-                transforms[slot] = transform
-                placement.copy(crop = window.toCropWindow())
-            } else {
-                placement.copy(crop = base)
-            }
-        }
-        val expression = target.expression.copy(placements = placements)
-        if (GeneratorExpression.validateResolved(expression) !is GeneratorExpression.InputValidation.Valid) {
-            failGuard("restyled collage is invalid")
-            return false
-        }
-        val restyledId = dev.hryshyn.remanence.core.model.GeneratorBer1Provider.candidateIdFor(expression)
-        val restyled = target.copy(candidateId = restyledId, expression = expression)
+        if (!commitSlots(index)) return false
+        val restyled = collageChoices.candidates[index]
         val frozen = buildFrozenSelection(restyled, draftInputFor(restyled.expression), _capsuleId) ?: run {
             failGuard("restyled collage cannot freeze")
             return false
         }
-        if (!collageChoices.replaceCandidate(index, restyled) || !collageChoices.selectStyle(index)) {
+        if (!collageChoices.selectStyle(index)) {
             failGuard("restyled collage is unavailable")
             return false
         }
-        // Only crops changed, so the text layout proof carries over.
-        drawableInputs[restyledId] = proof
-        fun stale(key: dev.hryshyn.remanence.ui.collage.CorrectionKey) =
-            key.expressionIdentity == target.candidateId || key.expressionIdentity == restyledId
-        fun key(slot: Int) = dev.hryshyn.remanence.ui.collage.FixedFrameCropCorrection
-            .correctionKey(restyledId, slot, placements[slot].contentId)
-        cropBases = cropBases.filterKeys { !stale(it) } +
-            bases.mapNotNull { (slot, base) -> key(slot)?.let { it to base } }
-        _cropTransforms.value = _cropTransforms.value.filterKeys { !stale(it) } +
-            transforms.mapNotNull { (slot, transform) -> key(slot)?.let { it to transform } }
         frozenCollageSelection = frozen
         frozenDrawableInputs = proof
         _flowError.value = null
-        refreshCropDisplay()
         runCatching { reportTelemetrySelection() }
         return true
     }
 
     private fun clearCropState() {
-        _cropSlot.value = null
-        cropSlotCandidateId = null
-        cropEntryTransform = null
-        cropBases = emptyMap()
-        _cropTransforms.value = emptyMap()
-        _cropCorrections.value = emptyMap()
+        slotFramings = emptyMap()
+        slotSeats = emptyMap()
+        pristine = emptyMap()
     }
 
     // ---------------------------------------------------------------------
@@ -1562,10 +1406,9 @@ class CreateViewModel(
             val choices = candidates.map {
                 dev.hryshyn.remanence.telemetry.TelemetryChoice.normalized(it.expression.grammarId, it.styleId) ?: return
             }
-            val originals = if (consent.crops) candidates.map { candidate -> candidate.expression.placements.map { placement ->
-                val base = cropKeyFor(candidate, placement.contentId)?.let(cropBases::get)
-                // Already committed before this consent/cohort began: no retrospective export.
-                if (base != null && base != placement.crop) null
+            val originals = if (consent.crops) candidates.map { candidate -> val own = solved(candidate); candidate.expression.placements.mapIndexed { slot, placement ->
+                // Already moved before this consent/cohort began: no retrospective export.
+                if (own[slot] != placement) null
                 else placement.crop?.let(dev.hryshyn.remanence.telemetry.TelemetryBox::from)
             } } else emptyList()
             val configuration = if (consent.design)

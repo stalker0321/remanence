@@ -89,7 +89,8 @@ const front = (): HTMLElement => document.querySelector('.creator-sides .sheet-f
 const back = (): HTMLElement | null => document.querySelector('.creator-sides .sheet-back')
 const mark = (): HTMLButtonElement | null => document.querySelector('.creator-sides button.letter-mark')
 const sheet = (): HTMLCanvasElement => byTest<HTMLCanvasElement>('creator-canvas')!
-const count = (): string => byTest('creator-count')?.textContent ?? ''
+const thumbs = (): HTMLButtonElement[] => [...document.querySelectorAll<HTMLButtonElement>('[data-testid="creator-strip"] button')]
+const count = (): string => thumbs().find((button) => button.getAttribute('aria-checked') === 'true')?.dataset['testid'] ?? ''
 const painted = (): boolean => sheet().dataset['painted'] === 'ready'
 const turned = (): boolean => sides().dataset['turned'] === 'true'
 
@@ -255,19 +256,27 @@ async function main(): Promise<void> {
     assert('the mark is named for assistive tech', mark()!.getAttribute('aria-label') === 'continued on the back' && mark()!.title === 'continued on the back')
     assert('the preview starts on its front', !turned() && !front().inert && back() !== null && back()!.inert)
     const facts: LayoutFact[] = []
-    const next = (): HTMLButtonElement => byTest<HTMLButtonElement>('creator-next')!
-    for (let guard = 0; guard < 200; guard++) {
-      facts.push(judgeMark())
-      if (guard === 0) await pose('front', statusNode)
-      if (next().disabled) break
-      const was = count()
-      next().click()
-      await waitFor(() => count() !== was && painted() && mark() !== null, `layout after ${was}`)
+    // Five at a time, «more» for the next five, until the first ones come round again.
+    const walked = new Set<string>()
+    for (let guard = 0; guard < 40; guard++) {
+      const page = thumbs().map((button) => button.dataset['testid']!)
+      if (page.some((id) => walked.has(id))) break
+      for (const id of page) {
+        walked.add(id)
+        if (count() !== id) {
+          byTest<HTMLButtonElement>(id)!.click()
+          await waitFor(() => count() === id && painted() && mark() !== null, `layout ${id}`)
+          await frames()
+        }
+        facts.push(judgeMark())
+        if (facts.length === 1) await pose('front', statusNode)
+      }
+      byTest<HTMLButtonElement>('creator-more')?.click()
       await frames()
     }
     report.layouts = facts
     const bad = facts.filter((fact) => !fact.ok)
-    assert('every offered layout was walked', facts.length >= 8 && next().disabled, `${facts.length} layouts`)
+    assert('every offered layout was walked', facts.length >= 8, `${facts.length} layouts`)
     assert('in every layout the arrow is in the note, on bare paper or its own patch of it, next to the last word; the back is the note\'s paper and ink', bad.length === 0, JSON.stringify(bad))
     assert('a full last line happened too', facts.some((fact) => fact.backed) && facts.some((fact) => !fact.backed), String(facts.filter((fact) => fact.backed).length))
     assert('layouts differ', new Set(facts.map((fact) => fact.branch)).size >= 8, String(new Set(facts.map((fact) => fact.branch)).size))
@@ -284,18 +293,12 @@ async function main(): Promise<void> {
 
     step = 'controls-show-the-front'
     const was = count()
-    byTest<HTMLButtonElement>('creator-prev')!.click()
-    await waitFor(() => count() !== was && painted(), 'previous layout')
-    await waitFor(() => !turned(), 'the pager shows the front')
+    thumbs().find((button) => button.getAttribute('aria-checked') === 'false')!.click()
+    await waitFor(() => count() !== was && painted(), 'another layout')
+    await waitFor(() => !turned(), 'the strip shows the front')
     assert('another layout shows its front', !turned() && !front().inert && mark() !== null)
     mark()!.click()
     await waitFor(turned, 'preview turned again')
-    byTest<HTMLButtonElement>('creator-zoom-in')!.click()
-    await waitFor(() => !turned(), 'a crop control shows the front')
-    assert('a crop control shows the front', !turned() && !front().inert)
-    await waitFor(() => painted() && mark() !== null, 'repainted after the crop')
-    mark()!.click()
-    await waitFor(turned, 'preview turned a third time')
     ;(document.querySelector('button.card-flip') as HTMLButtonElement).click()
     await waitFor(() => !turned(), '"turn over" turns it back')
     assert('"turn over" turns the preview back', !turned() && mark() !== null)

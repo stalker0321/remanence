@@ -19,8 +19,6 @@
     <string name="hold_content_title">kawałek twojego świata</string>
     <string name="hold_compose_title">który układ pasuje najlepiej?</string>
     <string name="hold_selected_title">ten układ</string>
-    <string name="hold_crop_hint">dotknij zdjęcia, żeby poprawić kadr</string>
-    <string name="hold_crop_title">popraw kadr</string>
     <string name="hold_track_change">zmień</string>
     <string name="hold_remove">usuń piosenkę</string>
     <string name="hold_recognizing">szukanie twojej pocztówki</string>

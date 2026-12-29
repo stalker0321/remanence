@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_more_layouts">veel kujundusi</string>
+    <string name="create_hint_tap">puudutage fotot, et seda raamis nihutada</string>
+    <string name="create_hint_move">raam jääb paigale, foto liigub. kahe sõrmega saab suumida</string>
+    <string name="create_hint_swap">puudutage teist fotot, et need vahetada</string>
+    <string name="create_hint_video">video jääb oma ruutu</string>
+    <string name="content_city">linn</string>
+    <string name="create_layout_option">kujundus %1$d / %2$d</string>
+</resources>

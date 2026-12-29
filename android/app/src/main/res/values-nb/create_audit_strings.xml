@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">forhåndsvisningen er ikke tilgjengelig. gå tilbake og prøv igjen</string>
     <string name="create_audit_thumbnail_failed">ingen forhåndsvisning</string>
     <string name="create_audit_capture_timeout">kameraet brukte for lang tid. ta bildet på nytt</string>
-    <string name="create_audit_crop_grid">beskjæringsrutenett</string>
     <string name="create_audit_handle_rule">3–30 tegn: a–z, 0–9, _ eller .</string>
     <string name="create_discard_title">kaste dette postkortet?</string>
     <string name="create_discard_body">mottakeren, bildene og ordene du valgte her, går tapt</string>

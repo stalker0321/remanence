@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_more_layouts">flere oppsett</string>
+    <string name="create_hint_tap">trykk på et bilde for å flytte det i rammen</string>
+    <string name="create_hint_move">rammen står, bildet flytter seg. knip for å zoome</string>
+    <string name="create_hint_swap">trykk på et annet bilde for å bytte plass</string>
+    <string name="create_hint_video">videoen blir i sin egen firkant</string>
+    <string name="content_city">by</string>
+    <string name="create_layout_option">oppsett %1$d av %2$d</string>
+</resources>

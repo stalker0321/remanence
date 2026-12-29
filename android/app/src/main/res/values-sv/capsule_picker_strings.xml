@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_more_layouts">fler layouter</string>
+    <string name="create_hint_tap">tryck på ett foto för att flytta det i ramen</string>
+    <string name="create_hint_move">ramen står kvar, fotot rör sig. nyp för att zooma</string>
+    <string name="create_hint_swap">tryck på ett annat foto för att byta plats</string>
+    <string name="create_hint_video">videon stannar i sin egen ruta</string>
+    <string name="content_city">stad</string>
+    <string name="create_layout_option">layout %1$d av %2$d</string>
+</resources>

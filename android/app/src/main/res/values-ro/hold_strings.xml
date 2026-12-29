@@ -19,8 +19,6 @@
     <string name="hold_content_title">puțin din lumea dumneavoastră</string>
     <string name="hold_compose_title">care variantă vă place mai mult?</string>
     <string name="hold_selected_title">aceasta</string>
-    <string name="hold_crop_hint">atingeți o fotografie pentru a ajusta încadrarea</string>
-    <string name="hold_crop_title">ajustați încadrarea</string>
     <string name="hold_track_change">schimbați</string>
     <string name="hold_remove">eliminați melodia</string>
     <string name="hold_recognizing">căutăm cartea poștală</string>

@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 # Every bundled style, keyed by its grammar: the 33 frozen treatments, their
-# refinements, the character styles and the postcard-pack styles (grammars 28-52).
+# refinements, the character styles and the postcard-pack styles (grammars 28-59).
 # Mirrors protocol/fixtures/style-digests-v1.json and web/src/collage/styles.json;
 # tests/test_anonymous_telemetry.py fails if they drift apart.
 STYLES: dict[str, frozenset[str]] = {
@@ -48,8 +48,23 @@ STYLES: dict[str, frozenset[str]] = {
     "g51": frozenset({"midnight-chrome", "soot-orange", "street-lamp", "violet-lime", "petrol-pink"}),
     "g52": frozenset({"burgundy-brass", "pine-mint", "black-white", "soot-orange-trail",
                      "violet-lime-trail"}),
+    "g53": frozenset({"alfama-cobalt", "alfama-green-tile", "alfama-night-tejo", "alfama-pink-facade",
+                     "alfama-miradouro", "alfama-atlantic", "alfama-graphite"}),
+    "g54": frozenset({"gracht-brick", "gracht-delft", "gracht-green-shutters", "gracht-tulip",
+                     "gracht-night-canal", "gracht-gable-paper", "gracht-wet-cobble"}),
+    "g55": frozenset({"vltava-theatre-green", "vltava-velvet-box", "vltava-secession", "vltava-evening-sky",
+                     "vltava-golden-roofs", "vltava-danube-morning", "vltava-graphite"}),
+    "g56": frozenset({"koto-rice-paper", "koto-indigo", "koto-matcha", "koto-temple-red",
+                     "koto-persimmon", "koto-morning-mist", "koto-sumi"}),
+    "g57": frozenset({"marmo-green-marble", "marmo-verona-rose", "marmo-lapis", "marmo-night-duomo",
+                     "marmo-siena-sunset", "marmo-carrara-sea", "marmo-pietra-serena"}),
+    "g58": frozenset({"matinee-red-title", "matinee-yellow-title", "matinee-developing", "matinee-white-screen",
+                     "matinee-golden-hour", "matinee-pool", "matinee-olive-velvet", "matinee-silver-screen"}),
+    "g59": frozenset({"pause-paper", "pause-sage", "pause-butter", "pause-plum",
+                     "pause-apricot", "pause-sea-morning", "pause-graphite"}),
 }
-Index = Annotated[int, Field(ge=0, le=127)]
+# A draft offers up to every bundled style once.
+Index = Annotated[int, Field(ge=0, le=191)]
 FaceCoordinate = Annotated[int, Field(ge=0, le=16)]
 CropCoordinate = Annotated[int, Field(ge=0, le=10000)]
 FaceBox = Annotated[list[FaceCoordinate], Field(min_length=4, max_length=4)]
@@ -76,7 +91,7 @@ class Design(StrictModel):
     text_bucket: Literal["none", "short", "long"]
     music: bool
     cover: bool
-    available: list[Variant] = Field(min_length=1, max_length=128)
+    available: list[Variant] = Field(min_length=1, max_length=192)
     shown: list[Index] = Field(max_length=256)
     selected: Index
     sequence_truncated: bool

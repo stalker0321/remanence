@@ -15,11 +15,7 @@
 }
 .creator-preview, .creator-controls { min-width: 0; }
 .creator-preview { max-width: 360px; width: 100%; margin-inline: auto; }
-.creator-controls { display: flex; flex-direction: column; gap: 1.25rem; justify-content: flex-start; padding-top: 3.2rem; }
-.creator-adjust { border-block: 1px solid var(--line, #33395126); padding-block: .5rem; }
-.creator-adjust summary { cursor: pointer; min-height: 44px; padding: .5rem 0; font-size: 1.05rem; }
-.creator-adjust p { margin: .75rem 0 1.1rem; font-size: .85rem; color: var(--muted, #626a80); }
-.creator-adjust .creator-crop { margin-top: 1.2rem; }
+.creator-controls { display: flex; flex-direction: column; gap: 1.25rem; justify-content: flex-start; }
 .creator-composer .creator-controls h2 { font-size: 1.5rem; margin: 0; }
 .creator-controls > p { margin: 0; }
 .creator-controls > button[data-testid="creator-freeze"] { background: var(--lilac-deep, #59649b); color: var(--paper, #f4f2ec); }
@@ -35,75 +31,38 @@
   border: 1px solid #191b19;
 }
 
-.creator-pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  justify-content: space-between;
-  margin-bottom: .75rem;
-}
-
-.creator-pager button {
-  flex-shrink: 0;
-  min-width: 44px;
-  min-height: 44px;
-}
-
-.creator-pager > span {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-/* Keep full-size targets together below the label when the local column is small.
-   The ordinary desktop row and the preview canvas keep their existing geometry. */
-@container (max-width: 12em) {
-  .creator-pager {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(44px, 1fr));
-  }
-
-  .creator-pager > span {
-    grid-column: 1 / -1;
-    grid-row: 1;
-  }
-}
-
 .creator-branch {
   font-size: 13px;
   opacity: 0.75;
   margin: 0;
 }
 
-.creator-slots {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+/* Five layouts at a glance; the next five come with one tap. */
+.creator-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.creator-strip button {
+  min-width: 0; min-height: 0; padding: 3px; border: 0; border-radius: 8px; background: none; outline: 2px solid transparent;
+  transition: outline-color 120ms, transform 120ms;
 }
+.creator-strip button[aria-checked='true'] { outline-color: var(--lilac-deep, #59649b); }
+.creator-strip button:focus-visible { outline: 3px solid var(--lilac-deep, #59649b); }
+.creator-strip button:active { transform: scale(.97); }
+.creator-strip canvas { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 3px; background: var(--field, #e8e9ee); }
+.creator-controls > button.creator-more { align-self: stretch; min-height: 44px; border: 0; border-radius: 1rem; background: var(--field, #e8e9ee); }
+.creator-palettes { display: flex; justify-content: center; }
+.creator-palettes button { display: grid; place-items: center; width: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; }
+.creator-palettes i { display: block; width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(51 57 81 / .14); }
+.creator-palettes button[aria-checked='true'] i { box-shadow: 0 0 0 3px var(--paper, #f4f2ec), 0 0 0 5px var(--lilac-deep, #59649b); }
+.creator-controls > button.creator-reset { align-self: center; min-height: 44px; }
 
-.creator-slots button {
-  min-width: 44px;
-  min-height: 44px;
-}
-
-.creator-slots button[aria-pressed='true'] {
-  background: var(--lilac, #dcd9ee);
-  outline: 2px solid var(--lilac-deep, #59649b);
-  outline-offset: 1px;
-}
-
-.creator-crop {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.creator-crop button {
-  min-width: 44px;
-  min-height: 44px;
-}
-.creator-crop > span { display: block; width: 100%; color: var(--muted, #626a80); font-size: .8rem; overflow-wrap: anywhere; }
+/* The hand's own layer over the painted card. */
+.slot-editor { position: absolute; inset: 0; z-index: 2; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.slot-editor[data-open] { touch-action: none; }
+.slot-editor > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.card-sides .slot-editor button.slot-hit { position: absolute; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+@media (hover:hover) { .card-sides .slot-editor button.slot-hit:hover { background: transparent; } }
+.card-sides .slot-editor button.slot-hit:focus-visible { outline: 3px solid var(--lilac-deep, #59649b); outline-offset: -3px; }
+.slot-hint { min-height: 2.6em; margin: .7rem 0 0; text-align: center; font-size: .85rem; line-height: 1.3; color: var(--muted, #626a80); }
+.slot-hint[data-quiet] { visibility: hidden; }
 
 @media (max-width: 700px) {
   .creator-composer { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }

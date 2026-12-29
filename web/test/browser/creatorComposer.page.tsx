@@ -184,20 +184,19 @@ function canvasState(): string | null {
   return canvas.dataset['painted'] ?? 'missing'
 }
 
-/**
- * Numeric transform readout `[z, xPercent, yPercent]`, parsed from the
- * localized label (`zoom`/`зум`/`зум` …). Numeric parsing keeps the pan
- * domain assertions locale-independent instead of matching English text.
- */
-function readout(): number[] {
-  return [...textOf('creator-transform-readout').matchAll(/-?\d+(?:\.\d+)?/g)].map((match) => Number(match[0]))
+/** A key on a photo's frame, as a keyboard sends it. */
+function press(id: string, key: string): void {
+  document.querySelector(`[data-testid="${id}"]`)!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+}
+/** Whether the sender has moved, zoomed or swapped a photo on this card. */
+function touched(): boolean {
+  return document.querySelector('[data-testid="creator-reset"]') !== null
+}
+/** The layouts on offer in the strip. */
+function strip(): HTMLButtonElement[] {
+  return [...document.querySelectorAll<HTMLButtonElement>('[data-testid="creator-strip"] button')]
 }
 
-function sameReadout(actual: number[], expected: number[]): boolean {
-  return actual.length === expected.length && actual.every((value, index) => Math.abs(value - expected[index]) <= 1e-9)
-}
-
-const IDENTITY_READOUT = [1, 0, 0]
 
 async function waitFor(fn: () => boolean, label: string, timeoutMs = 30000): Promise<void> {
   const deadline = Date.now() + timeoutMs
@@ -638,19 +637,23 @@ function lastFrozen(): { frozen: boolean; branch: string | null; snapshot: Creat
     const canvas = query<HTMLCanvasElement>('[data-testid="creator-canvas"]')
     assert('composer mounted with preview canvas', canvas.width === 360 && canvas.height === 640)
   })()
-  // In one style there is one layout and nothing to page through.
-  assert('one style offers one layout', query<HTMLButtonElement>('[data-testid="creator-next"]').disabled, textOf('creator-count'))
+  // In one style there is one layout and nothing to choose from.
+  assert('one style offers one layout', strip().length === 1, String(strip().length))
   click('page-style-toggle')
-  await waitFor(() => canvasState() === 'ready' && !query<HTMLButtonElement>('[data-testid="creator-next"]').disabled, 'every style offers several layouts')
+  await waitFor(() => canvasState() === 'ready' && strip().length > 1, 'every style offers several layouts')
+  assert('five layouts at once', strip().length === 5, String(strip().length))
   const firstBranch = textOf('creator-branch')
-  click('creator-next')
-  await waitFor(() => /\b2\b/.test(textOf('creator-count')), 'pager advance')
-  assert('pager next changes branch', textOf('creator-branch').length > 0 && textOf('creator-branch') !== firstBranch, textOf('creator-branch'))
-  click('creator-prev')
-  await waitFor(() => /\b1\b/.test(textOf('creator-count')), 'pager return')
-  assert('pager prev returns', textOf('creator-branch') === firstBranch, textOf('creator-branch'))
+  const firstThumb = strip().find((button) => button.getAttribute('aria-checked') === 'true')!.dataset['testid']!
+  strip().find((button) => button.getAttribute('aria-checked') === 'false')!.click()
+  await waitFor(() => textOf('creator-branch') !== firstBranch, 'another layout')
+  assert('a thumbnail changes the branch', textOf('creator-branch').length > 0, textOf('creator-branch'))
+  click(firstThumb)
+  await waitFor(() => textOf('creator-branch') === firstBranch, 'the first layout returns')
+  const before = strip().map((button) => button.dataset['testid'])
+  click('creator-more')
+  await waitFor(() => !strip().some((button) => before.includes(button.dataset['testid'])), 'more layouts are new ones')
   click('page-style-toggle')
-  await waitFor(() => canvasState() === 'ready' && query<HTMLButtonElement>('[data-testid="creator-next"]').disabled, 'back to one style')
+  await waitFor(() => canvasState() === 'ready' && strip().length === 1, 'back to one style')
   click('creator-slot-1')
   await waitFor(() => {
     try {
@@ -660,21 +663,14 @@ function lastFrozen(): { frozen: boolean; branch: string | null; snapshot: Creat
     }
   }, 'slot selection')
   assert('slot selection marks aria-pressed', true)
-  click('creator-zoom-in')
-  click('creator-zoom-in')
-  click('creator-zoom-in')
-  await waitFor(() => !sameReadout(readout(), IDENTITY_READOUT), 'zoomed transform applies')
-  assert('repeated zoom-ins stay inside the frozen domain', sameReadout(readout(), [1.15, 0, 0]))
+  for (let i = 0; i < 40; i++) press('creator-slot-1', '+')
+  await waitFor(touched, 'zoomed framing applies')
   await waitFor(() => canvasState() === 'ready', 'zoom paint')
-  click('creator-pan-right')
-  click('creator-pan-right')
-  click('creator-pan-right')
-  await waitFor(() => sameReadout(readout(), [1.15, 3, 0]), 'zoomed pan applies')
-  assert('stored transform accumulates pans inside the frozen domain', sameReadout(readout(), [1.15, 3, 0]))
+  press('creator-slot-1', 'ArrowRight')
   await waitFor(() => canvasState() === 'ready', 'zoomed pan repaints')
-  assert('repeated pans keep candidates and repaint honestly', document.querySelector('[data-testid="creator-empty"]') === null && document.querySelector('[data-testid="creator-no-fit"]') === null)
+  assert('repeated moves keep candidates and repaint honestly', document.querySelector('[data-testid="creator-empty"]') === null && document.querySelector('[data-testid="creator-no-fit"]') === null)
   click('creator-reset')
-  await waitFor(() => sameReadout(readout(), IDENTITY_READOUT), 'reset repaint')
+  await waitFor(() => !touched(), 'reset repaint')
   await waitFor(() => canvasState() === 'ready', 'reset paint')
   assert('reset restores the starting crop', true)
   let expectedView: CreatorCandidateView | null = null
@@ -822,12 +818,10 @@ function lastFrozen(): { frozen: boolean; branch: string | null; snapshot: Creat
   click('creator-freeze')
   await waitFor(() => textOf('creator-frozen').length > 0, 're-freeze')
   assert('re-freeze after sender restore works', true)
-  click('creator-pan-right')
-  await waitFor(() => canvasState() === 'ready', 'no-op pan settles')
-  assert('pan at z=1 is a safe no-op (frozen crop kept)', sameReadout(readout(), IDENTITY_READOUT))
-  assert('no-op pan does not drop the freeze', document.querySelector('[data-testid="creator-frozen"]') !== null)
-  click('creator-zoom-in')
-  await waitFor(() => !sameReadout(readout(), IDENTITY_READOUT), 'zoom applies')
+  click('creator-slot-0')
+  assert('taking hold of a photo does not drop the freeze', document.querySelector('[data-testid="creator-frozen"]') !== null)
+  press('creator-slot-0', '+')
+  await waitFor(touched, 'zoom applies')
   await waitFor(() => document.querySelector('[data-testid="creator-frozen"]') === null, 'zoom invalidation')
   assert('zoom invalidates the frozen crop', true)
   assert('parent sees the zoom null', lastFrozen()?.frozen === false)
@@ -840,9 +834,7 @@ function lastFrozen(): { frozen: boolean; branch: string | null; snapshot: Creat
       return false
     }
   }, 're-freeze zoomed')
-  click('creator-pan-right')
-  await waitFor(() => !sameReadout(readout(), [1.05, 0, 0]), 'zoomed pan applies')
-  assert('pan at zoom changes the frozen crop', true)
+  press('creator-slot-0', 'ArrowRight')
   await waitFor(() => document.querySelector('[data-testid="creator-frozen"]') === null, 'crop invalidation')
   assert('crop edit invalidates the freeze', true)
   assert('parent sees the edit null', lastFrozen()?.frozen === false)

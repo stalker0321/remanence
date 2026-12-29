@@ -19,8 +19,6 @@
     <string name="hold_content_title">dalelė jūsų pasaulio</string>
     <string name="hold_compose_title">kuris labiausiai tinka?</string>
     <string name="hold_selected_title">tegu būna šis</string>
-    <string name="hold_crop_hint">bakstelėkite nuotrauką, kad pakoreguotumėte kadrą</string>
-    <string name="hold_crop_title">pakoreguokite kadrą</string>
     <string name="hold_track_change">pakeisti</string>
     <string name="hold_remove">pašalinti dainą</string>
     <string name="hold_recognizing">ieškoma jūsų atviruko</string>

@@ -1,14 +1,12 @@
 <resources>
     <string name="media_collage_description">your remanence</string>
     <string name="media_crop_photo">crop photo %1$d of %2$d</string>
-    <string name="media_crop_position">crop at %1$d%% across, %2$d%% down, width %3$d%%, height %4$d%%</string>
     <string name="media_crop_left">move crop left</string>
     <string name="media_crop_right">move crop right</string>
     <string name="media_crop_up">move crop up</string>
     <string name="media_crop_down">move crop down</string>
     <string name="media_crop_zoom_in">zoom in</string>
     <string name="media_crop_zoom_out">zoom out</string>
-    <string name="media_crop_hint">drag and zoom the photo</string>
     <string name="media_photo_previous">previous photo</string>
     <string name="media_photo_next">next photo</string>
     <string name="media_photo_position">photo %1$d of %2$d</string>

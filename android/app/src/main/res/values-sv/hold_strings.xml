@@ -19,8 +19,6 @@
     <string name="hold_content_title">lite av din värld</string>
     <string name="hold_compose_title">vilken känns rätt?</string>
     <string name="hold_selected_title">den här</string>
-    <string name="hold_crop_hint">tryck på ett foto för att justera beskärningen</string>
-    <string name="hold_crop_title">justera beskärningen</string>
     <string name="hold_track_change">byt</string>
     <string name="hold_remove">ta bort låt</string>
     <string name="hold_recognizing">letar efter ditt vykort</string>

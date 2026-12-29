@@ -8,9 +8,6 @@
     <string name="create_style_option">stiil %1$d / %2$d</string>
     <string name="create_preparing_expressions">paneme kokku…</string>
     <string name="create_no_fitting_expression">need fotod ja sõnad vajavad veidi rohkem ruumi. proovige lühemat kirjakest või teisi fotosid</string>
-    <string name="create_previous_expression">eelmine kujundus</string>
-    <string name="create_next_expression">järgmine kujundus</string>
-    <string name="create_selected_expression">valitud</string>
     <string name="create_for_one_person">just temale</string>
     <string name="create_choose_photographs">valige fotod, mida soovite saata</string>
     <string name="create_photographs_count">3 kuni 4 fotot · %1$d</string>

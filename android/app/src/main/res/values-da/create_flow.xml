@@ -8,9 +8,6 @@
     <string name="create_style_option">stil %1$d af %2$d</string>
     <string name="create_preparing_expressions">sætter det sammen…</string>
     <string name="create_no_fitting_expression">disse fotos og ord har brug for lidt mere plads. prøv en kortere hilsen eller andre fotos</string>
-    <string name="create_previous_expression">forrige layout</string>
-    <string name="create_next_expression">næste layout</string>
-    <string name="create_selected_expression">valgt</string>
     <string name="create_for_one_person">kun til modtageren</string>
     <string name="create_choose_photographs">vælg de fotos, du vil sende</string>
     <string name="create_photographs_count">3 til 4 fotos · %1$d</string>

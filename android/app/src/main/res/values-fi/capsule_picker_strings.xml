@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_more_layouts">lisää asetteluja</string>
+    <string name="create_hint_tap">siirrä kuvaa kehyksessä napauttamalla sitä</string>
+    <string name="create_hint_move">kehys pysyy, kuva liikkuu. nipistä lähentääksesi</string>
+    <string name="create_hint_swap">vaihda kuvien paikat napauttamalla toista kuvaa</string>
+    <string name="create_hint_video">video pysyy omassa neliössään</string>
+    <string name="content_city">kaupunki</string>
+    <string name="create_layout_option">asettelu %1$d / %2$d</string>
+</resources>

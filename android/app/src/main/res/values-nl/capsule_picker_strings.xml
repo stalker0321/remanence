@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_more_layouts">meer indelingen</string>
+    <string name="create_hint_tap">tik op een foto om die in het kader te schuiven</string>
+    <string name="create_hint_move">het kader blijft, de foto beweegt. knijp om in te zoomen</string>
+    <string name="create_hint_swap">tik op een andere foto om ze te wisselen</string>
+    <string name="create_hint_video">de video blijft in het eigen vierkant</string>
+    <string name="content_city">stad</string>
+    <string name="create_layout_option">indeling %1$d van %2$d</string>
+</resources>

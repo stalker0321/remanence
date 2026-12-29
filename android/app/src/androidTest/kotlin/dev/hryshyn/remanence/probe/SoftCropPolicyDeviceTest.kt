@@ -106,7 +106,7 @@ class SoftCropPolicyDeviceTest {
             assertNull(session.selectedIndex)
             rule.onNodeWithTag("collage_select").assertIsEnabled()
             capture("balanced-first-choice")
-            rule.onNodeWithTag("collage_next").performClick()
+            rule.onAllNodes(androidx.compose.ui.test.isSelectable() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("collage_strip")))[1].performClick()
             rule.runOnIdle { assertEquals(1, session.displayIndex); assertNull(session.selectedIndex) }
             rule.onNodeWithTag("collage_select").assertIsEnabled().performClick()
             rule.runOnIdle { assertEquals(1, session.selectedIndex) }

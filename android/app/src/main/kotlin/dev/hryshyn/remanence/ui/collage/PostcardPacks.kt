@@ -55,6 +55,11 @@ import kotlin.math.min
  * sound optional, the video square in tile 0; drawn as pack 5 is. The trail's
  * floor is 38% too (its card sheets take the rest).
  *
+ * Pack 7 (g53–g59) — alfama, gracht, vltava, koto, marmo, matinee, pause, in
+ * [Pack7]. Three or four media, note and sound optional, the video square in
+ * its own `-video` branches. The matinee asks for lying photos and the
+ * four-photo gracht for an upright one; the pause keeps margins, so its floor is 36%.
+ *
  * Old receivers cannot open these styles; senders see them where [enabled]
  * (every build since the packs went live). Grammar ids stay free strings on
  * the wire, so no codec, schema or frozen family changes.
@@ -70,10 +75,11 @@ internal object PostcardPacks {
     val PACK4_GRAMMAR_IDS: List<Int> = listOf(43, 44, 45)
     val PACK5_GRAMMAR_IDS: List<Int> = listOf(46, 47, 48, 49, 50)
     val PACK6_GRAMMAR_IDS: List<Int> = listOf(51, 52)
+    val PACK7_GRAMMAR_IDS: List<Int> = listOf(53, 54, 55, 56, 57, 58, 59)
 
     /** The grammars that draw beyond their sealed rectangles. */
-    private val ART_GRAMMAR_IDS: List<Int> = PACK6_GRAMMAR_IDS + PACK5_GRAMMAR_IDS
-    val GRAMMAR_IDS: List<Int> = PACK6_GRAMMAR_IDS + PACK5_GRAMMAR_IDS + PACK4_GRAMMAR_IDS + PACK3_GRAMMAR_IDS + PACK2_GRAMMAR_IDS + PACK1_GRAMMAR_IDS
+    private val ART_GRAMMAR_IDS: List<Int> = PACK7_GRAMMAR_IDS + PACK6_GRAMMAR_IDS + PACK5_GRAMMAR_IDS
+    val GRAMMAR_IDS: List<Int> = PACK7_GRAMMAR_IDS + PACK6_GRAMMAR_IDS + PACK5_GRAMMAR_IDS + PACK4_GRAMMAR_IDS + PACK3_GRAMMAR_IDS + PACK2_GRAMMAR_IDS + PACK1_GRAMMAR_IDS
 
     val DEFS: List<GrammarDef> = listOf(
         GrammarDef(28, "optional", "optional", "optional", listOf(3, 4)),
@@ -101,20 +107,28 @@ internal object PostcardPacks {
         GrammarDef(50, "optional", "optional", "optional", listOf(3, 4)),
         GrammarDef(51, "optional", "optional", "optional", listOf(3, 4)),
         GrammarDef(52, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(53, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(54, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(55, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(56, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(57, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(58, "optional", "optional", "optional", listOf(3, 4)),
+        GrammarDef(59, "optional", "optional", "optional", listOf(3, 4)),
     )
 
     fun def(id: Int): GrammarDef = DEFS.first { it.id == id }
 
-    /** The photo floor each grammar's layouts must clear (frozen 42%, the passe-partout 33%, the slides and the trail 38%). */
+    /** The photo floor each grammar's layouts must clear (frozen 42%, the passe-partout 33%, the slides and the trail 38%, the pause 36%). */
     fun minPhotoShare(gid: Int): Double = when (gid) {
         29 -> 0.33
         49, 52 -> 0.38
+        59 -> 0.36
         else -> FrozenResolve.MIN_PHOTO_SHARE
     }
 
     /**
      * Grammars that apply to [d] with [posterId] as the video square's frame:
-     * pack 6 (g51–g52), pack 5 (g46–g50), pack 4 (g43–g45), pack 3 (g38–g42), the pack-2 specialists (g33–g37), then pack 1.
+     * pack 7 (g53–g59), pack 6 (g51–g52), pack 5 (g46–g50), pack 4 (g43–g45), pack 3 (g38–g42), the pack-2 specialists (g33–g37), then pack 1.
      * Called with the producer's normalised note and combined song/voice flag.
      */
     fun eligible(d: Input, posterId: String?): List<Int> {
@@ -125,7 +139,7 @@ internal object PostcardPacks {
         val a = d.photos.filter { it.id != posterId }.map { it.width / it.height }
         // Pack 3 sorts the ratios for admission only; the solver still matches photos to tiles.
         val s = a.sorted()
-        // Packs 3, 5 and 6 seat a poster only when it is the exactly square video frame.
+        // Packs 3, 5, 6 and 7 seat a poster only when it is the exactly square video frame.
         val seat = posterId == null || video
         return GRAMMAR_IDS.filter { gid ->
             val g = def(gid)
@@ -147,6 +161,11 @@ internal object PostcardPacks {
                     41 -> video && s[0] in 0.6..0.92 && s[1] in 0.94..1.25
                     42 -> seat && s[0] in 0.33..0.68 &&
                         s.drop(1).all { if (d.photos.size == 3) it in 0.4..0.88 else it in 0.58..1.3 }
+                    // Wide screens: a lying photo for each, or one beside the video, or two among four.
+                    58 -> seat && a.count { it >= 1.2 } >= (if (video) 1 else if (d.photos.size == 4) 2 else 3)
+                    // Three narrow houses in a row want at least one photo that is not lying.
+                    54 -> seat && (d.photos.size == 3 || s[0] <= 1.05)
+                    in PACK7_GRAMMAR_IDS -> seat
                     46, 47 -> posterId == null
                     48, 52 -> seat
                     // The signs' left photo is always narrow; of three photos the right one is tall as well.
@@ -183,7 +202,11 @@ internal object PostcardPacks {
             in PACK3_GRAMMAR_IDS -> pack3(gid, count, hasNote, hasSound, video)
             in PACK4_GRAMMAR_IDS -> pack4(gid, count, hasNote, hasSound, video)
             // A video layout holds exactly one video-square tile.
-            in ART_GRAMMAR_IDS -> (if (gid in PACK6_GRAMMAR_IDS) Pack6.plan(gid, count, hasNote, hasSound, video) else Pack5.plan(gid, count, hasNote, hasSound, video))
+            in ART_GRAMMAR_IDS -> when (gid) {
+                in PACK7_GRAMMAR_IDS -> Pack7.plan(gid, count, hasNote, hasSound, video)
+                in PACK6_GRAMMAR_IDS -> Pack6.plan(gid, count, hasNote, hasSound, video)
+                else -> Pack5.plan(gid, count, hasNote, hasSound, video)
+            }
                 ?.takeIf { !video || it.tiles.count { tile -> videoTile(tile.rect.w, tile.rect.h) } == 1 }
             else -> {
                 if ((gid == 34) && !video || gid != 34 && gid != 36 && video) return null
@@ -203,7 +226,7 @@ internal object PostcardPacks {
     }
 
     /**
-     * The drawn layout behind a sealed pack-5 or pack-6 card, by its grammar and branch
+     * The drawn layout behind a sealed card of packs 5 to 7, by its grammar and branch
      * names; null for a branch this build does not know. The art of a card is
      * never on the wire, so this is where a recipient finds it.
      */

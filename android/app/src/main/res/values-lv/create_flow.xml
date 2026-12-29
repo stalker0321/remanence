@@ -8,9 +8,6 @@
     <string name="create_style_option">%1$d. stils no %2$d</string>
     <string name="create_preparing_expressions">liekam kopā…</string>
     <string name="create_no_fitting_expression">šiem foto un vārdiem vajag mazliet vairāk vietas. pamēģiniet īsāku zīmīti vai citus foto</string>
-    <string name="create_previous_expression">iepriekšējais variants</string>
-    <string name="create_next_expression">nākamais variants</string>
-    <string name="create_selected_expression">izvēlēts</string>
     <string name="create_for_one_person">tieši šim cilvēkam</string>
     <string name="create_choose_photographs">izvēlieties foto, ko vēlaties nosūtīt</string>
     <string name="create_photographs_count">3 līdz 4 foto · %1$d</string>

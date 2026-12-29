@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">podgląd jest niedostępny. wróć i spróbuj ponownie</string>
     <string name="create_audit_thumbnail_failed">brak podglądu</string>
     <string name="create_audit_capture_timeout">aparat odpowiadał zbyt długo. zrób zdjęcie ponownie</string>
-    <string name="create_audit_crop_grid">siatka kadrowania</string>
     <string name="create_audit_handle_rule">3–30 znaków: a–z, 0–9, . lub _</string>
     <string name="create_discard_title">wyrzucić tę pocztówkę?</string>
     <string name="create_discard_body">wybrany odbiorca, zdjęcia i słowa przepadną</string>

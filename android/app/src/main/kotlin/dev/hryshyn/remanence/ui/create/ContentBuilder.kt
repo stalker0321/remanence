@@ -85,6 +85,8 @@ internal object ContentGlyph {
     const val CHECK = "m4 12 5 5L20 6"
     const val NEXT = "m9 6 6 6-6 6"
     const val CLOSE = "M5 5l14 14M19 5 5 19"
+    const val PLACE = "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21ZM12 7a2.5 2.5 0 1 0 .01 5A2.5 2.5 0 0 0 12 7"
+    const val DATE = "M7 5h10q3 0 3 3v9q0 3-3 3H7q-3 0-3-3V8q0-3 3-3ZM4 10h16M8 3v4m8-4v4"
     const val FOLDER = "M3 7q0-2 2-2h4l2 2h8q2 0 2 2v8q0 2-2 2H5q-2 0-2-2Z"
 }
 

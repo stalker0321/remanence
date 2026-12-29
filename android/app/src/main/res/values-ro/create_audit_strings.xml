@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">previzualizarea nu este disponibilă. reveniți și încercați din nou</string>
     <string name="create_audit_thumbnail_failed">fără previzualizare</string>
     <string name="create_audit_capture_timeout">camera a răspuns prea greu. faceți fotografia din nou</string>
-    <string name="create_audit_crop_grid">grilă de încadrare</string>
     <string name="create_audit_handle_rule">3–30 de caractere: a–z, 0–9, _ sau .</string>
     <string name="create_discard_title">aruncați această carte poștală?</string>
     <string name="create_discard_body">destinatarul, fotografiile și cuvintele alese aici se vor pierde</string>

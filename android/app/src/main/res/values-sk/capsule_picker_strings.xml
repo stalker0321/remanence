@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_more_layouts">ďalšie rozloženia</string>
+    <string name="create_hint_tap">ťuknutím na fotku ju posuniete v ráme</string>
+    <string name="create_hint_move">rám drží, fotka sa hýbe vnútri. dvoma prstami priblížite</string>
+    <string name="create_hint_swap">ťuknutím na inú fotku ich vymeníte</string>
+    <string name="create_hint_video">video zostáva vo svojom štvorci</string>
+    <string name="content_city">mesto</string>
+    <string name="create_layout_option">rozloženie %1$d z %2$d</string>
+</resources>

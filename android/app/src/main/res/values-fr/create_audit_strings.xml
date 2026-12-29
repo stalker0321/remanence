@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">l’aperçu n’est pas disponible. revenez en arrière et réessayez</string>
     <string name="create_audit_thumbnail_failed">pas d’aperçu</string>
     <string name="create_audit_capture_timeout">la caméra a mis trop de temps. reprenez la photo</string>
-    <string name="create_audit_crop_grid">grille de cadrage</string>
     <string name="create_audit_handle_rule">3 à 30 caractères : a–z, 0–9, _ ou .</string>
     <string name="create_discard_title">jeter cette carte postale ?</string>
     <string name="create_discard_body">le destinataire, les photos et les mots choisis ici seront perdus</string>

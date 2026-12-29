@@ -19,8 +19,6 @@
     <string name="hold_content_title">palanen maailmaasi</string>
     <string name="hold_compose_title">mikä tuntuu parhaalta?</string>
     <string name="hold_selected_title">tämä</string>
-    <string name="hold_crop_hint">säädä rajausta napauttamalla kuvaa</string>
-    <string name="hold_crop_title">säädä rajausta</string>
     <string name="hold_track_change">vaihda</string>
     <string name="hold_remove">poista kappale</string>
     <string name="hold_recognizing">etsitään postikorttiasi</string>

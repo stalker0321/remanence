@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">az előnézet nem érhető el. lépjen vissza, és próbálja újra</string>
     <string name="create_audit_thumbnail_failed">nincs előnézet</string>
     <string name="create_audit_capture_timeout">a kamera túl sokáig nem válaszolt. készítse el újra a fotót</string>
-    <string name="create_audit_crop_grid">vágási rács</string>
     <string name="create_audit_handle_rule">3–30 karakter: a–z, 0–9, _ vagy .</string>
     <string name="create_discard_title">eldobja ezt a képeslapot?</string>
     <string name="create_discard_body">az itt kiválasztott címzett, fotók és szavak elvesznek</string>

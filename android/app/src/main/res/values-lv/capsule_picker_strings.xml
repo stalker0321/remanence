@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_more_layouts">vēl varianti</string>
+    <string name="create_hint_tap">pieskarieties foto, lai to pabīdītu rāmītī</string>
+    <string name="create_hint_move">rāmītis paliek, foto kustas. ar diviem pirkstiem pietuviniet</string>
+    <string name="create_hint_swap">pieskarieties citam foto, lai tos samainītu</string>
+    <string name="create_hint_video">video paliek savā kvadrātā</string>
+    <string name="content_city">pilsēta</string>
+    <string name="create_layout_option">%1$d. variants no %2$d</string>
+</resources>

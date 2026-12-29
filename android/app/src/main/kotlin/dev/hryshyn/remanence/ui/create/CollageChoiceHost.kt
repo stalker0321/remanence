@@ -4,6 +4,11 @@ import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -25,7 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.platform.testTag
@@ -99,7 +106,19 @@ internal fun CollageChoiceHost(
     onMeasured: (GeneratorExpression.ResolvedExpression) -> Unit = {},
     onPrepared: (String, Boolean, PrepareInputs) -> Unit = { _, _, _ -> },
     prepareInputs: PrepareInputs? = null,
-    onSlotTap: ((String) -> Unit)? = null,
+    /** The sender moved a photo inside its frame; null shows the card without the hand's layer. */
+    onSlotFraming: ((String, Framing) -> Unit)? = null,
+    onSlotSwap: (Int, Int) -> Unit = { _, _ -> },
+    onSlotHint: (SlotHint) -> Unit = {},
+    /** A layout with the photos moved by hand, for its thumbnail. */
+    arranged: (CollageCandidate) -> GeneratorExpression.ResolvedExpression = { it.expression },
+    /** The country layout of the city on the back, see [StylePicker.countryGrammar]. */
+    country: String? = null,
+    /** The sender is looking at the layouts: a new city must not take the shown one away. */
+    choosing: Boolean = false,
+    /** Told before the layouts are built. */
+    onMood: (PhotoMood) -> Unit = {},
+    pickSignals: (PhotoMood?) -> StylePicker.Signals = { StylePicker.Signals(media = sources.size, mood = it, country = country) },
     onMusicClick: (() -> Unit)? = null,
     musicActionLabel: String? = null,
     candidateBuilder: (suspend (CollageTextMeasurer) -> List<CollageCandidate>?)? = null,
@@ -142,6 +161,7 @@ internal fun CollageChoiceHost(
     val preparingCopy = stringResource(R.string.create_preparing_expressions)
     val noteArg = note?.takeIf { it.isNotBlank() }
     val currentOnPrepared by rememberUpdatedState(onPrepared)
+    val currentSignals by rememberUpdatedState(pickSignals)
     val preparationInputs = CollagePreparationInputs(input, sources, note, track, cropSource, artwork, artworkBitmap, voice)
     val host = remember(session) { Any() }
     // Held here, not in the canvas parcel: the parcel leaves composition for Crop,
@@ -158,6 +178,10 @@ internal fun CollageChoiceHost(
         try {
             val decoded = images.ifEmpty { withContext(Dispatchers.Default) { decodeSources(sources) } }
             images = decoded
+            // Palettes that suit the photos are offered and come earlier.
+            val mood = if (retained != null) null else withContext(Dispatchers.Default) {
+                PhotoMood.ofBitmaps(decoded.values.map { it.asAndroidBitmap() })
+            }?.also(onMood)
             val sealed = retained ?: candidateBuilder?.invoke(measurer)
             val candidates = if (!sealed.isNullOrEmpty()) sealed else {
                 when (val result = CollageCandidateProvider(cropSource, measurer)
@@ -183,10 +207,6 @@ internal fun CollageChoiceHost(
             }
             if (rejections.isNotEmpty()) Log.d("CollagePreparation", "renderer rejections=$rejections")
             Log.i("CollagePreparation", "built=${candidates.size} drawable=${drawable.size} decoded=${decoded.size}")
-            // Palettes that suit the photos come earlier; the sealed layouts are not touched.
-            val mood = if (retained != null) null else withContext(Dispatchers.Default) {
-                dev.hryshyn.remanence.ui.collage.PhotoMood.ofBitmaps(decoded.values.map { it.asAndroidBitmap() })
-            }
             ensureActive()
             if (!session.isCurrentHost(host) || !session.isCurrentPreparation(generation)) return@LaunchedEffect
             if (drawable.isEmpty()) {
@@ -196,8 +216,7 @@ internal fun CollageChoiceHost(
                 // single slot: deduplicate only after actual renderer prepare.
                 // Layouts that show the whole text come first; those that send part of it to the back follow.
                 val variants = if (retained != null && drawable.size == retained.size) retained
-                    else session.arrangePreparedCandidates(drawable, mood)
-                        .partition { frontOf(it, noteArg) == noteArg }.let { (whole, cut) -> whole + cut }
+                    else session.arrangePreparedCandidates(drawable, currentSignals(mood)) { frontOf(it, noteArg) == noteArg }
                 Log.i("CollagePreparation", "uniqueVariants=${variants.size}")
                 // Revalidation of unchanged inputs must not replace the
                 // cohort: that would erase its cursor, selection and crops.
@@ -216,6 +235,8 @@ internal fun CollageChoiceHost(
             if (session.isCurrentHost(host) && session.isCurrentPreparation(generation)) session.showNotice(noFitCopy)
         }
     }
+
+    LaunchedEffect(country, session.buildGeneration) { session.arrangeForCountry(country, keepPlace = choosing) }
 
     // Crop edits replace one expression without rebuilding the candidate set.
     val displayed = session.displayed
@@ -272,18 +293,26 @@ internal fun CollageChoiceHost(
                         }
                         val front: @Composable () -> Unit = {
                             Box(Modifier.size(width, width / ratio)) {
-                                if (onSlotTap == null) {
-                                    CollageCanvas(result.scene, images, stringResource(R.string.media_collage_description), canvas, measurer, artworkBitmap,
-                                        onMusicClick = onMusicClick, musicActionLabel = musicActionLabel)
-                                } else {
-                                    CollageHotspotCanvas(result.scene, images, displayed.expression.placements,
-                                        onSlotTap, canvas, measurer, artworkBitmap,
-                                        onMusicClick = onMusicClick, musicActionLabel = musicActionLabel)
-                                }
+                                CollageCanvas(result.scene, images, stringResource(R.string.media_collage_description), canvas, measurer, artworkBitmap,
+                                    onMusicClick = onMusicClick, musicActionLabel = musicActionLabel)
                                 if (videoPosterContentId != null && videoDurationMs != null) {
                                     dev.hryshyn.remanence.ui.capsule.VideoSquarePreviewOverlay(
                                         result.scene, videoPosterContentId, videoDurationMs,
                                     )
+                                }
+                                if (onSlotFraming != null) {
+                                    val sizes = remember(displayed) {
+                                        displayed.expression.input.photos.associate { it.contentId to SlotFraming.Size(it.widthPx, it.heightPx) }
+                                    }
+                                    val framings = remember(displayed) {
+                                        displayed.expression.placements.mapNotNull { slot ->
+                                            val size = sizes[slot.contentId] ?: return@mapNotNull null
+                                            slot.crop?.let { SlotFraming.of(size, SlotFraming.Size(slot.width, slot.height), it) }?.let { slot.contentId to it }
+                                        }.toMap()
+                                    }
+                                    SlotEditorCanvas(result.scene, images, sizes, framings,
+                                        video = result.scene.photos.indexOfFirst { it.contentId == videoPosterContentId }.takeIf { it >= 0 },
+                                        onFraming = onSlotFraming, onSwap = onSlotSwap, onHint = onSlotHint)
                                 }
                             }
                         }
@@ -291,7 +320,7 @@ internal fun CollageChoiceHost(
                             front()
                         } else {
                             // Another layout, another crop or style is another front: it is shown first.
-                            var turned by remember(renderedBuild, renderedIndex, displayed) { mutableStateOf(false) }
+                            var turned by remember(renderedBuild, displayed) { mutableStateOf(false) }
                             val haptics = rememberRemanenceHaptics()
                             val turnTo: (Boolean) -> Unit = { side ->
                                 if (side != turned) {
@@ -345,7 +374,15 @@ internal fun CollageChoiceHost(
                 if (session.candidates.isNotEmpty()) {
                     CollageBrowseNav(session, onSelect, onNavigate,
                         prepared is CollageRenderer.SceneResult.Ready,
-                        showSelect = showSelectInNavigation)
+                        showSelect = showSelectInNavigation) { candidate ->
+                        val expression = arranged(candidate)
+                        val small = remember(expression, images, noteArg, track, artworkBitmap, voice, measurer) {
+                            CollageRenderer.prepare(expression, frontOf(candidate, noteArg), track,
+                                images.mapValues { CollageRenderer.SourcePhoto(it.value.width, it.value.height) }, measurer,
+                                artwork = artworkBitmap?.let { CollageRenderer.SourcePhoto(it.width, it.height) }, voice = voice)
+                        }
+                        if (small is CollageRenderer.SceneResult.Ready) CollageCanvas(small.scene, images, "", Modifier.fillMaxSize(), measurer, artworkBitmap)
+                    }
                 }
             },
         )
@@ -360,6 +397,10 @@ private val ROW_MAX = 420.dp
 internal typealias CanvasParcel = @Composable () -> Unit
 internal typealias NavParcel = @Composable () -> Unit
 
+/**
+ * Five layouts as small cards, then the shown layout's palettes and the way to
+ * five more. The next five are always ones the sender has not seen yet.
+ */
 @Composable
 internal fun CollageBrowseNav(
     session: CollageChoiceSession,
@@ -368,29 +409,47 @@ internal fun CollageBrowseNav(
     preparedReady: Boolean,
     modifier: Modifier = Modifier,
     showSelect: Boolean = true,
+    thumbnail: @Composable (CollageCandidate) -> Unit = {},
 ) {
     val haptics = rememberRemanenceHaptics()
-    val previousLabel = stringResource(R.string.create_previous_expression)
-    val nextLabel = stringResource(R.string.create_next_expression)
-    val selected = !showSelect && session.selectedIndex != null
-    val counter = "${session.browsePosition + 1} / ${session.browseCount}" +
-        if (selected) " · ✓ ${stringResource(R.string.create_selected_expression)}" else ""
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically) {
-        HoldTextButton(
-            onClick = { haptics.perform(HapticCue.Tick); session.previous(); onNavigate() },
-            enabled = session.hasPrevious,
-            modifier = Modifier.testTag("collage_previous").semantics { contentDescription = previousLabel },
-        ) { Text("←", style = MaterialTheme.typography.titleLarge) }
-        Box(if (selected) Modifier.testTag("collage_selected_label") else Modifier) {
-            Text(counter, style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.testTag("collage_nav_counter"))
+    val layouts = session.layouts
+    val shown = session.displayed?.variantKey()?.grammarId
+    Column(modifier.fillMaxWidth().testTag("collage_nav"), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.widthIn(max = STRIP_MAX).fillMaxWidth().testTag("collage_strip"), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+            session.pageLayouts.forEach { grammar ->
+                val card = session.cardOf(grammar) ?: return@forEach
+                val same = grammar == shown
+                val label = stringResource(R.string.create_layout_option, layouts.indexOf(grammar) + 1, layouts.size)
+                key(grammar) {
+                    Box(
+                        Modifier.weight(1f, fill = false).width(THUMB_WIDTH + 8.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .border(2.dp, if (same) HoldColors.Accent else Color.Transparent, RoundedCornerShape(8.dp))
+                            .selectable(selected = same, role = Role.RadioButton) {
+                                if (!same) {
+                                    haptics.perform(HapticCue.Tick)
+                                    session.showLayout(grammar)
+                                    onNavigate()
+                                }
+                            }
+                            .semantics { contentDescription = label }
+                            .padding(4.dp)
+                            .testTag("collage_thumb_$grammar"),
+                    ) {
+                        Box(Modifier.fillMaxWidth().aspectRatio(9f / 16f).clip(RoundedCornerShape(3.dp)).background(HoldColors.Field)
+                            .clearAndSetSemantics {}) { thumbnail(card) }
+                    }
+                }
+            }
         }
-        HoldTextButton(
-            onClick = { haptics.perform(HapticCue.Tick); session.next(); onNavigate() },
-            enabled = session.hasNext,
-            modifier = Modifier.testTag("collage_next").semantics { contentDescription = nextLabel },
-        ) { Text("→", style = MaterialTheme.typography.titleLarge) }
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            if (session.styleSiblings().size > 1) CollageStyleDots(session, onStyle = { if (session.showStyle(it)) onNavigate() },
+                modifier = Modifier.weight(1f, fill = false), dot = 40.dp)
+            if (session.pageCount > 1) HoldTextButton(
+                onClick = { haptics.perform(HapticCue.Tick); session.showMore(); onNavigate() },
+                modifier = Modifier.testTag("collage_more"),
+            ) { Text(stringResource(R.string.create_more_layouts), maxLines = 1) }
+        }
         if (showSelect) HoldButton(
             onClick = { onSelect(session.displayIndex) },
             enabled = session.displayed != null && preparedReady,
@@ -399,8 +458,12 @@ internal fun CollageBrowseNav(
     }
 }
 
+/** A thumbnail's width on a phone, and the strip's on a tablet. */
+private val THUMB_WIDTH = 42.dp
+private val STRIP_MAX = 420.dp
+
 /**
- * After selection: every style of the chosen grammar as a palette dot, paper
+ * Every offered style of the shown grammar as a palette dot, paper
  * on one half and the music or text colour on the other. Fonts and corners
  * change too; the canvas above shows them as soon as a dot is tapped.
  */
@@ -410,11 +473,12 @@ internal fun CollageStyleDots(
     onStyle: (Int) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    dot: Dp = 48.dp,
 ) {
     val siblings = session.styleSiblings()
     if (siblings.size < 2) return
     val haptics = rememberRemanenceHaptics()
-    Row(modifier.fillMaxWidth().testTag("collage_style_dots"), horizontalArrangement = Arrangement.Center) {
+    Row(modifier.horizontalScroll(rememberScrollState()).testTag("collage_style_dots"), horizontalArrangement = Arrangement.Center) {
         siblings.forEachIndexed { position, index ->
             val palette = StyleRegistry.style(session.candidates[index].variantKey().styleId)?.palette
             val paper = palette?.paper?.let(::styleColor) ?: HoldColors.Field
@@ -423,7 +487,7 @@ internal fun CollageStyleDots(
             val chosen = index == session.displayIndex
             val label = stringResource(R.string.create_style_option, position + 1, siblings.size)
             Box(
-                Modifier.size(48.dp)
+                Modifier.size(dot, 48.dp)
                     .selectable(selected = chosen, enabled = enabled, role = Role.RadioButton) {
                         if (!chosen) haptics.perform(HapticCue.Tick)
                         onStyle(index)

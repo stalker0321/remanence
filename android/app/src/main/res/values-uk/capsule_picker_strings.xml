@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_more_layouts">ще варіанти</string>
+    <string name="create_hint_tap">натисніть на фото, щоб посунути його в рамці</string>
+    <string name="create_hint_move">рамка на місці, фото рухається всередині. щипок наближає</string>
+    <string name="create_hint_swap">натисніть на інше фото, щоб поміняти місцями</string>
+    <string name="create_hint_video">відео живе лише у своєму квадраті</string>
+    <string name="content_city">місто</string>
+    <string name="create_layout_option">варіант %1$d з %2$d</string>
+</resources>

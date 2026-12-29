@@ -23,6 +23,8 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
@@ -117,20 +119,29 @@ class CollageChoiceHostTest {
 
     private fun hotspotLabels(prefix: String, separator: String) {
         val session = CollageChoiceSession()
-        val tapped = mutableListOf<String>()
+        val swapped = mutableListOf<Pair<Int, Int>>()
         val input = input()
         val sources = sources()
         val crops = cropSource()
         composeRule.setContent {
-            CollageChoiceHost(session, input, sources, null, null, crops, onSlotTap = { tapped += it })
+            CollageChoiceHost(session, input, sources, null, null, crops, onSlotFraming = { _, _ -> }, onSlotSwap = { a, b -> swapped += a to b })
         }
         awaitCandidates(session)
         val placements = requireNotNull(session.displayed).expression.placements
         placements.forEachIndexed { index, placement ->
             composeRule.onNodeWithTag("crop_hotspot_$index")
-                .assertContentDescriptionEquals("$prefix ${index + 1} $separator ${placements.size}").performClick()
-            assertEquals(placement.contentId, tapped.last())
+                .assertContentDescriptionEquals("$prefix ${index + 1} $separator ${placements.size}")
+            assertTrue(placement.contentId in contentIds)
         }
+        // A tap opens a photo, a tap on another trades the two, a second tap on the same one closes it.
+        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
+        composeRule.onNodeWithTag("slot_editor_open").assertExists()
+        composeRule.onNodeWithTag("crop_hotspot_1").performClick()
+        assertEquals(listOf(0 to 1), swapped)
+        composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
+        composeRule.onNodeWithTag("crop_hotspot_2").performClick().performClick()
+        composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
+        assertEquals(1, swapped.size)
     }
 
     @Test
@@ -173,11 +184,11 @@ class CollageChoiceHostTest {
         composeRule.setContent {
             haptics.Provide {
                 CollageChoiceHost(session, input, sources, front, null, crops, candidateBuilder = layouts,
-                    onSlotTap = { tapped += it }, letter = letter)
+                    onSlotFraming = { id, _ -> tapped += id }, letter = letter)
             }
         }
         awaitCandidates(session)
-        assertTrue("the pager needs a second layout", session.browseCount > 1)
+        assertTrue("the pager needs a second layout", session.layouts.size > 1)
         // A note that is the whole text has no back to turn to.
         composeRule.onNodeWithTag("collage_canvas").assertExists()
         composeRule.onNodeWithTag("capsule_letter_mark").assertDoesNotExist()
@@ -191,16 +202,19 @@ class CollageChoiceHostTest {
         composeRule.onNodeWithTag("create_flip").performClick()
         composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
         composeRule.onNodeWithTag("crop_hotspot_0").performClick()
-        assertEquals(listOf(contentIds[0]), tapped)
+        composeRule.onNodeWithTag("slot_editor_open").assertExists()
+        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
+        composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
+        assertTrue(tapped.isEmpty())
 
         // Another layout is another front: the pager shows it, not the back.
         composeRule.onNodeWithTag("capsule_letter_mark").performClick()
         composeRule.onNodeWithTag("capsule_letter_back").assertExists()
-        composeRule.onNodeWithTag("collage_next").performClick()
+        composeRule.tapNextLayout(session)
         composeRule.waitForIdle()
         assertEquals(1, session.displayIndex)
         // Mark, flip, mark; then only the notch of the pager, though it also shows the front again.
-        assertEquals(List(3) { HapticCue.CardFlip } + HapticCue.Tick, haptics.cues)
+        assertEquals(listOf(HapticCue.CardFlip, HapticCue.CardFlip, HapticCue.Tick, HapticCue.CardFlip, HapticCue.Tick), haptics.cues)
         composeRule.onNodeWithTag("capsule_letter_back").assertDoesNotExist()
         composeRule.onNodeWithTag("capsule_letter_mark").assertExists()
     }
@@ -294,7 +308,8 @@ class CollageChoiceHostTest {
 
         val height = composeRule.onNodeWithTag("collage_canvas").fetchSemanticsNode().size.height
         assertTrue("sealed-aspect canvas height must be > 0 under verticalScroll, was $height", height > 0)
-        composeRule.onNodeWithTag("collage_canvas_content", useUnmergedTree = true).assertExists()
+        // The strip's small cards are pictures only: one card is announced, however many are drawn.
+        composeRule.onAllNodesWithTag("collage_canvas").assertCountEquals(1)
     }
 
     @Test
@@ -311,8 +326,8 @@ class CollageChoiceHostTest {
         val firstNonPaper = first.count { it != paperOfDisplayed(session) }
         assertTrue("candidate 0 must render photographic pixels, got $firstNonPaper", firstNonPaper >= 1000)
 
-        composeRule.onNodeWithTag("collage_next").performScrollTo()
-        composeRule.onNodeWithTag("collage_next").performClick()
+        composeRule.onNodeWithTag("collage_strip").performScrollTo()
+        composeRule.tapNextLayout(session)
         composeRule.waitForIdle()
         assertEquals(1, session.displayIndex)
         assertTrue(session.selectedIndex == null)
@@ -347,9 +362,8 @@ class CollageChoiceHostTest {
         // Next at fit width: taps land, labels keep natural widths.
         val steps = minOf(2, session.candidates.lastIndex)
         repeat(steps) {
-            composeRule.onNodeWithTag("collage_next").performScrollTo()
             composeRule.waitForIdle()
-            composeRule.onNodeWithTag("collage_next").performClick()
+            composeRule.tapNextLayout(session)
             composeRule.waitForIdle()
         }
         assertEquals(steps, session.displayIndex)
@@ -382,7 +396,7 @@ class CollageChoiceHostTest {
         composeRule.waitForIdle()
         if (session.displayIndex < session.candidates.lastIndex) {
             val before = session.displayIndex
-            composeRule.onNodeWithTag("collage_next").performClick()
+            composeRule.tapNextLayout(session)
             composeRule.waitForIdle()
             assertEquals(before + 1, session.displayIndex)
         }
@@ -523,7 +537,7 @@ class CollageChoiceHostTest {
         assertEquals(listOf(0), selected)
         // Moving the cursor clears the highlight and reports navigation so
         // the caller invalidates the older freeze.
-        composeRule.onNodeWithTag("collage_next").performClick()
+        composeRule.tapNextLayout(session)
         composeRule.waitForIdle()
         assertEquals(1, session.displayIndex)
         assertTrue(session.selectedIndex == null)
@@ -542,7 +556,7 @@ class CollageChoiceHostTest {
         awaitCandidates(session)
 
         // Browse state: N/total counter, no selected label.
-        composeRule.onNodeWithTag("collage_nav_counter").assertExists()
+        composeRule.onNodeWithTag("collage_strip").assertExists()
         composeRule.onNodeWithTag("collage_selected_label").assertDoesNotExist()
 
         composeRule.runOnIdle { session.select(0) }
@@ -551,7 +565,7 @@ class CollageChoiceHostTest {
         // Selection presentation belongs to the enclosing creation flow;
         // the standalone host keeps its browse controls intact.
         composeRule.onNodeWithTag("collage_selected_label").assertDoesNotExist()
-        composeRule.onNodeWithTag("collage_nav_counter").assertExists()
+        composeRule.onNodeWithTag("collage_strip").assertExists()
     }
 
     @Test
@@ -617,7 +631,7 @@ class CollageChoiceHostTest {
                 CollageChoiceHost(
                     session, input(), sources(), null, track, cropSource(),
                     artworkBitmap = cover, candidateBuilder = { listOf(candidate) },
-                    onSlotTap = { crops += it }, onMusicClick = action, musicActionLabel = "Open Love",
+                    onSlotFraming = { id, _ -> crops += id }, onMusicClick = action, musicActionLabel = "Open Love",
                 )
             }
         }
@@ -630,7 +644,8 @@ class CollageChoiceHostTest {
         assertTrue(crops.isEmpty())
         assertTrue(session.selectedIndex == null)
         composeRule.onNodeWithTag("crop_hotspot_0").performScrollTo().performClick()
-        assertEquals(listOf(contentIds.first()), crops)
+        composeRule.onNodeWithTag("slot_editor_open").assertExists()
+        assertTrue(crops.isEmpty())
         assertTrue(session.selectedIndex == null)
     }
 
@@ -710,7 +725,7 @@ class CollageChoiceHostTest {
         assertEquals(listOf(fitting.candidateId), session.candidates.map { it.candidateId })
         composeRule.onNodeWithTag("collage_canvas").assertExists()
         composeRule.onNodeWithTag("collage_notice").assertDoesNotExist()
-        composeRule.onNodeWithTag("collage_next").assertIsNotEnabled()
+        composeRule.onNodeWithTag("collage_more").assertDoesNotExist()
         composeRule.onNodeWithTag("collage_select").assertIsEnabled().performClick()
         assertEquals(listOf(0), selected)
     }

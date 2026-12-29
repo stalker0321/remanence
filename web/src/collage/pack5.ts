@@ -18,7 +18,7 @@ import type { Plan, PlanMark, PlanRect, PlanTile } from './planGrammars'
 
 type Box = [number, number, number, number]
 
-/** One hand-drawn layout before the content decides which of its regions it keeps; pack 6 draws on it too. */
+/** One hand-drawn layout before the content decides which of its regions it keeps; packs 6 and 7 draw on it too. */
 export interface Sheet {
   slug: string
   tiles: Array<Omit<PlanTile, 'photoId' | 'zooms'>>

@@ -19,8 +19,6 @@
     <string name="hold_content_title">малко от вашия свят</string>
     <string name="hold_compose_title">кой вариант ви допада?</string>
     <string name="hold_selected_title">този</string>
-    <string name="hold_crop_hint">докоснете снимка, за да нагласите кадъра</string>
-    <string name="hold_crop_title">нагласете кадъра</string>
     <string name="hold_track_change">сменете</string>
     <string name="hold_remove">премахнете песента</string>
     <string name="hold_recognizing">търсим картичката ви</string>

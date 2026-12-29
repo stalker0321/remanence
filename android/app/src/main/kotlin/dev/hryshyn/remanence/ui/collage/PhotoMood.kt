@@ -91,11 +91,22 @@ internal object StyleMood {
     private const val NIGHT_LIFT = 0.15
 
     /** 0 by day … 1 for a set shot after dark: concerts, clubs, night streets. */
-    private fun nightness(mood: PhotoMood): Double = ((mood.darkness - 0.6) / 0.3).coerceIn(0.0, 1.0)
+    fun nightness(mood: PhotoMood): Double = ((mood.darkness - 0.6) / 0.3).coerceIn(0.0, 1.0)
 
-    /** The layouts drawn for the night, and whether these photos call for them; the site's `opensAtNight`. */
-    fun opensAtNight(grammarId: String, mood: PhotoMood?): Boolean =
-        mood != null && nightness(mood) >= 0.5 && (grammarId == "g51" || grammarId == "g52")
+    /** Warm light on a scene that is neither night nor grey: late sun. */
+    fun goldenHour(mood: PhotoMood): Boolean = mood.warmth >= 0.62 && nightness(mood) < 0.5 && mood.vividness >= 0.25
+
+    /** How many palettes of a pack 7 layout a photo set is offered. */
+    const val PALETTES_SHOWN = 4
+
+    /**
+     * The [count] palettes among [ids] that suit the photos best, best first;
+     * without a mood the first ones in the registry's own order.
+     */
+    fun bestPalettes(ids: List<String>, mood: PhotoMood?, count: Int = PALETTES_SHOWN): List<String> {
+        val fit = mood?.let(::fit) ?: return ids.take(count)
+        return ids.sortedByDescending { fit[it] ?: 0.0 }.take(count)
+    }
 
     /** The palette decides more than chance, yet the draft's own order still shows through. */
     private const val MOOD_SHARE = 0.65

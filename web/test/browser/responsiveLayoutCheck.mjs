@@ -143,17 +143,17 @@ try {
       }
     }
     if(stage==='design') {
-      const count=await page.getByTestId('creator-count').textContent()
-      check('interaction','first previous disabled',await page.getByTestId('creator-prev').isDisabled())
-      await page.getByTestId('creator-next').focus();await page.keyboard.press('Enter');await paint()
-      check('interaction','keyboard next changes candidate',await page.getByTestId('creator-count').textContent()!==count)
-      await page.getByTestId('creator-prev').click();await paint()
-      check('interaction','previous returns candidate',await page.getByTestId('creator-count').textContent()===count)
+      const chosen=()=>page.locator('[data-testid=creator-strip] [aria-checked=true]').getAttribute('data-testid')
+      const first=await chosen()
+      check('interaction','five layouts at once',await page.locator('[data-testid=creator-strip] button').count()===5)
+      await page.locator('[data-testid=creator-strip] button[aria-checked=false]').first().focus();await page.keyboard.press('Enter');await paint()
+      check('interaction','keyboard picks another layout',await chosen()!==first)
+      await page.getByTestId(first).click();await paint()
+      check('interaction','the first layout returns',await chosen()===first)
       await page.getByTestId('creator-slot-0').focus();await page.keyboard.press('Tab')
       check('focus','Tab reaches next slot',await page.getByTestId('creator-slot-1').evaluate(e=>e===document.activeElement))
-      const value=await page.getByTestId('creator-transform-readout').textContent()
-      await page.getByTestId('creator-zoom-in').click();await page.getByTestId('creator-reset').click()
-      check('interaction','crop reset readout unchanged',await page.getByTestId('creator-transform-readout').textContent()===value)
+      await page.keyboard.press('Enter');await page.keyboard.press('+');await page.getByTestId('creator-reset').click()
+      check('interaction','reset puts the photos back',await page.getByTestId('creator-reset').count()===0)
     }
     const state=await page.evaluate(()=>window.layoutFixture.state());report.portCalls.push({state:active,calls:state.calls})
     assert.deepEqual(state.forbidden,[])

@@ -19,8 +19,6 @@
     <string name="hold_content_title">um pouco do seu mundo</string>
     <string name="hold_compose_title">qual fica melhor?</string>
     <string name="hold_selected_title">esta opção</string>
-    <string name="hold_crop_hint">toque numa foto para ajustar o recorte</string>
-    <string name="hold_crop_title">ajustar o recorte</string>
     <string name="hold_track_change">mudar</string>
     <string name="hold_remove">remover música</string>
     <string name="hold_recognizing">a procurar o seu postal</string>

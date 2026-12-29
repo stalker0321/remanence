@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">förhandsvisningen är inte tillgänglig. gå tillbaka och försök igen</string>
     <string name="create_audit_thumbnail_failed">ingen förhandsvisning</string>
     <string name="create_audit_capture_timeout">kameran tog för lång tid. ta fotot igen</string>
-    <string name="create_audit_crop_grid">beskärningsrutnät</string>
     <string name="create_audit_handle_rule">3–30 tecken: a–z, 0–9, _ eller .</string>
     <string name="create_discard_title">kasta det här vykortet?</string>
     <string name="create_discard_body">mottagaren, fotona och orden du valt här försvinner</string>

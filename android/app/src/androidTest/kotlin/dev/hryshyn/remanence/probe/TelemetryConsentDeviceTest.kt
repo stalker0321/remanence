@@ -94,8 +94,8 @@ class TelemetryConsentDeviceTest {
             rule.onNodeWithTag("collage_canvas").assertIsDisplayed()
             capture(if (browse) "browse-first" else "immediate-first")
             if (browse) {
-                rule.onNodeWithTag("collage_next").performClick(); rule.waitForIdle(); capture("browse-second")
-                rule.onNodeWithTag("collage_previous").performClick(); rule.waitForIdle(); capture("browse-return")
+                rule.onAllNodes(androidx.compose.ui.test.isSelectable() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("collage_strip")))[1].performClick(); rule.waitForIdle(); capture("browse-second")
+                rule.onAllNodes(androidx.compose.ui.test.isSelectable() and androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("collage_strip")))[0].performClick(); rule.waitForIdle(); capture("browse-return")
             }
             rule.onNodeWithTag("collage_select").assertIsEnabled().performClick()
             rule.runOnIdle {

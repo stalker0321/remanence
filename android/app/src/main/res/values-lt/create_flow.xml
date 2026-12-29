@@ -8,9 +8,6 @@
     <string name="create_style_option">%1$d stilius iš %2$d</string>
     <string name="create_preparing_expressions">ruošiami variantai…</string>
     <string name="create_no_fitting_expression">šioms nuotraukoms ir žodžiams reikia daugiau vietos. pabandykite trumpesnį raštelį arba kitas nuotraukas</string>
-    <string name="create_previous_expression">ankstesnis variantas</string>
-    <string name="create_next_expression">kitas variantas</string>
-    <string name="create_selected_expression">pasirinkta</string>
     <string name="create_for_one_person">tam, apie ką galvojate</string>
     <string name="create_choose_photographs">pasirinkite nuotraukas, kurias norite išsiųsti</string>
     <string name="create_photographs_count">3–4 nuotraukos · %1$d</string>

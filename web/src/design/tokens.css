@@ -505,6 +505,9 @@ button.settings-row { width:100%; border:0; background:none; color:var(--ink); f
   cursor: pointer;
 }
 
+/* Above the frames the sender can take hold of. */
+.card-sides button.letter-mark { z-index: 3; }
+
 .card-sides button.letter-mark svg {
   position: absolute;
   fill: none;
@@ -999,6 +1002,16 @@ button.content-card.is-filled { border-color:var(--lilac-edge); }
 .content-card-words { display:grid; gap:.1rem; min-width:0; width:100%; }
 .content-card-words strong { font-weight:400; font-size:1rem; color:var(--ink); }
 .content-card-words span { font-size:.8rem; line-height:1.35; color:var(--muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+/* City and date: one matte strip a shade darker than the page, no edge, no depth. A chosen word only warms it. */
+.place-date-bar { display:flex; align-items:stretch; width:100%; min-height:var(--touch); padding:0 .4rem; border:0; border-radius:14px; background:color-mix(in srgb,var(--sand) 38%,var(--paper)); box-shadow:none; color:var(--muted); font-size:.88rem; font-weight:400; text-align:start; }
+button.place-date-bar[data-filled] { background:color-mix(in srgb,var(--sand) 72%,var(--paper)); }
+@media (hover:hover) { button.place-date-bar:not(:disabled):hover { background:color-mix(in srgb,var(--sand) 60%,var(--paper)); } }
+.place-date-bar > span { display:flex; align-items:center; gap:.45rem; min-width:0; padding:.55rem .6rem; }
+.place-date-bar > span:first-child { flex:1 1 auto; }
+.place-date-bar > span:last-child { flex:none; }
+.place-date-bar > span > span { min-width:0; overflow-wrap:anywhere; }
+.place-date-bar > span[data-set] { color:var(--ink); }
+.place-date-bar .ui-icon { flex:none; width:1.05rem; height:1.05rem; opacity:.75; }
 .content-builder ~ .workspace-next { margin:1rem 0; }
 .content-text-field textarea { width:100%; min-height:12rem; resize:vertical; padding:14px 16px; border:0; border-radius:12px; background:var(--field); line-height:1.5; }
 .content-text-side { margin:0 !important; }

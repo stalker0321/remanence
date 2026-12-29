@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">l’anteprima non è disponibile. torna indietro e riprova</string>
     <string name="create_audit_thumbnail_failed">nessuna anteprima</string>
     <string name="create_audit_capture_timeout">la fotocamera ci ha messo troppo. scatta di nuovo la foto</string>
-    <string name="create_audit_crop_grid">griglia di ritaglio</string>
     <string name="create_audit_handle_rule">3–30 caratteri: a–z, 0–9, _ o .</string>
     <string name="create_discard_title">buttare via questa cartolina?</string>
     <string name="create_discard_body">il destinatario, le foto e le parole scelte qui andranno persi</string>

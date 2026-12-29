@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="create_more_layouts">más diseños</string>
+    <string name="create_hint_tap">toca una foto para moverla dentro del marco</string>
+    <string name="create_hint_move">el marco se queda, la foto se mueve. pellizca para acercar</string>
+    <string name="create_hint_swap">toca otra foto para intercambiarlas</string>
+    <string name="create_hint_video">el vídeo se queda en su cuadrado</string>
+    <string name="content_city">ciudad</string>
+    <string name="create_layout_option">diseño %1$d de %2$d</string>
+</resources>

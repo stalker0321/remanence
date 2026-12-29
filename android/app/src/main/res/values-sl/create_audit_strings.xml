@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">predogled ni na voljo. vrnite se in poskusite znova</string>
     <string name="create_audit_thumbnail_failed">brez predogleda</string>
     <string name="create_audit_capture_timeout">kamera je potrebovala predolgo. fotografirajte znova</string>
-    <string name="create_audit_crop_grid">mreža za izrez</string>
     <string name="create_audit_handle_rule">3–30 znakov: a–z, 0–9, _ ali .</string>
     <string name="create_discard_title">želite zavreči to razglednico?</string>
     <string name="create_discard_body">prejemnik, fotografije in besede, ki ste jih izbrali tukaj, bodo izgubljeni</string>

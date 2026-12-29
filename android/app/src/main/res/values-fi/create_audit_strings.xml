@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">esikatselu ei ole käytettävissä. palaa takaisin ja yritä uudelleen</string>
     <string name="create_audit_thumbnail_failed">ei esikatselua</string>
     <string name="create_audit_capture_timeout">kamera vastasi liian hitaasti. ota kuva uudelleen</string>
-    <string name="create_audit_crop_grid">rajausruudukko</string>
     <string name="create_audit_handle_rule">3–30 merkkiä: a–z, 0–9, _ tai .</string>
     <string name="create_discard_title">hylätäänkö tämä postikortti?</string>
     <string name="create_discard_body">valitsemasi vastaanottaja, kuvat ja sanat katoavat</string>

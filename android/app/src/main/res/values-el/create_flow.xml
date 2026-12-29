@@ -8,9 +8,6 @@
     <string name="create_style_option">στιλ %1$d από %2$d</string>
     <string name="create_preparing_expressions">ετοιμάζουμε τις επιλογές…</string>
     <string name="create_no_fitting_expression">αυτές οι φωτογραφίες και τα λόγια χρειάζονται λίγο περισσότερο χώρο. δοκιμάστε πιο σύντομο σημείωμα ή άλλες φωτογραφίες</string>
-    <string name="create_previous_expression">προηγούμενη διάταξη</string>
-    <string name="create_next_expression">επόμενη διάταξη</string>
-    <string name="create_selected_expression">επιλέχθηκε</string>
     <string name="create_for_one_person">για το άτομο που σκέφτεστε</string>
     <string name="create_choose_photographs">επιλέξτε τις φωτογραφίες που θέλετε να στείλετε</string>
     <string name="create_photographs_count">3 έως 4 φωτογραφίες · %1$d</string>

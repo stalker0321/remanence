@@ -19,8 +19,6 @@
     <string name="hold_content_title">ein Stück Ihrer Welt</string>
     <string name="hold_compose_title">welches fühlt sich richtig an?</string>
     <string name="hold_selected_title">dieses</string>
-    <string name="hold_crop_hint">Foto antippen, um es anzupassen</string>
-    <string name="hold_crop_title">Ausschnitt anpassen</string>
     <string name="hold_track_change">ändern</string>
     <string name="hold_remove">Lied entfernen</string>
     <string name="hold_recognizing">Ihre Postkarte wird gesucht</string>

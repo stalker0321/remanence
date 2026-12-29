@@ -28,6 +28,10 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.unit.Density
@@ -63,7 +67,6 @@ import dev.hryshyn.remanence.create.PhotoSource
 import dev.hryshyn.remanence.ui.collage.AndroidCollageCropSource
 import dev.hryshyn.remanence.ui.collage.CollageAnalysis
 import dev.hryshyn.remanence.ui.collage.CropTransform
-import dev.hryshyn.remanence.ui.collage.FixedFrameCropCorrection
 import dev.hryshyn.remanence.ui.collage.NormalizedCrop
 import dev.hryshyn.remanence.ui.collage.analysis.FieldStageImage
 import dev.hryshyn.remanence.ui.collage.analysis.FieldStageMaps
@@ -399,8 +402,8 @@ class CreateScreenCollageChooserTest {
         // Browse to the second variant, then one explicit tap selects and
         // freezes exactly the displayed candidate. The bounded COMPOSE
         // viewport keeps controls reachable without scrolling.
-        composeRule.onNodeWithTag("collage_next").assertIsDisplayed()
-        composeRule.onNodeWithTag("collage_next").performClick()
+        composeRule.onNodeWithTag("collage_strip").assertIsDisplayed()
+        composeRule.tapNextLayout(vm.collageChoices)
         composeRule.waitForIdle()
         // The nav row scrolls horizontally on narrow screens (native
         // overflow adaptation): reveal Select before asserting/clicking it.
@@ -412,15 +415,15 @@ class CreateScreenCollageChooserTest {
         assertEquals(vm.collageChoices.selected?.candidateId, frozen!!.candidateId)
         composeRule.onNodeWithTag("collage_canvas").assertExists()
         composeRule.onNodeWithTag("collage_frozen").assertExists()
-        // The selected screen offers styles, not browsing; Back returns to the arrows.
-        composeRule.onNodeWithTag("collage_next").assertDoesNotExist()
+        // The selected screen offers styles, not browsing; Back returns to the strip.
+        composeRule.onNodeWithTag("collage_strip").assertDoesNotExist()
         composeRule.runOnIdle { vm.clearFrozenCollageSelection() }
         composeRule.waitForIdle()
-        val position = vm.collageChoices.browsePosition
-        composeRule.onNodeWithTag("collage_next").assertIsDisplayed()
-        composeRule.onNodeWithTag("collage_next").performClick()
+        val position = vm.collageChoices.shownLayout
+        composeRule.onNodeWithTag("collage_strip").assertIsDisplayed()
+        composeRule.tapNextLayout(vm.collageChoices)
         composeRule.waitForIdle()
-        assertEquals(position + 1, vm.collageChoices.browsePosition)
+        assertEquals(position + 1, vm.collageChoices.shownLayout)
         assertTrue(vm.collageChoices.selectedIndex == null)
         assertNull("navigation must invalidate the frozen selection", vm.frozenCollageSelection)
         vm.endSession()
@@ -633,12 +636,10 @@ class CreateScreenCollageChooserTest {
     }
 
     private fun authorSecondCandidate(vm: CreateViewModel) {
-        composeRule.onNodeWithTag("collage_next").performClick()
+        composeRule.tapNextLayout(vm.collageChoices)
         assertEquals(1, vm.collageChoices.displayIndex)
         val original = requireNotNull(vm.collageChoices.displayed)
-        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
-        composeRule.runOnIdle { vm.updateCrop(1.15f, 0.02f, 0.03f) }
-        assertTrue(kotlinx.coroutines.runBlocking { vm.applyCropAndClose() })
+        composeRule.runOnIdle { assertTrue(CollageFreezeFixture.zoomPhoto(vm, original.expression.placements[0].contentId, 1.15)) }
         assertTrue("nonzero crop must change sealed placements",
             original.expression.placements != vm.collageChoices.displayed!!.expression.placements)
         composeRule.onNodeWithTag("collage_select").performClick()
@@ -663,7 +664,7 @@ class CreateScreenCollageChooserTest {
         val saved = vm.collageChoices.candidates
         val buildGeneration = vm.collageChoices.buildGeneration
         val frozen = vm.frozenCollageSelection
-        val corrections = vm.cropCorrections.value
+        val corrections = vm.slotFramings
         capturePhotoState(root.get(), "review-before")
 
         // Real dispose/recreate/saveable restore, retaining the SAME VM.
@@ -676,7 +677,7 @@ class CreateScreenCollageChooserTest {
         assertEquals(saved, vm.collageChoices.candidates)
         assertSame("revalidation must not replace the authored cohort", saved, vm.collageChoices.candidates)
         assertEquals(buildGeneration, vm.collageChoices.buildGeneration)
-        assertEquals(corrections, vm.cropCorrections.value)
+        assertEquals(corrections, vm.slotFramings)
         assertEquals(frozen, vm.frozenCollageSelection)
         composeRule.onNodeWithTag("collage_canvas").assertIsDisplayed()
         composeRule.onNodeWithTag("create_publish").assertIsEnabled()
@@ -686,37 +687,22 @@ class CreateScreenCollageChooserTest {
     }
 
     @Test
-    fun sameSessionRestorationPreservesOpenDraftAndCancelResetSemantics() {
+    fun sameSessionRestorationKeepsAMovedPhotoAndResetStillFindsTheOriginal() {
         val vm = fixtureVm()
         val restoration = StateRestorationTester(composeRule)
         restoration.setContent { CreateScreen(vm, adapterFactory = null, requestPermissionOnAttach = false) }
         driveToComposeCandidates(vm)
-        // Remember the solver frame before the saved manual crop.
-        composeRule.onNodeWithTag("collage_next").performClick()
-        val original = requireNotNull(vm.collageChoices.displayed)
-        composeRule.onNodeWithTag("collage_previous").performClick()
+        val original = vm.collageChoices.candidates[1]
         authorSecondCandidate(vm)
         val saved = vm.collageChoices.displayed
-        val corrections = vm.cropCorrections.value
-        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
-        composeRule.runOnIdle { vm.updateCrop(1.3f, 0.04f, 0.05f) }
-        val draft = vm.cropCorrections.value
-        val slot = vm.cropSlot.value
-        assertTrue(draft != corrections)
-
         restoration.emulateSavedInstanceStateRestore()
         composeRule.waitUntil(10_000) { !vm.collageChoices.isPreparing && vm.collageChoices.candidates.isNotEmpty() }
         composeRule.waitForIdle()
-        assertEquals(slot, vm.cropSlot.value)
-        assertEquals(draft, vm.cropCorrections.value)
-        composeRule.onNodeWithTag("crop_stage").assertIsDisplayed()
-        composeRule.onNodeWithTag("flow_back_create").performClick()
         assertEquals(saved, vm.collageChoices.displayed)
-        assertEquals(corrections, vm.cropCorrections.value)
-        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
-        composeRule.runOnIdle { vm.resetCrop() }
-        assertTrue(kotlinx.coroutines.runBlocking { vm.applyCropAndClose() })
+        composeRule.onNodeWithTag("crop_reset").performClick()
+        composeRule.waitForIdle()
         assertEquals(original.expression.placements, vm.collageChoices.displayed!!.expression.placements)
+        composeRule.onNodeWithTag("crop_reset").assertDoesNotExist()
         vm.endSession()
     }
 
@@ -782,7 +768,7 @@ class CreateScreenCollageChooserTest {
                 vm.collageChoices.notice != null)
             assertTrue(vm.collageChoices.candidates.isEmpty())
             assertNull(vm.frozenCollageSelection)
-            assertTrue(vm.cropCorrections.value.isEmpty())
+            assertTrue(vm.slotFramings.isEmpty())
             assertFalse(vm.isFrozenCollageDrawable)
             assertFalse(vm.selectCollageCandidate(0))
             composeRule.onNodeWithTag("collage_notice").assertIsDisplayed()
@@ -825,14 +811,14 @@ class CreateScreenCollageChooserTest {
                 change()
                 assertNull("$name must invalidate selected variant", vm.collageChoices.selectedIndex)
                 assertNull("$name must invalidate frozen choice", vm.frozenCollageSelection)
-                assertNull(vm.cropSlot.value)
-                assertTrue("$name must invalidate manual crop", vm.cropCorrections.value.isEmpty())
+                assertTrue(vm.slotSeats.isEmpty())
+                assertTrue("$name must invalidate manual crop", vm.slotFramings.isEmpty())
                 if (name == "logout" || name == "owner") assertTrue(vm.collageChoices.candidates.isEmpty())
             }
             restoration.emulateSavedInstanceStateRestore()
             composeRule.waitForIdle()
             composeRule.onNodeWithTag("create_publish").assertDoesNotExist()
-            composeRule.onNodeWithTag("crop_stage").assertDoesNotExist()
+            composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
             composeRule.runOnIdle { vm.endSession() }
         }
     }
@@ -878,16 +864,17 @@ class CreateScreenCollageChooserTest {
             composeRule.waitForIdle()
             composeRule.runOnIdle {
                 vm.clearFrozenCollageSelection()
-                while (vm.collageChoices.displayIndex > 0) vm.collageChoices.previous()
+                vm.collageChoices.showLayout(vm.collageChoices.layouts.first())
+                while (vm.collageChoices.page > 0) vm.collageChoices.showMore()
             }
-            repeat(vm.collageChoices.browseCount) { index ->
+            repeat(vm.collageChoices.layouts.size) { index ->
                 composeRule.onNodeWithTag("collage_canvas").assertIsDisplayed()
                 composeRule.onNodeWithTag("collage_notice").assertDoesNotExist()
                 composeRule.onNodeWithTag("collage_select").assertIsEnabled().performClick()
                 assertEquals(vm.collageChoices.displayed?.candidateId, vm.frozenCollageSelection?.candidateId)
-                if (index < vm.collageChoices.browseCount - 1) {
+                if (index < vm.collageChoices.layouts.size - 1) {
                     composeRule.runOnIdle { vm.clearFrozenCollageSelection() }
-                    composeRule.onNodeWithTag("collage_next").performClick()
+                    composeRule.tapNextLayout(vm.collageChoices)
                 }
             }
         }
@@ -917,10 +904,10 @@ class CreateScreenCollageChooserTest {
         // Cropping is available while browsing, before any explicit choice.
         assertNull(vm.frozenCollageSelection)
         composeRule.onNodeWithTag("crop_hotspot_0").performClick()
-        composeRule.onNodeWithTag("crop_stage").assertIsDisplayed()
-        assertWithinViewport("crop_done")
+        composeRule.onNodeWithTag("slot_editor_open").assertIsDisplayed()
+        assertWithinViewport("collage_strip")
         assertNull(vm.frozenCollageSelection)
-        composeRule.onNodeWithTag("flow_back_create").performClick()
+        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
 
         composeRule.onNodeWithTag("collage_select").performClick()
         composeRule.onNodeWithTag("create_compose_continue").assertIsEnabled()
@@ -976,14 +963,14 @@ class CreateScreenCollageChooserTest {
         composeRule.onNodeWithTag("create_content_scroll").assertDoesNotExist()
 
         // Every browse page (one per grammar) is real, drawable content with a usable action.
-        val count = vm.collageChoices.browseCount
+        val count = vm.collageChoices.layouts.size
         assertTrue(count > 0)
         repeat(count) { index ->
             composeRule.onNodeWithTag("collage_canvas").assertIsDisplayed()
             composeRule.onNodeWithTag("collage_select").assertIsEnabled()
             composeRule.onNodeWithTag("collage_notice").assertDoesNotExist()
             assertEquals(index, vm.collageChoices.displayIndex)
-            if (index < count - 1) composeRule.onNodeWithTag("collage_next").performClick()
+            if (index < count - 1) composeRule.tapNextLayout(vm.collageChoices)
         }
         vm.endSession()
     }
@@ -1070,8 +1057,7 @@ class CreateScreenCollageChooserTest {
 
     @Test
     fun expressionHasNoDuplicatePhotoRow() {
-        // Frozen expression opens crop by tapping a photograph (canvas
-        // hotspot); the duplicate Photo 1-4 slot row + heading are absent
+        // A photograph opens in place by a tap on it (canvas hotspot); the duplicate Photo 1-4 slot row + heading are absent
         // from expression semantics while the hint and hotspot entry stay.
         val ids = listOf("u1", "u2", "u3")
         val originals = ids.associateWith { id ->
@@ -1097,13 +1083,12 @@ class CreateScreenCollageChooserTest {
         assertNull(vm.frozenCollageSelection)
         composeRule.onNodeWithTag("crop_hotspot_0").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("crop_stage").assertExists()
-        assertTrue(vm.cropSlot.value != null)
+        composeRule.onNodeWithTag("slot_editor_open").assertExists()
         vm.endSession()
     }
 
     @Test
-    fun cropBackRetainsFrozenSelectionWithoutRebuild() {
+    fun openingAPhotoRetainsFrozenSelectionWithoutRebuild() {
         val ids = listOf("u1", "u2", "u3")
         val originals = ids.associateWith { id ->
             ByteArray(64) { ((it * 31 + id.hashCode()) and 0xFF).toByte() }
@@ -1134,20 +1119,20 @@ class CreateScreenCollageChooserTest {
         val frozenId = requireNotNull(vm.frozenCollageSelection?.candidateId)
         val listed = vm.collageChoices.candidates
 
-        // Open the crop stage on the first photo hotspot, then Back: the
+        // Open the first photo on the card, then close it: the
         // host must stay mounted (no rebuild), so frozen id, highlight,
         // publish enablement and the candidate list instance all survive.
         composeRule.onNodeWithTag("crop_hotspot_0").performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("crop_stage").assertExists()
-        composeRule.onNodeWithTag("flow_back_create").performClick()
+        composeRule.onNodeWithTag("slot_editor_open").assertExists()
+        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
         composeRule.waitForIdle()
 
         assertEquals(frozenId, vm.frozenCollageSelection?.candidateId)
         assertEquals(0, vm.collageChoices.selectedIndex)
         assertSame(listed, vm.collageChoices.candidates)
         // The selected screen refines the choice; browsing stays behind Back.
-        composeRule.onNodeWithTag("collage_previous").assertDoesNotExist()
+        composeRule.onNodeWithTag("collage_strip").assertDoesNotExist()
         composeRule.onNodeWithTag("create_compose_continue").assertIsEnabled()
         vm.endSession()
     }
@@ -1167,7 +1152,9 @@ class CreateScreenCollageChooserTest {
         composeRule.waitForIdle()
         composeRule.waitUntil(timeoutMillis = 10_000) { vm.collageChoices.candidates.isNotEmpty() }
         composeRule.waitForIdle()
-        composeRule.onNodeWithTag("collage_style_dots").assertDoesNotExist()
+        // The palettes are at hand while browsing too, and showing one chooses nothing.
+        composeRule.onNodeWithTag("collage_style_dots").assertExists()
+        assertNull(vm.collageChoices.selected)
         composeRule.onNodeWithTag("collage_select").performClick()
         composeRule.waitForIdle()
         val session = vm.collageChoices
@@ -1176,13 +1163,12 @@ class CreateScreenCollageChooserTest {
         val chosen = requireNotNull(session.selected)
         val grammar = chosen.expression.grammarId
         composeRule.onNodeWithTag("collage_style_dots").assertExists()
-        composeRule.onNodeWithTag("collage_previous").assertDoesNotExist()
+        composeRule.onNodeWithTag("collage_strip").assertDoesNotExist()
 
         // Save a crop on the first photo, then pick another style.
         val contentId = chosen.expression.placements[0].contentId
-        assertTrue(vm.openCrop(contentId))
-        vm.updateCrop(1.02f, 0.0f, 0.0f)
-        assertTrue(kotlinx.coroutines.runBlocking { vm.applyCropAndClose() })
+        assertTrue(CollageFreezeFixture.zoomPhoto(vm, contentId, 1.2))
+        val framing = vm.slotFramings.getValue(contentId)
         composeRule.waitForIdle()
         val target = session.candidates[siblings[1]]
         val targetBase = target.expression.placements.first { it.contentId == contentId }.crop
@@ -1196,19 +1182,19 @@ class CreateScreenCollageChooserTest {
         assertEquals(restyled.candidateId, vm.frozenCollageSelection?.candidateId)
         assertTrue("the saved crop must follow the style",
             restyled.expression.placements.first { it.contentId == contentId }.crop != targetBase)
-        assertEquals(1.02f, requireNotNull(vm.cropCorrections.value[contentId]).zoom, 0.001f)
+        assertEquals(framing.z, CollageFreezeFixture.framing(vm, contentId).z, 0.001)
         composeRule.onNodeWithTag("create_compose_continue").assertIsEnabled()
 
         // Back to the first style: the crop is still there.
         composeRule.onNodeWithTag("collage_style_0").performClick()
         composeRule.waitForIdle()
         assertEquals(chosen.variantKey(), session.selected?.variantKey())
-        assertEquals(1.02f, requireNotNull(vm.cropCorrections.value[contentId]).zoom, 0.001f)
+        assertEquals(framing.z, CollageFreezeFixture.framing(vm, contentId).z, 0.001)
         vm.endSession()
     }
 
     @Test
-    fun cropDoneAtZoomAboveOneResealsAndSurvivesBack() {
+    fun aPinchResealsAndSurvivesClosing() {
         val ids = listOf("u1", "u2", "u3")
         val originals = ids.associateWith { id ->
             ByteArray(64) { ((it * 31 + id.hashCode()) and 0xFF).toByte() }
@@ -1235,58 +1221,28 @@ class CreateScreenCollageChooserTest {
         composeRule.waitForIdle()
         val frozenId = requireNotNull(vm.frozenCollageSelection?.candidateId)
 
-        // Open the stage and set a zoomed, panned correction directly.
-        // Widget-event limitation (documented, not a product claim):
-        // slider/pad/Done taps do not execute in this Robolectric
-        // environment (stage-control taps land everywhere else in the
-        // flow: open/Back/navigate/Select/publish all fire normally), and
-        // device QA to date covers arrows at z=1 identity only — zoom>1
-        // slider travel and the Done widget event are NOT verified
-        // anywhere yet. z=1.02 keeps zoom>1 coverage (see below); apply
-        // runs directly.
+        // The first tap opens the photo, a drag slides it under its still frame, and letting go reseals.
         composeRule.onNodeWithTag("crop_hotspot_0").performClick()
         composeRule.waitForIdle()
-        assertTrue(
-            "hotspot tap must open the stage, slot=${vm.cropSlot.value}",
-            vm.cropSlot.value != null,
-        )
-        // z=1.02 keeps zoom>1 lifecycle coverage with the window near the
-        // approved base: the V4 sealed base is a tight sub-rect, so 1.25x
-        // drops below the solver's 0.60 importance floor even centered
-        // (flat fixture maps spread mass uniformly, unlike real photos).
-        // Production guards are untouched; the reseal path is what matters.
-        vm.updateCrop(1.02f, 0.0f, 0.0f)
+        val contentId = vm.collageChoices.displayed!!.expression.placements[0].contentId
+        composeRule.onNodeWithTag("slot_editor_open").performTouchInput {
+            // Two fingers move apart about the photo's middle.
+            val photo = vm.collageChoices.displayed!!.expression.placements[0]
+            val at = androidx.compose.ui.geometry.Offset((photo.x + photo.width / 2f) / 360f * width, (photo.y + photo.height / 2f) / 640f * height)
+            val near = androidx.compose.ui.geometry.Offset(10f, 0f)
+            pinch(at - near, at - near * 3f, at + near, at + near * 3f)
+        }
         composeRule.waitForIdle()
-        assertTrue(
-            "direct write must land: slot=${vm.cropSlot.value} " +
-                "selIdx=${vm.collageChoices.selectedIndex} " +
-                "selId=${vm.collageChoices.selected?.candidateId} " +
-                "dispIdx=${vm.collageChoices.displayIndex} " +
-                "dispId=${vm.collageChoices.displayed?.candidateId} " +
-                "nCand=${vm.collageChoices.candidates.size} " +
-                "flowError=${vm.flowError.value} corrections=${vm.cropCorrections.value}",
-            vm.cropCorrections.value.isNotEmpty(),
-        )
-        val applied = kotlinx.coroutines.runBlocking { vm.applyCropAndClose() }
-        assertTrue(
-            "apply must succeed POST-call: applied=$applied flowError=${vm.flowError.value} " +
-                "slot=${vm.cropSlot.value} " +
-                "selId=${vm.collageChoices.selected?.candidateId} " +
-                "shapes=${vm.collageChoices.selected?.expression?.placements?.mapIndexed { i, p -> "$i:${p.shape}:${p.contentId}" }} " +
-                "keys=${vm.cropCorrections.value.keys} " +
-                "src=${vm.collageCropSource != null}",
-            applied,
-        )
-        composeRule.waitForIdle()
+        assertTrue("the pinch must land: flowError=${vm.flowError.value}", vm.slotFramings.getValue(contentId).z > 1.2)
+        assertTrue(vm.slotFramings.getValue(contentId).z <= 3.0)
+        composeRule.onNodeWithTag("crop_reset").assertExists()
 
         val resealedId = requireNotNull(vm.frozenCollageSelection?.candidateId)
         assertTrue(resealedId != frozenId)
         composeRule.onNodeWithTag("create_compose_continue").assertIsEnabled()
 
-        // A second open/Back on the resealed candidate keeps the new freeze.
+        // Closing the photo keeps the new freeze.
         composeRule.onNodeWithTag("crop_hotspot_0").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag("flow_back_create").performClick()
         composeRule.waitForIdle()
         assertEquals(resealedId, vm.frozenCollageSelection?.candidateId)
         vm.endSession()
@@ -1361,150 +1317,69 @@ class CreateScreenCollageChooserTest {
         vm.endSession()
     }
 
-    /**
-     * Selects a layout and opens the crop of a photo whose approved window leaves room to
-     * pan at base zoom. The variant order is seeded by the session's random capsule id, so
-     * the first layout and its first slot change from run to run; on the square test
-     * sources a nearly square slot keeps almost the whole photo and less than a pixel to
-     * pan, and the movement checks then met the clamp instead of the renderer.
-     */
-    private fun openCropWithRoomToPan(vm: CreateViewModel, minRoom: Double = 0.04) {
-        repeat(vm.collageChoices.candidates.size) {
-            // The nav row scrolls horizontally on narrow screens (native
-            // overflow adaptation): reveal Select before clicking it.
-            composeRule.onNodeWithTag("collage_select").performClick()
-            composeRule.waitForIdle()
-            var slot = 0
-            while (composeRule.onAllNodesWithTag("crop_hotspot_$slot").fetchSemanticsNodes().isNotEmpty()) {
-                composeRule.onNodeWithTag("crop_hotspot_$slot").performClick()
-                composeRule.waitForIdle()
-                val contentId = vm.cropSlot.value
-                val base = contentId?.let { id ->
-                    vm.cropSlotGeometry(id)?.baseCrop?.let { FixedFrameCropCorrection.normalizedCrop(it) }
-                }
-                val window = base?.let { CropEditorGeometry.window(it, CropTransform(1.0, 0.0, 0.0)) }
-                if (window != null && 1.0 - minOf(window.width, window.height) >= minRoom) return
-                vm.closeCrop()
-                composeRule.waitForIdle()
-                slot++
-            }
-            composeRule.runOnIdle { vm.clearFrozenCollageSelection() }
-            composeRule.waitForIdle()
-            composeRule.onNodeWithTag("collage_next").performClick()
-            composeRule.waitForIdle()
+    @Test
+    fun aDragSlidesThePhotoAndATapOnAnotherSwapsThem() {
+        val vm = fixtureVm()
+        composeRule.setContent { CreateScreen(vm, adapterFactory = null, requestPermissionOnAttach = false) }
+        driveToComposeCandidates(vm)
+        fun placements() = vm.collageChoices.displayed!!.expression.placements
+        val before = placements()
+        val id = before[0].contentId
+        // Room to slide in both directions, whatever the layout.
+        composeRule.runOnIdle { assertTrue(vm.frameSlot(id, dev.hryshyn.remanence.ui.collage.Framing(0.5, 0.5, 2.0))) }
+        composeRule.waitForIdle()
+        val zoomed = placements()[0].crop!!
+        composeRule.onNodeWithTag("crop_hotspot_0").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("slot_editor_open").performTouchInput {
+            down(center); repeat(8) { moveBy(androidx.compose.ui.geometry.Offset(4f, 3f)) }; up()
         }
-        throw AssertionError("no layout offers a photo with room to pan at base zoom")
+        composeRule.waitForIdle()
+        val dragged = placements()[0].crop!!
+        // The photo follows the finger, so the window over it goes the other way; its size and the frame stay.
+        assertTrue("$zoomed -> $dragged", dragged.x < zoomed.x && dragged.y < zoomed.y)
+        assertEquals(zoomed.width to zoomed.height, dragged.width to dragged.height)
+        assertEquals(before.map { it.x to it.y }, placements().map { it.x to it.y })
+        composeRule.onNodeWithTag("slot_editor_open").assertExists()
+
+        composeRule.onNodeWithTag("crop_hotspot_1").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("slot_editor_open").assertDoesNotExist()
+        assertEquals(before.map { it.contentId }, placements().map { it.contentId })
+        assertEquals(listOf(before[1], before[0], before[2]).map { listOf(it.x, it.y, it.width, it.height) },
+            placements().map { listOf(it.x, it.y, it.width, it.height) })
+        composeRule.onNodeWithTag("crop_reset").performClick()
+        composeRule.waitForIdle()
+        assertEquals(before, placements())
+        vm.endSession()
     }
 
     @Test
-    fun movementAtBaseZoomMovesFrameAndResetRestoresIt() {
-        val ids = listOf("u1", "u2", "u3")
-        val originals = ids.associateWith { id ->
-            ByteArray(64) { ((it * 31 + id.hashCode()) and 0xFF).toByte() }
-        }
-        val vm = viewModel(originals, withFactory = true)
-        driveToContent(vm, ids)
-        composeRule.setContent {
-            CreateScreen(
-                viewModel = vm,
-                adapterFactory = null,
-                requestPermissionOnAttach = false,
-            )
-        }
-        composeRule.onNodeWithTag("create_next").assertIsDisplayed()
-        composeRule.onNodeWithTag("create_next").performClick()
-        composeRule.waitForIdle()
-        composeRule.waitUntil(timeoutMillis = 10_000) {
-            vm.collageChoices.candidates.isNotEmpty()
-        }
-        composeRule.waitForIdle()
-        openCropWithRoomToPan(vm)
+    fun theCityAndDateOnContentAreTheOnesOnTheBack() {
+        val vm = fixtureVm()
+        composeRule.setContent { CreateScreen(vm, adapterFactory = null, requestPermissionOnAttach = false) }
+        composeRule.onNodeWithTag("create_content_place_date").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("create_content_city", useUnmergedTree = true).assertTextEquals("city")
+        composeRule.onNodeWithTag("create_content_date", useUnmergedTree = true).assertTextEquals("date")
+        // Never required: the design step is open without them.
+        composeRule.onNodeWithTag("create_next").assertIsEnabled()
+        assertNull(vm.backStamp.value)
 
-        fun windowState(): String =
-            composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode()
-                .config[SemanticsProperties.StateDescription]
-
-        val contentId = requireNotNull(vm.cropSlot.value)
-        val base = requireNotNull(FixedFrameCropCorrection.normalizedCrop(
-            requireNotNull(vm.cropSlotGeometry(contentId)?.baseCrop),
-        ))
-        fun sourceWindow(): NormalizedCrop {
-            val correction = vm.cropCorrections.value[contentId]
-            return requireNotNull(CropEditorGeometry.window(base, CropTransform(
-                correction?.zoom?.toDouble() ?: 1.0,
-                correction?.panX?.toDouble() ?: 0.0,
-                correction?.panY?.toDouble() ?: 0.0,
-            )))
+        composeRule.runOnIdle {
+            assertTrue(vm.setBackStampPlaceDate(dev.hryshyn.remanence.core.model.PostcardBackStamp.EMPTY.copy(cityId = "lisbon", dateIso = "2026-12-13")))
         }
-        fun assertRenderedWindow(window: NormalizedCrop) {
-            val photoNode = composeRule.onNodeWithTag("crop_image").fetchSemanticsNode()
-            val photoLeft = photoNode.positionInRoot.x
-            val photoTop = photoNode.positionInRoot.y
-            val photoWidth = photoNode.size.width.toFloat()
-            val photoHeight = photoNode.size.height.toFloat()
-            val frame = composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode().boundsInRoot
-            // Static frame: the retained window of the (moving) photo lands on it, within one pixel.
-            assertEquals("frame x", photoLeft + (window.x * photoWidth).toFloat(), frame.left, 1.5f)
-            assertEquals("frame y", photoTop + (window.y * photoHeight).toFloat(), frame.top, 1.5f)
-            assertEquals("frame width", (window.width * photoWidth).toFloat(), frame.width, 1.5f)
-            assertEquals("frame height", (window.height * photoHeight).toFloat(), frame.height, 1.5f)
+        composeRule.waitUntil(10_000) {
+            composeRule.onNodeWithTag("create_content_city", useUnmergedTree = true).fetchSemanticsNode()
+                .config[SemanticsProperties.Text].joinToString("") { it.text }.contains("Lisbon", ignoreCase = true)
         }
-
-        // Identity default: no correction yet, window is the approved base.
-        val identity = sourceWindow()
-        val identityDescription = windowState()
-        val identityFrame = composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode().boundsInRoot
-        val identityPhoto = composeRule.onNodeWithTag("crop_image").fetchSemanticsNode().boundsInRoot
-        assertRenderedWindow(identity)
-        // The solver may start against an edge. Pan into available source space,
-        // on the axis with more room, rather than asserting movement into a clamp.
-        val horizontal = identity.width < identity.height
-        val start = if (horizontal) identity.x else identity.y
-        val extent = if (horizontal) identity.width else identity.height
-        assertTrue("fixture needs room for base-zoom movement: $identity", extent < 1.0)
-        val direction = if (start >= (1.0 - extent) / 2) 1f else -1f
-        fun pan(amount: Float) = vm.updateCrop(1f,
-            if (horizontal) direction * amount else 0f,
-            if (horizontal) 0f else direction * amount)
-        // Source-space movement is available at base zoom too: the whole
-        // source stays visible and the crop frame moves within it.
-        pan(1f)
+        composeRule.onNodeWithTag("create_content_date", useUnmergedTree = true).assertTextContains("2026", substring = true)
+        val art = dev.hryshyn.remanence.ui.capsule.PostcardStamps.art(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().assets)
+        val nation = art.cityOf(vm.backStamp.value)?.nation
+        assertEquals("g53", dev.hryshyn.remanence.ui.collage.StylePicker.countryGrammar(nation))
+        // Cleared on the back, cleared here.
+        composeRule.runOnIdle { vm.setBackStampPlaceDate(null) }
         composeRule.waitForIdle()
-        assertTrue(vm.cropCorrections.value.isNotEmpty())
-        val smallMove = sourceWindow()
-        // Localized accessibility percentages round to integers; they are not
-        // a lossless geometry oracle for a sub-percent source-space movement.
-        val displacement = if (horizontal) smallMove.x - identity.x else smallMove.y - identity.y
-        assertTrue("base-zoom source window must move inward: $identity -> $smallMove", displacement * direction < 0)
-        assertEquals(identity.width, smallMove.width, 1e-9)
-        assertEquals(identity.height, smallMove.height, 1e-9)
-        assertRenderedWindow(smallMove)
-        println("T420_CROP identity=$identity smallMove=$smallMove " +
-            "descriptionBefore=$identityDescription descriptionAfter=${windowState()}")
-
-        // A larger movement must visibly move the real frame, not just VM state.
-        pan(20f)
-        composeRule.waitForIdle()
-        val visibleMove = composeRule.onNodeWithTag("crop_image").fetchSemanticsNode().boundsInRoot
-        val photoDisplacement = if (horizontal) visibleMove.left - identityPhoto.left else visibleMove.top - identityPhoto.top
-        assertTrue("photo must visibly move at base zoom", kotlin.math.abs(photoDisplacement) >= 1f)
-        assertEquals("frame stays still", identityFrame, composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode().boundsInRoot)
-        assertRenderedWindow(sourceWindow())
-
-        // Pinching changes the window size; Reset returns to the solver's
-        // original frame. Touch behavior has separate surface tests.
-        vm.updateCrop(1.25f, 1.0f, 0.0f)
-        composeRule.waitForIdle()
-        val moved = sourceWindow()
-        assertTrue("pinch must shrink width", moved.width < identity.width)
-        assertTrue("pinch must shrink height", moved.height < identity.height)
-        assertRenderedWindow(moved)
-        vm.resetCrop()
-        composeRule.waitForIdle()
-        assertEquals(identity, sourceWindow())
-        assertEquals(identityDescription, windowState())
-        assertEquals(identityFrame, composeRule.onNodeWithTag("crop_frame").fetchSemanticsNode().boundsInRoot)
-        assertRenderedWindow(identity)
+        composeRule.onNodeWithTag("create_content_city", useUnmergedTree = true).assertTextEquals("city")
         vm.endSession()
     }
 
@@ -1595,8 +1470,8 @@ class CreateScreenCollageChooserTest {
         composeRule.waitForIdle()
         assertNull(vm.collageChooserTrack)
 
-        composeRule.onNodeWithTag("collage_next").assertIsDisplayed()
-        composeRule.onNodeWithTag("collage_next").performClick()
+        composeRule.onNodeWithTag("collage_strip").assertIsDisplayed()
+        composeRule.tapNextLayout(vm.collageChoices)
         composeRule.waitForIdle()
         // The nav row scrolls horizontally on narrow screens (native
         // overflow adaptation): reveal Select before asserting/clicking it.
@@ -1735,7 +1610,7 @@ class CreateScreenCollageChooserTest {
     @Test
     fun aCoverThatArrivesWhileBrowsingIsAddedAroundTheLayoutOnScreen() {
         val (vm, gate) = composeWhileCoverLoads()
-        composeRule.runOnIdle { repeat(3) { vm.collageChoices.next() } }
+        composeRule.runOnIdle { repeat(3) { vm.collageChoices.showNextLayout() } }
         composeRule.waitForIdle()
         val shown = vm.collageChoices.displayed!!.variantKey()
         composeRule.runOnIdle { gate.complete(lateCover) }

@@ -3,7 +3,7 @@ import { GOOGLE_SLOT } from '../auth/googleBrowser'
 import type { MessageKey } from '../i18n/catalog'
 
 export type IconName = 'arrow' | 'key' | 'scan' | 'postcard' | 'back' | 'check' | 'history' | 'settings' | 'home' | 'close' | 'download' | 'previous' | 'next' | 'flip'
-  | 'image' | 'video' | 'music' | 'mic' | 'share' | 'place' | 'plus' | 'pencil'
+  | 'image' | 'video' | 'music' | 'mic' | 'share' | 'place' | 'date' | 'plus' | 'pencil'
 
 export function Icon({ name }: { name: IconName }) {
   return <svg className="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -27,6 +27,7 @@ export function Icon({ name }: { name: IconName }) {
     {name === 'mic' ? <path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-3 0h6" /> : null}
     {name === 'share' ? <path d="M12 3v12m-4.5-7.5L12 3l4.5 4.5M5 12v6q0 2 2 2h10q2 0 2-2v-6" /> : null}
     {name === 'place' ? <><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></> : null}
+    {name === 'date' ? <path d="M7 5h10q3 0 3 3v9q0 3-3 3H7q-3 0-3-3V8q0-3 3-3ZM4 10h16M8 3v4m8-4v4" /> : null}
     {name === 'plus' ? <path d="M12 5v14M5 12h14" /> : null}
     {name === 'pencil' ? <path d="m4 20 1-4L16 5l3 3L8 19ZM14 7l3 3" /> : null}
     {name === 'settings' ? <><path d="M4 7h10m4 0h2M4 17h4m4 0h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></> : null}

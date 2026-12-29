@@ -8,9 +8,6 @@
     <string name="create_style_option">styl %1$d z %2$d</string>
     <string name="create_preparing_expressions">układanie wariantów…</string>
     <string name="create_no_fitting_expression">tym zdjęciom i słowom potrzeba trochę więcej miejsca. spróbuj krótszej notatki lub innych zdjęć</string>
-    <string name="create_previous_expression">poprzedni układ</string>
-    <string name="create_next_expression">następny układ</string>
-    <string name="create_selected_expression">wybrano</string>
     <string name="create_for_one_person">specjalnie dla tej osoby</string>
     <string name="create_choose_photographs">wybierz zdjęcia, które chcesz wysłać</string>
     <string name="create_photographs_count">3–4 zdjęcia · %1$d</string>

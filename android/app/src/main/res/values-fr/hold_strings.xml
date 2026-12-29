@@ -19,8 +19,6 @@
     <string name="hold_content_title">un peu de votre monde</string>
     <string name="hold_compose_title">laquelle vous parle le plus ?</string>
     <string name="hold_selected_title">celle-ci</string>
-    <string name="hold_crop_hint">touchez une photo pour ajuster le cadrage</string>
-    <string name="hold_crop_title">ajuster le cadrage</string>
     <string name="hold_track_change">changer</string>
     <string name="hold_remove">retirer la chanson</string>
     <string name="hold_recognizing">recherche de votre carte postale</string>

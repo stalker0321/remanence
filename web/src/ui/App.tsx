@@ -110,6 +110,7 @@ const CollageStage = lazy(() => import('../collage/stage').then((m) => ({ defaul
 // Ordered printed postcards: the order flow and the counter sheet load on first use, outside the main chunk.
 const OrderedTab = onDemand(() => import('../ordered/OrderedFlow').then((m) => m.OrderedTab))
 const PrintedCounterSheet = lazy(() => import('../ordered/PrintedCounterSheet').then((m) => ({ default: m.PrintedCounterSheet })))
+const PlaceDateBar = onDemand(() => import('../collage/PlaceDateBar').then((m) => m.PlaceDateBar))
 const CreatorComposer = onDemand(() => import('../collage/CreatorComposer').then((m) => m.CreatorComposer))
 
 /** The chunks a route needs before it can replace the screen that is showing. */
@@ -2269,6 +2270,11 @@ export function Create({
               )
             })()}
           </div>
+          {/* Optional, and quieter than the cards above; the back of the card edits the same record. */}
+          <Suspense fallback={<div className="place-date-bar" aria-hidden="true" />}>
+            <PlaceDateBar stamp={backStamp} lang={view.language} disabled={sendPhase === 'working'}
+              onChange={(next) => { invalidateSend(); setBackStamp(next) }} />
+          </Suspense>
           {noteAtLimit ? <p className="field-hint">{t('noteTooLong')}</p> : null}
           {/* The text stays in the page while its sheet is closed, so the draft is always there. */}
             <Sheet open={contentSheet === 'text' && createStep === 'content'} title={t(textKind(note.text(), sides(note.text()).letter) === 'letter' ? 'contentTextLetter' : 'contentTextNote')} closeLabel={t('contentDone')}

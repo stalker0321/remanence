@@ -23,7 +23,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The postcard packs (g28–g52, 66 styles): geometry equals the reference
+ * The postcard packs (g28–g59, 116 styles): geometry equals the reference
  * generated from the founder's specs (the site checks the same file), every
  * style is bundled with bundled faces, each grammar activates only for the
  * content it was drawn for, and the producer mounts, seals and prepares them
@@ -46,7 +46,7 @@ class PostcardPacksTest {
 
     @Test
     fun geometryMatchesTheFounderReference() {
-        assertEquals(600, cases.size)
+        assertEquals(768, cases.size)
         var offered = 0
         for (case in cases) {
             val c = case.jsonObject
@@ -96,7 +96,7 @@ class PostcardPacksTest {
             assertEquals(label, decor.map { it.s(0) to listOf(it.d(1), it.d(2), it.d(3), it.d(4)) },
                 actual.decor.map { it.kind to listOf(it.rect.x, it.rect.y, it.rect.w, it.rect.h) })
             val art = e["art"]
-            assertEquals(label, gid in PostcardPacks.PACK5_GRAMMAR_IDS + PostcardPacks.PACK6_GRAMMAR_IDS, art != null)
+            assertEquals(label, gid in PostcardPacks.PACK5_GRAMMAR_IDS + PostcardPacks.PACK6_GRAMMAR_IDS + PostcardPacks.PACK7_GRAMMAR_IDS, art != null)
             assertEquals(label, art != null, actual.art != null)
             if (art != null) {
                 assertSameJson(label, art, recordedArt(actual))
@@ -108,9 +108,9 @@ class PostcardPacksTest {
         }
         // Pack 3 offers only its nine production layouts of three or four media; pack 4 its twelve, with or without a note;
         // pack 5 64: eight each for g46 and g47, sixteen each for g48–g50, which also seat the video;
-        // pack 6 32: sixteen each for g51 and g52.
+        // pack 6 32: sixteen each for g51 and g52; pack 7 112: sixteen each for g53–g59.
         // 148 drawn layouts plus the 19 note-free layouts of g33–g42 (not g35), 13 December 2026.
-        assertEquals(263, offered)
+        assertEquals(375, offered)
     }
 
     /** The site's `recordedArt`: pack 5's drawing as the reference records it. */
@@ -190,9 +190,9 @@ class PostcardPacksTest {
             }
             assertTrue("g$gid offers at least one layout", layouts > 0)
         }
-        // The frozen floor still holds for every frozen family and every pack grammar but g29, the slides and the trail.
+        // The frozen floor still holds for every frozen family and every pack grammar but g29, the slides, the trail and the airy g59.
         assertEquals(0.42, FrozenResolve.MIN_PHOTO_SHARE, 0.0)
-        assertEquals(listOf(52, 49, 29), PostcardPacks.GRAMMAR_IDS.filter { PostcardPacks.minPhotoShare(it) != 0.42 })
+        assertEquals(setOf(59, 52, 49, 29), PostcardPacks.GRAMMAR_IDS.filter { PostcardPacks.minPhotoShare(it) != 0.42 }.toSet())
     }
 
     // ---------------------------------------------------------------- styles
@@ -223,18 +223,26 @@ class PostcardPacksTest {
         50 to listOf("cherry-sky", "lilac-axis"),
         51 to listOf("midnight-chrome", "petrol-pink", "soot-orange", "street-lamp", "violet-lime"),
         52 to listOf("black-white", "burgundy-brass", "pine-mint", "soot-orange-trail", "violet-lime-trail"),
+        53 to listOf("alfama-atlantic", "alfama-cobalt", "alfama-graphite", "alfama-green-tile", "alfama-miradouro", "alfama-night-tejo", "alfama-pink-facade"),
+        54 to listOf("gracht-brick", "gracht-delft", "gracht-gable-paper", "gracht-green-shutters", "gracht-night-canal", "gracht-tulip", "gracht-wet-cobble"),
+        55 to listOf("vltava-danube-morning", "vltava-evening-sky", "vltava-golden-roofs", "vltava-graphite", "vltava-secession", "vltava-theatre-green", "vltava-velvet-box"),
+        56 to listOf("koto-indigo", "koto-matcha", "koto-morning-mist", "koto-persimmon", "koto-rice-paper", "koto-sumi", "koto-temple-red"),
+        57 to listOf("marmo-carrara-sea", "marmo-green-marble", "marmo-lapis", "marmo-night-duomo", "marmo-pietra-serena", "marmo-siena-sunset", "marmo-verona-rose"),
+        58 to listOf("matinee-developing", "matinee-golden-hour", "matinee-olive-velvet", "matinee-pool", "matinee-red-title", "matinee-silver-screen", "matinee-white-screen", "matinee-yellow-title"),
+        59 to listOf("pause-apricot", "pause-butter", "pause-graphite", "pause-paper", "pause-plum", "pause-sage", "pause-sea-morning"),
     )
 
     @Test
-    fun registersSixtySixStylesWithBundledFaces() {
+    fun registersEveryPackStyleWithBundledFaces() {
         val packs = StyleRegistry.ids.mapNotNull { StyleRegistry.style(it) }
-            .filter { it.version in setOf(PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, PACK5_VERSION, PACK6_VERSION) }
-        assertEquals(66, packs.size)
+            .filter { it.version in setOf(PACK1_VERSION, PACK2_VERSION, PACK3_VERSION, PACK4_VERSION, PACK5_VERSION, PACK6_VERSION, PACK7_VERSION) }
+        assertEquals(116, packs.size)
+        assertEquals(50, packs.count { it.version == PACK7_VERSION })
         assertEquals(10, packs.count { it.version == PACK6_VERSION })
         assertEquals(12, packs.count { it.version == PACK5_VERSION })
         assertEquals(8, packs.count { it.version == PACK4_VERSION })
-        // 33 frozen, 29 character, 12 refined, 66 pack styles.
-        assertEquals(140, StyleRegistry.ids.size)
+        // 33 frozen, 29 character, 12 refined, 116 pack styles.
+        assertEquals(190, StyleRegistry.ids.size)
         assertEquals(12, packs.count { it.version == PACK1_VERSION })
         assertEquals(12, packs.count { it.version == PACK3_VERSION })
         // Live for senders in every build, not only debug.
@@ -246,10 +254,11 @@ class PostcardPacksTest {
             assertTrue(style.id, (style.version == PACK4_VERSION) == (style.grammar in 43..45))
             assertTrue(style.id, (style.version == PACK5_VERSION) == (style.grammar in 46..50))
             assertTrue(style.id, (style.version == PACK6_VERSION) == (style.grammar in 51..52))
+            assertTrue(style.id, (style.version == PACK7_VERSION) == (style.grammar in 53..59))
             assertEquals(style.id, style.grammar in 51..52, style.back != null)
             assertTrue(style.id, style.id.length <= 32 && Regex("[a-z0-9]+(-[a-z0-9]+)*").matches(style.id))
             assertTrue(style.id, style.accents.all { Regex("#[0-9a-f]{6}").matches(it) })
-            assertEquals(style.id, style.grammar in listOf(49, 51, 52) || style.id == "four-inks", style.accents.isNotEmpty())
+            if (style.version != PACK7_VERSION) assertEquals(style.id, style.grammar in listOf(49, 51, 52) || style.id == "four-inks", style.accents.isNotEmpty())
             for (role in style.rolesInCanonicalOrder) {
                 assertNotNull("${style.id} ${role.font}/${role.weight}/${role.italic}",
                     FontRegistry.resourceFor(role.font, role.weight, role.italic))
@@ -263,7 +272,7 @@ class PostcardPacksTest {
             assertEquals(style.id, PostcardPacks.enabled, style.offeredToSenders)
             val axis = when (style.grammar) {
                 30, 43 -> GeneratorExpression.MarkOrientation.VERTICAL_UP
-                38, 50, 51 -> GeneratorExpression.MarkOrientation.VERTICAL_DOWN
+                38, 50, 51, 56 -> GeneratorExpression.MarkOrientation.VERTICAL_DOWN
                 else -> null
             }
             assertEquals(style.id, axis, mark.orientation)
@@ -361,7 +370,7 @@ class PostcardPacksTest {
         assertFalse(34 in PostcardPacks.eligible(d(listOf(poster) + wide.take(2)), null))
         assertFalse(34 in PostcardPacks.eligible(d(listOf(photo("v", 1080, 1000)) + wide.take(2)), "v"))
         assertFalse(34 in PostcardPacks.eligible(d(listOf(poster) + wide.take(2), music = true), "v"))
-        assertEquals(listOf(52, 48, 49, 50, 44, 34, 28, 29, 30, 31, 32), PostcardPacks.eligible(d(listOf(poster) + wide.take(2)), "v"))
+        assertEquals(listOf(52, 48, 49, 50, 44, 34, 28, 29, 30, 31, 32), PostcardPacks.eligible(d(listOf(poster) + wide.take(2)), "v").filter { it < 53 })
         // g35: two portraits or squares, sound required.
         val duet = listOf(photo("a", 1000, 1400), photo("b", 1000, 1300), photo("c", 1500, 1000))
         assertTrue(35 in PostcardPacks.eligible(d(duet, music = true), null))
@@ -487,7 +496,7 @@ class PostcardPacksTest {
         val poster = photo("v", 1080, 1080)
         val upright = listOf(photo("a", 1000, 1400), photo("b", 1000, 1000), photo("c", 1500, 1000))
         val wide = listOf(photo("d", 2000, 1000), photo("e", 2100, 1000), photo("f", 1800, 1000))
-        fun pack6(content: FrozenGrammarPlans.Input, video: String?) = PostcardPacks.eligible(content, video).filter { it >= 51 }
+        fun pack6(content: FrozenGrammarPlans.Input, video: String?) = PostcardPacks.eligible(content, video).filter { it in 51..52 }
         for (content in listOf(d(upright), d(upright, note = null), d(upright, music = true), d(upright).copy(sender = " "))) {
             assertEquals(listOf(51, 52), pack6(content, null))
         }
@@ -658,6 +667,74 @@ class PostcardPacksTest {
             sealed += produceSealAndPrepare(Content(listOf(1080 to 1080) + photos.take(count - 1), music, poster = true), setOf(51, 52), 51..52)
         }
         assertTrue("every pack 6 style sealed and prepared", sealed >= 8 * 10)
+    }
+
+    @Test
+    fun pack7ActivatesForThreeOrFourMediaAndMatineeOnlyWhereEnoughPhotosLieDown() {
+        val poster = photo("v", 1080, 1080)
+        val upright = listOf(photo("a", 1000, 1400), photo("b", 1000, 1000), photo("c", 1000, 1300))
+        val lying = listOf(photo("d", 1500, 1000), photo("e", 1600, 1000), photo("f", 1200, 1000))
+        fun pack7(content: FrozenGrammarPlans.Input, video: String?) = PostcardPacks.eligible(content, video).filter { it >= 53 }.sorted()
+        assertEquals(listOf(53, 54, 55, 56, 57, 59), pack7(d(upright), null))
+        assertEquals(listOf(53, 54, 55, 56, 57, 58, 59), pack7(d(lying), null))
+        assertEquals(listOf(53, 54, 55, 56, 57, 59), pack7(d(upright + lying[0]), null))
+        // Four lying photos have none for a canal house.
+        assertEquals(listOf(53, 55, 56, 57, 58, 59), pack7(d(lying + photo("g", 1300, 1000)), null))
+        assertEquals(listOf(53, 54, 55, 56, 57, 58, 59), pack7(d(listOf(poster, upright[0], lying[0])), "v"))
+        assertEquals(listOf(53, 54, 55, 56, 57, 59), pack7(d(listOf(poster) + upright), "v"))
+        // A video that is not square, or five media, never.
+        assertTrue(pack7(d(listOf(photo("v", 1080, 1000)) + upright.take(2)), "v").isEmpty())
+        assertTrue(pack7(d(upright + photo("d", 1, 1) + photo("e", 1, 1)), null).isEmpty())
+    }
+
+    /** 7 layouts × 4 compositions × voice, song and silence × a note or none × every palette. */
+    @Test
+    fun pack7HoldsEveryCompositionWithRemanenceOnItAndNoPlaceOrDate() = runBlocking {
+        // Lying, upright and mixed sets: the solver leaves out a layout that would cut a set's photos too hard.
+        val sets = listOf(
+            listOf(1500 to 1000, 1600 to 1000, 1000 to 1300, 1400 to 1000), listOf(1500 to 1000, 1600 to 1000, 1400 to 1000, 1000 to 1300),
+            listOf(1000 to 1400, 1000 to 1000, 1000 to 1300, 1000 to 1500),
+        )
+        val compositions = listOf(3 to false, 2 to true, 4 to false, 3 to true)
+        val measurer = Measurer()
+        val fits = AllFamilyV4Adapter.MarkFits { mark, shown, tracking -> CollageRenderer.markFits(measurer, mark, shown, tracking) }
+        var cards = 0
+        for ((count, video) in compositions) for (sound in listOf("silent", "song", "voice")) for (note in listOf("Утро на море.", null)) {
+            val offers = sets.map { set ->
+                val sizes = (if (video) listOf(1080 to 1080) else emptyList()) + set.take(count)
+                val photos = sizes.mapIndexed { i, (w, h) -> AllFamilyPhoto(if (video && i == 0) "v" else "p$i", w, h, false, analysis(w, h)) }
+                photos to (AllFamilyCandidateProducer(feasible, cropPolicy = CropAdmissionPolicy.BALANCED, postcardPacks = true).produce(
+                    AllFamilyInput("pack", "mila", note, sound != "silent", false, photos, if (video) "v" else null)) as AllFamilyOutcome.Candidates).candidates
+            }
+            for (gid in 53..59) {
+                val at = "g$gid $count video=$video $sound note=${note != null}"
+                val (photos, candidate) = requireNotNull(offers.firstNotNullOfOrNull { (photos, all) -> all.firstOrNull { it.grammarId == gid }?.let { photos to it } }) { at }
+                val generator = GeneratorExpression.GeneratorInput(
+                    ownerId = "owner", epoch = 1L,
+                    photos = photos.mapIndexed { i, p -> GeneratorExpression.PhotoRef(p.contentId, i, p.widthPx, p.heightPx, ('a' + i).toString().repeat(64)) },
+                    note = note, music = if (sound == "song") GeneratorExpression.MusicRef("track", null) else null,
+                )
+                assertEquals(at, photos.size, candidate.placements.size)
+                if (video) candidate.placements.first { it.contentId == "v" }.let { assertTrue(at, videoTile(it.width.toDouble(), it.height.toDouble())) }
+                for (style in AllFamilyV4Adapter.stylesForGrammar(gid)) {
+                    val sealed = AllFamilyV4Adapter.seal(candidate, generator, "mila", style, null, fits,
+                        if (sound == "song") SongBand.Words("Luce d’agosto", "Porto Lento") else null, CollageRenderer.runWidth(measurer), voice = sound == "voice")
+                    assertTrue("$at ${style.id}: $sealed", sealed is AllFamilyV4Adapter.Outcome.Sealed)
+                    val expression = (sealed as AllFamilyV4Adapter.Outcome.Sealed).expression
+                    val result = CollageRenderer.prepare(expression, note, if (sound == "song") track() else null,
+                        photos.associate { it.contentId to CollageRenderer.SourcePhoto(it.widthPx, it.heightPx) }, measurer,
+                        voice = if (sound == "voice") SongBand.VoiceWords(IntArray(48) { 90 }, 12_000) else null)
+                    assertTrue("$at ${style.id}: $result", result is CollageRenderer.SceneResult.Ready)
+                    val scene = (result as CollageRenderer.SceneResult.Ready).scene
+                    // Every word on the front: the wordmark, the sender, the sender's note and the sound's own line.
+                    assertEquals(at, listOf("REMANENCE", "FROM MILA"), scene.provenance.map { it.text.uppercase() })
+                    assertEquals(at, note, scene.note?.text)
+                    assertEquals(at, sound != "silent", scene.music != null)
+                    cards++
+                }
+            }
+        }
+        assertEquals(4 * 3 * 2 * 50, cards)
     }
 
     @Test

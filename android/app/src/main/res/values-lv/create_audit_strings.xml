@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">priekšskatījums nav pieejams. atgriezieties un mēģiniet vēlreiz</string>
     <string name="create_audit_thumbnail_failed">nav priekšskatījuma</string>
     <string name="create_audit_capture_timeout">kamera pārāk ilgi neatbildēja. nofotografējiet vēlreiz</string>
-    <string name="create_audit_crop_grid">kadra režģis</string>
     <string name="create_audit_handle_rule">3–30 rakstzīmes: a–z, 0–9, _ vai .</string>
     <string name="create_discard_title">izmest šo pastkarti?</string>
     <string name="create_discard_body">saņēmējs, foto un vārdi, ko šeit izvēlējāties, tiks zaudēti</string>

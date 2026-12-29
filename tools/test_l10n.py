@@ -80,10 +80,10 @@ class Checker(Base):
 
     def test_web_and_landing(self):
         path = "web/src/i18n/locales/ru.json"
-        self.assert_error(path, '"composerPrev"', '"composerPreviously"', "composerPrev is missing")
+        self.assert_error(path, '"composerCount"', '"composerCounter"', "composerCount is missing")
         self.assert_error(path, "вариант {index} из {total}", "вариант {index} из {all}", "placeholders {all} {index}")
         self.assert_error(path, "ветка {branch}", "ветка {branch} }", "broken placeholder")
-        self.assert_error(path, '"composerPrev": ', '"composerPrev": "а", "composerPrev": ', "defined twice")
+        self.assert_error(path, '"composerCount": ', '"composerCount": "а", "composerCount": ', "defined twice")
         self.assert_error(path, '"orderedPostcardsFew"', '"orderedPostcardsTwo"', "orderedPostcardsFew is missing")
         self.assert_error(path, "открытка с кодом", "_открытка_ с кодом", "_slanted_ marks")
         path = "web/src/landing/locales/ru.json"
@@ -124,10 +124,10 @@ class Packs(Base):
 
     def test_an_incomplete_pack_writes_nothing(self):
         broken = self.fake("de")
-        broken["web"]["composerPrev"]["text"] = " "
+        broken["web"]["composerCount"]["text"] = " "
         broken["web"]["nope"] = {"text": "x"}
         problems = pack.write_pack(self.repo, broken)
-        self.assertIn("web composerPrev: no text", problems)
+        self.assertIn("web composerCount: no text", problems)
         self.assertIn("web nope: not in English", problems)
         self.assertFalse((self.repo.web / "de.json").exists() and not (ROOT / "web/src/i18n/locales/de.json").exists())
 

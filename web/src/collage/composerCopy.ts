@@ -13,12 +13,12 @@ export function composerCopy(lang: Language) {
     reset: t('placeDateReset'), done: t('placeDateDone'), cancel: t('placeDateCancel'),
   }
   return {
-    prev: t('composerPrev'), next: t('composerNext'),
+    more: t('composerMore'), palettes: t('composerPalettes'),
+    palette: (index: number, total: number) => fill(t('composerPalette'), { index: index + 1, total }),
+    hintTap: t('composerHintTap'), hintMove: t('composerHintMove'), hintSwap: t('composerHintSwap'), hintVideo: t('composerHintVideo'),
     count: (index: number, total: number) => fill(t('composerCount'), { index: index + 1, total }),
     branch: (branch: string) => fill(t('composerBranch'), { branch }),
     slot: (index: number) => fill(t('composerSlot'), { index: index + 1 }),
-    zoomIn: t('composerZoomIn'), zoomOut: t('composerZoomOut'),
-    panUp: t('composerPanUp'), panDown: t('composerPanDown'), panLeft: t('composerPanLeft'), panRight: t('composerPanRight'),
     reset: t('composerReset'), freeze: t('composerFreeze'), preparing: t('composerPreparing'), frozen: t('composerFrozen'),
     noRecipient: t('composerNoRecipient'), noSender: t('composerNoSender'),
     noteOverflow: t('composerNoteOverflow'), noteMissing: t('composerNoteMissing'), noFit: t('composerNoFit'),
@@ -29,7 +29,5 @@ export function composerCopy(lang: Language) {
     notReady: t('composerNotReady'), locked: t('composerLocked'), empty: t('composerEmpty'), preview: t('composerPreview'),
     /** Shown instead of an internal error; the detail stays in a data attribute for diagnostics. */
     failed: t('composerFailed'),
-    adjustTitle: t('composerAdjustTitle'), adjustHint: t('composerAdjustHint'),
-    transform: (z: number, x: number, y: number) => fill(t('composerTransform'), { z: z.toFixed(2), x: x.toFixed(1), y: y.toFixed(1) }),
   }
 }

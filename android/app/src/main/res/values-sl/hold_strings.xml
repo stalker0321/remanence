@@ -19,8 +19,6 @@
     <string name="hold_content_title">košček vašega sveta</string>
     <string name="hold_compose_title">katera vam je bližja?</string>
     <string name="hold_selected_title">naj bo ta</string>
-    <string name="hold_crop_hint">tapnite fotografijo, da prilagodite izrez</string>
-    <string name="hold_crop_title">prilagodite izrez</string>
     <string name="hold_track_change">spremeni</string>
     <string name="hold_remove">odstrani pesem</string>
     <string name="hold_recognizing">iskanje vaše razglednice</string>

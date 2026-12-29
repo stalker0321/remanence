@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">het voorbeeld is niet beschikbaar. ga terug en probeer het opnieuw</string>
     <string name="create_audit_thumbnail_failed">geen voorbeeld</string>
     <string name="create_audit_capture_timeout">de camera deed er te lang over. maak de foto opnieuw</string>
-    <string name="create_audit_crop_grid">uitsnederaster</string>
     <string name="create_audit_handle_rule">3–30 tekens: a–z, 0–9, . of _</string>
     <string name="create_discard_title">deze ansichtkaart weggooien?</string>
     <string name="create_discard_body">de ontvanger, de foto’s en de woorden die je hier hebt gekozen gaan verloren</string>

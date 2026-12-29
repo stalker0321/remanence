@@ -31,7 +31,6 @@
     <string name="create_audit_preview_unavailable">náhľad nie je dostupný. vráťte sa a skúste to znova</string>
     <string name="create_audit_thumbnail_failed">bez náhľadu</string>
     <string name="create_audit_capture_timeout">fotoaparátu to trvalo pridlho. odfoťte to znova</string>
-    <string name="create_audit_crop_grid">mriežka výrezu</string>
     <string name="create_audit_handle_rule">3–30 znakov: a–z, 0–9, _ alebo .</string>
     <string name="create_discard_title">zahodiť túto pohľadnicu?</string>
     <string name="create_discard_body">príjemca, fotky a slová, ktoré ste tu vybrali, sa stratia</string>

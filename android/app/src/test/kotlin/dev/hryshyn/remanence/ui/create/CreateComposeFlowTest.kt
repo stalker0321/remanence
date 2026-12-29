@@ -314,11 +314,10 @@ class CreateComposeFlowTest {
         assertTrue(vm.goToCompose()); vm.clearFrozenCollageSelection()
         vm.onTelemetryShown(0)
         val before = requireNotNull(vm.collageChoices.displayed).expression.placements.first().crop!!
-        assertTrue(vm.openCrop(ids.first())); vm.updateCrop(1.02f, 0f, 0f)
-        assertTrue(vm.applyCropAndClose())
+        assertTrue(CollageFreezeFixture.zoomPhoto(vm, ids.first(), 1.02))
         val candidate = requireNotNull(vm.collageChoices.displayed)
         assertNotEquals(originalId, candidate.candidateId)
-        assertTrue(transport.reports.isEmpty()) // successful Done alone did not explicitly select
+        assertTrue(transport.reports.isEmpty()) // moving a photo alone did not explicitly select
         vm.onTelemetryShown(0)
         CollageFreezeFixture.reportDrawable(vm, candidate.candidateId)
         assertTrue(vm.selectCollageCandidate(0)); assertTrue(vm.freezeCollageSelection())
@@ -334,14 +333,15 @@ class CreateComposeFlowTest {
         vm.endSession()
     }
 
-    @Test fun telemetryCancelledCropDraftLeavesActualOriginalSelectedGeometry() = runBlocking {
+    @Test fun telemetryResetPhotoLeavesActualOriginalSelectedGeometry() = runBlocking {
         val transport = RecordingTelemetryTransport()
         val owner = TelemetryCoordinator(MemoryConsent(TelemetryConsent(false, true)), transport)
         val vm = newViewModel(withCropSource = true, telemetry = owner)
         driveToContent(vm); val ids = previewContentIds(vm)
         CollageFreezeFixture.freezeFirstCandidateWithProductionSource(vm)
         assertTrue(vm.goToCompose()); vm.clearFrozenCollageSelection(); vm.onTelemetryShown(0)
-        assertTrue(vm.openCrop(ids.first())); vm.updateCrop(1.02f, 0f, 0f); assertTrue(vm.closeCrop())
+        assertTrue(CollageFreezeFixture.zoomPhoto(vm, ids.first(), 1.02)); assertTrue(vm.slotsTouched)
+        assertTrue(vm.resetSlots()); assertFalse(vm.slotsTouched)
         assertTrue(transport.reports.isEmpty())
         assertTrue(vm.selectCollageCandidate(0)); assertTrue(vm.freezeCollageSelection())
         val records = transport.reports.single()["crops"]!!.jsonArray.map { it.jsonObject }
@@ -350,7 +350,7 @@ class CreateComposeFlowTest {
         vm.endSession()
     }
 
-    @Test fun telemetrySuccessfulDoneAfterSelectionReportsChangedFinalButCancelAndNoOpAreSilent() = runBlocking {
+    @Test fun telemetryMovedPhotoAfterSelectionReportsChangedFinalButNoOpIsSilent() = runBlocking {
         val transport = RecordingTelemetryTransport()
         val owner = TelemetryCoordinator(MemoryConsent(TelemetryConsent(false, true)), transport)
         val vm = newViewModel(withCropSource = true, telemetry = owner)
@@ -359,21 +359,18 @@ class CreateComposeFlowTest {
         assertTrue(vm.goToCompose()); vm.onTelemetryShown(0); assertTrue(vm.freezeCollageSelection())
         assertEquals(1, transport.reports.size)
         val initial = transport.reports.first()["crops"]!!.jsonArray.first().jsonObject["initial"]
-        assertTrue(vm.openCrop(ids.first())); vm.updateCrop(1.02f, 0f, 0f); assertTrue(vm.closeCrop())
-        assertEquals("Cancelled draft must emit no updated selection", 1, transport.reports.size)
-        assertFalse(vm.applyCropAndClose()); assertEquals(1, transport.reports.size)
-        assertTrue(vm.openCrop(ids.first())); vm.updateCrop(1.02f, 0f, 0f); assertTrue(vm.applyCropAndClose())
+        assertTrue(CollageFreezeFixture.zoomPhoto(vm, ids.first(), 1.02))
         assertEquals(2, transport.reports.size)
         val committed = transport.reports.last()["crops"]!!.jsonArray.first().jsonObject
         assertEquals(initial, committed["initial"]); assertNotEquals(initial, committed["final"])
         assertTrue(committed["edited"]!!.jsonPrimitive.boolean)
-        assertTrue(vm.openCrop(ids.first())); assertTrue(vm.applyCropAndClose())
-        assertEquals("No-op Done must dedupe", 2, transport.reports.size)
-        assertTrue(vm.openCrop(ids.first())); vm.resetCrop(); assertTrue(vm.applyCropAndClose())
+        assertTrue(vm.frameSlot(ids.first(), vm.slotFramings.getValue(ids.first())))
+        assertEquals("The same framing again must dedupe", 2, transport.reports.size)
+        assertTrue(vm.resetSlots())
         assertEquals(3, transport.reports.size)
         val reset = transport.reports.last()["crops"]!!.jsonArray.first().jsonObject
         assertEquals(initial, reset["initial"]); assertEquals(initial, reset["final"])
-        assertFalse("Reset+Done returning to original is not edited", reset["edited"]!!.jsonPrimitive.boolean)
+        assertFalse("Reset returning to the original is not edited", reset["edited"]!!.jsonPrimitive.boolean)
         vm.endSession()
     }
 
@@ -568,7 +565,7 @@ class CreateComposeFlowTest {
     }
 
     // ------------------------------------------------------------------
-    // Crop seam: VM-owned per-photo corrections, display only.
+    // Photos moved by hand: framings by photo, swaps by layout.
     // ------------------------------------------------------------------
 
     private fun previewContentIds(vm: CreateViewModel): List<String> {
@@ -580,77 +577,80 @@ class CreateComposeFlowTest {
     }
 
     @Test
-    fun cropOpenRequiresComposeAndKnownPhoto() {
+    fun photosMoveOnlyInComposeAndOnlyOnTheCard() {
         val vm = newViewModel()
         driveToContent(vm)
         val ids = previewContentIds(vm)
-
-        assertFalse(vm.openCrop(ids.first()))
-        assertNull(vm.cropSlot.value)
-
+        val framing = dev.hryshyn.remanence.ui.collage.Framing(0.5, 0.5, 1.5)
         CollageFreezeFixture.freezeFirstCandidate(vm)
-        assertTrue(vm.goToCompose())
-        assertFalse(vm.openCrop("unknown-content-id"))
-        assertNull(vm.cropSlot.value)
-        assertNotNull(vm.flowError.value)
+        assertFalse(vm.frameSlot(ids.first(), framing))
+        assertFalse(vm.swapSlots(0, 1))
 
-        assertTrue(vm.openCrop(ids.first()))
-        assertEquals(ids.first(), vm.cropSlot.value)
+        assertTrue(vm.goToCompose())
+        assertFalse(vm.frameSlot("unknown-content-id", framing))
+        assertFalse(vm.swapSlots(0, 7))
+        assertFalse(vm.slotsTouched)
+        assertTrue(vm.frameSlot(ids.first(), framing))
+        assertTrue(vm.slotsTouched)
     }
 
     @Test
-    fun cropUpdateClampsToPrototypeBounds() {
+    fun swappedPhotosTradeFramesSurviveBrowsingAndComeBack() = runBlocking {
+        val vm = newViewModel(withCropSource = true)
+        driveToContent(vm)
+        val beforeId = CollageFreezeFixture.freezeFirstCandidateWithProductionSource(vm)
+        assertTrue(vm.goToCompose())
+        fun placements() = requireNotNull(vm.collageChoices.displayed).expression.placements
+        fun frames() = placements().map { listOf(it.x, it.y, it.width, it.height) }
+        val before = placements()
+        val first = frames()
+        assertTrue(CollageFreezeFixture.zoomPhoto(vm, before[0].contentId, 1.3))
+        assertTrue(vm.swapSlots(0, 2))
+        assertEquals(before.map { it.contentId }, placements().map { it.contentId })
+        assertEquals(listOf(first[2], first[1], first[0]), frames())
+        // Both meet a new frame and start afresh in it.
+        assertTrue(vm.slotFramings.isEmpty())
+        val frozen = requireNotNull(vm.frozenCollageSelection)
+        assertNotEquals(beforeId, frozen.candidateId)
+        assertEquals(placements(), frozen.expression.placements)
+        assertTrue(GeneratorExpression.validateResolved(frozen.expression) is GeneratorExpression.InputValidation.Valid)
+        val swapped = placements()
+        vm.collageChoices.clearSelection()
+        vm.clearFrozenCollageSelection()
+        assertEquals(swapped, placements())
+        assertTrue(vm.resetSlots())
+        assertEquals(before, placements())
+        assertEquals(beforeId, vm.collageChoices.displayed?.candidateId)
+    }
+
+    @Test
+    fun aFramingPastTheEdgeSettlesInsideThePhoto() {
         val vm = newViewModel()
         driveToContent(vm)
         val ids = previewContentIds(vm)
         CollageFreezeFixture.freezeFirstCandidate(vm)
         assertTrue(vm.goToCompose())
-        assertTrue(vm.openCrop(ids.first()))
-
-        vm.updateCrop(5f, 100f, -100f)
-
-        val correction = requireNotNull(vm.cropCorrections.value[ids.first()])
-        assertEquals(1.25f, correction.zoom)
-        assertEquals(12.5f, correction.panX)
-        assertEquals(-12.5f, correction.panY)
+        assertTrue(vm.frameSlot(ids.first(), dev.hryshyn.remanence.ui.collage.Framing(9.0, -9.0, 40.0)))
+        val crop = requireNotNull(vm.collageChoices.displayed!!.expression.placements.first { it.contentId == ids.first() }.crop)
+        assertEquals(10_000, crop.x + crop.width)
+        assertEquals(0, crop.y)
+        assertEquals(3.0, CollageFreezeFixture.framing(vm, ids.first()).z, 0.01)
     }
 
     @Test
-    fun cancelDiscardsDraftAndResetRestoresOriginalFrame() {
+    fun resetRestoresTheOriginalFrame() {
         val vm = newViewModel()
         driveToContent(vm)
         val ids = previewContentIds(vm)
         CollageFreezeFixture.freezeFirstCandidate(vm)
         assertTrue(vm.goToCompose())
-        assertTrue(vm.openCrop(ids.first()))
-        vm.updateCrop(1.1f, 2f, 3f)
-        assertNotNull(vm.cropCorrections.value[ids.first()])
-
-        assertTrue(vm.closeCrop())
-        assertNull(vm.cropSlot.value)
-        assertNull(vm.cropCorrections.value[ids.first()])
-
-        assertTrue(vm.openCrop(ids.first()))
-        vm.resetCrop()
-        val reset = requireNotNull(vm.cropCorrections.value[ids.first()])
-        assertEquals(1f, reset.zoom)
-        assertEquals(0f, reset.panX)
-        assertEquals(0f, reset.panY)
-        assertEquals(ids.first(), vm.cropSlot.value)
-    }
-
-    @Test
-    fun cropUpdateWithoutSlotIsNoop() {
-        val vm = newViewModel()
-        driveToContent(vm)
-        CollageFreezeFixture.freezeFirstCandidate(vm)
-        assertTrue(vm.goToCompose())
-
-        vm.updateCrop(1.2f, 5f, 5f)
-        vm.resetCrop()
-
-        assertTrue(vm.cropCorrections.value.isEmpty())
-        assertFalse(vm.closeCrop())
+        val before = vm.collageChoices.displayed
+        assertTrue(CollageFreezeFixture.zoomPhoto(vm, ids.first()))
+        assertTrue(CollageFreezeFixture.zoomPhoto(vm, ids.first()))
+        assertNotEquals(before, vm.collageChoices.displayed)
+        assertTrue(vm.resetSlots())
+        assertTrue(vm.slotFramings.isEmpty())
+        assertEquals(before, vm.collageChoices.displayed)
     }
 
     @Test
@@ -665,47 +665,39 @@ class CreateComposeFlowTest {
         assertEquals(displayed, vm.collageChoices.displayed)
         assertNull(vm.collageChoices.selected)
         assertNull(vm.frozenCollageSelection)
-        assertTrue(vm.openCrop(previewContentIds(vm).first()))
+        assertTrue(CollageFreezeFixture.zoomPhoto(vm, previewContentIds(vm).first()))
         assertNull(vm.frozenCollageSelection)
     }
 
     @Test
-    fun openCropWorksOnDisplayedCandidateBeforeSelection() {
+    fun movingAPhotoWorksOnDisplayedCandidateBeforeSelection() {
         val vm = newViewModel()
         driveToContent(vm)
         CollageFreezeFixture.freezeFirstCandidate(vm)
         assertTrue(vm.goToCompose())
 
         // The displayed page is editable before an explicit selection.
-        vm.collageChoices.next()
+        vm.collageChoices.showNextLayout()
         vm.clearFrozenCollageSelection()
-        assertTrue(vm.openCrop(previewContentIds(vm).first()))
-        assertNotNull(vm.cropSlot.value)
+        assertTrue(CollageFreezeFixture.zoomPhoto(vm, previewContentIds(vm).first()))
+        assertTrue(vm.slotsTouched)
         assertNull(vm.frozenCollageSelection)
         assertNull(vm.collageChoices.selected)
     }
 
     @Test
-    fun openCropWorksAfterBrowsingToAnotherUnselectedCandidate() {
+    fun aMovedPhotoKeepsItsFramingOnAnotherLayout() {
         val vm = newViewModel()
         driveToContent(vm)
         val ids = previewContentIds(vm)
         CollageFreezeFixture.freezeFirstCandidate(vm)
         assertTrue(vm.goToCompose())
+        val framing = dev.hryshyn.remanence.ui.collage.Framing(0.5, 0.5, 2.0)
+        assertTrue(vm.frameSlot(ids.first(), framing))
 
-        // Reference ordering works: select, then open the stage.
-        CollageFreezeFixture.reportDrawable(vm, vm.collageChoices.candidates[0].candidateId)
-        assertTrue(vm.selectCollageCandidate(0))
-        assertTrue(vm.freezeCollageSelection())
-        assertTrue(vm.openCrop(ids.first()))
-        assertEquals(ids.first(), vm.cropSlot.value)
-        assertTrue(vm.closeCrop())
-
-        // Browsing shows another candidate with its own editable geometry.
-        vm.collageChoices.next()
+        vm.collageChoices.showStyle(1)
         vm.clearFrozenCollageSelection()
-        assertTrue(vm.openCrop(ids.first()))
-        assertEquals(ids.first(), vm.cropSlot.value)
+        assertEquals(framing.z, CollageFreezeFixture.framing(vm, ids.first()).z, 0.01)
         assertNull(vm.frozenCollageSelection)
         assertNull(vm.collageChoices.selected)
     }
@@ -719,7 +711,7 @@ class CreateComposeFlowTest {
         assertTrue(vm.goToCompose())
         // Browse to a candidate that was never reported drawable (mimics
         // the host path where its prepare never succeeded).
-        vm.collageChoices.next()
+        vm.collageChoices.showNextLayout()
         vm.clearFrozenCollageSelection()
         assertFalse(vm.selectCollageCandidate(1))
         assertFalse(vm.freezeCollageSelection())
@@ -767,15 +759,14 @@ class CreateComposeFlowTest {
         val ids = previewContentIds(vm)
         CollageFreezeFixture.freezeFirstCandidate(vm)
         assertTrue(vm.goToCompose())
-        assertTrue(vm.openCrop(ids.first()))
-        vm.updateCrop(1.2f, 5f, 5f)
-        assertNotNull(vm.cropCorrections.value[ids.first()])
+        assertTrue(CollageFreezeFixture.zoomPhoto(vm, ids.first()))
+        assertTrue(vm.swapSlots(1, 2))
 
         vm.backToContent()
         vm.onPhotosPicked(listOf("content://0", "content://1", "content://9"))
 
-        assertNull(vm.cropSlot.value)
-        assertTrue(vm.cropCorrections.value.isEmpty())
+        assertTrue(vm.slotFramings.isEmpty())
+        assertTrue(vm.slotSeats.isEmpty())
     }
 
     @Test
@@ -794,32 +785,22 @@ class CreateComposeFlowTest {
         vm.collageChoices.replaceCandidates(relabelled)
         relabelled.forEach { CollageFreezeFixture.reportDrawable(vm, it.candidateId) }
         // Explicitly return to browsing before opening the crop.
-        vm.collageChoices.next()
-        vm.collageChoices.previous()
+        vm.collageChoices.showNextLayout()
+        vm.collageChoices.showPreviousLayout()
         vm.clearFrozenCollageSelection()
         assertNull(vm.collageChoices.selected)
-        assertTrue(vm.openCrop(ids.first()))
-        vm.updateCrop(1.02f, 0f, 0f)
-        assertTrue("crop refusal: " + vm.flowError.value, vm.applyCropAndClose())
+        assertTrue("crop refusal: " + vm.flowError.value, CollageFreezeFixture.zoomPhoto(vm, ids.first(), 1.2))
         val corrected = requireNotNull(vm.collageChoices.displayed)
         val savedWindow = corrected.expression.placements.first { it.contentId == ids.first() }.crop
         assertNull(vm.frozenCollageSelection)
         assertNull(vm.collageChoices.selected)
-        assertNull(vm.cropSlot.value)
 
-        vm.collageChoices.next()
+        vm.collageChoices.showNextLayout()
         vm.clearFrozenCollageSelection()
-        assertTrue(vm.cropCorrections.value.isEmpty())
-        vm.collageChoices.previous()
+        assertNotEquals(corrected.candidateId, vm.collageChoices.displayed?.candidateId)
+        vm.collageChoices.showPreviousLayout()
         vm.clearFrozenCollageSelection()
         assertEquals(corrected.candidateId, vm.collageChoices.displayed?.candidateId)
-        assertEquals(savedWindow, vm.collageChoices.displayed!!.expression.placements
-            .first { it.contentId == ids.first() }.crop)
-        assertEquals(1.02f, vm.cropCorrections.value.getValue(ids.first()).zoom)
-        assertTrue(vm.openCrop(ids.first()))
-        vm.updateCrop(1.1f, 2f, 3f)
-        assertTrue(vm.closeCrop())
-        assertEquals(1.02f, vm.cropCorrections.value.getValue(ids.first()).zoom)
         assertEquals(savedWindow, vm.collageChoices.displayed!!.expression.placements
             .first { it.contentId == ids.first() }.crop)
         assertNull(vm.frozenCollageSelection)
@@ -834,25 +815,14 @@ class CreateComposeFlowTest {
         val ids = previewContentIds(vm)
         val beforeId = CollageFreezeFixture.freezeFirstCandidateWithProductionSource(vm)
         assertTrue(vm.goToCompose())
-        assertTrue(vm.openCrop(ids.first()))
         val beforeCrop = requireNotNull(
             requireNotNull(vm.collageChoices.selected).expression.placements
                 .first { it.contentId == ids.first() }.crop,
         )
 
         // A modest zoom changes the exact window without changing the slot.
-        vm.updateCrop(1.02f, 0f, 0f)
-        // Evaluate first: the message must report the POST-apply state.
-        val applied = vm.applyCropAndClose()
-        assertTrue(
-            "apply must succeed, applied=$applied slot=${vm.cropSlot.value} " +
-                "selected=${vm.collageChoices.selected?.candidateId} " +
-                "flowError=${vm.flowError.value}",
-            applied,
-        )
+        assertTrue("flowError=${vm.flowError.value}", CollageFreezeFixture.zoomPhoto(vm, ids.first(), 1.1))
 
-        assertNull(vm.cropSlot.value)
-        assertEquals(1.02f, vm.cropCorrections.value.getValue(ids.first()).zoom)
         val frozen = requireNotNull(vm.frozenCollageSelection)
         assertNotEquals("the frozen identity must change with the corrected window", beforeId, frozen.candidateId)
         val expression = frozen.expression
@@ -882,20 +852,13 @@ class CreateComposeFlowTest {
         val rectIds = previewContentIds(rectVm)
         CollageFreezeFixture.freezeFirstCandidate(rectVm, aspectMatchedSlots = true)
         assertTrue(rectVm.goToCompose())
-        assertTrue(rectVm.openCrop(rectIds.first()))
-        rectVm.updateCrop(1f, 0f, 0f)
-        assertTrue(
-            "RECT control must apply, flowError=${rectVm.flowError.value}",
-            rectVm.applyCropAndClose(),
-        )
+        assertTrue("RECT control must apply, flowError=${rectVm.flowError.value}", CollageFreezeFixture.zoomPhoto(rectVm, rectIds.first(), 1.0))
 
         val roundVm = newViewModel(withCropSource = true, cornerFace = true)
         driveToContent(roundVm)
         val roundIds = previewContentIds(roundVm)
         CollageFreezeFixture.freezeRoundCandidate(roundVm, aspectMatchedSlots = true)
         assertTrue(roundVm.goToCompose())
-        assertTrue(roundVm.openCrop(roundIds.first()))
-        roundVm.updateCrop(1f, 0f, 0f)
         val placement = requireNotNull(roundVm.collageChoices.displayed).expression.placements
             .first { it.contentId == roundIds.first() }
         val analysis = requireNotNull(roundVm.collageCropSource).analysisSource().analysisFor(roundIds.first())
@@ -912,9 +875,8 @@ class CreateComposeFlowTest {
             dev.hryshyn.remanence.ui.collage.CropRejectReason.FACE_CROSSES_CROP_OR_MASK,
             automatic.safetyReject,
         )
-        assertTrue("the sender's manual frame must save", roundVm.applyCropAndClose())
+        assertTrue("the sender's manual frame must save", CollageFreezeFixture.zoomPhoto(roundVm, roundIds.first(), 1.0))
         assertNull(roundVm.flowError.value)
-        assertNull(roundVm.cropSlot.value)
         val frozen = requireNotNull(roundVm.frozenCollageSelection)
         assertTrue(GeneratorExpression.validateResolved(frozen.expression)
             is GeneratorExpression.InputValidation.Valid)
@@ -929,11 +891,8 @@ class CreateComposeFlowTest {
         CollageFreezeFixture.freezeFirstCandidate(vm, aspectMatchedSlots = true)
         assertNull(vm.collageCropSource)
         assertTrue(vm.goToCompose())
-        assertTrue(vm.openCrop(ids.first()))
-        vm.updateCrop(1.15f, 3f, -2f)
-        assertTrue("bounded manual crop requires no detector veto", vm.applyCropAndClose())
+        assertTrue("bounded manual crop requires no detector veto", CollageFreezeFixture.zoomPhoto(vm, ids.first(), 1.15))
         assertNull(vm.flowError.value)
-        assertNull(vm.cropSlot.value)
         val frozen = requireNotNull(vm.frozenCollageSelection)
         assertEquals(GeneratorBer1Provider.candidateIdFor(frozen.expression), frozen.candidateId)
         assertTrue(GeneratorExpression.validateResolved(frozen.expression)
@@ -947,14 +906,12 @@ class CreateComposeFlowTest {
         val contentId = previewContentIds(vm).first()
         CollageFreezeFixture.freezeFirstCandidate(vm, aspectMatchedSlots = true)
         assertTrue(vm.goToCompose())
-        assertTrue(vm.openCrop(contentId))
         val placement = requireNotNull(vm.collageChoices.displayed).expression.placements
             .first { it.contentId == contentId }
-        val base = requireNotNull(dev.hryshyn.remanence.ui.collage.FixedFrameCropCorrection
-            .normalizedCrop(requireNotNull(placement.crop)))
-        vm.updateCrop(1.25f, 0f, 0f)
-        val requested = requireNotNull(CropEditorGeometry.window(base,
-            dev.hryshyn.remanence.ui.collage.CropTransform(1.25, 0.0, 0.0)))
+        val framing = CollageFreezeFixture.framing(vm, contentId).let { it.copy(z = it.z * 1.25) }
+        val requested = requireNotNull(dev.hryshyn.remanence.ui.collage.SlotFraming.crop(
+            dev.hryshyn.remanence.ui.collage.SlotFraming.Size(1000, 1000),
+            dev.hryshyn.remanence.ui.collage.SlotFraming.Size(placement.width, placement.height), framing))
         val analysis = requireNotNull(vm.collageCropSource).analysisSource().analysisFor(contentId)
         val automatic = dev.hryshyn.remanence.ui.collage.FixedFrameCropCorrection.correct(
             baseCrop = requested,
@@ -966,9 +923,8 @@ class CreateComposeFlowTest {
         )
         assertEquals(dev.hryshyn.remanence.ui.collage.CropRejectReason.CONTOUR_ENDPOINT_SEVERED,
             automatic.safetyReject)
-        assertTrue("intentional manual contour crop must save", vm.applyCropAndClose())
+        assertTrue("intentional manual contour crop must save", vm.frameSlot(contentId, framing))
         assertNull(vm.flowError.value)
-        assertNull(vm.cropSlot.value)
         val sealed = requireNotNull(vm.frozenCollageSelection).expression.placements
             .first { it.contentId == contentId }.crop
         assertEquals(requested.toCropWindow(), sealed)

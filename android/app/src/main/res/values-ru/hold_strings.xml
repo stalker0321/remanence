@@ -19,8 +19,6 @@
     <string name="hold_content_title">частичка вашего мира</string>
     <string name="hold_compose_title">какой вариант ближе?</string>
     <string name="hold_selected_title">пусть будет этот</string>
-    <string name="hold_crop_hint">нажмите на фото, чтобы поправить кадр</string>
-    <string name="hold_crop_title">поправьте кадр</string>
     <string name="hold_track_change">изменить</string>
     <string name="hold_remove">убрать песню</string>
     <string name="hold_recognizing">ищем вашу открытку</string>

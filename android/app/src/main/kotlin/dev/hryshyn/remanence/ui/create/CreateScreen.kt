@@ -1,6 +1,8 @@
 package dev.hryshyn.remanence.ui.create
 
+import dev.hryshyn.remanence.ui.collage.StylePicker
 import dev.hryshyn.remanence.ui.hold.RecipientChip
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import dev.hryshyn.remanence.R
@@ -821,6 +823,10 @@ private fun ContentStepContent(
                 }
             }
             Spacer(Modifier.height(12.dp))
+            // City and date are never asked for: a quiet line of what the back will say.
+            val backStamp by viewModel.backStamp.collectAsStateWithLifecycle()
+            PlaceDateBar(backStamp, onChange = { viewModel.setBackStampPlaceDate(it) }, enabled = !preparing)
+            Spacer(Modifier.height(12.dp))
         }
         val preview by viewModel.generatorPreview.collectAsStateWithLifecycle()
         val notice = createPreviewNotice(preview)?.let { stringResource(it) }
@@ -1197,7 +1203,6 @@ private fun ContentAndCompositionFlow(
     modifier: Modifier = Modifier,
 ) {
     val step by viewModel.step.collectAsStateWithLifecycle()
-    val cropSlot by viewModel.cropSlot.collectAsStateWithLifecycle()
     val preview by viewModel.generatorPreview.collectAsStateWithLifecycle()
     val flowError by viewModel.flowError.collectAsStateWithLifecycle()
     val publishError by viewModel.publishError.collectAsStateWithLifecycle()
@@ -1205,16 +1210,7 @@ private fun ContentAndCompositionFlow(
     var reviewing by rememberSaveable { mutableStateOf(false) }
     val session = viewModel.collageChoices
     val frozen = viewModel.frozenCollageSelection
-    val scope = rememberCoroutineScope()
-    val sources = when (val current = preview) {
-        is GeneratorPreviewState.Ready -> current.sources
-        is GeneratorPreviewState.NotePending -> current.sources
-        else -> emptyList()
-    }
-    val source = sources.firstOrNull { it.contentId == cropSlot }
-    val geometry = cropSlot?.let(viewModel::cropSlotGeometry)
-    val staged = source != null && geometry != null
-    val corrections by viewModel.cropCorrections.collectAsStateWithLifecycle()
+    var slotHint by remember { mutableStateOf(SlotHint.TAP) }
 
     // Stay with the user's content until there is a drawable first sheet.
     // The chooser below remains mounted across this boundary.
@@ -1242,7 +1238,6 @@ private fun ContentAndCompositionFlow(
     LaunchedEffect(frozen) { if (frozen == null) reviewing = false }
     val back = {
         when {
-            cropSlot != null -> { viewModel.closeCrop(); Unit }
             awaitingComposition -> { awaitingComposition = false; Unit }
             reviewing -> reviewing = false
             step == CreateViewModel.Step.COMPOSE && frozen != null -> viewModel.clearFrozenCollageSelection()
@@ -1259,7 +1254,7 @@ private fun ContentAndCompositionFlow(
         HoldFlowHeader(onBack = back, onClose = onExit)
         // Animation is keyed, the content is not: retain the preparer/choice
         // while the ready first sheet replaces the content form.
-        AstraStepArrival(rememberAstraMotion(), listOf(step, cropSlot, reviewing, frozen != null),
+        AstraStepArrival(rememberAstraMotion(), listOf(step, reviewing, frozen != null),
             Modifier.weight(1f).fillMaxWidth().padding(horizontal =
             if (step == CreateViewModel.Step.COMPOSE) 18.dp else HoldSpace.pageGutter())
             .padding(bottom = 16.dp)) {
@@ -1272,64 +1267,59 @@ private fun ContentAndCompositionFlow(
             CollageStepChooser(
                 viewModel,
                 modifier = if (step == CreateViewModel.Step.COMPOSE) Modifier.fillMaxSize() else Modifier.size(0.dp),
-                onSlotTap = { viewModel.openCrop(it) },
+                editable = step == CreateViewModel.Step.COMPOSE && !reviewing,
+                onSlotHint = { slotHint = it },
                 // The back, its flip and the place belong to the chosen layout's style and review, not the layout browse.
-                backChrome = step == CreateViewModel.Step.COMPOSE && !staged && frozen != null,
+                backChrome = step == CreateViewModel.Step.COMPOSE && frozen != null,
                 contentWrapper = { canvas, nav ->
                     if (step == CreateViewModel.Step.COMPOSE) {
-                        if (staged) {
-                            Column(Modifier.fillMaxSize()) {
-                                CropStageContent(
-                                    source = requireNotNull(source), slotAspect = requireNotNull(geometry).slotAspect,
-                                    baseCrop = geometry.baseCrop, correction = corrections[cropSlot],
-                                    onUpdate = viewModel::updateCrop, onReset = viewModel::resetCrop,
-                                    onDone = { scope.launch { viewModel.applyCropAndClose() } },
-                                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                        Column(Modifier.fillMaxSize()) {
+                            Text(
+                                stringResource(if (reviewing) R.string.create_review_title else if (frozen != null)
+                                    R.string.hold_selected_title else R.string.hold_compose_title),
+                                style = MaterialTheme.typography.headlineSmall,
+                                modifier = Modifier.padding(bottom = 12.dp).testTag("create_step_label"),
+                            )
+                            Box(Modifier.weight(1f).fillMaxWidth().testTag("compose_art_space")) { canvas() }
+                            if (reviewing) {
+                                Text(stringResource(R.string.create_review_body),
+                                    style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
+                                    modifier = Modifier.padding(vertical = 16.dp))
+                                ForwardAction(stringResource(R.string.create_attach_capsule), "create_publish",
+                                    viewModel::attach, enabled = viewModel.isFrozenCollageDrawable)
+                                TextButton(onClick = { reviewing = false }, modifier = Modifier.fillMaxWidth()
+                                    .testTag("create_review_back")) { Text(stringResource(R.string.create_back_to_expression)) }
+                            } else {
+                                // A chosen layout is refined in place: its other styles
+                                // replace the other layouts until Back.
+                                Text(stringResource(when (slotHint) {
+                                    SlotHint.TAP -> R.string.create_hint_tap
+                                    SlotHint.MOVE -> R.string.create_hint_move
+                                    SlotHint.SWAP -> R.string.create_hint_swap
+                                    SlotHint.VIDEO -> R.string.create_hint_video
+                                }), textAlign = TextAlign.Center,
+                                    color = HoldColors.Muted, style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                                        .semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }.testTag("crop_hint"))
+                                if (frozen != null) CollageStyleDots(session, { viewModel.switchCollageStyle(it) },
+                                    Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp))
+                                else nav()
+                                if (viewModel.slotsTouched) TextButton(onClick = { viewModel.resetSlots() },
+                                    modifier = Modifier.align(Alignment.CenterHorizontally).testTag("crop_reset")) { Text(stringResource(R.string.crop_reset)) }
+                                ForwardAction(
+                                    stringResource(if (frozen == null) R.string.create_this_one else R.string.create_continue),
+                                    if (frozen == null) "collage_select" else "create_compose_continue",
+                                    onClick = {
+                                        if (frozen != null) reviewing = true
+                                        else if (viewModel.selectCollageCandidate(session.displayIndex))
+                                            viewModel.freezeCollageSelection()
+                                    },
+                                    enabled = !session.isPreparing && viewModel.isDisplayedCollageDrawable,
                                 )
-                                if (flowError != null) Text(stringResource(R.string.create_audit_guard), color = MaterialTheme.colorScheme.error,
-                                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("create_guard_error"))
                             }
-                        } else {
-                            Column(Modifier.fillMaxSize()) {
-                                Text(
-                                    stringResource(if (reviewing) R.string.create_review_title else if (frozen != null)
-                                        R.string.hold_selected_title else R.string.hold_compose_title),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    modifier = Modifier.padding(bottom = 12.dp).testTag("create_step_label"),
-                                )
-                                Box(Modifier.weight(1f).fillMaxWidth().testTag("compose_art_space")) { canvas() }
-                                if (reviewing) {
-                                    Text(stringResource(R.string.create_review_body),
-                                        style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted,
-                                        modifier = Modifier.padding(vertical = 16.dp))
-                                    ForwardAction(stringResource(R.string.create_attach_capsule), "create_publish",
-                                        viewModel::attach, enabled = viewModel.isFrozenCollageDrawable)
-                                    TextButton(onClick = { reviewing = false }, modifier = Modifier.fillMaxWidth()
-                                        .testTag("create_review_back")) { Text(stringResource(R.string.create_back_to_expression)) }
-                                } else {
-                                    // A chosen layout is refined in place: its other styles
-                                    // replace the browse arrows until Back.
-                                    if (frozen != null) CollageStyleDots(session, { viewModel.switchCollageStyle(it) },
-                                        Modifier.padding(bottom = 4.dp))
-                                    else nav()
-                                    Text(stringResource(R.string.hold_crop_hint), textAlign = TextAlign.Center,
-                                        color = HoldColors.Muted, style = MaterialTheme.typography.bodySmall,
-                                        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).testTag("crop_hint"))
-                                    ForwardAction(
-                                        stringResource(if (frozen == null) R.string.create_this_one else R.string.create_continue),
-                                        if (frozen == null) "collage_select" else "create_compose_continue",
-                                        onClick = {
-                                            if (frozen != null) reviewing = true
-                                            else if (viewModel.selectCollageCandidate(session.displayIndex))
-                                                viewModel.freezeCollageSelection()
-                                        },
-                                        enabled = !session.isPreparing && viewModel.isDisplayedCollageDrawable,
-                                    )
-                                }
-                                val error = flowError ?: publishError
-                                if (error != null) Text(stringResource(if (publishError != null) R.string.create_audit_publish_error else R.string.create_audit_guard), color = MaterialTheme.colorScheme.error,
-                                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("create_guard_error"))
-                            }
+                            val error = flowError ?: publishError
+                            if (error != null) Text(stringResource(if (publishError != null) R.string.create_audit_publish_error else R.string.create_audit_guard), color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("create_guard_error"))
                         }
                     }
                 },
@@ -1402,7 +1392,9 @@ private fun ForwardAction(
 private fun CollageStepChooser(
     viewModel: CreateViewModel,
     modifier: Modifier = Modifier,
-    onSlotTap: ((String) -> Unit)? = null,
+    /** The sender may move the photos on the card. */
+    editable: Boolean = false,
+    onSlotHint: (SlotHint) -> Unit = {},
     /** The Design step: the preview turns over, its stamp cycles, "Place & date" edits the postmark. */
     backChrome: Boolean = false,
     contentWrapper: @Composable (CanvasParcel, NavParcel) -> Unit,
@@ -1410,6 +1402,9 @@ private fun CollageStepChooser(
     val preview by viewModel.generatorPreview.collectAsStateWithLifecycle()
     val backStamp by viewModel.backStamp.collectAsStateWithLifecycle()
     val stampArt = dev.hryshyn.remanence.ui.capsule.rememberPostcardStampArt()
+    val step by viewModel.step.collectAsStateWithLifecycle()
+    // The city on the back also tells the chooser which country layout belongs here.
+    val country = StylePicker.countryGrammar(stampArt?.cityOf(backStamp)?.nation)
     val haptics = rememberRemanenceHaptics()
     var placeDateOpen by remember { mutableStateOf(false) }
     var showBack by remember { mutableIntStateOf(0) }
@@ -1446,7 +1441,11 @@ private fun CollageStepChooser(
             onNavigate = viewModel::clearFrozenCollageSelection, onMeasured = viewModel::onPreviewMeasured,
             onPrepared = viewModel::onCandidatePrepared, prepareInputs = viewModel.prepareInputs(),
             onShown = viewModel::onTelemetryShown,
-            onSlotTap = onSlotTap, candidateBuilder = { viewModel.buildAllFamilySealedCandidates(it) },
+            onSlotFraming = if (editable) ({ id, framing -> viewModel.frameSlot(id, framing) }) else null,
+            onSlotSwap = { a, b -> viewModel.swapSlots(a, b) }, onSlotHint = onSlotHint, arranged = viewModel::arranged,
+            country = country, choosing = step == CreateViewModel.Step.COMPOSE,
+            onMood = { viewModel.photoMood = it }, pickSignals = { viewModel.pickSignals(input.photos, country) },
+            candidateBuilder = { viewModel.buildAllFamilySealedCandidates(it) },
             onMusicClick = musicAction, musicActionLabel = musicActionLabel,
             showSelectInNavigation = false, contentWrapper = contentWrapper, modifier = modifier,
             backStamp = backStamp, backChrome = backChrome,

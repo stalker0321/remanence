@@ -8,9 +8,6 @@
     <string name="create_style_option">stil %1$d od %2$d</string>
     <string name="create_preparing_expressions">slažemo prijedloge…</string>
     <string name="create_no_fitting_expression">ovim fotografijama i riječima treba malo više mjesta. pokušajte s kraćim tekstom ili drugim fotografijama</string>
-    <string name="create_previous_expression">prethodni raspored</string>
-    <string name="create_next_expression">sljedeći raspored</string>
-    <string name="create_selected_expression">odabrano</string>
     <string name="create_for_one_person">samo za tu osobu</string>
     <string name="create_choose_photographs">odaberite fotografije koje želite poslati</string>
     <string name="create_photographs_count">3 do 4 fotografije · %1$d</string>

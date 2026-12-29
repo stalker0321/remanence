@@ -8,9 +8,6 @@
     <string name="create_style_option">štýl %1$d z %2$d</string>
     <string name="create_preparing_expressions">pripravujeme návrhy…</string>
     <string name="create_no_fitting_expression">tieto fotky a slová potrebujú trochu viac miesta. skúste kratší odkaz alebo iné fotky</string>
-    <string name="create_previous_expression">predchádzajúce rozloženie</string>
-    <string name="create_next_expression">ďalšie rozloženie</string>
-    <string name="create_selected_expression">vybrané</string>
     <string name="create_for_one_person">len pre túto osobu</string>
     <string name="create_choose_photographs">vyberte fotky, ktoré chcete poslať</string>
     <string name="create_photographs_count">3 až 4 fotky · %1$d</string>

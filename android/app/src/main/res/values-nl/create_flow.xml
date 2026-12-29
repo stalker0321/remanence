@@ -8,9 +8,6 @@
     <string name="create_style_option">stijl %1$d van %2$d</string>
     <string name="create_preparing_expressions">samenstellen…</string>
     <string name="create_no_fitting_expression">deze foto’s en woorden hebben wat meer ruimte nodig. probeer een korter briefje of andere foto’s</string>
-    <string name="create_previous_expression">vorige indeling</string>
-    <string name="create_next_expression">volgende indeling</string>
-    <string name="create_selected_expression">gekozen</string>
     <string name="create_for_one_person">speciaal voor diegene</string>
     <string name="create_choose_photographs">kies de foto’s die je wilt versturen</string>
     <string name="create_photographs_count">3 tot 4 foto’s · %1$d</string>

@@ -948,8 +948,19 @@ private fun roundPhotoPath(grammar: String, dst: CollageRenderer.RectI): Path {
     }
 }
 
+/** The outline a photo is seen through, before its turn: its polygon, its rounded or oval shape, or the whole frame. */
+internal fun photoFramePath(
+    grammar: String, frame: CollageRenderer.RectI,
+    shape: dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape, clip: List<Double>?,
+): Path = when {
+    clip != null -> polygonPath(clip, frame.bounds())
+    shape == dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape.ROUND -> roundPhotoPath(grammar, frame)
+    shape == dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape.ELLIPSE -> Path().apply { addOval(frame.bounds()) }
+    else -> Path().apply { addRect(frame.bounds()) }
+}
+
 /** Black and white, a touch brighter: the site's `monochrome` weights. */
-private val MONO_FILTER = ColorFilter.colorMatrix(
+internal val MONO_FILTER = ColorFilter.colorMatrix(
     ColorMatrix(
         FloatArray(20) { i ->
             when {
@@ -973,12 +984,7 @@ private val MONO_FILTER = ColorFilter.colorMatrix(
  */
 private fun DrawScope.paintDressedPhoto(grammar: String, op: CollagePainter.Op.Photo, image: ImageBitmap) {
     val dst = op.destination
-    val path = when {
-        op.clip != null -> polygonPath(op.clip, dst.bounds())
-        op.shape == dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape.ROUND -> roundPhotoPath(grammar, dst)
-        op.shape == dev.hryshyn.remanence.core.model.GeneratorExpression.PhotoShape.ELLIPSE -> Path().apply { addOval(dst.bounds()) }
-        else -> Path().apply { addRect(dst.bounds()) }
-    }
+    val path = photoFramePath(grammar, dst, op.shape, op.clip)
     val photo = ImageShader(image).apply {
         val scaleX = dst.width.toFloat() / op.source.width
         val scaleY = dst.height.toFloat() / op.source.height

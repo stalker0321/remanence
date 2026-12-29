@@ -73,17 +73,18 @@ class AndroidCollageCropMatrixSource(private val policy: CropAdmissionPolicy = C
         (Envelope50CropSolver.solveDetailed(analysis, slot, policy) as? CropSolveResult.Rejected)?.reason
             ?: CropRejectReason.NO_CROP_CANDIDATE
 
-    private fun isObject(analysis: CollageAnalysis?): Boolean {
-        val a = analysis ?: return false
-        if (a.faces.any { it.box.width * it.box.height > 0.003 }) return false
-        return hasImportantObject(a)
-    }
+    internal companion object {
+        /** A photo of a thing or a table, with nobody in front. */
+        fun isObject(analysis: CollageAnalysis?): Boolean {
+            val a = analysis ?: return false
+            if (a.faces.any { it.box.width * it.box.height > 0.003 }) return false
+            return hasImportantObject(a)
+        }
 
-    private fun hasImportantObject(a: CollageAnalysis): Boolean = a.objects.any {
-        it.classId !in CONTEXT_CLASS_IDS && it.confidence > 0.48 && it.box.width * it.box.height > 0.06
-    }
+        fun hasImportantObject(a: CollageAnalysis): Boolean = a.objects.any {
+            it.classId !in CONTEXT_CLASS_IDS && it.confidence > 0.48 && it.box.width * it.box.height > 0.06
+        }
 
-    private companion object {
         val CONTEXT_CLASS_IDS = setOf(0, 56, 57, 60)
         const val FACE_PIXEL_FLOOR = 11.0
     }

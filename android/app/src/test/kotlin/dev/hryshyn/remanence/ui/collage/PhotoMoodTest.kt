@@ -43,8 +43,8 @@ class PhotoMoodTest {
         assertTrue(best(rave, 20).map(::paper).average() < 0.3)
         assertTrue(best(coast, 20).map(::paper).average() > 0.75)
         // The web's golden lists: both platforms rank alike.
-        assertEquals(listOf("petrol-pink", "violet-lime-trail", "violet-lime", "midnight-chrome", "burgundy-brass", "street-lamp", "pine-mint", "rain-check"), best(rave, 8))
-        assertEquals(listOf("registration", "folio", "ultraviolet", "celadon-mist", "linen", "saffron-r2"), best(coast, 6))
+        assertEquals(listOf("violet-lime-trail", "petrol-pink", "violet-lime", "midnight-chrome", "burgundy-brass", "street-lamp", "pine-mint", "rain-check"), best(rave, 8))
+        assertEquals(listOf("registration", "folio", "ultraviolet", "saffron-r2", "koto-rice-paper", "linen"), best(coast, 6))
         assertEquals(StyleRegistry.ids, StyleMood.fit(mood(rave)).keys)
     }
 
@@ -58,9 +58,23 @@ class PhotoMoodTest {
         }
         val noon = StyleMood.fit(mood(coast))
         assertTrue(night.maxOf { noon.getValue(it) } < 0.35)
-        assertTrue(StyleMood.opensAtNight("g51", mood(rave)))
-        assertTrue(!StyleMood.opensAtNight("g52", mood(coast)))
-        assertTrue(!StyleMood.opensAtNight("g50", mood(rave)))
-        assertTrue(!StyleMood.opensAtNight("g51", null))
+        assertEquals(1.0, StyleMood.nightness(mood(rave)), 1e-12)
+        assertEquals(0.0, StyleMood.nightness(mood(coast)), 0.0)
+        assertTrue(StyleMood.goldenHour(PhotoMood(0.2, 0.6, 0.8, 0.5)))
+        assertTrue(!StyleMood.goldenHour(PhotoMood(0.95, 0.6, 0.8, 0.5)))
+    }
+
+    @Test
+    fun everyPack7LayoutHasSixToEightPalettesAndShowsTheFourThatSuitThePhotos() {
+        for (grammar in 53..59) {
+            val ids = StyleRegistry.ids.filter { StyleRegistry.style(it)!!.grammar == grammar }
+            assertTrue("g$grammar", ids.size in 6..8)
+            val fit = StyleMood.fit(mood(coast))
+            val shown = StyleMood.bestPalettes(ids, mood(coast))
+            assertEquals(4, shown.size)
+            assertTrue("g$grammar", shown.minOf { fit.getValue(it) } >= (ids - shown.toSet()).maxOf { fit.getValue(it) })
+            assertTrue("night differs from day", StyleMood.bestPalettes(ids, mood(rave)).toSet() != shown.toSet())
+            assertEquals(ids.take(4), StyleMood.bestPalettes(ids, null))
+        }
     }
 }

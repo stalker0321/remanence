@@ -18,10 +18,14 @@ import dev.hryshyn.remanence.core.model.UserId
 import dev.hryshyn.remanence.session.SessionBoundary
 import dev.hryshyn.remanence.sync.AccountWorkCancellation
 import dev.hryshyn.remanence.sync.AccountWorkIdentity
+import dev.hryshyn.remanence.ui.history.formatHistoryDate
 import java.time.Instant
+import java.time.ZoneId
+import java.util.Locale
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,48 +49,54 @@ class OpenedPostcardsTest {
         OpenedEvent("20000000-0000-4000-8000-00000000000$n", handle, "2026-12-0${n}T10:00:00Z")
     private fun serve(vararg events: OpenedEvent) { answer = { HistoryResult.Loaded(events.toList()) } }
 
-    @Test fun theFirstLookIsSilentThenEachOpeningIsToldOnce() = runTest {
+    /** What Home learns: the dot is there while this is not empty. */
+    private suspend fun home(owner: String = A) = postcards().look(owner, inHistory = false)?.fresh
+    private suspend fun history(owner: String = A) = postcards().look(owner, inHistory = true)?.fresh
+
+    @Test fun theFirstLookIsSilentThenAnOpeningStaysNewUntilHistoryIsOpened() = runTest {
         serve(event(2), event(1))
-        assertTrue(postcards().takeNew(A).isEmpty())
+        assertEquals(emptyList<OpenedEvent>(), home())
         serve(event(3), event(2), event(1))
-        assertEquals(listOf(event(3)), postcards().takeNew(A))
-        assertTrue(postcards().takeNew(A).isEmpty())
+        repeat(2) { assertEquals(listOf(event(3)), home()) }
+        assertEquals("History highlights it once", listOf(event(3)), history())
+        assertEquals(emptyList<OpenedEvent>(), home())
+        assertEquals(emptyList<OpenedEvent>(), history())
     }
 
     @Test fun anEmptyFirstLookIsABaselineToo() = runTest {
-        assertTrue(postcards().takeNew(A).isEmpty())
+        assertEquals(emptyList<OpenedEvent>(), home())
         serve(event(1))
-        assertEquals(listOf(event(1)), postcards().takeNew(A))
+        assertEquals(listOf(event(1)), home())
     }
 
     @Test fun anotherAccountAndANewSignInStartFromTheirOwnBaseline() = runTest {
-        serve(event(1)); postcards().takeNew(A)
+        serve(event(1)); home()
         serve(event(3), event(2))
-        assertTrue(postcards().takeNew(B).isEmpty())
-        assertTrue("A was replaced, not mixed with B", postcards().takeNew(A).isEmpty())
+        assertEquals(emptyList<OpenedEvent>(), home(B))
+        assertEquals("A was replaced, not mixed with B", emptyList<OpenedEvent>(), home())
         postcards().forget()
         serve(event(4), event(3))
-        assertTrue(postcards().takeNew(A).isEmpty())
+        assertEquals(emptyList<OpenedEvent>(), home())
     }
 
     @Test fun failuresSayNothingAndMarkNothing() = runTest {
-        postcards().takeNew(A)
+        home()
         for (reason in HistoryFailure.entries) {
             answer = { HistoryResult.Failed(reason) }
-            assertTrue(postcards().takeNew(A).isEmpty())
+            assertNull(history())
         }
         answer = { error("broken") }
-        assertTrue(postcards().takeNew(A).isEmpty())
+        assertNull(history())
         serve(event(1))
-        assertEquals(listOf(event(1)), postcards().takeNew(A))
+        assertEquals(listOf(event(1)), home())
     }
 
     @Test fun anAnswerThatOutlivedItsSessionIsDropped() = runTest {
-        postcards().takeNew(A)
+        home()
         answer = { boundary.invalidate(); HistoryResult.Loaded(listOf(event(1))) }
-        assertTrue(postcards().takeNew(A).isEmpty())
+        assertNull(history())
         serve(event(1))
-        assertEquals("it was not marked as told", listOf(event(1)), postcards().takeNew(A))
+        assertEquals("it was not marked as seen", listOf(event(1)), home())
     }
 
     @Test fun theTextNamesOnePersonOrCounts() {
@@ -102,32 +112,59 @@ class OpenedPostcardsTest {
         assertEquals("ваши открытки открыли: 2", openedText(context.resources, listOf(event(1), event(2))))
     }
 
-    @Test fun oneQuietNotificationCoversAllNewOpeningsAndOpensTheApp() = runTest {
+    @Test fun oneOpeningIsToldOnceWithTheNameAndTheTimeAndTheDotStays() = runTest {
         shadowOf(manager).setNotificationsEnabled(true)
         notifyNewlyOpened(context, postcards(), A) { false }
-        assertEquals(0, shadowOf(manager).size())
-        serve(event(2), event(1))
-        notifyNewlyOpened(context, postcards(), A) { false }
+        assertEquals("the first look is only a baseline", 0, shadowOf(manager).size())
+        serve(event(1))
         notifyNewlyOpened(context, postcards(), A) { false }
         val shown = shadowOf(manager).allNotifications.single()
-        assertEquals("your postcards were opened: 2", shown.extras.getString("android.title"))
+        assertEquals("@friend_1 opened your postcard", shown.extras.getString("android.title"))
+        assertEquals(formatHistoryDate(event(1).openedAt, Locale.US, ZoneId.systemDefault()), shown.extras.getCharSequence("android.text").toString())
+        assertEquals(Instant.parse(event(1).openedAt).toEpochMilli(), shown.`when`)
         assertTrue("no reply or any other button", shown.actions.isNullOrEmpty())
         assertEquals(NotificationManager.IMPORTANCE_LOW, manager.getNotificationChannel(shown.channelId).importance)
         assertEquals(MainActivity::class.java.name, shadowOf(shown.contentIntent).savedIntent.component?.className)
-        assertTrue("told already, Home stays quiet", postcards().takeNew(A).isEmpty())
         OpenedNotification.cancel(context)
+        repeat(2) { notifyNewlyOpened(context, postcards(), A) { false } }
+        assertEquals("only the first open, only once", 0, shadowOf(manager).size())
+        assertEquals("the dot waits for History", listOf(event(1)), home())
+    }
+
+    @Test fun severalOpeningsShareOneNotificationThatNamesEach() = runTest {
+        shadowOf(manager).setNotificationsEnabled(true)
+        home()
+        serve(event(2), event(1))
+        notifyNewlyOpened(context, postcards(), A) { false }
+        val shown = shadowOf(manager).allNotifications.single()
+        assertEquals("your postcards were opened: 2", shown.extras.getString("android.title"))
+        val lines = shown.extras.getCharSequenceArray("android.textLines")!!.map { it.toString() }
+        assertEquals(2, lines.size)
+        assertTrue(lines[0].contains("@friend_2") && lines[1].contains("@friend_1"))
+        serve(event(3), event(2), event(1))
+        notifyNewlyOpened(context, postcards(), A) { false }
+        assertEquals("only the new one is told", "@friend_3 opened your postcard", shadowOf(manager).allNotifications.single().extras.getString("android.title"))
+    }
+
+    @Test fun whatHistoryShowedIsNeverToldLater() = runTest {
+        shadowOf(manager).setNotificationsEnabled(true)
+        home(); serve(event(1)); history()
+        notifyNewlyOpened(context, postcards(), A) { false }
         assertEquals(0, shadowOf(manager).size())
     }
 
-    @Test fun withNotificationsOffOrTheAppOpenHomeStillTells() = runTest {
+    @Test fun withNotificationsOffOrTheAppOpenTheDotStillTells() = runTest {
         shadowOf(manager).setNotificationsEnabled(true)
-        postcards().takeNew(A)
+        home()
         serve(event(1))
         notifyNewlyOpened(context, postcards(), A) { true }
         shadowOf(manager).setNotificationsEnabled(false)
         notifyNewlyOpened(context, postcards(), A) { false }
         assertEquals(0, shadowOf(manager).size())
-        assertEquals(listOf(event(1)), postcards().takeNew(A))
+        assertEquals(listOf(event(1)), home())
+        shadowOf(manager).setNotificationsEnabled(true)
+        notifyNewlyOpened(context, postcards(), A) { false }
+        assertEquals("nothing was marked as told meanwhile", 1, shadowOf(manager).size())
     }
 
     @Test fun theBackgroundLookIsOnePeriodicWorkThatEndsWithTheAccount() {

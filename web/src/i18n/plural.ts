@@ -8,7 +8,7 @@ import { catalog, type Language, type MessageKey } from './catalog'
  */
 export type PluralBase =
   | 'orderedPostcards' | 'orderedPrintedCards' | 'orderedCounterBalance'
-  | 'orderedOrderStatusBalance' | 'orderedSentTrialLeft' | 'photoVideo'
+  | 'orderedOrderStatusBalance' | 'photoVideo'
 
 type Form = 'Zero' | 'One' | 'Two' | 'Few' | 'Many' | 'Other'
 export type PluralKey = `${PluralBase}${Form}`
@@ -22,10 +22,12 @@ export function fill(text: string, vars: Readonly<Record<string, string | number
 
 const rules = new Map<Language, Intl.PluralRules>()
 
-/** Our Portuguese is European: "0 selos". Bare `pt` counts the Brazilian way, where zero is singular. */
+/** Our Portuguese is European: "0 selos", "4,49 €". Bare `pt` counts and writes money the Brazilian way. */
+export const regionOf = (language: Language): string => language === 'pt' ? 'pt-PT' : language
+
 function rulesOf(language: Language): Intl.PluralRules {
   let rule = rules.get(language)
-  if (!rule) { rule = new Intl.PluralRules(language === 'pt' ? 'pt-PT' : language); rules.set(language, rule) }
+  if (!rule) { rule = new Intl.PluralRules(regionOf(language)); rules.set(language, rule) }
   return rule
 }
 

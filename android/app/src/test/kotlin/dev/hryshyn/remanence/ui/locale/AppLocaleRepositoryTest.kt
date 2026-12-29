@@ -82,7 +82,7 @@ class AppLocaleRepositoryTest {
 
     @Test
     fun unknownStoredTagFallsBackToSystem() {
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("fr"))
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ja"))
         assertEquals(AppLocale.SYSTEM, repository.load())
     }
 }

@@ -25,10 +25,10 @@ describe('why a postcard did not open', () => {
   })
   it('offers a refresh for a newer version, only a retry for a lost connection', () => {
     const panel = (failure: ScanFailure) => renderToStaticMarkup(createElement(ScanFailurePanel, { failure, t, onRetry: vi.fn(), onClose: vi.fn(), onRefresh: vi.fn() }))
-    expect(panel('unsupported')).toContain(`>${t('accessRefresh')}</button>`)
+    expect(panel('unsupported')).toContain(`>${t('historyRefresh')}</button>`)
     for (const failure of ['media', 'empty'] as const) {
-      expect(panel(failure)).not.toContain(`>${t('accessRefresh')}</button>`)
-      expect(panel(failure)).toContain(`>${t('accessRetry')}</button>`)
+      expect(panel(failure)).not.toContain(`>${t('historyRefresh')}</button>`)
+      expect(panel(failure)).toContain(`>${t('historyRetry')}</button>`)
     }
     expect(panel('media')).not.toContain(t('openUnsupported'))
   })

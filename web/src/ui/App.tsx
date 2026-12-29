@@ -90,10 +90,10 @@ import { Sheet } from './Sheet'
 import { soundAfterTab, soundSummary, textKind, textPreview, traySlots, type ContentSheet } from '../create/contentBuilder'
 import { voiceLength } from '../collage/songBand'
 import type { VideoRecording } from '../create/videoSquare'
-import { canSendOwnCard, hasLabControls, whenAnswered, type PostcardBilling, type PostcardEntitlements, type ReceivedReplyStamp } from '../billing/postcardBilling'
+import { hasLabControls, whenAnswered, type PostcardBilling, type PostcardEntitlements, type ReceivedReplyStamp } from '../billing/postcardBilling'
 import { postcardBillingForBuild } from '../billing/provider'
 import { serverStampsApi } from '../billing/stampsApi'
-import { AttachModeSwitch, OwnExhaustedCard, OwnTrialLine, PrintedPostcardPill, SentTrialFooter } from '../ordered/AttachModes'
+import { AttachModeSwitch, PrintedPostcardPill } from '../ordered/AttachModes'
 import { ReplyStampCard, ReplyStampReveal } from '../ordered/ReplyStamp'
 import { OrderedPostcardState } from '../ordered/orderedState'
 import { ownCollageCover } from '../ordered/coverArt'
@@ -101,7 +101,6 @@ import { ownCollageCover } from '../ordered/coverArt'
 // Secondary routes and heavy features load on demand; the shell precaches every chunk.
 const AtomicAccount = onDemand(() => import('../auth/AtomicAccount').then((m) => m.AtomicAccount))
 const Settings = onDemand(() => import('./Settings').then((m) => m.Settings))
-const SendAccessSection = lazy(() => import('../access/SendAccessSection').then((m) => ({ default: m.SendAccessSection })))
 const GiftPage = onDemand(() => import('../gift/GiftPage').then((m) => m.GiftPage))
 const HistoryPage = onDemand(() => import('../history/HistoryPage').then((m) => m.HistoryPage))
 const CollageStage = lazy(() => import('../collage/stage').then((m) => ({ default: m.CollageStage })))
@@ -156,7 +155,7 @@ export function App({
   deploymentUnavailable?: boolean
   /** ADR-020: public key that signs first-gift claims. Absent keeps the journey off. */
   pendingServicePin?: ServicePin
-  /** Ordered postcards + own-card trial; absent = this build's default (server stamps over the free beta lab), null = feature off. */
+  /** Ordered postcards; absent = this build's default (server stamps over the free beta lab), null = feature off. */
   billing?: PostcardBilling | null
 }) {
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot)
@@ -370,8 +369,6 @@ export function App({
           signedIn={view.phase !== 'signed-out'}
           sessionState={view.phase === 'keys-unlocked' ? null : t(phaseKey(view.phase))}
           billingLab={billing !== null && hasLabControls(billing) ? billing : null}
-          sendAccess={view.accountId !== null && view.phase !== 'signed-out'
-            ? <SendAccessSection key={`${view.accountId}:${view.generation}`} store={store} transport={transport} t={t} /> : null}
         />
         </Suspense>
       ) : null}
@@ -844,13 +841,13 @@ export function Scan({
       <p role="alert">{t(message)}</p>
       <div className="actions">
         {again || frozen === null ? <button type="button" className="primary" onClick={retake}>{t('scanAgain')}</button> : <>
-          <button type="button" className="primary" onClick={() => { void match(lastChosen.current) }}>{t('accessRetry')}</button>
+          <button type="button" className="primary" onClick={() => { void match(lastChosen.current) }}>{t('historyRetry')}</button>
           <button type="button" className="quiet" onClick={retake}>{t('scanAgain')}</button></>}
       </div>
     </> : cameraFailure !== null ? <>
       <CameraFeedback failure={cameraFailure} t={t} />
       <div className="actions">
-        <button type="button" className="primary" onClick={() => { void open() }}>{t('accessRetry')}</button>
+        <button type="button" className="primary" onClick={() => { void open() }}>{t('historyRetry')}</button>
         <label className="scan-pick" title={t('addPhotos')}><Icon name="image" /><input type="file" accept="image/jpeg,image/png,image/webp" aria-label={t('addPhotos')}
           onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; void pick(file) }} /></label>
       </div>
@@ -953,7 +950,7 @@ export function Create({
    * decoder. No plaintext or provider bypass.
    */
   imageDecode?: CreatorImageDecode
-  /** Ordered postcards + own-card trial. Null keeps the attach step as it was: own card only, no limit. */
+  /** Ordered postcards. Null keeps the attach step as it was: own card only. */
   billing?: PostcardBilling | null
 }) {
   const view = useSyncExternalStore(store.subscribe, store.getSnapshot)
@@ -965,8 +962,6 @@ export function Create({
   const [handleInUse, setHandleInUse] = useState(false)
   const ordered = useMemo(() => new OrderedPostcardState(dissolve), [])
   const orderedSnap = useSyncExternalStore(ordered.subscribe, ordered.getSnapshot, ordered.getSnapshot)
-  // Trial spent and the full version closed: the own-card tab never offers or opens the camera.
-  const ownCardBlocked = entitlements !== null && !canSendOwnCard(entitlements)
   const attachMode = billing === null ? 'own' : orderedSnap.attachMode
   const orderedInFlow = billing !== null && attachMode === 'order' && orderedSnap.active && orderedSnap.chosen !== null
   const [handle, setHandle] = useState('')
@@ -1229,20 +1224,12 @@ export function Create({
     if (photos.photos().length < 3 || photos.photos().length > CREATOR_MEDIA_MAX) return false
     return true
   })()
-  // A successful own-card send spends one trial send (once per capsule id; free with the full version).
-  useEffect(() => {
-    if (sendOutcome?.kind === 'sent' && billing !== null && capsuleIdRef.current !== undefined) billing.recordOwnCardSend(capsuleIdRef.current)
-  }, [sendOutcome, billing])
   // The chosen design is also a ready cover ("your collage") for an ordered postcard.
   const designKey = useRef(0)
   useEffect(() => {
     designKey.current += 1
     ordered.offerOwnCollage(designUrl ? ownCollageCover(designUrl, String(designKey.current)) : null)
   }, [designUrl, ordered])
-  // The trial ran out (or QA set it to 0) while the camera was open: release it.
-  useEffect(() => {
-    if (ownCardBlocked && live && sendPhase === 'idle') closeCamera()
-  }, [ownCardBlocked, live, sendPhase])
   /** One synchronous owner: any in-visit draft/attempt invalidation aborts
    * the in-flight Send and stops every subsequent publication request. */
   function invalidateSend(): void {
@@ -1549,7 +1536,7 @@ export function Create({
   }, [waitingForCover, coverLoading, createStep])
 
   async function openCamera() {
-    if (busy || !confirmed || ownCardBlocked) return
+    if (busy || !confirmed) return
     setCameraFailure(null)
     onNotice('errorRegion')
     abort.current?.abort()
@@ -1577,7 +1564,6 @@ export function Create({
     // Re-read synchronously: an earlier render/callback may still say ready
     // after a picker has queued work but before React commits its busy state.
     if (pendingPhotoIntakes() > 0) return
-    if (ownCardBlocked) return
     const controller = sendControllerRef.current
     if (!controller || !sendReady || sendPhase !== 'idle') return
     const acceptedSides = sides(note.accepted())
@@ -1943,7 +1929,6 @@ export function Create({
   const photographAndSend = <>
     <section className="front-section">
       <h2>{t('createFrontTitle')}</h2><p>{t('createFrontHint')}</p>
-      {entitlements !== null ? <OwnTrialLine entitlements={entitlements} lab={billing?.isLab === true} t={t} /> : null}
       <div ref={host} />
       {pictured && fpState === 'idle' && sendPhase === 'idle' ? <p role="status">{t('frontHeld')}</p> : null}
       {pictured && fpState === 'working' && sendPhase === 'idle' ? <p role="status">{t('frontWorking')}</p> : null}
@@ -1985,7 +1970,6 @@ export function Create({
             ) : sendOutcome?.kind === 'sent' ? (
               <>
                 <p className="field-hint">{t('sendMailPaper')}</p>
-                {entitlements !== null && !entitlements.fullVersion ? <SentTrialFooter remaining={entitlements.ownCardTrialRemaining} lab={billing?.isLab === true} t={t} language={view.language} /> : null}
                 {billing !== null && capsuleIdRef.current !== undefined ? <ReplyStampCard billing={billing} sendId={capsuleIdRef.current} opensHere from={view.handle ? `@${view.handle}` : null}
                   recipient={confirmed && !confirmed.self ? `@${confirmed.handle}` : null} onEmpty={() => setStampsOpen(true)} t={t} /> : null}
                 {stampsOpen && billing !== null ? <Suspense fallback={null}><PrintedCounterSheet billing={billing} t={t} language={view.language} onClose={() => setStampsOpen(false)} /></Suspense> : null}
@@ -2314,10 +2298,7 @@ export function Create({
             {!orderedInFlow ? <AttachModeSwitch mode={attachMode} printedBalance={entitlements?.printedBalance ?? 0} onMode={showAttachMode}
               disabled={sendPhase !== 'idle' || busy} t={t} /> : null}
             <div className="attach-panel" role="tabpanel" id="attach-panel-own" aria-labelledby="attach-tab-own" hidden={attachMode !== 'own'} data-testid="attach_panel_own">
-            {ownCardBlocked && sendPhase === 'idle' && sendOutcome === null ? <OwnExhaustedCard lab={billing.isLab} t={t}
-              onUnlock={() => { void billing.unlockFullVersion() }} onToOrder={() => showAttachMode('order')} /> : <>
             {photographAndSend}
-            </>}
             </div>
             {attachMode === 'order' && createStep === 'postcard' ? <div className="attach-panel" role="tabpanel" id="attach-panel-order" aria-labelledby="attach-tab-order" data-testid="attach_panel_order">
               <Suspense fallback={<p className="field-hint">{t('photoLoading')}</p>}>

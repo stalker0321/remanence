@@ -79,16 +79,13 @@ class RemanenceViewModelFactory(
         ) as T
         dev.hryshyn.remanence.auth.GoogleAuthViewModel::class.java -> dev.hryshyn.remanence.auth.GoogleAuthViewModel(container) as T
         dev.hryshyn.remanence.auth.AtomicRegistrationViewModel::class.java -> dev.hryshyn.remanence.auth.AtomicRegistrationViewModel(container) as T
-        dev.hryshyn.remanence.ui.settings.SendAccessViewModel::class.java ->
-            dev.hryshyn.remanence.ui.settings.SendAccessViewModel(
-                port = container.apiStack.sendAccessRepository,
-                captureLease = container.apiStack::captureSessionRequestLease,
-                leaseLive = container.apiStack::isSessionRequestLeaseLive,
-                boundary = container.sessionBoundary,
-            ) as T
-        dev.hryshyn.remanence.ui.home.OpenedPostcardsViewModel::class.java ->
-            dev.hryshyn.remanence.ui.home.OpenedPostcardsViewModel(
-                takeNew = { owner -> container.openedPostcards.takeNew(owner) },
+        dev.hryshyn.remanence.opened.OpenedPostcardsViewModel::class.java ->
+            dev.hryshyn.remanence.opened.OpenedPostcardsViewModel(
+                look = container.openedPostcards::look,
+                markSeen = { owner, feed ->
+                    container.openedPostcards.markSeen(owner, feed)
+                    dev.hryshyn.remanence.opened.OpenedNotification.cancel(container.appContext)
+                },
                 boundary = container.sessionBoundary,
             ) as T
         dev.hryshyn.remanence.ui.history.HistoryViewModel::class.java ->

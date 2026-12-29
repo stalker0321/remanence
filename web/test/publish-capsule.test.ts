@@ -82,7 +82,7 @@ afterEach(() => {
 })
 
 describe('production publishCapsule', () => {
-  it.each(['v1', 'pending'])('recognizes validated%s access errors only at finalize', async (shape) => {
+  it.each(['v1', 'pending'])('recognizes a validated%s temporary refusal only at finalize; an old quota code is nothing special', async (shape) => {
     const fixture = await buildSealedCapsuleFixture()
     for (const status of [409, 503]) {
       const code = status === 409 ? 'SEND_LIMIT_REACHED' : 'SEND_ACCESS_UNAVAILABLE'
@@ -90,13 +90,13 @@ describe('production publishCapsule', () => {
         : { type: 'https://remanence.invalid/problems/access', title: code, status, code,
           detail: 'PRIVATE', request_id: SENDER_ID, retryable: status === 503 }
       const { transport, calls } = makeTransport(fixture.capsule, { finalize: { status, body } })
-      await expect(publish(fixture, transport)).rejects.toMatchObject({ stage: 'finalize', status, accessFailure: status === 409 ? 'limit' : 'unavailable' })
+      await expect(publish(fixture, transport)).rejects.toMatchObject({ stage: 'finalize', status, accessUnavailable: status === 503 })
       expect(calls.draft).toHaveLength(1)
       expect(calls.finalize).toHaveLength(1)
       const malformed = makeTransport(fixture.capsule, { finalize: { status, body: { code } } })
-      await expect(publish(fixture, malformed.transport)).rejects.toMatchObject({ stage: 'finalize', accessFailure: undefined })
+      await expect(publish(fixture, malformed.transport)).rejects.toMatchObject({ stage: 'finalize', accessUnavailable: false })
       const early = makeTransport(fixture.capsule, { draft: { status, body } })
-      await expect(publish(fixture, early.transport)).rejects.toMatchObject({ stage: 'draft', accessFailure: undefined })
+      await expect(publish(fixture, early.transport)).rejects.toMatchObject({ stage: 'draft', accessUnavailable: false })
       expect(early.calls.finalize).toHaveLength(0)
     }
   })

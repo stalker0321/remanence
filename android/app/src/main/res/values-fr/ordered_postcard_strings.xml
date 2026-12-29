@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">timbres : %1$d, ouvrir le carnet de timbres</string>
     <string name="ordered_counter_title">timbres pour cartes postales imprimées</string>
     <string name="ordered_counter_explain">nous l’imprimons et la postons</string>
     <string name="ordered_counter_separate">votre propre carte en papier n’a pas besoin de timbre</string>
-    <string name="ordered_pack_each_3">environ 4,30 $ par timbre</string>
-    <string name="ordered_pack_each_5">environ 4 $ par timbre</string>
+    <string name="ordered_pack_each">environ %1$s par timbre</string>
     <string name="ordered_pack_add_cd">ajouter %1$s</string>
     <string name="ordered_counter_added">ajouté à votre carnet : +%1$d</string>
     <string name="ordered_counter_lab_note">mode test : les timbres sont ajoutés sans paiement</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">votre propre carte</string>
     <string name="ordered_mode_order">commander l’envoi</string>
     <string name="ordered_mode_balance">timbres : %1$d</string>
-    <string name="ordered_trial_left">envois gratuits : encore %1$d sur %2$d</string>
-    <string name="ordered_trial_last">c’est votre dernier envoi gratuit</string>
-    <string name="ordered_exhausted_title">vous avez utilisé tous vos envois gratuits</string>
-    <string name="ordered_exhausted_body">avec la version complète, vous pouvez lier un souvenir remanence à n’importe quelle carte en papier, autant de fois que vous voulez. tout ce que vous avez préparé reste ici</string>
-    <string name="ordered_unlock">ouvrir la version complète</string>
-    <string name="ordered_unlock_lab">mode test : s’ouvre tout de suite, sans paiement</string>
-    <string name="ordered_exhausted_to_order">ou commandez une carte postale imprimée, la version complète n’est pas nécessaire</string>
-    <string name="ordered_sent_trial_none">c’était votre dernier envoi gratuit</string>
     <string name="ordered_order_explain">pas de carte postale sous la main ? décrivez une image ou choisissez un visuel tout prêt, nous l’imprimons et l’envoyons par la poste</string>
-    <string name="ordered_order_status_none">impression et envoi postal · ~5 $</string>
+    <string name="ordered_order_status_none">impression et envoi postal · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5 à 9 jours en route</string>
     <string name="ordered_fact_address">seul l’imprimeur voit l’adresse</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">votre carte postale part par la poste</string>
     <string name="ordered_done_body">votre souvenir remanence reste fermé jusqu’à l’arrivée de la carte postale. dès qu’on la scanne, tout s’ouvre</string>
     <string name="ordered_done_spent">1 timbre utilisé · encore %1$d</string>
-    <string name="ordered_done_trial_untouched">vos envois gratuits sont toujours là : encore %1$d sur %2$d</string>
-    <string name="ordered_done_trial_separate">vos envois gratuits ne sont pas utilisés</string>
     <string name="ordered_done_lab">mode test : rien n’a été payé ni envoyé par la poste</string>
     <string name="ordered_home">accueil</string>
     <string name="ordered_lab_title">labo de facturation (bêta)</string>
-    <string name="ordered_lab_status">essai cartes perso : %1$d sur %2$d · timbres : %3$d</string>
-    <string name="ordered_lab_status_full">version complète : ouverte · timbres : %1$d</string>
-    <string name="ordered_lab_trial_reset">remettre l’essai à 3</string>
-    <string name="ordered_lab_trial_zero">mettre l’essai à 0</string>
-    <string name="ordered_lab_unlock">ouvrir la version complète</string>
-    <string name="ordered_lab_lock">fermer la version complète</string>
     <string name="ordered_lab_balance_zero">remettre les timbres à 0</string>
     <string name="ordered_lab_promos_reset">oublier les codes promo utilisés</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d timbre</item><item quantity="many">%1$d timbres</item><item quantity="other">%1$d timbres</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">vous avez %1$d timbre</item><item quantity="many">vous avez %1$d timbres</item><item quantity="other">vous avez %1$d timbres</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">vous avez %1$d timbre, cette carte postale l’utilisera</item><item quantity="many">vous avez %1$d timbres, cette carte postale en utilisera un</item><item quantity="other">vous avez %1$d timbres, cette carte postale en utilisera un</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d envoi gratuit restant</item><item quantity="many">%1$d envois gratuits restants</item><item quantity="other">%1$d envois gratuits restants</item></plurals>
-    <string name="ordered_trial_info_cd">comment fonctionnent les envois gratuits</string>
-    <string name="ordered_trial_info_title">envois gratuits</string>
-    <string name="ordered_trial_info_free">vos trois premiers envois avec vos propres cartes postales sont gratuits. chaque carte postale en utilise un</string>
-    <string name="ordered_trial_info_full">avec la version complète, vous pouvez envoyer vos propres cartes postales sans limite. nous annoncerons le prix plus tard</string>
-    <string name="ordered_trial_info_beta">pendant la bêta, la version complète s’ouvre sans paiement</string>
-    <string name="ordered_trial_info_ordered">les cartes postales imprimées utilisent des timbres : 1 timbre = 1 carte postale imprimée et envoyée par la poste. vos envois gratuits restent intacts</string>
     <string-array name="ordered_prompt_ideas">
         <item>un petit port calme au lever du soleil, des barques blanches</item>
         <item>la fenêtre de notre cuisine, du thé et la première neige</item>

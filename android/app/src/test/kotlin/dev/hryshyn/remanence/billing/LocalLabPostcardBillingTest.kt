@@ -3,6 +3,7 @@ package dev.hryshyn.remanence.billing
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.util.Locale
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,41 +26,24 @@ class LocalLabPostcardBillingTest {
         billing = LocalLabPostcardBilling.create(context)
     }
 
-    @Test fun startsWithThreeTrialSendsNoFullVersionAndZeroBalance() {
-        val s = billing.state.value
-        assertEquals(3, s.ownCardTrialRemaining)
-        assertFalse(s.fullVersion)
-        assertEquals(0, s.printedBalance)
-        assertTrue(s.canSendOwnCard)
+    @Test fun startsWithNoStamps() {
+        assertEquals(PostcardEntitlements(printedBalance = 0), billing.state.value)
         assertTrue(billing.isLab)
     }
 
-    @Test fun ownCardSendDecrementsOncePerSendIdAndStopsAtZero() {
-        assertEquals(2, billing.recordOwnCardSend("a").ownCardTrialRemaining)
-        assertEquals(2, billing.recordOwnCardSend("a").ownCardTrialRemaining) // same capsule, counted once
-        assertEquals(1, billing.recordOwnCardSend("b").ownCardTrialRemaining)
-        assertEquals(0, billing.recordOwnCardSend("c").ownCardTrialRemaining)
-        assertEquals(0, billing.recordOwnCardSend("d").ownCardTrialRemaining)
-        assertFalse(billing.state.value.canSendOwnCard)
+    @Test fun packsAddOneThreeFiveAndTenToTheBalance() = runTest {
+        val after = PrintedPack.entries.map { (billing.buyPrintedPack(it) as PurchaseResult.Granted).entitlements.printedBalance }
+        assertEquals(listOf(1, 4, 9, 19), after)
     }
 
-    @Test fun unlockingFullVersionAllowsUnlimitedOwnCardsWithoutSpendingTrial() = runTest {
-        billing.setOwnCardTrial(0)
-        assertTrue(billing.unlockFullVersion() is PurchaseResult.Granted)
-        assertTrue(billing.state.value.canSendOwnCard)
-        billing.recordOwnCardSend("x"); billing.recordOwnCardSend("y")
-        assertEquals(0, billing.state.value.ownCardTrialRemaining)
-        assertTrue(billing.state.value.fullVersion)
-    }
-
-    @Test fun packsAddOneThreeAndFiveToTheBalance() = runTest {
-        billing.buyPrintedPack(PrintedPack.ONE)
-        assertEquals(1, billing.state.value.printedBalance)
-        billing.buyPrintedPack(PrintedPack.THREE)
-        assertEquals(4, billing.state.value.printedBalance)
-        val r = billing.buyPrintedPack(PrintedPack.FIVE) as PurchaseResult.Granted
-        assertEquals(9, r.entitlements.printedBalance)
-        assertEquals(3, r.entitlements.ownCardTrialRemaining) // trial untouched
+    /** The same packs and money as the site's `PRINTED_PACKS` and `priceText`. */
+    @Test fun packsCostTheSameAsOnTheSiteInTheReadersOwnNotation() {
+        assertEquals(listOf(1 to 449, 3 to 1199, 5 to 1899, 10 to 3499), PrintedPack.entries.map { it.count to it.cents })
+        assertEquals(listOf("€4.49", "€11.99", "€18.99", "€34.99"), PrintedPack.entries.map { it.price(Locale.ENGLISH) })
+        assertEquals(listOf("€4.49", "€4.00", "€3.80", "€3.50"), PrintedPack.entries.map { it.pricePerStamp(Locale.ENGLISH) })
+        for (language in listOf("de", "ru", "uk", "fr", "pt", "hu", "ro")) {
+            assertEquals(language, "4,49 €", PrintedPack.ONE.price(Locale.forLanguageTag(language)).replace(Regex("[\\u00a0\\u202f]"), " "))
+        }
     }
 
     @Test fun promoCodesCreditOnceEachAndRejectUnknownOrEmpty() = runTest {
@@ -77,41 +61,21 @@ class LocalLabPostcardBillingTest {
         assertTrue(billing.redeemPromo("beta") is PromoResult.Applied)
     }
 
-    @Test fun printOrderSpendsBalanceButNeverTheTrial() = runTest {
+    @Test fun aPrintOrderSpendsAStampOrChecksOutFreeInTheLab() = runTest {
         billing.buyPrintedPack(PrintedPack.ONE)
-        billing.recordOwnCardSend("own-1")
-        val placed = billing.placePrintOrder(order()) as PrintOrderResult.Placed
-        assertTrue(placed.paidFromBalance)
-        assertEquals(0, placed.entitlements.printedBalance)
-        assertEquals(2, billing.state.value.ownCardTrialRemaining)
-    }
-
-    @Test fun printOrderWithZeroBalanceIsAFreeLabCheckoutEvenWithTrialExhausted() = runTest {
-        billing.setOwnCardTrial(0)
-        val placed = billing.placePrintOrder(order()) as PrintOrderResult.Placed
-        assertFalse(placed.paidFromBalance)
+        val paid = billing.placePrintOrder(order()) as PrintOrderResult.Placed
+        assertTrue(paid.paidFromBalance)
+        assertEquals(0, paid.entitlements.printedBalance)
+        assertFalse((billing.placePrintOrder(order()) as PrintOrderResult.Placed).paidFromBalance)
         assertEquals(0, billing.state.value.printedBalance)
-        assertEquals(0, billing.state.value.ownCardTrialRemaining)
     }
 
     @Test fun stateSurvivesANewInstance() = runTest {
         billing.buyPrintedPack(PrintedPack.THREE)
-        billing.recordOwnCardSend("s")
         billing.redeemPromo("BETA")
         val again = LocalLabPostcardBilling.create(context)
         assertEquals(4, again.state.value.printedBalance)
-        assertEquals(2, again.state.value.ownCardTrialRemaining)
         assertEquals(PromoResult.AlreadyUsed, again.redeemPromo("BETA"))
-        assertEquals(2, again.recordOwnCardSend("s").ownCardTrialRemaining)
-    }
-
-    @Test fun labControlsJumpToAnyState() {
-        billing.setOwnCardTrial(0); assertEquals(0, billing.state.value.ownCardTrialRemaining)
-        billing.setOwnCardTrial(9); assertEquals(3, billing.state.value.ownCardTrialRemaining)
-        billing.setFullVersion(true); assertTrue(billing.state.value.fullVersion)
-        billing.setFullVersion(false); assertFalse(billing.state.value.fullVersion)
-        billing.setPrintedBalance(4); assertEquals(4, billing.state.value.printedBalance)
-        billing.setPrintedBalance(0); assertEquals(0, billing.state.value.printedBalance)
     }
 
     @Test fun providerGivesLabOnlyWhenTheFeatureIsOn() {

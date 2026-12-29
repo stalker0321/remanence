@@ -408,7 +408,7 @@ describe('bundled city stamps and the V4 fallback', () => {
 
   it('reads the sealed sender line, whose normalized handle has no @', () => {
     // GeneratorExpression.senderMarkText: "From " + handleNormalized.
-    expect(senderHandle([{ kind: 'sender', text: 'From vodkolyan' }])).toBe('@vodkolyan')
+    expect(senderHandle([{ kind: 'sender', text: 'From lucas' }])).toBe('@lucas')
     expect(senderHandle([{ kind: 'sender', text: 'From anna.k_2' }])).toBe('@anna.k_2')
     expect(senderHandle([{ kind: 'sender', text: 'From ' }])).toBeNull()
   })

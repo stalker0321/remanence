@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">марки: %1$d, отворете книжката с марки</string>
     <string name="ordered_counter_title">марки за отпечатани картички</string>
     <string name="ordered_counter_explain">ние отпечатваме вашия дизайн и го изпращаме по пощата</string>
     <string name="ordered_counter_separate">за собствена хартиена картичка марка не е нужна</string>
-    <string name="ordered_pack_each_3">около $4.30 за марка</string>
-    <string name="ordered_pack_each_5">около $4 за марка</string>
+    <string name="ordered_pack_each">около %1$s за марка</string>
     <string name="ordered_pack_add_cd">добавете %1$s</string>
     <string name="ordered_counter_added">добавени в книжката ви: +%1$d</string>
     <string name="ordered_counter_lab_note">тестов режим: марките се добавят без плащане</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">собствена картичка</string>
     <string name="ordered_mode_order">поръчайте изпращане</string>
     <string name="ordered_mode_balance">марки: %1$d</string>
-    <string name="ordered_trial_left">безплатни изпращания: още %1$d от %2$d</string>
-    <string name="ordered_trial_last">това е последното ви безплатно изпращане</string>
-    <string name="ordered_exhausted_title">изчерпахте безплатните си изпращания</string>
-    <string name="ordered_exhausted_body">с пълната версия можете да прикачвате remanence към всяка хартиена картичка, колкото пъти пожелаете. всичко, което сте събрали, остава тук</string>
-    <string name="ordered_unlock">отворете пълната версия</string>
-    <string name="ordered_unlock_lab">тестов режим: отваря се веднага, без плащане</string>
-    <string name="ordered_exhausted_to_order">или поръчайте отпечатана картичка, за нея не е нужна пълната версия</string>
-    <string name="ordered_sent_trial_none">това беше последното ви безплатно изпращане</string>
     <string name="ordered_order_explain">нямате своя картичка под ръка? опишете картинка или изберете готова корица, а ние ще я отпечатаме и изпратим по пощата</string>
-    <string name="ordered_order_status_none">печат и доставка по пощата · ~$5</string>
+    <string name="ordered_order_status_none">печат и доставка по пощата · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 мм</string>
     <string name="ordered_fact_transit">5–9 дни на път</string>
     <string name="ordered_fact_address">само печатницата вижда адреса</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">картичката ви ще тръгне по пощата</string>
     <string name="ordered_done_body">вашият remanence остава затворен, докато картичката не пристигне. щом получателят я сканира, всичко се отваря</string>
     <string name="ordered_done_spent">използвана 1 марка · още %1$d</string>
-    <string name="ordered_done_trial_untouched">безплатните ви изпращания са си тук: още %1$d от %2$d</string>
-    <string name="ordered_done_trial_separate">отпечатаните картички не използват безплатни изпращания</string>
     <string name="ordered_done_lab">тестов режим: нищо не е платено или изпратено</string>
     <string name="ordered_home">начало</string>
     <string name="ordered_lab_title">лаборатория за плащания (бета)</string>
-    <string name="ordered_lab_status">проба със своя картичка: %1$d от %2$d · марки: %3$d</string>
-    <string name="ordered_lab_status_full">пълна версия: отворена · марки: %1$d</string>
-    <string name="ordered_lab_trial_reset">върнете 3 безплатни изпращания</string>
-    <string name="ordered_lab_trial_zero">безплатните: 0</string>
-    <string name="ordered_lab_unlock">отворете пълната версия</string>
-    <string name="ordered_lab_lock">затворете пълната версия</string>
     <string name="ordered_lab_balance_zero">нулирайте марките</string>
     <string name="ordered_lab_promos_reset">забравете използваните промо кодове</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d марка</item><item quantity="other">%1$d марки</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">имате %1$d марка</item><item quantity="other">имате %1$d марки</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">имате %1$d марка, тази картичка ще я използва</item><item quantity="other">имате %1$d марки, тази картичка ще използва една</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">остава %1$d безплатно изпращане</item><item quantity="other">остават %1$d безплатни изпращания</item></plurals>
-    <string name="ordered_trial_info_cd">как работят безплатните изпращания</string>
-    <string name="ordered_trial_info_title">безплатни изпращания</string>
-    <string name="ordered_trial_info_free">първите три изпращания със собствени картички са безплатни. всяка картичка използва едно</string>
-    <string name="ordered_trial_info_full">с пълната версия можете да изпращате собствени картички без ограничения. ще обявим цената по-късно</string>
-    <string name="ordered_trial_info_beta">по време на бетата пълната версия се отваря без плащане</string>
-    <string name="ordered_trial_info_ordered">за отпечатаните картички се използват марки: 1 марка е 1 картичка, отпечатана и изпратена по пощата. безплатните изпращания си остават непокътнати</string>
     <string-array name="ordered_prompt_ideas">
         <item>тихо пристанище на изгрев, малки бели лодки</item>
         <item>прозорецът на кухнята ни, чай и първият сняг</item>

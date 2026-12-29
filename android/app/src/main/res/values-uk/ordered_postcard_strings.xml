@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">марок на рахунку: %1$d, відкрити книжку марок</string>
     <string name="ordered_counter_title">марки на друковані листівки</string>
     <string name="ordered_counter_explain">надрукуємо ваш дизайн і надішлемо поштою</string>
     <string name="ordered_counter_separate">для своєї паперової листівки марка не потрібна</string>
-    <string name="ordered_pack_each_3">по ~$4.30 за марку</string>
-    <string name="ordered_pack_each_5">по ~$4 за марку</string>
+    <string name="ordered_pack_each">приблизно %1$s за марку</string>
     <string name="ordered_pack_add_cd">додати: %1$s</string>
     <string name="ordered_counter_added">додано до книжки: +%1$d</string>
     <string name="ordered_counter_lab_note">тестовий режим: марки додаються без оплати</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">своя листівка</string>
     <string name="ordered_mode_order">замовити доставку</string>
     <string name="ordered_mode_balance">марок: %1$d</string>
-    <string name="ordered_trial_left">безкоштовні відправлення: залишилося %1$d з %2$d</string>
-    <string name="ordered_trial_last">це останнє безкоштовне відправлення</string>
-    <string name="ordered_exhausted_title">безкоштовні відправлення закінчилися</string>
-    <string name="ordered_exhausted_body">з повною версією реманенс можна прикріпити до будь-якої паперової листівки, скільки завгодно разів. усе, що ви зібрали, залишиться тут</string>
-    <string name="ordered_unlock">відкрити повну версію</string>
-    <string name="ordered_unlock_lab">тестовий режим: відкриється одразу, без оплати</string>
-    <string name="ordered_exhausted_to_order">або замовте друковану листівку, повна версія для неї не потрібна</string>
-    <string name="ordered_sent_trial_none">це було останнє безкоштовне відправлення</string>
     <string name="ordered_order_explain">немає своєї листівки під рукою? придумайте малюнок або оберіть готову обкладинку, а ми надрукуємо її й надішлемо одержувачу поштою</string>
-    <string name="ordered_order_status_none">друк і доставка поштою · ~$5</string>
+    <string name="ordered_order_status_none">друк і доставка поштою · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 мм</string>
     <string name="ordered_fact_transit">у дорозі 5–9 днів</string>
     <string name="ordered_fact_address">адресу бачить лише друкарня</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">листівка поїде поштою</string>
     <string name="ordered_done_body">реманенс відкриється, коли листівка прийде й одержувач її відсканує</string>
     <string name="ordered_done_spent">використано 1 марку · залишилося %1$d</string>
-    <string name="ordered_done_trial_untouched">безкоштовні відправлення на місці: залишилося %1$d з %2$d</string>
-    <string name="ordered_done_trial_separate">друковані листівки не витрачають безкоштовні відправлення</string>
     <string name="ordered_done_lab">тестовий режим: нічого не оплачено й не надіслано</string>
     <string name="ordered_home">на головну</string>
     <string name="ordered_lab_title">лабораторія оплати (бета)</string>
-    <string name="ordered_lab_status">свої безкоштовно: %1$d з %2$d · марок: %3$d</string>
-    <string name="ordered_lab_status_full">повну версію відкрито · марок: %1$d</string>
-    <string name="ordered_lab_trial_reset">повернути 3 безкоштовні відправлення</string>
-    <string name="ordered_lab_trial_zero">обнулити безкоштовні відправлення</string>
-    <string name="ordered_lab_unlock">відкрити повну версію</string>
-    <string name="ordered_lab_lock">закрити повну версію</string>
     <string name="ordered_lab_balance_zero">обнулити марки</string>
     <string name="ordered_lab_promos_reset">забути застосовані промокоди</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d марка</item><item quantity="few">%1$d марки</item><item quantity="many">%1$d марок</item><item quantity="other">%1$d марки</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">у вас %1$d марка</item><item quantity="few">у вас %1$d марки</item><item quantity="many">у вас %1$d марок</item><item quantity="other">у вас %1$d марки</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">у вас %1$d марка, на цю листівку піде одна</item><item quantity="few">у вас %1$d марки, на цю листівку піде одна</item><item quantity="many">у вас %1$d марок, на цю листівку піде одна</item><item quantity="other">у вас %1$d марки, на цю листівку піде одна</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">залишилося %1$d безкоштовне відправлення</item><item quantity="few">залишилося %1$d безкоштовні відправлення</item><item quantity="many">залишилося %1$d безкоштовних відправлень</item><item quantity="other">залишилося %1$d безкоштовні відправлення</item></plurals>
-    <string name="ordered_trial_info_cd">як працюють безкоштовні відправлення</string>
-    <string name="ordered_trial_info_title">безкоштовні відправлення</string>
-    <string name="ordered_trial_info_free">перші три відправлення своїх листівок безкоштовні. одна листівка — одне відправлення</string>
-    <string name="ordered_trial_info_full">з повною версією свої листівки можна надсилати без обмежень. ціну оголосимо пізніше</string>
-    <string name="ordered_trial_info_beta">поки триває бета, повна версія відкривається без оплати</string>
-    <string name="ordered_trial_info_ordered">для друкованих листівок потрібні марки: 1 марка — це 1 листівка з доставкою поштою. безкоштовні відправлення вони не витрачають</string>
     <string-array name="ordered_prompt_ideas">
         <item>тиха гавань на світанку й білі човни</item>
         <item>вікно кухні, чай і перший сніг</item>

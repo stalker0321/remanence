@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Language, MessageKey } from '../i18n/catalog'
-import { PRINTED_PACKS, type PostcardBilling, type PromoResult } from '../billing/postcardBilling'
+import { PRINTED_PACKS, priceText, type PostcardBilling, type PromoResult } from '../billing/postcardBilling'
 import { Sheet } from '../ui/Sheet'
 import { haptics } from '../ui/haptics'
 import { fill, plural } from './copy'
@@ -71,12 +71,13 @@ export function PrintedCounterContent({ billing, t, language }: { billing: Postc
       </div>
       {ent.serverStamps ? null : PRINTED_PACKS.map((pack) => {
         const stamps = plural(t, language, 'orderedPostcards', pack.count)
-        const each = pack.count === 3 ? t('orderedPackEach3') : pack.count === 5 ? t('orderedPackEach5') : null
-        return <button key={pack.count} type="button" className="booklet-pack" data-testid={`counter_pack_${pack.count}`} aria-label={`${fill(t('orderedPackAdd'), { cards: stamps })} · ${pack.priceLabel}`}
+        const price = priceText(language, pack.cents)
+        const each = pack.count > 1 ? fill(t('orderedPackEach'), { price: priceText(language, pack.cents / pack.count) }) : null
+        return <button key={pack.count} type="button" className="booklet-pack" data-testid={`counter_pack_${pack.count}`} aria-label={`${fill(t('orderedPackAdd'), { cards: stamps })} · ${price}`}
           onClick={() => { void billing.buyPrintedPack(pack).then((r) => { if (r.kind === 'granted') { haptics.tick(); setAdded(pack.count) } }) }}>
-          <span className="booklet-pack-art">{Array.from({ length: pack.count }, (_, i) => <LogoStamp key={i} />)}</span>
+          <span className={`booklet-pack-art${pack.count > 5 ? ' is-two-rows' : ''}`}>{Array.from({ length: pack.count }, (_, i) => <LogoStamp key={i} />)}</span>
           <span className="booklet-pack-words"><span>{stamps}</span><small>{plural(t, language, 'orderedPrintedCards', pack.count)}</small>{each ? <small>{each}</small> : null}</span>
-          <span className="booklet-pack-price">{pack.priceLabel}</span>
+          <span className="booklet-pack-price">{price}</span>
         </button>
       })}
     </div>

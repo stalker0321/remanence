@@ -1,5 +1,5 @@
 <resources>
-    <!-- One sent postcard was opened, on Home and in a notification. %1$s is a username; never guess its gender. -->
+    <!-- One sent postcard was opened: read out for the dot on the History tab, and the title of a notification. %1$s is a username; never guess its gender. -->
     <string name="opened_toast_by">\@%1$s hat Ihre Postkarte geöffnet</string>
     <!-- The same when the username is not known. -->
     <string name="opened_toast_someone">Ihre Postkarte wurde geöffnet</string>
@@ -7,4 +7,8 @@
     <string name="opened_toast_count">Ihre Postkarten wurden geöffnet: %1$d</string>
     <!-- The kind of notification, as listed in the phone's settings. -->
     <string name="opened_channel_name">Postkarte geöffnet</string>
+    <!-- Under a postcard just sent to someone else, while notifications are off; "it" is the postcard. -->
+    <string name="opened_offer">wir sagen Ihnen Bescheid, wenn sie geöffnet wird</string>
+    <!-- The button beside it: the phone then asks for the permission. -->
+    <string name="opened_offer_enable">Benachrichtigungen einschalten</string>
 </resources>

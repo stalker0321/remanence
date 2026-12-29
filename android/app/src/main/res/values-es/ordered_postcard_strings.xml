@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">sellos: %1$d, abrir el cuadernillo de sellos</string>
     <string name="ordered_counter_title">sellos para postales impresas</string>
     <string name="ordered_counter_explain">imprimimos tu diseño y lo enviamos por correo</string>
     <string name="ordered_counter_separate">tu propia postal de papel no necesita sello</string>
-    <string name="ordered_pack_each_3">unos 4,30 $ por sello</string>
-    <string name="ordered_pack_each_5">unos 4 $ por sello</string>
+    <string name="ordered_pack_each">unos %1$s por sello</string>
     <string name="ordered_pack_add_cd">añadir %1$s</string>
     <string name="ordered_counter_added">añadido a tu cuadernillo: +%1$d</string>
     <string name="ordered_counter_lab_note">modo de prueba: los sellos se añaden sin pago</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">tu propia postal</string>
     <string name="ordered_mode_order">pedir envío</string>
     <string name="ordered_mode_balance">sellos: %1$d</string>
-    <string name="ordered_trial_left">quedan %1$d de %2$d envíos gratis</string>
-    <string name="ordered_trial_last">este es tu último envío gratis</string>
-    <string name="ordered_exhausted_title">has usado todos tus envíos gratis</string>
-    <string name="ordered_exhausted_body">con la versión completa puedes vincular un recuerdo remanence a cualquier postal de papel, tantas veces como quieras. todo lo que has preparado sigue aquí</string>
-    <string name="ordered_unlock">abrir la versión completa</string>
-    <string name="ordered_unlock_lab">modo de prueba: se abre al instante, sin pago</string>
-    <string name="ordered_exhausted_to_order">o pide una postal impresa, no necesita la versión completa</string>
-    <string name="ordered_sent_trial_none">ese era tu último envío gratis</string>
     <string name="ordered_order_explain">¿no tienes ninguna postal a mano? describe una imagen o elige una portada lista, y la imprimiremos y la enviaremos por correo</string>
-    <string name="ordered_order_status_none">impresión y envío por correo · ~5 $</string>
+    <string name="ordered_order_status_none">impresión y envío por correo · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 días en camino</string>
     <string name="ordered_fact_address">solo la imprenta ve la dirección</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">tu postal saldrá por correo</string>
     <string name="ordered_done_body">tu recuerdo remanence no se abrirá hasta que llegue la postal. en cuanto la escaneen, aparecerá todo</string>
     <string name="ordered_done_spent">1 sello usado · quedan %1$d</string>
-    <string name="ordered_done_trial_untouched">tus envíos gratis siguen intactos: quedan %1$d de %2$d</string>
-    <string name="ordered_done_trial_separate">las postales impresas no gastan envíos gratis</string>
     <string name="ordered_done_lab">modo de prueba: no se ha pagado ni enviado nada</string>
     <string name="ordered_home">inicio</string>
     <string name="ordered_lab_title">laboratorio de pagos (beta)</string>
-    <string name="ordered_lab_status">envíos gratis: %1$d de %2$d · sellos: %3$d</string>
-    <string name="ordered_lab_status_full">versión completa: abierta · sellos: %1$d</string>
-    <string name="ordered_lab_trial_reset">restablecer envíos gratis a 3</string>
-    <string name="ordered_lab_trial_zero">poner envíos gratis a 0</string>
-    <string name="ordered_lab_unlock">abrir versión completa</string>
-    <string name="ordered_lab_lock">cerrar versión completa</string>
     <string name="ordered_lab_balance_zero">poner sellos a 0</string>
     <string name="ordered_lab_promos_reset">olvidar códigos promocionales usados</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d sello</item><item quantity="many">%1$d sellos</item><item quantity="other">%1$d sellos</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">tienes %1$d sello</item><item quantity="many">tienes %1$d sellos</item><item quantity="other">tienes %1$d sellos</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">tienes %1$d sello, esta postal lo usará</item><item quantity="many">tienes %1$d sellos, esta postal usará uno</item><item quantity="other">tienes %1$d sellos, esta postal usará uno</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">queda %1$d envío gratis</item><item quantity="many">quedan %1$d envíos gratis</item><item quantity="other">quedan %1$d envíos gratis</item></plurals>
-    <string name="ordered_trial_info_cd">cómo funcionan los envíos gratis</string>
-    <string name="ordered_trial_info_title">envíos gratis</string>
-    <string name="ordered_trial_info_free">tus tres primeros envíos con tus propias postales son gratis. cada postal usa uno</string>
-    <string name="ordered_trial_info_full">con la versión completa puedes enviar tus propias postales sin límites. anunciaremos el precio más adelante</string>
-    <string name="ordered_trial_info_beta">durante la beta, la versión completa se abre sin pago</string>
-    <string name="ordered_trial_info_ordered">las postales impresas usan sellos: 1 sello equivale a 1 postal impresa y enviada por correo. los envíos gratis no se tocan</string>
     <string-array name="ordered_prompt_ideas">
         <item>un puerto tranquilo al amanecer, pequeñas barcas blancas</item>
         <item>la ventana de nuestra cocina, té y la primera nieve</item>

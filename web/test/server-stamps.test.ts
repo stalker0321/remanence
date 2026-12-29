@@ -131,9 +131,9 @@ describe('balance', () => {
     const heard = vi.fn()
     billing.subscribe(heard)
     await billing.refresh()
-    expect(billing.getSnapshot()).toEqual({ ownCardTrialRemaining: 3, fullVersion: false, printedBalance: 4, serverStamps: true })
+    expect(billing.getSnapshot()).toEqual({ printedBalance: 4, serverStamps: true })
     expect(heard).toHaveBeenCalled()
-    expect((await billing.buyPrintedPack({ count: 3, priceLabel: '' })).kind).toBe('failed')
+    expect((await billing.buyPrintedPack({ count: 3, cents: 0 })).kind).toBe('failed')
     expect(balance()).toBe(4)
     expect(lab.getSnapshot().printedBalance).toBe(9)
     // Printing has no debit on the server: a real stamp is neither spent nor said to be.
@@ -148,7 +148,7 @@ describe('balance', () => {
       server.mode = mode
       const { billing, balance } = device(server, ANNA)
       await billing.refresh()
-      expect((await billing.buyPrintedPack({ count: 3, priceLabel: '' })).kind).toBe('granted')
+      expect((await billing.buyPrintedPack({ count: 3, cents: 0 })).kind).toBe('granted')
       expect(await billing.redeemPromo('beta')).toMatchObject({ kind: 'applied' })
       expect((await billing.redeemPromo('WINTER')).kind).toBe(mode === 'offline' ? 'offline' : 'unknown')
       expect(await billing.attachReplyStamp(CARD, '@me')).toBe('attached')

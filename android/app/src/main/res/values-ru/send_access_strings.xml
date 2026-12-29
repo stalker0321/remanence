@@ -1,18 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="send_access_title">отправка</string>
-    <string name="send_access_loading">проверяем…</string>
-    <string name="send_access_unavailable">сейчас не получилось проверить, сколько открыток можно отправить</string>
-    <string name="send_access_sign_in">войдите ещё раз, чтобы проверить</string>
-    <string name="send_access_return">на главную</string>
-    <string name="send_access_refresh">обновить</string>
-    <string name="send_access_beta">пока идёт бета, отправлять можно сколько угодно</string>
-    <string name="send_access_lifetime">доступ навсегда: отправляйте сколько угодно, себе и другим</string>
-    <string name="send_access_self">себе: осталось %1$d из 2 бесплатных</string>
-    <string name="send_access_other">другим: осталось %1$d из 2 бесплатных</string>
-    <string name="send_access_advisory">окончательно это проверяется при отправке</string>
-    <string name="send_publication_limit">отправки закончились</string>
-    <string name="send_publication_unavailable">не получилось проверить лимит отправок, открытка не отправлена</string>
     <string name="send_publication_unknown">не получилось проверить, ушла ли открытка. загляните в историю, прежде чем отправлять снова</string>
     <string name="send_publication_saved">открытка сохранена. если попробовать ещё раз, вторая не появится</string>
     <string name="send_publication_pending_recovery">отсюда повторить нельзя. сначала загляните в историю. если открытки там пока нет, она ещё может появиться</string>

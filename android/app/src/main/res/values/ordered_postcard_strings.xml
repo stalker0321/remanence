@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">stamps: %1$d, open the stamp booklet</string>
     <string name="ordered_counter_title">stamps for printed postcards</string>
     <string name="ordered_counter_explain">we print your design and mail it</string>
     <string name="ordered_counter_separate">your own paper postcard needs no stamp</string>
-    <string name="ordered_pack_each_3">about $4.30 per stamp</string>
-    <string name="ordered_pack_each_5">about $4 per stamp</string>
+    <string name="ordered_pack_each">about %1$s per stamp</string>
     <string name="ordered_pack_add_cd">add %1$s</string>
     <string name="ordered_counter_added">added to your booklet: +%1$d</string>
     <string name="ordered_counter_lab_note">test mode: stamps are added without payment</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">your own card</string>
     <string name="ordered_mode_order">order delivery</string>
     <string name="ordered_mode_balance">stamps: %1$d</string>
-    <string name="ordered_trial_left">%1$d of %2$d free sends left</string>
-    <string name="ordered_trial_last">this is your last free send</string>
-    <string name="ordered_exhausted_title">you’ve used all your free sends</string>
-    <string name="ordered_exhausted_body">with the full version you can attach a remanence to any paper postcard, as often as you like. everything you’ve put together stays here</string>
-    <string name="ordered_unlock">open the full version</string>
-    <string name="ordered_unlock_lab">test mode: opens right away, no payment</string>
-    <string name="ordered_exhausted_to_order">or order a printed postcard, it doesn’t need the full version</string>
-    <string name="ordered_sent_trial_none">that was your last free send</string>
     <string name="ordered_order_explain">no postcard of your own at hand? describe a picture or pick a ready cover, and we’ll print it and mail it to them</string>
-    <string name="ordered_order_status_none">printing and mail delivery · ~$5</string>
+    <string name="ordered_order_status_none">printing and mail delivery · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 days on the way</string>
     <string name="ordered_fact_address">only the printer sees the address</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">your postcard will go by mail</string>
     <string name="ordered_done_body">your remanence stays closed until the postcard arrives. once they scan it, everything opens</string>
     <string name="ordered_done_spent">1 stamp used · %1$d left</string>
-    <string name="ordered_done_trial_untouched">your free sends are still here: %1$d of %2$d left</string>
-    <string name="ordered_done_trial_separate">ordered postcards don’t use free sends</string>
     <string name="ordered_done_lab">test mode: nothing was paid or mailed</string>
     <string name="ordered_home">home</string>
     <string name="ordered_lab_title">postcard billing lab (beta)</string>
-    <string name="ordered_lab_status">own-card trial: %1$d of %2$d · stamps: %3$d</string>
-    <string name="ordered_lab_status_full">full version: open · stamps: %1$d</string>
-    <string name="ordered_lab_trial_reset">reset own-card trial to 3</string>
-    <string name="ordered_lab_trial_zero">set trial to 0</string>
-    <string name="ordered_lab_unlock">unlock full version</string>
-    <string name="ordered_lab_lock">lock full version</string>
     <string name="ordered_lab_balance_zero">reset stamps to 0</string>
     <string name="ordered_lab_promos_reset">forget used promo codes</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d stamp</item><item quantity="other">%1$d stamps</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">you have %1$d stamp</item><item quantity="other">you have %1$d stamps</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">you have %1$d stamp, this postcard will use it</item><item quantity="other">you have %1$d stamps, this postcard will use one</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d free send left</item><item quantity="other">%1$d free sends left</item></plurals>
-    <string name="ordered_trial_info_cd">how free sends work</string>
-    <string name="ordered_trial_info_title">free sends</string>
-    <string name="ordered_trial_info_free">your first three sends with your own postcards are free. each postcard uses one</string>
-    <string name="ordered_trial_info_full">with the full version you can send your own postcards without limits. we’ll announce the price later</string>
-    <string name="ordered_trial_info_beta">during the beta the full version opens without payment</string>
-    <string name="ordered_trial_info_ordered">printed postcards use stamps instead: 1 stamp is 1 postcard, printed and mailed. free sends stay as they are</string>
     <string-array name="ordered_prompt_ideas">
         <item>a quiet harbour at sunrise, small white boats</item>
         <item>our kitchen window, tea and the first snow</item>

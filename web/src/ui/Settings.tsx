@@ -1,5 +1,4 @@
 import type { Language, MessageKey } from '../i18n/catalog'
-import type { ReactNode } from 'react'
 import { href } from '../router/route'
 import { LanguageMenu } from './LanguageMenu'
 import { Icon } from './Primitives'
@@ -9,7 +8,6 @@ import { BillingLabSection } from '../ordered/BillingLabSection'
 import './settings.css'
 
 export interface SettingsProps {
-  readonly sendAccess?: ReactNode
   readonly t: (key: MessageKey) => string
   readonly language: Language
   readonly onSelectLanguage: (language: Language) => void
@@ -31,7 +29,7 @@ export interface SettingsProps {
  * popover). It invents no reset/backup/phone/telemetry/terms controls and makes
  * an honest signed-out state. Navigation uses the existing router links.
  */
-export function Settings({ t, language, onSelectLanguage, handle, signedIn, sessionState, sendAccess, billingLab = null }: SettingsProps) {
+export function Settings({ t, language, onSelectLanguage, handle, signedIn, sessionState, billingLab = null }: SettingsProps) {
   return (
     <>
       <header className="page-heading"><h1>{t('settingsTitle')}</h1></header>
@@ -46,7 +44,6 @@ export function Settings({ t, language, onSelectLanguage, handle, signedIn, sess
           </a>
         </div>
       </section>
-      {sendAccess}
       <section className="settings-block" aria-labelledby="settings-language">
         <h2 id="settings-language">{t('language')}</h2>
         <div className="settings-group"><LanguageMenu language={language} onSelect={onSelectLanguage} label={t('language')} /></div>

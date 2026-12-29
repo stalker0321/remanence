@@ -136,12 +136,13 @@ export function HistoryRow({ row, t, language, disabled, alive, returnsStamp, on
   ]
   const code = row.locator.code
   const mark = postmarkOf(row.status)
-  // Only a real opening day is stamped; the dates below repeat it in words.
+  // The day it was sent never changes; the opening is told beside it, and its day is stamped.
   const opened = mark === 'inked' && row.first_opened_at ? new Date(row.first_opened_at) : null
   return <li data-history-key={historyKey(row)} data-over={mark === 'faded' || undefined} data-fresh={fresh || undefined}>
     <details onToggle={(event) => { if (!event.currentTarget.open) { setConfirm(false); setCopy(null) } }}>
       <summary><span className="history-name">{fresh ? <i className="unread-dot" aria-hidden="true" /> : null}{row.recipient.is_self ? t('historySelf') : row.recipient.handle ? `@${row.recipient.handle}` : row.recipient.hint ?? t('historyRecipient')}</span>
-        <span className="history-state">{t(statuses[row.status])}</span><span className="history-when">{date(row.created_at)}</span>
+        <span className="history-when" data-testid="history-sent">{t(row.published_at ? 'historyPublished' : 'historyCreated')} · {date(row.published_at ?? row.created_at)}</span>
+        <span className="history-state">{t(statuses[row.status])}{row.status === 'OPENED' && row.first_opened_at ? <> · {date(row.first_opened_at)}</> : null}</span>
         {mark ? <Postmark kind={mark} day={opened?.toLocaleDateString(language, { day: 'numeric' })} month={opened?.toLocaleDateString(language, { month: 'short' }).replace(/\.$/, '').toLocaleLowerCase(language)} /> : null}</summary>
       {code ? <div className="history-code"><p>{t('historyCode')}: <code>{code}</code></p>
         <button type="button" disabled={disabled} onClick={async () => {

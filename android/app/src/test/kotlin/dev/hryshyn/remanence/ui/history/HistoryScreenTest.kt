@@ -96,6 +96,41 @@ class HistoryScreenTest {
         rule.onNodeWithTag("history_error").assertDoesNotExist()
     }
 
+    @Test fun theSendDayStaysAndTheOpeningIsToldBesideIt() {
+        val sent = historyItem().copy(status = OutgoingStatus.READY, publishedAt = "2026-12-20T10:00:00Z", firstOpenedAt = null)
+        port.load = { _, _ -> HistoryResult.Loaded(OutgoingPage(listOf(sent), null)) }
+        vm.refresh(); mount()
+        val zone = java.time.ZoneId.systemDefault()
+        val sentLine = "sent " + formatHistoryDate("2026-12-20T10:00:00Z", java.util.Locale.US, zone)
+        rule.onNodeWithTag("history_row_${sent.key}").assert(hasText(sentLine))
+        rule.runOnIdle {
+            port.load = { _, _ -> HistoryResult.Loaded(OutgoingPage(listOf(sent.copy(status = OutgoingStatus.OPENED, firstOpenedAt = "2026-12-28T10:00:00Z")), null)) }
+            vm.refresh()
+        }
+        rule.onNodeWithTag("history_row_${sent.key}").assert(hasText(sentLine))
+            .assert(hasText("first opened " + formatHistoryDate("2026-12-28T10:00:00Z", java.util.Locale.US, zone)))
+    }
+
+    @Test fun onlyANewlyOpenedRowStandsOut() {
+        val old = historyItem().copy(status = OutgoingStatus.OPENED, firstOpenedAt = "2026-12-28T10:00:00Z")
+        val new = old.copy(capsuleId = "aaaaaaaa-bbbb-4ccc-8ddd-000000000099")
+        rule.setContent { HoldTheme { HistoryScreen(HistoryUiState(items = listOf(new, old), loaded = true), {}, {}, {}, {}, {}, { false }, {}, {}, {}, { null },
+            showHeader = false, fresh = setOf(new.capsuleId)) } }
+        rule.onNodeWithTag("history_fresh_${new.key}", useUnmergedTree = true).assertExists()
+        rule.onNodeWithTag("history_fresh_${old.key}", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test fun theDotIsOnTheHistoryTabUntilHistoryIsTheScreen() {
+        var section by mutableStateOf(ProductSection.HOME)
+        var unread by mutableStateOf<String?>("@sanne opened your postcard")
+        rule.setContent { HoldTheme { ProductFrame(section, {}, { section = ProductSection.SENT }, {}, unread) {} } }
+        rule.onNodeWithTag("history_unread_dot", useUnmergedTree = true).assertIsDisplayed().assertContentDescriptionEquals("@sanne opened your postcard")
+        rule.onNodeWithTag("root_history_button", useUnmergedTree = true).performClick()
+        rule.onNodeWithTag("history_unread_dot", useUnmergedTree = true).assertDoesNotExist()
+        rule.runOnIdle { section = ProductSection.HOME; unread = null }
+        rule.onNodeWithTag("history_unread_dot", useUnmergedTree = true).assertDoesNotExist()
+    }
+
     @Test fun listDetailCodeConfirmationAndSystemBackHaveNoOpeningPath() {
         vm.refresh()
         mount()

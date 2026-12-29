@@ -104,7 +104,6 @@ class MainActivity : AppCompatActivity() {
                             container = container,
                             rootViewModel = rootViewModel,
                             appLocale = appLocale,
-                            stampShowing = receivedStamp.value != null,
                             onStampReceived = { receivedStamp.value = it },
                             onLocaleSelected = { locale ->
                                 // Real no-op for the active language: no
@@ -173,8 +172,6 @@ private fun RootSurface(
     container: AppContainer,
     rootViewModel: RootViewModel,
     appLocale: AppLocale,
-    /** A received stamp covers Home: nothing else speaks up meanwhile. */
-    stampShowing: Boolean,
     /** The stamp a closed postcard gave, or null to clear it on sign-out. */
     onStampReceived: (dev.hryshyn.remanence.billing.ReceivedReplyStamp?) -> Unit,
     onLocaleSelected: (AppLocale) -> Unit,
@@ -194,8 +191,7 @@ private fun RootSurface(
         healthCheckEpoch++
     }
     val historyViewModel: dev.hryshyn.remanence.ui.history.HistoryViewModel = viewModel(factory = factory)
-    val openedViewModel: dev.hryshyn.remanence.ui.home.OpenedPostcardsViewModel = viewModel(factory = factory)
-    val sendAccessViewModel: dev.hryshyn.remanence.ui.settings.SendAccessViewModel = viewModel(factory = factory)
+    val openedViewModel: dev.hryshyn.remanence.opened.OpenedPostcardsViewModel = viewModel(factory = factory)
     val googleViewModel: dev.hryshyn.remanence.auth.GoogleAuthViewModel = viewModel(factory = factory)
     val googleState by googleViewModel.state.collectAsStateWithLifecycle()
     val atomicViewModel: dev.hryshyn.remanence.auth.AtomicRegistrationViewModel = viewModel(factory = factory)
@@ -246,6 +242,18 @@ private fun RootSurface(
             dev.hryshyn.remanence.opened.OpenedPostcardsWorker.schedule(container.appContext, it.userId)
         }
     }
+    // Sent postcards opened since History was last looked at: a dot on its icon, highlighted rows inside.
+    // Asked once per landing on either screen; coming back to the app is a landing too.
+    val openedUnread by openedViewModel.state.collectAsStateWithLifecycle()
+    val openedOwner = (authState as? AuthUiState.Authenticated)?.userId
+    androidx.lifecycle.compose.LifecycleStartEffect(openedOwner, destination) {
+        if (openedOwner != null) when (destination) {
+            AppDestination.Home -> openedViewModel.onHome(openedOwner)
+            AppDestination.History -> openedViewModel.onHistory(openedOwner)
+            else -> openedViewModel.onElsewhere()
+        }
+        onStopOrDispose { }
+    }
     val accountCapability by capabilityViewModel.capability.collectAsStateWithLifecycle()
 
     val homeIntent by rootViewModel.homeIntent.collectAsStateWithLifecycle()
@@ -277,6 +285,10 @@ private fun RootSurface(
     RootScreen(
         onOpenSettings = rootViewModel::openSettings,
         onOpenHistory = rootViewModel::openHistory,
+        historyUnread = openedUnread.takeIf { it.isNotEmpty() }?.let {
+            androidx.compose.ui.platform.LocalConfiguration.current // follows a language switched meanwhile
+            dev.hryshyn.remanence.opened.openedText(androidx.compose.ui.platform.LocalContext.current.resources, it)
+        },
         showPublicHome = homeIntent == null,
         authState = authState,
         destination = destination,
@@ -378,41 +390,18 @@ private fun RootSurface(
             val postcardBilling = container.postcardBilling
             val printedBalance = postcardBilling?.state?.collectAsStateWithLifecycle()?.value
             var counterOpen by rememberSaveable { mutableStateOf(false) }
-            val home: @Composable () -> Unit = {
-                HomeScreen(
-                    state = healthMonitor.state, accountCapability = accountCapability,
-                    publicEntry = authState == AuthUiState.SignedOut,
-                    onCreate = { rootViewModel.requestHomeIntent(HomeIntent.MAKE) },
-                    onScan = { rootViewModel.requestHomeIntent(HomeIntent.OPEN) },
-                    appLocale = appLocale,
-                    onLocaleSelected = onLocaleSelected,
-                    showLanguageSwitch = authenticated == null,
-                    showRecoveryNote = showRecoveryNote,
-                    printedBalance = printedBalance?.printedBalance?.takeIf { authenticated != null },
-                    onPrintedCounter = { counterOpen = true },
-                )
-            }
-            Box(Modifier.fillMaxSize()) {
-                home()
-                if (authenticated != null && !stampShowing) {
-                    val opened by openedViewModel.state.collectAsStateWithLifecycle()
-                    // Each landing on Home asks once; coming back to the app on Home is a landing too.
-                    androidx.lifecycle.compose.LifecycleStartEffect(authenticated.userId) {
-                        openedViewModel.check(authenticated.userId)
-                        onStopOrDispose { }
-                    }
-                    // Leaving Home ends the note; a rotation keeps it.
-                    androidx.compose.runtime.DisposableEffect(Unit) {
-                        onDispose { if (rootViewModel.destination.value != AppDestination.Home) openedViewModel.dismiss() }
-                    }
-                    dev.hryshyn.remanence.ui.home.OpenedStrip(
-                        opened,
-                        onOpen = { openedViewModel.dismiss(); rootViewModel.openHistory() },
-                        onGone = openedViewModel::dismiss,
-                        modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter),
-                    )
-                }
-            }
+            HomeScreen(
+                state = healthMonitor.state, accountCapability = accountCapability,
+                publicEntry = authState == AuthUiState.SignedOut,
+                onCreate = { rootViewModel.requestHomeIntent(HomeIntent.MAKE) },
+                onScan = { rootViewModel.requestHomeIntent(HomeIntent.OPEN) },
+                appLocale = appLocale,
+                onLocaleSelected = onLocaleSelected,
+                showLanguageSwitch = authenticated == null,
+                showRecoveryNote = showRecoveryNote,
+                printedBalance = printedBalance?.printedBalance?.takeIf { authenticated != null },
+                onPrintedCounter = { counterOpen = true },
+            )
             if (counterOpen && postcardBilling != null) {
                 dev.hryshyn.remanence.ui.create.ordered.PrintedCounterSheet(postcardBilling) { counterOpen = false }
             }
@@ -439,6 +428,7 @@ private fun RootSurface(
                 onCreate = { rootViewModel.requestHomeIntent(HomeIntent.MAKE) },
                 showHeader = false,
                 returnsStamp = historyViewModel::returnsStamp,
+                fresh = remember(openedUnread) { openedUnread.mapTo(HashSet()) { it.capsuleId } },
             )
         },
         settingsContent = {
@@ -456,11 +446,6 @@ private fun RootSurface(
                                     dev.hryshyn.remanence.core.model.UserId.parseRest(signedIn.userId))
                             }
                         })
-                },
-                sendAccessContent = {
-                    dev.hryshyn.remanence.ui.settings.SendAccessSettings(
-                        signedIn.userId, container.apiStack.captureSessionRequestLease(),
-                        sendAccessViewModel, rootViewModel::returnToHome)
                 },
                 labContent = {
                     (container.postcardBilling as? dev.hryshyn.remanence.billing.PostcardBillingLabControls)?.let { controls ->

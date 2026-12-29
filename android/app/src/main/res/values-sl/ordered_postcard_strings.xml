@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">znamke: %1$d, odpri knjižico znamk</string>
     <string name="ordered_counter_title">znamke za natisnjene razglednice</string>
     <string name="ordered_counter_explain">vašo zasnovo natisnemo in pošljemo po pošti</string>
     <string name="ordered_counter_separate">lastna papirnata razglednica ne potrebuje znamke</string>
-    <string name="ordered_pack_each_3">približno $4.30 na znamko</string>
-    <string name="ordered_pack_each_5">približno $4 na znamko</string>
+    <string name="ordered_pack_each">približno %1$s na znamko</string>
     <string name="ordered_pack_add_cd">dodaj: %1$s</string>
     <string name="ordered_counter_added">dodano v knjižico: +%1$d</string>
     <string name="ordered_counter_lab_note">testni način: znamke se dodajo brez plačila</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">lastna razglednica</string>
     <string name="ordered_mode_order">naroči pošiljanje</string>
     <string name="ordered_mode_balance">znamke: %1$d</string>
-    <string name="ordered_trial_left">brezplačna pošiljanja: še %1$d od %2$d</string>
-    <string name="ordered_trial_last">to je vaše zadnje brezplačno pošiljanje</string>
-    <string name="ordered_exhausted_title">porabili ste vsa brezplačna pošiljanja</string>
-    <string name="ordered_exhausted_body">s polno različico lahko svoj remanence pripnete na katero koli papirnato razglednico, kolikorkrat želite. vse, kar ste sestavili, ostane tukaj</string>
-    <string name="ordered_unlock">odpri polno različico</string>
-    <string name="ordered_unlock_lab">testni način: odpre se takoj, brez plačila</string>
-    <string name="ordered_exhausted_to_order">ali naročite natisnjeno razglednico, zanjo polna različica ni potrebna</string>
-    <string name="ordered_sent_trial_none">to je bilo vaše zadnje brezplačno pošiljanje</string>
     <string name="ordered_order_explain">nimate svoje razglednice pri roki? opišite sliko ali izberite že pripravljeno naslovnico, mi pa jo natisnemo in pošljemo po pošti</string>
-    <string name="ordered_order_status_none">tiskanje in dostava po pošti · ~$5</string>
+    <string name="ordered_order_status_none">tiskanje in dostava po pošti · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 dni na poti</string>
     <string name="ordered_fact_address">naslov vidi samo tiskarna</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">vaša razglednica bo šla po pošti</string>
     <string name="ordered_done_body">vaš remanence ostane zaprt, dokler razglednica ne prispe. ko jo prejemnik skenira, se vse odpre</string>
     <string name="ordered_done_spent">porabljena 1 znamka · še %1$d</string>
-    <string name="ordered_done_trial_untouched">vaša brezplačna pošiljanja ostajajo tukaj: še %1$d od %2$d</string>
-    <string name="ordered_done_trial_separate">natisnjene razglednice ne porabljajo brezplačnih pošiljanj</string>
     <string name="ordered_done_lab">testni način: nič ni bilo plačano ali poslano po pošti</string>
     <string name="ordered_home">domov</string>
     <string name="ordered_lab_title">laboratorij plačil razglednic (beta)</string>
-    <string name="ordered_lab_status">preizkus lastnih razglednic: %1$d od %2$d · znamke: %3$d</string>
-    <string name="ordered_lab_status_full">polna različica: odprta · znamke: %1$d</string>
-    <string name="ordered_lab_trial_reset">ponastavi brezplačna pošiljanja na 3</string>
-    <string name="ordered_lab_trial_zero">nastavi preizkus na 0</string>
-    <string name="ordered_lab_unlock">odpri polno različico</string>
-    <string name="ordered_lab_lock">zakleni polno različico</string>
     <string name="ordered_lab_balance_zero">ponastavi znamke na 0</string>
     <string name="ordered_lab_promos_reset">pozabi uporabljene promocijske kode</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d znamka</item><item quantity="two">%1$d znamki</item><item quantity="few">%1$d znamke</item><item quantity="other">%1$d znamk</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">imate %1$d znamko</item><item quantity="two">imate %1$d znamki</item><item quantity="few">imate %1$d znamke</item><item quantity="other">imate %1$d znamk</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">imate %1$d znamko, ta razglednica jo bo porabila</item><item quantity="two">imate %1$d znamki, ta razglednica bo porabila eno</item><item quantity="few">imate %1$d znamke, ta razglednica bo porabila eno</item><item quantity="other">imate %1$d znamk, ta razglednica bo porabila eno</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">še %1$d brezplačno pošiljanje</item><item quantity="two">še %1$d brezplačni pošiljanji</item><item quantity="few">še %1$d brezplačna pošiljanja</item><item quantity="other">še %1$d brezplačnih pošiljanj</item></plurals>
-    <string name="ordered_trial_info_cd">kako delujejo brezplačna pošiljanja</string>
-    <string name="ordered_trial_info_title">brezplačna pošiljanja</string>
-    <string name="ordered_trial_info_free">vaša prva tri pošiljanja z lastnimi razglednicami so brezplačna. vsaka razglednica porabi eno</string>
-    <string name="ordered_trial_info_full">s polno različico lahko svoje razglednice pošiljate brez omejitev. ceno bomo objavili pozneje</string>
-    <string name="ordered_trial_info_beta">med beto se polna različica odpre brez plačila</string>
-    <string name="ordered_trial_info_ordered">natisnjene razglednice namesto tega uporabljajo znamke: 1 znamka je 1 razglednica, natisnjena in poslana po pošti. brezplačna pošiljanja ostanejo nedotaknjena</string>
     <string-array name="ordered_prompt_ideas">
         <item>mirno pristanišče ob sončnem vzhodu, majhni beli čolni</item>
         <item>naše kuhinjsko okno, čaj in prvi sneg</item>

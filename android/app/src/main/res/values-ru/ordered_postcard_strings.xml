@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">марок на счету: %1$d, открыть книжку марок</string>
     <string name="ordered_counter_title">марки на печатные открытки</string>
     <string name="ordered_counter_explain">напечатаем ваш дизайн и отправим почтой</string>
     <string name="ordered_counter_separate">для своей бумажной открытки марка не нужна</string>
-    <string name="ordered_pack_each_3">по ~$4.30 за марку</string>
-    <string name="ordered_pack_each_5">по ~$4 за марку</string>
+    <string name="ordered_pack_each">примерно %1$s за марку</string>
     <string name="ordered_pack_add_cd">добавить: %1$s</string>
     <string name="ordered_counter_added">добавлено в книжку: +%1$d</string>
     <string name="ordered_counter_lab_note">тестовый режим: марки добавляются без оплаты</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">своя открытка</string>
     <string name="ordered_mode_order">заказать отправку</string>
     <string name="ordered_mode_balance">марок: %1$d</string>
-    <string name="ordered_trial_left">бесплатные отправки: осталось %1$d из %2$d</string>
-    <string name="ordered_trial_last">это последняя бесплатная отправка</string>
-    <string name="ordered_exhausted_title">бесплатные отправки закончились</string>
-    <string name="ordered_exhausted_body">с полной версией реманенс можно прикрепить к любой бумажной открытке, сколько угодно раз. всё, что вы собрали, останется здесь</string>
-    <string name="ordered_unlock">открыть полную версию</string>
-    <string name="ordered_unlock_lab">тестовый режим: откроется сразу, без оплаты</string>
-    <string name="ordered_exhausted_to_order">или закажите печатную открытку, полная версия для неё не нужна</string>
-    <string name="ordered_sent_trial_none">это была последняя бесплатная отправка</string>
     <string name="ordered_order_explain">нет своей открытки под рукой? придумайте рисунок или выберите готовую обложку, а мы напечатаем её и отправим получателю по почте</string>
-    <string name="ordered_order_status_none">печать и доставка по почте · ~$5</string>
+    <string name="ordered_order_status_none">печать и доставка по почте · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 мм</string>
     <string name="ordered_fact_transit">в пути 5–9 дней</string>
     <string name="ordered_fact_address">адрес видит только типография</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">открытка поедет почтой</string>
     <string name="ordered_done_body">реманенс откроется, когда открытка придёт и получатель её отсканирует</string>
     <string name="ordered_done_spent">использована 1 марка · осталось %1$d</string>
-    <string name="ordered_done_trial_untouched">бесплатные отправки на месте: осталось %1$d из %2$d</string>
-    <string name="ordered_done_trial_separate">печатные открытки не расходуют бесплатные отправки</string>
     <string name="ordered_done_lab">тестовый режим: ничего не оплачено и не отправлено</string>
     <string name="ordered_home">на главную</string>
     <string name="ordered_lab_title">лаборатория оплаты (бета)</string>
-    <string name="ordered_lab_status">свои бесплатно: %1$d из %2$d · марок: %3$d</string>
-    <string name="ordered_lab_status_full">полная версия открыта · марок: %1$d</string>
-    <string name="ordered_lab_trial_reset">вернуть 3 бесплатные отправки</string>
-    <string name="ordered_lab_trial_zero">обнулить бесплатные отправки</string>
-    <string name="ordered_lab_unlock">открыть полную версию</string>
-    <string name="ordered_lab_lock">закрыть полную версию</string>
     <string name="ordered_lab_balance_zero">обнулить марки</string>
     <string name="ordered_lab_promos_reset">забыть применённые промокоды</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d марка</item><item quantity="few">%1$d марки</item><item quantity="many">%1$d марок</item><item quantity="other">%1$d марки</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">у вас %1$d марка</item><item quantity="few">у вас %1$d марки</item><item quantity="many">у вас %1$d марок</item><item quantity="other">у вас %1$d марки</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">у вас %1$d марка, на эту открытку уйдёт одна</item><item quantity="few">у вас %1$d марки, на эту открытку уйдёт одна</item><item quantity="many">у вас %1$d марок, на эту открытку уйдёт одна</item><item quantity="other">у вас %1$d марки, на эту открытку уйдёт одна</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">осталась %1$d бесплатная отправка</item><item quantity="few">осталось %1$d бесплатные отправки</item><item quantity="many">осталось %1$d бесплатных отправок</item><item quantity="other">осталось %1$d бесплатные отправки</item></plurals>
-    <string name="ordered_trial_info_cd">как работают бесплатные отправки</string>
-    <string name="ordered_trial_info_title">бесплатные отправки</string>
-    <string name="ordered_trial_info_free">первые три отправки своих открыток бесплатные. одна открытка — одна отправка</string>
-    <string name="ordered_trial_info_full">с полной версией свои открытки можно отправлять без ограничений. цену объявим позже</string>
-    <string name="ordered_trial_info_beta">пока идёт бета, полная версия открывается без оплаты</string>
-    <string name="ordered_trial_info_ordered">для печатных открыток нужны марки: 1 марка — это 1 открытка с доставкой почтой. бесплатные отправки они не расходуют</string>
     <string-array name="ordered_prompt_ideas">
         <item>тихая гавань на рассвете и белые лодки</item>
         <item>окно кухни, чай и первый снег</item>

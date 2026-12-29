@@ -77,7 +77,7 @@ describe('reply stamp ledger', () => {
     const storage = memory()
     storage.setItem(LAB_STORAGE_KEY, JSON.stringify({ trial: 2, balance: 4, replyStamps: [{ id: 7 }, null, 'x'] }))
     const old = new LocalLabPostcardBilling(storage)
-    expect(old.getSnapshot()).toMatchObject({ ownCardTrialRemaining: 2, printedBalance: 4 })
+    expect(old.getSnapshot()).toMatchObject({ printedBalance: 4 })
     expect(old.attachReplyStamp(ID, null)).toBe('attached')
   })
 })

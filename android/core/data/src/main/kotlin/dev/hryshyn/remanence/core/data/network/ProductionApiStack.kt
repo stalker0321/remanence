@@ -121,9 +121,6 @@ class ProductionApiStack private constructor(
     val stampsRepository: StampsRepository =
         StampsRepository(authenticatedClient, baseUrl, requestLeaseProvider)
 
-    val sendAccessRepository: SendAccessRepository =
-        SendAccessRepository(authenticatedClient, baseUrl, requestLeaseProvider)
-
     /** Recipient first-open claims share the same authenticated lease boundary. */
     val capsuleFirstOpenRepository: CapsuleFirstOpenRepository =
         CapsuleFirstOpenRepository(authenticatedClient, baseUrl, requestLeaseProvider)

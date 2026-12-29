@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">postimerkkejä: %1$d, avaa postimerkkivihko</string>
     <string name="ordered_counter_title">postimerkit painettuihin postikortteihin</string>
     <string name="ordered_counter_explain">painamme korttisi ja postitamme sen</string>
     <string name="ordered_counter_separate">oma paperinen postikortti ei tarvitse postimerkkiä</string>
-    <string name="ordered_pack_each_3">noin $4.30 / postimerkki</string>
-    <string name="ordered_pack_each_5">noin $4 / postimerkki</string>
+    <string name="ordered_pack_each">noin %1$s / postimerkki</string>
     <string name="ordered_pack_add_cd">lisää %1$s</string>
     <string name="ordered_counter_added">lisätty vihkoon: +%1$d</string>
     <string name="ordered_counter_lab_note">testitila: postimerkit lisätään ilman maksua</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">oma kortti</string>
     <string name="ordered_mode_order">tilaa postitus</string>
     <string name="ordered_mode_balance">postimerkit: %1$d</string>
-    <string name="ordered_trial_left">ilmaisia lähetyksiä jäljellä %1$d / %2$d</string>
-    <string name="ordered_trial_last">tämä on viimeinen ilmainen lähetyksesi</string>
-    <string name="ordered_exhausted_title">ilmaiset lähetykset on käytetty</string>
-    <string name="ordered_exhausted_body">täysversiolla voit liittää muiston remanence mihin tahansa paperiseen postikorttiin niin usein kuin haluat. kaikki kokoamasi pysyy täällä</string>
-    <string name="ordered_unlock">avaa täysversio</string>
-    <string name="ordered_unlock_lab">testitila: avautuu heti ilman maksua</string>
-    <string name="ordered_exhausted_to_order">tai tilaa painettu postikortti, se ei vaadi täysversiota</string>
-    <string name="ordered_sent_trial_none">se oli viimeinen ilmainen lähetyksesi</string>
     <string name="ordered_order_explain">eikö omaa postikorttia ole käsillä? kuvaile kuva tai valitse valmis kansikuva, niin painamme sen ja postitamme vastaanottajalle</string>
-    <string name="ordered_order_status_none">painatus ja postitus · ~$5</string>
+    <string name="ordered_order_status_none">painatus ja postitus · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 päivää matkalla</string>
     <string name="ordered_fact_address">vain painotalo näkee osoitteen</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">postikorttisi lähtee postitse</string>
     <string name="ordered_done_body">remanence pysyy suljettuna, kunnes postikortti saapuu. kun vastaanottaja skannaa sen, kaikki avautuu</string>
     <string name="ordered_done_spent">1 postimerkki käytetty · %1$d jäljellä</string>
-    <string name="ordered_done_trial_untouched">ilmaiset lähetyksesi ovat tallessa: %1$d / %2$d jäljellä</string>
-    <string name="ordered_done_trial_separate">painetut postikortit eivät kuluta ilmaisia lähetyksiä</string>
     <string name="ordered_done_lab">testitila: mitään ei maksettu eikä postitettu</string>
     <string name="ordered_home">etusivu</string>
     <string name="ordered_lab_title">maksulaboratorio (beta)</string>
-    <string name="ordered_lab_status">omien korttien kokeilu: %1$d / %2$d · postimerkit: %3$d</string>
-    <string name="ordered_lab_status_full">täysversio: auki · postimerkit: %1$d</string>
-    <string name="ordered_lab_trial_reset">palauta ilmaiset lähetykset (3)</string>
-    <string name="ordered_lab_trial_zero">nollaa ilmaiset lähetykset</string>
-    <string name="ordered_lab_unlock">avaa täysversio</string>
-    <string name="ordered_lab_lock">lukitse täysversio</string>
     <string name="ordered_lab_balance_zero">nollaa postimerkit</string>
     <string name="ordered_lab_promos_reset">unohda käytetyt etukoodit</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d postimerkki</item><item quantity="other">%1$d postimerkkiä</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">sinulla on %1$d postimerkki</item><item quantity="other">sinulla on %1$d postimerkkiä</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">sinulla on %1$d postimerkki, tämä postikortti käyttää sen</item><item quantity="other">sinulla on %1$d postimerkkiä, tämä postikortti käyttää niistä yhden</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d ilmainen lähetys jäljellä</item><item quantity="other">%1$d ilmaista lähetystä jäljellä</item></plurals>
-    <string name="ordered_trial_info_cd">miten ilmaiset lähetykset toimivat</string>
-    <string name="ordered_trial_info_title">ilmaiset lähetykset</string>
-    <string name="ordered_trial_info_free">ensimmäiset kolme lähetystä omilla postikorteillasi ovat ilmaisia. yksi postikortti käyttää yhden lähetyksen</string>
-    <string name="ordered_trial_info_full">täysversiolla voit lähettää omia postikorttejasi rajattomasti. kerromme hinnan myöhemmin</string>
-    <string name="ordered_trial_info_beta">betan aikana täysversio avautuu ilman maksua</string>
-    <string name="ordered_trial_info_ordered">painettuihin postikortteihin käytetään postimerkkejä: 1 postimerkki on 1 painettu ja postitettu postikortti. ilmaiset lähetykset pysyvät ennallaan</string>
     <string-array name="ordered_prompt_ideas">
         <item>hiljainen satama auringonnousussa, pieniä valkoisia veneitä</item>
         <item>keittiömme ikkuna, teetä ja ensilumi</item>

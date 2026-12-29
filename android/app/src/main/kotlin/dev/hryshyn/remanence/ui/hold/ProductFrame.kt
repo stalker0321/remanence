@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,7 +34,9 @@ private class Destination(val section: ProductSection, val label: String, val ic
  */
 @Composable
 fun ProductFrame(section: ProductSection, onHome: () -> Unit, onSent: () -> Unit,
-                 onSettings: () -> Unit, content: @Composable () -> Unit) {
+                 onSettings: () -> Unit,
+                 /** News waiting in the sent list, in words for TalkBack; everyone else sees a dot. */
+                 sentUnread: String? = null, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxSize().background(HoldColors.Paper)) {
         Box(Modifier.weight(1f).fillMaxWidth()) { content() }
         val destinations = listOf(
@@ -68,6 +71,11 @@ fun ProductFrame(section: ProductSection, onHome: () -> Unit, onSent: () -> Unit
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(painterResource(destination.icon), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
+                            if (sentUnread != null && destination.section == ProductSection.SENT && !selected) Box(
+                                Modifier.offset(x = 11.dp, y = (-9).dp).size(12.dp).clip(CircleShape).background(HoldColors.Paper).padding(2.dp)
+                                    .clip(CircleShape).background(HoldColors.Accent)
+                                    .semantics { contentDescription = sentUnread }.testTag("history_unread_dot"),
+                            )
                         }
                         if (labels) Text(destination.label, style = style, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }

@@ -165,8 +165,8 @@ fun PendingSenderSheet(
 }
 
 private fun PendingSenderViewModel.Message.stringRes(): Int = when (this) {
-    PendingSenderViewModel.Message.SEND_LIMIT_REACHED -> R.string.send_publication_limit
-    PendingSenderViewModel.Message.SEND_ACCESS_UNAVAILABLE -> R.string.send_publication_unavailable
+    PendingSenderViewModel.Message.SEND_LIMIT_REACHED,
+    PendingSenderViewModel.Message.SEND_ACCESS_UNAVAILABLE -> R.string.create_audit_upload_retry
     PendingSenderViewModel.Message.FINALIZE_UNKNOWN -> R.string.send_publication_unknown
     PendingSenderViewModel.Message.NETWORK -> R.string.pending_sender_network
     PendingSenderViewModel.Message.SESSION_CHANGED -> R.string.pending_sender_session

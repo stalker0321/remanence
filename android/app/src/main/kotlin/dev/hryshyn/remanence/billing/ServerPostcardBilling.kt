@@ -29,8 +29,7 @@ internal fun replyStampKey(capsuleId: String) = "reply-stamp-${capsuleId.lowerca
  * Real stamps from `/stamps/v1` over the free lab (web `ServerPostcardBilling`).
  * Once the server has answered an account, its balance is the only one shown and
  * lab stamps stay out of sight. While it never has (no such route yet, offline
- * from the start, signed out) this is exactly the lab. The trial, the full
- * version and print orders are the lab's in both cases: the server has no such ledgers.
+ * from the start, signed out) this is exactly the lab.
  */
 class ServerPostcardBilling(
     private val lab: LocalLabPostcardBilling,
@@ -192,10 +191,6 @@ class ServerPostcardBilling(
     override suspend fun placePrintOrder(order: PrintOrderRequest): PrintOrderResult =
         if (real(adopt())) PrintOrderResult.Placed(paidFromBalance = false, entitlements = state.value) else onLab { lab.placePrintOrder(order) }
 
-    override suspend fun unlockFullVersion(): PurchaseResult = onLab { lab.unlockFullVersion() }
-    override fun recordOwnCardSend(sendId: String): PostcardEntitlements { lab.recordOwnCardSend(sendId); publish(); return state.value }
-    override fun setOwnCardTrial(remaining: Int) { lab.setOwnCardTrial(remaining); publish() }
-    override fun setFullVersion(unlocked: Boolean) { lab.setFullVersion(unlocked); publish() }
     override fun setPrintedBalance(balance: Int) { lab.setPrintedBalance(balance); publish() }
 
     private inline fun <T> onLab(act: () -> T): T = act().also { publish() }

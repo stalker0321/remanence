@@ -62,7 +62,7 @@ class AccessDesignTest {
         rule.runOnIdle { handle = "ab" }
         rule.onNodeWithTag("access_handle_continue").assertIsNotEnabled()
         rule.onNodeWithTag("access_handle_guidance").assertTextEquals(rule.activity.getString(R.string.auth_handle_rule))
-        rule.runOnIdle { handle = "vodkolyan" }
+        rule.runOnIdle { handle = "mila" }
         rule.onNodeWithTag("access_handle_continue").assertIsEnabled()
         rule.runOnIdle { busy = true }
         rule.onNodeWithTag("access_handle_continue").assertIsNotEnabled()
@@ -71,7 +71,7 @@ class AccessDesignTest {
 
     @Test fun handleFormHasPinnedActionAndFlatField() {
         rule.setContent { HoldTheme { Surface(Modifier.fillMaxSize()) {
-            AccessPage(onBack = {}) { HandleSetupContent("vodkolyan", {}, false, {}) }
+            AccessPage(onBack = {}) { HandleSetupContent("mila", {}, false, {}) }
         } } }
         rule.onNodeWithTag("access_handle_input").assertIsDisplayed()
         rule.onNodeWithTag("access_handle_continue").assertIsDisplayed().assertIsEnabled()
@@ -124,7 +124,7 @@ class AccessDesignTest {
             CompositionLocalProvider(LocalDensity provides Density(density.density, 1.8f)) {
                 Surface(Modifier.fillMaxSize()) {
                     AccessPage(onBack = {}, footer = { AccessLanguageControl(AppLocale.RUSSIAN, {}) }) {
-                        HandleSetupContent("vodkolyan", {}, false, {})
+                        HandleSetupContent("mila", {}, false, {})
                     }
                 }
             }
@@ -145,7 +145,7 @@ class AccessDesignTest {
 
     @Test fun settingsVisualFixture() {
         rule.setContent { HoldTheme { Surface(Modifier.fillMaxSize()) {
-            SettingsScreen("vodkolyan", AppLocale.SYSTEM, {}, true, {}, {})
+            SettingsScreen("mila", AppLocale.SYSTEM, {}, true, {}, {})
         } } }
         capture("access-settings-en")
     }

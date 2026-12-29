@@ -112,3 +112,15 @@ it('highlights the newly opened row in History', () => {
   expect(html(true)).toContain('unread-dot')
   expect(html(false)).not.toMatch(/data-fresh|unread-dot/)
 })
+it('keeps the day it was sent and tells the opening beside it', () => {
+  const sent = '2026-12-20T10:00:00.000000+00:00'
+  const base = { capsule_id: id(1), protocol_version: 1, delivery_id: null, created_at: '2026-12-19T10:00:00.000000+00:00', published_at: sent, expires_at: null, revoked_at: null,
+    recipient: { user_id: boris, handle: 'anna', hint: null, is_self: false }, locator: { status: 'ACTIVE', code: null }, cancel_action: null, cancel_deadline: null }
+  const summary = (patch: object) => renderToStaticMarkup(createElement(HistoryRow, { row: { ...base, ...patch } as never, t: (key: MessageKey) => catalog.en[key], language: 'en', disabled: false, alive: () => true, returnsStamp: false, onCancel: () => {} })).split('</summary>')[0]!
+  const waiting = summary({ status: 'READY', first_opened_at: null }), opened = summary({ status: 'OPENED', first_opened_at: time })
+  const line = /data-testid="history-sent">.*?<\/span>/
+  expect(waiting).toContain(`sent · <time dateTime="${sent}"`)
+  expect(opened.match(line)![0]).toBe(waiting.match(line)![0])
+  expect(opened).toContain(`opened · <time dateTime="${time}"`)
+  expect(waiting).not.toContain(time)
+})

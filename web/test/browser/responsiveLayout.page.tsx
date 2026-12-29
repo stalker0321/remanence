@@ -41,8 +41,6 @@ const transport: ApiTransport & ByteTransport = {
     calls.push(`${input.method} ${input.path}`)
     if (input.method !== 'GET') return deny('mutation')
     if (input.path === '/v1/capsules/outgoing') return { status: 200, body: { items: historyRows, has_more: false, next_cursor: null } }
-    if (input.path === '/v1/me/send-access') return { status: 200, body: { policy_version: 1, mode: 'record', lifetime: false,
-      free: { self: { limit: 2, used: 1, remaining: 1 }, other: { limit: 2, used: 0, remaining: 2 } }, can_publish: { self: true, other: true } } }
     if (input.path === '/v1/recipients/recent') return { status: 200, body: { items: [] } }
     return deny(input.path)
   },

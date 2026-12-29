@@ -65,6 +65,8 @@ fun RootScreen(
     historyContent: @Composable () -> Unit = {},
     onOpenSettings: (() -> Unit)? = null,
     onOpenHistory: (() -> Unit)? = null,
+    /** What the dot on the History tab says; null shows no dot. */
+    historyUnread: String? = null,
 ) {
     // One transition per boundary, owned by the root: the whole surface
     // dissolves over its last frame, so auth, shell and flows all move the
@@ -96,6 +98,7 @@ fun RootScreen(
         RootSurface(
             carryFront, authState, destination, authenticationContent, homeContent, createContent, scanContent,
             capsuleContent, onExitFlow, showPublicHome, settingsContent, historyContent, onOpenSettings, onOpenHistory,
+            historyUnread,
         )
     }
 }
@@ -125,6 +128,7 @@ private fun RootSurface(
     historyContent: @Composable () -> Unit,
     onOpenSettings: (() -> Unit)?,
     onOpenHistory: (() -> Unit)?,
+    historyUnread: String?,
 ) {
     val modifier = Modifier
     if (authState is AuthUiState.Resolving) {
@@ -168,7 +172,7 @@ private fun RootSurface(
         else -> null
     }
     if (section != null && onOpenSettings != null && onOpenHistory != null) {
-        dev.hryshyn.remanence.ui.hold.ProductFrame(section, onExitFlow, onOpenHistory, onOpenSettings) {
+        dev.hryshyn.remanence.ui.hold.ProductFrame(section, onExitFlow, onOpenHistory, onOpenSettings, historyUnread) {
             key(destination) {
                 when (destination) {
                     AppDestination.Settings -> settingsContent()
@@ -265,7 +269,7 @@ fun AuthenticatedHomeChrome(
 ) {
     if (onSettings != null && onHistory != null) {
         dev.hryshyn.remanence.ui.hold.ProductFrame(
-            dev.hryshyn.remanence.ui.hold.ProductSection.HOME, {}, onHistory, onSettings, homeContent)
+            dev.hryshyn.remanence.ui.hold.ProductSection.HOME, {}, onHistory, onSettings, content = homeContent)
         return
     }
     Column(modifier = modifier.fillMaxSize()) {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 import { useTypewriter } from './typewriter'
 import type { Language, MessageKey } from '../i18n/catalog'
-import { OWN_CARD_TRIAL_SENDS, SINGLE_POSTCARD_PRICE, type PostcardBilling, type PostcardEntitlements } from '../billing/postcardBilling'
+import { DEFAULT_ENTITLEMENTS, priceText, SINGLE_POSTCARD_CENTS, type PostcardBilling, type PostcardEntitlements } from '../billing/postcardBilling'
 import { Sheet } from '../ui/Sheet'
 import { Icon } from '../ui/Primitives'
 import { haptics } from '../ui/haptics'
@@ -32,11 +32,10 @@ const STYLE_MOOD: Record<CoverArtStyle, MessageKey> = {
 /** The tapped style shows its mark this long before the list gives way to the sheet. */
 const STYLE_PICK_MS = 220
 
-const LAB_FALLBACK: PostcardEntitlements = { ownCardTrialRemaining: OWN_CARD_TRIAL_SENDS, fullVersion: false, printedBalance: 0 }
 const noop = () => () => {}
 
 function useEntitlements(billing: PostcardBilling | null): PostcardEntitlements | null {
-  const value = useSyncExternalStore(billing?.subscribe ?? noop, billing?.getSnapshot ?? (() => LAB_FALLBACK), billing?.getSnapshot ?? (() => LAB_FALLBACK))
+  const value = useSyncExternalStore(billing?.subscribe ?? noop, billing?.getSnapshot ?? (() => DEFAULT_ENTITLEMENTS), billing?.getSnapshot ?? (() => DEFAULT_ENTITLEMENTS))
   return billing ? value : null
 }
 
@@ -61,7 +60,7 @@ export function OrderIntro({ printedBalance, cover, onPickCover, t, language }: 
     </button>
     <p className="order-explain" data-testid="order_intro_explain">{t('orderedOrderExplain')}</p>
     <p className={`order-status${printedBalance >= 1 ? ' has-balance' : ''}`} data-testid="order_intro_status">
-      {printedBalance >= 1 ? <LogoStamp /> : <Icon name="postcard" />}<span>{printedBalance >= 1 ? plural(t, language, 'orderedOrderStatusBalance', printedBalance) : t('orderedOrderStatusNone')}</span>
+      {printedBalance >= 1 ? <LogoStamp /> : <Icon name="postcard" />}<span>{printedBalance >= 1 ? plural(t, language, 'orderedOrderStatusBalance', printedBalance) : fill(t('orderedOrderStatusNone'), { price: priceText(language, SINGLE_POSTCARD_CENTS) })}</span>
     </p>
     <ul className="order-facts">
       {(['orderedFactSize', 'orderedFactTransit', 'orderedFactAddress'] as const).map((key) => <li key={key}>{t(key)}</li>)}
@@ -240,13 +239,14 @@ function AddressStep({ state, snap, t }: { state: OrderedPostcardState; snap: Or
   </form>
 }
 
-function ReviewStep({ state, snap, billing, recipientLabel, onTopUp, t }: {
-  state: OrderedPostcardState; snap: OrderedSnapshot; billing: PostcardBilling | null; recipientLabel: string | null; onTopUp: () => void; t: T
+function ReviewStep({ state, snap, billing, recipientLabel, onTopUp, t, language }: {
+  state: OrderedPostcardState; snap: OrderedSnapshot; billing: PostcardBilling | null; recipientLabel: string | null; onTopUp: () => void; t: T; language: Language
 }) {
-  const ent = useEntitlements(billing) ?? LAB_FALLBACK
+  const ent = useEntitlements(billing) ?? DEFAULT_ENTITLEMENTS
   // A real stamp cannot pay for a print until the server has a debit for it.
   const fromBalance = ent.printedBalance >= 1 && !ent.serverStamps
   const lab = billing?.isLab !== false
+  const price = priceText(language, SINGLE_POSTCARD_CENTS)
   const row = (label: string, value: React.ReactNode, tag?: string) => <div className="ledger-row" data-testid={tag}><dt>{label}</dt><dd>{value}</dd></div>
   return <div className="ordered-step" data-testid="ordered_review">
     <h2>{t('orderedReviewTitle')}</h2>
@@ -256,9 +256,9 @@ function ReviewStep({ state, snap, billing, recipientLabel, onTopUp, t }: {
       {row(t('orderedReviewTransit'), t('orderedReviewTransitValue'))}
     </dl>
     <dl className="ledger" data-testid="ordered_ledger">
-      {row(recipientLabel ? `${t('orderedReviewCard')} · ${recipientLabel}` : t('orderedReviewCard'), fromBalance ? t('orderedReviewFromBalance') : SINGLE_POSTCARD_PRICE, 'ordered_ledger_card')}
+      {row(recipientLabel ? `${t('orderedReviewCard')} · ${recipientLabel}` : t('orderedReviewCard'), fromBalance ? t('orderedReviewFromBalance') : price, 'ordered_ledger_card')}
       {fromBalance ? row(t('orderedReviewSpend'), fill(t('orderedReviewSpendValue'), { n: ent.printedBalance - 1 }), 'ordered_ledger_spend') : null}
-      {row(t('orderedReviewPay'), fromBalance ? t('orderedReviewPayNone') : SINGLE_POSTCARD_PRICE, 'ordered_ledger_pay')}
+      {row(t('orderedReviewPay'), fromBalance ? t('orderedReviewPayNone') : price, 'ordered_ledger_pay')}
     </dl>
     {!fromBalance ? <div className="ordered-review-note">
       {lab ? <span>{t('orderedReviewPayLab')}</span> : <span />}
@@ -266,7 +266,7 @@ function ReviewStep({ state, snap, billing, recipientLabel, onTopUp, t }: {
     </div> : null}
     <div className="ordered-actions">
       <button type="button" className="primary" data-testid="ordered_submit" onClick={() => { void state.submit(billing, STEP_DELAY_MS).then(() => { if (state.getSnapshot().stage === 'done') haptics.stampPress() }) }}>
-        {t('orderedSubmit')}{fromBalance ? '' : ` · ${SINGLE_POSTCARD_PRICE}`}
+        {t('orderedSubmit')}{fromBalance ? '' : ` · ${price}`}
       </button>
     </div>
   </div>
@@ -291,12 +291,8 @@ function RenderingStep({ snap, t }: { snap: OrderedSnapshot; t: T }) {
 function DoneStep({ snap, billing, senderLabel, recipientLabel, onGetStamps, onHome, t }: {
   snap: OrderedSnapshot; billing: PostcardBilling | null; senderLabel: string | null; recipientLabel: string | null; onGetStamps: () => void; onHome: () => void; t: T
 }) {
-  const ent = useEntitlements(billing)
   const lines: [string, string][] = []
   if (snap.receipt?.paidFromBalance) lines.push([fill(t('orderedDoneSpent'), { n: snap.receipt.entitlements.printedBalance }), 'ordered_done_spent'])
-  if (ent && !ent.fullVersion) lines.push([ent.ownCardTrialRemaining > 0
-    ? fill(t('orderedDoneTrialUntouched'), { n: ent.ownCardTrialRemaining, total: OWN_CARD_TRIAL_SENDS })
-    : t('orderedDoneTrialSeparate'), 'ordered_done_trial'])
   if (billing?.isLab !== false) lines.push([t('orderedDoneLab'), 'ordered_lab_badge'])
   return <div className="ordered-step ordered-done" data-testid="ordered_done">
     {snap.chosen ? <CoverImage v={snap.chosen} className="ordered-done-card" /> : null}
@@ -340,7 +336,7 @@ export function OrderedTab({ state, billing, backStamp, senderLabel = null, reci
         </div> : null}
         {snap.stage === 'preview' ? <PreviewStep state={state} snap={snap} postmark={postmark} t={t} /> : null}
         {snap.stage === 'address' ? <AddressStep state={state} snap={snap} t={t} /> : null}
-        {snap.stage === 'review' ? <ReviewStep state={state} snap={snap} billing={billing} recipientLabel={recipientLabel} onTopUp={() => setCounterOpen(true)} t={t} /> : null}
+        {snap.stage === 'review' ? <ReviewStep state={state} snap={snap} billing={billing} recipientLabel={recipientLabel} onTopUp={() => setCounterOpen(true)} t={t} language={language} /> : null}
         {snap.stage === 'rendering' ? <RenderingStep snap={snap} t={t} /> : null}
         {snap.stage === 'done' ? <DoneStep snap={snap} billing={billing} senderLabel={senderLabel} recipientLabel={recipientLabel} onGetStamps={() => setCounterOpen(true)} onHome={onHome} t={t} /> : null}
       </div>}

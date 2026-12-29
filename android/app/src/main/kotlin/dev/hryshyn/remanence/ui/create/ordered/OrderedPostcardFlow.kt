@@ -678,11 +678,11 @@ private fun ColumnScope.ReviewStep(state: OrderedPostcardState, billing: Postcar
         Spacer(Modifier.height(12.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 16.dp, vertical = 6.dp).testTag("ordered_ledger")) {
             LedgerRow(recipientLabel?.let { "${stringResource(R.string.ordered_review_card)} · $it" } ?: stringResource(R.string.ordered_review_card),
-                if (fromBalance) stringResource(R.string.ordered_review_from_balance) else PrintedPack.ONE.priceLabel, tag = "ordered_ledger_card")
+                if (fromBalance) stringResource(R.string.ordered_review_from_balance) else PrintedPack.ONE.price(currentLocale()), tag = "ordered_ledger_card")
             if (fromBalance) LedgerRow(stringResource(R.string.ordered_review_spend),
                 stringResource(R.string.ordered_review_spend_value, ent.printedBalance - 1), tag = "ordered_ledger_spend")
             LedgerRow(stringResource(R.string.ordered_review_pay),
-                if (fromBalance) stringResource(R.string.ordered_review_pay_none) else PrintedPack.ONE.priceLabel, tag = "ordered_ledger_pay")
+                if (fromBalance) stringResource(R.string.ordered_review_pay_none) else PrintedPack.ONE.price(currentLocale()), tag = "ordered_ledger_pay")
         }
         if (!fromBalance) {
             Row(Modifier.fillMaxWidth().padding(top = 10.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -695,7 +695,7 @@ private fun ColumnScope.ReviewStep(state: OrderedPostcardState, billing: Postcar
         }
     }
     HoldButton(onSubmit, Modifier.fillMaxWidth().padding(top = 10.dp).testTag("ordered_submit")) {
-        Text(stringResource(R.string.ordered_submit) + if (!fromBalance) " · " + PrintedPack.ONE.priceLabel else "")
+        Text(stringResource(R.string.ordered_submit) + if (!fromBalance) " · " + PrintedPack.ONE.price(currentLocale()) else "")
     }
 }
 
@@ -731,7 +731,6 @@ private fun RenderingStep(state: OrderedPostcardState) {
 
 @Composable
 private fun ColumnScope.DoneStep(state: OrderedPostcardState, billing: PostcardBilling?, senderLabel: String?, recipientLabel: String?, onHome: () -> Unit) {
-    val ent = billing?.state?.collectAsStateWithLifecycle()?.value
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).testTag("ordered_done"),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(16.dp))
@@ -746,9 +745,6 @@ private fun ColumnScope.DoneStep(state: OrderedPostcardState, billing: PostcardB
         Spacer(Modifier.height(16.dp))
         val lines = buildList {
             if (state.receipt?.paidFromBalance == true) add(stringResource(R.string.ordered_done_spent, state.receipt!!.entitlements.printedBalance) to "ordered_done_spent")
-            if (ent != null && !ent.fullVersion) add(
-                (if (ent.ownCardTrialRemaining > 0) stringResource(R.string.ordered_done_trial_untouched, ent.ownCardTrialRemaining, PostcardEntitlements.OWN_CARD_TRIAL_SENDS)
-                else stringResource(R.string.ordered_done_trial_separate)) to "ordered_done_trial")
             if (billing?.isLab != false) add(stringResource(R.string.ordered_done_lab) to "ordered_lab_badge")
         }
         lines.forEach { (text, tag) ->

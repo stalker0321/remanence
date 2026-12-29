@@ -28,7 +28,7 @@ describe('routes', () => {
 
   it('addresses /me and /<nick>', () => {
     expect(parseLocation('/me')).toEqual({ route: 'create', recipient: { kind: 'self' } })
-    expect(parseLocation('/Iren.77')).toEqual({ route: 'create', recipient: { kind: 'named', handle: 'iren.77' } })
+    expect(parseLocation('/Sanne.42')).toEqual({ route: 'create', recipient: { kind: 'named', handle: 'sanne.42' } })
     expect(parseLocation('/@bob_x/')).toEqual({ route: 'create', recipient: { kind: 'named', handle: 'bob_x' } })
     expect(parseLocation('/ab').route).toBe('home')
     expect(parseLocation('/.hidden').route).toBe('home')

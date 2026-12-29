@@ -18,10 +18,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.billing.PostcardBilling
 import dev.hryshyn.remanence.billing.PostcardBillingLabControls
-import dev.hryshyn.remanence.billing.PostcardEntitlements
 import dev.hryshyn.remanence.ui.hold.HoldColors
 
-/** Quiet QA rows for the debug/beta postcard billing lab: jump straight to any trial/balance state. */
+/** Quiet QA rows for the debug/beta postcard billing lab: start again from no stamps or unused codes. */
 @Composable
 fun PostcardBillingLabSection(billing: PostcardBilling, controls: PostcardBillingLabControls) {
     val ent by billing.state.collectAsStateWithLifecycle()
@@ -29,18 +28,11 @@ fun PostcardBillingLabSection(billing: PostcardBilling, controls: PostcardBillin
         Text(stringResource(R.string.ordered_lab_title), Modifier.semantics { heading() },
             style = MaterialTheme.typography.labelSmall, color = HoldColors.Muted)
         Text(
-            if (ent.fullVersion) stringResource(R.string.ordered_lab_status_full, ent.printedBalance)
-            else stringResource(R.string.ordered_lab_status, ent.ownCardTrialRemaining, PostcardEntitlements.OWN_CARD_TRIAL_SENDS, ent.printedBalance),
+            stringResource(R.string.ordered_mode_balance, ent.printedBalance),
             style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted,
             modifier = Modifier.padding(bottom = 2.dp).testTag("settings_lab_status"),
         )
         SettingsGroup {
-            SettingsActionRow(stringResource(R.string.ordered_lab_trial_reset), onClick = { controls.setOwnCardTrial(PostcardEntitlements.OWN_CARD_TRIAL_SENDS) },
-                modifier = Modifier.testTag("settings_lab_trial_reset"))
-            SettingsActionRow(stringResource(R.string.ordered_lab_trial_zero), onClick = { controls.setOwnCardTrial(0) },
-                modifier = Modifier.testTag("settings_lab_trial_zero"))
-            SettingsActionRow(stringResource(if (ent.fullVersion) R.string.ordered_lab_lock else R.string.ordered_lab_unlock),
-                onClick = { controls.setFullVersion(!ent.fullVersion) }, modifier = Modifier.testTag("settings_lab_full_toggle"))
             SettingsActionRow(stringResource(R.string.ordered_lab_balance_zero), onClick = { controls.setPrintedBalance(0) },
                 modifier = Modifier.testTag("settings_lab_balance_zero"))
             SettingsActionRow(stringResource(R.string.ordered_lab_promos_reset), onClick = controls::resetPromoCodes,

@@ -161,7 +161,6 @@ class ServerStampsTest {
         assertFalse("no print debit on the server, so none is claimed", placed.paidFromBalance)
         assertEquals(4, phone.balance)
         assertEquals(9, phone.lab.state.value.printedBalance)
-        assertEquals(2, phone.billing.recordOwnCardSend("own").ownCardTrialRemaining)
     }
 
     @Test fun withoutTheRouteOrOfflineFromTheStartEverythingIsTheLab() = runTest {

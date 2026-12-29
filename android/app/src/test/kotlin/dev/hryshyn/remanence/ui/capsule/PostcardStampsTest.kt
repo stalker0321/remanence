@@ -203,7 +203,7 @@ class PostcardStampsTest {
     @Test
     fun senderHandleReadsTheSealedLineWithoutAnAt() {
         // GeneratorExpression.senderMarkText seals "From " + handleNormalized, which has no @.
-        assertEquals("@vodkolyan", PostcardStamps.senderHandle("From vodkolyan"))
+        assertEquals("@mila", PostcardStamps.senderHandle("From mila"))
         assertEquals("@anna.k_2", PostcardStamps.senderHandle("From anna.k_2"))
         assertEquals("@anna", PostcardStamps.senderHandle("From @anna"))
         assertNull(PostcardStamps.senderHandle("From "))

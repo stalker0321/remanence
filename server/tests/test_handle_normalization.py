@@ -86,5 +86,23 @@ def test_app_paths_are_reserved_handles() -> None:
         assert normalize_handle(word) == word and word in RESERVED
         with pytest.raises(HandleReserved):
             ensure_claimable(word)
-    assert all(normalize_handle(word) == word for word in RESERVED)
-    ensure_claimable("vodkolyan")
+    assert all(normalize_handle(word) == word for word in RESERVED if len(word) >= 3)
+    ensure_claimable("friend_qa")
+
+
+@pytest.mark.parametrize("word", """
+    c o terms privacy support review stamps order orders pay payment billing
+    checkout api app help admin about download login signin signup auth status
+    blog press legal security contact settings history scan create send open gift
+    promo reply invite ref webhook webhooks static assets cdn www mail hello
+    remanence team official demo test
+    mila anya claire sofia sanne hanna lucas marco nina elena
+""".split())
+def test_routes_and_demo_people_cannot_be_claimed(word) -> None:
+    from remanence.users.handles import HandleReserved, ensure_claimable
+
+    with pytest.raises(HandleReserved):
+        ensure_claimable(word)
+    if len(word) >= 3:
+        with pytest.raises(HandleReserved):
+            ensure_claimable(normalize_handle(f"@{word.upper()}"))

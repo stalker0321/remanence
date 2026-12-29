@@ -4,10 +4,10 @@ import { ServerPostcardBilling } from './serverPostcardBilling'
 import type { StampsApi } from './stampsApi'
 
 /**
- * The single switch for ordered printed postcards + the own-card trial
+ * The single switch for ordered printed postcards
  * (Android `OrderedPostcardsFeature` + `PostcardBillingProvider`). On for the
  * beta web app: real server stamps (given `stamps`) over the free local lab.
- * Off → no counter pill, no tabs, no trial: the unchanged own-card flow. When
+ * Off → no counter pill, no tabs: the unchanged own-card flow. When
  * real payments land, return the real implementation here; nothing else changes.
  */
 export const ORDERED_POSTCARDS_ENABLED = true

@@ -40,15 +40,7 @@ class OrderedPostcardsUxTest {
         billing = LocalLabPostcardBilling.create(context)
     }
 
-    // ---- Free-sends info and cover sheet ----
-
-    @Test fun theInfoButtonBesideTheTrialLineExplainsTheFreeSends() {
-        composeRule.setContent { HoldTheme { SentTrialFooter(2, lab = true) } }
-        composeRule.onNodeWithTag("trial_info_sheet").assertDoesNotExist()
-        composeRule.onNodeWithTag("trial_info").assertContentDescriptionEquals("how free sends work").performClick()
-        composeRule.onNodeWithText("free sends").assertIsDisplayed()
-        composeRule.onNodeWithText("printed postcards use stamps instead", substring = true).assertExists()
-    }
+    // ---- Cover sheet ----
 
     @Test fun coverSheetShowsTheChosenStyleAndTypesAnIdeaIntoTheEmptyPrompt() {
         val state = OrderedPostcardState(PlaceholderPostcardCoverGenerator(), null)
@@ -117,7 +109,7 @@ class OrderedPostcardsUxTest {
         composeRule.onNodeWithTag("home_printed_pill").assertIsDisplayed().assertContentDescriptionContains("0", substring = true)
         composeRule.onNodeWithTag("home_printed_pill").performClick()
         composeRule.runOnIdle { assertEquals(1, opened) }
-        // Home stays clean: no trial counter, banner or "free" copy.
+        // Home stays clean: no counter of sends, banner or "free" copy.
         composeRule.onAllNodesWithText("free", substring = true, ignoreCase = true).assertCountEquals(0)
         composeRule.onAllNodesWithText("sends left", substring = true).assertCountEquals(0)
     }
@@ -144,7 +136,10 @@ class OrderedPostcardsUxTest {
         composeRule.onNodeWithTag("counter_promo_field").assertExists()
         composeRule.onNodeWithTag("counter_promo_apply").assertExists()
         composeRule.onAllNodesWithText("gift", substring = true, ignoreCase = true).assertCountEquals(0)
-        listOf(1, 3, 5).forEach { composeRule.onNodeWithTag("counter_pack_$it").assertExists() }
+        for ((count, words) in listOf(1 to listOf("€4.49"), 3 to listOf("€11.99", "about €4.00 per stamp"), 5 to listOf("€18.99", "about €3.80 per stamp"),
+            10 to listOf("€34.99", "about €3.50 per stamp"))) words.forEach {
+            composeRule.onNode(hasText(it) and hasAnyAncestor(hasTestTag("counter_pack_$count")), useUnmergedTree = true).assertExists()
+        }
     }
 
     @Test fun counterPacksCreditInstantlyInTheLab() {
@@ -155,7 +150,6 @@ class OrderedPostcardsUxTest {
         composeRule.waitUntil(2_000) { billing.state.value.printedBalance == 4 }
         composeRule.onNodeWithTag("counter_balance").assertTextEquals("you have 4 stamps")
         composeRule.onNodeWithTag("counter_flash").assertTextEquals("added to your booklet: +1")
-        assertEquals(3, billing.state.value.ownCardTrialRemaining)
     }
 
     @Test fun promoAppliesOnceThenSaysUsedAndRejectsUnknown() {
@@ -181,8 +175,7 @@ class OrderedPostcardsUxTest {
         composeRule.setContent {
             HoldTheme {
                 Column(Modifier.fillMaxSize()) {
-                    AttachStep(billing, state, onUnlock = { kotlinx.coroutines.runBlocking { billing.unlockFullVersion() } },
-                        camera = { m -> Box(m.testTag("fake_camera")) })
+                    AttachStep(billing, state, camera = { m -> Box(m.testTag("fake_camera")) })
                 }
                 if (state.sheetOpen) CoverPickerSheet(state, kotlinx.coroutines.MainScope())
             }
@@ -200,50 +193,10 @@ class OrderedPostcardsUxTest {
         composeRule.onNodeWithTag("attach_mode_switch").onChildren().filter(hasText("free", substring = true, ignoreCase = true)).assertCountEquals(0)
     }
 
-    @Test fun ownTabWithFullTrialShowsCameraAndRemainingLine() {
+    @Test fun theOwnTabIsTheCameraAndNothingAboutLimits() {
         setAttach()
         composeRule.onNodeWithTag("fake_camera").assertExists()
-        composeRule.onNodeWithTag("own_trial_line").assertExists()
-        composeRule.onNodeWithText("3 of 3 free sends left").assertIsDisplayed()
-    }
-
-    @Test fun ownTabOnLastTrialSendShowsTheWarmLine() {
-        billing.setOwnCardTrial(1)
-        setAttach()
-        composeRule.onNodeWithTag("fake_camera").assertExists()
-        composeRule.onNodeWithTag("own_trial_last").assertExists()
-        composeRule.onNodeWithText("this is your last free send").assertIsDisplayed()
-    }
-
-    @Test fun ownTabWithFullVersionIsPureCamera() {
-        billing.setFullVersion(true)
-        setAttach()
-        composeRule.onNodeWithTag("fake_camera").assertExists()
-        composeRule.onNodeWithTag("own_trial_line").assertDoesNotExist()
-        composeRule.onNodeWithTag("own_trial_last").assertDoesNotExist()
-        composeRule.onAllNodesWithText("free", substring = true, ignoreCase = true).assertCountEquals(0)
-    }
-
-    @Test fun exhaustedTrialShowsNoCameraAndUnlockOpensIt() {
-        billing.setOwnCardTrial(0)
-        setAttach()
-        composeRule.onNodeWithTag("fake_camera").assertDoesNotExist()
-        composeRule.onNodeWithTag("own_exhausted").assertExists()
-        composeRule.onNodeWithText("you’ve used all your free sends").assertIsDisplayed()
-        composeRule.onNodeWithTag("own_unlock").performClick()
-        composeRule.waitUntil(2_000) { billing.state.value.fullVersion }
-        composeRule.onNodeWithTag("fake_camera").assertExists()
-        composeRule.onNodeWithTag("own_exhausted").assertDoesNotExist()
-    }
-
-    @Test fun exhaustedTrialSwitchesToOrderWithoutCameraOrSheet() {
-        billing.setOwnCardTrial(0)
-        val state = setAttach()
-        composeRule.onNodeWithTag("own_to_order").performScrollTo().performClick()
-        composeRule.onNodeWithTag("order_intro").assertExists()
-        composeRule.onNodeWithTag("fake_camera").assertDoesNotExist()
-        composeRule.runOnIdle { assertFalse(state.sheetOpen); assertEquals(AttachMode.ORDER, state.attachMode) }
-        composeRule.onNodeWithTag("ordered_sheet").assertDoesNotExist()
+        for (word in listOf("free", "left", "full version")) composeRule.onAllNodesWithText(word, substring = true, ignoreCase = true).assertCountEquals(0)
     }
 
     @Test fun orderTabShowsIntroAndOpensTheCoverSheetOnlyFromTheButton() {
@@ -251,7 +204,7 @@ class OrderedPostcardsUxTest {
         composeRule.onNodeWithTag("attach_mode_order").performClick()
         composeRule.onNodeWithTag("order_intro").assertExists()
         composeRule.onNodeWithTag("order_intro_explain").assertExists()
-        composeRule.onNodeWithText("printing and mail delivery · ~$5").assertExists()
+        composeRule.onNodeWithText("printing and mail delivery · €4.49").assertExists()
         composeRule.runOnIdle { assertFalse(state.sheetOpen) }
         composeRule.onNodeWithTag("ordered_sheet").assertDoesNotExist()
         composeRule.onNodeWithTag("order_pick_cover").performClick()
@@ -268,30 +221,15 @@ class OrderedPostcardsUxTest {
         composeRule.onAllNodesWithText("free", substring = true, ignoreCase = true).assertCountEquals(0)
     }
 
-    // ---- Sent footer + Settings lab ----
-
-    @Test fun sentFooterShowsRemainingOrLast() {
-        var remaining by androidx.compose.runtime.mutableIntStateOf(2)
-        composeRule.setContent { HoldTheme { SentTrialFooter(remaining) } }
-        composeRule.onNodeWithText("2 free sends left").assertIsDisplayed()
-        remaining = 1
-        composeRule.onNodeWithText("1 free send left").assertIsDisplayed()
-        remaining = 0
-        composeRule.onNodeWithText("that was your last free send").assertIsDisplayed()
-    }
+    // ---- Settings lab ----
 
     @Test fun settingsLabRowsDriveTheStore() {
         composeRule.setContent { HoldTheme { PostcardBillingLabSection(billing, billing) } }
-        composeRule.onNodeWithTag("settings_lab_trial_zero").performClick()
-        composeRule.runOnIdle { assertEquals(0, billing.state.value.ownCardTrialRemaining) }
-        composeRule.onNodeWithTag("settings_lab_trial_reset").performClick()
-        composeRule.runOnIdle { assertEquals(3, billing.state.value.ownCardTrialRemaining) }
-        composeRule.onNodeWithTag("settings_lab_full_toggle").performClick()
-        composeRule.runOnIdle { assertTrue(billing.state.value.fullVersion) }
-        composeRule.onNodeWithTag("settings_lab_full_toggle").performClick()
-        composeRule.runOnIdle { assertFalse(billing.state.value.fullVersion) }
         composeRule.runOnIdle { billing.setPrintedBalance(5) }
+        composeRule.onNodeWithTag("settings_lab_status").assertTextEquals("stamps: 5")
         composeRule.onNodeWithTag("settings_lab_balance_zero").performClick()
         composeRule.runOnIdle { assertEquals(0, billing.state.value.printedBalance) }
+        composeRule.onNodeWithTag("settings_lab_promos_reset").assertExists()
+        composeRule.onAllNodes(hasClickAction()).assertCountEquals(2)
     }
 }

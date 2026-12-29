@@ -53,8 +53,7 @@ def exact(data, *, mode="enforce", lifetime=False, own=0, other=0):
         "policy_version": 1, "mode": mode, "lifetime": lifetime,
         "free": {"self": {"limit": 2, "used": own, "remaining": 2 - own},
                  "other": {"limit": 2, "used": other, "remaining": 2 - other}},
-        "can_publish": {"self": mode == "record" or lifetime or own < 2,
-                        "other": mode == "record" or lifetime or other < 2},
+        "can_publish": {"self": True, "other": True},
     }
     assert type(data["lifetime"]) is bool
     assert all(type(value) is bool for value in data["can_publish"].values())

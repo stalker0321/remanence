@@ -113,8 +113,8 @@ fun CreateScreen(
     /** People already sent to; given the typed text while the name field is in use, else null. */
     recentRecipientsContent: @Composable (typed: String?) -> Unit = {},
     /**
-     * Own-card trial + printed balance. Non-null only in debug/beta (lab);
-     * null keeps the plain camera step with no trial and no ordered path.
+     * Stamps for printed postcards. Non-null only in debug/beta (lab); null
+     * keeps the plain camera step with no ordered path.
      */
     billing: dev.hryshyn.remanence.billing.PostcardBilling? = null,
     /** The signed-in sender's "@name", written on a reply stamp. */
@@ -188,19 +188,6 @@ fun CreateScreen(
     if (pane == CreatePane.STEPS && ordered != null && ordered.sheetOpen && step == CreateViewModel.Step.FRONT) {
         dev.hryshyn.remanence.ui.create.ordered.CoverPickerSheet(ordered, orderedScope)
     }
-    // A real own-card send: one trial send is spent (idempotent per capsule).
-    var sentTrial by remember { mutableStateOf<dev.hryshyn.remanence.billing.PostcardEntitlements?>(null) }
-    if (postcardBilling != null) {
-        // Shown only in the not-cancelled "done" branch below.
-        LaunchedEffect(step, viewModel.capsuleId) {
-            if (step == CreateViewModel.Step.PUBLISHED) {
-                val before = postcardBilling.state.value
-                val after = postcardBilling.recordOwnCardSend(viewModel.capsuleId)
-                sentTrial = after.takeIf { !before.fullVersion && !after.fullVersion }
-            } else sentTrial = null
-        }
-    }
-
     // The "done" screen is felt once per postcard, not again after a rotation.
     val haptics = rememberRemanenceHaptics()
     var feltSent by rememberSaveable { mutableStateOf<String?>(null) }
@@ -360,7 +347,6 @@ fun CreateScreen(
                         if (postcardBilling != null && ordered != null) {
                             AttachStep(
                                 billing = postcardBilling, ordered = ordered,
-                                onUnlock = { orderedScope.launch { postcardBilling.unlockFullVersion() } },
                                 camera = camera,
                             )
                         } else camera(Modifier.weight(1f).fillMaxWidth())
@@ -456,10 +442,7 @@ fun CreateScreen(
                             Spacer(Modifier.height(20.dp))
                             PostcardBackCode(pendingCode!!.locatorCode)
                         }
-                        sentTrial?.let {
-                            Spacer(Modifier.height(20.dp))
-                            dev.hryshyn.remanence.ui.create.ordered.SentTrialFooter(it.ownCardTrialRemaining, lab = postcardBilling?.isLab == true)
-                        }
+                        if (!viewModel.isSelfAddressed) OpenedNotificationOffer(Modifier.padding(top = 20.dp))
                         if (postcardBilling != null) {
                             val sentTo by viewModel.confirmedRecipient.collectAsStateWithLifecycle()
                             Spacer(Modifier.height(20.dp))
@@ -1517,8 +1500,9 @@ internal fun createLookupFailureCopy(reason: RecipientLookupUiState.Failure): In
 internal fun createUploadPendingCopy(status: CreateViewModel.CreateUploadStatus): Int =
     when (status) {
         is CreateViewModel.CreateUploadStatus.PublicationIssue -> when (status.kind) {
-            CreateViewModel.PublicationIssueKind.LIMIT -> R.string.send_publication_limit
-            CreateViewModel.PublicationIssueKind.ACCESS_UNAVAILABLE -> R.string.send_publication_unavailable
+            // An older server could still answer with a quota; to the sender both are only "not yet".
+            CreateViewModel.PublicationIssueKind.LIMIT,
+            CreateViewModel.PublicationIssueKind.ACCESS_UNAVAILABLE -> R.string.create_audit_upload_retry
             CreateViewModel.PublicationIssueKind.UNKNOWN ->
                 if (status.retryable) R.string.send_publication_unknown_retry else R.string.send_publication_unknown
         }

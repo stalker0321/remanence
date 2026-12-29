@@ -81,31 +81,12 @@ async function capture(name) {
 async function button(key, root = page) {
   return root.getByRole('button', { name: await page.evaluate((name) => window.t384.messages[name], key), exact: true })
 }
-async function access({ phase, self, other, display = 'counts', mode = 'enforce', lifetime = false }, first = false) {
-  const incoming = page.waitForResponse(isPath(accessPath))
+// Own postcards have no quota: Settings shows no counter, whatever mode the server runs in.
+async function access({ phase }, first = false) {
   if (first) await page.goto(`${host.url}#/settings`)
-  else if (new URL(page.url()).pathname === '/settings') await page.locator('[data-testid=access-refresh]').click()
   else await page.evaluate(() => { history.pushState(null, '', '/settings'); dispatchEvent(new Event('remanence:route')) })
-  const response = await incoming
-  check(`${phase}: response status`, response.status() === (display === 'off' ? 404 : 200))
-  check(`${phase}: real private cache header`, response.headers()['cache-control'] === 'private, no-store')
-  if (display === 'off') {
-    await page.waitForFunction(() => document.querySelector('[data-testid=send-access]') === null)
-    check('OFF hides whole access block', await page.locator('[data-testid=access-self], [data-testid=access-lifetime], [data-testid=access-record]').count() === 0)
-  } else {
-    const data = realBody(response)
-    assert.deepEqual(data, { policy_version: 1, mode, lifetime,
-      free: { self: { limit: 2, used: 2 - self, remaining: self }, other: { limit: 2, used: 2 - other, remaining: other } },
-      can_publish: { self: mode === 'record' || lifetime || self > 0, other: mode === 'record' || lifetime || other > 0 } })
-    check(`${phase}: exact real DTO`, true)
-    if (display === 'counts') await page.waitForFunction(([own, other]) =>
-      document.querySelector('[data-testid=access-self]')?.textContent?.startsWith(`${own} / 2`)
-      && document.querySelector('[data-testid=access-other]')?.textContent?.startsWith(`${other} / 2`), [self, other])
-    else {
-      await page.locator(`[data-testid=access-${display}]`).waitFor()
-      check(`${phase}: no false exhausted counters`, await page.locator('[data-testid=send-access] dd').count() === 0)
-    }
-  }
+  await page.locator('.settings-layout').waitFor()
+  check(`${phase}: no sending counter in Settings`, await page.locator('[data-testid=send-access]').count() === 0)
   await capture(phase)
 }
 async function history() {

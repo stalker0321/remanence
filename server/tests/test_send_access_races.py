@@ -84,12 +84,13 @@ def test_last_free_slot_commit_or_rollback(session_factory, tmp_path, arms, firs
                 holder.commit()
         finally:
             holder.rollback()
-        assert future.result(timeout=5) == ("SEND_LIMIT_REACHED" if first_commits else "ok")
+        assert future.result(timeout=5) == "ok"
     with session_factory() as check:
         rows = list(check.scalars(select(SendPublication)))
-        assert len(rows) == 2 and {row.free_slot for row in rows} == {1, 2}
+        # The slot itself is never given twice; the one that missed it is sent all the same.
+        assert sorted(row.free_slot or 0 for row in rows) == ([0, 1, 2] if first_commits else [1, 2])
         assert (first.row(check).state == "DRAFT") is (not first_commits)
-        assert (second.row(check).state == "DRAFT") is first_commits
+        assert second.row(check).state != "DRAFT"
 
 
 @pytest.mark.parametrize("arm", ["v1", "v2"])

@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">francobolli: %1$d, apri il libretto di francobolli</string>
     <string name="ordered_counter_title">francobolli per cartoline stampate</string>
     <string name="ordered_counter_explain">stampiamo il tuo design e lo spediamo per posta</string>
     <string name="ordered_counter_separate">per la tua cartolina di carta non serve un francobollo</string>
-    <string name="ordered_pack_each_3">circa 4,30 $ a francobollo</string>
-    <string name="ordered_pack_each_5">circa 4 $ a francobollo</string>
+    <string name="ordered_pack_each">circa %1$s a francobollo</string>
     <string name="ordered_pack_add_cd">aggiungi %1$s</string>
     <string name="ordered_counter_added">nel tuo libretto: +%1$d</string>
     <string name="ordered_counter_lab_note">modalità di prova: i francobolli vengono aggiunti senza pagamento</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">la tua cartolina</string>
     <string name="ordered_mode_order">ordina spedizione</string>
     <string name="ordered_mode_balance">francobolli %1$d</string>
-    <string name="ordered_trial_left">%1$d di %2$d invii gratuiti rimanenti</string>
-    <string name="ordered_trial_last">questo è il tuo ultimo invio gratuito</string>
-    <string name="ordered_exhausted_title">hai usato tutti i tuoi invii gratuiti</string>
-    <string name="ordered_exhausted_body">con la versione completa puoi collegare un ricordo remanence a qualsiasi cartolina di carta, tutte le volte che vuoi. tutto ciò che hai preparato resta qui</string>
-    <string name="ordered_unlock">apri la versione completa</string>
-    <string name="ordered_unlock_lab">modalità di prova: si apre subito, senza pagamento</string>
-    <string name="ordered_exhausted_to_order">oppure ordina una cartolina stampata, non serve la versione completa</string>
-    <string name="ordered_sent_trial_none">quello era il tuo ultimo invio gratuito</string>
     <string name="ordered_order_explain">non hai una tua cartolina a portata di mano? descrivi un’immagine o scegli una copertina pronta, la stampiamo e la spediamo noi per posta</string>
-    <string name="ordered_order_status_none">stampa e spedizione per posta · ~5 $</string>
+    <string name="ordered_order_status_none">stampa e spedizione per posta · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 giorni di viaggio</string>
     <string name="ordered_fact_address">solo la tipografia vede l’indirizzo</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">la tua cartolina partirà per posta</string>
     <string name="ordered_done_body">il tuo ricordo remanence resta chiuso finché la cartolina non arriva. appena verrà scansionata, si aprirà tutto</string>
     <string name="ordered_done_spent">1 francobollo usato · %1$d nel libretto</string>
-    <string name="ordered_done_trial_untouched">i tuoi invii gratuiti sono ancora qui: %1$d di %2$d rimanenti</string>
-    <string name="ordered_done_trial_separate">le cartoline stampate non consumano invii gratuiti</string>
     <string name="ordered_done_lab">modalità di prova: nulla è stato pagato né spedito</string>
     <string name="ordered_home">home</string>
     <string name="ordered_lab_title">laboratorio pagamenti cartoline (beta)</string>
-    <string name="ordered_lab_status">prova cartoline tue: %1$d di %2$d · francobolli: %3$d</string>
-    <string name="ordered_lab_status_full">versione completa: aperta · francobolli: %1$d</string>
-    <string name="ordered_lab_trial_reset">ripristina 3 invii gratuiti</string>
-    <string name="ordered_lab_trial_zero">imposta invii gratuiti a 0</string>
-    <string name="ordered_lab_unlock">apri la versione completa</string>
-    <string name="ordered_lab_lock">chiudi la versione completa</string>
     <string name="ordered_lab_balance_zero">azzera i francobolli</string>
     <string name="ordered_lab_promos_reset">dimentica i codici promozionali usati</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d francobollo</item><item quantity="many">%1$d francobolli</item><item quantity="other">%1$d francobolli</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">hai %1$d francobollo</item><item quantity="many">hai %1$d francobolli</item><item quantity="other">hai %1$d francobolli</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">hai %1$d francobollo, questa cartolina lo userà</item><item quantity="many">hai %1$d francobolli, questa cartolina ne userà uno</item><item quantity="other">hai %1$d francobolli, questa cartolina ne userà uno</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d invio gratuito rimanente</item><item quantity="many">%1$d invii gratuiti rimanenti</item><item quantity="other">%1$d invii gratuiti rimanenti</item></plurals>
-    <string name="ordered_trial_info_cd">come funzionano gli invii gratuiti</string>
-    <string name="ordered_trial_info_title">invii gratuiti</string>
-    <string name="ordered_trial_info_free">i primi tre invii con le tue cartoline sono gratuiti. ogni cartolina ne usa uno</string>
-    <string name="ordered_trial_info_full">con la versione completa puoi inviare le tue cartoline senza limiti. annunceremo il prezzo più avanti</string>
-    <string name="ordered_trial_info_beta">durante la beta la versione completa si apre senza pagamento</string>
-    <string name="ordered_trial_info_ordered">le cartoline stampate invece usano i francobolli: 1 francobollo è 1 cartolina stampata e spedita per posta. gli invii gratuiti restano intatti</string>
     <string-array name="ordered_prompt_ideas">
         <item>un porticciolo tranquillo all’alba, piccole barche bianche</item>
         <item>la finestra della nostra cucina, tè e la prima neve</item>

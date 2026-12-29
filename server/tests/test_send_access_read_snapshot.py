@@ -19,7 +19,6 @@ from remanence.send_access.query import read_access
 from remanence.send_access.service import grant_lifetime
 from send_access_http_support import bearer
 from send_access_support import NOW, actor, publish, source
-from test_send_access_publication import ERRORS
 from test_send_access_read import PATH, client_for, exact, private
 
 pytest_plugins = ("test_session_repository_create",)
@@ -133,10 +132,8 @@ def test_read_is_advisory_not_slot_reservation(session_factory, tmp_path):
         with session_factory() as writer:
             publish(writer, items[1])
             writer.commit()
-        with session_factory() as loser:
-            with pytest.raises(ERRORS) as error:
-                publish(loser, items[2])
-            assert error.value.code == "SEND_LIMIT_REACHED"
-            loser.rollback()
-            assert items[2].row(loser).state == "DRAFT"
+        with session_factory() as third:
+            publish(third, items[2])
+            third.commit()
+            assert items[2].row(third).state != "DRAFT"
         exact(private(client.get(PATH, headers=headers)), other=2)

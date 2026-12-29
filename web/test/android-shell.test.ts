@@ -80,8 +80,8 @@ describe('the full-screen scanner', () => {
 
 describe('the sender on the front', () => {
   it('reads "From" in the reader\'s language and leaves every other mark alone', () => {
-    expect(shownMark({ kind: 'sender', text: 'From iren.77' }, 'от')).toBe('от iren.77')
-    expect(shownMark({ kind: 'sender', text: 'From iren.77' }, null)).toBe('From iren.77')
+    expect(shownMark({ kind: 'sender', text: 'From mila' }, 'от')).toBe('от mila')
+    expect(shownMark({ kind: 'sender', text: 'From mila' }, null)).toBe('From mila')
     expect(shownMark({ kind: 'brand', text: 'From me' }, 'от')).toBe('From me')
   })
   it('narrows a longer word to its sealed box and never touches the scene', () => {

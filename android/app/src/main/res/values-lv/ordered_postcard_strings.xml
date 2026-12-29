@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">pastmarkas: %1$d, atvērt pastmarku grāmatiņu</string>
     <string name="ordered_counter_title">pastmarkas drukātām pastkartēm</string>
     <string name="ordered_counter_explain">izdrukāsim jūsu noformējumu un nosūtīsim pa pastu</string>
     <string name="ordered_counter_separate">savai papīra pastkartei pastmarka nav vajadzīga</string>
-    <string name="ordered_pack_each_3">apmēram $4.30 par pastmarku</string>
-    <string name="ordered_pack_each_5">apmēram $4 par pastmarku</string>
+    <string name="ordered_pack_each">apmēram %1$s par pastmarku</string>
     <string name="ordered_pack_add_cd">pievienot: %1$s</string>
     <string name="ordered_counter_added">pievienots grāmatiņai: +%1$d</string>
     <string name="ordered_counter_lab_note">testa režīms: pastmarkas tiek pievienotas bez samaksas</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">sava pastkarte</string>
     <string name="ordered_mode_order">pasūtīt piegādi</string>
     <string name="ordered_mode_balance">pastmarkas: %1$d</string>
-    <string name="ordered_trial_left">bezmaksas sūtījumi: atlicis %1$d no %2$d</string>
-    <string name="ordered_trial_last">šis ir jūsu pēdējais bezmaksas sūtījums</string>
-    <string name="ordered_exhausted_title">visi bezmaksas sūtījumi ir izmantoti</string>
-    <string name="ordered_exhausted_body">ar pilno versiju remanence var pievienot jebkurai papīra pastkartei, cik bieži vien vēlaties. viss, ko salikāt, paliks šeit</string>
-    <string name="ordered_unlock">atvērt pilno versiju</string>
-    <string name="ordered_unlock_lab">testa režīms: atveras uzreiz, bez samaksas</string>
-    <string name="ordered_exhausted_to_order">vai pasūtiet drukātu pastkarti, pilnā versija tai nav vajadzīga</string>
-    <string name="ordered_sent_trial_none">tas bija jūsu pēdējais bezmaksas sūtījums</string>
     <string name="ordered_order_explain">nav pa rokai savas pastkartes? aprakstiet attēlu vai izvēlieties gatavu vāku, un mēs to izdrukāsim un nosūtīsim pa pastu</string>
-    <string name="ordered_order_status_none">druka un piegāde pa pastu · ~$5</string>
+    <string name="ordered_order_status_none">druka un piegāde pa pastu · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">ceļā 5–9 dienas</string>
     <string name="ordered_fact_address">adresi redz tikai tipogrāfija</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">jūsu pastkarte dosies pa pastu</string>
     <string name="ordered_done_body">jūsu remanence paliks aizvērts, līdz pastkarte pienāks. tiklīdz to noskenēs, viss atvērsies</string>
     <string name="ordered_done_spent">izmantota 1 pastmarka · atlicis %1$d</string>
-    <string name="ordered_done_trial_untouched">bezmaksas sūtījumi ir saglabāti: atlicis %1$d no %2$d</string>
-    <string name="ordered_done_trial_separate">drukātas pastkartes neizmanto bezmaksas sūtījumus</string>
     <string name="ordered_done_lab">testa režīms: nekas netika apmaksāts un nosūtīts</string>
     <string name="ordered_home">uz sākumu</string>
     <string name="ordered_lab_title">pastkaršu apmaksas laboratorija (beta)</string>
-    <string name="ordered_lab_status">savu pastkaršu izmēģinājums: %1$d no %2$d · pastmarkas: %3$d</string>
-    <string name="ordered_lab_status_full">pilnā versija: atvērta · pastmarkas: %1$d</string>
-    <string name="ordered_lab_trial_reset">atiestatīt bezmaksas sūtījumus uz 3</string>
-    <string name="ordered_lab_trial_zero">bezmaksas sūtījumi: 0</string>
-    <string name="ordered_lab_unlock">atvērt pilno versiju</string>
-    <string name="ordered_lab_lock">aizvērt pilno versiju</string>
     <string name="ordered_lab_balance_zero">atiestatīt pastmarkas uz 0</string>
     <string name="ordered_lab_promos_reset">aizmirst izmantotos promokodus</string>
     <plurals name="ordered_postcards"><item quantity="zero">%1$d pastmarku</item><item quantity="one">%1$d pastmarka</item><item quantity="other">%1$d pastmarkas</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="zero">jums ir %1$d pastmarku</item><item quantity="one">jums ir %1$d pastmarka</item><item quantity="other">jums ir %1$d pastmarkas</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="zero">jums ir %1$d pastmarku, šī pastkarte izmantos vienu</item><item quantity="one">jums ir %1$d pastmarka, šī pastkarte izmantos vienu</item><item quantity="other">jums ir %1$d pastmarkas, šī pastkarte izmantos vienu</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="zero">atlicis %1$d bezmaksas sūtījumu</item><item quantity="one">atlicis %1$d bezmaksas sūtījums</item><item quantity="other">atlikuši %1$d bezmaksas sūtījumi</item></plurals>
-    <string name="ordered_trial_info_cd">kā darbojas bezmaksas sūtījumi</string>
-    <string name="ordered_trial_info_title">bezmaksas sūtījumi</string>
-    <string name="ordered_trial_info_free">pirmie trīs sūtījumi ar savām pastkartēm ir bez maksas. katra pastkarte izmanto vienu</string>
-    <string name="ordered_trial_info_full">ar pilno versiju varat sūtīt savas pastkartes bez ierobežojumiem. cenu paziņosim vēlāk</string>
-    <string name="ordered_trial_info_beta">beta versijas laikā pilnā versija atveras bez samaksas</string>
-    <string name="ordered_trial_info_ordered">drukātām pastkartēm izmanto pastmarkas: 1 pastmarka ir 1 pastkarte ar druku un piegādi pa pastu. bezmaksas sūtījumi paliek neskarti</string>
     <string-array name="ordered_prompt_ideas">
         <item>klusa osta saullēktā, mazas baltas laivas</item>
         <item>mūsu virtuves logs, tēja un pirmais sniegs</item>

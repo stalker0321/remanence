@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">marke: %1$d, otvori knjižicu maraka</string>
     <string name="ordered_counter_title">marke za tiskane razglednice</string>
     <string name="ordered_counter_explain">tiskamo vaš dizajn i šaljemo ga poštom</string>
     <string name="ordered_counter_separate">za vlastitu papirnatu razglednicu marka nije potrebna</string>
-    <string name="ordered_pack_each_3">oko $4.30 po marki</string>
-    <string name="ordered_pack_each_5">oko $4 po marki</string>
+    <string name="ordered_pack_each">oko %1$s po marki</string>
     <string name="ordered_pack_add_cd">dodaj: %1$s</string>
     <string name="ordered_counter_added">dodano u knjižicu: +%1$d</string>
     <string name="ordered_counter_lab_note">probni način: marke se dodaju bez plaćanja</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">vlastita razglednica</string>
     <string name="ordered_mode_order">naruči slanje</string>
     <string name="ordered_mode_balance">marke: %1$d</string>
-    <string name="ordered_trial_left">besplatna slanja: preostalo %1$d od %2$d</string>
-    <string name="ordered_trial_last">ovo je vaše posljednje besplatno slanje</string>
-    <string name="ordered_exhausted_title">iskoristili ste sva besplatna slanja</string>
-    <string name="ordered_exhausted_body">s punom verzijom možete dodati remanence bilo kojoj papirnatoj razglednici, koliko god puta želite. sve što ste složili ostaje ovdje</string>
-    <string name="ordered_unlock">otvori punu verziju</string>
-    <string name="ordered_unlock_lab">probni način: otvara se odmah, bez plaćanja</string>
-    <string name="ordered_exhausted_to_order">ili naručite tiskanu razglednicu, za nju puna verzija nije potrebna</string>
-    <string name="ordered_sent_trial_none">to je bilo vaše posljednje besplatno slanje</string>
     <string name="ordered_order_explain">nemate vlastitu razglednicu pri ruci? opišite sliku ili odaberite gotovu naslovnicu, a mi ćemo je tiskati i poslati poštom primatelju</string>
-    <string name="ordered_order_status_none">tisak i slanje poštom · ~$5</string>
+    <string name="ordered_order_status_none">tisak i slanje poštom · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 dana na putu</string>
     <string name="ordered_fact_address">adresu vidi samo tiskara</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">vaša razglednica ide poštom</string>
     <string name="ordered_done_body">vaš remanence ostaje zatvoren dok razglednica ne stigne. kad je primatelj skenira, sve se otvara</string>
     <string name="ordered_done_spent">iskorištena 1 marka · preostalo %1$d</string>
-    <string name="ordered_done_trial_untouched">vaša besplatna slanja još su tu: preostalo %1$d od %2$d</string>
-    <string name="ordered_done_trial_separate">tiskane razglednice ne troše besplatna slanja</string>
     <string name="ordered_done_lab">probni način: ništa nije plaćeno niti poslano</string>
     <string name="ordered_home">početna</string>
     <string name="ordered_lab_title">laboratorij plaćanja (beta)</string>
-    <string name="ordered_lab_status">proba vlastitih: %1$d od %2$d · marke: %3$d</string>
-    <string name="ordered_lab_status_full">puna verzija: otvorena · marke: %1$d</string>
-    <string name="ordered_lab_trial_reset">vrati besplatna slanja na 3</string>
-    <string name="ordered_lab_trial_zero">besplatna slanja: 0</string>
-    <string name="ordered_lab_unlock">otvori punu verziju</string>
-    <string name="ordered_lab_lock">zatvori punu verziju</string>
     <string name="ordered_lab_balance_zero">postavi marke na 0</string>
     <string name="ordered_lab_promos_reset">zaboravi iskorištene promo kodove</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d marka</item><item quantity="few">%1$d marke</item><item quantity="other">%1$d maraka</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">imate %1$d marku</item><item quantity="few">imate %1$d marke</item><item quantity="other">imate %1$d maraka</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">imate %1$d marku, ova će je razglednica iskoristiti</item><item quantity="few">imate %1$d marke, ova će razglednica iskoristiti jednu</item><item quantity="other">imate %1$d maraka, ova će razglednica iskoristiti jednu</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">preostalo je %1$d besplatno slanje</item><item quantity="few">preostala su %1$d besplatna slanja</item><item quantity="other">preostalo je %1$d besplatnih slanja</item></plurals>
-    <string name="ordered_trial_info_cd">kako rade besplatna slanja</string>
-    <string name="ordered_trial_info_title">besplatna slanja</string>
-    <string name="ordered_trial_info_free">prva tri slanja vlastitih razglednica su besplatna. svaka razglednica troši jedno</string>
-    <string name="ordered_trial_info_full">uz punu verziju možete slati vlastite razglednice bez ograničenja. cijenu ćemo objaviti kasnije</string>
-    <string name="ordered_trial_info_beta">tijekom beta faze puna se verzija otvara bez plaćanja</string>
-    <string name="ordered_trial_info_ordered">za tiskane razglednice koriste se marke: 1 marka je 1 tiskana razglednica poslana poštom. besplatna slanja ostaju netaknuta</string>
     <string-array name="ordered_prompt_ideas">
         <item>mirna luka u zoru, mali bijeli čamci</item>
         <item>naš kuhinjski prozor, čaj i prvi snijeg</item>

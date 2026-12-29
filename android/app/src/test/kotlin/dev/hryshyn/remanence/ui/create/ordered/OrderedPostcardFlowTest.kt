@@ -78,11 +78,10 @@ class OrderedPostcardFlowTest {
         assertEquals(OrderedStage.DONE, s.stage); assertNotNull(s.result); assertEquals("Kyiv · 01.12.2026", s.postmark)
         assertTrue(s.receipt!!.paidFromBalance)
         assertEquals(0, billing.state.value.printedBalance)
-        assertEquals(3, billing.state.value.ownCardTrialRemaining) // own-card trial untouched
     }
 
-    @Test fun orderWorksWithTrialExhaustedAndZeroBalance() = runTest {
-        val billing = labBilling().apply { setOwnCardTrial(0) }
+    @Test fun orderWorksWithZeroBalance() = runTest {
+        val billing = labBilling()
         val s = OrderedPostcardState(gen, null)
         s.choose(gen.readyCatalog().first())
         s.address = PostalAddress("A", "B 1", "Kyiv", "01001", "UA")
@@ -90,7 +89,6 @@ class OrderedPostcardFlowTest {
         assertEquals(OrderedStage.DONE, s.stage)
         assertFalse(s.receipt!!.paidFromBalance)
         assertEquals(0, billing.state.value.printedBalance)
-        assertEquals(0, billing.state.value.ownCardTrialRemaining)
     }
 
     @Test fun backWalksTheStagesAndLeavesTheFlowFromPreview() {

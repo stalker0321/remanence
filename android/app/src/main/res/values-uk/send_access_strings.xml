@@ -1,18 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="send_access_title">надсилання</string>
-    <string name="send_access_loading">перевіряємо…</string>
-    <string name="send_access_unavailable">зараз не вдалося перевірити, скільки листівок можна надіслати</string>
-    <string name="send_access_sign_in">увійдіть ще раз, щоб перевірити</string>
-    <string name="send_access_return">на головну</string>
-    <string name="send_access_refresh">оновити</string>
-    <string name="send_access_beta">поки триває бета, надсилати можна скільки завгодно</string>
-    <string name="send_access_lifetime">доступ назавжди: надсилайте скільки завгодно, собі й іншим</string>
-    <string name="send_access_self">собі: залишилося %1$d з 2 безкоштовних</string>
-    <string name="send_access_other">іншим: залишилося %1$d з 2 безкоштовних</string>
-    <string name="send_access_advisory">остаточно це перевіряється під час надсилання</string>
-    <string name="send_publication_limit">відправлення закінчилися</string>
-    <string name="send_publication_unavailable">не вдалося перевірити ліміт відправлень, листівку не надіслано</string>
     <string name="send_publication_unknown">не вдалося перевірити, чи надіслано листівку. загляньте в історію, перш ніж надсилати знову</string>
     <string name="send_publication_saved">листівку збережено. якщо спробувати ще раз, друга не з’явиться</string>
     <string name="send_publication_pending_recovery">звідси повторити не можна. спершу загляньте в історію. якщо листівки там поки немає, вона ще може з’явитися</string>

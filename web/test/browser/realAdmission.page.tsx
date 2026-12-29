@@ -180,7 +180,7 @@ fixture.t398 = { checks, async run(phase) {
     await waitFor(() => document.body.textContent?.includes(catalog.en.openUnconfirmed) === true, 'lost real reply')
     check('lost real reply is unconfirmed, no local presentation', !stage() && rec.memory.getSnapshot() === null
       && rec.store.getSnapshot().phase === 'keys-unlocked' && zero(rec.plain))
-    loseReply = false; await click('accessRetry'); await waitFor(stage, 'explicit real replay after loss')
+    loseReply = false; await click('historyRetry'); await waitFor(stage, 'explicit real replay after loss')
     check('explicit retry after lost response admits', rec.memory.getSnapshot()?.photos.size === 3)
     return { capsuleId: openedId }
   }

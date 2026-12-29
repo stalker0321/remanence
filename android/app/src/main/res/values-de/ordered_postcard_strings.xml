@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">Briefmarken: %1$d, Briefmarkenheft öffnen</string>
     <string name="ordered_counter_title">Briefmarken für gedruckte Postkarten</string>
     <string name="ordered_counter_explain">wir drucken Ihr Design und versenden es per Post</string>
     <string name="ordered_counter_separate">Ihre eigene Papierpostkarte braucht keine Briefmarke</string>
-    <string name="ordered_pack_each_3">etwa 4,30 $ pro Briefmarke</string>
-    <string name="ordered_pack_each_5">etwa 4 $ pro Briefmarke</string>
+    <string name="ordered_pack_each">etwa %1$s pro Briefmarke</string>
     <string name="ordered_pack_add_cd">%1$s hinzufügen</string>
     <string name="ordered_counter_added">zum Briefmarkenheft hinzugefügt: +%1$d</string>
     <string name="ordered_counter_lab_note">Testmodus: Briefmarken werden ohne Zahlung hinzugefügt</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">eigene Postkarte</string>
     <string name="ordered_mode_order">Versand bestellen</string>
     <string name="ordered_mode_balance">Briefmarken: %1$d</string>
-    <string name="ordered_trial_left">noch %1$d von %2$d kostenlosen Sendungen übrig</string>
-    <string name="ordered_trial_last">das ist Ihre letzte kostenlose Sendung</string>
-    <string name="ordered_exhausted_title">Sie haben alle kostenlosen Sendungen aufgebraucht</string>
-    <string name="ordered_exhausted_body">mit der Vollversion können Sie jeder Papierpostkarte ein Remanence-Andenken hinzufügen, so oft Sie möchten. alles, was Sie zusammengestellt haben, bleibt hier</string>
-    <string name="ordered_unlock">Vollversion freischalten</string>
-    <string name="ordered_unlock_lab">Testmodus: wird sofort ohne Zahlung freigeschaltet</string>
-    <string name="ordered_exhausted_to_order">oder bestellen Sie eine gedruckte Postkarte, dafür ist die Vollversion nicht nötig</string>
-    <string name="ordered_sent_trial_none">das war Ihre letzte kostenlose Sendung</string>
     <string name="ordered_order_explain">keine eigene Postkarte zur Hand? beschreiben Sie ein Bild oder wählen Sie ein fertiges Motiv, wir drucken es und senden es per Post</string>
-    <string name="ordered_order_status_none">Druck und Postversand · ~5 $</string>
+    <string name="ordered_order_status_none">Druck und Postversand · %1$s</string>
     <string name="ordered_fact_size">A6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 Tage unterwegs</string>
     <string name="ordered_fact_address">nur die Druckerei sieht die Adresse</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">Ihre Postkarte geht per Post auf den Weg</string>
     <string name="ordered_done_body">Ihr Remanence-Andenken bleibt geschlossen, bis die Postkarte ankommt. sobald sie gescannt wird, öffnet sich alles</string>
     <string name="ordered_done_spent">1 Briefmarke verwendet · noch %1$d übrig</string>
-    <string name="ordered_done_trial_untouched">Ihre kostenlosen Sendungen bleiben erhalten: noch %1$d von %2$d übrig</string>
-    <string name="ordered_done_trial_separate">gedruckte Postkarten verbrauchen keine kostenlosen Sendungen</string>
     <string name="ordered_done_lab">Testmodus: es wurde nichts bezahlt oder versendet</string>
     <string name="ordered_home">Startseite</string>
     <string name="ordered_lab_title">Zahlungslabor für Postkarten (Beta)</string>
-    <string name="ordered_lab_status">eigene gratis: %1$d von %2$d · Briefmarken: %3$d</string>
-    <string name="ordered_lab_status_full">Vollversion: offen · Briefmarken: %1$d</string>
-    <string name="ordered_lab_trial_reset">kostenlose Sendungen auf 3 zurücksetzen</string>
-    <string name="ordered_lab_trial_zero">Gratis-Sendungen: 0</string>
-    <string name="ordered_lab_unlock">Vollversion freischalten</string>
-    <string name="ordered_lab_lock">Vollversion sperren</string>
     <string name="ordered_lab_balance_zero">Briefmarken auf 0 zurücksetzen</string>
     <string name="ordered_lab_promos_reset">verwendete Aktionscodes vergessen</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d Briefmarke</item><item quantity="other">%1$d Briefmarken</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">Sie haben %1$d Briefmarke</item><item quantity="other">Sie haben %1$d Briefmarken</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">Sie haben %1$d Briefmarke, diese Postkarte verbraucht sie</item><item quantity="other">Sie haben %1$d Briefmarken, diese Postkarte verbraucht eine</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">noch %1$d kostenlose Sendung übrig</item><item quantity="other">noch %1$d kostenlose Sendungen übrig</item></plurals>
-    <string name="ordered_trial_info_cd">wie kostenlose Sendungen funktionieren</string>
-    <string name="ordered_trial_info_title">kostenlose Sendungen</string>
-    <string name="ordered_trial_info_free">Ihre ersten drei Sendungen mit eigenen Postkarten sind kostenlos. jede Postkarte verbraucht eine</string>
-    <string name="ordered_trial_info_full">mit der Vollversion können Sie Ihre eigenen Postkarten unbegrenzt senden. den Preis geben wir später bekannt</string>
-    <string name="ordered_trial_info_beta">während der Beta wird die Vollversion ohne Zahlung freigeschaltet</string>
-    <string name="ordered_trial_info_ordered">für gedruckte Postkarten werden stattdessen Briefmarken verwendet: 1 Briefmarke ist 1 gedruckte Postkarte inklusive Postversand. kostenlose Sendungen bleiben davon unberührt</string>
     <string-array name="ordered_prompt_ideas">
         <item>ein ruhiger Hafen bei Sonnenaufgang, kleine weiße Boote</item>
         <item>unser Küchenfenster, Tee und der erste Schnee</item>

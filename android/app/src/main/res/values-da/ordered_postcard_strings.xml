@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">frimærker: %1$d, åbn frimærkehæftet</string>
     <string name="ordered_counter_title">frimærker til trykte postkort</string>
     <string name="ordered_counter_explain">vi trykker dit design og sender det med posten</string>
     <string name="ordered_counter_separate">dit eget papirpostkort kræver ikke noget frimærke</string>
-    <string name="ordered_pack_each_3">ca. $4.30 pr. frimærke</string>
-    <string name="ordered_pack_each_5">ca. $4 pr. frimærke</string>
+    <string name="ordered_pack_each">ca. %1$s pr. frimærke</string>
     <string name="ordered_pack_add_cd">tilføj %1$s</string>
     <string name="ordered_counter_added">føjet til dit frimærkehæfte: +%1$d</string>
     <string name="ordered_counter_lab_note">testtilstand: frimærker tilføjes uden betaling</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">eget postkort</string>
     <string name="ordered_mode_order">bestil levering</string>
     <string name="ordered_mode_balance">frimærker: %1$d</string>
-    <string name="ordered_trial_left">%1$d af %2$d gratis afsendelser tilbage</string>
-    <string name="ordered_trial_last">dette er din sidste gratis afsendelse</string>
-    <string name="ordered_exhausted_title">du har brugt alle dine gratis afsendelser</string>
-    <string name="ordered_exhausted_body">med den fulde version kan du knytte en remanence til ethvert papirpostkort, så ofte du vil. alt, hvad du har samlet, bliver her</string>
-    <string name="ordered_unlock">åbn den fulde version</string>
-    <string name="ordered_unlock_lab">testtilstand: åbner med det samme, uden betaling</string>
-    <string name="ordered_exhausted_to_order">eller bestil et trykt postkort, det kræver ikke den fulde version</string>
-    <string name="ordered_sent_trial_none">det var din sidste gratis afsendelse</string>
     <string name="ordered_order_explain">har du ikke dit eget postkort ved hånden? beskriv et billede eller vælg en færdig forside, så trykker vi det og sender det med posten til modtageren</string>
-    <string name="ordered_order_status_none">tryk og postlevering · ~$5</string>
+    <string name="ordered_order_status_none">tryk og postlevering · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 dage undervejs</string>
     <string name="ordered_fact_address">kun trykkeriet ser adressen</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">dit postkort sendes med posten</string>
     <string name="ordered_done_body">din remanence forbliver lukket, indtil postkortet kommer frem. når modtageren scanner det, åbner alt sig</string>
     <string name="ordered_done_spent">1 frimærke brugt · %1$d tilbage</string>
-    <string name="ordered_done_trial_untouched">dine gratis afsendelser er her stadig: %1$d af %2$d tilbage</string>
-    <string name="ordered_done_trial_separate">trykte postkort bruger ikke gratis afsendelser</string>
     <string name="ordered_done_lab">testtilstand: intet blev betalt eller sendt med posten</string>
     <string name="ordered_home">hjem</string>
     <string name="ordered_lab_title">betalingslaboratorium (beta)</string>
-    <string name="ordered_lab_status">gratis med egne kort: %1$d af %2$d · frimærker: %3$d</string>
-    <string name="ordered_lab_status_full">fuld version: åben · frimærker: %1$d</string>
-    <string name="ordered_lab_trial_reset">nulstil gratis afsendelser til 3</string>
-    <string name="ordered_lab_trial_zero">sæt gratis til 0</string>
-    <string name="ordered_lab_unlock">åbn fuld version</string>
-    <string name="ordered_lab_lock">lås fuld version</string>
     <string name="ordered_lab_balance_zero">nulstil frimærker til 0</string>
     <string name="ordered_lab_promos_reset">glem brugte kampagnekoder</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d frimærke</item><item quantity="other">%1$d frimærker</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">du har %1$d frimærke</item><item quantity="other">du har %1$d frimærker</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">du har %1$d frimærke, dette postkort bruger det</item><item quantity="other">du har %1$d frimærker, dette postkort bruger ét</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">%1$d gratis afsendelse tilbage</item><item quantity="other">%1$d gratis afsendelser tilbage</item></plurals>
-    <string name="ordered_trial_info_cd">sådan virker gratis afsendelser</string>
-    <string name="ordered_trial_info_title">gratis afsendelser</string>
-    <string name="ordered_trial_info_free">dine første tre afsendelser med dine egne postkort er gratis. hvert postkort bruger én</string>
-    <string name="ordered_trial_info_full">med den fulde version kan du sende dine egne postkort uden begrænsning. vi melder prisen ud senere</string>
-    <string name="ordered_trial_info_beta">under betaen åbner den fulde version uden betaling</string>
-    <string name="ordered_trial_info_ordered">trykte postkort bruger frimærker i stedet: 1 frimærke er 1 postkort, trykt og sendt med posten. gratis afsendelser forbliver uændrede</string>
     <string-array name="ordered_prompt_ideas">
         <item>en stille havn ved solopgang, små hvide både</item>
         <item>vores køkkenvindue, te og den første sne</item>

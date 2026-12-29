@@ -1,18 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="send_access_title">sending</string>
-    <string name="send_access_loading">checking…</string>
-    <string name="send_access_unavailable">couldn’t check how many postcards you can send right now</string>
-    <string name="send_access_sign_in">sign in again to check</string>
-    <string name="send_access_return">home</string>
-    <string name="send_access_refresh">refresh</string>
-    <string name="send_access_beta">during the beta you can send as many as you like</string>
-    <string name="send_access_lifetime">lifetime access: send as many as you like, to yourself and to others</string>
-    <string name="send_access_self">to yourself: %1$d of 2 free left</string>
-    <string name="send_access_other">to others: %1$d of 2 free left</string>
-    <string name="send_access_advisory">the final check happens when you send</string>
-    <string name="send_publication_limit">you’ve run out of sends</string>
-    <string name="send_publication_unavailable">couldn’t check your sending limit, so it wasn’t sent</string>
     <string name="send_publication_unknown">couldn’t confirm it was sent. check history before sending again</string>
     <string name="send_publication_saved">your postcard is saved. trying again won’t create a second one</string>
     <string name="send_publication_pending_recovery">you can’t retry from here. check history first. if the postcard isn’t there yet, it may still be on its way</string>

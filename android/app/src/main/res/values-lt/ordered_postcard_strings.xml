@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">pašto ženklai: %1$d, atidaryti pašto ženklų knygelę</string>
     <string name="ordered_counter_title">pašto ženklai atspausdintiems atvirukams</string>
     <string name="ordered_counter_explain">atspausdinsime jūsų dizainą ir išsiųsime paštu</string>
     <string name="ordered_counter_separate">savam popieriniam atvirukui pašto ženklo nereikia</string>
-    <string name="ordered_pack_each_3">apie $4.30 už pašto ženklą</string>
-    <string name="ordered_pack_each_5">apie $4 už pašto ženklą</string>
+    <string name="ordered_pack_each">apie %1$s už pašto ženklą</string>
     <string name="ordered_pack_add_cd">pridėti: %1$s</string>
     <string name="ordered_counter_added">pridėta į knygelę: +%1$d</string>
     <string name="ordered_counter_lab_note">bandomasis režimas: pašto ženklai pridedami be apmokėjimo</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">savas atvirukas</string>
     <string name="ordered_mode_order">užsakyti siuntimą</string>
     <string name="ordered_mode_balance">ženklų: %1$d</string>
-    <string name="ordered_trial_left">liko %1$d iš %2$d nemokamų siuntimų</string>
-    <string name="ordered_trial_last">tai paskutinis nemokamas siuntimas</string>
-    <string name="ordered_exhausted_title">nemokami siuntimai baigėsi</string>
-    <string name="ordered_exhausted_body">su pilna versija remanence galite pridėti prie bet kurio popierinio atviruko tiek kartų, kiek norite. viskas, ką sukūrėte, liks čia</string>
-    <string name="ordered_unlock">atidaryti pilną versiją</string>
-    <string name="ordered_unlock_lab">bandomasis režimas: atsidarys iš karto, be apmokėjimo</string>
-    <string name="ordered_exhausted_to_order">arba užsakykite atspausdintą atviruką, jam pilnos versijos nereikia</string>
-    <string name="ordered_sent_trial_none">tai buvo paskutinis nemokamas siuntimas</string>
     <string name="ordered_order_explain">neturite savo atviruko po ranka? aprašykite paveikslėlį arba pasirinkite paruoštą viršelį, o mes jį atspausdinsime ir išsiųsime gavėjui paštu</string>
-    <string name="ordered_order_status_none">spausdinimas ir siuntimas paštu · ~$5</string>
+    <string name="ordered_order_status_none">spausdinimas ir siuntimas paštu · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">kelyje 5–9 dienas</string>
     <string name="ordered_fact_address">adresą mato tik spaustuvė</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">jūsų atvirukas iškeliaus paštu</string>
     <string name="ordered_done_body">jūsų remanence liks uždarytas, kol atvirukas atkeliaus. kai gavėjas jį nuskenuos, viskas atsivers</string>
     <string name="ordered_done_spent">panaudotas 1 pašto ženklas · liko %1$d</string>
-    <string name="ordered_done_trial_untouched">nemokami siuntimai liko: %1$d iš %2$d</string>
-    <string name="ordered_done_trial_separate">atspausdinti atvirukai nenaudoja nemokamų siuntimų</string>
     <string name="ordered_done_lab">bandomasis režimas: niekas nebuvo apmokėta ir neišsiųsta</string>
     <string name="ordered_home">į pradžią</string>
     <string name="ordered_lab_title">mokėjimų laboratorija (beta)</string>
-    <string name="ordered_lab_status">savi nemokami: %1$d iš %2$d · pašto ženklai: %3$d</string>
-    <string name="ordered_lab_status_full">pilna versija: atidaryta · pašto ženklai: %1$d</string>
-    <string name="ordered_lab_trial_reset">grąžinti 3 nemokamus siuntimus</string>
-    <string name="ordered_lab_trial_zero">nemokami siuntimai: 0</string>
-    <string name="ordered_lab_unlock">atidaryti pilną versiją</string>
-    <string name="ordered_lab_lock">uždaryti pilną versiją</string>
     <string name="ordered_lab_balance_zero">pašto ženklų: 0</string>
     <string name="ordered_lab_promos_reset">pamiršti panaudotus promo kodus</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d pašto ženklas</item><item quantity="few">%1$d pašto ženklai</item><item quantity="many">%1$d pašto ženklo</item><item quantity="other">%1$d pašto ženklų</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">turite %1$d pašto ženklą</item><item quantity="few">turite %1$d pašto ženklus</item><item quantity="many">turite %1$d pašto ženklo</item><item quantity="other">turite %1$d pašto ženklų</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">turite %1$d pašto ženklą, šiam atvirukui bus panaudotas vienas</item><item quantity="few">turite %1$d pašto ženklus, šiam atvirukui bus panaudotas vienas</item><item quantity="many">turite %1$d pašto ženklo, šiam atvirukui bus panaudotas vienas</item><item quantity="other">turite %1$d pašto ženklų, šiam atvirukui bus panaudotas vienas</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">liko %1$d nemokamas siuntimas</item><item quantity="few">liko %1$d nemokami siuntimai</item><item quantity="many">liko %1$d nemokamo siuntimo</item><item quantity="other">liko %1$d nemokamų siuntimų</item></plurals>
-    <string name="ordered_trial_info_cd">kaip veikia nemokami siuntimai</string>
-    <string name="ordered_trial_info_title">nemokami siuntimai</string>
-    <string name="ordered_trial_info_free">pirmieji trys savų atvirukų siuntimai yra nemokami. vienas atvirukas prilygsta vienam siuntimui</string>
-    <string name="ordered_trial_info_full">su pilna versija savo atvirukus galite siųsti be apribojimų. kainą paskelbsime vėliau</string>
-    <string name="ordered_trial_info_beta">kol vyksta beta versija, pilna versija atsidaro be apmokėjimo</string>
-    <string name="ordered_trial_info_ordered">atspausdintiems atvirukams naudojami pašto ženklai: 1 pašto ženklas yra 1 atspausdintas ir paštu išsiųstas atvirukas. nemokami siuntimai lieka nepaliesti</string>
     <string-array name="ordered_prompt_ideas">
         <item>ramus uostas auštant, mažos baltos valtys</item>
         <item>mūsų virtuvės langas, arbata ir pirmasis sniegas</item>

@@ -81,7 +81,7 @@ class CreateRecipientConfirmFlowTest {
 
     private val selfSnapshot = ResolvedHandleSnapshot(
         userId = UserId.parseRest("0198f0a0-0000-7000-8000-00000000a001"),
-        handle = NormalizedHandle.parse("vodkolyan"),
+        handle = NormalizedHandle.parse("mila"),
         keyBundleId = KeyBundleId.parseRest("0198f0a0-0000-7000-8000-00000000b001"),
         suite = "HPKE_X25519_HKDF_SHA256_AES256GCM__ED25519",
         protocolVersion = 1,
@@ -252,8 +252,8 @@ class CreateRecipientConfirmFlowTest {
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun selfShortcutNativeVisualFixtureUsesActualCreateScreen() {
         val owner = selfSnapshot.userId.toRestString()
-        val vm = viewModel(ScriptedDirectory(mapOf("vodkolyan" to selfSnapshot)),
-            { SelfRecipientAccount(owner, "vodkolyan") }, { owner })
+        val vm = viewModel(ScriptedDirectory(mapOf("mila" to selfSnapshot)),
+            { SelfRecipientAccount(owner, "mila") }, { owner })
         vm.beginSession(1L, owner)
         val root = java.util.concurrent.atomic.AtomicReference<android.view.View>()
         composeRule.setContent {
@@ -287,14 +287,14 @@ class CreateRecipientConfirmFlowTest {
         val vm = viewModel(RecipientDirectoryPort { raw ->
             calls += raw
             DirectoryLookupResult.Found(selfSnapshot)
-        }, { SelfRecipientAccount(owner, "vodkolyan") }, { owner })
+        }, { SelfRecipientAccount(owner, "mila") }, { owner })
         vm.beginSession(1L, owner)
         setContent(vm)
         composeRule.waitUntil(timeoutMillis = 10_000) { vm.selfRecipientAccount.value != null }
         composeRule.onNodeWithTag("create_handle_input").performTextInput("friend")
         composeRule.onNodeWithTag("create_self_recipient").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 10_000) { vm.step.value == CreateViewModel.Step.RECIPIENT_CONFIRM }
-        assertEquals(listOf("vodkolyan"), calls)
+        assertEquals(listOf("mila"), calls)
         assertSame(selfSnapshot, vm.pendingRecipient.value)
         assertNull(vm.confirmedRecipient.value)
         // The shortcut never passes through the text field.
@@ -306,7 +306,7 @@ class CreateRecipientConfirmFlowTest {
 
     @Test
     fun noCurrentAccountMeansNoSelfShortcut() {
-        val vm = viewModel(ScriptedDirectory(mapOf("vodkolyan" to selfSnapshot)))
+        val vm = viewModel(ScriptedDirectory(mapOf("mila" to selfSnapshot)))
         vm.beginSession(1L, selfSnapshot.userId.toRestString())
         setContent(vm)
         composeRule.waitForIdle()
@@ -318,7 +318,7 @@ class CreateRecipientConfirmFlowTest {
     fun foreignDirectorySnapshotCannotBecomeSelfPendingConfirmation() {
         val owner = selfSnapshot.userId.toRestString()
         val vm = viewModel(RecipientDirectoryPort { DirectoryLookupResult.Found(otherSnapshot) },
-            { SelfRecipientAccount(owner,"vodkolyan") }, { owner })
+            { SelfRecipientAccount(owner,"mila") }, { owner })
         vm.beginSession(1L, owner)
         setContent(vm)
         composeRule.waitUntil(timeoutMillis = 10_000) { vm.selfRecipientAccount.value != null }
@@ -341,7 +341,7 @@ class CreateRecipientConfirmFlowTest {
             calls.incrementAndGet()
             DirectoryLookupResult.Found(selfSnapshot)
         }, {
-            if (reads.incrementAndGet() == 1) SelfRecipientAccount(originalOwner,"vodkolyan") else gate.await()
+            if (reads.incrementAndGet() == 1) SelfRecipientAccount(originalOwner,"mila") else gate.await()
         }, { liveOwner })
         vm.beginSession(1L, originalOwner)
         setContent(vm)
@@ -349,7 +349,7 @@ class CreateRecipientConfirmFlowTest {
         composeRule.onNodeWithTag("create_self_recipient").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 10_000) { reads.get() == 2 }
         liveOwner = otherSnapshot.userId.toRestString()
-        gate.complete(SelfRecipientAccount(originalOwner,"vodkolyan"))
+        gate.complete(SelfRecipientAccount(originalOwner,"mila"))
         composeRule.waitUntil(timeoutMillis = 10_000) { vm.selfRecipientLookupRejected.value }
         assertEquals(0,calls.get())
         assertNull(vm.pendingRecipient.value)
@@ -358,11 +358,11 @@ class CreateRecipientConfirmFlowTest {
 
     @Test
     fun lookupFoundSelfShowsTheRealConfirmationScreenThenExplicitConfirmBinds() {
-        val vm = viewModel(ScriptedDirectory(mapOf("vodkolyan" to selfSnapshot)))
+        val vm = viewModel(ScriptedDirectory(mapOf("mila" to selfSnapshot)))
         vm.beginSession(1L)
         setContent(vm)
 
-        resolveThroughUi("vodkolyan")
+        resolveThroughUi("mila")
 
         // The resolved snapshot is observable for the confirmation screen
         // BEFORE any confirmation happened.
@@ -392,10 +392,10 @@ class CreateRecipientConfirmFlowTest {
 
     @Test
     fun cancelDropsThePendingResolveAndReturnsToLookup() {
-        val vm = viewModel(ScriptedDirectory(mapOf("vodkolyan" to selfSnapshot)))
+        val vm = viewModel(ScriptedDirectory(mapOf("mila" to selfSnapshot)))
         vm.beginSession(1L)
         setContent(vm)
-        resolveThroughUi("vodkolyan")
+        resolveThroughUi("mila")
         assertNotNull(vm.pendingRecipient.value)
 
         composeRule.onNodeWithTag("cancel_button").performClick()
@@ -404,7 +404,7 @@ class CreateRecipientConfirmFlowTest {
         assertEquals(CreateViewModel.Step.RECIPIENT_LOOKUP, vm.step.value)
         assertNull(vm.pendingRecipient.value)
         assertNull(vm.confirmedRecipient.value)
-        assertEquals("vodkolyan", vm.pickerVm.handle.value)
+        assertEquals("mila", vm.pickerVm.handle.value)
         assertEquals(RecipientLookupUiState.Idle, vm.pickerVm.state.value)
         composeRule.onNodeWithTag("create_handle_input").assertIsDisplayed()
         composeRule.onNodeWithTag("confirm_button").assertDoesNotExist()
@@ -412,14 +412,14 @@ class CreateRecipientConfirmFlowTest {
 
     @Test
     fun headerBackClearsResolvedStateInsteadOfImmediatelyReenteringConfirmation() {
-        val vm = viewModel(ScriptedDirectory(mapOf("vodkolyan" to selfSnapshot)))
+        val vm = viewModel(ScriptedDirectory(mapOf("mila" to selfSnapshot)))
         vm.beginSession(1L)
         setContent(vm)
-        resolveThroughUi("vodkolyan")
+        resolveThroughUi("mila")
         composeRule.onNodeWithTag("flow_back_create").performClick()
         composeRule.waitForIdle()
         assertEquals(CreateViewModel.Step.RECIPIENT_LOOKUP, vm.step.value)
-        assertEquals("vodkolyan", vm.pickerVm.handle.value)
+        assertEquals("mila", vm.pickerVm.handle.value)
         assertEquals(RecipientLookupUiState.Idle, vm.pickerVm.state.value)
         assertNull(vm.pendingRecipient.value)
         composeRule.onNodeWithTag("confirm_button").assertDoesNotExist()
@@ -430,10 +430,10 @@ class CreateRecipientConfirmFlowTest {
 
     @Test
     fun endSessionFromConfirmReturnsToLookupInsteadOfABlankScreen() {
-        val vm = viewModel(ScriptedDirectory(mapOf("vodkolyan" to selfSnapshot)))
+        val vm = viewModel(ScriptedDirectory(mapOf("mila" to selfSnapshot)))
         vm.beginSession(1L)
         setContent(vm)
-        resolveThroughUi("vodkolyan")
+        resolveThroughUi("mila")
 
         // endSession tears pending material AND the confirm step down, so the
         // surface returns to lookup instead of a blank confirmation screen.
@@ -452,10 +452,10 @@ class CreateRecipientConfirmFlowTest {
 
     @Test
     fun sameEpochKeepsPendingNewEpochAndEndSessionDropEverything() {
-        val vm = viewModel(ScriptedDirectory(mapOf("vodkolyan" to selfSnapshot)))
+        val vm = viewModel(ScriptedDirectory(mapOf("mila" to selfSnapshot)))
         vm.beginSession(1L)
         setContent(vm)
-        resolveThroughUi("vodkolyan")
+        resolveThroughUi("mila")
         val pending = vm.pendingRecipient.value
         assertNotNull(pending)
 

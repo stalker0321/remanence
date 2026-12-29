@@ -76,8 +76,8 @@ export function ScanFailurePanel({ failure, t, onRetry, onClose, onRefresh }: {
     <h2 ref={heading} tabIndex={-1}>{t(title)}</h2>
     <p>{t(body)}</p>
     <div className="actions">
-      {failure === 'unsupported' ? <button type="button" className="primary" onClick={onRefresh}>{t('accessRefresh')}</button> : null}
-      <button type="button" className={failure === 'media' ? 'primary' : undefined} onClick={onRetry}>{t('accessRetry')}</button>
+      {failure === 'unsupported' ? <button type="button" className="primary" onClick={onRefresh}>{t('historyRefresh')}</button> : null}
+      <button type="button" className={failure === 'media' ? 'primary' : undefined} onClick={onRetry}>{t('historyRetry')}</button>
       <button type="button" className="quiet" onClick={onClose}>{t('closeSheet')}</button>
     </div>
   </div>

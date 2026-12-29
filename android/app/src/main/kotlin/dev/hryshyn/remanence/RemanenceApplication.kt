@@ -442,7 +442,7 @@ class AppContainer private constructor(
         (dev.hryshyn.remanence.core.model.UserId, String) -> IdentityBundleRepository.LoadResult =
         identityLoadOverride ?: { owner, bundle -> ownerIdentityStores.resolve(owner.toRestString(), bundle) }
 
-    /** Sent postcards that were opened and that this device has not said so about yet. */
+    /** Openings of sent postcards that this device has not shown yet. */
     internal val openedPostcards: dev.hryshyn.remanence.opened.OpenedPostcards by lazy {
         dev.hryshyn.remanence.opened.OpenedPostcards(
             feed = apiStack.outgoingHistoryRepository,

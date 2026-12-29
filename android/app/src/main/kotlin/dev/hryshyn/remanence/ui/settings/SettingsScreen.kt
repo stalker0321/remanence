@@ -31,7 +31,7 @@ fun SettingsScreen(handle: String?, locale: AppLocale, onLocale: (AppLocale) -> 
                    recoveryReady: Boolean, onBack: () -> Unit, onLogout: () -> Unit,
                    telemetryContent: @Composable () -> Unit = {},
                    safetyContent: @Composable () -> Unit = {},
-                   sendAccessContent: @Composable () -> Unit = {}, showHeader: Boolean = true,
+                   showHeader: Boolean = true,
                    /** Debug/beta QA controls (postcard billing lab); empty in release. */
                    labContent: @Composable () -> Unit = {}) {
     val gutter = HoldSpace.pageGutter()
@@ -72,7 +72,6 @@ fun SettingsScreen(handle: String?, locale: AppLocale, onLocale: (AppLocale) -> 
                     Modifier.fillMaxWidth().padding(16.dp).testTag("settings_recovery_status"),
                     style = MaterialTheme.typography.bodyMedium, color = HoldColors.Muted)
             }
-            sendAccessContent()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SettingsLabel(stringResource(R.string.rework_preferences))
                 SettingsGroup {

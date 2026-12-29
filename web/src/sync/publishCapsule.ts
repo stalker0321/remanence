@@ -6,7 +6,7 @@ import { bytesToHex, utf8 } from '../protocol/bytes'
 import { limits } from '../protocol/limits'
 import { isCanonicalUuid, nameUuidFromBytes } from '../protocol/uuid'
 import type { SessionStore } from '../session/session'
-import { sendAccessProblem } from '../access/problems'
+import { sendAccessUnavailable } from '../access/problems'
 
 /**
  * T304 — existing-user one-attempt three-step ciphertext publisher.
@@ -343,7 +343,7 @@ export async function publishCapsule(input: PublishCapsuleInput): Promise<Publis
   }
   if (finalize.status !== 200 && finalize.status !== 201) {
     throw new PublishCapsuleError('finalize', categoryFor(problemCode(finalize.body)), finalize.status,
-      problemCode(finalize.body) ?? undefined, sendAccessProblem(finalize.status, finalize.body) ?? undefined)
+      problemCode(finalize.body) ?? undefined, sendAccessUnavailable(finalize.status, finalize.body))
   }
   const published = readFinalizeReceipt(finalize.body, owned)
   guard('finalize')

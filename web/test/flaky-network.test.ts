@@ -178,7 +178,6 @@ describe('what a failed send offers', () => {
       expect(sendRetryable({ kind: 'unknown', stage: 'finalize', code }), code).toBe(false)
     }
     expect(sendRetryable({ kind: 'refused', stage: 'preflight', code: 'photos' })).toBe(false)
-    expect(sendRetryable({ kind: 'access-denied' })).toBe(false)
     expect(sendRetryable({ kind: 'sent', readyAt: '', locator: null })).toBe(false)
     expect(sendRetryable(null)).toBe(false)
   })

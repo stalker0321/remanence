@@ -1,5 +1,5 @@
 <resources>
-    <!-- One sent postcard was opened, on Home and in a notification. %1$s is a username; never guess its gender. -->
+    <!-- One sent postcard was opened: read out for the dot on the History tab, and the title of a notification. %1$s is a username; never guess its gender. -->
     <string name="opened_toast_by">вашу открытку открыли: \@%1$s</string>
     <!-- The same when the username is not known. -->
     <string name="opened_toast_someone">вашу открытку открыли</string>
@@ -7,4 +7,8 @@
     <string name="opened_toast_count">ваши открытки открыли: %1$d</string>
     <!-- The kind of notification, as listed in the phone's settings. -->
     <string name="opened_channel_name">открытка открыта</string>
+    <!-- Under a postcard just sent to someone else, while notifications are off; "it" is the postcard. -->
+    <string name="opened_offer">сообщим, когда её откроют</string>
+    <!-- The button beside it: the phone then asks for the permission. -->
+    <string name="opened_offer_enable">включить уведомления</string>
 </resources>

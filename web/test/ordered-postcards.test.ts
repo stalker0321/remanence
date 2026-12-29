@@ -3,10 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { catalog, languages, messageKeys, type Language, type MessageKey } from '../src/i18n/catalog'
-import { DEFAULT_ENTITLEMENTS, PRINTED_PACKS, canSendOwnCard, hasLabControls, type PostcardEntitlements } from '../src/billing/postcardBilling'
+import { DEFAULT_ENTITLEMENTS, PRINTED_PACKS, hasLabControls, priceText } from '../src/billing/postcardBilling'
 import { LAB_STORAGE_KEY, LocalLabPostcardBilling, type LabStorage } from '../src/billing/localLabPostcardBilling'
 import { postcardBillingForBuild } from '../src/billing/provider'
-import { AttachModeSwitch, OwnExhaustedCard, OwnTrialLine, PrintedPostcardPill, SentTrialFooter } from '../src/ordered/AttachModes'
+import { AttachModeSwitch, PrintedPostcardPill } from '../src/ordered/AttachModes'
 import { PrintedCounterContent } from '../src/ordered/PrintedCounterSheet'
 import { OrderedTab } from '../src/ordered/OrderedFlow'
 import { BillingLabSection } from '../src/ordered/BillingLabSection'
@@ -22,26 +22,25 @@ function memory(): LabStorage & { values: Map<string, string> } {
 }
 
 const tr = (language: Language) => (key: MessageKey) => catalog[language][key]
-const ent = (change: Partial<PostcardEntitlements>): PostcardEntitlements => ({ ...DEFAULT_ENTITLEMENTS, ...change })
 const html = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el)
 const ADDRESS = { name: 'Ada', street: 'Main 1', city: 'Lviv', postalCode: '79000', country: 'Ukraine' }
 
 describe('local lab billing store', () => {
-  it('starts at trial 3, no full version, balance 0, and is a lab with QA controls', () => {
+  it('starts with no stamps and is a lab with QA controls', () => {
     const billing = new LocalLabPostcardBilling(memory())
-    expect(billing.getSnapshot()).toEqual({ ownCardTrialRemaining: 3, fullVersion: false, printedBalance: 0 })
+    expect(billing.getSnapshot()).toEqual({ printedBalance: 0 })
     expect(billing.isLab).toBe(true)
     expect(hasLabControls(billing)).toBe(true)
   })
 
-  it('credits free beta packs of 1, 3 and 5 instantly and notifies once per change', async () => {
+  it('credits free beta packs of 1, 3, 5 and 10 instantly and notifies once per change', async () => {
     const billing = new LocalLabPostcardBilling(memory())
     let calls = 0
     billing.subscribe(() => { calls += 1 })
-    expect(PRINTED_PACKS.map((p) => p.count)).toEqual([1, 3, 5])
+    expect(PRINTED_PACKS.map((p) => p.count)).toEqual([1, 3, 5, 10])
     for (const pack of PRINTED_PACKS) expect((await billing.buyPrintedPack(pack)).kind).toBe('granted')
-    expect(billing.getSnapshot().printedBalance).toBe(9)
-    expect(calls).toBe(3)
+    expect(billing.getSnapshot().printedBalance).toBe(19)
+    expect(calls).toBe(4)
   })
 
   it('keeps a stable snapshot until something changes', () => {
@@ -57,13 +56,12 @@ describe('local lab billing store', () => {
     const storage = memory()
     const first = new LocalLabPostcardBilling(storage)
     await first.buyPrintedPack(PRINTED_PACKS[1]!)
-    first.recordOwnCardSend('c1')
-    expect(new LocalLabPostcardBilling(storage).getSnapshot()).toEqual({ ownCardTrialRemaining: 2, fullVersion: false, printedBalance: 3 })
+    expect(new LocalLabPostcardBilling(storage).getSnapshot()).toEqual({ printedBalance: 3 })
 
     storage.values.set(LAB_STORAGE_KEY, '{not json')
     expect(new LocalLabPostcardBilling(storage).getSnapshot()).toEqual(DEFAULT_ENTITLEMENTS)
     storage.values.set(LAB_STORAGE_KEY, JSON.stringify({ trial: 99, balance: -4, full: 'yes' }))
-    expect(new LocalLabPostcardBilling(storage).getSnapshot()).toEqual({ ownCardTrialRemaining: 3, fullVersion: false, printedBalance: 0 })
+    expect(new LocalLabPostcardBilling(storage).getSnapshot()).toEqual({ printedBalance: 0 })
 
     const broken: LabStorage = { getItem: () => { throw new Error('denied') }, setItem: () => { throw new Error('quota') }, removeItem: () => {} }
     const lab = new LocalLabPostcardBilling(broken)
@@ -101,101 +99,49 @@ describe('promo codes', () => {
   })
 })
 
-describe('own-card trial', () => {
-  it('counts 3 → 0 once per capsule id and never goes below 0', () => {
+describe('print orders', () => {
+  it('spend 1 from the balance when there is one', async () => {
     const billing = new LocalLabPostcardBilling(memory())
-    billing.recordOwnCardSend('a')
-    billing.recordOwnCardSend('a')
-    expect(billing.getSnapshot().ownCardTrialRemaining).toBe(2)
-    billing.recordOwnCardSend('b')
-    billing.recordOwnCardSend('c')
-    billing.recordOwnCardSend('d')
-    expect(billing.getSnapshot().ownCardTrialRemaining).toBe(0)
-    expect(canSendOwnCard(billing.getSnapshot())).toBe(false)
-  })
-
-  it('does not spend the trial with the full version open; unlock reopens own cards at 0', async () => {
-    const billing = new LocalLabPostcardBilling(memory())
-    billing.setOwnCardTrial(0)
-    await billing.unlockFullVersion()
-    billing.recordOwnCardSend('x')
-    expect(billing.getSnapshot()).toMatchObject({ ownCardTrialRemaining: 0, fullVersion: true })
-    expect(canSendOwnCard(billing.getSnapshot())).toBe(true)
-    billing.setFullVersion(false)
-    expect(canSendOwnCard(billing.getSnapshot())).toBe(false)
-  })
-
-  it('QA controls clamp the trial to 0..3', () => {
-    const billing = new LocalLabPostcardBilling(memory())
-    billing.setOwnCardTrial(-5)
-    expect(billing.getSnapshot().ownCardTrialRemaining).toBe(0)
-    billing.setOwnCardTrial(7)
-    expect(billing.getSnapshot().ownCardTrialRemaining).toBe(3)
-  })
-
-  it('a printed order spends 1 from the balance when there is one and never touches the trial', async () => {
-    const billing = new LocalLabPostcardBilling(memory())
-    billing.setOwnCardTrial(1)
     const order = { orderId: 'o', coverId: 'ready-0', recipientName: 'A', street: 'S', city: 'C', postalCode: 'P', country: 'X' }
     expect(await billing.placePrintOrder(order)).toMatchObject({ kind: 'placed', paidFromBalance: false })
     billing.setPrintedBalance(2)
     expect(await billing.placePrintOrder(order)).toMatchObject({ kind: 'placed', paidFromBalance: true })
-    expect(billing.getSnapshot()).toMatchObject({ ownCardTrialRemaining: 1, printedBalance: 1 })
+    expect(billing.getSnapshot()).toEqual({ printedBalance: 1 })
   })
 })
 
-describe('own-card tab (Tab 1)', () => {
-  const t = tr('ru')
-  it('trial 3 and 2: the quiet dots line, not the sand one', () => {
-    for (const n of [3, 2]) {
-      const out = html(createElement(OwnTrialLine, { entitlements: ent({ ownCardTrialRemaining: n }), t }))
-      expect(out).toContain('data-testid="own_trial_line"')
-      expect(out).not.toContain('is-last')
-      expect(out.match(/class="is-on"/g)?.length).toBe(n)
-    }
-  })
-
-  it('trial 1: the warm sand last-send line', () => {
-    const out = html(createElement(OwnTrialLine, { entitlements: ent({ ownCardTrialRemaining: 1 }), t }))
-    expect(out).toContain('own-trial-line is-last')
-    expect(out).toContain(t('orderedTrialLast'))
-  })
-
-  it('full version and trial 0: no trial line at all', () => {
-    expect(html(createElement(OwnTrialLine, { entitlements: ent({ fullVersion: true }), t }))).toBe('')
-    expect(html(createElement(OwnTrialLine, { entitlements: ent({ ownCardTrialRemaining: 0 }), t }))).toBe('')
-  })
-
-  it('trial 0: a calm full-version card with a way to Tab 2 and no camera control', () => {
-    const out = html(createElement(OwnExhaustedCard, { lab: true, onUnlock: () => {}, onToOrder: () => {}, t }))
-    expect(out).toContain('data-testid="own_to_order"')
-    expect(out).toContain(t('orderedExhaustedToOrder'))
-    expect(out).toContain(t('orderedUnlock'))
-    expect(out).not.toContain(t('useCamera'))
-    expect(out).not.toMatch(/video|preview/)
-  })
-
-  it('the trial-0 shortcut lands on Tab 2 with the cover sheet closed', () => {
-    const state = new OrderedPostcardState()
-    state.arrive()
-    state.setMode('order')
-    expect(state.getSnapshot()).toMatchObject({ attachMode: 'order', sheetOpen: false, active: false })
-  })
-
-  it('the done screen shows the updated count after an own-card send', () => {
-    expect(html(createElement(SentTrialFooter, { remaining: 2, t, language: 'ru' }))).toContain('осталось 2')
-    expect(html(createElement(SentTrialFooter, { remaining: 0, t, language: 'ru' }))).toContain(t('orderedSentTrialNone'))
-  })
-
-  it('App gates the camera and Send on the trial, and records a sent own card', () => {
-    const app = readFileSync(new URL('../src/ui/App.tsx', import.meta.url), 'utf8')
-    expect(app).toMatch(/async function openCamera\(\) \{\n\s+if \(busy \|\| !confirmed \|\| ownCardBlocked\) return/)
-    expect(app).toMatch(/if \(ownCardBlocked\) return\n\s+const controller = sendControllerRef\.current/)
-    expect(app).toContain("billing.recordOwnCardSend(capsuleIdRef.current)")
-    // The exhausted card replaces the whole camera section (never mounted, so no permission prompt).
-    expect(app).toMatch(/ownCardBlocked && sendPhase === 'idle' && sendOutcome === null \? <OwnExhaustedCard/)
+describe('your own paper postcard is free', () => {
+  const app = readFileSync(new URL('../src/ui/App.tsx', import.meta.url), 'utf8')
+  it('the camera and Send ask nothing about money', () => {
+    expect(app).toMatch(/async function openCamera\(\) \{\n\s+if \(busy \|\| !confirmed\) return/)
+    const send = app.slice(app.indexOf('function handleSend()'), app.indexOf('function retrySend('))
+    expect(send.length).toBeGreaterThan(200)
+    expect(send).not.toMatch(/billing|entitlements|printedBalance/)
     // The order flow is a lazy chunk.
     expect(app).toContain("onDemand(() => import('../ordered/OrderedFlow')")
+  })
+
+  it('no language still talks about a trial, free sends left or a full version', () => {
+    for (const key of messageKeys) expect(key).not.toMatch(/Trial|Exhausted|Unlock(?!ed)|sendLimit|^access[A-Z]/)
+    expect(app).not.toMatch(/Trial|fullVersion|ownCardBlocked|SendAccess/)
+  })
+})
+
+describe('prices', () => {
+  it('are euro amounts written the way each language writes them', () => {
+    const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ')
+    expect(PRINTED_PACKS.map((p) => plain(priceText('en', p.cents)))).toEqual(['€4.49', '€11.99', '€18.99', '€34.99'])
+    expect(PRINTED_PACKS.map((p) => plain(priceText('de', p.cents)))).toEqual(['4,49 €', '11,99 €', '18,99 €', '34,99 €'])
+    expect(plain(priceText('pt', 449))).toBe('4,49 €')
+    for (const language of languages) expect(plain(priceText(language, 449)), language).toMatch(/^(€ ?4[.,]49|4,49 €)$/)
+  })
+
+  it('the booklet shows every pack with its price per stamp, and no copy carries an amount of its own', () => {
+    for (const language of languages) {
+      const out = html(createElement(PrintedCounterContent, { billing: new LocalLabPostcardBilling(memory()), t: tr(language), language }))
+      for (const cents of [449, 1199, 1899, 3499, 400, 379.8, 349.9]) expect(out, `${language} ${cents}`).toContain(priceText(language, cents))
+      for (const key of messageKeys) if (key.startsWith('ordered')) expect(catalog[language][key], `${language}:${key}`).not.toMatch(/[$€]/)
+    }
   })
 })
 
@@ -254,9 +200,8 @@ describe('order delivery tab (Tab 2)', () => {
     expect(out).not.toMatch(/how to check|как проверить/i)
   })
 
-  it('walks preview → address → review → 3-step prep → done, free in the lab, trial untouched, works at trial 0', async () => {
+  it('walks preview → address → review → 3-step prep → done, free in the lab', async () => {
     const billing = new LocalLabPostcardBilling(memory())
-    billing.setOwnCardTrial(0)
     const state = new OrderedPostcardState()
     state.setMode('order')
     state.choose(readyCatalog()[0]!)
@@ -274,7 +219,7 @@ describe('order delivery tab (Tab 2)', () => {
     await state.submit(billing)
     expect(state.getSnapshot().stage).toBe('done')
     expect(new Set(steps)).toEqual(new Set([0, 1, 2, 3]))
-    expect(billing.getSnapshot()).toEqual({ ownCardTrialRemaining: 0, fullVersion: false, printedBalance: 0 })
+    expect(billing.getSnapshot()).toEqual({ printedBalance: 0 })
     const done = html(createElement(OrderedTab, { state, billing, backStamp: null, recipientLabel: null, onHome: () => {}, t, language: 'ru' }))
     expect(done).toContain('data-testid="ordered_done"')
     expect(done).toContain('data-testid="ordered_lab_badge"')
@@ -368,12 +313,12 @@ describe('art style picker', () => {
 })
 
 describe('counter sheet and Home pill', () => {
-  it('the promo field is always open; packs 1/3/5; no gift-a-card row', () => {
+  it('the promo field is always open; packs 1/3/5/10; no gift-a-card row', () => {
     for (const language of languages) {
       const out = html(createElement(PrintedCounterContent, { billing: new LocalLabPostcardBilling(memory()), t: tr(language), language }))
       expect(out).toMatch(/<input[^>]*data-testid="counter_promo_field"/)
       expect(out).not.toContain('<details')
-      for (const n of [1, 3, 5]) expect(out).toContain(`data-testid="counter_pack_${n}"`)
+      for (const n of [1, 3, 5, 10]) expect(out).toContain(`data-testid="counter_pack_${n}"`)
       expect(out.toLowerCase()).not.toMatch(/gift|подар|подарув/)
       expect(out).toContain('counter_lab_note')
     }
@@ -420,23 +365,25 @@ describe('counter sheet and Home pill', () => {
 
   it('no ordered copy still counts "sends" or "credits" for printed postcards', () => {
     for (const language of languages) for (const key of messageKeys) {
-      if (/^ordered(Pill|Counter|Pack|Mode|OrderStatus|Review|DoneSpent|Lab(Status|Balance)|Postcards|PromoOk)/.test(key)) {
+      if (/^ordered(Pill|Counter|Pack|Mode|OrderStatus|Review|DoneSpent|LabBalance|Postcards|PromoOk)/.test(key)) {
         expect(catalog[language][key], `${language}:${key}`).not.toMatch(/credit|кредит|отправлени|відправлен/i)
       }
     }
   })
 
-  it('Home carries the pill and nothing else of the feature (no banner, no trial text)', () => {
+  it('Home carries the pill and nothing else of the feature (no banner)', () => {
     const app = readFileSync(new URL('../src/ui/App.tsx', import.meta.url), 'utf8')
     const home = app.slice(app.indexOf('function Home('), app.indexOf('export function Scan('))
     expect(home).toContain('<PrintedPostcardPill')
-    expect(home).not.toMatch(/orderedTrial|OwnTrialLine|SentTrialFooter|ownCardTrial|gift/i)
+    expect(home).not.toMatch(/gift/i)
   })
 
-  it('the settings lab offers the five QA rows', () => {
+  it('the settings lab offers the two QA rows and the stamp count', () => {
     const billing = new LocalLabPostcardBilling(memory())
     const out = html(createElement(BillingLabSection, { billing, t: tr('en') }))
-    for (const tag of ['trial_reset', 'trial_zero', 'full_toggle', 'balance_zero', 'promos_reset']) expect(out).toContain(`settings_lab_${tag}`)
+    expect(out).toContain('stamps: 0')
+    expect(out.match(/<button/g)).toHaveLength(2)
+    for (const tag of ['balance_zero', 'promos_reset']) expect(out).toContain(`settings_lab_${tag}`)
   })
 })
 

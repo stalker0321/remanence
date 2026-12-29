@@ -38,19 +38,6 @@ class LocalLabPostcardBilling(private val prefs: SharedPreferences) : PostcardBi
         }
     }
 
-    override suspend fun unlockFullVersion(): PurchaseResult = synchronized(this) {
-        PurchaseResult.Granted(write { it.copy(fullVersion = true) })
-    }
-
-    override fun recordOwnCardSend(sendId: String): PostcardEntitlements = synchronized(this) {
-        val counted = prefs.getStringSet(KEY_COUNTED_SENDS, emptySet()).orEmpty()
-        if (sendId in counted) return _state.value
-        prefs.edit().putStringSet(KEY_COUNTED_SENDS, (counted + sendId).toList().takeLast(MAX_REMEMBERED_SENDS).toSet()).apply()
-        val current = _state.value
-        if (current.fullVersion) return current
-        write { it.copy(ownCardTrialRemaining = (it.ownCardTrialRemaining - 1).coerceAtLeast(0)) }
-    }
-
     override suspend fun placePrintOrder(order: PrintOrderRequest): PrintOrderResult = synchronized(this) {
         val fromBalance = _state.value.printedBalance >= 1
         val after = if (fromBalance) write { it.copy(printedBalance = it.printedBalance - 1) } else _state.value
@@ -91,14 +78,6 @@ class LocalLabPostcardBilling(private val prefs: SharedPreferences) : PostcardBi
 
     private fun replyKey(sendId: String) = KEY_REPLY_PREFIX + sendId.lowercase()
 
-    override fun setOwnCardTrial(remaining: Int) {
-        synchronized(this) { write { it.copy(ownCardTrialRemaining = remaining.coerceIn(0, PostcardEntitlements.OWN_CARD_TRIAL_SENDS)) } }
-    }
-
-    override fun setFullVersion(unlocked: Boolean) {
-        synchronized(this) { write { it.copy(fullVersion = unlocked) } }
-    }
-
     override fun setPrintedBalance(balance: Int) {
         synchronized(this) { write { it.copy(printedBalance = balance.coerceAtLeast(0)) } }
     }
@@ -109,19 +88,14 @@ class LocalLabPostcardBilling(private val prefs: SharedPreferences) : PostcardBi
 
     private fun usedCodes(): Set<String> = prefs.getStringSet(KEY_USED_CODES, emptySet()).orEmpty()
 
-    private fun read() = PostcardEntitlements(
-        ownCardTrialRemaining = prefs.getInt(KEY_TRIAL, PostcardEntitlements.OWN_CARD_TRIAL_SENDS),
-        fullVersion = prefs.getBoolean(KEY_FULL, false),
-        printedBalance = prefs.getInt(KEY_BALANCE, 0),
-    )
+    private fun read() = PostcardEntitlements(printedBalance = prefs.getInt(KEY_BALANCE, 0))
 
     private inline fun write(
         also: SharedPreferences.Editor.() -> Unit = {},
         change: (PostcardEntitlements) -> PostcardEntitlements,
     ): PostcardEntitlements {
         val next = change(_state.value)
-        prefs.edit().apply(also).putInt(KEY_TRIAL, next.ownCardTrialRemaining).putBoolean(KEY_FULL, next.fullVersion)
-            .putInt(KEY_BALANCE, next.printedBalance).apply()
+        prefs.edit().apply(also).putInt(KEY_BALANCE, next.printedBalance).apply()
         _state.value = next
         return next
     }
@@ -130,15 +104,11 @@ class LocalLabPostcardBilling(private val prefs: SharedPreferences) : PostcardBi
         /** Test codes that credit +1 printed postcard, once each per install. */
         val PROMO_CODES = setOf("REMANENCE", "BETA")
         const val PREFS_NAME = "postcard_billing_lab_v1"
-        private const val KEY_TRIAL = "own_card_trial_remaining"
-        private const val KEY_FULL = "full_version"
         private const val KEY_BALANCE = "printed_balance"
         private const val KEY_USED_CODES = "used_promo_codes"
-        private const val KEY_COUNTED_SENDS = "counted_send_ids"
         private const val KEY_REPLY_PREFIX = "reply_stamp:"
         private const val WAITING = "w"
         private const val RECEIVED = "r"
-        private const val MAX_REMEMBERED_SENDS = 64
 
         fun create(context: Context) =
             LocalLabPostcardBilling(context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE))
@@ -147,8 +117,8 @@ class LocalLabPostcardBilling(private val prefs: SharedPreferences) : PostcardBi
 
 /**
  * The single place that picks the billing implementation for this build.
- * Release builds get null: no trial, no counter, no ordered path (unchanged app).
- * When Play Billing lands, return the real implementation here.
+ * Release builds get null: no stamps and no ordered path.
+ * When a real checkout lands, return the real implementation here.
  */
 object PostcardBillingProvider {
     fun forBuild(context: Context, enabled: Boolean = OrderedPostcardsFeature.enabled, stamps: StampsPort? = null): PostcardBilling? {

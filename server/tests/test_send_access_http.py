@@ -22,19 +22,13 @@ def register_tink():
 
 
 @pytest.mark.parametrize("arm", ["v1", "v2"])
-@pytest.mark.parametrize("fault", ["limit", "access", "dto", "commit"])
+@pytest.mark.parametrize("fault", ["access", "dto", "commit"])
 def test_http_denial_and_late_failure_leave_no_partial_publication(session_factory, tmp_path, monkeypatch, arm, fault):
     with session_factory() as seed:
         sender = actor(seed)
         item = source(seed, tmp_path, arm, sender=sender)
         headers, _ = bearer(seed, sender.user.id)
         seed.commit()
-        if fault == "limit":
-            for _ in range(2):
-                spent = source(seed, tmp_path, "v1", sender=sender)
-                seed.commit()
-                publish(seed, spent)
-                seed.commit()
         if fault == "access":
             seed.execute(delete(AccountSendAccess).where(AccountSendAccess.account_id == sender.user.id))
             seed.commit()
@@ -56,7 +50,7 @@ def test_http_denial_and_late_failure_leave_no_partial_publication(session_facto
         finally:
             if fault == "commit":
                 event.remove(engine, "commit", fail_commit)
-        status, code = {"limit": (409, "SEND_LIMIT_REACHED"), "access": (503, "SEND_ACCESS_UNAVAILABLE"),
+        status, code = {"access": (503, "SEND_ACCESS_UNAVAILABLE"),
                         "dto": (500, "INTERNAL_ERROR"), "commit": (500, "INTERNAL_ERROR")}[fault]
         assert (response.status_code, response.json()["code"]) == (status, code), response.text
         if arm == "v1":
@@ -113,3 +107,20 @@ def test_committed_publication_with_lost_http_reply_replays_without_spending(ses
             receipt = observer.get(SendPublication, item.capsule_id)
             assert observer.scalar(select(func.count()).select_from(SendPublication)) == 1
             assert (receipt.published_at, receipt.publication_sha256, receipt.funding) == original
+
+
+@pytest.mark.parametrize("arm", ["v1", "v2"])
+def test_sending_your_own_postcard_has_no_limit(session_factory, tmp_path, monkeypatch, arm):
+    with session_factory() as seed:
+        sender = actor(seed)
+        headers, _ = bearer(seed, sender.user.id)
+        for _ in range(4):
+            sent = source(seed, tmp_path, "v1", sender=sender)
+            seed.commit()
+            publish(seed, sent)
+            seed.commit()
+        item = source(seed, tmp_path, arm, sender=sender)
+        seed.commit()
+    with publication_client(session_factory, item, monkeypatch) as client:
+        response = post(client, item, headers)
+    assert response.status_code == (201 if arm == "v1" else 200), response.text

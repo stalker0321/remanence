@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">známky: %1$d, otvoriť zošitok známok</string>
     <string name="ordered_counter_title">známky na tlačené pohľadnice</string>
     <string name="ordered_counter_explain">vytlačíme váš návrh a pošleme ho poštou</string>
     <string name="ordered_counter_separate">vlastná papierová pohľadnica nepotrebuje známku</string>
-    <string name="ordered_pack_each_3">približne 4,30 $ za známku</string>
-    <string name="ordered_pack_each_5">približne 4 $ za známku</string>
+    <string name="ordered_pack_each">približne %1$s za známku</string>
     <string name="ordered_pack_add_cd">pridať: %1$s</string>
     <string name="ordered_counter_added">pridané do zošitka: +%1$d</string>
     <string name="ordered_counter_lab_note">testovací režim: známky sa pridávajú bez platby</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">vlastná pohľadnica</string>
     <string name="ordered_mode_order">objednať doručenie</string>
     <string name="ordered_mode_balance">známky: %1$d</string>
-    <string name="ordered_trial_left">zostávajúce bezplatné odoslania: %1$d z %2$d</string>
-    <string name="ordered_trial_last">toto je vaše posledné bezplatné odoslanie</string>
-    <string name="ordered_exhausted_title">minuli ste všetky bezplatné odoslania</string>
-    <string name="ordered_exhausted_body">s plnou verziou môžete pripojiť remanence k akejkoľvek papierovej pohľadnici, koľkokrát len chcete. všetko, čo ste pripravili, tu zostane</string>
-    <string name="ordered_unlock">otvoriť plnú verziu</string>
-    <string name="ordered_unlock_lab">testovací režim: otvorí sa hneď, bez platby</string>
-    <string name="ordered_exhausted_to_order">alebo si objednajte tlačenú pohľadnicu, plnú verziu na ňu netreba</string>
-    <string name="ordered_sent_trial_none">toto bolo vaše posledné bezplatné odoslanie</string>
     <string name="ordered_order_explain">nemáte poruke vlastnú pohľadnicu? opíšte obrázok alebo vyberte hotový motív a my ju vytlačíme a pošleme poštou</string>
-    <string name="ordered_order_status_none">tlač a doručenie poštou · ~$5</string>
+    <string name="ordered_order_status_none">tlač a doručenie poštou · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 dní na ceste</string>
     <string name="ordered_fact_address">adresu vidí len tlačiareň</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">vaša pohľadnica pôjde poštou</string>
     <string name="ordered_done_body">vaša spomienka remanence zostane zatvorená, kým pohľadnica nepríde. keď ju naskenujú, všetko sa otvorí</string>
     <string name="ordered_done_spent">použitá 1 známka · zostáva: %1$d</string>
-    <string name="ordered_done_trial_untouched">vaše bezplatné odoslania zostávajú: %1$d z %2$d</string>
-    <string name="ordered_done_trial_separate">tlačené pohľadnice nemíňajú bezplatné odoslania</string>
     <string name="ordered_done_lab">testovací režim: nič nebolo zaplatené ani odoslané</string>
     <string name="ordered_home">domov</string>
     <string name="ordered_lab_title">laboratórium platieb (beta)</string>
-    <string name="ordered_lab_status">vlastné zadarmo: %1$d z %2$d · známky: %3$d</string>
-    <string name="ordered_lab_status_full">plná verzia: otvorená · známky: %1$d</string>
-    <string name="ordered_lab_trial_reset">obnoviť bezplatné odoslania na 3</string>
-    <string name="ordered_lab_trial_zero">nastaviť skúšku na 0</string>
-    <string name="ordered_lab_unlock">otvoriť plnú verziu</string>
-    <string name="ordered_lab_lock">zatvoriť plnú verziu</string>
     <string name="ordered_lab_balance_zero">vynulovať známky</string>
     <string name="ordered_lab_promos_reset">zabudnúť použité promokódy</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d známka</item><item quantity="few">%1$d známky</item><item quantity="many">%1$d známky</item><item quantity="other">%1$d známok</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">máte %1$d známku</item><item quantity="few">máte %1$d známky</item><item quantity="many">máte %1$d známky</item><item quantity="other">máte %1$d známok</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">máte %1$d známku, táto pohľadnica ju použije</item><item quantity="few">máte %1$d známky, táto pohľadnica použije jednu</item><item quantity="many">máte %1$d známky, táto pohľadnica použije jednu</item><item quantity="other">máte %1$d známok, táto pohľadnica použije jednu</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">zostáva %1$d bezplatné odoslanie</item><item quantity="few">zostávajú %1$d bezplatné odoslania</item><item quantity="many">zostáva %1$d bezplatného odoslania</item><item quantity="other">zostáva %1$d bezplatných odoslaní</item></plurals>
-    <string name="ordered_trial_info_cd">ako fungujú bezplatné odoslania</string>
-    <string name="ordered_trial_info_title">bezplatné odoslania</string>
-    <string name="ordered_trial_info_free">prvé tri odoslania vlastných pohľadníc sú zadarmo. každá pohľadnica minie jedno</string>
-    <string name="ordered_trial_info_full">s plnou verziou môžete posielať vlastné pohľadnice bez obmedzení. cenu oznámime neskôr</string>
-    <string name="ordered_trial_info_beta">počas bety sa plná verzia otvára bez platby</string>
-    <string name="ordered_trial_info_ordered">na tlačené pohľadnice sa namiesto toho používajú známky: 1 známka je 1 pohľadnica vytlačená a poslaná poštou. bezplatné odoslania zostávajú nedotknuté</string>
     <string-array name="ordered_prompt_ideas">
         <item>tichý prístav pri východe slnka, malé biele člny</item>
         <item>naše kuchynské okno, čaj a prvý sneh</item>

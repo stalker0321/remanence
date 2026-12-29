@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">postmarke: %1$d, ava postmargivihik</string>
     <string name="ordered_counter_title">postmargid trükitud postkaartidele</string>
     <string name="ordered_counter_explain">trükime teie kujunduse ja saadame postiga</string>
     <string name="ordered_counter_separate">oma paberist postkaardi jaoks pole postmarki vaja</string>
-    <string name="ordered_pack_each_3">umbes $4.30 postmargi kohta</string>
-    <string name="ordered_pack_each_5">umbes $4 postmargi kohta</string>
+    <string name="ordered_pack_each">umbes %1$s postmargi kohta</string>
     <string name="ordered_pack_add_cd">lisa %1$s</string>
     <string name="ordered_counter_added">lisatud postmargivihikusse: +%1$d</string>
     <string name="ordered_counter_lab_note">testrežiim: postmargid lisatakse ilma maksmata</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">oma postkaart</string>
     <string name="ordered_mode_order">telli saatmine</string>
     <string name="ordered_mode_balance">postmarke: %1$d</string>
-    <string name="ordered_trial_left">tasuta saatmisi alles: %1$d / %2$d</string>
-    <string name="ordered_trial_last">see on teie viimane tasuta saatmine</string>
-    <string name="ordered_exhausted_title">tasuta saatmised on otsas</string>
-    <string name="ordered_exhausted_body">täisversiooniga saate kinnitada mälestuse remanence igale paberist postkaardile nii sageli kui soovite. kõik, mille olete kokku pannud, jääb siia alles</string>
-    <string name="ordered_unlock">ava täisversioon</string>
-    <string name="ordered_unlock_lab">testrežiim: avaneb kohe, ilma maksmata</string>
-    <string name="ordered_exhausted_to_order">või tellige trükitud postkaart, selle jaoks pole täisversiooni vaja</string>
-    <string name="ordered_sent_trial_none">see oli teie viimane tasuta saatmine</string>
     <string name="ordered_order_explain">oma postkaarti pole käepärast? kirjeldage pilti või valige valmis esikülg ning me trükime selle ja saadame postiga kohale</string>
-    <string name="ordered_order_status_none">trükk ja postiga saatmine · ~$5</string>
+    <string name="ordered_order_status_none">trükk ja postiga saatmine · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">teel 5–9 päeva</string>
     <string name="ordered_fact_address">aadressi näeb ainult trükikoda</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">teie postkaart läheb postiga teele</string>
     <string name="ordered_done_body">teie remanence jääb suletuks, kuni postkaart kohale jõuab. kui saaja selle skannib, avaneb kõik</string>
     <string name="ordered_done_spent">kasutatud 1 postmark · alles %1$d</string>
-    <string name="ordered_done_trial_untouched">teie tasuta saatmised on alles: %1$d / %2$d</string>
-    <string name="ordered_done_trial_separate">trükitud postkaardid ei kasuta tasuta saatmisi</string>
     <string name="ordered_done_lab">testrežiim: midagi ei makstud ega saadetud postiga</string>
     <string name="ordered_home">avalehele</string>
     <string name="ordered_lab_title">postkaartide maksete labor (beeta)</string>
-    <string name="ordered_lab_status">oma kaartide proov: %1$d / %2$d · postmarke: %3$d</string>
-    <string name="ordered_lab_status_full">täisversioon: avatud · postmarke: %1$d</string>
-    <string name="ordered_lab_trial_reset">lähtesta tasuta saatmised 3 peale</string>
-    <string name="ordered_lab_trial_zero">nulli tasuta saatmised</string>
-    <string name="ordered_lab_unlock">ava täisversioon</string>
-    <string name="ordered_lab_lock">sulge täisversioon</string>
     <string name="ordered_lab_balance_zero">lähtesta postmargid 0 peale</string>
     <string name="ordered_lab_promos_reset">unusta kasutatud sooduskoodid</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d postmark</item><item quantity="other">%1$d postmarki</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">teil on %1$d postmark</item><item quantity="other">teil on %1$d postmarki</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">teil on %1$d postmark, sellele postkaardile kulub see</item><item quantity="other">teil on %1$d postmarki, sellele postkaardile kulub üks</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">alles on %1$d tasuta saatmine</item><item quantity="other">alles on %1$d tasuta saatmist</item></plurals>
-    <string name="ordered_trial_info_cd">kuidas tasuta saatmised töötavad</string>
-    <string name="ordered_trial_info_title">tasuta saatmised</string>
-    <string name="ordered_trial_info_free">esimesed kolm saatmist oma postkaartidega on tasuta. iga postkaart kasutab ühe</string>
-    <string name="ordered_trial_info_full">täisversiooniga saate oma postkaarte saata piiramatult. hinna teatame hiljem</string>
-    <string name="ordered_trial_info_beta">beeta ajal avaneb täisversioon ilma maksmata</string>
-    <string name="ordered_trial_info_ordered">trükitud postkaartide jaoks on vaja postmarke: 1 postmark on 1 trükitud ja postiga saadetud postkaart. tasuta saatmised jäävad alles</string>
     <string-array name="ordered_prompt_ideas">
         <item>vaikne sadam päikesetõusul, väikesed valged paadid</item>
         <item>meie köögiaken, tee ja esimene lumi</item>

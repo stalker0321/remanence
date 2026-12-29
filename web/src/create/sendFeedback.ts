@@ -22,8 +22,7 @@ export function sendFeedback(outcome: SendOutcome | null): {
 } | null {
   if (outcome === null || outcome.kind === 'stale') return null
   if (outcome.kind === 'sent') return { notice: 'sendSent', help: null }
-  if (outcome.kind === 'access-denied') return { notice: 'sendLimitReached', help: 'sendLimitHelp' }
-  if (outcome.kind === 'access-unavailable') return { notice: 'sendAccessUnavailable', help: 'sendAccessUnavailableHelp' }
+  if (outcome.kind === 'access-unavailable') return { notice: 'sendInterrupted', help: 'sendAccessUnavailableHelp' }
   if (sendRetryable(outcome)) {
     // Before finalize the server holds at most a draft, so "not sent yet" is certain.
     const local = outcome.kind === 'refused' && outcome.stage !== 'draft'

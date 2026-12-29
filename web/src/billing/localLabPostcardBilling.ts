@@ -1,6 +1,4 @@
 import {
-  DEFAULT_ENTITLEMENTS,
-  OWN_CARD_TRIAL_SENDS,
   type PostcardBilling,
   type PostcardBillingLabControls,
   type PostcardEntitlements,
@@ -23,14 +21,11 @@ export interface LabStorage {
 /** Test codes that credit +1 printed postcard, once each per browser. */
 export const LAB_PROMO_CODES: ReadonlySet<string> = new Set(['REMANENCE', 'BETA'])
 export const LAB_STORAGE_KEY = 'remanence.postcardBillingLab.v1'
-const MAX_REMEMBERED_SENDS = 64
+const MAX_REMEMBERED_STAMPS = 64
 
 interface Stored {
-  trial: number
-  full: boolean
   balance: number
   usedCodes: string[]
-  countedSends: string[]
   replyStamps: StoredReplyStamp[]
 }
 
@@ -41,7 +36,7 @@ const clampInt = (value: unknown, min: number, max: number, fallback: number): n
 
 /** Every waiting stamp is kept (it was paid for); only old received ones are forgotten. */
 function trimReplyStamps(all: StoredReplyStamp[]): StoredReplyStamp[] {
-  let spare = all.filter((s) => s.state === 'received').length - MAX_REMEMBERED_SENDS
+  let spare = all.filter((s) => s.state === 'received').length - MAX_REMEMBERED_STAMPS
   return spare <= 0 ? all : all.filter((s) => s.state === 'waiting' || spare-- <= 0)
 }
 
@@ -96,17 +91,6 @@ export class LocalLabPostcardBilling implements PostcardBilling, PostcardBilling
     return { kind: 'applied', credited: 1, entitlements }
   }
 
-  async unlockFullVersion(): Promise<PurchaseResult> {
-    return { kind: 'granted', entitlements: this.write({ full: true }) }
-  }
-
-  recordOwnCardSend(sendId: string): PostcardEntitlements {
-    if (this.data.countedSends.includes(sendId)) return this.snapshot
-    const countedSends = [...this.data.countedSends, sendId].slice(-MAX_REMEMBERED_SENDS)
-    if (this.data.full) return this.write({ countedSends })
-    return this.write({ countedSends, trial: Math.max(0, this.data.trial - 1) })
-  }
-
   async placePrintOrder(_order: PrintOrderRequest): Promise<PrintOrderResult> {
     const fromBalance = this.data.balance >= 1
     const entitlements = fromBalance ? this.write({ balance: this.data.balance - 1 }) : this.snapshot
@@ -153,14 +137,6 @@ export class LocalLabPostcardBilling implements PostcardBilling, PostcardBilling
     return { from: found.from, balanceBefore }
   }
 
-  setOwnCardTrial(remaining: number): void {
-    this.write({ trial: clampInt(remaining, 0, OWN_CARD_TRIAL_SENDS, OWN_CARD_TRIAL_SENDS) })
-  }
-
-  setFullVersion(unlocked: boolean): void {
-    this.write({ full: unlocked })
-  }
-
   setPrintedBalance(balance: number): void {
     this.write({ balance: clampInt(balance, 0, Number.MAX_SAFE_INTEGER, 0) })
   }
@@ -170,7 +146,7 @@ export class LocalLabPostcardBilling implements PostcardBilling, PostcardBilling
   }
 
   private entitlements(): PostcardEntitlements {
-    return { ownCardTrialRemaining: this.data.trial, fullVersion: this.data.full, printedBalance: this.data.balance }
+    return { printedBalance: this.data.balance }
   }
 
   /** Another tab may have moved a stamp since; unreadable storage keeps what this page knows. */
@@ -187,19 +163,14 @@ export class LocalLabPostcardBilling implements PostcardBilling, PostcardBilling
   }
 
   private parse(raw: string | null): Stored {
-    const fresh: Stored = {
-      trial: DEFAULT_ENTITLEMENTS.ownCardTrialRemaining, full: false, balance: 0, usedCodes: [], countedSends: [], replyStamps: [],
-    }
+    const fresh: Stored = { balance: 0, usedCodes: [], replyStamps: [] }
     if (raw === null) return fresh
     try {
       const parsed = JSON.parse(raw) as Partial<Record<keyof Stored, unknown>> | null
       if (parsed === null || typeof parsed !== 'object') return fresh
       return {
-        trial: clampInt(parsed.trial, 0, OWN_CARD_TRIAL_SENDS, fresh.trial),
-        full: parsed.full === true,
         balance: clampInt(parsed.balance, 0, Number.MAX_SAFE_INTEGER, 0),
         usedCodes: strings(parsed.usedCodes),
-        countedSends: strings(parsed.countedSends).slice(-MAX_REMEMBERED_SENDS),
         replyStamps: replyStamps(parsed.replyStamps),
       }
     } catch {
@@ -212,7 +183,7 @@ export class LocalLabPostcardBilling implements PostcardBilling, PostcardBilling
     try { this.storage?.setItem(LAB_STORAGE_KEY, JSON.stringify(this.data)) } catch { /* memory-only for this page */ }
     const next = this.entitlements()
     const prev = this.snapshot
-    if (prev.ownCardTrialRemaining !== next.ownCardTrialRemaining || prev.fullVersion !== next.fullVersion || prev.printedBalance !== next.printedBalance) {
+    if (prev.printedBalance !== next.printedBalance) {
       this.snapshot = next
       for (const listener of [...this.listeners]) listener()
     }

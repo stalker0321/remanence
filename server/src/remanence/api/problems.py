@@ -73,10 +73,6 @@ def _spec(
 
 
 PROBLEM_CATALOG: Final[dict[str, ProblemSpec]] = {
-    "SEND_LIMIT_REACHED": _spec(
-        "SEND_LIMIT_REACHED", 409, "Send limit reached",
-        "No free send remains in this category.",
-    ),
     "SEND_ACCESS_UNAVAILABLE": _spec(
         "SEND_ACCESS_UNAVAILABLE", 503, "Send access unavailable",
         "Send access could not be verified.", retryable=True,

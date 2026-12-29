@@ -574,7 +574,7 @@ async function main(): Promise<void> {
         rec.store.setLanguage('en')
       }
       await postJson('/__admission', { mode: 'ok' })
-      await clickText(t('accessRetry'), 'explicit retry same held capture')
+      await clickText(t('historyRetry'), 'explicit retry same held capture')
       await waitFor(() => stageShown(), 'replay after failed admission')
       assert(`${mode}: explicit replay displays three photos`, rec.memory.getSnapshot()?.photos.size === 3)
       rec.store.lock(); await waitFor(() => !stageShown(), 'clear admitted replay')

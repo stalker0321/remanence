@@ -151,7 +151,8 @@ def admit(
         )))
         free_slot = next((slot for slot in (1, 2) if slot not in used), None)
         if free_slot is None:
-            raise SendAccessError("SEND_LIMIT_REACHED")
+            # Sending your own postcard is free without limit: past the counted slots it is only recorded.
+            return Allocation(identity, publication_sha256, "BETA_EXEMPT", None, published_at)
         return Allocation(identity, publication_sha256, "FREE", free_slot, published_at)
     except SQLAlchemyError as exc:
         raise SendAccessError() from exc

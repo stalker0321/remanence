@@ -151,6 +151,8 @@ button.booklet-pack:last-child { border-radius:0 0 .3rem 2px; }
 button.booklet-pack:focus-visible { outline-offset:-3px; }
 .booklet-pack-art { display:flex; }
 .booklet-pack-art .logo-stamp { flex:0 1 1.35rem; min-width:0; }
+.booklet-pack-art.is-two-rows { flex-wrap:wrap; }
+.booklet-pack-art.is-two-rows .logo-stamp { flex:0 0 20%; }
 .booklet-pack-words,.booklet-pack-price { display:grid; min-width:0; line-height:1.3; }
 .booklet-pack-words small { font:400 .74rem/1.35 HoldSans,StudySans,sans-serif; color:var(--muted); }
 .booklet-pack-price { font:400 1.15rem/1.1 StudySerif,serif; text-align:end; }

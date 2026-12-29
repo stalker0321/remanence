@@ -76,12 +76,6 @@
   outline-offset: 2px;
 }
 
-.settings-facts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; width: 100%; margin: 0; font-size: 14px; line-height: 22px; }
-.settings-facts dt { color: var(--muted); }
-.settings-facts dd { margin: 0; overflow-wrap: anywhere; }
-.send-access button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-.send-access button[aria-disabled="true"] { opacity: .6; cursor: wait; }
-
 /* Beta postcard billing lab: quiet QA rows, deliberately plain. */
 .billing-lab-status { font-size: 0.85rem; color: var(--muted); }
 .billing-lab-rows { display: grid; justify-items: start; gap: 0.1rem; }

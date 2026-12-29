@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -48,6 +49,8 @@ fun HistoryScreen(
     onCreate: (() -> Unit)? = null,
     showHeader: Boolean = true,
     returnsStamp: (OutgoingItem) -> Boolean = { false },
+    /** Capsules opened since the last look here: their rows stand out for this visit. */
+    fresh: Set<String> = emptySet(),
 ) {
     val selected = state.selected
     val back = if (state.selectedKey != null) onBackToList else onBack
@@ -108,7 +111,7 @@ fun HistoryScreen(
                 }
             } else {
                 items(state.items, key = { it.key }) { entry ->
-                    HistoryRow(entry) { onSelect(entry.key) }
+                    HistoryRow(entry, entry.status == OutgoingStatus.OPENED && entry.capsuleId in fresh) { onSelect(entry.key) }
                 }
                 if (state.nextCursor != null) item {
                     HoldButton(onClick = onMore, enabled = !state.loading && !state.cancelling,
@@ -188,21 +191,31 @@ private fun StatusPostmark(item: OutgoingItem, modifier: Modifier) {
         month = opened?.format(DateTimeFormatter.ofPattern("LLL", locale))?.trimEnd('.')?.lowercase(locale))
 }
 
+/** The site's warm card colour for what is new here. */
+private val FreshPaper = androidx.compose.ui.graphics.Color(0xFFFDF8EC)
+
 @Composable
-private fun HistoryRow(item: OutgoingItem, onClick: () -> Unit) {
+private fun HistoryRow(item: OutgoingItem, fresh: Boolean, onClick: () -> Unit) {
     val over = isOver(item.status)
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
-    Row(Modifier.fillMaxWidth().clip(shape).background(HoldColors.Field.copy(alpha = if (over) .5f else 1f))
+    Row(Modifier.fillMaxWidth().clip(shape).background(if (fresh) FreshPaper else HoldColors.Field.copy(alpha = if (over) .5f else 1f))
+        .then(if (fresh) Modifier.border(1.5.dp, HoldColors.LilacEdge, shape) else Modifier)
         .heightIn(min = 64.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
         .testTag("history_row_${item.key}").padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(recipientLabel(item), style = MaterialTheme.typography.bodyLarge, color = if (over) HoldColors.Muted else HoldColors.Ink)
-            Text(stringResource(statusCopy(item.status)), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
-            val opened = item.firstOpenedAt?.takeIf { item.status == OutgoingStatus.OPENED }
-            Text(if (opened != null) stringResource(R.string.history_opened, historyDate(opened))
-                else stringResource(R.string.history_created, historyDate(item.createdAt)),
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (fresh) Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(HoldColors.Accent)
+                    .testTag("history_fresh_${item.key}"))
+                Text(recipientLabel(item), style = MaterialTheme.typography.bodyLarge, color = if (over) HoldColors.Muted else HoldColors.Ink)
+            }
+            // The day it was sent never changes; what became of it is told under it.
+            Text(item.publishedAt?.let { stringResource(R.string.history_published, historyDate(it)) }
+                ?: stringResource(R.string.history_created, historyDate(item.createdAt)),
                 style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
+            val opened = item.firstOpenedAt?.takeIf { item.status == OutgoingStatus.OPENED }
+            Text(if (opened != null) stringResource(R.string.history_opened, historyDate(opened)) else stringResource(statusCopy(item.status)),
+                style = MaterialTheme.typography.bodySmall, color = if (fresh) HoldColors.Accent else HoldColors.Muted)
         }
         StatusPostmark(item, Modifier.size(width = 66.dp, height = 44.dp))
     }

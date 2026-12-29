@@ -28,7 +28,7 @@ const store = new SessionStore()
 const language = query.get('lang') as Language | null
 if (language) store.setLanguage(language)
 if (!query.get('out')) {
-  store.signIn({ accountId: account, bundleId: bundle, handle: 'vodkolyan', accessToken: 'preview', refreshToken: 'preview-refresh',
+  store.signIn({ accountId: account, bundleId: bundle, handle: 'mila', accessToken: 'preview', refreshToken: 'preview-refresh',
     accessExpiresAt: '2099-01-01T00:00:00Z', refreshExpiresAt: '2099-01-01T00:00:00Z' })
   store.unlock()
 }
@@ -52,7 +52,7 @@ photos.attach(store)
 const music = new MusicDraft()
 music.attach(store)
 
-const people: Record<string, string> = { 'iren.77': '33333333-4444-4555-8666-777777777777', vodkolyan: account, anna_k: '55555555-6666-4777-8888-999999999999' }
+const people: Record<string, string> = { 'sanne': '33333333-4444-4555-8666-777777777777', mila: account, anna_k: '55555555-6666-4777-8888-999999999999' }
 const day = (n: number) => new Date(Date.UTC(2026, 10, 9 - n, 18, 30)).toISOString().replace('.000Z', 'Z')
 function row(n: number, status: string, handle: string | null) {
   const v2 = status === 'PENDING' || status === 'CLAIMED' || status === 'CANCELLED' || status === 'EXPIRED'
@@ -62,13 +62,13 @@ function row(n: number, status: string, handle: string | null) {
     created_at: day(n), published_at: v2 ? null : day(n), expires_at: v2 ? day(n - 30) : null,
     first_opened_at: status === 'OPENED' ? day(n - 1) : null, revoked_at: null,
     recipient: v2 ? { user_id: null, handle: null, hint: '+31 6•• ••• 678', is_self: null }
-      : { user_id: people[handle!], handle, hint: null, is_self: handle === 'vodkolyan' },
+      : { user_id: people[handle!], handle, hint: null, is_self: handle === 'mila' },
     locator: { status: 'ACTIVE', code: ['K7P2Q', 'M4XR9', 'T2HV8', 'W9C3N'][n % 4] },
     cancel_action: status === 'PENDING' ? 'CANCEL_PENDING_V2' : status === 'READY' ? 'REVOKE_V1' : null,
     cancel_deadline: status === 'READY' ? day(n - 7) : null,
   }
 }
-const outgoingRows = [row(1, 'PENDING', null), row(2, 'OPENED', 'iren.77'), row(3, 'READY', 'anna_k'), row(4, 'OPENED', 'vodkolyan')]
+const outgoingRows = [row(1, 'PENDING', null), row(2, 'OPENED', 'sanne'), row(3, 'READY', 'anna_k'), row(4, 'OPENED', 'mila')]
 
 const ok = (body: unknown): ApiResult => ({ status: 200, body })
 const transport: ApiTransport & ByteTransport = {
@@ -77,10 +77,9 @@ const transport: ApiTransport & ByteTransport = {
     const path = input.path
     if (path === '/v1/capsules/outgoing') return ok({ items: query.get("empty") ? [] : outgoingRows, has_more: false, next_cursor: null })
     if (path === '/v1/recipients/recent') return ok({ items: [
-      { user_id: people['iren.77'], handle: 'iren.77', last_sent_at: day(2) },
+      { user_id: people['sanne'], handle: 'sanne', last_sent_at: day(2) },
       { user_id: people.anna_k, handle: 'anna_k', last_sent_at: day(3) },
     ] })
-    if (path === '/v1/me/send-access') return ok({ policy_version: 1, mode: 'enforce', lifetime: false, free: { self: { limit: 2, used: 1, remaining: 1 }, other: { limit: 2, used: 0, remaining: 2 } }, can_publish: { self: true, other: true } })
     if (path === '/music/v1/search') return ok({ results: [
       { id: '0198f0a0-1111-7000-8000-000000000001', title: 'Под небом голубым', artists: ['Аквариум'], version: null, release: 'Равноденствие', year: 1987, durationMs: 214_000, artworkAvailable: false, recordingMbid: null },
       // A real recording, so the preview finds its cover on MusicBrainz and the Cover Art Archive.

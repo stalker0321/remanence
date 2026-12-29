@@ -30,7 +30,7 @@ def receipts(session):
 
 
 @pytest.mark.parametrize("arm,self_send", [("v1", True), ("v1", False), ("v2", False)])
-def test_two_slots_then_refusal_and_outer_rollback(session_factory, tmp_path, arm, self_send):
+def test_two_counted_slots_then_free_without_limit_and_outer_rollback(session_factory, tmp_path, arm, self_send):
     with session_factory() as session:
         sender = actor(session)
         items = [source(session, tmp_path, arm, sender=sender,
@@ -44,18 +44,15 @@ def test_two_slots_then_refusal_and_outer_rollback(session_factory, tmp_path, ar
         session.rollback()
         assert receipts(session) == []
         assert items[0].row(session).state == "DRAFT"
-        for item in items[:2]:
+        for item in items:
             publish(session, item)
             session.commit()
-        with pytest.raises(ERRORS) as error:
-            publish(session, items[2])
-        assert error.value.code == "SEND_LIMIT_REACHED"
-        session.rollback()
-        assert items[2].row(session).state == "DRAFT"
+        assert items[2].row(session).state != "DRAFT"
         rows = receipts(session)
-        assert [row.free_slot for row in rows] == [1, 2]
+        assert [row.free_slot for row in rows] == [1, 2, None]
         assert {row.bucket for row in rows} == ({"SELF"} if self_send else {"OTHER"})
-        assert all(row.policy_version == 1 and row.funding == "FREE" for row in rows)
+        assert all(row.policy_version == 1 for row in rows)
+        assert [row.funding for row in rows] == ["FREE", "FREE", "BETA_EXEMPT"]
 
 
 def test_self_and_other_have_independent_two_slots(session_factory, tmp_path):
@@ -68,12 +65,10 @@ def test_self_and_other_have_independent_two_slots(session_factory, tmp_path):
             publish(session, item)
             session.commit()
         for item in (items[2], others[2]):
-            with pytest.raises(ERRORS) as error:
-                publish(session, item)
-            assert error.value.code == "SEND_LIMIT_REACHED"
-            session.rollback()
-        assert sorted((row.bucket, row.free_slot) for row in receipts(session)) == [
-            ("OTHER", 1), ("OTHER", 2), ("SELF", 1), ("SELF", 2),
+            publish(session, item)
+            session.commit()
+        assert sorted((row.bucket, row.free_slot or 0) for row in receipts(session)) == [
+            ("OTHER", 0), ("OTHER", 1), ("OTHER", 2), ("SELF", 0), ("SELF", 1), ("SELF", 2),
         ]
 
 

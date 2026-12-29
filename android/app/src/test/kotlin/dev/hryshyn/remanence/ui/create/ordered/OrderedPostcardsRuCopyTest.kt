@@ -28,14 +28,12 @@ class OrderedPostcardsRuCopyTest {
     @Test fun switchUsesApprovedLabelsAndNeutralBalance() {
         val b = billing().apply { setPrintedBalance(3) }
         composeRule.setContent {
-            HoldTheme { Column { AttachStep(b, OrderedPostcardState(PlaceholderPostcardCoverGenerator(), null), {}) { m -> Box(m.testTag("fake_camera")) } } }
+            HoldTheme { Column { AttachStep(b, OrderedPostcardState(PlaceholderPostcardCoverGenerator(), null)) { m -> Box(m.testTag("fake_camera")) } } }
         }
         composeRule.onNodeWithText("своя открытка").assertIsDisplayed()
         composeRule.onNodeWithText("заказать отправку").assertIsDisplayed()
         composeRule.onNodeWithTag("attach_mode_balance", useUnmergedTree = true).assertTextEquals("марок: 3")
-        composeRule.onNodeWithTag("attach_mode_switch").onChildren()
-            .filter(hasText("бесплатн", substring = true, ignoreCase = true)).assertCountEquals(0)
-        composeRule.onNodeWithText("бесплатные отправки: осталось 3 из 3").assertIsDisplayed()
+        composeRule.onAllNodesWithText("бесплатн", substring = true, ignoreCase = true).assertCountEquals(0)
     }
 
     @Test fun counterSheetTitleAndAlwaysOpenPromo() {

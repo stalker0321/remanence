@@ -40,7 +40,7 @@ async function load(stage, lang, width, scale) {
   await page.waitForFunction(() => window.layoutFixture && document.querySelector('.shell main'))
   await page.evaluate(() => document.fonts.ready)
   if (stage === 'design') { await page.evaluate(() => window.layoutFixture.pick()); await paint(); await page.getByTestId('creator-slot-1').click() }
-  if (stage === 'settings') await page.waitForSelector('.send-access')
+  if (stage === 'settings') await page.waitForSelector('.settings-layout')
   if (stage === 'history') await page.waitForFunction(() => document.querySelectorAll('.history-list>li').length === 2)
   await page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))))
   await page.evaluate(() => window.scrollTo(0, 0))

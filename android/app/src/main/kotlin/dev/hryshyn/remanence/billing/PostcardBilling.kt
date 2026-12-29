@@ -1,32 +1,37 @@
 package dev.hryshyn.remanence.billing
 
+import java.text.DecimalFormat
+import java.text.NumberFormat
+import java.util.Currency
+import java.util.Locale
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * What the account may do right now. Two parallel, independent ledgers:
- *  - the own-card trial ([ownCardTrialRemaining] of [OWN_CARD_TRIAL_SENDS]) or the unlocked full version;
- *  - the stamps ([printedBalance]): 1 stamp = 1 printed postcard, mailed.
- * Spending one never touches the other.
+ * What the account holds right now: its stamps. 1 stamp = 1 printed postcard,
+ * mailed. A remanence on your own paper postcard is free, needs no stamp and is
+ * never counted here.
  */
 data class PostcardEntitlements(
-    val ownCardTrialRemaining: Int = OWN_CARD_TRIAL_SENDS,
-    val fullVersion: Boolean = false,
     val printedBalance: Int = 0,
     /** [printedBalance] is the server's ledger: no lab stamps are in it, and packs and print orders do not move it yet. */
     val serverStamps: Boolean = false,
-) {
-    /** Whether the own-card path may attach to a paper card right now. */
-    val canSendOwnCard: Boolean get() = fullVersion || ownCardTrialRemaining > 0
+)
 
-    companion object {
-        const val OWN_CARD_TRIAL_SENDS = 3
-    }
+/** The packs on offer in the counter sheet, in euro cents. The only place in the app that knows a price (web `PRINTED_PACKS`). */
+enum class PrintedPack(val count: Int, val cents: Int) {
+    ONE(1, 449), THREE(3, 1199), FIVE(5, 1899), TEN(10, 3499);
+
+    fun price(locale: Locale): String = euro(cents / 100.0, locale)
+
+    fun pricePerStamp(locale: Locale): String = euro(cents / 100.0 / count, locale)
 }
 
-/** The packs on offer in the counter sheet. [priceLabel] is display-only until a store supplies real prices. */
-enum class PrintedPack(val count: Int, val priceLabel: String) {
-    ONE(1, "~$5"), THREE(3, "~$13"), FIVE(5, "~$20");
-}
+/** Euro the way the reader's language writes it: "€4.49", "4,49 €". Our Portuguese is European; bare `pt` writes money the Brazilian way. Always the sign: some languages would say "EUR". */
+private fun euro(amount: Double, locale: Locale): String =
+    NumberFormat.getCurrencyInstance(if (locale.language == "pt" && locale.country.isEmpty()) Locale.forLanguageTag("pt-PT") else locale)
+        .apply { currency = Currency.getInstance("EUR"); minimumFractionDigits = 2; maximumFractionDigits = 2 }
+        .also { format -> (format as? DecimalFormat)?.let { it.decimalFormatSymbols = it.decimalFormatSymbols.apply { currencySymbol = "€" } } }
+        .format(amount)
 
 sealed interface PurchaseResult {
     /** Fulfilled; [entitlements] is the state after. */
@@ -80,10 +85,8 @@ sealed interface PrintOrderResult {
  * everything else and the whole of it where there is no server ledger.
  *
  * Still to come, with no UI change:
- *  - [buyPrintedPack] / [unlockFullVersion] -> Google Play Billing purchase
- *    flow, then server-side token verification which returns entitlements;
- *  - [placePrintOrder] -> the print-order API (balance spend or checkout);
- *  - [recordOwnCardSend] -> the server counting sends per capsule id.
+ *  - [buyPrintedPack] -> a checkout, then server-side token verification which returns entitlements;
+ *  - [placePrintOrder] -> the print-order API (balance spend or checkout).
  */
 interface PostcardBilling {
     val state: StateFlow<PostcardEntitlements>
@@ -98,16 +101,7 @@ interface PostcardBilling {
 
     suspend fun redeemPromo(code: String): PromoResult
 
-    suspend fun unlockFullVersion(): PurchaseResult
-
-    /**
-     * One own-card send succeeded. Idempotent per [sendId] (the capsule id), so
-     * recomposition or a process restart never counts the same send twice.
-     * Returns the state after.
-     */
-    fun recordOwnCardSend(sendId: String): PostcardEntitlements
-
-    /** Spends 1 printed postcard when the balance has one; otherwise checks out (free in the lab). Never touches the trial. */
+    /** Spends 1 printed postcard when the balance has one; otherwise checks out (free in the lab). */
     suspend fun placePrintOrder(order: PrintOrderRequest): PrintOrderResult
 
     /**
@@ -134,8 +128,6 @@ interface PostcardBilling {
 
 /** QA-only controls for on-device testing. Only lab implementations offer it. */
 interface PostcardBillingLabControls {
-    fun setOwnCardTrial(remaining: Int)
-    fun setFullVersion(unlocked: Boolean)
     fun setPrintedBalance(balance: Int)
     fun resetPromoCodes()
 }

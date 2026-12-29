@@ -335,7 +335,6 @@ def _map_error(exc: Exception) -> JSONResponse:
     # token, never a protocol code (including failures at the outer COMMIT).
     code = "INTERNAL_ERROR" if isinstance(exc, SQLAlchemyError) else (getattr(exc, "code", None) or "INTERNAL_ERROR")
     status = {
-        "SEND_LIMIT_REACHED": 409,
         "SEND_ACCESS_UNAVAILABLE": 503,
         "INTERNAL_ERROR": 500,
         "GIFT_UNAVAILABLE": 404,

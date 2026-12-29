@@ -1,35 +1,33 @@
+import type { Language } from '../i18n/catalog'
+import { regionOf } from '../i18n/plural'
+
 /**
- * What the account may do right now (Android `PostcardEntitlements`). Two
- * parallel, independent ledgers:
- *  - the own-card trial (`ownCardTrialRemaining` of `OWN_CARD_TRIAL_SENDS`) or the unlocked full version;
- *  - the stamps (`printedBalance`): 1 stamp = 1 printed postcard, mailed.
- * Spending one never touches the other.
+ * What the account holds right now (Android `PostcardEntitlements`): its
+ * stamps. 1 stamp = 1 printed postcard, mailed. A remanence on your own paper
+ * postcard is free, needs no stamp and is never counted here.
  */
 export interface PostcardEntitlements {
-  readonly ownCardTrialRemaining: number
-  readonly fullVersion: boolean
   readonly printedBalance: number
   /** `printedBalance` is the server's ledger: no lab stamps are in it, and packs and print orders do not move it yet. */
   readonly serverStamps?: true
 }
 
-export const OWN_CARD_TRIAL_SENDS = 3
+export const DEFAULT_ENTITLEMENTS: PostcardEntitlements = { printedBalance: 0 }
 
-export const DEFAULT_ENTITLEMENTS: PostcardEntitlements = { ownCardTrialRemaining: OWN_CARD_TRIAL_SENDS, fullVersion: false, printedBalance: 0 }
-
-/** Whether the own-card path may attach to a paper card right now. */
-export function canSendOwnCard(e: PostcardEntitlements): boolean {
-  return e.fullVersion || e.ownCardTrialRemaining > 0
-}
-
-/** The packs on offer in the counter sheet. `priceLabel` is display-only until a store supplies real prices. */
-export interface PrintedPack { readonly count: 1 | 3 | 5; readonly priceLabel: string }
+/** The packs on offer in the counter sheet, in euro cents. The only place on the web that knows a price (Android `PrintedPack`). */
+export interface PrintedPack { readonly count: 1 | 3 | 5 | 10; readonly cents: number }
 export const PRINTED_PACKS: readonly PrintedPack[] = [
-  { count: 1, priceLabel: '~$5' },
-  { count: 3, priceLabel: '~$13' },
-  { count: 5, priceLabel: '~$20' },
+  { count: 1, cents: 449 },
+  { count: 3, cents: 1199 },
+  { count: 5, cents: 1899 },
+  { count: 10, cents: 3499 },
 ]
-export const SINGLE_POSTCARD_PRICE = PRINTED_PACKS[0]!.priceLabel
+export const SINGLE_POSTCARD_CENTS = PRINTED_PACKS[0]!.cents
+
+/** Euro the way the reader's language writes it: "€4.49", "4,49 €". Always the sign: some languages would say "EUR". */
+export function priceText(language: Language, cents: number): string {
+  return new Intl.NumberFormat(regionOf(language), { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol' }).format(cents / 100)
+}
 
 export type PurchaseResult =
   | { readonly kind: 'granted'; readonly entitlements: PostcardEntitlements }
@@ -84,9 +82,8 @@ export type PrintOrderResult =
  * which is everything else and the whole of it where there is no server ledger.
  *
  * Still to come, with no UI change:
- *  - `buyPrintedPack` / `unlockFullVersion` → a checkout, then server-side verification returning entitlements;
- *  - `placePrintOrder` → the print-order API (balance spend or checkout);
- *  - `recordOwnCardSend` → the server counting sends per capsule id.
+ *  - `buyPrintedPack` → a checkout, then server-side verification returning entitlements;
+ *  - `placePrintOrder` → the print-order API (balance spend or checkout).
  */
 export interface PostcardBilling {
   /** `useSyncExternalStore` pair; the snapshot is a stable object until something changes. */
@@ -98,13 +95,7 @@ export interface PostcardBilling {
   refresh(): Promise<void>
   buyPrintedPack(pack: PrintedPack): Promise<PurchaseResult>
   redeemPromo(code: string): Promise<PromoResult>
-  unlockFullVersion(): Promise<PurchaseResult>
-  /**
-   * One own-card send succeeded. Idempotent per `sendId` (the capsule id), so
-   * a re-render or a reload never counts the same send twice. Returns the state after.
-   */
-  recordOwnCardSend(sendId: string): PostcardEntitlements
-  /** Spends 1 printed postcard when the balance has one; otherwise checks out (free in the lab). Never touches the trial. */
+  /** Spends 1 printed postcard when the balance has one; otherwise checks out (free in the lab). */
   placePrintOrder(order: PrintOrderRequest): Promise<PrintOrderResult>
   /**
    * Takes one stamp and puts it behind the sent postcard `sendId` (its capsule
@@ -125,12 +116,10 @@ export interface PostcardBilling {
 
 /** QA-only controls for in-browser testing. Only lab implementations offer it. */
 export interface PostcardBillingLabControls {
-  setOwnCardTrial(remaining: number): void
-  setFullVersion(unlocked: boolean): void
   setPrintedBalance(balance: number): void
   resetPromoCodes(): void
 }
 
 export function hasLabControls(billing: PostcardBilling): billing is PostcardBilling & PostcardBillingLabControls {
-  return billing.isLab && typeof (billing as Partial<PostcardBillingLabControls>).setOwnCardTrial === 'function'
+  return billing.isLab && typeof (billing as Partial<PostcardBillingLabControls>).setPrintedBalance === 'function'
 }

@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">timbre: %1$d, deschideți carnetul de timbre</string>
     <string name="ordered_counter_title">timbre pentru cărți poștale tipărite</string>
     <string name="ordered_counter_explain">tipărim designul și îl trimitem prin poștă</string>
     <string name="ordered_counter_separate">propria carte poștală din hârtie nu are nevoie de timbru</string>
-    <string name="ordered_pack_each_3">aprox. 4,30 $ pe timbru</string>
-    <string name="ordered_pack_each_5">aprox. 4 $ pe timbru</string>
+    <string name="ordered_pack_each">aprox. %1$s pe timbru</string>
     <string name="ordered_pack_add_cd">adăugați %1$s</string>
     <string name="ordered_counter_added">adăugat în carnet: +%1$d</string>
     <string name="ordered_counter_lab_note">mod de test: timbrele se adaugă fără plată</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">propria vedere</string>
     <string name="ordered_mode_order">comandați livrare</string>
     <string name="ordered_mode_balance">timbre: %1$d</string>
-    <string name="ordered_trial_left">trimiteri gratuite: %1$d din %2$d rămase</string>
-    <string name="ordered_trial_last">aceasta este ultima trimitere gratuită</string>
-    <string name="ordered_exhausted_title">ați folosit toate trimiterile gratuite</string>
-    <string name="ordered_exhausted_body">cu versiunea completă puteți atașa o amintire remanence la orice carte poștală din hârtie, de câte ori doriți. tot ce ați pregătit rămâne aici</string>
-    <string name="ordered_unlock">deschideți versiunea completă</string>
-    <string name="ordered_unlock_lab">mod de test: se deschide imediat, fără plată</string>
-    <string name="ordered_exhausted_to_order">sau comandați o carte poștală tipărită, nu are nevoie de versiunea completă</string>
-    <string name="ordered_sent_trial_none">aceasta a fost ultima trimitere gratuită</string>
     <string name="ordered_order_explain">nu aveți o carte poștală la îndemână? descrieți o imagine sau alegeți o copertă gata făcută, iar noi o tipărim și o trimitem prin poștă</string>
-    <string name="ordered_order_status_none">tipărire și trimitere prin poștă · ~$5</string>
+    <string name="ordered_order_status_none">tipărire și trimitere prin poștă · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 zile pe drum</string>
     <string name="ordered_fact_address">doar tipografia vede adresa</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">cartea poștală va pleca prin poștă</string>
     <string name="ordered_done_body">amintirea remanence rămâne închisă până ajunge cartea poștală. după scanarea cărții, totul se deschide</string>
     <string name="ordered_done_spent">1 timbru folosit · %1$d rămase</string>
-    <string name="ordered_done_trial_untouched">trimiterile gratuite au rămas intacte: %1$d din %2$d rămase</string>
-    <string name="ordered_done_trial_separate">cărțile poștale tipărite nu folosesc trimiteri gratuite</string>
     <string name="ordered_done_lab">mod de test: nimic nu a fost plătit sau expediat</string>
     <string name="ordered_home">acasă</string>
     <string name="ordered_lab_title">laborator de plăți (beta)</string>
-    <string name="ordered_lab_status">trimiteri gratuite: %1$d din %2$d · timbre: %3$d</string>
-    <string name="ordered_lab_status_full">versiune completă: deschisă · timbre: %1$d</string>
-    <string name="ordered_lab_trial_reset">resetați trimiterile gratuite la 3</string>
-    <string name="ordered_lab_trial_zero">setați gratuite la 0</string>
-    <string name="ordered_lab_unlock">deschideți versiunea completă</string>
-    <string name="ordered_lab_lock">închideți versiunea completă</string>
     <string name="ordered_lab_balance_zero">resetați timbrele la 0</string>
     <string name="ordered_lab_promos_reset">uitați codurile promoționale folosite</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d timbru</item><item quantity="few">%1$d timbre</item><item quantity="other">%1$d de timbre</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">aveți %1$d timbru</item><item quantity="few">aveți %1$d timbre</item><item quantity="other">aveți %1$d de timbre</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">aveți %1$d timbru, această carte poștală îl va folosi</item><item quantity="few">aveți %1$d timbre, această carte poștală va folosi unul</item><item quantity="other">aveți %1$d de timbre, această carte poștală va folosi unul</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">încă %1$d trimitere gratuită</item><item quantity="few">încă %1$d trimiteri gratuite</item><item quantity="other">încă %1$d de trimiteri gratuite</item></plurals>
-    <string name="ordered_trial_info_cd">despre trimiterile gratuite</string>
-    <string name="ordered_trial_info_title">trimiteri gratuite</string>
-    <string name="ordered_trial_info_free">primele trei trimiteri cu propriile cărți poștale sunt gratuite. fiecare carte poștală folosește una</string>
-    <string name="ordered_trial_info_full">cu versiunea completă puteți trimite propriile cărți poștale fără limite. vom anunța prețul mai târziu</string>
-    <string name="ordered_trial_info_beta">în perioada beta versiunea completă se deschide fără plată</string>
-    <string name="ordered_trial_info_ordered">cărțile poștale tipărite folosesc timbre: 1 timbru înseamnă 1 carte poștală tipărită și trimisă prin poștă. trimiterile gratuite rămân intacte</string>
     <string-array name="ordered_prompt_ideas">
         <item>un port liniștit la răsărit, bărci mici albe</item>
         <item>fereastra bucătăriei, ceai și prima zăpadă</item>

@@ -84,7 +84,7 @@ class OrderedPostcardRetentionTest {
         val state = retained.get()
         HoldTheme {
             Column(Modifier.fillMaxSize()) {
-                AttachStep(billing, state, onUnlock = {}, camera = { m -> Box(m.testTag("fake_camera")) })
+                AttachStep(billing, state, camera = { m -> Box(m.testTag("fake_camera")) })
             }
             if (state.sheetOpen) CoverPickerSheet(state, rememberCoroutineScope())
         }

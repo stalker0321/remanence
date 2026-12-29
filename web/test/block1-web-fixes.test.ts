@@ -107,7 +107,7 @@ describe('W6: unknown send result and Done', () => {
     const unknown = sendFeedback({ kind: 'unknown', stage: 'publish', code: 'unknown' })
     expect(unknown?.help).toBe('sendRetryHelp')
     expect(sendExit(unknown)).toEqual({ target: 'history', label: 'sendCheckDelivery' })
-    expect(sendExit(sendFeedback({ kind: 'access-denied' } as never))).toEqual({ target: 'home', label: 'sendExit' })
+    expect(sendExit(sendFeedback({ kind: 'access-unavailable' }))).toEqual({ target: 'home', label: 'sendExit' })
     expect(sendExit(null).target).toBe('home')
     expect(translate('ru', 'sendCheckDelivery')).toBe('проверить отправку')
     expect(translate('en', 'sendCheckDelivery')).toBe('check delivery')

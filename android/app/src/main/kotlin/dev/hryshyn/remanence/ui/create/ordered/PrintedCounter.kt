@@ -276,10 +276,16 @@ private fun Booklet(have: Int, packs: Boolean, onPack: (PrintedPack) -> Unit) {
     }
 }
 
+/** The language on screen, for money. */
+@Composable
+internal fun currentLocale(): java.util.Locale =
+    androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: java.util.Locale.getDefault()
+
 @Composable
 private fun PackRow(pack: PrintedPack, onClick: () -> Unit) {
     val stamps = pluralStringResource(R.plurals.ordered_postcards, pack.count, pack.count)
     val cd = stringResource(R.string.ordered_pack_add_cd, stamps)
+    val locale = currentLocale()
     Row(
         Modifier.fillMaxWidth().background(StampPaper)
             .drawBehind {
@@ -292,16 +298,17 @@ private fun PackRow(pack: PrintedPack, onClick: () -> Unit) {
             .heightIn(min = 60.dp).padding(horizontal = 12.dp, vertical = 9.dp).testTag("counter_pack_${pack.count}"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.width(85.dp)) { repeat(pack.count) { LogoStamp(Modifier.width(if (pack == PrintedPack.FIVE) 17.dp else 22.dp)) } }
+        // Five to a row, like the booklet's page.
+        Column(Modifier.width(85.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            repeat((pack.count + 4) / 5) { row ->
+                Row { repeat(minOf(5, pack.count - row * 5)) { LogoStamp(Modifier.width(if (pack.count >= 5) 17.dp else 22.dp)) } }
+            }
+        }
         Column(Modifier.weight(1f)) {
             Text(stamps, style = MaterialTheme.typography.bodyLarge, color = HoldColors.Ink)
             Text(pluralStringResource(R.plurals.ordered_printed_cards, pack.count, pack.count), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
-            when (pack) {
-                PrintedPack.THREE -> R.string.ordered_pack_each_3
-                PrintedPack.FIVE -> R.string.ordered_pack_each_5
-                PrintedPack.ONE -> null
-            }?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted) }
+            if (pack != PrintedPack.ONE) Text(stringResource(R.string.ordered_pack_each, pack.pricePerStamp(locale)), style = MaterialTheme.typography.bodySmall, color = HoldColors.Muted)
         }
-        Text(pack.priceLabel, color = HoldColors.Ink, style = TextStyle(fontFamily = StampSerif, fontSize = 21.sp))
+        Text(pack.price(locale), color = HoldColors.Ink, style = TextStyle(fontFamily = StampSerif, fontSize = 21.sp))
     }
 }

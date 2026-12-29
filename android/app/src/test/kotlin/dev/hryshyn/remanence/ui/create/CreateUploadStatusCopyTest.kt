@@ -40,6 +40,13 @@ class CreateUploadStatusCopyTest {
     }
 
     @Test
+    fun noPublicationIssueSpeaksOfALimit() {
+        for (kind in listOf(CreateViewModel.PublicationIssueKind.LIMIT, CreateViewModel.PublicationIssueKind.ACCESS_UNAVAILABLE)) {
+            assertEquals(R.string.create_audit_upload_retry, createUploadPendingCopy(CreateViewModel.CreateUploadStatus.PublicationIssue(kind, true)))
+        }
+    }
+
+    @Test
     fun revokeCopyNamesTheLimitWithoutClaimingRecipientDeletion() {
         val success = createRevokeCopy(
             CreateViewModel.CapsuleRevokeStatus.Failed(CapsuleRevokeFailure.NETWORK, true),

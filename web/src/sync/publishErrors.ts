@@ -1,5 +1,3 @@
-import type { SendAccessFailure } from '../access/problems'
-
 // Kept apart from publishCapsule so send-flow code can classify refusals
 // without loading the publisher.
 export type PublishStage = 'preflight' | 'draft' | 'upload' | 'finalize'
@@ -11,7 +9,7 @@ export class PublishCapsuleError extends Error {
     readonly category: string,
     readonly status?: number,
     readonly code?: string,
-    readonly accessFailure?: SendAccessFailure,
+    readonly accessUnavailable = false,
   ) {
     super(code ?? category)
     this.name = 'PublishCapsuleError'

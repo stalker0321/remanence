@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ordered printed postcards + own-card trial (debug/beta lab; billing behind PostcardBilling). -->
+    <!-- Ordered printed postcards (debug/beta lab; billing behind PostcardBilling). -->
     <string name="ordered_counter_pill_cd">postzegels: %1$d, open het postzegelboekje</string>
     <string name="ordered_counter_title">postzegels voor gedrukte ansichtkaarten</string>
     <string name="ordered_counter_explain">wij drukken je ontwerp en sturen het per post</string>
     <string name="ordered_counter_separate">voor je eigen papieren ansichtkaart is geen postzegel nodig</string>
-    <string name="ordered_pack_each_3">ongeveer $4,30 per postzegel</string>
-    <string name="ordered_pack_each_5">ongeveer $4 per postzegel</string>
+    <string name="ordered_pack_each">ongeveer %1$s per postzegel</string>
     <string name="ordered_pack_add_cd">%1$s toevoegen</string>
     <string name="ordered_counter_added">toegevoegd aan je boekje: +%1$d</string>
     <string name="ordered_counter_lab_note">testmodus: postzegels worden zonder betaling toegevoegd</string>
@@ -23,16 +22,8 @@
     <string name="ordered_mode_own">eigen kaart</string>
     <string name="ordered_mode_order">laten versturen</string>
     <string name="ordered_mode_balance">postzegels: %1$d</string>
-    <string name="ordered_trial_left">nog %1$d van de %2$d gratis verzendingen over</string>
-    <string name="ordered_trial_last">dit is je laatste gratis verzending</string>
-    <string name="ordered_exhausted_title">je gratis verzendingen zijn op</string>
-    <string name="ordered_exhausted_body">met de volledige versie kun je zo vaak je wilt een remanence koppelen aan elke papieren ansichtkaart. alles wat je hebt samengesteld blijft hier staan</string>
-    <string name="ordered_unlock">volledige versie openen</string>
-    <string name="ordered_unlock_lab">testmodus: opent direct, zonder betaling</string>
-    <string name="ordered_exhausted_to_order">of bestel een gedrukte ansichtkaart, daar is de volledige versie niet voor nodig</string>
-    <string name="ordered_sent_trial_none">dat was je laatste gratis verzending</string>
     <string name="ordered_order_explain">geen eigen ansichtkaart bij de hand? beschrijf een afbeelding of kies een kant-en-klare voorkant, dan drukken wij hem en sturen we hem per post</string>
-    <string name="ordered_order_status_none">drukken en verzenden · ~$5</string>
+    <string name="ordered_order_status_none">drukken en verzenden · %1$s</string>
     <string name="ordered_fact_size">a6 · 148×105 mm</string>
     <string name="ordered_fact_transit">5–9 dagen onderweg</string>
     <string name="ordered_fact_address">alleen de drukkerij ziet het adres</string>
@@ -104,29 +95,14 @@
     <string name="ordered_done_title">je ansichtkaart gaat op de post</string>
     <string name="ordered_done_body">je remanence blijft dicht totdat de ansichtkaart aankomt. zodra die wordt gescand, opent alles</string>
     <string name="ordered_done_spent">1 postzegel gebruikt · nog %1$d over</string>
-    <string name="ordered_done_trial_untouched">je gratis verzendingen staan er nog: %1$d van de %2$d over</string>
-    <string name="ordered_done_trial_separate">gedrukte ansichtkaarten gebruiken geen gratis verzendingen</string>
     <string name="ordered_done_lab">testmodus: er is niets betaald of verstuurd</string>
     <string name="ordered_home">start</string>
     <string name="ordered_lab_title">betaallab voor ansichtkaarten (bèta)</string>
-    <string name="ordered_lab_status">proef eigen kaart: %1$d van %2$d · postzegels: %3$d</string>
-    <string name="ordered_lab_status_full">volledige versie: open · postzegels: %1$d</string>
-    <string name="ordered_lab_trial_reset">gratis verzendingen terugzetten op 3</string>
-    <string name="ordered_lab_trial_zero">proef op 0 zetten</string>
-    <string name="ordered_lab_unlock">volledige versie openen</string>
-    <string name="ordered_lab_lock">volledige versie sluiten</string>
     <string name="ordered_lab_balance_zero">postzegels op 0 zetten</string>
     <string name="ordered_lab_promos_reset">gebruikte actiecodes vergeten</string>
     <plurals name="ordered_postcards"><item quantity="one">%1$d postzegel</item><item quantity="other">%1$d postzegels</item></plurals>
     <plurals name="ordered_counter_balance"><item quantity="one">je hebt %1$d postzegel</item><item quantity="other">je hebt %1$d postzegels</item></plurals>
     <plurals name="ordered_order_status_balance"><item quantity="one">je hebt %1$d postzegel, deze ansichtkaart gebruikt die</item><item quantity="other">je hebt %1$d postzegels, deze ansichtkaart gebruikt er één</item></plurals>
-    <plurals name="ordered_sent_trial_left"><item quantity="one">nog %1$d gratis verzending over</item><item quantity="other">nog %1$d gratis verzendingen over</item></plurals>
-    <string name="ordered_trial_info_cd">hoe gratis verzendingen werken</string>
-    <string name="ordered_trial_info_title">gratis verzendingen</string>
-    <string name="ordered_trial_info_free">je eerste drie verzendingen met je eigen ansichtkaarten zijn gratis. elke kaart gebruikt er één</string>
-    <string name="ordered_trial_info_full">met de volledige versie verstuur je onbeperkt je eigen ansichtkaarten. de prijs maken we later bekend</string>
-    <string name="ordered_trial_info_beta">tijdens de bèta gaat de volledige versie open zonder betaling</string>
-    <string name="ordered_trial_info_ordered">voor gedrukte ansichtkaarten gebruik je postzegels: 1 postzegel is 1 ansichtkaart, gedrukt en verstuurd per post. je gratis verzendingen blijven gewoon staan</string>
     <string-array name="ordered_prompt_ideas">
         <item>een stille haven bij zonsopgang, kleine witte bootjes</item>
         <item>ons keukenraam, thee en de eerste sneeuw</item>

@@ -1,7 +1,11 @@
 package dev.hryshyn.remanence.core.data.network
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.intOrNull
 
 /** Finalizer-only authority. Never add these codes to draft/blob classifiers. */
 internal enum class FinalizeSendAccessProblem { LIMIT, UNAVAILABLE }
@@ -33,3 +37,20 @@ internal fun finalizeSendAccessProblem(
     }
     kind
 } catch (_: IllegalArgumentException) { null }
+
+private fun JsonElement.exactObject(vararg keys: String): JsonObject =
+    (this as? JsonObject)?.also { require(it.keys == keys.toSet()) }
+        ?: throw IllegalArgumentException("invalid object")
+
+// Missing fields must use the same invalid-DTO path as null/wrong scalar types.
+private fun JsonObject.strictString(key: String): String =
+    (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content
+        ?: throw IllegalArgumentException("invalid string")
+
+private fun JsonObject.strictInt(key: String): Int =
+    (get(key) as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
+        ?: throw IllegalArgumentException("invalid integer")
+
+private fun JsonObject.strictBoolean(key: String): Boolean =
+    (get(key) as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
+        ?: throw IllegalArgumentException("invalid boolean")

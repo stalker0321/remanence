@@ -56,6 +56,6 @@ def read_access(session: Session, *, account_id: uuid.UUID, mode: SendAccessMode
         free[bucket] = {"limit": 2, "used": count, "remaining": 2 - count}
     return {
         "policy_version": 1, "mode": mode.value, "lifetime": lifetime, "free": free,
-        "can_publish": {bucket: mode is SendAccessMode.RECORD or lifetime or values["remaining"] > 0
-                        for bucket, values in free.items()},
+        # Never a limit: sending your own postcard is free for everyone.
+        "can_publish": {bucket: True for bucket in free},
     }

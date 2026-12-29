@@ -15,5 +15,5 @@
     <string name="capsule_export_format_picture">kép</string>
     <string name="capsule_export_video">mentés videóként</string>
     <string name="capsule_export_video_failed">nem sikerült elkészíteni a videót. helyette mentheti vagy megoszthatja a képet</string>
-    <string name="capsule_export_video_saved">a videó a galériába mentve</string>
+    <string name="capsule_export_video_saved">a videó elmentve a galériába</string>
 </resources>

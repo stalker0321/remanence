@@ -49,7 +49,7 @@
     <string name="pending_proof_generic">ez nem sikerült. próbálja újra</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">válasszon felhasználónevet</string>
-    <string name="pending_handle_setup_body">a barátai ez alapján találják majd meg. csak egyszer választhatja ki</string>
+    <string name="pending_handle_setup_body">ez alapján találják majd meg Önt a barátai. csak egyszer választhatja ki</string>
     <string name="pending_handle_setup_label">felhasználónév</string>
     <string name="pending_handle_setup_continue">felhasználónév mentése</string>
     <string name="pending_handle_setup_invalid">ez a felhasználónév nem megfelelő. 3–30 kis latin betű, szám, pont vagy aláhúzás szükséges</string>

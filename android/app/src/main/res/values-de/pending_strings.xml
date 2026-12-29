@@ -49,7 +49,7 @@
     <string name="pending_proof_generic">das hat nicht geklappt. bitte erneut versuchen</string>
     <!-- T186 first-send handle setup (frozen R17 commit). -->
     <string name="pending_handle_setup_title">Benutzernamen wählen</string>
-    <string name="pending_handle_setup_body">darüber finden Freunde Sie. wählen können Sie ihn nur einmal</string>
+    <string name="pending_handle_setup_body">darüber finden Freunde Sie. Sie können ihn nur einmal wählen</string>
     <string name="pending_handle_setup_label">Benutzername</string>
     <string name="pending_handle_setup_continue">Benutzernamen speichern</string>
     <string name="pending_handle_setup_invalid">dieser Benutzername funktioniert nicht. 3–30 lateinische Kleinbuchstaben, Ziffern, Punkte oder Unterstriche</string>

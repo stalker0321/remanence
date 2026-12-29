@@ -73,7 +73,7 @@
   "atomicUnreadableBody": "urządzenie utworzyło klucz dostępu, ale ta przeglądarka nie mogła go odczytać, więc rejestracja nie może się tu zakończyć",
   "atomicUnsupportedBody": "klucz dostępu został zapisany, ale w tej przeglądarce nie może chronić twoich pocztówek, więc rejestracja nie jest jeszcze zakończona",
   "atomicUnsupportedHint": "niektóre menedżery haseł, na przykład Bitwarden, jeszcze tego nie obsługują. zapisz klucz dostępu w Menedżerze haseł Google, pęku kluczy iCloud, Windows Hello albo na telefonie",
-  "atomicResumeSavedHint": "żeby wrócić później, otwórz konto i kontynuuj z tym samym kontem Google",
+  "atomicResumeSavedHint": "żeby wrócić później, otwórz konto i użyj tego samego konta Google",
   "atomicVerifyAgain": "spróbuj ponownie z tym samym kluczem dostępu",
   "atomicSignInBody": "kontynuuj przez Google: znajdziemy twoje konto albo utworzymy nowe",
   "atomicContinue": "kontynuuj",

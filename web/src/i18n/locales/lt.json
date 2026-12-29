@@ -73,7 +73,7 @@
   "atomicUnreadableBody": "jūsų įrenginys sukūrė prieigos raktą, bet ši naršyklė negalėjo jo nuskaityti, todėl registracijos čia užbaigti nepavyks",
   "atomicUnsupportedBody": "prieigos raktas išsaugotas, bet šioje naršyklėje jis negali apsaugoti jūsų atvirukų, todėl registracija nebaigta",
   "atomicUnsupportedHint": "kai kurios slaptažodžių tvarkyklės, pavyzdžiui, Bitwarden, to dar nemoka. verčiau išsaugokite prieigos raktą Google Password Manager, iCloud Keychain, Windows Hello arba savo telefone",
-  "atomicResumeSavedHint": "kad grįžtumėte vėliau, atidarykite paskyrą ir tęskite su ta pačia Google paskyra",
+  "atomicResumeSavedHint": "kad grįžtumėte vėliau, atidarykite paskyrą ir naudokite tą pačią Google paskyrą",
   "atomicVerifyAgain": "bandyti tą patį prieigos raktą dar kartą",
   "atomicSignInBody": "tęskite per Google: rasime jūsų paskyrą arba sukursime naują",
   "atomicContinue": "tęsti",

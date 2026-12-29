@@ -6,7 +6,7 @@
     <string name="mvp_handle_label">brugernavn</string>
     <string name="mvp_continue">fortsæt</string>
     <string name="mvp_google_retry">kunne ikke logge ind. prøv igen</string>
-    <string name="mvp_google_conflict">denne e-mail har allerede en konto</string>
+    <string name="mvp_google_conflict">denne e-mailadresse har allerede en konto</string>
     <string name="mvp_setup_saved">din konto er gemt. ét trin mere for at afslutte</string>
     <string name="mvp_working">et øjeblik…</string>
     <string name="mvp_retry_connection">prøv igen</string>

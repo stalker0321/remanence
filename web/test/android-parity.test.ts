@@ -345,8 +345,8 @@ describe('video square pauses while the card is turned over', () => {
     expect(squarePlayback(true, true)).toBe('paused')
   })
 
-  it('the opened card hides its square with the turn', () => {
-    expect(source('../src/collage/stage.tsx')).toMatch(/<VideoSquare [^>]*hidden=\{turned\}/)
+  it('the opened card hides its square with the turn, and rests it while its film is made for sharing', () => {
+    expect(source('../src/collage/stage.tsx')).toMatch(/<VideoSquare [^>]*hidden=\{turned \|\| openMenu === 'share'\}/)
   })
 })
 

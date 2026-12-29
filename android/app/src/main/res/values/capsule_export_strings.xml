@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">share to an app</string>
     <string name="capsule_export_file">save image</string>
     <string name="capsule_export_warning">this saves what you see as an image. anyone who gets the image can see it, it’s no longer encrypted</string>
+    <string name="capsule_export_warning_video">this makes a video or an image of the card. anyone who gets it can see it, it’s no longer encrypted</string>
     <string name="capsule_export_working">preparing…</string>
     <string name="capsule_export_failed">couldn’t save the image. keep the postcard open and try again</string>
     <string name="capsule_export_whole">save the whole postcard: %1$s</string>

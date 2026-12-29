@@ -1,5 +1,6 @@
 package dev.hryshyn.remanence.ui.capsule
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.res.stringResource
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.core.data.network.ArtworkCache
@@ -21,15 +23,21 @@ import dev.hryshyn.remanence.core.model.CapsuleTrackSnapshotV1
 import dev.hryshyn.remanence.core.model.GeneratorExpression
 import dev.hryshyn.remanence.ui.collage.CollageCanvas
 import dev.hryshyn.remanence.ui.collage.CollageRenderer
+import dev.hryshyn.remanence.ui.collage.CollageTextMeasurer
 import dev.hryshyn.remanence.ui.collage.SongBand
 import dev.hryshyn.remanence.ui.collage.rememberCollageTextMeasurer
+import dev.hryshyn.remanence.ui.collage.renderCollageBitmap
 import dev.hryshyn.remanence.ui.capsule.music.rememberTrackServiceAction
 import dev.hryshyn.remanence.ui.haptics.HapticCue
 import dev.hryshyn.remanence.ui.haptics.rememberRemanenceHaptics
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -280,6 +288,36 @@ class CollagePresentationState(
     }
 }
 
+/** What a collage card shares: the front at 1080×1920, and with a video square the film in which only it plays. */
+internal fun collageExport(
+    sealed: CapsuleImageExport,
+    scene: CollageRenderer.Scene,
+    images: Map<String, ImageBitmap>,
+    measurer: CollageTextMeasurer,
+    artwork: ImageBitmap?,
+    film: VoiceSound?,
+    video: dev.hryshyn.remanence.core.crypto.ManifestVideo?,
+    posterSide: Int?,
+): CapsuleImageExport {
+    // One at a time: the measurer keeps a cache.
+    val painting = Mutex()
+    suspend fun paint(clearPhoto: String?): Bitmap? = withContext(Dispatchers.Default) {
+        painting.withLock { renderCollageBitmap(scene, images, measurer, STORY_WIDTH, STORY_HEIGHT, artwork, clearPhoto)?.asAndroidBitmap() }
+    }
+    val slot = if (film == null || video == null || posterSide == null) null else StorySlot.of(scene, video.posterContentId, posterSide)
+    val story = if (slot == null || film == null || video == null) null else CapsuleStory { target, onProgress ->
+        val front = checkNotNull(paint(video.posterContentId)) { "the card was not drawn" }
+        val copy = film.copy()
+        try {
+            CapsuleStoryVideo.write(copy, front, slot, video.durationMs, target, onProgress)
+        } finally {
+            copy.fill(0)
+            front.recycle()
+        }
+    }
+    return sealed.atStorySize({ paint(null) }, story)
+}
+
 /**
  * Renders the sealed collage for one open capsule. Uses the exact same
  * [rememberCollageTextMeasurer] instance for [CollageRenderer.prepare] and for
@@ -346,7 +384,6 @@ internal fun CollagePresentationHost(
                     val letter = state.letter?.takeIf { it.isNotBlank() }
                     val photoLabel = stringResource(R.string.capsule_view_original)
                     OfferBackToOpening(result.scene, state.backStamp, hasLetter = letter != null, selfAddressed = state.selfAddressed)
-                    val export = exportFactory(validateExport)
                     val musicAction = rememberTrackServiceAction(state.track, openTrackUrl)
                     val musicLabel = state.track?.let { stringResource(R.string.track_open_action, it.title, it.artistDisplay) }
                     // The voice note plays on while the card is turned; it stops when the card closes.
@@ -358,6 +395,12 @@ internal fun CollagePresentationHost(
                     // Keep every sealed photo/text/cover rect unchanged.
                     val contentScene = remember(result.scene) {
                         result.scene.copy(music = result.scene.music?.copy(playRegion = null))
+                    }
+                    val sealed = exportFactory(validateExport)
+                    // Its own measurer: the export paints off the main thread.
+                    val exportMeasurer = rememberCollageTextMeasurer()
+                    val export = remember(sealed, contentScene, images, artwork, exportMeasurer, status.film, video, posterSide) {
+                        collageExport(sealed, contentScene, images, exportMeasurer, artwork, status.film, video, posterSide)
                     }
                     CapsuleSheetFrame(export, enabled = state.status is CollagePresentationState.Status.Ready,
                         ratio = result.scene.canvasWidth.toFloat() / result.scene.canvasHeight, cardShadow = false,

@@ -4,27 +4,36 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.withResumed
 import dev.hryshyn.remanence.R
 import dev.hryshyn.remanence.ui.hold.HoldColors
 import dev.hryshyn.remanence.ui.hold.HoldIconButton
@@ -34,6 +43,7 @@ import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -46,12 +56,7 @@ internal object CapsuleExportFiles {
     @Synchronized
     fun write(context: Context, png: ByteArray, now: Long = System.currentTimeMillis()): File {
         require(png.isNotEmpty() && png.size <= MAX_BYTES)
-        val directory = File(context.cacheDir, "capsule-exports").apply { check(mkdirs() || isDirectory) }
-        directory.listFiles()?.filter { it.isFile && it.name.endsWith(".png") }
-            ?.sortedByDescending { it.lastModified() }?.forEachIndexed { index, file ->
-                if (index >= MAX_FILES - 1 || now - file.lastModified() >= TTL_MILLIS) remove(context, file)
-            }
-        val target = File(directory, "remanence-${UUID.randomUUID()}.png")
+        val target = place(context, "png", now)
         try {
             target.outputStream().use { it.write(png) }
             return target
@@ -59,6 +64,19 @@ internal object CapsuleExportFiles {
             target.delete()
             throw failure
         }
+    }
+
+    /** A free name for a story's film; whoever writes it deletes it if it fails. */
+    @Synchronized
+    fun video(context: Context, now: Long = System.currentTimeMillis()): File = place(context, "mp4", now)
+
+    private fun place(context: Context, extension: String, now: Long): File {
+        val directory = File(context.cacheDir, "capsule-exports").apply { check(mkdirs() || isDirectory) }
+        directory.listFiles()?.filter { it.isFile && it.name.matches(EXPORT_NAME) }
+            ?.sortedByDescending { it.lastModified() }?.forEachIndexed { index, file ->
+                if (index >= MAX_FILES - 1 || now - file.lastModified() >= TTL_MILLIS) remove(context, file)
+            }
+        return File(directory, "remanence-${UUID.randomUUID()}.$extension")
     }
 
     /** URI readers get a short lease; expiry does not depend on another export. */
@@ -79,12 +97,12 @@ internal object CapsuleExportFiles {
         check(file.delete() || !file.exists())
     }
 
-    private val EXPORT_NAME = Regex("remanence-[a-f0-9-]+\\.png")
+    private val EXPORT_NAME = Regex("remanence-[a-f0-9-]+\\.(png|mp4)")
 
     fun shareIntent(context: Context, file: File): Intent {
         val uri = FileProvider.getUriForFile(context, context.packageName + ".capsuleexport", file)
         return Intent(Intent.ACTION_SEND).apply {
-            type = "image/png"
+            type = if (file.extension == "mp4") "video/mp4" else "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
             clipData = ClipData.newRawUri("Remanence", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -119,7 +137,38 @@ internal class CapsuleImageExport(
     val contentModifier: Modifier,
     val capture: suspend () -> ByteArray,
     val validate: () -> Unit,
-)
+    /** The card's film, when it has a video square; [capture] stays the picture for when it does not come out. */
+    val story: CapsuleStory? = null,
+) {
+    /**
+     * The same card at 1080×1920 whatever the phone's screen: painted off
+     * screen by [paint] instead of taken from the screen's own layer.
+     */
+    fun atStorySize(paint: suspend () -> Bitmap?, story: CapsuleStory?): CapsuleImageExport = CapsuleImageExport(
+        contentModifier = contentModifier,
+        capture = {
+            validate()
+            paint()?.let { encodeCapsulePng(it, validate) } ?: capture()
+        },
+        validate = validate,
+        story = story,
+    )
+}
+
+/** PNG bytes of [bitmap], which is recycled: a dedicated exported bitmap, never one the renderer uses. */
+private suspend fun encodeCapsulePng(bitmap: Bitmap, validate: () -> Unit): ByteArray = try {
+    withContext(Dispatchers.IO) {
+        ByteArrayOutputStream().use { stream ->
+            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream))
+            check(stream.size() <= CapsuleExportFiles.MAX_BYTES)
+            stream.toByteArray()
+        }
+    }.also { png ->
+        try { validate() } catch (failure: Throwable) { png.fill(0); throw failure }
+    }
+} finally {
+    bitmap.recycle()
+}
 
 @Composable
 internal fun rememberCapsuleImageExport(validate: () -> Unit): CapsuleImageExport {
@@ -139,21 +188,7 @@ internal fun rememberCapsuleImageExport(validate: () -> Unit): CapsuleImageExpor
                 currentValidate()
                 check(layer.size.width > 0 && layer.size.height > 0)
                 check(layer.size.width.toLong() * layer.size.height <= 8_000_000L)
-                val bitmap = layer.toImageBitmap().asAndroidBitmap()
-                try {
-                    withContext(Dispatchers.IO) {
-                        ByteArrayOutputStream().use { stream ->
-                            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream))
-                            check(stream.size() <= CapsuleExportFiles.MAX_BYTES)
-                            stream.toByteArray()
-                        }
-                    }.also { png ->
-                        try { currentValidate() } catch (failure: Throwable) { png.fill(0); throw failure }
-                    }
-                } finally {
-                    // This is a dedicated exported bitmap, never a bitmap used by the renderer.
-                    bitmap.recycle()
-                }
+                encodeCapsulePng(layer.toImageBitmap().asAndroidBitmap()) { currentValidate() }
             },
         )
     }
@@ -175,6 +210,10 @@ internal fun CapsuleImageExportButton(
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var interrupted by remember { mutableStateOf(false) }
+    // The film takes seconds: its share is shown, and a tap on it stops the export.
+    var filming by remember { mutableStateOf<Float?>(null) }
+    var filmJob by remember { mutableStateOf<Job?>(null) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     // Not saved state. A cancelled document picker or disposed route clears the bytes.
     val pending = remember { mutableStateOf<ByteArray?>(null) }
     val title = stringResource(R.string.capsule_export_share)
@@ -234,40 +273,80 @@ internal fun CapsuleImageExportButton(
             catch (_: Exception) { pending.value?.fill(0); pending.value = null; failed = true; busy = false }
         }
     }
+    /** The card's film in the export folder, or null when this phone could not make it: then the picture goes out. */
+    suspend fun film(): File? {
+        val story = export.story ?: return null
+        val target = withContext(Dispatchers.IO) { CapsuleExportFiles.video(context) }
+        var kept = false
+        try {
+            filming = 0f
+            var shown = 0
+            story.write(target) { share ->
+                // Whole per cent only; the writer calls from its own thread on every frame.
+                val percent = (share * 100).toInt()
+                if (percent > shown) {
+                    shown = percent
+                    scope.launch { if (filming != null) filming = share }
+                }
+            }
+            check(target.length() > 0)
+            kept = true
+            return target
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (failure: Throwable) { // out of memory included: the picture needs far less
+            Log.w("CapsuleStory", "sharing the picture instead: ${failure.javaClass.simpleName} ${failure.message}")
+            return null
+        } finally {
+            filming = null
+            if (!kept) target.delete()
+        }
+    }
     fun perform(toFile: Boolean) {
         menu = false
         busy = true
         failed = false
         interrupted = false
-        scope.launch {
+        val job = scope.launch {
             var bytes: ByteArray? = null
             var file: File? = null
             try {
-                bytes = export.capture()
+                export.validate()
+                if (!toFile) file = film()
+                if (file == null) bytes = export.capture()
                 if (toFile) {
                     pending.value = bytes
                     bytes = null // ownership transferred to picker callback / disposal
                     save.launch("remanence.png")
                 } else {
-                    val png = checkNotNull(bytes)
-                    withContext(Dispatchers.IO) { file = CapsuleExportFiles.write(context, png) }
+                    bytes?.let { png -> withContext(Dispatchers.IO) { file = CapsuleExportFiles.write(context, png) } }
                     CapsuleExportCleanupWorker.schedule(context)
-                    export.validate() // expiry/account switch while writing must not hand the URI out
-                    context.startActivity(Intent.createChooser(CapsuleExportFiles.shareIntent(context, checkNotNull(file)), title))
+                    // A film may finish while another app is in front; Android would drop the share sheet then.
+                    lifecycle.withResumed {
+                        export.validate() // expiry/account switch while writing must not hand the URI out
+                        context.startActivity(Intent.createChooser(CapsuleExportFiles.shareIntent(context, checkNotNull(file)), title))
+                    }
                     file = null // intentional plaintext export; recipient owns its external copy
                     busy = false
                 }
-            } catch (cancelled: CancellationException) { throw cancelled }
+            } catch (cancelled: CancellationException) { busy = false; throw cancelled }
             catch (_: Exception) { pending.value?.fill(0); pending.value = null; failed = true; busy = false }
             finally { bytes?.fill(0); file?.delete() }
         }
+        filmJob = job
     }
-    if (busy) Box(modifier.size(48.dp).testTag("capsule_share")
+    val share = filming
+    if (busy && share != null) Box(modifier.size(48.dp).testTag("capsule_share_cancel")
+        .clip(CircleShape)
+        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.video_cancel)) { filmJob?.cancel() }
+        .semantics { contentDescription = "$working ${(share * 100).toInt()}%" }, contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(progress = { share }, modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
+        Icon(painterResource(R.drawable.ic_close), null, Modifier.size(14.dp))
+    } else if (busy) Box(modifier.size(48.dp).testTag("capsule_share")
         .semantics { contentDescription = working }, contentAlignment = Alignment.Center) {
         CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
     } else HoldIconButton(R.drawable.ic_share, title, { menu = true }, modifier.testTag("capsule_share"), enabled = enabled)
     if (menu) ActionSheet(title, onDismiss = { menu = false }, tag = "capsule_share_sheet",
-        note = stringResource(R.string.capsule_export_warning)) {
+        note = stringResource(if (export.story != null) R.string.capsule_export_warning_video else R.string.capsule_export_warning)) {
         val ink = dev.hryshyn.remanence.ui.hold.HoldColors.Accent
         ActionRow(stringResource(R.string.capsule_export_apps), "capsule_export_apps", { perform(false) }) {
             androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(R.drawable.ic_share), null,

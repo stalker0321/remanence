@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">dela i en app</string>
     <string name="capsule_export_file">spara bild</string>
     <string name="capsule_export_warning">det här sparar det du ser som en bild. alla som får bilden kan se den, den är inte längre krypterad</string>
+    <string name="capsule_export_warning_video">det här gör en video eller en bild av kortet. alla som får filen kan se den, den är inte längre krypterad</string>
     <string name="capsule_export_working">förbereder…</string>
     <string name="capsule_export_failed">kunde inte spara bilden. ha vykortet öppet och försök igen</string>
     <string name="capsule_export_whole">spara hela vykortet: %1$s</string>

@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">dalintis programėlėje</string>
     <string name="capsule_export_file">išsaugoti paveikslėlį</string>
     <string name="capsule_export_warning">taip išsaugomas ekrane matomas vaizdas kaip paveikslėlis. jį matys kiekvienas, gavęs šį paveikslėlį: jis nebėra užšifruotas</string>
+    <string name="capsule_export_warning_video">taip iš atviruko sukuriamas vaizdo įrašas arba paveikslėlis. failą matys kiekvienas jį gavęs: jis nebėra užšifruotas</string>
     <string name="capsule_export_working">ruošiama…</string>
     <string name="capsule_export_failed">nepavyko išsaugoti paveikslėlio. neuždarykite atviruko ir pabandykite dar kartą</string>
     <string name="capsule_export_whole">išsaugoti visą atviruką: %1$s</string>

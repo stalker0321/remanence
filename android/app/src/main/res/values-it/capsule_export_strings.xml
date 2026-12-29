@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">condividi in un’app</string>
     <string name="capsule_export_file">salva immagine</string>
     <string name="capsule_export_warning">così salvi ciò che vedi come immagine. chiunque la riceva può vederla, non è più crittografata</string>
+    <string name="capsule_export_warning_video">così la cartolina diventa un video o un’immagine. chiunque riceva il file può vederlo, non è più crittografato</string>
     <string name="capsule_export_working">preparazione…</string>
     <string name="capsule_export_failed">non è stato possibile salvare l’immagine. tieni aperta la cartolina e riprova</string>
     <string name="capsule_export_whole">salva tutta la cartolina: %1$s</string>

@@ -158,6 +158,61 @@ class Pack5Test {
 
     @Test fun videoSquareLayoutsRender() = check(4, music = true, video = true, note = "Ещё тоннель, и море.", expected = 67)
 
+    /**
+     * The shared film (`CapsuleStoryVideo`): the 1080×1920 card with the video's frame clear, laid over the film,
+     * is the card itself to the last smoothed edge, in every layout that takes the video square.
+     */
+    @Test
+    fun theStoryLeavesExactlyTheVideoSquareClear() {
+        val shots = System.getenv("PACK5_SHOTS")?.let(::File)
+        val scenes = listOf(3 to true, 4 to false).flatMap { (count, music) -> scenes(count, music, video = true, noteText = "Ещё тоннель, и море.") }
+            .distinctBy { (label, scene) -> scene.grammarId to label.substringAfter(scene.styleId) }
+        assertTrue(scenes.map { it.second.grammarId }.toSet().containsAll((53..59).map { "g$it" }))
+        for ((label, scene) in scenes) {
+            val images = scene.photos.withIndex().associate { (i, photo) ->
+                val side = maxOf(photo.source.x + photo.source.width, photo.source.y + photo.source.height)
+                photo.contentId to Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888).apply { eraseColor(inks[i]) }.asImageBitmap()
+            }
+            fun pixels(clear: String?): IntArray {
+                val bitmap = requireNotNull(renderCollageBitmap(scene, images, measurer, 1080, 1920, clearPhoto = clear)).asAndroidBitmap()
+                if (clear != null) shots?.let { dir -> File(dir, "story-$label.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+                assertEquals(1080 to 1920, bitmap.width to bitmap.height)
+                return IntArray(1080 * 1920).also { bitmap.getPixels(it, 0, 1080, 0, 0, 1080, 1920); bitmap.recycle() }
+            }
+            val card = pixels(null)
+            val front = pixels("p0")
+            val tile = scene.photos.single { it.contentId == "p0" }
+            val middle = with(tile.destination) { (y * 3 + height * 3 / 2) * 1080 + x * 3 + width * 3 / 2 }
+            assertEquals("$label: clear in the middle", 0, front[middle] ushr 24)
+            val slot = dev.hryshyn.remanence.ui.capsule.StorySlot.of(scene, "p0", 900)!!
+            val corners = slot.corners(480, 480)
+            var clear = 0
+            for (at in front.indices) {
+                val alpha = front[at] ushr 24
+                if (alpha < 255) {
+                    clear++
+                    // The film covers every pixel that is not all card.
+                    val angle = Math.toRadians(slot.rotationDeg)
+                    val dx = at % 1080 + .5 - (slot.frame.x + slot.frame.width / 2)
+                    val dy = at / 1080 + .5 - (slot.frame.y + slot.frame.height / 2)
+                    assertTrue("$label: the film reaches ${at % 1080},${at / 1080}",
+                        kotlin.math.abs(dx * kotlin.math.cos(angle) + dy * kotlin.math.sin(angle)) <= slot.frame.width / 2 + 1 &&
+                            kotlin.math.abs(dy * kotlin.math.cos(angle) - dx * kotlin.math.sin(angle)) <= slot.frame.height / 2 + 1)
+                }
+                for (shift in intArrayOf(16, 8, 0)) {
+                    val under = inks[0] shr shift and 255
+                    val laid = ((front[at] shr shift and 255) * alpha + under * (255 - alpha)) / 255
+                    if (kotlin.math.abs(laid - (card[at] shr shift and 255)) > 4) {
+                        throw AssertionError("$label at ${at % 1080},${at / 1080}: ${Integer.toHexString(front[at])} for ${Integer.toHexString(card[at])}")
+                    }
+                }
+            }
+            val frame = slot.frame.width * slot.frame.height
+            assertTrue("$label: $clear of $frame clear", clear > frame * .7 && clear < frame * 1.02)
+            assertTrue(corners.all { it.isFinite() })
+        }
+    }
+
     @Test
     fun olderScenesCarryNoArt() {
         for (gid in 28..45) for (count in 3..5) for (flag in listOf(true, false)) {

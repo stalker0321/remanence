@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">del i en app</string>
     <string name="capsule_export_file">lagre bilde</string>
     <string name="capsule_export_warning">dette lagrer det du ser som et bilde. alle som får bildet kan se det, det er ikke lenger kryptert</string>
+    <string name="capsule_export_warning_video">dette lager en video eller et bilde av kortet. alle som får filen, kan se den, den er ikke lenger kryptert</string>
     <string name="capsule_export_working">gjør klar…</string>
     <string name="capsule_export_failed">klarte ikke å lagre bildet. hold postkortet åpent og prøv igjen</string>
     <string name="capsule_export_whole">lagre hele postkortet: %1$s</string>

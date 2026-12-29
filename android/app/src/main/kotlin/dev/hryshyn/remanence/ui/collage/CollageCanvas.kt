@@ -17,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -397,6 +398,7 @@ internal fun DrawScope.paintCollageScene(
     spineLayouts: CollageTextMeasurer.SpineCopyLayouts?,
     bandLayouts: List<TextLayoutResult>?,
     provenanceLayouts: List<TextLayoutResult>,
+    clearPhoto: String? = null,
 ) {
     val transform = CollagePainter.transform(
         viewportWidth = size.width,
@@ -410,7 +412,11 @@ internal fun DrawScope.paintCollageScene(
     }) {
         val paintAll: DrawScope.() -> Unit = {
             renderOps.forEach { op ->
-                inBand(scene, op) {
+                if (op is CollagePainter.Op.Photo && op.contentId == clearPhoto) {
+                    rotate(op.rotationDeg.toFloat(), op.destination.centre()) {
+                        drawPath(photoFramePath(scene.grammarId, op.destination, op.shape, op.clip), Color.Black, blendMode = BlendMode.DstOut)
+                    }
+                } else inBand(scene, op) {
                     paintOp(op, scene, images, artwork, noteLayout, musicLayout, spineLayouts, bandLayouts, provenanceLayouts)
                 }
             }
@@ -1108,6 +1114,8 @@ fun renderCollageBitmap(
     widthPx: Int,
     heightPx: Int,
     artwork: ImageBitmap? = null,
+    /** This photo's frame is left clear, in its exact turned and cut shape; whatever the card draws over it stays. */
+    clearPhoto: String? = null,
 ): ImageBitmap? {
     if (widthPx < 1 || heightPx < 1) return null
     val sizes = images.mapValues { CollageRenderer.SourcePhoto(it.value.width, it.value.height) }
@@ -1122,7 +1130,7 @@ fun renderCollageBitmap(
     val bitmap = ImageBitmap(widthPx, heightPx)
     CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(bitmap),
         Size(widthPx.toFloat(), heightPx.toFloat())) {
-        paintCollageScene(scene, images, ops, artwork, noteLayout, musicLayout, spineLayouts, bandLayouts, provenanceLayouts)
+        paintCollageScene(scene, images, ops, artwork, noteLayout, musicLayout, spineLayouts, bandLayouts, provenanceLayouts, clearPhoto)
     }
     return bitmap
 }

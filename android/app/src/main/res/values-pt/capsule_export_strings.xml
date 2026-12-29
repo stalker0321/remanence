@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">partilhar numa aplicação</string>
     <string name="capsule_export_file">guardar imagem</string>
     <string name="capsule_export_warning">isto guarda o que está no ecrã como imagem. qualquer pessoa que a receba pode vê-la, já não está encriptada</string>
+    <string name="capsule_export_warning_video">isto cria um vídeo ou uma imagem do postal. qualquer pessoa que receba o ficheiro pode vê-lo, já não está encriptado</string>
     <string name="capsule_export_working">a preparar…</string>
     <string name="capsule_export_failed">não foi possível guardar a imagem. mantenha o postal aberto e tente novamente</string>
     <string name="capsule_export_whole">guardar o postal inteiro: %1$s</string>

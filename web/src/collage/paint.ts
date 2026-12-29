@@ -64,6 +64,8 @@ export function paintScene(
   scale = 1,
   /** The reader's own word for the sealed "From ": it changes what is drawn, never the scene. */
   from: string | null = null,
+  /** This photo's frame is left clear, in its exact turned and cut shape; whatever the card draws over it stays. */
+  hole: string | null = null,
 ): boolean {
   const sources = new Map<string, DrawableSource>()
   for (const [id, image] of images) sources.set(id, image)
@@ -99,6 +101,13 @@ export function paintScene(
       if (!photo || !image) return false
       context.save()
       enterPhotoFrame(context, scene.grammarId, photo)
+      if (photo.contentId === hole) {
+        context.globalCompositeOperation = 'destination-out'
+        context.fillStyle = '#000'
+        context.fillRect(photo.destination.x, photo.destination.y, photo.destination.width, photo.destination.height)
+        context.restore()
+        continue
+      }
       context.drawImage(
         image.source,
         photo.source.x, photo.source.y, photo.source.width, photo.source.height,

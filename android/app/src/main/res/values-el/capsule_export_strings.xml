@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">κοινοποίηση σε εφαρμογή</string>
     <string name="capsule_export_file">αποθήκευση εικόνας</string>
     <string name="capsule_export_warning">έτσι αποθηκεύεται ως εικόνα ό,τι βλέπετε. όποιος λάβει την εικόνα μπορεί να τη δει, δεν είναι πλέον κρυπτογραφημένη</string>
+    <string name="capsule_export_warning_video">έτσι η κάρτα γίνεται βίντεο ή εικόνα. όποιος λάβει το αρχείο μπορεί να το δει, δεν είναι πλέον κρυπτογραφημένο</string>
     <string name="capsule_export_working">προετοιμασία…</string>
     <string name="capsule_export_failed">δεν ήταν δυνατή η αποθήκευση της εικόνας. κρατήστε την καρτ ποστάλ ανοιχτή και δοκιμάστε ξανά</string>
     <string name="capsule_export_whole">αποθήκευση ολόκληρης της καρτ ποστάλ: %1$s</string>

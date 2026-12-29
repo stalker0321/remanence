@@ -80,4 +80,28 @@ class CapsuleImageExportTest {
         assertTrue(unrelated.exists())
         CapsuleExportFiles.sweep(context, clearAll = true) // idempotent
     }
+
+    @Test fun filmsShareAsMp4AndLiveByTheSameLease() {
+        val film = CapsuleExportFiles.video(context).apply { writeBytes(byteArrayOf(1, 2)) }
+        assertTrue(film.name.matches(Regex("remanence-[a-f0-9-]+\\.mp4")))
+        val intent = CapsuleExportFiles.shareIntent(context, film)
+        assertEquals(Intent.ACTION_SEND, intent.action)
+        assertEquals("video/mp4", intent.type)
+        assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION, intent.flags)
+        val written = film.lastModified()
+        CapsuleExportFiles.sweep(context, written + CapsuleExportFiles.TTL_MILLIS - 1)
+        assertTrue(film.exists())
+        CapsuleExportFiles.sweep(context, written + CapsuleExportFiles.TTL_MILLIS)
+        assertFalse(film.exists())
+    }
+
+    @Test fun picturesAndFilmsShareOneSmallFolder() {
+        repeat(3) {
+            CapsuleExportFiles.write(context, byteArrayOf(1))
+            CapsuleExportFiles.video(context).writeBytes(byteArrayOf(2))
+        }
+        assertTrue(File(context.cacheDir, "capsule-exports").listFiles()!!.size <= 3)
+        CapsuleExportFiles.sweep(context, clearAll = true)
+        assertEquals(0, File(context.cacheDir, "capsule-exports").listFiles()!!.size)
+    }
 }

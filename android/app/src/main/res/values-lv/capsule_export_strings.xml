@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">dalīties lietotnē</string>
     <string name="capsule_export_file">saglabāt attēlu</string>
     <string name="capsule_export_warning">tā tiks saglabāts ekrānā redzamais attēls. ikviens, pie kā šis attēls nonāks, to redzēs, tas vairs nav šifrēts</string>
+    <string name="capsule_export_warning_video">tā no kartītes tiks izveidots video vai attēls. ikviens, pie kā fails nonāks, to redzēs, tas vairs nav šifrēts</string>
     <string name="capsule_export_working">gatavojam…</string>
     <string name="capsule_export_failed">neizdevās saglabāt attēlu. neaizveriet pastkarti un mēģiniet vēlreiz</string>
     <string name="capsule_export_whole">saglabāt visu pastkarti: %1$s</string>

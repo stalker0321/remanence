@@ -6,6 +6,7 @@ import { paintScene, type PaintImage } from './paint'
 import type { HeldSheet } from './memory'
 import type { Scene } from './prepare'
 import { encodeSheet, freeCanvas, sheetRaster, sizeCanvas } from './sheetRaster'
+import { recordStory, StoryExport, storySlot, storySupported, type StoryState } from './storyVideo'
 import { PhotoViewer } from './PhotoViewer'
 import { CardBack, LetterMark, useSwipeFlip, type BackCopy } from './CardBack'
 import type { Lang } from './postcardStamps'
@@ -102,6 +103,12 @@ export function CollageStage({
   // The share and "listen in" sheets (Android Build 64): one at a time, tied to the sheet.
   const [menu, setMenu] = useState<{ kind: 'share' | 'listen'; owner: HeldSheet } | null>(null)
   const openMenu = menu !== null && menu.owner === held ? menu.kind : null
+  // A card with a video square is shared as a film in which only the square plays.
+  const [story, setStory] = useState<StoryState>({ kind: 'idle' })
+  const stories = useRef<StoryExport | null>(null)
+  stories.current ??= new StoryExport(setStory)
+  const slot = held.video !== null && held.film !== null ? storySlot(held.scene, held.video.posterContentId, held.video.posterSide) : null
+  const hasStory = slot !== null && story.kind !== 'picture' && storySupported()
   const sheetRef = useRef<HTMLDivElement>(null)
   const paperRef = useRef<HTMLDivElement>(null)
   const frontRef = useRef<HTMLDivElement>(null)
@@ -185,6 +192,8 @@ export function CollageStage({
     if (viewer !== null && viewer.owner !== held) setViewer(null)
   }, [held, viewer])
 
+  useEffect(() => () => stories.current?.reset(), [held])
+
   // Another card closes the share or "listen in" sheet; coming back opens on the card, not on a stale sheet.
   useEffect(() => {
     if (menu !== null && menu.owner !== held) setMenu(null)
@@ -267,6 +276,55 @@ export function CollageStage({
     })
   }
 
+  /** Opens the share sheet and starts the film at once: it is recorded in real time, and must be ready when an app is picked. */
+  function openShare(): void {
+    setExportFailed(false)
+    setMenu({ kind: 'share', owner: held })
+    const { film, video } = held
+    if (slot === null || film === null || video === null || !storySupported()) return
+    const sheet = held
+    const token = epoch.current
+    void stories.current?.start((signal, onProgress) => recordStory({
+      scene: sheet.scene,
+      slot,
+      film,
+      durationMs: video.durationMs,
+      paint: (context, scale, hole) => paintHeld(context, sheet, scale, loadImagePort, loadFacesPort, t('backFrom'),
+        () => token === epoch.current && !signal.aborted, hole),
+      signal,
+      onProgress,
+    }))
+  }
+
+  function closeMenu(): void {
+    stories.current?.cancel()
+    setMenu(null)
+  }
+
+  /** The film if it is ready and this browser can hand it over; otherwise the picture. */
+  function shareable(): File | null {
+    return story.kind === 'ready' && navigator.canShare?.({ files: [story.file] }) ? story.file : null
+  }
+
+  async function saveStory(): Promise<void> {
+    if (story.kind !== 'ready') return
+    const { file } = story
+    const outcome = await exportComposition({
+      isCurrent: () => true,
+      encode: () => Promise.resolve(file),
+      createUrl: (blob) => URL.createObjectURL(blob),
+      download: (url) => {
+        const link = document.createElement('a')
+        link.href = url
+        link.download = file.name
+        link.click()
+      },
+      // Phones read a large film only after the tap is over.
+      revokeUrl: (url) => { setTimeout(() => URL.revokeObjectURL(url), 60_000) },
+    })
+    setExportFailed(outcome !== 'exported')
+  }
+
   async function shareSheet(): Promise<void> {
     if (paintState !== 'ready' || exporting) return
     const target = canvas.current
@@ -274,9 +332,13 @@ export function CollageStage({
     setExporting(true)
     setExportFailed(false)
     try {
-      const blob = await encodePicture(target, held)
-      if (blob === null) throw new Error('empty')
-      const file = new File([blob], 'remanence.png', { type: 'image/png' })
+      // No wait before a ready film: the tap is still fresh for the browser.
+      let file = shareable()
+      if (file === null) {
+        const blob = await encodePicture(target, held)
+        if (blob === null) throw new Error('empty')
+        file = new File([blob], 'remanence.png', { type: 'image/png' })
+      }
       if (!navigator.canShare?.({ files: [file] })) throw new Error('unsupported')
       await navigator.share({ files: [file] })
       setMenu(null)
@@ -327,13 +389,15 @@ export function CollageStage({
     if (outcome === 'failed' || outcome === 'empty') setExportFailed(true)
   }
 
+  const making = hasStory && story.kind === 'making' ? `${t('sheetPreparing')} ${Math.floor(story.share * 100)}%` : null
+
   return (
     <div ref={panel} className={`stage${leaving ? ' is-leaving' : ''}`} role="dialog" aria-modal="true" aria-label={t('sheetViewer')}>
       <div className="stage-main" inert={viewerOpen || openMenu !== null}>
         {/* Android `CapsuleSheetFrame`: share on the left, close on the right, the card between, the flip under it. */}
         <div className="stage-top">
           <button type="button" className="icon-action" aria-label={t('shareTitle')} title={t('shareTitle')} aria-haspopup="dialog" data-testid="share-open"
-            disabled={paintState !== 'ready'} onClick={() => { setExportFailed(false); setMenu({ kind: 'share', owner: held }) }}><Icon name="share" /></button>
+            disabled={paintState !== 'ready'} onClick={openShare}><Icon name="share" /></button>
           <button ref={closeButton} type="button" className="icon-action" aria-label={t('closeSheet')} title={t('closeSheet')}
             onClick={close}><Icon name="close" /></button>
         </div>
@@ -365,7 +429,7 @@ export function CollageStage({
             {held.letter !== null ? <LetterMark scene={held.scene} label={t('letterMark')} onTurn={() => turnTo(true)} /> : null}
             {held.sound !== null ? <VoiceBand scene={held.scene} sound={held.sound} listen={t('voiceListen')} pause={t('voicePause')} /> : null}
             {held.video !== null && held.film !== null ? (
-              <VideoSquare scene={held.scene} video={held.video} film={held.film} watch={t('videoWatch')} mute={t('videoMute')} hidden={turned} />
+              <VideoSquare scene={held.scene} video={held.video} film={held.film} watch={t('videoWatch')} mute={t('videoMute')} hidden={turned || openMenu === 'share'} />
             ) : null}
             {/* Only a song opens "listen in"; a voice note plays in the same band. */}
             {held.scene.music !== null && held.voice === null && held.sound === null ? (
@@ -401,10 +465,12 @@ export function CollageStage({
         </div>
       </div>
       {openMenu === 'share' ? (
-        <Sheet title={t('shareTitle')} closeLabel={t('closeSheet')} note={exportFailed ? t('sheetSaveFailed') : t('shareWarning')} testId="share-sheet"
-          onClose={() => setMenu(null)}>
-          {canShareFiles ? <ActionRow icon="share" label={t('shareApps')} testId="share-apps" disabled={exporting || paintState !== 'ready'}
+        <Sheet title={t('shareTitle')} closeLabel={t('closeSheet')} note={exportFailed ? t('sheetSaveFailed') : t(hasStory ? 'shareWarningVideo' : 'shareWarning')} testId="share-sheet"
+          onClose={closeMenu}>
+          {canShareFiles ? <ActionRow icon="share" label={t('shareApps')} detail={making} testId="share-apps" disabled={exporting || paintState !== 'ready' || making !== null}
             onClick={() => { void shareSheet() }} /> : null}
+          {hasStory ? <ActionRow icon="download" label={t('exportVideo')} detail={canShareFiles ? null : making} testId="share-video" disabled={exporting || story.kind !== 'ready'}
+            onClick={() => { void saveStory() }} /> : null}
           <ActionRow icon="download" label={t('exportComposition')} testId="share-image" disabled={exporting || paintState !== 'ready'}
             onClick={() => { void exportSheet() }} />
           {held.letter !== null || held.sound !== null || held.film !== null ? (
@@ -443,6 +509,7 @@ async function paintHeld(
   faces: StagePorts['loadFaces'],
   from: string,
   isCurrent: () => boolean,
+  hole: string | null = null,
 ): Promise<boolean> {
   if (!isCurrent()) return false
   const images = new Map<string, PaintImage>()
@@ -461,7 +528,7 @@ async function paintHeld(
   await faces(held.scene)
   if (!isCurrent()) return false
   context.imageSmoothingQuality = 'high'
-  return paintScene(context, held.scene, images, artwork, scale, from)
+  return paintScene(context, held.scene, images, artwork, scale, from, hole)
 }
 
 function loadImage(url: string): Promise<PaintImage> {

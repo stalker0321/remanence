@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">podijeli u aplikaciji</string>
     <string name="capsule_export_file">spremi sliku</string>
     <string name="capsule_export_warning">time se ono što vidite sprema kao slika. svatko tko dobije tu sliku može je vidjeti, više nije šifrirana</string>
+    <string name="capsule_export_warning_video">time od razglednice nastaje video ili slika. svatko tko dobije datoteku može je vidjeti, više nije šifrirana</string>
     <string name="capsule_export_working">priprema…</string>
     <string name="capsule_export_failed">nije bilo moguće spremiti sliku. ostavite razglednicu otvorenom i pokušajte ponovno</string>
     <string name="capsule_export_whole">spremi cijelu razglednicu: %1$s</string>

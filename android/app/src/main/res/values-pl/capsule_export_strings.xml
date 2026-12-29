@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">udostępnij w aplikacji</string>
     <string name="capsule_export_file">zapisz obraz</string>
     <string name="capsule_export_warning">zapisuje to, co widać, jako obraz. każdy, kto go dostanie, będzie mógł go zobaczyć: nie jest już zaszyfrowany</string>
+    <string name="capsule_export_warning_video">z kartki powstanie wideo lub obraz. każdy, kto dostanie ten plik, będzie mógł go zobaczyć: nie jest już zaszyfrowany</string>
     <string name="capsule_export_working">przygotowywanie…</string>
     <string name="capsule_export_failed">nie udało się zapisać obrazu. nie zamykaj pocztówki i spróbuj ponownie</string>
     <string name="capsule_export_whole">zapisz całą pocztówkę: %1$s</string>

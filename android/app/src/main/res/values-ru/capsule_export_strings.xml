@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">поделиться в приложении</string>
     <string name="capsule_export_file">сохранить картинкой</string>
     <string name="capsule_export_warning">так сохранится картинка того, что на экране. её увидит любой, у кого она окажется: она больше не зашифрована</string>
+    <string name="capsule_export_warning_video">так из открытки получится видео или картинка. файл увидит любой, у кого он окажется: он больше не зашифрован</string>
     <string name="capsule_export_working">готовим…</string>
     <string name="capsule_export_failed">не получилось сохранить картинку. не закрывайте открытку и попробуйте ещё раз</string>
     <string name="capsule_export_whole">сохранить открытку целиком: %1$s</string>

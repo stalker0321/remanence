@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">compartir en una app</string>
     <string name="capsule_export_file">guardar imagen</string>
     <string name="capsule_export_warning">esto guarda lo que ves como una imagen. cualquiera que reciba la imagen podrá verla, ya no estará cifrada</string>
+    <string name="capsule_export_warning_video">esto crea un vídeo o una imagen de la postal. cualquiera que reciba el archivo podrá verlo, ya no estará cifrado</string>
     <string name="capsule_export_working">preparando…</string>
     <string name="capsule_export_failed">no se pudo guardar la imagen. mantén la postal abierta e inténtalo de nuevo</string>
     <string name="capsule_export_whole">guardar la postal completa: %1$s</string>

@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">megosztás alkalmazásban</string>
     <string name="capsule_export_file">kép mentése</string>
     <string name="capsule_export_warning">ez képként menti el a képernyőn látható tartalmat. bárki láthatja, akihez eljut, már nem lesz titkosítva</string>
+    <string name="capsule_export_warning_video">ebből videó vagy kép készül a képeslapról. bárki láthatja, akihez eljut, már nem lesz titkosítva</string>
     <string name="capsule_export_working">előkészítés…</string>
     <string name="capsule_export_failed">nem sikerült menteni a képet. hagyja nyitva a képeslapot, és próbálja újra</string>
     <string name="capsule_export_whole">teljes képeslap mentése: %1$s</string>

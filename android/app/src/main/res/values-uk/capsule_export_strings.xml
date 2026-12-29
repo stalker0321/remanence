@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">поділитися в застосунку</string>
     <string name="capsule_export_file">зберегти як зображення</string>
     <string name="capsule_export_warning">так збережеться зображення того, що на екрані. його побачить будь-хто, у кого воно опиниться: воно більше не зашифроване</string>
+    <string name="capsule_export_warning_video">так із листівки вийде відео або зображення. файл побачить будь-хто, у кого він опиниться: він більше не зашифрований</string>
     <string name="capsule_export_working">готуємо…</string>
     <string name="capsule_export_failed">не вдалося зберегти зображення. не закривайте листівку й спробуйте ще раз</string>
     <string name="capsule_export_whole">зберегти листівку повністю: %1$s</string>

@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">jaga rakenduses</string>
     <string name="capsule_export_file">salvesta pildina</string>
     <string name="capsule_export_warning">nii salvestatakse ekraanil olev vaade pildina. igaüks, kes pildi saab, näeb seda, see pole enam krüptitud</string>
+    <string name="capsule_export_warning_video">nii saab kaardist video või pilt. igaüks, kes faili saab, näeb seda, see pole enam krüptitud</string>
     <string name="capsule_export_working">valmistame ette…</string>
     <string name="capsule_export_failed">pilti ei õnnestunud salvestada. hoidke postkaart avatuna ja proovige uuesti</string>
     <string name="capsule_export_whole">salvesta kogu postkaart: %1$s</string>

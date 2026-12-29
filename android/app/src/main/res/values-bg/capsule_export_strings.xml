@@ -3,6 +3,7 @@
     <string name="capsule_export_apps">споделете в приложение</string>
     <string name="capsule_export_file">запазете картинка</string>
     <string name="capsule_export_warning">така запазвате това, което виждате, като изображение. всеки, който получи изображението, може да го види, вече не е шифровано</string>
+    <string name="capsule_export_warning_video">така картичката става видео или изображение. всеки, който го получи, може да го види, вече не е шифровано</string>
     <string name="capsule_export_working">подготвяме…</string>
     <string name="capsule_export_failed">не успяхме да запазим изображението. оставете картичката отворена и опитайте отново</string>
     <string name="capsule_export_whole">запазете цялата картичка: %1$s</string>

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -47,7 +48,8 @@ class RasterArtTest {
     /** An ochre picture and a solid black mask; anything else is not there. */
     private val files: (String) -> java.io.InputStream = { path ->
         when {
-            path.endsWith("stamps/paris.webp") || path.endsWith("stamps/new-orleans.webp") -> png(360, 480, OCHRE)
+            path.endsWith("stamps/paris-1.webp") || path.endsWith("stamps/new-orleans-1.webp") -> png(288, 384, OCHRE)
+            path.endsWith("stamps/paris-2.webp") -> png(288, 384, SLATE)
             path.endsWith("engravings/paris.webp") -> png(600, 400, Color.BLACK)
             else -> throw FileNotFoundException(path)
         }
@@ -72,18 +74,26 @@ class RasterArtTest {
     @Test
     fun theShippedManifestParsesAndItsFilesArePacked() {
         val shipped = parseRasterManifest(assets.open(RasterArt.MANIFEST).bufferedReader().use { it.readText() })
-        for (city in shipped) {
-            if (city.stamp != null) assets.open(city.stampAsset).close()
-            if (city.engraving != null) assets.open(city.engravingAsset).close()
+        assertEquals(308, shipped.size)
+        fun check(path: String, hash: String) {
+            val bytes = assets.open(path).use { it.readBytes() }
+            assertEquals(path, hash, java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }.take(10))
         }
+        for (city in shipped) {
+            city.stamps.forEachIndexed { variant, hash -> check(city.stampAsset(variant), hash) }
+            check(city.engravingAsset, city.engraving!!.hash)
+        }
+        assertEquals(630, shipped.sumOf { it.stamps.size })
+        assertEquals(630, assets.list("postcard/raster/stamps")!!.size)
+        assertEquals(308, assets.list("postcard/raster/engravings")!!.size)
         PostcardStamps.forget()
         assertEquals(shipped.size, PostcardStamps.art(assets).cities.count { it.raster != null })
     }
 
     @Test
     fun anUnknownSchemaOrAnEmptyManifestLeavesTheDrawnCitiesAlone() {
-        assertTrue(parseRasterManifest("""{"version":2,"cities":[{}]}""").isEmpty())
-        assertSame(drawn, drawn.withRaster(parseRasterManifest("""{"version":1,"cities":[]}""")))
+        assertTrue(parseRasterManifest("""{"version":1,"cities":[{}]}""").isEmpty())
+        assertSame(drawn, drawn.withRaster(parseRasterManifest("""{"version":2,"cities":[]}""")))
     }
 
     @Test
@@ -108,14 +118,19 @@ class RasterArtTest {
     }
 
     @Test
-    fun aDrawnCityKeepsItsPrintsUnderTheArtworkAndANewOneHasTheNeutral() {
-        val paris = face("paris", variant = 2)
-        val before = face("paris", variant = 2, from = drawn)
-        assertEquals(before.copy(city = null), paris.copy(city = null))
-        assertEquals(4, art.variantCount(PostcardBackStamp(cityId = "new-orleans")))
+    fun theSealedVariantPicksTheGeneratedPrintAndACityWithoutDrawingsHasTheNeutralUnderIt() {
+        // A card sealed when the city had more prints wraps round.
+        assertEquals(listOf(0, 1, 0, 1), (0..3).map { face("paris", variant = it).variant })
+        assertEquals(2, face("paris").count)
+        assertEquals(2, art.variantCount(PostcardBackStamp(cityId = "paris")))
+        assertEquals(1, art.nextVariant(PostcardBackStamp(cityId = "paris", variant = 0)))
+        assertEquals(0, art.nextVariant(PostcardBackStamp(cityId = "paris", variant = 1)))
+        assertEquals("COTTAGE", face("paris", variant = 1).art.motif)
+        assertEquals(1, art.variantCount(PostcardBackStamp(cityId = "new-orleans")))
+        assertEquals("SONSBEEK", face("arnhem", variant = 1).art.motif)
         assertEquals("NEW ORLEANS", face("new-orleans").stampTitle)
         assertEquals("USA", face("new-orleans").nation)
-        assertNull(face("venice").raster)
+        assertNull(face("arnhem").raster)
     }
 
     /** Computed by the approved preview's own recolorImageData; the site's raster-art.test.ts holds the same table. */
@@ -165,6 +180,13 @@ class RasterArtTest {
     }
 
     @Test
+    fun eachVariantIsItsOwnPicture() {
+        fun print(variant: Int) = RasterArt.prints(files, art.cityById("paris")!!.raster!!, art.palette("blue"), 288, fonts.serifBold, variant = variant).stamp!!
+        assertEquals(listOf(OCHRE, SLATE), listOf(0, 1).map { print(it).getPixel(144, 144) })
+        assertSame(print(1), RasterArt.cached(art.cityById("paris")!!.raster!!, art.palette("blue"), 288, plate = false, variant = 1).stamp)
+    }
+
+    @Test
     fun longNamesNeverRunIntoThePrice() {
         val paint = Paint().apply { typeface = Typeface.DEFAULT_BOLD; textSize = 1f; isLinearText = true; isSubpixelText = true }
         assertEquals(48f, rasterFooter("KYIV", 2.6f, 1.5f).label)
@@ -186,7 +208,7 @@ class RasterArtTest {
         val missing = RasterArt.prints({ throw FileNotFoundException(it) }, art.cityById("paris")!!.raster!!, art.palette("blue"), 192, fonts.serifBold)
         assertFalse(RasterArt.cached(art.cityById("paris")!!.raster!!, art.palette("blue"), 192, plate = true).loading)
         val before = card(stamp, drawn)
-        assertTrue("no artwork: the drawn card, pixel for pixel", before.sameAs(card(stamp, art, missing)))
+        assertTrue("no artwork: the neutral print and the mark, pixel for pixel", before.sameAs(card(stamp, art, missing)))
         RasterArt.forget()
         val generated = card(stamp, art, prints("paris"))
         fun Bitmap.count(color: Int): Int { var n = 0; for (y in 0 until height) for (x in 0 until width) if (getPixel(x, y) == color) n++; return n }
@@ -203,7 +225,7 @@ class RasterArtTest {
     )
 
     @Test
-    fun theLiveBackShowsTheGeneratedStampThreeByFourWithNothingToTapThrough() {
+    fun theLiveBackShowsTheGeneratedStampThreeByFourAndATapShowsTheNext() {
         RasterArt.source = files
         PostcardStamps.install(art)
         var taps = 0
@@ -217,7 +239,10 @@ class RasterArtTest {
         val stamp = composeRule.onNodeWithTag("card_back_stamp")
         val bounds = stamp.fetchSemanticsNode().boundsInRoot
         assertEquals(4f / 3f, bounds.height / bounds.width, 0.03f)
-        assertFalse(stamp.fetchSemanticsNode().config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick))
+        stamp.performClick()
+        assertEquals(1, taps)
+        // The next print is made before it is asked for.
+        composeRule.waitUntil(10_000) { !RasterArt.cached(art.cityById("paris")!!.raster!!, art.palette("coal"), RasterArt.bucket(73.5f), plate = true, variant = 1).loading }
         composeRule.onNodeWithTag("card_back_plate_paris").assertExists()
     }
 
@@ -240,10 +265,11 @@ class RasterArtTest {
     private companion object {
         fun rgb(r: Int, g: Int, b: Int) = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
         val OCHRE = rgb(215, 152, 62)
-        const val MANIFEST = """{"version":1,"cities":[
+        val SLATE = rgb(100, 138, 174)
+        const val MANIFEST = """{"version":2,"cities":[
             {"slug":"paris","stampLabel":"PARIS","stampPrice":"€1,99","country":"FRANCE","aliases":["Lutetia"],
-             "stamp":{"width":360,"height":480,"hash":"aaaa"},"engraving":{"width":600,"height":400,"hash":"bbbb"}},
+             "stamps":["aaa1","aaa2"],"engraving":{"width":600,"height":400,"hash":"bbbb"}},
             {"slug":"new-orleans","stampLabel":"NEW ORLEANS","stampPrice":"68¢","country":"USA","aliases":["NOLA"],
-             "names":{"en":"New Orleans","ru":"Новый Орлеан","uk":"Новий Орлеан"},"stamp":{"width":360,"height":480,"hash":"cccc"}}]}"""
+             "names":{"en":"New Orleans","ru":"Новый Орлеан","uk":"Новий Орлеан"},"stamps":["cccc"]}]}"""
     }
 }

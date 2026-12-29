@@ -192,9 +192,11 @@ export const shellLocaleFiles = (bundle) => new Map(Object.values(bundle)
 /**
  * The emitted files the worker precaches: every JS chunk (dynamic imports
  * included, languages not) and the static assets of a shell MIME type. Anything else stays
- * out of the install: the 1.3 MB postcard stamp art (`postcardStampArt-*.json`)
- * is fetched online when a city's back is first shown, so a first visit never
- * downloads and hashes it; the landing (`isLandingOutput`) likewise.
+ * out of the install: the drawn stamp art (`postcardStampArt-*.json`) is
+ * fetched online when a drawn city's back is first shown, so a first visit never
+ * downloads and hashes it; the landing (`isLandingOutput`) likewise. The
+ * generated city art (public/postcard-art, 14 MB) is copied by Vite, never
+ * emitted here, and only [publicShell] names public files for the install.
  */
 export function shellBundleFiles(bundle) {
   const files = new Map()

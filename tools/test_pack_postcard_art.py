@@ -69,8 +69,8 @@ class PackTest(unittest.TestCase):
     def assert_mask(self, path, plate):
         with Image.open(path) as image:
             self.assertEqual((image.format, image.mode, image.size), ("WEBP", "RGBA", (plate["width"], plate["height"])))
-            self.assertLessEqual(image.width, 640)
-            self.assertLessEqual(image.height, 480)
+            self.assertLessEqual(image.width, pack.ENGRAVING_BOX[0])
+            self.assertLessEqual(image.height, pack.ENGRAVING_BOX[1])
             self.assertEqual([band.getextrema() for band in image.split()[:3]], [(0, 0)] * 3)
             alpha = image.getchannel("A")
             for corner in ((0, 0), (image.width - 1, 0), (0, image.height - 1), (image.width - 1, image.height - 1)):
@@ -88,7 +88,7 @@ class PackTest(unittest.TestCase):
         masks = [self.android / f"raster/engravings/{slug}.webp" for slug in ("aaville", "bbville")]
         for slug, path in zip(("aaville", "bbville"), masks):
             self.assert_mask(path, cities[slug]["engraving"])
-            self.assertNotIn("stamp", cities[slug])
+            self.assertNotIn("stamps", cities[slug])
         self.assertEqual(masks[0].read_bytes(), masks[1].read_bytes())
 
     def test_ink_strength_follows_luminance_and_alpha(self):
@@ -106,8 +106,19 @@ class PackTest(unittest.TestCase):
         self.stamp("bbville.jpg", (768, 1400))
         self.assertEqual(self.run_pack([row("aaville"), row("bbville")])[0], 0)
         for slug in ("aaville", "bbville"):
-            with Image.open(self.web / f"public/postcard-art/stamps/{slug}.webp") as image:
-                self.assertEqual((image.format, image.mode, image.size), ("WEBP", "RGB", (360, 480)))
+            with Image.open(self.web / f"public/postcard-art/stamps/{slug}-1.webp") as image:
+                self.assertEqual((image.format, image.mode, image.size), ("WEBP", "RGB", pack.STAMP_SIZE))
+
+    def test_numbered_prints_keep_their_order(self):
+        for n, size in enumerate(((768, 1024), (1600, 900), (768, 1400)), 1):
+            self.stamp(f"aaville-{n}.png", size)
+        self.assertEqual(self.run_pack([row("aaville")])[0], 0)
+        self.assertEqual(self.manifest()["aaville"]["stamps"],
+                         [pack.digest((self.android / f"raster/stamps/aaville-{n}.webp").read_bytes()) for n in (1, 2, 3)])
+        (self.source / "stamps/aaville-2.png").unlink()
+        self.assertIn("without gaps", self.run_pack([row("aaville")])[1])
+        self.stamp("aaville.png")
+        self.assertIn("both a single print", self.run_pack([row("aaville")])[1])
 
     def test_crop_leans_to_the_sky(self):
         image = Image.new("L", (300, 500))
@@ -125,7 +136,7 @@ class PackTest(unittest.TestCase):
         code, out = self.run_pack([row("aaville")])
         self.assertEqual(code, 0)
         self.assertIn("pruned 1", out)
-        self.assertFalse((self.android / "raster/stamps/bbville.webp").exists())
+        self.assertFalse((self.android / "raster/stamps/bbville-1.webp").exists())
         self.run_pack([])
         self.assertEqual(self.manifest(), {})
         self.assertEqual([name for name in self.files() if name.endswith(".webp")], [])
@@ -171,10 +182,12 @@ class PackTest(unittest.TestCase):
         self.assertEqual(android, (pack.WEB_DIR / "src/collage/postcardRasterManifest.json").read_bytes())
         self.assertEqual(json.loads(android)["version"], pack.SCHEMA_VERSION)
         for city in json.loads(android)["cities"]:
-            for kind, folder in (("stamp", "stamps"), ("engraving", "engravings")):
-                if kind in city:
-                    for art in (pack.ANDROID_DIR / "raster", pack.WEB_DIR / "public/postcard-art"):
-                        self.assertEqual(pack.digest((art / folder / f"{city['slug']}.webp").read_bytes()), city[kind]["hash"])
+            hashes = {f"stamps/{city['slug']}-{n}": value for n, value in enumerate(city.get("stamps", []), 1)}
+            if "engraving" in city:
+                hashes[f"engravings/{city['slug']}"] = city["engraving"]["hash"]
+            for art in (pack.ANDROID_DIR / "raster", pack.WEB_DIR / "public/postcard-art"):
+                for name, value in hashes.items():
+                    self.assertEqual(pack.digest((art / f"{name}.webp").read_bytes()), value, name)
 
     @unittest.skipUnless(SAMPLES, "set POSTCARD_ART_SAMPLES to pack the real pilot artwork")
     def test_real_samples(self):
@@ -190,10 +203,10 @@ class PackTest(unittest.TestCase):
         print("\n" + out)
         cities = self.manifest()
         for slug in ("kyiv", "amsterdam", "neworleans"):
-            path = self.android / f"raster/stamps/{slug}.webp"
-            self.assertTrue(12 <= path.stat().st_size / 1024 <= 30, slug)
+            path = self.android / f"raster/stamps/{slug}-1.webp"
+            self.assertTrue(8 <= path.stat().st_size / 1024 <= 30, slug)
             with Image.open(path) as image:
-                self.assertEqual(image.size, (360, 480))
+                self.assertEqual(image.size, pack.STAMP_SIZE)
         for slug in ("kyoto", "paris"):
             path = self.android / f"raster/engravings/{slug}.webp"
             self.assertTrue(4 <= path.stat().st_size / 1024 <= 15, slug)

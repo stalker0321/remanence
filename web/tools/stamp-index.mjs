@@ -6,9 +6,9 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 /**
- * The postage registry (`postcardStampArt.json`, 1.3 MB, byte for byte
- * Android's `stamp_art.json`) is mostly drawing: every city's colour prints
- * and its landmark plate. Searching, matching and labelling a city need none
+ * The postage registry (`postcardStampArt.json`, byte for byte Android's
+ * `stamp_art.json`) is mostly drawing: the colour prints and landmark plates
+ * of the cities without generated artwork. Searching, matching and labelling a city need none
  * of that, so the bundle carries only this index; the drawing is a separate
  * asset fetched when a city's back is first shown (postcardStamps.ts
  * `loadStampArt`). The four neutral prints, the frame, the postmark and the

@@ -39,7 +39,7 @@ class PostcardStampsTest {
         val assets = ApplicationProvider.getApplicationContext<android.content.Context>().assets
         val loaded = PostcardStamps.art(assets)
         assertSame(loaded, PostcardStamps.art(assets))
-        assertEquals(art.cities.map { it.id }, loaded.cities.map { it.id })
+        assertEquals(art.cities.map { it.id }, loaded.cities.map { it.id }.take(art.cities.size))
     }
 
     @Test
@@ -60,8 +60,11 @@ class PostcardStampsTest {
         // Then the world sheets (world-NN.mjs), ten cities each, every id once.
         assertEquals(100, art.cities.size - 29)
         assertEquals(art.cities.size, art.cities.map { it.id }.toSet().size)
-        // Every curated city has its landmark plate: open line work on the 200 x 140 plate.
-        art.cities.forEach { city ->
+        // Twelve are still drawn, each with its landmark plate: open line work on the 200 x 140 plate.
+        val drawn = art.cities.filter { it.stamps.isNotEmpty() }
+        assertEquals(12, drawn.size)
+        art.cities.forEach { assertEquals(it.id, it.stamps.isEmpty(), it.engraving == null) }
+        drawn.forEach { city ->
             assertNotNull(city.id, city.engraving)
             val plate = city.engraving!!
             assertEquals(city.id, 200f, plate.width)
@@ -69,7 +72,7 @@ class PostcardStampsTest {
             assertTrue(city.id, plate.layers.size > 3 && plate.layers.all { it.fill == null })
         }
         assertEquals(listOf("LAKE", "COTTAGE", "SAIL", "RIVER"), art.neutral.map { it.motif })
-        art.cities.forEach { city ->
+        drawn.forEach { city ->
             assertEquals(3, city.stamps.size)
             city.stamps.forEach { assertEquals(StampLang.entries.toSet(), it.names.keys) }
         }
@@ -96,13 +99,13 @@ class PostcardStampsTest {
 
     @Test
     fun curatedCitiesEngraveAndEveryOtherPlaceGetsTheRemanenceMark() {
-        val rome = art.backFace(PostcardBackStamp(cityId = "rome", dateIso = "2026-06-13"), StampLang.RU)
-        assertNotNull(rome.engraving)
-        assertEquals("Рим", rome.place)
-        assertEquals("ROMA", rome.inscription)
-        assertEquals("ITALIA", rome.nation)
-        assertEquals("Рим · 13.06.2026", rome.placeLine)
-        assertEquals("COLOSSEO", rome.art.motif)
+        val arnhem = art.backFace(PostcardBackStamp(cityId = "arnhem", dateIso = "2026-06-13"), StampLang.RU)
+        assertNotNull(arnhem.engraving)
+        assertEquals("Арнем", arnhem.place)
+        assertEquals("ARNHEM", arnhem.inscription)
+        assertEquals("NEDERLAND", arnhem.nation)
+        assertEquals("Арнем · 13.06.2026", arnhem.placeLine)
+        assertEquals("EUSEBIUSKERK", arnhem.art.motif)
         // Bemmel is not curated: the sender's words, neutral prints, V4 mark with no text of its own.
         val bemmel = art.backFace(PostcardBackStamp(place = "Bemmel", dateIso = "2026-12-12", variant = 2), StampLang.EN)
         assertNull(bemmel.city)
@@ -112,8 +115,7 @@ class PostcardStampsTest {
         assertEquals("SAIL", bemmel.art.motif)
         assertEquals("Bemmel · 12.12.2026", bemmel.placeLine)
         assertEquals("REMANENCE", bemmel.stampTitle)
-        // Every curated city engraves (Paris, Moscow); no place at all falls back to the mark.
-        assertNotNull(art.backFace(PostcardBackStamp(cityId = "paris"), StampLang.EN).engraving)
+        // No place at all falls back to the mark.
         assertNotNull(art.backFace(PostcardBackStamp(cityId = "moscow"), StampLang.EN).engraving)
         val none = art.backFace(null, StampLang.UK)
         assertNull(none.engraving)
@@ -143,13 +145,13 @@ class PostcardStampsTest {
             }
         }
         assertEquals(listOf("kyoto", "kyiv"), art.searchCities("ky").take(2).map { it.id })
-        var stamp: PostcardBackStamp? = PostcardBackStamp(cityId = "kyoto")
+        var stamp: PostcardBackStamp? = PostcardBackStamp(cityId = "arnhem")
         val motifs = (0 until 4).map {
             art.backFace(stamp, StampLang.EN).art.motif.also { stamp = stamp!!.copy(variant = art.nextVariant(stamp)) }
         }
-        assertEquals(listOf("INARI", "YASAKA", "KINKAKU-JI", "INARI"), motifs)
+        assertEquals(listOf("EUSEBIUSKERK", "SONSBEEK", "TROLLEYBUS", "EUSEBIUSKERK"), motifs)
         assertEquals(4, art.variantCount(null))
-        assertEquals(3, art.variantCount(PostcardBackStamp(cityId = "rome")))
+        assertEquals(3, art.variantCount(PostcardBackStamp(cityId = "moscow")))
     }
 
     @Test

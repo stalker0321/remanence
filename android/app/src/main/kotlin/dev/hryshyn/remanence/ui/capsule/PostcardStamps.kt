@@ -17,15 +17,16 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * The bundled postage for the white back: the curated cities (the study's
- * eight, the European sheets and the world sheets, about 130 in all) with
- * three colour stamps and a landmark engraving each, four neutral stamps for
- * every other place and the large Remanence mark (V4). Drawn once by
- * `tools/postcard-stamps/generate.mjs` into `assets/postcard/stamp_art.json`,
+ * The bundled postage for the white back. 308 cities wear generated artwork
+ * (`RasterArt.kt`, `assets/postcard/raster_manifest.json`): two to four stamps
+ * and an engraving each. Twelve more are still drawn, with three colour stamps
+ * and a landmark plate; four neutral stamps and the large Remanence mark (V4)
+ * serve every other place. The drawings come from
+ * `tools/postcard-stamps/generate.mjs` in `assets/postcard/stamp_art.json`,
  * byte-for-byte the site's `postcardStampArt.json`; the rules below are the
- * site's `postcardStamps.ts`. Cities in `assets/postcard/raster_manifest.json`
- * wear generated artwork instead (`RasterArt.kt`), the stamp and the engraving
- * each on its own; whatever is not there is drawn as before.
+ * site's `postcardStamps.ts`. The stamp and the engraving stand each on its
+ * own: whatever is not there is drawn, by the neutral print and the mark for a
+ * city without drawings.
  */
 internal enum class StampLang { EN, RU, UK;
     companion object {
@@ -60,7 +61,7 @@ internal data class StampCity(
     val nation: String,
     val value: String,
     val engraving: Plate?,
-    /** Its drawn prints; none for a city that only has generated artwork. */
+    /** Its drawn prints; none for a city with generated stamps. */
     val stamps: List<StampArt>,
     val raster: RasterCity? = null,
 )
@@ -171,20 +172,24 @@ internal class PostcardStampArt(
         return starts + within
     }
 
-    /** The drawn stamps a back can cycle through: the city's own, or the neutral prints. */
-    fun stampsFor(stamp: PostcardBackStamp?): List<StampArt> = cityOf(stamp)?.stamps?.ifEmpty { null } ?: neutral
+    private fun printsOf(city: StampCity?): List<StampArt> = city?.stamps?.ifEmpty { null } ?: neutral
 
-    /** How many prints a tap on the stamp cycles through. */
-    fun variantCount(stamp: PostcardBackStamp?): Int = minOf(PostcardBackStamp.VARIANTS, stampsFor(stamp).size)
+    private fun countOf(city: StampCity?): Int =
+        minOf(PostcardBackStamp.VARIANTS, city?.raster?.stamps?.size?.takeIf { it > 0 } ?: printsOf(city).size)
+
+    /** How many prints a tap on the stamp cycles through: the city's generated ones, else its drawn or the neutral ones. */
+    fun variantCount(stamp: PostcardBackStamp?): Int = countOf(cityOf(stamp))
 
     /** The next variant a tap on the stamp shows, wrapping at the end of the set. */
     fun nextVariant(stamp: PostcardBackStamp?): Int = ((stamp?.variant ?: 0) + 1) % variantCount(stamp)
 
     fun backFace(stamp: PostcardBackStamp?, lang: StampLang): BackFace {
         val city = cityOf(stamp)
-        val stamps = city?.stamps?.ifEmpty { null } ?: neutral
-        val variant = minOf(stamp?.variant ?: 0, PostcardBackStamp.VARIANTS - 1) % stamps.size
-        val art = stamps[variant]
+        val stamps = printsOf(city)
+        // The sealed variant alone picks the print, on both platforms.
+        val count = countOf(city)
+        val variant = minOf(stamp?.variant ?: 0, PostcardBackStamp.VARIANTS - 1) % count
+        val art = stamps[variant % stamps.size]
         val custom = stamp?.place
         // A slug from a newer registry still names the place, set in title case.
         val unknownSlug = if (city == null) stamp?.cityId?.let(::titleSlug) else null
@@ -199,7 +204,7 @@ internal class PostcardStampArt(
             city = city,
             art = art,
             variant = variant,
-            count = stamps.size,
+            count = count,
             engraving = city?.engraving,
             place = place,
             date = date,
@@ -311,7 +316,7 @@ internal fun parseHex(value: String): Int {
 }
 
 /**
- * The cached registry. The asset is 1.3 MB of JSON, so the UI reads it off the
+ * The cached registry. The assets are 0.3 MB of JSON, so the UI reads them off the
  * main thread ([art] from a background dispatcher, `rememberPostcardStampArt`)
  * and takes [cachedArt] synchronously once it is there. JVM tests (and anything
  * without a context) can [install] a parsed copy, e.g. from the source tree.

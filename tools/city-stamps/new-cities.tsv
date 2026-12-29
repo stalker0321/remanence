@@ -1,0 +1,194 @@
+# Cities the drawn registry does not have. pack id | sealed slug (never rename) | English | Ukrainian | other spellings, ";" between them
+# A spelling must mean the same place: it replaces the typed word on the card, so no landmarks or islands for towns.
+# The Russian name and the stamp label come from the art pack's manifest.json.
+tirana|tirana|Tirana|Тирана|tiranë;tirane
+melbourne|melbourne|Melbourne|Мельбурн|
+graz|graz|Graz|Грац|gradec;grác
+hallstatt|hallstatt|Hallstatt|Гальштат|гальштатт;хальштат
+innsbruck|innsbruck|Innsbruck|Інсбрук|иннсбрук;іннсбрук
+baku|baku|Baku|Баку|bakı;bakou;bakoe
+dinant|dinant|Dinant|Дінан|динант
+leuven|leuven|Leuven|Левен|louvain;löwen;lovaina;лувен
+mostar|mostar|Mostar|Мостар|мостар
+sarajevo|sarajevo|Sarajevo|Сараєво|sarajewo;szarajevó
+plovdiv|plovdiv|Plovdiv|Пловдив|philippopolis;płowdiw
+rila|rila|Rila Monastery|Рильський монастир|rila;рила;рильски манастир;rilski manastir
+sofia|sofia|Sofia|Софія|sofija;sofie;sófia;szófia
+quebec|quebec|Quebec City|Квебек|québec;quebec;ville de québec
+vancouver|vancouver|Vancouver|Ванкувер|
+valparaiso|valparaiso|Valparaíso|Вальпараїсо|valpo
+xian|xian|Xi’an|Сіань|xi'an;西安;sian
+cartagena|cartagena|Cartagena|Картахена|cartagena de indias;carthagène des indes
+hvar|hvar|Hvar|Хвар|lesina
+pula|pula|Pula|Пула|pola
+rovinj|rovinj|Rovinj|Ровінь|rovigno;ровинь
+split|split|Split|Спліт|spalato
+zadar|zadar|Zadar|Задар|zara
+paphos|paphos|Paphos|Пафос|πάφος;pafos;baf
+brno|brno|Brno|Брно|brünn;bruenn
+ceskykrumlov|cesky-krumlov|Český Krumlov|Чеський Крумлов|krumlov;krumau;чешский крумлов;крумлов
+karlovyvary|karlovy-vary|Karlovy Vary|Карлові Вари|karlsbad;carlsbad;карлсбад
+odense|odense|Odense|Оденсе|
+quito|quito|Quito|Кіто|
+luxor|luxor|Luxor|Луксор|الأقصر;louxor;luksor
+rovaniemi|rovaniemi|Rovaniemi|Рованіємі|roavvenjárga
+annecy|annecy|Annecy|Ансі|аннеси
+arles|arles|Arles|Арль|
+avignon|avignon|Avignon|Авіньйон|avinhon;avignone;aviñón
+biarritz|biarritz|Biarritz|Біарриц|miarritze
+bonifacio|bonifacio|Bonifacio|Боніфачо|bunifaziu;бонифасио
+cannes|cannes|Cannes|Канни|канн
+carcassonne|carcassonne|Carcassonne|Каркассон|carcassona;каркассонн
+chamonix|chamonix|Chamonix|Шамоні|chamonix-mont-blanc
+colmar|colmar|Colmar|Кольмар|kolmar
+dijon|dijon|Dijon|Діжон|digione
+lille|lille|Lille|Лілль|rijsel;ryssel;lilla
+montstmichel|mont-saint-michel|Mont-Saint-Michel|Мон-Сен-Мішель|mont saint michel;mont-st-michel;le mont-saint-michel;мон сен мишель
+nantes|nantes|Nantes|Нант|naoned
+reims|reims|Reims|Реймс|rheims
+saintmalo|saint-malo|Saint-Malo|Сен-Мало|st malo;st. malo;sant-maloù
+sainttropez|saint-tropez|Saint-Tropez|Сен-Тропе|st tropez;st. tropez
+bamberg|bamberg|Bamberg|Бамберг|
+bremen|bremen|Bremen|Бремен|brême;brema
+freiburg|freiburg|Freiburg|Фрайбург|freiburg im breisgau;fribourg-en-brisgau;фрейбург
+fussen|fussen|Füssen|Фюссен|fuessen
+leipzig|leipzig|Leipzig|Лейпциг|lipsia;lipsk;lipsko
+lubeck|lubeck|Lübeck|Любек|luebeck;lubeka;lubecca
+nuremberg|nuremberg|Nuremberg|Нюрнберг|nürnberg;nuernberg;norimberga;norymberga;núremberg
+potsdam|potsdam|Potsdam|Потсдам|poczdam;postupim
+regensburg|regensburg|Regensburg|Регенсбург|ratisbon;ratisbonne;ratisbona;ratyzbona
+rothenburg|rothenburg|Rothenburg ob der Tauber|Ротенбург|rothenburg;rothenburg o. d. t.;ротенбург-на-таубере
+stuttgart|stuttgart|Stuttgart|Штутгарт|stoccarda;estugarda
+trier|trier|Trier|Трір|trèves;treviri;tréveris;trewir
+gibraltar|gibraltar|Gibraltar|Гібралтар|gibilterra
+chania|chania|Chania|Ханья|χανιά;hania;khania;la canea;ханьё
+corfu|corfu|Corfu|Корфу|κέρκυρα;kerkyra;kerkira;corfou;korfu;керкира;керкіра
+delphi|delphi|Delphi|Дельфи|δελφοί;delfi;delphes;delfos
+heraklion|heraklion|Heraklion|Іракліон|ηράκλειο;iraklio;iraklion;heraklio;candia;ираклио
+meteora|meteora|Meteora|Метеори|μετέωρα;météores;метеора
+mykonos|mykonos|Mykonos|Міконос|μύκονος;mikonos;miconos
+rhodes|rhodes|Rhodes|Родос|ρόδος;rodos;rhodos;rodi;rodas
+thessaloniki|thessaloniki|Thessaloniki|Салоніки|θεσσαλονίκη;saloniki;salonica;salonika;salonique;salonicco;фессалоники
+zakynthos|zakynthos|Zakynthos|Закінф|ζάκυνθος;zante;zakinthos;закинтос;закінтос
+vik|vik|Vík|Вік|vík í mýrdal;vik i myrdal
+agra|agra|Agra|Агра|आगरा
+delhi|delhi|Delhi|Делі|दिल्ली;new delhi;dilli;нью-дели;нью-делі
+jaipur|jaipur|Jaipur|Джайпур|जयपुर;dżajpur
+mumbai|mumbai|Mumbai|Мумбаї|मुंबई;bombay;бомбей
+varanasi|varanasi|Varanasi|Варанасі|वाराणसी;benares;banaras;бенарес
+jakarta|jakarta|Jakarta|Джакарта|djakarta;dżakarta
+cork|cork|Cork|Корк|corcaigh
+galway|galway|Galway|Голвей|gaillimh;голуэй;голуей
+moher|moher|Cliffs of Moher|Скелі Мохер|moher;aillte an mhothair;мохер;утёсы мохер
+jerusalem|jerusalem|Jerusalem|Єрусалим|ירושלים;القدس;yerushalayim;al-quds;gerusalemme;jerusalén;jerozolima
+alberobello|alberobello|Alberobello|Альберобелло|
+amalfi|amalfi|Amalfi|Амальфі|
+cagliari|cagliari|Cagliari|Кальярі|casteddu
+capri|capri|Capri|Капрі|isola di capri
+catania|catania|Catania|Катанія|catane
+cinqueterre|cinque-terre|Cinque Terre|Чинкве-Терре|le cinque terre;чинкве терре
+matera|matera|Matera|Матера|sassi di matera
+padua|padua|Padua|Падуя|padova;padoue;padwa
+pompeii|pompeii|Pompeii|Помпеї|pompei;pompéi;pompeya;pompeji;pompeje
+rimini|rimini|Rimini|Ріміні|
+syracuse|syracuse|Syracuse|Сіракузи|siracusa;syrakus
+taormina|taormina|Taormina|Таорміна|taormine
+miyajima|miyajima|Miyajima|Міядзіма|宮島;itsukushima;厳島;миядзима;ицукусима
+osaka|osaka|Osaka|Осака|大阪;ōsaka
+sapporo|sapporo|Sapporo|Саппоро|札幌
+amman|amman|Amman|Амман|عمان
+almaty|almaty|Almaty|Алмати|alma-ata;алма-ата
+beirut|beirut|Beirut|Бейрут|بيروت;beyrouth;bejrut
+trakai|trakai|Trakai|Тракай|troki;троки
+macau|macau|Macau|Макао|澳門;macao;aomen
+kualalumpur|kuala-lumpur|Kuala Lumpur|Куала-Лумпур|kl;куала лумпур
+oaxaca|oaxaca|Oaxaca|Оахака|oaxaca de juárez
+monaco|monaco|Monaco|Монако|mónaco
+budva|budva|Budva|Будва|будва
+kotor|kotor|Kotor|Котор|cattaro
+casablanca|casablanca|Casablanca|Касабланка|الدار البيضاء;casa blanca;dar el beida
+fez|fez|Fez|Фес|فاس;fes;fès;фез
+yangon|yangon|Yangon|Янгон|rangoon;rangun;рангун
+kathmandu|kathmandu|Kathmandu|Катманду|काठमाडौँ;katmandu;katmandou
+denbosch|den-bosch|Den Bosch|Ден-Бос|’s-hertogenbosch;'s-hertogenbosch;s-hertogenbosch;bois-le-duc;хертогенбос;ден бос;ден-босх
+giethoorn|giethoorn|Giethoorn|Гітхорн|
+kinderdijk|kinderdijk|Kinderdijk|Кіндердейк|киндердайк
+zaanseschans|zaanse-schans|Zaanse Schans|Зансе-Сханс|зансе-сханс;заансе сханс
+skopje|skopje|Skopje|Скоп’є|скопје;üsküp;skopie
+lofoten|lofoten|Lofoten|Лофотени|lofoten islands;lofotr;лофотенские острова
+stavanger|stavanger|Stavanger|Ставангер|
+troms|tromso|Tromsø|Тромсе|tromso;tromsö;romsa;тромсо
+trondheim|trondheim|Trondheim|Тронгейм|nidaros;trondhjem
+muscat|muscat|Muscat|Маскат|مسقط;mascate;maskat
+cusco|cusco|Cusco|Куско|cuzco;qusqu
+lima|lima|Lima|Ліма|
+poznan|poznan|Poznań|Познань|posen;poznaň
+torun|torun|Toruń|Торунь|thorn
+zakopane|zakopane|Zakopane|Закопане|
+azores|azores|Azores|Азори|açores;acores;azoren;azorre;азорские острова;азорські острови
+faro|faro|Faro|Фару|фаро
+funchal|funchal|Funchal|Фуншал|
+lagos|lagos|Lagos|Лагуш|лагос
+nazare|nazare|Nazaré|Назаре|
+sintra|sintra|Sintra|Сінтра|cintra
+bran|bran|Bran Castle|Замок Бран|bran;castelul bran;törzburg;бран
+brasov|brasov|Brașov|Брашов|brassó;braşov
+bucharest|bucharest|Bucharest|Бухарест|bucurești;bucureşti;bukarest;bucarest;bukareszt
+sanmarino|san-marino|San Marino|Сан-Марино|saint-marin
+belgrade|belgrade|Belgrade|Белград|beograd;београд;belgrad;belgrado
+bled|bled|Bled|Блед|lake bled;blejsko jezero;veldes
+piran|piran|Piran|Піран|pirano
+postojna|postojna|Postojna|Постойна|postumia
+capetown|cape-town|Cape Town|Кейптаун|kaapstad;ikapa;kapstadt;le cap;città del capo;ciudad del cabo
+busan|busan|Busan|Пусан|부산;pusan
+alicante|alicante|Alicante|Аліканте|alacant
+cadiz|cadiz|Cádiz|Кадіс|cadix;cadice;кадикс
+cordoba|cordoba|Córdoba|Кордова|cordova;cordoue;кордоба
+girona|girona|Girona|Жирона|gerona;gérone;херона
+ibiza|ibiza|Ibiza|Ібіца|eivissa;ибиса;івіса
+lanzarote|lanzarote|Lanzarote|Лансароте|
+laspalmas|las-palmas|Las Palmas|Лас-Пальмас|las palmas de gran canaria
+menorca|menorca|Menorca|Менорка|minorca;minorque;минорка
+ronda|ronda|Ronda|Ронда|
+salamanca|salamanca|Salamanca|Саламанка|salamanque
+santiago|santiago|Santiago de Compostela|Сантьяго-де-Компостела|santiago;saint-jacques-de-compostelle;сантьяго;компостела
+segovia|segovia|Segovia|Сеговія|ségovie
+tenerife|tenerife|Tenerife|Тенеріфе|teneriffa;ténériffe;тенерифа
+zaragoza|zaragoza|Zaragoza|Сарагоса|saragossa;saragosse
+gothenburg|gothenburg|Gothenburg|Гетеборг|göteborg;goteborg;gotemburgo;гетеборг
+basel|basel|Basel|Базель|bâle;basilea;basle;bazylea
+interlaken|interlaken|Interlaken|Інтерлакен|
+lucerne|lucerne|Lucerne|Люцерн|luzern;lucerna
+montreux|montreux|Montreux|Монтре|монтре
+zermatt|zermatt|Zermatt|Церматт|цермат
+taipei|taipei|Taipei|Тайбей|臺北;台北;taipeh;taibei;тайпей
+zanzibar|zanzibar|Zanzibar|Занзібар|unguja
+chiangmai|chiang-mai|Chiang Mai|Чіангмай|เชียงใหม่;чианг-май;чианг май
+tunis|tunis|Tunis|Туніс|تونس;túnez;tunisi
+antalya|antalya|Antalya|Анталія|antalia;анталия
+bodrum|bodrum|Bodrum|Бодрум|halicarnassus
+cappadocia|cappadocia|Cappadocia|Каппадокія|kapadokya;cappadoce;kappadokien;capadocia
+ephesus|ephesus|Ephesus|Ефес|efes;ἔφεσος;éphèse;efeso
+pamukkale|pamukkale|Pamukkale|Памуккале|
+bath|bath|Bath|Бат|
+belfast|belfast|Belfast|Белфаст|béal feirste
+brighton|brighton|Brighton|Брайтон|
+bristol|bristol|Bristol|Бристоль|
+cambridge|cambridge|Cambridge|Кембридж|
+canterbury|canterbury|Canterbury|Кентербері|cantorbéry
+cardiff|cardiff|Cardiff|Кардіфф|caerdydd
+glasgow|glasgow|Glasgow|Глазго|glaschu
+inverness|inverness|Inverness|Інвернесс|inbhir nis
+salisbury|salisbury|Salisbury|Солсбері|
+skye|skye|Isle of Skye|Острів Скай|skye;скай;an t-eilean sgitheanach
+windsor|windsor|Windsor|Віндзор|уиндзор
+york|york|York|Йорк|eboracum
+boston|boston|Boston|Бостон|
+neworleans|new-orleans|New Orleans|Новий Орлеан|nola;nouvelle-orléans;la nouvelle-orléans;nueva orleans;нью-орлеан
+philadelphia|philadelphia|Philadelphia|Філадельфія|philly;filadelfia
+washington|washington|Washington|Вашингтон|washington dc;washington d.c.;washington, d.c.
+bukhara|bukhara|Bukhara|Бухара|buxoro;boukhara;buchara
+samarkand|samarkand|Samarkand|Самарканд|samarqand;samarcande;samarcanda
+vatican|vatican|Vatican|Ватикан|vaticano;vatican city;città del vaticano;watykan;vatikan
+hanoi|hanoi|Hanoi|Ханой|hà nội;ha noi;hanoï
+hoian|hoi-an|Hoi An|Хоян|hội an;хой ан;хойан

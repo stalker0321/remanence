@@ -1,6 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import artJson from '../src/collage/postcardStampArt.json'
@@ -13,20 +14,19 @@ import {
   CITIES, STAMP_INDEX, backFace, installRasterManifest, installStampArt, matchCity, paletteOf, searchCities,
 } from '../src/collage/postcardStamps'
 import {
-  Lru, NATIVE_PALETTE, RASTER_STAMP, coverCrop, drawFramedStamp, drawTintedMask, loadRasterImage, parseRasterManifest, rasterFooter,
-  rasterImage, rasterPalette, recolorPixels, stampBucket,
+  Lru, NATIVE_PALETTE, RASTER_STAMP, coverCrop, drawFramedStamp, drawTintedMask, engravingUrl, loadRasterImage, parseRasterManifest,
+  rasterFooter, rasterImage, rasterPalette, recolorPixels, stampBucket, stampUrl,
 } from '../src/collage/rasterArt'
 
-const STAMP = { width: 360, height: 480, hash: 'aaaa' }
 const PLATE = { width: 600, height: 400, hash: 'bbbb' }
 const MANIFEST = {
-  version: 1,
+  version: 2,
   cities: [
-    { slug: 'paris', stampLabel: 'PARIS', stampPrice: '€1,99', country: 'FRANCE', aliases: ['Lutetia'], stamp: STAMP, engraving: PLATE },
-    { slug: 'rome', stampLabel: 'ROMA', stampPrice: '€1,30', country: 'ITALIA', aliases: [], engraving: PLATE },
-    { slug: 'kyoto', stampLabel: 'KYOTO', stampPrice: '¥120', country: 'NIPPON', aliases: [], stamp: STAMP },
+    { slug: 'paris', stampLabel: 'PARIS', stampPrice: '€1,99', country: 'FRANCE', aliases: ['Lutetia'], stamps: ['aaa1', 'aaa2'], engraving: PLATE },
+    { slug: 'arnhem', stampLabel: 'ARNHEM', stampPrice: '€1,50', country: 'NEDERLAND', aliases: [], engraving: PLATE },
+    { slug: 'batumi', stampLabel: 'BATUMI', stampPrice: '2,40', country: 'SAKARTVELO', aliases: [], stamps: ['cccc'] },
     { slug: 'new-orleans', stampLabel: 'NEW ORLEANS', stampPrice: '68¢', country: 'USA', aliases: ['NOLA'],
-      names: { en: 'New Orleans', ru: 'Новый Орлеан', uk: 'Новий Орлеан' }, stamp: STAMP },
+      names: { en: 'New Orleans', ru: 'Новый Орлеан', uk: 'Новий Орлеан' }, stamps: ['dddd'] },
   ],
 }
 const at = (cityId: string | null, place: string | null = null, variant = 0): PostcardBackStamp => ({ cityId, place, dateIso: '2026-06-14', variant })
@@ -45,14 +45,31 @@ describe('the raster manifest', () => {
   it('ships as Android ships it, and every city in it has its files', () => {
     const android = resolve(import.meta.dirname, '../../android/app/src/main/assets/postcard/raster_manifest.json')
     if (existsSync(android)) expect(JSON.parse(readFileSync(android, 'utf8'))).toEqual(manifestJson)
-    for (const city of parseRasterManifest(manifestJson)) {
-      if (city.stamp) expect(existsSync(resolve(import.meta.dirname, `../public/postcard-art/stamps/${city.slug}.webp`))).toBe(true)
-      if (city.engraving) expect(existsSync(resolve(import.meta.dirname, `../public/postcard-art/engravings/${city.slug}.webp`))).toBe(true)
+    const cities = parseRasterManifest(manifestJson)
+    expect(cities).toHaveLength(308)
+    const files = new Set<string>()
+    let bytes = 0
+    const check = (url: string, hash: string) => {
+      const file = url.slice('/postcard-art/'.length, url.indexOf('?'))
+      const data = readFileSync(resolve(import.meta.dirname, '../public/postcard-art', file))
+      expect(createHash('sha256').update(data).digest('hex').slice(0, 10), file).toBe(hash)
+      files.add(file)
+      bytes += data.length
     }
+    for (const city of cities) {
+      expect(city.stamps!.length, city.slug).toBeGreaterThanOrEqual(2)
+      city.stamps!.forEach((hash, variant) => check(stampUrl(city, variant), hash))
+      check(engravingUrl(city), city.engraving!.hash)
+    }
+    // Nothing else lies there, and the whole set keeps to its budget.
+    const packed = ['stamps', 'engravings'].flatMap((kind) => readdirSync(resolve(import.meta.dirname, '../public/postcard-art', kind)).map((name) => `${kind}/${name}`))
+    expect(new Set(packed)).toEqual(files)
+    expect(packed).toHaveLength(630 + 308)
+    expect(bytes).toBeLessThan(14e6)
   })
 
   it('an unknown schema or no manifest leaves the drawn cities alone', () => {
-    for (const manifest of [null, {}, { version: 2, cities: MANIFEST.cities }, { version: 1, cities: [] }]) {
+    for (const manifest of [null, {}, { version: 1, cities: MANIFEST.cities }, { version: 2, cities: [] }]) {
       installRasterManifest(manifest)
       expect(CITIES).toEqual(STAMP_INDEX.cities)
     }
@@ -70,19 +87,25 @@ describe('the raster manifest', () => {
 
   it('gives each part its artwork and draws the rest', () => {
     installRasterManifest(MANIFEST)
-    const paris = backFace(at('paris', null, 2), 'en')
-    expect(paris).toMatchObject({ rasterStamp: { url: '/postcard-art/stamps/paris.webp?v=aaaa', label: 'PARIS', price: '€1,99' }, variant: 0, count: 1, engraving: null, plateLoading: false })
+    const paris = backFace(at('paris', null, 1), 'en')
+    expect(paris).toMatchObject({
+      rasterStamp: { url: '/postcard-art/stamps/paris-2.webp?v=aaa2', next: '/postcard-art/stamps/paris-1.webp?v=aaa1', label: 'PARIS', price: '€1,99' },
+      variant: 1, count: 2, engraving: null, plateLoading: false,
+    })
+    // A card sealed when the city had more prints wraps round.
+    expect(backFace(at('paris', null, 2), 'en').rasterStamp?.url).toBe('/postcard-art/stamps/paris-1.webp?v=aaa1')
     expect(paris.rasterPlate?.url).toBe('/postcard-art/engravings/paris.webp?v=bbbb')
-    const rome = backFace(at('rome', null, 1), 'en')
-    expect(rome).toMatchObject({ rasterStamp: null, variant: 1, art: { motif: 'PANTHEON' } })
-    expect(rome.rasterPlate).not.toBeNull()
-    const kyoto = backFace(at('kyoto'), 'en')
-    expect(kyoto.rasterPlate).toBeNull()
-    expect(kyoto.engraving).not.toBeNull()
+    const arnhem = backFace(at('arnhem', null, 1), 'en')
+    expect(arnhem).toMatchObject({ rasterStamp: null, variant: 1, count: 3, art: { motif: 'SONSBEEK' } })
+    expect(arnhem.rasterPlate).not.toBeNull()
+    const batumi = backFace(at('batumi'), 'en')
+    expect(batumi).toMatchObject({ rasterStamp: { next: null }, count: 1, rasterPlate: null })
+    expect(batumi.engraving).not.toBeNull()
     expect(backFace(at('new-orleans'), 'ru')).toMatchObject({ place: 'Новый Орлеан', inscription: 'NEW ORLEANS', nation: 'USA', engraving: null, plateLoading: false })
   })
 
   it('a place sealed in the sender\'s own words finds the artwork and keeps the words', () => {
+    installRasterManifest(null)
     expect(backFace(at(null, 'Nola'), 'en').city).toBeNull()
     installRasterManifest(MANIFEST)
     expect(backFace(at(null, 'Nola'), 'en')).toMatchObject({ place: 'Nola', inscription: 'NOLA', rasterStamp: { label: 'NEW ORLEANS' } })
@@ -90,33 +113,40 @@ describe('the raster manifest', () => {
   })
 
   it('missing files fall back to the drawn stamp and plate, or to the neutral print and the mark', () => {
-    const plain = backFace(at('paris', null, 2), 'en')
+    const drawn = ['art', 'layers', 'engraving', 'stampTitle', 'stampValue', 'stampLine', 'rasterStamp', 'rasterPlate'] as const
+    installRasterManifest(null)
+    const plain = backFace(at('batumi'), 'en')
     installRasterManifest(MANIFEST)
-    const paris = backFace(at('paris', null, 2), 'en', undefined, { stamp: true, plate: true })
-    for (const key of ['art', 'layers', 'variant', 'count', 'engraving', 'stampTitle', 'stampValue', 'stampLine', 'rasterStamp', 'rasterPlate'] as const)
-      expect(paris[key], key).toEqual(plain[key])
+    const batumi = backFace(at('batumi'), 'en', undefined, { stamp: true, plate: true })
+    for (const key of drawn) expect(batumi[key], key).toEqual(plain[key])
+    // No drawings of its own: the neutral print under the city's name, and the mark.
+    const paris = backFace(at('paris', null, 1), 'en', undefined, { stamp: true, plate: true })
+    expect(paris).toMatchObject({ rasterStamp: null, rasterPlate: null, engraving: null, plateLoading: false, stampTitle: 'PARIS', art: { motif: 'COTTAGE' } })
+    expect(paris.layers?.length).toBeGreaterThan(0)
     const orleans = backFace(at('new-orleans'), 'en', undefined, { stamp: true })
     expect(orleans.layers?.length).toBeGreaterThan(0)
-    expect(orleans).toMatchObject({ count: 4, stampTitle: 'NEW ORLEANS' })
+    expect(orleans).toMatchObject({ stampTitle: 'NEW ORLEANS' })
   })
 })
 
 describe('the back and the place pill', () => {
   it('print canvases for a city with artwork and the same SVG as before for any other', () => {
-    const before = { venice: back(at('venice')), none: back(at(null, 'Bemmel')) }
+    installRasterManifest(null)
+    const before = { eindhoven: back(at('eindhoven')), none: back(at(null, 'Bemmel')) }
     installRasterManifest(MANIFEST)
-    expect(back(at('venice'))).toBe(before.venice)
+    expect(back(at('eindhoven'))).toBe(before.eindhoven)
     expect(back(at(null, 'Bemmel'))).toBe(before.none)
     const html = back(at('paris'))
     expect(html).toMatch(/<canvas class="raster-stamp"[^>]*data-raster="PARIS"/)
-    expect(html).toMatch(/<canvas class="card-back-plate card-back-raster" width="600" height="400" style="opacity:0.08"/)
+    expect(html).toMatch(/<canvas class="card-back-plate card-back-raster" width="600" height="400" style="opacity:0.12"/)
     expect(html).toContain('data-plate="paris"')
     expect(html).not.toContain('data-motif')
-    expect(html).not.toContain('<button')  // one print: nothing to tap through
-    expect(back(at('rome'))).toMatch(/card-back-raster[\s\S]*<button[\s\S]*data-motif="COLOSSEO"/)
+    expect(html).toMatch(/<button[^>]*aria-label="Paris 1\/2"/)
+    expect(back(at('batumi'))).not.toContain('<button')  // one print: nothing to tap through
+    expect(back(at('arnhem'))).toMatch(/card-back-raster[\s\S]*<button[\s\S]*data-motif="EUSEBIUSKERK"/)
     const pill = (stamp: PostcardBackStamp) => renderToStaticMarkup(createElement(PlacePill, { scene, stamp, lang: 'en', label: 'place', onClick: () => {} }))
     expect(pill(at('paris'))).toContain('data-raster="PARIS"')
-    expect(pill(at('rome'))).toContain('data-motif="COLOSSEO"')
+    expect(pill(at('arnhem'))).toContain('data-motif="EUSEBIUSKERK"')
   })
 })
 

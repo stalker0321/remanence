@@ -4,7 +4,9 @@
     python3 tools/pack_postcard_art.py --input DIR            # check and report, write nothing
     python3 tools/pack_postcard_art.py --input DIR --apply    # write into this repo's android/ and web/
 
-DIR holds cities.json, stamps/<slug>.* and engravings/<slug>.*. A run replaces
+DIR holds cities.json, stamps/<slug>.* (or <slug>-1.* to <slug>-4.*, the prints a
+tap cycles through) and engravings/<slug>.*. tools/import_city_stamps.py makes
+such a DIR from the founder's art pack. A run replaces
 the whole raster set: packed files whose city is gone are deleted. Everything
 is read and checked before the first byte is written.
 """
@@ -14,10 +16,12 @@ import argparse
 import hashlib
 import io
 import json
+import os
 import re
 import sys
 import unicodedata
-from dataclasses import dataclass
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from PIL import Image, ImageMath, ImageOps, features
@@ -27,9 +31,12 @@ REGISTRY = REPO / "web/src/collage/postcardStampIndex.json"
 ANDROID_DIR = REPO / "android/app/src/main/assets/postcard"
 WEB_DIR = REPO / "web"
 
-SCHEMA_VERSION = 1
-STAMP_SIZE = (360, 480)
-ENGRAVING_BOX = (640, 480)
+SCHEMA_VERSION = 2
+# A stamp is a quarter of the card: its picture is about 220 px wide on a 1080 px phone, 290 on a 1440 px one.
+STAMP_SIZE = (288, 384)
+STAMP_QUALITY = 82
+STAMPS_MAX = 4  # the wire's variant is 0..3
+ENGRAVING_BOX = (480, 360)
 ENGRAVING_PAD = 10
 ENGRAVING_LEVELS = 8
 CROP_BIAS = 0.35  # towards the sky: a landmark's top matters more than its pavement
@@ -47,7 +54,7 @@ class PackError(Exception):
 class City:
     slug: str
     entry: dict
-    stamp: bytes | None = None
+    stamps: list[bytes] = field(default_factory=list)
     engraving: bytes | None = None
 
 
@@ -80,7 +87,7 @@ def pack_stamp(source: Image.Image) -> bytes:
     image = Image.alpha_composite(paper, image).convert("RGB")
     image = cover_crop(image, STAMP_SIZE[0] / STAMP_SIZE[1]).resize(STAMP_SIZE, Image.Resampling.LANCZOS)
     # Sharp YUV keeps the ink lines' colour from bleeding, which the clients' recolouring would amplify.
-    return webp(image, quality=86, use_sharp_yuv=True)
+    return webp(image, quality=STAMP_QUALITY, use_sharp_yuv=True)
 
 
 def pack_engraving(source: Image.Image) -> tuple[bytes, tuple[int, int]]:
@@ -108,11 +115,28 @@ def pack_engraving(source: Image.Image) -> tuple[bytes, tuple[int, int]]:
     return webp(Image.merge("RGBA", (black, black, black, ink)), lossless=True, quality=100, exact=True), size
 
 
+def pack_file(kind: str, path: Path) -> tuple[bytes, tuple[int, int]]:
+    with Image.open(path) as image:
+        return (pack_stamp(image), STAMP_SIZE) if kind == "stamps" else pack_engraving(image)
+
+
 def find_art(folder: Path, slug: str) -> Path | None:
     found = [folder / f"{slug}{ext}" for ext in EXTENSIONS if (folder / f"{slug}{ext}").is_file()]
     if len(found) > 1:
         raise PackError(f"{folder.name}/{slug}: more than one file ({', '.join(p.name for p in found)})")
     return found[0] if found else None
+
+
+def find_stamps(folder: Path, slug: str) -> list[Path]:
+    """The city's one print, or its numbered ones in order: the order is sealed into cards, so it may not have gaps."""
+    single = find_art(folder, slug)
+    numbered = [find_art(folder, f"{slug}-{n}") for n in range(1, STAMPS_MAX + 1)]
+    found = [path for path in numbered if path is not None]
+    if single is not None and found:
+        raise PackError(f"{folder.name}/{slug}: both a single print and numbered ones")
+    if None in numbered[:len(found)]:
+        raise PackError(f"{folder.name}/{slug}: the prints must be numbered from 1 without gaps")
+    return [single] if single is not None else found
 
 
 def registry_keys(registry: Path) -> dict[str, str]:
@@ -143,6 +167,12 @@ def load(source: Path, registry: Path) -> tuple[list[City], list[str]]:
     notes: list[str] = []
     owners: dict[str, str] = {}
     used: set[Path] = set()
+    # Pillow lets go of the interpreter while it scales and encodes, so threads are enough.
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+        packed: dict[Path, Future] = {
+            path: pool.submit(pack_file, kind, path)
+            for kind in ("stamps", "engravings") if (source / kind).is_dir()
+            for path in sorted((source / kind).iterdir()) if path.suffix.lower() in EXTENSIONS}
     for row in rows:
         name = row.get("slug") if isinstance(row, dict) else None
         try:
@@ -184,26 +214,26 @@ def load(source: Path, registry: Path) -> tuple[list[City], list[str]]:
                 wanted = row.get(flag)
                 if wanted not in (None, True, False):
                     raise PackError(f"{name}: {flag} must be true or false")
-                path = find_art(source / kind, name)
-                if path is not None:
-                    used.add(path)
+                single = find_art(source / kind, name) if kind == "engravings" else None
+                paths = find_stamps(source / kind, name) if kind == "stamps" else [single] if single else []
+                used.update(paths)
                 if wanted is False:
                     continue
-                if path is None:
-                    if wanted:
-                        raise PackError(f"{name}: {flag} is true but {kind}/{name}.* is missing")
-                    continue
-                try:
-                    with Image.open(path) as image:
+                if wanted and not paths:
+                    raise PackError(f"{name}: {flag} is true but {kind}/{name}.* is missing")
+                for path in paths:
+                    try:
+                        data, size = packed[path].result()
                         if kind == "stamps":
-                            city.stamp = pack_stamp(image)
-                            entry["stamp"] = {"width": STAMP_SIZE[0], "height": STAMP_SIZE[1], "hash": digest(city.stamp)}
+                            city.stamps.append(data)
                         else:
-                            city.engraving, size = pack_engraving(image)
-                            entry["engraving"] = {"width": size[0], "height": size[1], "hash": digest(city.engraving)}
-                except (PackError, OSError) as error:
-                    raise PackError(f"{kind}/{path.name}: {error}") from error
-            if city.stamp is None and city.engraving is None:
+                            city.engraving = data
+                            entry["engraving"] = {"width": size[0], "height": size[1], "hash": digest(data)}
+                    except (PackError, OSError) as error:
+                        raise PackError(f"{kind}/{path.name}: {error}") from error
+            if city.stamps:
+                entry["stamps"] = [digest(data) for data in city.stamps]
+            if not city.stamps and city.engraving is None:
                 notes.append(f"{name}: no artwork yet, skipped")
                 continue
             cities.append(city)
@@ -243,11 +273,12 @@ def publish(cities: list[City], manifest: Path, art: Path) -> int:
     pruned = 0
     keep: set[Path] = set()
     for city in cities:
-        for kind, data in (("stamps", city.stamp), ("engravings", city.engraving)):
-            if data is not None:
-                path = art / kind / f"{city.slug}.webp"
-                write(path, data)
-                keep.add(path)
+        files = [(art / "stamps" / f"{city.slug}-{n}.webp", data) for n, data in enumerate(city.stamps, 1)]
+        if city.engraving is not None:
+            files.append((art / "engravings" / f"{city.slug}.webp", city.engraving))
+        for path, data in files:
+            write(path, data)
+            keep.add(path)
     write(manifest, manifest_text(cities).encode("utf-8"))
     for kind in ("stamps", "engravings"):
         folder = art / kind
@@ -263,14 +294,18 @@ def publish(cities: list[City], manifest: Path, art: Path) -> int:
 
 
 def report(cities: list[City], notes: list[str]) -> None:
-    kb = lambda data: f"{len(data) / 1024:6.1f}" if data is not None else "     -"
-    print(f"{'city':<28}{'stamp KB':>10}{'engraving KB':>14}  engraving px")
+    print(f"{'city':<28}{'stamps KB':>24}{'engraving KB':>14}  engraving px")
     for city in cities:
         plate = city.entry.get("engraving")
-        print(f"{city.slug:<28}{kb(city.stamp):>10}{kb(city.engraving):>14}  {'%dx%d' % (plate['width'], plate['height']) if plate else '-'}")
-    for title, sizes in (("stamps", [len(c.stamp) for c in cities if c.stamp]), ("engravings", [len(c.engraving) for c in cities if c.engraving])):
+        stamps = " ".join(f"{len(data) / 1024:.1f}" for data in city.stamps) or "-"
+        engraving = f"{len(city.engraving) / 1024:.1f}" if city.engraving is not None else "-"
+        print(f"{city.slug:<28}{stamps:>24}{engraving:>14}  {'%dx%d' % (plate['width'], plate['height']) if plate else '-'}")
+    total = 0
+    for title, sizes in (("stamps", [len(data) for c in cities for data in c.stamps]), ("engravings", [len(c.engraving) for c in cities if c.engraving])):
         average = sum(sizes) / len(sizes) / 1024 if sizes else 0
+        total += sum(sizes)
         print(f"{title}: {len(sizes)}, {sum(sizes) / 1024:.1f} KB total, {average:.1f} KB average")
+    print(f"artwork: {total / 1e6:.2f} MB")
     print(f"manifest: {len(cities)} cities, {len(manifest_text(cities).encode()) / 1024:.1f} KB")
     for note in notes:
         print(f"note: {note}")

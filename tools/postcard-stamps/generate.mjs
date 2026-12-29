@@ -14,14 +14,17 @@
  * The same bytes ship to the site and to Android:
  *   node tools/postcard-stamps/generate.mjs
  * writes web/src/collage/postcardStampArt.json and
- * android/app/src/main/assets/postcard/stamp_art.json.
+ * android/app/src/main/assets/postcard/stamp_art.json. A city that wears
+ * generated artwork (postcardRasterManifest.json, tools/import_city_stamps.py)
+ * ships its names there but not the drawings nobody would see; they stay here,
+ * and come back by themselves when the city leaves the manifest.
  *
  * A layer is { d, fill?, stroke?, w?, o?, t? }: an SVG path, a role
  * (ink, accent, sky, dusk, sun, brick, sand, white) or #rrggbb colour, the
  * stroke width in the layer's own units, an opacity and an affine matrix
  * [a, b, c, d, e, f] applied to the path (stroke widths scale with it).
  */
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { europeBatch1 } from './europe-batch1.mjs'
@@ -350,7 +353,8 @@ const stamp = (motif, label, layers) => ({ motif, names: label, layers })
 const engraved = ({ stamps, ...city }) => ({ ...city, engraving: { width: 200, height: 140, layers: engravings[city.id] }, stamps })
 const extra = (id) => engraved(europeExtra.find((city) => city.id === id))
 
-const registry = {
+/** Every drawing, also of the cities that now wear generated artwork. */
+export const registry = {
   version: 1,
   stock: '#FAFAF8',
   text: '#2B3044',
@@ -462,10 +466,26 @@ for (const city of registry.cities) {
     seen.set(key, city.id)
   }
 }
-const json = JSON.stringify(registry) + '\n'
-for (const target of ['web/src/collage/postcardStampArt.json', 'android/app/src/main/assets/postcard/stamp_art.json']) {
-  const file = resolve(root, target)
-  mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, json)
+
+/** The registry as it ships: without the drawings that generated artwork replaces. */
+export function shippedRegistry(manifest) {
+  const generated = new Map(manifest.cities.map((city) => [city.slug, city]))
+  return {
+    ...registry,
+    cities: registry.cities.map(({ engraving, stamps, ...city }) => {
+      const art = generated.get(city.id)
+      return { ...city, ...(art?.engraving ? {} : { engraving }), stamps: art?.stamps?.length ? [] : stamps }
+    }),
+  }
 }
-console.log(`postcard stamp art: ${registry.cities.length} cities, ${registry.cities.reduce((s, c) => s + c.stamps.length, 0)} city stamps, ${registry.cities.filter((c) => c.engraving).length} engravings, ${registry.neutral.length} neutral, ${json.length} bytes`)
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  const shipped = shippedRegistry(JSON.parse(readFileSync(resolve(root, 'web/src/collage/postcardRasterManifest.json'), 'utf8')))
+  const json = JSON.stringify(shipped) + '\n'
+  for (const target of ['web/src/collage/postcardStampArt.json', 'android/app/src/main/assets/postcard/stamp_art.json']) {
+    const file = resolve(root, target)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, json)
+  }
+  console.log(`postcard stamp art: ${shipped.cities.length} cities, ${shipped.cities.filter((c) => c.stamps.length).length} still drawn, ${shipped.neutral.length} neutral, ${json.length} bytes`)
+}

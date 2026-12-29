@@ -3,6 +3,7 @@ import { css } from './paint'
 import type { Scene, SceneText } from './prepare'
 import type { PostcardBackStamp } from './postcardBackStamp'
 import { RasterPlate, RasterStamp } from './RasterPrint'
+import { useRasterImage } from './rasterArt'
 import {
   BACK_TEXT,
   STAMP_INDEX,
@@ -258,6 +259,8 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
   unwritten?: boolean
 }) {
   const face = useBackFace(stamp, lang)
+  // The print a tap would show is fetched ahead, so the tap changes the stamp at once.
+  useRasterImage(onStampTap ? face.rasterStamp?.next ?? null : null)
   const palette = backPalette(scene)
   const handle = senderHandle(scene.provenance)
   const written = unwritten ? [] : [
@@ -278,12 +281,11 @@ export function CardBack({ scene, letter, stamp, lang, copy, onStampTap, onPostm
       {/* Every back carries its plate in one place, letter or not, at one quiet tone (owner, 13 December 2026). */}
       {/* A city's plate that is still on its way leaves the paper blank rather than flash the mark. */}
       {face.rasterPlate
-        ? <RasterPlate plate={face.rasterPlate} ink={palette.ink} tone={PLATE_TONE} />
+        ? <RasterPlate plate={face.rasterPlate} ink={palette.ink} />
         : face.engraving
         ? <Engraving plate={face.engraving} ink={palette.ink} className="card-back-plate card-back-engraving" tone={PLATE_TONE} />
         : face.plateLoading ? null
         : <Engraving plate={STAMP_INDEX.mark} ink="#323536" depth="#212322" className="card-back-plate card-back-mark" tone={PLATE_MARK_TONE} mark />}
-      {/* A generated stamp is its city's only print: nothing to cycle through. */}
       {onStampTap && face.count > 1 ? (
         <button type="button" className="card-back-stamp" aria-label={stampLabel} title={stampLabel} onClick={onStampTap}>
           <StampPrint face={face} palette={palette} />

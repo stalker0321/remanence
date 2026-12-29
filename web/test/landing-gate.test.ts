@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   LANDING_ENTRIES, LANDING_STATE_KEY, enterApp, hasLandingMarker, initialSurface, isCleanRoot, isInstalledApp,
@@ -168,13 +168,17 @@ describe('landing copy and links', () => {
     expect(JSON.stringify(languages.map((language) => LANDING_COPY[language].steps))).not.toMatch(/подар|give it|заменить|замінити|replace|\d/i)
   })
 
-  it('draws the app\'s card back: its engravings, four ruled lines, the postmark under the stamp', () => {
-    const art = JSON.parse(readFileSync(new URL('../src/collage/postcardStampArt.json', import.meta.url), 'utf8')) as
-      { cities: { id: string; engraving?: { layers: { d: string }[] } }[] }
+  // The drawings are in tools/, which the web deploy's archive leaves out; the check runs wherever they are.
+  const drawings = new URL('../../tools/postcard-stamps/generate.mjs', import.meta.url)
+  it.skipIf(!existsSync(drawings))('draws its engravings as the postage registry does', async () => {
+    const { registry } = await import(/* @vite-ignore */ drawings.href) as { registry: { cities: { id: string; engraving: { layers: { d: string }[] } }[] } }
     for (const id of ['rome', 'paris', 'kyoto', 'venice']) {
       expect(LANDING_SPRITE).toContain(`id="lp-etch-${id}"`)
-      for (const layer of art.cities.find((city) => city.id === id)!.engraving!.layers) expect(LANDING_SPRITE).toContain(layer.d)
+      for (const layer of registry.cities.find((city) => city.id === id)!.engraving.layers) expect(LANDING_SPRITE).toContain(layer.d)
     }
+  })
+
+  it('draws the app\'s card back: four ruled lines, the postmark under the stamp', () => {
     const source = readFileSync(new URL('../src/landing/landing.tsx', import.meta.url), 'utf8')
     const form = source.slice(source.indexOf('function BackForm'), source.indexOf('function Hero'))
     expect(form.match(/className="lp-field"/g)).toHaveLength(BACK_LINES)

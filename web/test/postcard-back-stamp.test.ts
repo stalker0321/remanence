@@ -34,6 +34,7 @@ import {
   STAMP_INDEX,
   STOCK,
   backFace,
+  cityById,
   fold as stampFold,
   installStampArt,
   stampArt,
@@ -43,7 +44,7 @@ import {
   tonedPalette,
   searchCities,
   senderHandle,
-  stampsFor,
+  variantCount,
   type PaletteId,
 } from '../src/collage/postcardStamps'
 
@@ -187,8 +188,8 @@ describe('PostcardBackStamp on the wire (ContentManifest field 11)', () => {
 })
 
 describe('bundled city stamps and the V4 fallback', () => {
-  it('ships the curated cities with three colour stamps each and four neutral prints', () => {
-    const ids = CITIES.map((city) => city.id)
+  it('keeps the curated cities in their order, draws those without generated art, and four neutral prints', () => {
+    const ids = STAMP_INDEX.cities.map((city) => city.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids.slice(0, 29)).toEqual([
       'rome', 'nijmegen', 'kyoto', 'paris', 'amsterdam', 'kyiv', 'tokyo', 'lisbon',
@@ -200,7 +201,11 @@ describe('bundled city stamps and the V4 fallback', () => {
     ])
     // Then the world sheets (world-NN.mjs), ten cities each.
     expect(ids.length - 29).toBe(100)
-    for (const city of STAMP_ART.cities) {
+    const drawn = STAMP_ART.cities.filter((city) => cityById(city.id)!.raster === undefined)
+    expect(drawn).toHaveLength(12)
+    // Nobody would see the others' drawings: they stay in tools/postcard-stamps.
+    for (const city of STAMP_ART.cities) if (!drawn.includes(city)) expect([city.stamps, city.engraving], city.id).toEqual([[], undefined])
+    for (const city of drawn) {
       expect(city.stamps.length, city.id).toBeGreaterThanOrEqual(3)
       expect(city.stamps.length, city.id).toBeLessThanOrEqual(4)
       for (const stamp of city.stamps) {
@@ -208,8 +213,8 @@ describe('bundled city stamps and the V4 fallback', () => {
         expect(Object.keys(stamp.names).sort()).toEqual(['en', 'ru', 'uk'])
       }
     }
-    // Every curated city has its landmark plate: open line work on the 200 x 140 plate, no fills.
-    for (const city of STAMP_ART.cities) {
+    // Every drawn city has its landmark plate: open line work on the 200 x 140 plate, no fills.
+    for (const city of drawn) {
       expect(city.engraving, city.id).toBeDefined()
       expect([city.engraving!.width, city.engraving!.height], city.id).toEqual([200, 140])
       expect(city.engraving!.layers.length, city.id).toBeGreaterThan(3)
@@ -247,9 +252,9 @@ describe('bundled city stamps and the V4 fallback', () => {
   it('bundles only an index of the art: every name and spelling, no city drawing (node tools/stamp-index.mjs)', () => {
     // Drift guard: regenerate the index whenever the art is redrawn.
     expect(indexJson).toEqual(stampIndexOf(artJson))
-    expect(CITIES.map((city) => city.id)).toEqual(STAMP_ART.cities.map((city) => city.id))
-    for (const city of CITIES) {
-      expect(city.engraved, city.id).toBe(true)
+    expect(STAMP_INDEX.cities.map((city) => city.id)).toEqual(STAMP_ART.cities.map((city) => city.id))
+    for (const city of STAMP_INDEX.cities) {
+      expect(city.engraved, city.id).toBe(cityById(city.id)!.raster === undefined)
       expect('engraving' in city, city.id).toBe(false)
       for (const stamp of city.stamps) expect('layers' in stamp, `${city.id}/${stamp.motif}`).toBe(false)
     }
@@ -258,22 +263,23 @@ describe('bundled city stamps and the V4 fallback', () => {
     expect(STAMP_INDEX.frame).toEqual(STAMP_ART.frame)
     expect(STAMP_INDEX.postmark).toEqual(STAMP_ART.postmark)
     expect(STAMP_INDEX.mark).toEqual(STAMP_ART.mark)
-    expect(JSON.stringify(indexJson).length).toBeLessThan(JSON.stringify(artJson).length / 10)
+    expect(JSON.stringify(indexJson).length).toBeLessThan(JSON.stringify(artJson).length / 2)
   })
 
   it('names a city and its print before the drawing arrives, then draws it', () => {
     expect(stampArt()).toBe(STAMP_ART)
-    const stamp: PostcardBackStamp = { cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 1 }
+    const arnhem = STAMP_ART.cities.find((city) => city.id === 'arnhem')!
+    const stamp: PostcardBackStamp = { cityId: 'arnhem', place: null, dateIso: '2026-06-13', variant: 1 }
     const waiting = backFace(stamp, 'en', null)
-    expect(waiting.art).toEqual({ motif: 'PANTHEON', names: STAMP_ART.cities[0]!.stamps[1]!.names })
+    expect(waiting.art).toEqual({ motif: 'SONSBEEK', names: arnhem.stamps[1]!.names })
     expect(waiting.layers).toBeNull()
     expect(waiting.engraving).toBeNull()
     expect(waiting.plateLoading).toBe(true)
-    expect(waiting.inscription).toBe('ROMA')
-    expect(waiting.stampLine).toBe('ITALIA · PANTHEON')
+    expect(waiting.inscription).toBe('ARNHEM')
+    expect(waiting.stampLine).toBe('NEDERLAND · SONSBEEK')
     const drawn = backFace(stamp, 'en', STAMP_ART)
-    expect(drawn.layers).toBe(STAMP_ART.cities[0]!.stamps[1]!.layers)
-    expect(drawn.engraving).toBe(STAMP_ART.cities[0]!.engraving)
+    expect(drawn.layers).toBe(arnhem.stamps[1]!.layers)
+    expect(drawn.engraving).toBe(arnhem.engraving)
     expect(drawn.plateLoading).toBe(false)
     // Neutral prints are in the index: no wait, no placeholder.
     const bemmel = backFace({ cityId: null, place: 'Bemmel', dateIso: null, variant: 2 }, 'en', null)
@@ -311,7 +317,7 @@ describe('bundled city stamps and the V4 fallback', () => {
     expect(old.inscription).toBe('REMANENCE')
     expect([old.place, old.date]).toEqual([null, ''])
     // A slug from a newer registry is still a place.
-    expect(backFace({ ...EMPTY_BACK_STAMP, cityId: 'porto' }, 'en').place).toBe('Porto')
+    expect(backFace({ ...EMPTY_BACK_STAMP, cityId: 'port-louis' }, 'en').place).toBe('Port Louis')
   })
 
   it('finds curated cities in every language and spelling, and keeps the city name localized', () => {
@@ -335,22 +341,21 @@ describe('bundled city stamps and the V4 fallback', () => {
     expect(searchCities('ky').map((city) => city.id).slice(0, 2)).toEqual(['kyoto', 'kyiv'])
     expect(searchCities('').length).toBe(CITIES.length)
     const rome = backFace({ cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 1 }, 'uk')
-    expect(rome.engraving).not.toBeNull()
-    expect(rome.art.motif).toBe('PANTHEON')
+    expect(rome.rasterPlate).not.toBeNull()
+    expect(rome.rasterStamp?.url).toContain('/rome-2.webp')
     expect([rome.place, rome.date]).toEqual(['Рим', '13.06.2026'])
-    expect(rome.inscription).toBe('ROMA')
-    expect(rome.stampLine).toBe('ITALIA · PANTHEON')
+    expect([rome.inscription, rome.nation]).toEqual(['ROMA', 'ITALIA'])
   })
 
   it('cycles a tapped stamp through its set and wraps', () => {
-    let stamp: PostcardBackStamp = { cityId: 'kyoto', place: null, dateIso: null, variant: 0 }
+    let stamp: PostcardBackStamp = { cityId: 'arnhem', place: null, dateIso: null, variant: 0 }
     const seen: string[] = []
     for (let tap = 0; tap < 4; tap++) {
       seen.push(backFace(stamp, 'en').art.motif)
       stamp = { ...stamp, variant: nextVariant(stamp) }
     }
-    expect(seen).toEqual(['INARI', 'YASAKA', 'KINKAKU-JI', 'INARI'])
-    expect(stampsFor(null)).toBe(NEUTRAL_STAMPS)
+    expect(seen).toEqual(['EUSEBIUSKERK', 'SONSBEEK', 'TROLLEYBUS', 'EUSEBIUSKERK'])
+    expect(variantCount(null)).toBe(NEUTRAL_STAMPS.length)
     expect(nextVariant(null)).toBe(1)
     expect(nextVariant({ ...EMPTY_BACK_STAMP, variant: 3 })).toBe(0)
   })

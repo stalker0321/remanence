@@ -23,11 +23,12 @@ export interface RasterCity {
   aliases: string[]
   /** Only for a city the drawn registry does not have. */
   names?: Record<'en' | 'ru' | 'uk', string>
-  stamp?: RasterFile
+  /** The content hashes of its prints, in the order a tap shows them; the sealed variant picks one. */
+  stamps?: string[]
   engraving?: RasterFile
 }
 
-export const RASTER_VERSION = 1
+export const RASTER_VERSION = 2
 
 /** The manifest's cities; none from a schema this build does not know. */
 export function parseRasterManifest(value: unknown): RasterCity[] {
@@ -40,9 +41,10 @@ export function rasterKey(value: string): string {
   return value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 }
 
-export function rasterUrl(kind: 'stamps' | 'engravings', slug: string, file: RasterFile): string {
-  return `${import.meta.env.BASE_URL}postcard-art/${kind}/${slug}.webp?v=${file.hash}`
-}
+const artUrl = (path: string, hash: string) => `${import.meta.env.BASE_URL}postcard-art/${path}.webp?v=${hash}`
+/** The print a [variant] names; files are numbered from 1. */
+export const stampUrl = (city: RasterCity, variant: number): string => artUrl(`stamps/${city.slug}-${variant + 1}`, city.stamps![variant]!)
+export const engravingUrl = (city: RasterCity): string => artUrl(`engravings/${city.slug}`, city.engraving!.hash)
 
 // ── Colour ────────────────────────────────────────────────────────────────
 

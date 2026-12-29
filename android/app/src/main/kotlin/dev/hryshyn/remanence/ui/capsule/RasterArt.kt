@@ -56,10 +56,12 @@ internal data class RasterCity(
     val aliases: List<String> = emptyList(),
     /** Only for a city the drawn registry does not have. */
     val names: Map<StampLang, String> = emptyMap(),
-    val stamp: RasterFile? = null,
+    /** The content hashes of its prints, in the order a tap shows them; the sealed variant picks one. */
+    val stamps: List<String> = emptyList(),
     val engraving: RasterFile? = null,
 ) {
-    val stampAsset: String get() = "postcard/raster/stamps/$slug.webp"
+    /** The print a [variant] names; files are numbered from 1. */
+    fun stampAsset(variant: Int): String = "postcard/raster/stamps/$slug-${variant + 1}.webp"
     val engravingAsset: String get() = "postcard/raster/engravings/$slug.webp"
 }
 
@@ -79,12 +81,12 @@ internal fun parseRasterManifest(text: String): List<RasterCity> {
             names = o["names"]?.jsonObject?.let { names ->
                 StampLang.entries.mapNotNull { lang -> names[lang.name.lowercase(Locale.ROOT)]?.let { lang to it.jsonPrimitive.content } }.toMap()
             }.orEmpty(),
-            stamp = o.file("stamp"), engraving = o.file("engraving"),
+            stamps = o["stamps"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty(), engraving = o.file("engraving"),
         )
     }
 }
 
-internal const val RASTER_VERSION = 1
+internal const val RASTER_VERSION = 2
 
 private val MARKS = Regex("\\p{M}+")
 private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
@@ -265,25 +267,27 @@ internal object RasterArt {
     fun bucket(target: Float): Int = BUCKETS.firstOrNull { it >= target } ?: BUCKETS.last()
     private val BUCKETS = intArrayOf(96, 192, 288, 384, 576)
 
-    private fun key(city: RasterCity, palette: RasterPalette, bucket: Int) =
-        "${city.slug}|${city.stamp?.hash}|${palette.hashCode()}|$bucket"
+    private fun key(city: RasterCity, variant: Int, palette: RasterPalette, bucket: Int) =
+        "${city.slug}|$variant|${palette.hashCode()}|$bucket"
 
     /** What is ready at once; [RasterPrints.loading] when [prints] has something to add. */
-    fun cached(city: RasterCity, palette: StampPalette, bucket: Int, plate: Boolean): RasterPrints {
-        val stamp = city.stamp?.let { stamps.get(key(city, RasterPalette.of(palette), bucket)) }
+    fun cached(city: RasterCity, palette: StampPalette, bucket: Int, plate: Boolean, variant: Int = 0): RasterPrints {
+        val stamped = variant in city.stamps.indices
+        val stamp = if (stamped) stamps.get(key(city, variant, RasterPalette.of(palette), bucket)) else null
         val mask = if (plate && city.engraving != null) plates.get(city.engravingAsset) else null
-        val waiting = (city.stamp != null && stamp == null && city.stampAsset !in missing) ||
+        val waiting = (stamped && stamp == null && city.stampAsset(variant) !in missing) ||
             (plate && city.engraving != null && mask == null && city.engravingAsset !in missing)
         return RasterPrints(stamp, mask, waiting)
     }
 
     fun prints(
         open: (String) -> InputStream, city: RasterCity, palette: StampPalette, bucket: Int, serif: Typeface, plate: Boolean = true,
+        variant: Int = 0,
     ): RasterPrints {
         val inks = RasterPalette.of(palette)
-        val stamp = city.stamp?.let {
-            val key = key(city, inks, bucket)
-            stamps.get(key) ?: read(open, city.stampAsset) { framedStamp(it, city.stampLabel, city.stampPrice, inks, serif, bucket) }
+        val stamp = if (variant !in city.stamps.indices) null else {
+            val key = key(city, variant, inks, bucket)
+            stamps.get(key) ?: read(open, city.stampAsset(variant)) { framedStamp(it, city.stampLabel, city.stampPrice, inks, serif, bucket) }
                 ?.also { print -> print.prepareToDraw(); stamps.put(key, print) }
         }
         val mask = if (!plate || city.engraving == null) null else {
@@ -306,20 +310,29 @@ internal object RasterArt {
 }
 
 /**
- * The prints for [city] with the stamp [stampWidth] px wide: at once from the cache,
+ * The prints of [face]'s city with the stamp [stampWidth] px wide: at once from the cache,
  * else a moment later from [Dispatchers.IO]. No city, or one without artwork, has none.
+ * With [ahead] the print a tap would show is made too, so the tap changes the stamp at once.
  */
 @Composable
 internal fun rememberRasterPrints(
-    city: RasterCity?, palette: StampPalette?, stampWidth: Float, fonts: BackFonts, plate: Boolean = true,
+    face: BackFace?, palette: StampPalette?, stampWidth: Float, fonts: BackFonts, plate: Boolean = true, ahead: Boolean = false,
 ): RasterPrints {
+    val city = face?.raster
     if (city == null || palette == null) return RasterPrints.NONE
+    val variant = face.variant
     val assets = LocalContext.current.assets
     val bucket = RasterArt.bucket(stampWidth)
-    var prints by remember(city, palette, bucket, plate) { mutableStateOf(RasterArt.cached(city, palette, bucket, plate)) }
+    var prints by remember(city, palette, bucket, plate, variant) { mutableStateOf(RasterArt.cached(city, palette, bucket, plate, variant)) }
     if (prints.loading) {
-        LaunchedEffect(city, palette, bucket, plate) {
-            prints = withContext(Dispatchers.IO) { RasterArt.prints(RasterArt.open(assets), city, palette, bucket, fonts.serifBold, plate) }
+        LaunchedEffect(city, palette, bucket, plate, variant) {
+            prints = withContext(Dispatchers.IO) { RasterArt.prints(RasterArt.open(assets), city, palette, bucket, fonts.serifBold, plate, variant) }
+        }
+    } else if (ahead && city.stamps.size > 1) {
+        LaunchedEffect(city, palette, bucket, variant) {
+            withContext(Dispatchers.IO) {
+                RasterArt.prints(RasterArt.open(assets), city, palette, bucket, fonts.serifBold, plate = false, variant = (variant + 1) % city.stamps.size)
+            }
         }
     }
     return prints
@@ -327,7 +340,7 @@ internal fun rememberRasterPrints(
 
 /** The stamp's height over its width: 3:4 for a generated one, the drawn frame's else. */
 internal fun stampAspect(art: PostcardStampArt, face: BackFace, prints: RasterPrints): Float =
-    if (prints.stamp != null || (prints.loading && face.raster?.stamp != null)) 4f / 3f else art.frame.height / art.frame.width
+    if (prints.stamp != null || (prints.loading && face.raster?.stamps?.isNotEmpty() == true)) 4f / 3f else art.frame.height / art.frame.width
 
 /** A generated stamp across the whole width, with the drawn stamps' soft shadow under its paper. */
 internal fun DrawScope.drawRasterStamp(print: Bitmap) {
@@ -347,10 +360,17 @@ private const val RASTER_PLATE_WIDTH = 65f
 private const val RASTER_PLATE_HEIGHT = 48.75f
 private const val RASTER_PLATE_BOTTOM = 113.5f
 
-/** The mask in [ink] at the plates' tone, one tinted draw; [px] is a hundredth of the card's width. */
+/**
+ * The engraving's tone, as approved on the preview (its slider stood at 12%, December 2026). It is stronger than
+ * the drawn plates' [PLATE_TONE]: those are pressed in three passes, this one is a single thin line.
+ * The site's `RASTER_PLATE_TONE` is the same.
+ */
+internal const val RASTER_PLATE_TONE = 0.12f
+
+/** The mask in [ink] at [RASTER_PLATE_TONE], one tinted draw; [px] is a hundredth of the card's width. */
 internal fun DrawScope.drawRasterPlate(mask: Bitmap, ink: Int, px: Float) {
     val k = minOf(RASTER_PLATE_WIDTH * px / mask.width, RASTER_PLATE_HEIGHT * px / mask.height)
     translate(50f * px - mask.width * k / 2f, RASTER_PLATE_BOTTOM * px - mask.height * k) {
-        scale(k, k, Offset.Zero) { drawImage(mask.asImageBitmap(), alpha = PLATE_TONE, colorFilter = ColorFilter.tint(Color(ink))) }
+        scale(k, k, Offset.Zero) { drawImage(mask.asImageBitmap(), alpha = RASTER_PLATE_TONE, colorFilter = ColorFilter.tint(Color(ink))) }
     }
 }

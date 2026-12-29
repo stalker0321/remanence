@@ -122,7 +122,7 @@ internal fun PostcardBack(
         val u = maxWidth.value / 100f
         val heightU = maxHeight.value / u
         val stampPx = with(androidx.compose.ui.platform.LocalDensity.current) { (24.5f * u).dp.toPx() }
-        val prints = rememberRasterPrints(face?.raster, palette, stampPx, fonts)
+        val prints = rememberRasterPrints(face, palette, stampPx, fonts, ahead = onStampTap != null)
         // Frame and, without a letter, the quiet plate under everything else.
         val plateTag = when {
             face?.engraving != null || face?.raster?.engraving != null -> "card_back_plate_${face.city?.id}"
@@ -140,17 +140,14 @@ internal fun PostcardBack(
                 Modifier.absoluteOffset((10.2f * u).dp, (11.2f * u).dp).size(postWidth.dp, postHeight.dp)
                     .testTag("card_back_postmark"),
             ) { drawPostmark(art, face, accent.copy(alpha = 0.87f), fonts) }
-            // A generated stamp is its city's only print: nothing to cycle through.
-            val generated = face.raster?.takeIf { it.stamp != null && (prints.stamp != null || prints.loading) }
-            val stampTap = onStampTap.takeIf { generated == null }
-            val stampLabel = if (generated != null) {
-                stringResource(R.string.postcard_back_stamp, face.city?.names?.get(lang) ?: generated.stampLabel, 1, 1)
-            } else {
-                stringResource(
-                    if (stampTap != null) R.string.postcard_back_stamp_change else R.string.postcard_back_stamp,
-                    face.art.names[lang] ?: face.art.motif, face.variant + 1, face.count,
-                )
-            }
+            val stampTap = onStampTap.takeIf { face.count > 1 }
+            // A generated stamp goes by its city's name, a drawn one by its picture's.
+            val generated = face.raster?.takeIf { it.stamps.isNotEmpty() && (prints.stamp != null || prints.loading) }
+            val stampName = if (generated != null) face.city?.names?.get(lang) ?: generated.stampLabel else face.art.names[lang] ?: face.art.motif
+            val stampLabel = stringResource(
+                if (stampTap != null) R.string.postcard_back_stamp_change else R.string.postcard_back_stamp,
+                stampName, face.variant + 1, face.count,
+            )
             val stampWidth = 24.5f * u
             val stampHeight = stampWidth * stampAspect(art, face, prints)
             Box(
@@ -260,7 +257,7 @@ internal fun PostcardStampThumb(scene: CollageRenderer.Scene, stamp: PostcardBac
     val palette = remember(art, scene) { art.palette(scene) }
     val fonts = rememberBackFonts()
     val stampPx = with(androidx.compose.ui.platform.LocalDensity.current) { width.dp.toPx() }
-    val prints = rememberRasterPrints(face.raster?.takeIf { it.stamp != null }, palette, stampPx, fonts, plate = false)
+    val prints = rememberRasterPrints(face, palette, stampPx, fonts, plate = false)
     Canvas(modifier.size(width.dp, (width * stampAspect(art, face, prints)).dp)) { drawStamp(art, face, palette, fonts, prints) }
 }
 
@@ -405,8 +402,8 @@ private const val STOCK = 0xFFFAFAF8.toInt()
 private const val BACK_TEXT = 0xFF2B3044.toInt()
 
 /**
- * The stamp registry, or null until it is read. The first caller reads the 1.3 MB
- * asset on [Dispatchers.IO] and the back draws its stamp a moment later; once it
+ * The stamp registry, or null until it is read. The first caller reads the 0.3 MB
+ * of assets on [Dispatchers.IO] and the back draws its stamp a moment later; once it
  * is cached every composition gets it at once, with no empty first frame.
  */
 @Composable
@@ -532,7 +529,7 @@ internal fun DrawScope.drawStamp(
     art: PostcardStampArt, face: BackFace, palette: StampPalette, fonts: BackFonts, prints: RasterPrints = RasterPrints.NONE,
 ) {
     if (prints.stamp != null) return drawRasterStamp(prints.stamp)
-    if (prints.loading && face.raster?.stamp != null) return
+    if (prints.loading && face.raster?.stamps?.isNotEmpty() == true) return
     val frame = art.frame
     val k = size.width / frame.width
     val ink = Color(palette.ink)

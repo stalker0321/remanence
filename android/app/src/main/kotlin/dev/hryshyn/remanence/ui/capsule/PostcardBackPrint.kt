@@ -50,7 +50,8 @@ internal fun OfferBackToOpening(
                 val face = art.backFace(stamp, lang)
                 val palette = art.palette(scene)
                 val prints = face.raster?.let {
-                    RasterArt.prints(RasterArt.open(assets), it, palette, RasterArt.bucket(gate.cardWidthPx * 0.245f), fonts.serifBold)
+                    RasterArt.prints(RasterArt.open(assets), it, palette, RasterArt.bucket(gate.cardWidthPx * 0.245f), fonts.serifBold,
+                        variant = face.variant)
                 } ?: RasterPrints.NONE
                 printPostcardBack(
                     art, face, palette, fonts,

@@ -3,28 +3,29 @@ import { fetchAsset } from '../auth/reach'
 import artUrl from './postcardStampArt.json?url'
 import index from './postcardStampIndex.json'
 import rasterManifest from './postcardRasterManifest.json'
-import { parseRasterManifest, rasterKey, rasterUrl, useRasterImage, type RasterCity, type RasterFile } from './rasterArt'
+import { engravingUrl, parseRasterManifest, rasterKey, stampUrl, useRasterImage, type RasterCity, type RasterFile } from './rasterArt'
 import { SENDER_PREFIX } from './model'
 import type { BackTones } from './styles'
 import { postmarkDate, STAMP_VARIANTS, type PostcardBackStamp } from './postcardBackStamp'
 
 /**
- * The bundled postage: 129 curated cities (the study's eight, the European
- * sheets and the world sheets) with three or four colour stamps and a
- * landmark engraving each, and four neutral stamps and the Remanence mark for
- * every other place. Drawn once (tools/postcard-stamps/generate.mjs) and
- * shipped byte-for-byte to Android as `assets/postcard/stamp_art.json`; the
- * Android `PostcardStamps` reads the same file and keeps these rules.
+ * The bundled postage. 308 cities wear generated artwork (rasterArt.ts,
+ * `postcardRasterManifest.json`): two to four stamps and an engraving each.
+ * Twelve more are still drawn, with three colour stamps and a landmark plate,
+ * and four neutral stamps and the Remanence mark serve every other place. The
+ * drawings (tools/postcard-stamps/generate.mjs) ship byte-for-byte to Android
+ * as `assets/postcard/stamp_art.json`; the Android `PostcardStamps` reads the
+ * same two files and keeps these rules.
  *
  * The web bundle carries only `postcardStampIndex.json` (web/tools/stamp-index.mjs:
  * every name and spelling, the neutral prints, frame, postmark and mark, no
- * city drawing), so search, matching and labels stay synchronous. The 1.3 MB
- * drawing is a hashed asset outside the offline shell, fetched once when a
- * city's back is first shown and kept in memory (`useStampArt`).
+ * city drawing), so search, matching and labels stay synchronous. The city
+ * drawings are a hashed asset outside the offline shell, fetched once when a
+ * drawn city's back is first shown and kept in memory (`useStampArt`).
  *
- * Cities in `postcardRasterManifest.json` wear generated artwork instead
- * (rasterArt.ts), the stamp and the engraving each on its own: whatever the
- * manifest or the network does not give is drawn as before.
+ * The stamp and the engraving stand each on its own: whatever the manifest or
+ * the network does not give is drawn, by the neutral print and the mark for a
+ * city without drawings.
  */
 
 import type { Language } from '../i18n/languages'
@@ -72,7 +73,7 @@ export interface StampCity {
   value: string
   /** The full art has a landmark plate for it. */
   engraved: boolean
-  /** Its drawn prints; none for a city that only has generated artwork. */
+  /** Its drawn prints; none for a city with generated stamps. */
   stamps: StampInfo[]
   raster?: RasterCity
 }
@@ -226,19 +227,22 @@ export function searchCities(query: string): StampCity[] {
   return [...starts, ...within]
 }
 
-/** The drawn stamps a back can cycle through: the city's own, or the neutral prints. */
-export function stampsFor(stamp: PostcardBackStamp | null | undefined): readonly StampInfo[] {
-  return printsOf(cityOf(stamp))
-}
-
 function printsOf(city: StampCity | null): readonly StampInfo[] {
   return city !== null && city.stamps.length > 0 ? city.stamps : NEUTRAL_STAMPS
 }
 
+/** How many prints a tap on the stamp cycles through: the city's generated ones, else its drawn or the neutral ones. */
+export function variantCount(stamp: PostcardBackStamp | null | undefined): number {
+  return countOf(cityOf(stamp))
+}
+
+function countOf(city: StampCity | null): number {
+  return Math.min(STAMP_VARIANTS, city?.raster?.stamps?.length || printsOf(city).length)
+}
+
 /** The next variant a tap on the stamp shows, wrapping at the end of the set. */
 export function nextVariant(stamp: PostcardBackStamp | null | undefined): number {
-  const count = Math.min(STAMP_VARIANTS, stampsFor(stamp).length)
-  return ((stamp?.variant ?? 0) + 1) % count
+  return ((stamp?.variant ?? 0) + 1) % variantCount(stamp)
 }
 
 /** What the back prints, resolved once for both layouts. */
@@ -264,8 +268,8 @@ export interface BackFace {
   stampTitle: string
   stampValue: string
   stampLine: string
-  /** The generated stamp, printed instead of [layers]; it is the city's only print. */
-  rasterStamp: { url: string; label: string; price: string } | null
+  /** The generated stamp, printed instead of [layers]; [next] is the print a tap shows, null when there is only one. */
+  rasterStamp: { url: string; next: string | null; label: string; price: string } | null
   /** The generated engraving, printed instead of [engraving]. */
   rasterPlate: { url: string; file: RasterFile } | null
 }
@@ -278,14 +282,17 @@ export function backFace(stamp: PostcardBackStamp | null | undefined, lang: Lang
   const city = cityOf(stamp)
   const stamps = printsOf(city)
   const raster = city?.raster
-  const rasterStamp = raster?.stamp && !missing.stamp
-    ? { url: rasterUrl('stamps', raster.slug, raster.stamp), label: raster.stampLabel, price: raster.stampPrice } : null
+  // The sealed variant alone picks the print, on both platforms, whether or not its file arrives.
+  const count = countOf(city)
+  const variant = Math.min(stamp?.variant ?? 0, STAMP_VARIANTS - 1) % count
+  const rasterStamp = raster?.stamps?.length && !missing.stamp
+    ? { url: stampUrl(raster, variant), next: count > 1 ? stampUrl(raster, (variant + 1) % count) : null, label: raster.stampLabel, price: raster.stampPrice } : null
   const rasterPlate = raster?.engraving && !missing.plate
-    ? { url: rasterUrl('engravings', raster.slug, raster.engraving), file: raster.engraving } : null
-  const variant = Math.min(stamp?.variant ?? 0, STAMP_VARIANTS - 1) % stamps.length
-  const info = stamps[variant]!
+    ? { url: engravingUrl(raster), file: raster.engraving } : null
+  const drawnVariant = variant % stamps.length
+  const info = stamps[drawnVariant]!
   const drawn = city === null ? null : art?.cities.find((entry) => entry.id === city.id) ?? null
-  const layers = city === null || city.stamps.length === 0 ? NEUTRAL_STAMPS[variant]!.layers : drawn?.stamps[variant]?.layers ?? null
+  const layers = city === null || city.stamps.length === 0 ? NEUTRAL_STAMPS[drawnVariant]!.layers : drawn?.stamps[drawnVariant]?.layers ?? null
   const custom = stamp?.place ?? null
   // A slug from a newer registry still names the place, set in title case.
   const unknownSlug = city === null && stamp?.cityId ? titleSlug(stamp.cityId) : null
@@ -296,8 +303,8 @@ export function backFace(stamp: PostcardBackStamp | null | undefined, lang: Lang
     city,
     art: rasterStamp ? { motif: rasterStamp.label, names: city!.names } : { motif: info.motif, names: info.names },
     layers,
-    variant: rasterStamp ? 0 : variant,
-    count: rasterStamp ? 1 : stamps.length,
+    variant,
+    count,
     engraving: rasterPlate ? null : drawn?.engraving ?? null,
     plateLoading: rasterPlate === null && city !== null && city.engraved && drawn === null,
     place,

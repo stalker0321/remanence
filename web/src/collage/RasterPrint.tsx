@@ -47,8 +47,14 @@ export function RasterStamp({ stamp, palette }: { stamp: NonNullable<BackFace['r
   return <canvas ref={ref} className="raster-stamp" width={RASTER_STAMP.width} height={RASTER_STAMP.height} aria-hidden="true" data-raster={label} />
 }
 
-/** A generated engraving in the card's ink, at the plates' quiet tone. Blank until its mask lands. */
-export function RasterPlate({ plate, ink, tone }: { plate: NonNullable<BackFace['rasterPlate']>; ink: string; tone: number }) {
+/**
+ * The engraving's tone, as approved on the preview (its slider stood at 12%, December 2026). It is stronger than
+ * the drawn plates' 0.08: those are pressed in three passes, this one is a single thin line. Android `RASTER_PLATE_TONE`.
+ */
+export const RASTER_PLATE_TONE = 0.12
+
+/** A generated engraving in the card's ink. Blank until its mask lands. */
+export function RasterPlate({ plate, ink, tone = RASTER_PLATE_TONE }: { plate: NonNullable<BackFace['rasterPlate']>; ink: string; tone?: number }) {
   const ref = useRef<HTMLCanvasElement | null>(null)
   const { image } = useRasterImage(plate.url)
   const { width, height } = plate.file

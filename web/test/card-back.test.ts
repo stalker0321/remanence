@@ -43,15 +43,15 @@ function lines(html: string): string[] {
 describe('the back while the city drawing is on its way', () => {
   it('prints names, postmark and an empty stamp window; no plate and never the V4 mark in its place', () => {
     expect(stampArt()).toBeNull()
-    const html = render('Привет из Рима.', { cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 0 })
+    const html = render('Привет из Арнема.', { cityId: 'arnhem', place: null, dateIso: '2026-06-13', variant: 0 })
     expect(html).toContain('data-art="loading"')
-    expect(html).toContain('data-plate="rome"')
+    expect(html).toContain('data-plate="arnhem"')
     expect(html).not.toContain('card-back-plate')
-    expect(html).toContain('data-motif="COLOSSEO"')
-    expect(html).toContain('ROMA')
-    expect(html).toContain('ITALIA')
+    expect(html).toContain('data-motif="EUSEBIUSKERK"')
+    expect(html).toContain('ARNHEM')
+    expect(html).toContain('NEDERLAND')
     expect(html).toContain('13.06.2026')
-    expect(html).toContain('Привет из Рима.')
+    expect(html).toContain('Привет из Арнема.')
   })
 
   it('a back without a city needs no drawing: the neutral print and the V4 mark at once', () => {
@@ -66,7 +66,7 @@ describe('the white back of the card', () => {
   beforeAll(() => { installStampArt(artJson) })
 
   it('a card to oneself has no sender line, letter or not', () => {
-    for (const letter of [null, 'Привет из Рима.']) {
+    for (const letter of [null, 'Привет из Арнема.']) {
       const html = render(letter, null, false, true)
       expect(html).not.toContain('card-back-sender')
       expect(html).not.toContain('на память')
@@ -76,24 +76,24 @@ describe('the white back of the card', () => {
   })
 
   it('always rules four lines and writes one thing on each, with no gap where the sender is missing', () => {
-    const rome = { cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 0 }
-    expect(lines(render(null, rome, false, true))).toEqual(['Рим', '13.06.2026', '', ''])
-    expect(lines(render(null, { ...rome, cityId: null }))).toEqual(['от @anna', '13.06.2026', '', ''])
-    expect(lines(render(null, { ...rome, dateIso: null }))).toEqual(['от @anna', 'Рим', '', ''])
+    const arnhem = { cityId: 'arnhem', place: null, dateIso: '2026-06-13', variant: 0 }
+    expect(lines(render(null, arnhem, false, true))).toEqual(['Арнем', '13.06.2026', '', ''])
+    expect(lines(render(null, { ...arnhem, cityId: null }))).toEqual(['от @anna', '13.06.2026', '', ''])
+    expect(lines(render(null, { ...arnhem, dateIso: null }))).toEqual(['от @anna', 'Арнем', '', ''])
     expect(lines(render(null, null, false, true))).toEqual(['', '', '', ''])
-    expect(lines(render('Привет.', rome))).toEqual([])
+    expect(lines(render('Привет.', arnhem))).toEqual([])
   })
 
   it('with a letter: white stock, stamp and postmark header, the whole text and a quiet sender line', () => {
-    const html = render('Дорогая мама,\nпишу из Рима.', { cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 0 })
+    const html = render('Дорогая мама,\nпишу из Арнема.', { cityId: 'arnhem', place: null, dateIso: '2026-06-13', variant: 0 })
     expect(html).toContain('data-layout="letter"')
     expect(html).toContain('background:#FAFAF8')
     expect(html).toContain('color:#2B3044')
     expect(html).toContain('class="card-back-text"')
-    expect(html).toContain('Дорогая мама,\nпишу из Рима.')
+    expect(html).toContain('Дорогая мама,\nпишу из Арнема.')
     expect(html).toMatch(/class="card-back-sender"><small[^>]*>от<\/small> <span>@anna<\/span>/)
-    expect(html).toContain('data-motif="COLOSSEO"')
-    expect(html).toContain('ROMA')
+    expect(html).toContain('data-motif="EUSEBIUSKERK"')
+    expect(html).toContain('ARNHEM')
     expect(html).toContain('13.06.2026')
     // The letter keeps the paper calm: no plate under the text.
     // Every back carries its plate, letter or not (owner, 13 December 2026).
@@ -105,15 +105,15 @@ describe('the white back of the card', () => {
   })
 
   it('without a letter (Composition A): the sender and place upright over the city engraving', () => {
-    const html = render(null, { cityId: 'kyoto', place: null, dateIso: '2026-10-19', variant: 2 })
+    const html = render(null, { cityId: 'moscow', place: null, dateIso: '2026-10-19', variant: 2 })
     expect(html).toContain('data-layout="composition-a"')
-    expect(html).toContain('data-plate="kyoto"')
+    expect(html).toContain('data-plate="moscow"')
     expect(html).toContain('card-back-engraving')
     expect(html).toContain('data-tone="0.08"')
-    expect(html).toContain('data-motif="KINKAKU-JI"')
+    expect(html).toContain('data-motif="MOSKVA-REKA"')
     expect(html).toContain('<span>@anna</span>')
-    expect(lines(html)).toEqual(['от @anna', 'Киото', '19.10.2026', ''])
-    expect(html).toContain('NIPPON')
+    expect(lines(html)).toEqual(['от @anna', 'Москва', '19.10.2026', ''])
+    expect(html).toContain('ROSSIYA')
     // Echo of the navy front: the blue palette's accent tints the postmark.
     expect(html).toContain('color:#305d99')
   })
@@ -142,12 +142,12 @@ describe('the white back of the card', () => {
   })
 
   it('in the creator the stamp and the postmark are the two taps; for the receiver they are print', () => {
-    const creator = render(null, { cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 1 }, true)
-    expect(creator).toMatch(/<button type="button" class="card-back-stamp" aria-label="марка «Пантеон», 2 из 3"/)
+    const creator = render(null, { cityId: 'arnhem', place: null, dateIso: '2026-06-13', variant: 1 }, true)
+    expect(creator).toMatch(/<button type="button" class="card-back-stamp" aria-label="марка «Водяная мельница в парке Сонсбек», 2 из 3"/)
     expect(creator).toMatch(/<button type="button" class="card-back-post" aria-label="Изменить место и дату"/)
-    const receiver = render(null, { cityId: 'rome', place: null, dateIso: '2026-06-13', variant: 1 })
+    const receiver = render(null, { cityId: 'arnhem', place: null, dateIso: '2026-06-13', variant: 1 })
     expect(receiver).not.toContain('<button')
-    expect(receiver).toContain('role="img" aria-label="марка «Пантеон», 2 из 3"')
+    expect(receiver).toContain('role="img" aria-label="марка «Водяная мельница в парке Сонсбек», 2 из 3"')
   })
 })
 
@@ -196,7 +196,7 @@ describe('swiping the card over', () => {
   it('a mouse drag that ends with text selected is a selection, not a flip', () => {
     const globals = globalThis as { window?: unknown }
     const before = globals.window
-    globals.window = { getSelection: () => ({ toString: () => 'из Рима' }) }
+    globals.window = { getSelection: () => ({ toString: () => 'из Арнема' }) }
     try {
       let flips = 0
       const handlers = swipeFlipHandlers({ current: null }, () => { flips++ })

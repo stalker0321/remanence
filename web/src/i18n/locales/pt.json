@@ -546,7 +546,7 @@
   "composerPalettes": "paletas",
   "composerPalette": "paleta {index} de {total}",
   "composerHintTap": "toque numa foto para a mover na moldura",
-  "composerHintMove": "a moldura fica, a foto move-se. aproxime com dois dedos",
+  "composerHintMove": "a moldura fica fixa, a foto move-se. amplie com dois dedos",
   "composerHintSwap": "toque noutra foto para as trocar",
   "composerHintVideo": "o vídeo fica no seu quadrado",
   "contentCity": "cidade",

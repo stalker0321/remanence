@@ -546,7 +546,7 @@
   "composerPalettes": "paletas",
   "composerPalette": "paleta {index} de {total}",
   "composerHintTap": "toca una foto para moverla dentro del marco",
-  "composerHintMove": "el marco se queda, la foto se mueve. pellizca para acercar",
+  "composerHintMove": "el marco no se mueve, la foto sí. pellizca para ampliar",
   "composerHintSwap": "toca otra foto para intercambiarlas",
   "composerHintVideo": "el vídeo se queda en su cuadrado",
   "contentCity": "ciudad",

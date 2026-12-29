@@ -2,7 +2,7 @@
 <resources>
     <string name="create_more_layouts">κι άλλες διατάξεις</string>
     <string name="create_hint_tap">πατήστε μια φωτογραφία για να τη μετακινήσετε στο πλαίσιο</string>
-    <string name="create_hint_move">το πλαίσιο μένει, η φωτογραφία κινείται. τσιμπήστε για ζουμ</string>
+    <string name="create_hint_move">το πλαίσιο μένει σταθερό, η φωτογραφία κινείται. ζουμ με δύο δάχτυλα</string>
     <string name="create_hint_swap">πατήστε άλλη φωτογραφία για να αλλάξουν θέση</string>
     <string name="create_hint_video">το βίντεο μένει στο δικό του τετράγωνο</string>
     <string name="content_city">πόλη</string>

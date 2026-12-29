@@ -541,7 +541,7 @@
   "composerPalettes": "палитри",
   "composerPalette": "палитра {index} от {total}",
   "composerHintTap": "докоснете снимка, за да я преместите в рамката",
-  "composerHintMove": "рамката стои, снимката се движи вътре. с два пръста се приближава",
+  "composerHintMove": "рамката остава на място, снимката се движи в нея. приближете с два пръста",
   "composerHintSwap": "докоснете друга снимка, за да ги размените",
   "composerHintVideo": "видеото остава в своя квадрат",
   "contentCity": "град",

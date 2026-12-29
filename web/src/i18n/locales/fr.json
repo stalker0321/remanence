@@ -546,7 +546,7 @@
   "composerPalettes": "palettes",
   "composerPalette": "palette {index} sur {total}",
   "composerHintTap": "touchez une photo pour la déplacer dans son cadre",
-  "composerHintMove": "le cadre reste, la photo bouge. pincez pour zoomer",
+  "composerHintMove": "le cadre reste fixe, la photo bouge. pincez pour zoomer",
   "composerHintSwap": "touchez une autre photo pour les échanger",
   "composerHintVideo": "la vidéo reste dans son carré",
   "contentCity": "ville",

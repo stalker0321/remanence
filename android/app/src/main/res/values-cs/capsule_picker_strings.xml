@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="create_more_layouts">další rozvržení</string>
-    <string name="create_hint_tap">klepnutím na fotku ji posunete v rámečku</string>
-    <string name="create_hint_move">rámeček drží, fotka se hýbe uvnitř. dvěma prsty přiblížíte</string>
+    <string name="create_hint_tap">klepněte na fotku a posuňte ji v rámečku</string>
+    <string name="create_hint_move">rámeček zůstává, fotka se v něm posouvá. přibližujte dvěma prsty</string>
     <string name="create_hint_swap">klepnutím na jinou fotku je prohodíte</string>
     <string name="create_hint_video">video zůstává ve svém čtverci</string>
     <string name="content_city">město</string>

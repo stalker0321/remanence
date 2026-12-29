@@ -2,7 +2,7 @@
 <resources>
     <string name="create_more_layouts">további elrendezések</string>
     <string name="create_hint_tap">koppintson egy fotóra, hogy elmozdítsa a keretben</string>
-    <string name="create_hint_move">a keret marad, a fotó mozog. két ujjal nagyíthat</string>
+    <string name="create_hint_move">a keret nem mozdul, csak a fotó. két ujjal nagyíthat</string>
     <string name="create_hint_swap">koppintson egy másik fotóra a cseréhez</string>
     <string name="create_hint_video">a videó a saját négyzetében marad</string>
     <string name="content_city">város</string>

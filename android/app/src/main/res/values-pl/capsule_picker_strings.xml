@@ -2,7 +2,7 @@
 <resources>
     <string name="create_more_layouts">więcej układów</string>
     <string name="create_hint_tap">dotknij zdjęcia, żeby przesunąć je w ramce</string>
-    <string name="create_hint_move">ramka zostaje, zdjęcie się przesuwa. dwoma palcami przybliżysz</string>
+    <string name="create_hint_move">ramka stoi w miejscu, przesuwa się zdjęcie. przybliżaj dwoma palcami</string>
     <string name="create_hint_swap">dotknij innego zdjęcia, żeby zamienić je miejscami</string>
     <string name="create_hint_video">wideo zostaje w swoim kwadracie</string>
     <string name="content_city">miasto</string>

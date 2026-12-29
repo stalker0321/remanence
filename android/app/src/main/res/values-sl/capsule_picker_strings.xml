@@ -2,7 +2,7 @@
 <resources>
     <string name="create_more_layouts">več postavitev</string>
     <string name="create_hint_tap">tapnite fotografijo, da jo premaknete v okvirju</string>
-    <string name="create_hint_move">okvir ostane, fotografija se premika. z dvema prstoma približate</string>
+    <string name="create_hint_move">okvir miruje, fotografija se premika. povečajte z dvema prstoma</string>
     <string name="create_hint_swap">tapnite drugo fotografijo, da ju zamenjate</string>
     <string name="create_hint_video">video ostane v svojem kvadratu</string>
     <string name="content_city">mesto</string>

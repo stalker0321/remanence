@@ -551,7 +551,7 @@
   "composerPalettes": "palety",
   "composerPalette": "paleta {index} z {total}",
   "composerHintTap": "dotknij zdjęcia, żeby przesunąć je w ramce",
-  "composerHintMove": "ramka zostaje, zdjęcie się przesuwa. dwoma palcami przybliżysz",
+  "composerHintMove": "ramka stoi w miejscu, przesuwa się zdjęcie. przybliżaj dwoma palcami",
   "composerHintSwap": "dotknij innego zdjęcia, żeby zamienić je miejscami",
   "composerHintVideo": "wideo zostaje w swoim kwadracie",
   "contentCity": "miasto",

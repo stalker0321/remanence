@@ -2,7 +2,7 @@
 <resources>
     <string name="create_more_layouts">още варианти</string>
     <string name="create_hint_tap">докоснете снимка, за да я преместите в рамката</string>
-    <string name="create_hint_move">рамката стои, снимката се движи вътре. с два пръста се приближава</string>
+    <string name="create_hint_move">рамката остава на място, снимката се движи в нея. приближете с два пръста</string>
     <string name="create_hint_swap">докоснете друга снимка, за да ги размените</string>
     <string name="create_hint_video">видеото остава в своя квадрат</string>
     <string name="content_city">град</string>

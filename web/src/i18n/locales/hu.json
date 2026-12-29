@@ -541,7 +541,7 @@
   "composerPalettes": "színpaletták",
   "composerPalette": "{index} / {total}. színpaletta",
   "composerHintTap": "koppintson egy fotóra, hogy elmozdítsa a keretben",
-  "composerHintMove": "a keret marad, a fotó mozog. két ujjal nagyíthat",
+  "composerHintMove": "a keret nem mozdul, csak a fotó. két ujjal nagyíthat",
   "composerHintSwap": "koppintson egy másik fotóra a cseréhez",
   "composerHintVideo": "a videó a saját négyzetében marad",
   "contentCity": "város",

@@ -2,7 +2,7 @@
 <resources>
     <string name="create_more_layouts">još rasporeda</string>
     <string name="create_hint_tap">dodirnite fotografiju da je pomaknete u okviru</string>
-    <string name="create_hint_move">okvir stoji, fotografija se miče. s dva prsta približavate</string>
+    <string name="create_hint_move">okvir miruje, fotografija se pomiče. približite s dva prsta</string>
     <string name="create_hint_swap">dodirnite drugu fotografiju da ih zamijenite</string>
     <string name="create_hint_video">video ostaje u svom kvadratu</string>
     <string name="content_city">grad</string>
